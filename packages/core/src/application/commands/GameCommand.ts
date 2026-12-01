@@ -20,6 +20,8 @@ export type GameCommand =
   | { readonly type: 'battle.submit_actions'; readonly actions: readonly BattleAction[] }
   | { readonly type: 'battle.replace'; readonly partyIndex: number }
   | { readonly type: 'item.register'; readonly itemId: ItemId }
+  /** Tirar objetos de la mochila (TIRAR): no se pueden tirar los objetos clave. */
+  | { readonly type: 'item.toss'; readonly itemId: ItemId; readonly quantity: number }
   | { readonly type: 'item.use_registered' }
   | { readonly type: 'item.use'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly forgetMoveIndex?: number | null; readonly moveIndex?: number | null }
   | { readonly type: 'party.reorder'; readonly from: number; readonly to: number }

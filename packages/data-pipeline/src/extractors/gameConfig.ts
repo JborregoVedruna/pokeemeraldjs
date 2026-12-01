@@ -5,6 +5,7 @@ import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor'
 import { writeJson } from '../lib/io';
 import { evalExpr } from '../lib/c/preprocessor';
 import { parseMetatileRemap } from '../lib/metatileSpecials';
+import { exportGameCornerAssets, gameCornerRules } from '../lib/gameCorner';
 
 /**
  * Lo propio de Esmeralda que el motor necesita como datos (data/game_config.json):
@@ -152,6 +153,7 @@ export const gameConfigExtractor: Extractor = {
       newGamePcItems,
       // I_PREMIER_BALL_BONUS: una Premier Ball por cada 10 Balls.
       martBonusItem: 'premier_ball',
+      wallpapers: wallpaperRules(source),
       storageName: { default: "SOMEONE'S PC", alternatives: [{ flag: 'FLAG_SYS_PC_LANETTE', name: "LANETTE'S PC" }] },
       flags: {
         pokenav: 'FLAG_SYS_POKENAV_GET',
@@ -209,6 +211,7 @@ export const gameConfigExtractor: Extractor = {
       // MAX_COINS (include/constants/coins.h).
       maxCoins: Number(/#define\s+MAX_COINS\s+(\d+)/.exec(source.read('include/constants/coins.h'))?.[1] ?? 9999),
       fishing: fishingRules(source, warnings),
+      gameCorner: gameCornerRules(source, warnings),
       // ClearDailyFlags (event_data.c): las flags FLAG_DAILY_* se borran cada día.
       dailyFlagPrefix: 'FLAG_DAILY_',
       // IsEasyChatGroupUnlocked (easy_chat.c) y dewford_trend.c.
@@ -333,6 +336,14 @@ export const gameConfigExtractor: Extractor = {
           ...(source.number('OW_BERRY_MULCH_USAGE') ? {} : { PlayerHasMulch: 0 }),
         },
         notAtMap: { PlayerNotAtTrainerHillEntrance: 'TrainerHill_Entrance' },
+        scrollableMultichoices: scrollableMultichoices(source, fieldSpecials),
+        // Funciones de field_specials.c que solo ponen, quitan o miran una flag fija.
+        flagSpecials: Object.fromEntries(
+          [...fieldSpecials.matchAll(/\n(?:void|bool8) (\w+)\(void\)\s*\{\s*u16 \*specVar = &gSpecialVar_0x8004;\s*u16 flag = (FLAG_\w+);\s*\*specVar = flag;\s*(FlagSet\(flag\);|FlagClear\(flag\);|if \(!FlagGet\(flag\)\)\s*return FALSE;\s*return TRUE;)\s*\}/g)].map((m) => [
+            m[1] ?? '',
+            { flag: m[2] ?? '', action: (m[3] ?? '').startsWith('FlagSet') ? 'set' : (m[3] ?? '').startsWith('FlagClear') ? 'clear' : 'check' } as const,
+          ]),
+        ),
         // ResetHealLocationFromDewford: tras volver en barco, se reaparece en Petalburg y no en Dewford.
         respawnResets: { ResetHealLocationFromDewford: { from: 'HEAL_LOCATION_DEWFORD_TOWN', to: 'HEAL_LOCATION_PETALBURG_CITY' } },
         conditionals: {
@@ -359,6 +370,7 @@ export const gameConfigExtractor: Extractor = {
       },
     };
     const out = join(ctx.dataDir, 'game_config.json');
+    if (config.gameCorner) exportGameCornerAssets(source, ctx.assetsDir, config.gameCorner, warnings);
     writeJson(out, config);
     return { name: 'gameConfig', outputs: [out], count: 1, warnings };
   },
@@ -456,4 +468,48 @@ const mauvilleMan = (source: ExtractContext['source']): GameConfig['mauvilleMan'
     },
     exitText: /gText_Exit\[\]\s*=\s*_\("([^"]*)"\)/.exec(source.read('src/strings.c'))?.[1] ?? 'EXIT',
   };
+};
+
+/**
+ * Fondos de las cajas (menú de pokemon_storage_system.c: grupos SCENERY 1… y sus fondos) y
+ * la frase de Walda (walda_phrase.c: letras válidas, longitud y frase por defecto).
+ */
+const wallpaperRules = (source: ExtractContext['source']): GameConfig['wallpapers'] => {
+  const pss = source.read('src/pokemon_storage_system.c');
+  const texts = new Map([...pss.matchAll(/\[(MENU_\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+  const menu = /static void AddWallpapersMenu\(u8 wallpaperSet\)\s*\{([\s\S]*?)\n\}/.exec(pss)?.[1] ?? '';
+  const sets = [...menu.matchAll(/case (MENU_\w+) - MENU_WALLPAPER_SETS_START:([\s\S]*?)break;/g)].map((m) => ({
+    name: texts.get(m[1] ?? '') ?? '',
+    wallpapers: [...(m[2] ?? '').matchAll(/SetMenuText\((MENU_\w+)\)/g)].map((w) => texts.get(w[1] ?? '') ?? ''),
+  }));
+  const walda = source.read('src/walda_phrase.c');
+  const table = /sWaldaLettersTable\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(walda)?.[1] ?? '';
+  return {
+    sets,
+    friendsName: texts.get('MENU_FRIENDS') ?? 'FRIENDS',
+    walda: {
+      letters: [...table.matchAll(/CHAR_(\w)\b/g)].map((m) => m[1]).join(''),
+      length: Number(/#define\s+WALDA_PHRASE_LENGTH\s+(\d+)/.exec(source.read('include/walda_phrase.h'))?.[1] ?? 15),
+      defaultPhrase: /gText_Peekaboo\[\]\s*=\s*_\("([^"]*)"\)/.exec(source.read('src/strings.c'))?.[1] ?? '',
+    },
+  };
+};
+
+/** Listas de ShowScrollableMultichoice (sScrollableMultichoiceOptions de field_specials.c). */
+const scrollableMultichoices = (source: ExtractContext['source'], fieldSpecials: string): Record<string, string[]> => {
+  const ids = source.enumValues(source.read('include/constants/field_specials.h'), 'SCROLL_MULTI_NONE');
+  const body = /sScrollableMultichoiceOptions\[\]\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};/.exec(fieldSpecials)?.[1] ?? '';
+  const exit = /gText_Exit\[\]\s*=\s*_\("([^"]*)"\)/.exec(source.read('src/strings.c'))?.[1] ?? 'EXIT';
+  const strings = source.read('src/strings.c');
+  const out: Record<string, string[]> = {};
+  for (const m of body.matchAll(/\[(SCROLL_MULTI_\w+)\]\s*=\s*\{([\s\S]*?)\}\s*,?\s*(?=\[|$)/g)) {
+    const id = ids.get(m[1] ?? '');
+    if (id === undefined) continue;
+    out[String(id)] = [...(m[2] ?? '').matchAll(/COMPOUND_STRING\("([^"]*)"\)|(gText_\w+)/g)].map((o) => {
+      if (o[1] !== undefined) return o[1].replace(/\{CLEAR_TO \d+\}/g, '  ').replace(/\{[^}]*\}/g, '').trim();
+      if (o[2] === 'gText_Exit') return exit;
+      return new RegExp(`${o[2]}\\[\\]\\s*=\\s*_\\("([^"]*)"\\)`).exec(strings)?.[1] ?? o[2] ?? '';
+    });
+  }
+  return out;
 };

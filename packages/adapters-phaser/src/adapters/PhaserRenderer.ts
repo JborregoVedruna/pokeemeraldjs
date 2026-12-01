@@ -1,4 +1,4 @@
-import type { EasyChatRequest, FishingPlan, FishingResult } from '@pokejs/core';
+import type { EasyChatRequest, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -22,6 +22,7 @@ import { SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
+import { openMenu } from '../scenes/MenuScene';
 
 const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
   boot: SCENE_KEYS.boot,
@@ -108,6 +109,10 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.showCoins(amount);
   }
 
+  async showBerryPowder(amount: number | null): Promise<void> {
+    await this.overworld()?.showBerryPowder(amount);
+  }
+
   async showMoney(amount: number | null): Promise<void> {
     await this.overworld()?.showMoney(amount);
   }
@@ -121,7 +126,9 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** El POKéNAV es UI externa (panel web): aquí no hay nada que mostrar. */
-  async openPokenav(): Promise<void> {}
+  async openPokenav(): Promise<void> {
+    await openMenu(this.game, { kind: 'pokenav' });
+  }
 
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number }): Promise<string> {
     return this.overworld()?.askText(prompt, options) ?? Promise.resolve(options.initial);
@@ -155,13 +162,22 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.setMetatiles(changes);
   }
 
-  /** El editor de frases lo pone la página (DOM): en Phaser solo se cancela. */
-  async composeEasyChat(_request: EasyChatRequest): Promise<readonly number[] | null> {
-    return null;
+  /** Sistema de frases: pantalla del menú dentro del canvas. */
+  async composeEasyChat(request: EasyChatRequest): Promise<readonly number[] | null> {
+    return openMenu(this.game, { kind: 'easychat', request });
   }
+
 
   async playFishing(plan: FishingPlan, texts: { readonly bite: string }): Promise<FishingResult> {
     return (await this.overworld()?.playFishing(plan, texts)) ?? (plan.bite ? 'hooked' : 'no_nibble');
+  }
+
+  async playSlotMachine(game: SlotMachineGame, view: GameCornerView): Promise<void> {
+    await this.overworld()?.playSlotMachine(game, view);
+  }
+
+  async playRoulette(game: RouletteGame, view: GameCornerView): Promise<void> {
+    await this.overworld()?.playRoulette(game, view);
   }
 
   async playTrade(sent: string, received: string): Promise<void> {

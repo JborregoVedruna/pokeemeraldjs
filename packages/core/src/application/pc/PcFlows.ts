@@ -3,6 +3,7 @@ import type { PlayerState } from '../../domain/player/PlayerState';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { ItemId } from '../../domain/items/Item';
 import * as Storage from '../../domain/storage/PokemonStorage';
+import { defaultWallpaper, friendsWallpaperId, wallpaperName, type WallpaperRules } from '../../domain/storage/Wallpaper';
 import type { MoveId } from '../../domain/pokemon/Move';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -16,6 +17,8 @@ interface PcDeps {
   readonly presenter: IScriptPresenterPort;
   readonly audio: IAudioPort;
   readonly events: IEventPublisherPort;
+  /** Fondos de las cajas (menú FONDO). */
+  readonly wallpapers?: WallpaperRules;
 }
 
 /** Utilidades comunes a los dos PC: mensajes, nombres y guardar cambios. */
@@ -55,7 +58,7 @@ abstract class PcFlow {
 
 /** Sistema de almacenamiento de Pokémon (ShowPokemonStorageSystemPC). */
 export class PokemonStorageFlow extends PcFlow {
-  private static readonly MENU = ['SACAR POKéMON', 'DEJAR POKéMON', 'MOVER POKéMON', 'MOVER OBJETOS', '¡HASTA LUEGO!'];
+  private static readonly MENU = ['SACAR POKéMON', 'DEJAR POKéMON', 'MOVER POKéMON', 'MOVER OBJETOS', 'CAJAS', '¡HASTA LUEGO!'];
 
   async run(): Promise<void> {
     let choice = 0;
@@ -66,6 +69,7 @@ export class PokemonStorageFlow extends PcFlow {
       else if (choice === 1) await this.depositMenu();
       else if (choice === 2) await this.moveMenu();
       else if (choice === 3) await this.itemsMenu();
+      else if (choice === 4) await this.boxesMenu();
       else return;
     }
   }
@@ -137,6 +141,47 @@ export class PokemonStorageFlow extends PcFlow {
       else {
         this.commit(result.value.with({ currentBox: to }));
         await this.say(`${name} está ahora en ${Storage.boxName(this.player, to)}.`);
+      }
+    }
+  }
+
+  /**
+   * Opciones de una caja (las del título de la caja en el original): cambiar el fondo
+   * (por grupos; FRIENDS si Walda ya tiene el suyo) y el nombre.
+   */
+  private async boxesMenu(): Promise<void> {
+    for (;;) {
+      const box = await this.chooseBox('¿Qué caja?', false);
+      if (box < 0) return;
+      const rules = this.deps.wallpapers;
+      const current = this.player.data.boxWallpapers?.[box] ?? (rules ? defaultWallpaper(rules, box) : 0);
+      await this.prompt(`${Storage.boxName(this.player, box)}${rules ? ` (fondo: ${wallpaperName(rules, current)})` : ''}`);
+      const action = await this.deps.presenter.choose('', rules ? ['FONDO', 'NOMBRE', 'CANCELAR'] : ['NOMBRE', 'CANCELAR'], { cancellable: true });
+      if (rules && action === 0) {
+        const friends = this.player.data.walda?.unlocked === true;
+        const sets = [...rules.sets.map((s) => s.name), ...(friends ? [rules.friendsName] : [])];
+        await this.prompt('¿Qué fondo?');
+        const set = await this.deps.presenter.choose('', sets, { cancellable: true });
+        if (set < 0) continue;
+        let id: number;
+        if (set >= rules.sets.length) id = friendsWallpaperId(rules);
+        else {
+          const chosen = rules.sets[set];
+          if (!chosen) continue;
+          const pick = await this.deps.presenter.choose('', chosen.wallpapers, { cancellable: true });
+          if (pick < 0) continue;
+          id = rules.sets.slice(0, set).reduce((n, s) => n + s.wallpapers.length, 0) + pick;
+        }
+        const list = Array.from({ length: Storage.TOTAL_BOXES }, (_, i) => this.player.data.boxWallpapers?.[i] ?? defaultWallpaper(rules, i));
+        list[box] = id;
+        this.commit(this.player.with({ boxWallpapers: list }));
+        await this.say(`${Storage.boxName(this.player, box)}: fondo ${wallpaperName(rules, id)}.`);
+      } else if (action === (rules ? 1 : 0)) {
+        const name = await this.deps.presenter.askText(`Nombre de ${Storage.boxName(this.player, box)}`, { initial: Storage.boxName(this.player, box), maxLength: 8 });
+        if (!name) continue;
+        const names = Array.from({ length: Storage.TOTAL_BOXES }, (_, i) => Storage.boxName(this.player, i));
+        names[box] = name;
+        this.commit(this.player.with({ boxNames: names }));
       }
     }
   }

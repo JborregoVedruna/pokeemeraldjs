@@ -1,0 +1,31 @@
+---
+/**
+ * Mando táctil: solo en pantallas táctiles, como capa semitransparente sobre el juego
+ * (en ordenador se juega con el teclado). Los botones solo llevan data-pad; el script de
+ * cliente los conecta al mando virtual.
+ */
+const dpad = [
+  { pad: 'up', cls: 'col-start-2 row-start-1 rounded-t-md', label: '▲' },
+  { pad: 'left', cls: 'col-start-1 row-start-2 rounded-l-md', label: '◀' },
+  { pad: 'right', cls: 'col-start-3 row-start-2 rounded-r-md', label: '▶' },
+  { pad: 'down', cls: 'col-start-2 row-start-3 rounded-b-md', label: '▼' },
+] as const;
+const round = 'flex items-center justify-center rounded-full bg-white/15 text-white/70 backdrop-blur-[1px]';
+---
+
+<div class="pointer-events-none absolute inset-0 hidden pointer-coarse:block" data-touch-controls>
+  <div class="pointer-events-auto absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] grid size-36 grid-cols-3 grid-rows-3 opacity-80">
+    {dpad.map((b) => (
+      <button type="button" class:list={[b.cls, 'flex items-center justify-center bg-white/15 text-white/70']} data-pad={b.pad} aria-label={b.pad}>{b.label}</button>
+    ))}
+    <div class="col-start-2 row-start-2 bg-white/15" aria-hidden="true"></div>
+  </div>
+  <div class="pointer-events-auto absolute right-[max(1rem,env(safe-area-inset-right))] bottom-[max(2rem,env(safe-area-inset-bottom))] flex -rotate-[20deg] items-center gap-4 opacity-80">
+    <button type="button" class:list={[round, 'size-14 translate-y-4 text-lg font-bold']} data-pad="b" aria-label="B">B</button>
+    <button type="button" class:list={[round, 'size-14 -translate-y-2 text-lg font-bold']} data-pad="a" aria-label="A">A</button>
+  </div>
+  <div class="pointer-events-auto absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 gap-4 text-[10px] uppercase tracking-widest opacity-80">
+    <button type="button" class:list={[round, 'px-4 py-1.5']} data-pad="select">Select</button>
+    <button type="button" class:list={[round, 'px-4 py-1.5']} data-pad="start">Start</button>
+  </div>
+</div>

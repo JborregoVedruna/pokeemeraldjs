@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Direction, IGameCommandBus } from '@pokejs/core';
 import type { PadButton, VirtualPad } from './VirtualPad';
+import { bindKeys, type BoundKeys } from './KeyMap';
 
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
@@ -10,15 +11,11 @@ export type InputSource = 'keyboard' | 'pad';
 /**
  * Entrada del mapa (driving side): teclado + mando virtual -> GameCommand.
  * Mantener pulsado = pasos continuos; un toque corto también cuenta (se guarda
- * hasta que el motor puede procesarlo). X/Mayús = correr; Z/Intro = A; Esc = B;
- * Retroceso o Start = menú; Select = equipo.
+ * hasta que el motor puede procesarlo). Teclas en `KeyMap.ts` (flechas o WASD,
+ * A, B, START, SELECT); B mantenido o Mayús = correr.
  */
 export class KeyboardInput {
-  private readonly cursors: Phaser.Types.Input.Keyboard.CursorKeys;
-  private readonly run: Phaser.Input.Keyboard.Key;
-  private readonly a: Phaser.Input.Keyboard.Key[];
-  private readonly b: Phaser.Input.Keyboard.Key;
-  private readonly start: Phaser.Input.Keyboard.Key;
+  private readonly keys: BoundKeys | null;
   private pendingDirection: Direction | null = null;
   private pendingButton: PadButton | null = null;
 
@@ -28,44 +25,17 @@ export class KeyboardInput {
     private readonly pad: VirtualPad | null = null,
     /** Si devuelve true, la pulsación ya la ha usado otro (p. ej. el cuadro de diálogo) y no llega al bus. */
     private readonly intercept: ((button: PadButton, source: InputSource) => boolean) | null = null,
+    /** Avisos al jugador (SELECT sin objeto registrado). */
+    private readonly notice: ((message: string) => void) | null = null,
   ) {
-    const kb = scene.input.keyboard;
-    if (!kb) throw new Error('Teclado no disponible en esta escena');
-    const K = Phaser.Input.Keyboard.KeyCodes;
-    this.cursors = kb.createCursorKeys();
-    this.run = kb.addKey(K.X);
-    this.a = [kb.addKey(K.Z), kb.addKey(K.ENTER)];
-    this.b = kb.addKey(K.ESC);
-    this.start = kb.addKey(K.BACKSPACE);
-
-    const remember = (direction: Direction) => () => {
-      if (this.intercept?.(direction, 'keyboard')) return;
-      this.pendingDirection = direction;
-    };
-    const press = (button: PadButton) => () => {
-      if (this.intercept?.(button, 'keyboard')) return;
-      this.pendingButton = button;
-    };
-    this.cursors.up.on('down', remember('up'));
-    this.cursors.down.on('down', remember('down'));
-    this.cursors.left.on('down', remember('left'));
-    this.cursors.right.on('down', remember('right'));
-    for (const key of this.a) key.on('down', press('a'));
-    this.b.on('down', press('b'));
-    this.start.on('down', press('start'));
-
-    const stopPad = pad?.onPress((button) => {
-      if (this.intercept?.(button, 'pad')) return;
+    const accept = (button: PadButton, source: InputSource): void => {
+      if (this.intercept?.(button, source)) return;
       if ((DIRECTIONS as readonly string[]).includes(button)) this.pendingDirection = button as Direction;
       else this.pendingButton = button;
-    });
-
-    // Las escenas se reutilizan: sin esto, cada reinicio añadiría otro oyente a las mismas teclas.
-    const keys = [this.cursors.up, this.cursors.down, this.cursors.left, this.cursors.right, ...this.a, this.b, this.start];
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      keys.forEach((k) => k.removeAllListeners('down'));
-      stopPad?.();
-    });
+    };
+    this.keys = bindKeys(scene, (button) => accept(button, 'keyboard'));
+    const stopPad = pad?.onPress((button) => accept(button, 'pad'));
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => stopPad?.());
   }
 
   /** Llamar desde Scene.update(). */
@@ -90,9 +60,9 @@ export class KeyboardInput {
         void this.bus.dispatch({ type: 'ui.open_menu', menu: 'start' });
         break;
       case 'select':
-        // SELECT usa el objeto registrado (la bici, la caña…); sin ninguno, abre el equipo.
+        // SELECT usa el objeto registrado (la bici, la caña…); sin ninguno, avisa (como el original).
         void this.bus.dispatch({ type: 'item.use_registered' }).then((r) => {
-          if (!r.ok && r.error.code === 'item.none_registered') void this.bus.dispatch({ type: 'ui.open_menu', menu: 'party' });
+          if (!r.ok && r.error.code === 'item.none_registered') this.notice?.('Registra un objeto de la MOCHILA para usarlo con SELECT.');
         });
         break;
       default:
@@ -100,14 +70,14 @@ export class KeyboardInput {
     }
   }
 
-  /** Correr: X/Mayús en teclado, o mantener B pulsado en el mando (como en el original). */
+  /** Correr: B mantenido (teclado o mando), como en el original, o Mayús. */
   private isRunning(): boolean {
-    return this.run.isDown || this.cursors.shift.isDown || (this.pad?.isDown('b') ?? false);
+    return (this.keys?.isDown('b') ?? false) || (this.keys?.isRunHeld() ?? false) || (this.pad?.isDown('b') ?? false);
   }
 
   private heldDirection(): Direction | null {
     for (const d of DIRECTIONS) {
-      if (this.cursors[d].isDown || this.pad?.isDown(d)) return d;
+      if (this.keys?.isDown(d) || this.pad?.isDown(d)) return d;
     }
     return null;
   }

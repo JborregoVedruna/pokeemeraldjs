@@ -87,6 +87,9 @@ describe('BerryService (specials de BerryTreeScript)', () => {
       showFieldMoveMon: async () => {},
       playEvolution: async () => true,
   playTrade: async () => {},
+  playSlotMachine: async () => {},
+  showBerryPowder: async () => {},
+  playRoulette: async () => {},
       composeEasyChat: async () => null,
   playFishing: async (plan: { bite: boolean }) => (plan.bite ? 'hooked' : 'no_nibble'),
     } as unknown as IScriptPresenterPort;

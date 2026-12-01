@@ -218,6 +218,17 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     session.player = player.with({ registeredItem: player.data.registeredItem === c.itemId ? null : c.itemId });
     return ok(undefined);
   });
+  bus.register('item.toss', async (c) => {
+    const player = session.requirePlayer();
+    const item = await ports.data.getItem(c.itemId).catch(() => null);
+    if (!item) return err(domainError('item.unknown', 'Objeto desconocido.'));
+    if (item.pocket === 'key_items') return err(domainError('item.key_item', 'No se puede tirar.'));
+    const removed = player.inventory.remove(item.pocket, c.itemId, Math.max(1, c.quantity));
+    if (!removed.ok) return removed;
+    session.player = player.withInventory(removed.value);
+    ports.events.publish({ type: 'inventory.changed', itemId: c.itemId, quantity: removed.value.quantityOf(c.itemId), inventory: removed.value.toJSON() });
+    return ok(undefined);
+  });
   bus.register('item.use_registered', async () => {
     const id = session.requirePlayer().data.registeredItem;
     if (!id) return err(domainError('item.none_registered', 'No hay ningún objeto registrado.'));

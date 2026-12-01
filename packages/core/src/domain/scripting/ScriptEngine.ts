@@ -8,6 +8,8 @@ import { formatScriptText } from './ScriptText';
 import { ItemId } from '../items/Item';
 import { MAX_STACK } from '../items/Inventory';
 import { MAUVILLE_MAN_SPECIALS } from '../mauville/MauvilleOldMan';
+import { slotMachineLuck } from '../gamecorner/SlotMachine';
+import { waldaWallpaper } from '../storage/Wallpaper';
 
 /** MAX_TOTAL_EVS (pokemon.h). */
 const MAX_TOTAL_EVS = 510;
@@ -120,6 +122,14 @@ export type ScriptEffect =
   | { readonly kind: 'cycling_road'; readonly action: 'begin' | 'finish' | 'record' | 'update' }
   /** Specials del anciano de Mauville (los resuelve la aplicación con su estado). */
   | { readonly kind: 'mauville_man'; readonly special: string }
+  /** Casino: jugar a la tragaperras (suerte de la máquina) o a la ruleta (mesa y tarifa especial). */
+  | { readonly kind: 'slot_machine'; readonly machine: number }
+  /** Cuadro del polvo de bayas (null = quitarlo) y récords del Machaca Bayas. */
+  | { readonly kind: 'powder_box'; readonly amount: number | null }
+  | { readonly kind: 'berry_crush_rankings' }
+  /** Pantalla para escribir la frase de Walda (DoWaldaNamingScreen). */
+  | { readonly kind: 'walda_naming' }
+  | { readonly kind: 'roulette'; readonly table: number; readonly specialRate: boolean }
   /** setstepcallback STEP_CB_*: lo que pasa en cada paso en este mapa (suelo agrietado…). */
   | { readonly kind: 'step_callback'; readonly callback: string }
   /** setholewarp: a dónde se cae por los agujeros; warphole: caer (map null = el de setholewarp). */
@@ -172,6 +182,8 @@ export interface ScriptEnvironment {
   readonly speciesNumber?: (speciesId: string) => number;
   /** Adornos del juego (nombres, categorías y capacidad). */
   readonly decorations?: DecorationData;
+  /** Nombre del movimiento que enseña una MT/MO (null si el objeto no es una). */
+  readonly tmMoveName?: (itemId: string) => string | null;
 }
 
 export interface ScriptStep {
@@ -689,7 +701,7 @@ export class ScriptEngine {
           return finish({ kind: 'give_mon', species: String(a0), level: value(a1) });
         case 'giveitem':
           temps['VAR_RESULT'] = 1;
-          return finish({ kind: 'give_item', item: String(a0), quantity: Math.max(1, value(a1) || 1) });
+          return finish({ kind: 'give_item', item: String(itemArg(a0)), quantity: Math.max(1, value(a1) || 1) });
         case 'special':
           if (typeof a0 !== 'string') continue;
           {
@@ -761,6 +773,60 @@ export class ScriptEngine {
           if (a0 === 'HealPlayerParty') return finish({ kind: 'heal_party' });
           if (a0 === 'RockSmashWildEncounter') return finish({ kind: 'wild_encounter', method: 'rock_smash' });
           if (MAUVILLE_MAN_SPECIALS.has(a0)) return finish({ kind: 'mauville_man', special: a0 });
+          // ---- Menú con desplazamiento (ShowScrollableMultichoice: la lista SCROLL_MULTI_* de VAR_0x8004)
+          if (a0 === 'ShowScrollableMultichoice') {
+            const options = this.config.specials.scrollableMultichoices?.[String(value('VAR_0x8004'))] ?? [];
+            if (options.length > 0) return finish({ kind: 'multichoice', options, cancellable: true, initial: 0 });
+            temps['VAR_RESULT'] = 0;
+            continue;
+          }
+          // ---- Polvo de bayas (berry_powder.c): se consigue en el Machaca Bayas, que es solo por cable.
+          if (a0 === 'HasEnoughBerryPowder') {
+            temps['VAR_RESULT'] = (player.data.berryPowder ?? 0) >= value('VAR_0x8004') ? 1 : 0;
+            continue;
+          }
+          if (a0 === 'TakeBerryPowder') {
+            const cost = value('VAR_0x8004');
+            const have = player.data.berryPowder ?? 0;
+            if (have >= cost) player = player.with({ berryPowder: have - cost });
+            continue;
+          }
+          if (a0 === 'DisplayBerryPowderVendorMenu' || a0 === 'PrintPlayerBerryPowderAmount') return finish({ kind: 'powder_box', amount: player.data.berryPowder ?? 0 });
+          if (a0 === 'RemoveBerryPowderVendorMenu') return finish({ kind: 'powder_box', amount: null });
+          if (a0 === 'ShowBerryCrushRankings') return finish({ kind: 'berry_crush_rankings' });
+          // ---- La frase de Walda (walda_phrase.c)
+          if (a0 === 'TryBufferWaldaPhrase') {
+            const phrase = player.data.walda?.phrase ?? '';
+            if (phrase) strVars[0] = phrase;
+            temps['VAR_RESULT'] = phrase ? 1 : 0;
+            continue;
+          }
+          if (a0 === 'DoWaldaNamingScreen') return finish({ kind: 'walda_naming' });
+          if (a0 === 'TryGetWallpaperWithWaldaPhrase') {
+            const current = player.data.walda ?? { phrase: '', colors: [0, 0] as const, iconId: 0, patternId: 0, unlocked: false };
+            const wallpaper = waldaWallpaper(this.config.wallpapers.walda, current.phrase, player.data.trainerId);
+            player = player.with({ walda: wallpaper ? { ...current, ...wallpaper, unlocked: true } : { ...current, unlocked: false } });
+            temps['VAR_RESULT'] = wallpaper ? 1 : 0;
+            continue;
+          }
+          // ---- Casino (GetSlotMachineId, PlayRoulette, BufferTMHMMoveName)
+          if (a0 === 'GetSlotMachineId') {
+            // Los días de servicio dependen de las noticias de la TV (FASE 22): de momento nunca.
+            const gc = this.config.gameCorner;
+            temps['VAR_RESULT'] = gc ? slotMachineLuck(gc.slots, value('VAR_0x8004'), player.data.dewfordTrends?.[0] ?? null, false) : 0;
+            continue;
+          }
+          if (a0 === 'PlayRoulette') {
+            const v = value('VAR_0x8004');
+            return finish({ kind: 'roulette', table: v & 1, specialRate: ((v >> (this.config.gameCorner?.specialRateBit ?? 7)) & 1) === 1 });
+          }
+          if (a0 === 'BufferTMHMMoveName') {
+            const item = this.constantName('ITEM_', value('VAR_0x8004'));
+            const move = item ? env.tmMoveName?.(item.replace(/^ITEM_/, '').toLowerCase()) ?? null : null;
+            if (move) strVars[1] = move;
+            temps['VAR_RESULT'] = move ? 1 : 0;
+            continue;
+          }
           // ShowFieldMessageStringVar4: el texto preparado en gStringVar4 (STR_VAR_4 aquí: el cuarto hueco).
           if (a0 === 'ShowFieldMessageStringVar4') {
             return finish({ kind: 'message', pages: formatScriptText(strVars[3] ?? '', { playerName: player.data.name, rivalName: genderedValue(this.config.rivalName, player.data.gender), strVars }), style: 'default', ask: 'none', waitForButton: false });
@@ -795,6 +861,13 @@ export class ScriptEngine {
             const constant = this.config.specials.constantResults?.[a0];
             if (constant !== undefined) {
               temps['VAR_RESULT'] = constant;
+              continue;
+            }
+            const flagSpecial = this.config.specials.flagSpecials?.[a0];
+            if (flagSpecial) {
+              if (flagSpecial.action === 'set') player = player.setFlag(flagSpecial.flag);
+              else if (flagSpecial.action === 'clear') player = player.clearFlag(flagSpecial.flag);
+              else temps['VAR_RESULT'] = player.hasFlag(flagSpecial.flag) ? 1 : 0;
               continue;
             }
             const notAt = this.config.specials.notAtMap?.[a0];
@@ -974,6 +1047,12 @@ export class ScriptEngine {
           return finish({ kind: 'money_box', amount: player.data.money });
         case 'hidemoneybox':
           return finish({ kind: 'money_box', amount: null });
+        case 'playslotmachine':
+          return finish({ kind: 'slot_machine', machine: value(a0) });
+        // Noticias de la TV (POKéNEWS): llegan en la FASE 22; hasta entonces no hay ninguna activa.
+        case 'getpokenewsactive':
+          temps['VAR_RESULT'] = 0;
+          continue;
         case 'checkcoins':
           setVar(a0, player.data.coins ?? 0);
           continue;

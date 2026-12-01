@@ -12,12 +12,12 @@ const { title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#0b0a10" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description" content="Motor RPG 2D de navegador con datos de pokeemerald-expansion." />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <title>{title}</title>
   </head>
-  <body class="min-h-dvh bg-[radial-gradient(ellipse_at_top,#2a2440_0%,#0b0a10_60%)] text-neutral-100 antialiased select-none overscroll-none">
+  <body class="h-full overflow-hidden bg-black text-neutral-100 antialiased select-none overscroll-none">
     <slot />
   </body>
 </html>

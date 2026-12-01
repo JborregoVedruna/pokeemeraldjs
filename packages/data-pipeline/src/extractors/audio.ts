@@ -54,8 +54,9 @@ export const audioExtractor: Extractor = {
     // Música y sonidos que pone el motor según la configuración del juego.
     const configFile = join(ctx.dataDir, 'game_config.json');
     if (existsSync(configFile)) {
-      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { audio: Record<string, string>; field?: { surfMusic?: string; pushSound?: string; flashSound?: string }; specials: { metatileTables: Record<string, { sound: string | null }>; narrations: Record<string, { fanfare?: string }> } };
+      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { gameCorner?: { sounds: Record<string, string> } | null; audio: Record<string, string>; field?: { surfMusic?: string; pushSound?: string; flashSound?: string }; specials: { metatileTables: Record<string, { sound: string | null }>; narrations: Record<string, { fanfare?: string }> } };
       for (const id of Object.values(config.audio)) if (id) wanted.add(id);
+      for (const id of Object.values(config.gameCorner?.sounds ?? {})) if (id) wanted.add(id);
       for (const id of [config.field?.surfMusic, config.field?.pushSound, config.field?.flashSound]) if (id) wanted.add(id);
       for (const t of Object.values(config.specials.metatileTables)) if (t.sound) wanted.add(t.sound);
       for (const n of Object.values(config.specials.narrations)) if (n.fanfare) wanted.add(n.fanfare);

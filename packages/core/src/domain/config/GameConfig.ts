@@ -5,6 +5,7 @@ import type { EasyChatRules } from '../easychat/EasyChat';
 import type { PokerusRules } from '../pokemon/Pokerus';
 import type { SlotMachineRules } from '../gamecorner/SlotMachine';
 import type { RouletteRules } from '../gamecorner/Roulette';
+import type { WallpaperRules } from '../storage/Wallpaper';
 
 /** Una casilla nueva: metatile y si se puede pisar. */
 export interface MetatileSet {
@@ -133,6 +134,8 @@ export interface GameConfig {
   /** Objeto que regalan las tiendas por cada 10 Balls (null = ninguno). */
   readonly martBonusItem: string | null;
   /** Nombre del PC de almacenamiento ("SOMEONE'S PC"…) y los que lo sustituyen al activar una flag. */
+  /** Fondos de las cajas del PC y la frase de Walda. */
+  readonly wallpapers: WallpaperRules;
   readonly storageName: { readonly default: string; readonly alternatives: readonly { readonly flag: string; readonly name: string }[] };
   /** Flags del sistema que usa el motor. */
   readonly flags: {
@@ -294,6 +297,13 @@ export interface GameConfig {
     readonly mapLocalIds: Readonly<Record<string, Readonly<Record<string, string>>>>;
     /** Specials que devuelven siempre lo mismo en este juego (sin cable ni lector, opciones desactivadas…). */
     readonly constantResults?: Readonly<Record<string, number>>;
+    /**
+     * Specials que solo ponen, quitan o miran una flag (SetTrickHouseNuggetFlag,
+     * FoundAbandonedShipRoom1Key…): 'check' deja en VAR_RESULT si está puesta.
+     */
+    /** Listas de ShowScrollableMultichoice (SCROLL_MULTI_* en VAR_0x8004 -> opciones). */
+    readonly scrollableMultichoices?: Readonly<Record<string, readonly string[]>>;
+    readonly flagSpecials?: Readonly<Record<string, { readonly flag: string; readonly action: 'set' | 'clear' | 'check' }>>;
     /** specialvar que devuelven si el jugador NO está en ese mapa (PlayerNotAtTrainerHillEntrance). */
     readonly notAtMap?: Readonly<Record<string, string>>;
     /** Specials que cambian el lugar de reaparición si es uno concreto. */
@@ -315,6 +325,7 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
   newGamePcItems: [],
   martBonusItem: null,
   storageName: { default: 'PC', alternatives: [] },
+  wallpapers: { sets: [], friendsName: 'FRIENDS', walda: { letters: '', length: 15, defaultPhrase: '' } },
   flags: { pokenav: '', pokedex: '', gameClear: '', badges: [] },
   unforgettableMoves: [],
   fieldMoves: {},

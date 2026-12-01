@@ -1,0 +1,42 @@
+{
+  "id": "se_roulette_ball",
+  "voicegroup": "rs_sfx_2",
+  "volume": 110,
+  "priority": 2,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      400000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 480,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        63
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        62,
+        127,
+        480
+      ]
+    ]
+  ]
+}

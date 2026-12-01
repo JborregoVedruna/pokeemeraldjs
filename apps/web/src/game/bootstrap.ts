@@ -1,5 +1,4 @@
-import { composeEasyChat } from './ui/EasyChatDialog';
-import { VirtualPad, createPhaserGame } from '@pokejs/adapters-phaser';
+import { VirtualPad, createPhaserGame, openMenu, setLastSlot } from '@pokejs/adapters-phaser';
 import {
   InMemoryEventPublisher,
   ItemId,
@@ -16,8 +15,6 @@ import { loadDomainServices } from './adapters/domainServices';
 import { FetchDataRepository } from './adapters/FetchDataRepository';
 import { openSaveStorage } from './adapters/IndexedDbSaveStorage';
 import { bindTouchControls } from './touchControls';
-import { GamePanel, getLastSlot, setLastSlot } from './ui/GamePanel';
-import { askNewGameProfile, showTitleScreen, type NewGameProfile } from './ui/TitleScreen';
 
 /**
  * Partida nueva: empieza en Littleroot, delante de casa, justo después de
@@ -27,7 +24,7 @@ import { askNewGameProfile, showTitleScreen, type NewGameProfile } from './ui/Ti
  * Pokémon. Con chico la casa propia es la de Brendan y el rival es May; con
  * chica, al revés.
  */
-const newGameFor = ({ gender, name }: NewGameProfile): NewGameInput => {
+const newGameFor = ({ gender, name }: { readonly gender: 'male' | 'female'; readonly name: string }): NewGameInput => {
   const male = gender === 'male';
   const own = male ? 'BRENDANS' : 'MAYS';
   const rival = male ? 'MAYS' : 'BRENDANS';
@@ -70,7 +67,7 @@ const newGameFor = ({ gender, name }: NewGameProfile): NewGameInput => {
 
 /**
  * Composition root del navegador: crea los adaptadores concretos, los inyecta en el
- * núcleo y conecta Phaser (canvas) y la UI de Astro (panel, título, mando táctil).
+ * núcleo y conecta Phaser (el juego entero, menús incluidos) y el mando táctil.
  */
 export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<GameApplication> => {
   const events = new InMemoryEventPublisher((event, error) => console.error(`[${event.type}]`, error));
@@ -96,13 +93,15 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     chooseQuantity: (r) => renderer?.chooseQuantity(r) ?? Promise.resolve(0),
     showMoney: (a) => renderer?.showMoney(a) ?? Promise.resolve(),
     showCoins: (a) => renderer?.showCoins(a) ?? Promise.resolve(),
+    showBerryPowder: (a) => renderer?.showBerryPowder(a) ?? Promise.resolve(),
     askText: (prompt, o) => renderer?.askText(prompt, o) ?? Promise.resolve(o.initial),
     showFieldMoveMon: (s) => renderer?.showFieldMoveMon(s) ?? Promise.resolve(),
     playEvolution: (f, t, c) => renderer?.playEvolution(f, t, c) ?? Promise.resolve(true),
     playTrade: (s, r) => renderer?.playTrade(s, r) ?? Promise.resolve(),
+    playSlotMachine: (g, v) => renderer?.playSlotMachine(g, v) ?? Promise.resolve(),
+    playRoulette: (g, v) => renderer?.playRoulette(g, v) ?? Promise.resolve(),
     playFishing: (p, t) => renderer?.playFishing(p, t) ?? Promise.resolve(p.bite ? 'hooked' : 'no_nibble'),
-    // El editor de frases (Easy Chat) es una ventana de la página.
-    composeEasyChat: (r) => composeEasyChat(r),
+    composeEasyChat: (r) => renderer?.composeEasyChat(r) ?? Promise.resolve(null),
     moveObject: (t, steps) => renderer?.moveObject(t, steps) ?? Promise.resolve(),
     setObjectVisible: (t, v, e) => renderer?.setObjectVisible(t, v, e) ?? Promise.resolve(),
     setObjectPosition: (t, p, f) => renderer?.setObjectPosition(t, p, f) ?? Promise.resolve(),
@@ -113,10 +112,8 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     setWeather: (w) => renderer?.setWeather(w) ?? Promise.resolve(),
     showRegionMap: (v) => renderer?.showRegionMap(v) ?? Promise.resolve(),
     updateBerryTree: (t, tree) => renderer?.updateBerryTree(t, tree) ?? Promise.resolve(),
-    // El POKéNAV es parte de la UI externa (panel): lo abre el panel, no Phaser.
-    openPokenav: () => panelRef.current?.openPokenav() ?? Promise.resolve(),
+    openPokenav: () => renderer?.openPokenav() ?? Promise.resolve(),
   };
-  const panelRef: { current: GamePanel | null } = { current: null };
   const audioProxy: { current: IAudioPort | null } = { current: null };
 
   const data = new FetchDataRepository(`${baseUrl}data/`);
@@ -149,30 +146,25 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     events.subscribeAll((e) => console.debug('[evento]', e.type, e));
   }
 
-  const phaser = await createPhaserGame({ parent: root, assetsBaseUrl: assetsBase, commandBus: app.commands, catalog, pad });
+  const phaser = await createPhaserGame({ parent: root, assetsBaseUrl: assetsBase, commandBus: app.commands, catalog, pad, app });
   renderer = phaser.renderer;
   if (import.meta.env.DEV) Object.assign(window, { pokejsGame: phaser.game });
   audioProxy.current = phaser.audio;
   bindTouchControls(document, pad);
 
-  const startNewGame = async () => {
-    const profile = await askNewGameProfile(pad);
-    const started = await app.commands.dispatch({ type: 'game.new', options: newGameFor(profile) });
-    if (!started.ok) console.error('[pokejs] No se pudo empezar la partida:', started.error.message);
-  };
-  const panel = new GamePanel(app, catalog, assetsBase, () => void startNewGame());
-  panelRef.current = panel;
-
-  // Pantalla de inicio: continuar (última ranura usada primero) o partida nueva.
-  const choice = await showTitleScreen(await app.queries.listSaves(), getLastSlot(), pad);
+  // Pantalla de título (dentro del canvas): continuar o partida nueva con la presentación.
+  const choice = await openMenu(phaser.game, { kind: 'title' });
   if (choice.kind === 'continue') {
     const loaded = await app.commands.dispatch({ type: 'game.load', slot: choice.slot });
-    if (loaded.ok) setLastSlot(choice.slot);
-    else await startNewGame();
-  } else {
-    await startNewGame();
+    if (loaded.ok) {
+      setLastSlot(choice.slot);
+      return app;
+    }
+    console.error('[pokejs] No se pudo cargar la partida:', loaded.error.message);
   }
-  await panel.refreshSaves();
+  const profile = await openMenu(phaser.game, { kind: 'newgame' });
+  const started = await app.commands.dispatch({ type: 'game.new', options: newGameFor(profile) });
+  if (!started.ok) console.error('[pokejs] No se pudo empezar la partida:', started.error.message);
 
   return app;
 };

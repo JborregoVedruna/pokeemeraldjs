@@ -8,6 +8,7 @@ import { ListMenu } from './ListMenu';
 import { MoneyBox } from './MoneyBox';
 import { NameEntry } from './NameEntry';
 import { QuantityPicker } from './QuantityPicker';
+import { FRAMES_PER_CHAR, getOptions } from '../menus/settings';
 
 const BOX = { x: 4, y: SCREEN_HEIGHT - 46, width: SCREEN_WIDTH - 8, height: 42 } as const;
 /** Caracteres escritos por cada tic de la máquina de escribir (~60 por segundo). */
@@ -31,6 +32,7 @@ export class DialogBox {
   private quantity: QuantityPicker | null = null;
   private readonly money: MoneyBox;
   private readonly coins: MoneyBox;
+  private readonly powder: MoneyBox;
   /** Pantalla completa (mapa de Hoenn) que se cierra con A o B. */
   /** Pantalla que se queda con los botones mientras está abierta (escena de evolución…). */
   capture: ((button: PadButton) => boolean) | null = null;
@@ -58,6 +60,7 @@ export class DialogBox {
     this.menu = new BattleMenu(scene, DEPTH.ui + 10);
     this.money = new MoneyBox(scene);
     this.coins = new MoneyBox(scene, 'FICHAS', '', 34);
+    this.powder = new MoneyBox(scene, 'POLVO', '', 4);
     scene.input.on('pointerdown', () => {
       if (this.overlay) return this.closeOverlay();
       if (!this.menu.isOpen && !this.nameEntry && !this.list && !this.quantity) this.handle('a');
@@ -199,6 +202,10 @@ export class DialogBox {
     this.coins.show(amount);
   }
 
+  showBerryPowder(amount: number | null): void {
+    this.powder.show(amount);
+  }
+
   /** Pantalla de escribir un nombre. */
   async askText(prompt: string, initial: string, maxLength: number): Promise<string> {
     this.close();
@@ -244,7 +251,7 @@ export class DialogBox {
     this.arrow.setVisible(false);
     return new Promise((resolve) => {
       const timer = this.scene.time.addEvent({
-        delay: TICK_MS,
+        delay: TICK_MS * (FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1),
         loop: true,
         callback: () => {
           const typing = this.typing;

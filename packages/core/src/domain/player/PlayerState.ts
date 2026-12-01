@@ -8,6 +8,7 @@ import { Inventory, type InventoryData, type ItemStack } from '../items/Inventor
 import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData } from '../pokemon/PokemonInstance';
 import type { SpeciesId } from '../pokemon/Species';
 import type { BerryTrees } from '../berries/BerryTree';
+import type { WaldaState } from '../storage/Wallpaper';
 import { err, ok, domainError, type Result } from '../../shared/Result';
 
 /** Estadísticas de partida que lleva el motor (como gSaveBlock1Ptr->gameStats). */
@@ -37,6 +38,10 @@ export interface PlayerStateData {
   /** Caja abierta por última vez: ahí van las capturas con el equipo lleno. */
   readonly currentBox?: number;
   readonly boxNames?: readonly string[];
+  /** Fondo de cada caja (id de WallpaperRules; sin valor = el de por defecto). */
+  readonly boxWallpapers?: readonly number[];
+  /** Frase de Walda y el fondo que ha dado (walda_phrase.c). */
+  readonly walda?: WaldaState;
   /** Árboles de bayas por número de árbol (BERRY_TREE_*). */
   readonly berryTrees?: BerryTrees;
   /** Último momento (reloj de la aplicación, ms) en que crecieron los árboles. */
@@ -75,6 +80,9 @@ export interface PlayerStateData {
   readonly oldMan?: OldManState;
   /** Objeto clave registrado (botón SELECT). */
   readonly registeredItem?: string | null;
+  /** Polvo de bayas (del Machaca Bayas) y mejores velocidades por número de jugadores (2..5). */
+  readonly berryPowder?: number;
+  readonly berryCrushRecords?: readonly number[];
   /** Fichas del Casino (COINS; como mucho config.maxCoins). */
   readonly coins?: number;
   /** Adornos que tiene el jugador (ids de decorations.json; se repiten si hay varios). */

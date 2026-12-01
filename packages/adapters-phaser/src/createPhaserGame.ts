@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
-import type { BattleCatalog, IGameCommandBus } from '@pokejs/core';
+import type { BattleCatalog, GameApplication, IGameCommandBus } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH } from './constants';
 import { PhaserAudio } from './adapters/PhaserAudio';
 import { PhaserRenderer } from './adapters/PhaserRenderer';
 import { BattleScene } from './scenes/BattleScene';
 import type { VirtualPad } from './input/VirtualPad';
 import { BootScene, type BootSceneData } from './scenes/BootScene';
-import { MenuScene } from './scenes/MenuScene';
+import { MenuScene, openMenu } from './scenes/MenuScene';
+import { loadOptions, onOptionsChange, type GameOptions } from './menus/settings';
 import { OverworldScene } from './scenes/OverworldScene';
 
 export interface PhaserGameHandle {
@@ -25,6 +26,8 @@ export interface CreatePhaserGameOptions {
   readonly catalog?: BattleCatalog;
   /** Mando virtual que pulsan los controles táctiles de la web. */
   readonly pad?: VirtualPad;
+  /** Aplicación del núcleo: con ella los menús del juego (START, mochila…) van dentro del canvas. */
+  readonly app?: GameApplication;
 }
 
 /** Arranca Phaser y resuelve cuando BootScene ha terminado su precarga. */
@@ -55,6 +58,20 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
       if (options.catalog) game.registry.set(REGISTRY_KEYS.catalog, options.catalog);
       if (options.pad) game.registry.set(REGISTRY_KEYS.pad, options.pad);
       game.registry.set(REGISTRY_KEYS.audio, handle.audio);
+      if (options.app) {
+        game.registry.set(REGISTRY_KEYS.app, options.app);
+        // START en el mapa abre el menú del juego.
+        options.app.events.subscribe('menu.opened', (e) => {
+          if (e.menu === 'start') void openMenu(game, { kind: 'start' });
+        });
+      }
+      // Opciones guardadas: volumen de la música y de los efectos.
+      const applyOptions = (o: GameOptions): void => {
+        handle.audio.setVolume('music', o.music ? 1 : 0);
+        handle.audio.setVolume('sfx', o.sounds ? 1 : 0);
+      };
+      applyOptions(loadOptions());
+      onOptionsChange(applyOptions);
       game.scene.add(SCENE_KEYS.overworld, OverworldScene, false);
       game.scene.add(SCENE_KEYS.battle, BattleScene, false);
       game.scene.add(SCENE_KEYS.menu, MenuScene, false);

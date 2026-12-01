@@ -4,6 +4,9 @@ import { EasyChatFlow } from '../easychat/EasyChatFlow';
 import { MauvilleOldManService } from '../mauville/MauvilleOldManService';
 import { resetOldManDaily } from '../../domain/mauville/MauvilleOldMan';
 import { TvService } from '../tv/TvService';
+import { SlotMachineGame } from '../../domain/gamecorner/SlotMachine';
+import { RouletteGame } from '../../domain/gamecorner/Roulette';
+import { waldaPhraseInput } from '../../domain/storage/Wallpaper';
 import { updateDewfordTrendsPerDay } from '../../domain/easychat/DewfordTrend';
 import { pokerusDaysPassed } from '../../domain/pokemon/Pokerus';
 import type { IClockPort } from '../ports/driven/IClockPort';
@@ -349,7 +352,7 @@ export class ScriptRunner {
     let messageOpen = false;
     try {
       for (let guard = 0; guard < 2_000; guard++) {
-        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
+        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
         run = step.run;
         this.session.player = step.player;
         this.session.scriptTemps = run.temps;
@@ -643,7 +646,7 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events };
+        const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers };
         if (effect.kind === 'pokemon_storage') await new PokemonStorageFlow(deps).run();
         else await new PlayerPcFlow(deps).run(effect.bedroom);
         return same;
@@ -742,6 +745,46 @@ export class ScriptRunner {
       case 'coins_box':
         if (!opts.silent) await this.presenter.showCoins(effect.amount);
         return same;
+      case 'powder_box':
+        if (!opts.silent) await this.presenter.showBerryPowder(effect.amount);
+        return same;
+      case 'berry_crush_rankings': {
+        // Récords de velocidad del Machaca Bayas por número de jugadores (2..5); es un juego por cable.
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        const records = this.session.requirePlayer().data.berryCrushRecords ?? [];
+        const rows = [0, 1, 2, 3].map((i) => {
+          const speed = records[i] ?? 0;
+          return { label: `${i + 2} JUGADORES`, value: `${(speed / 100).toFixed(2)} veces/s` };
+        });
+        await this.presenter.chooseFromList({ title: 'MACHACA BAYAS: VELOCIDAD', rows, cancellable: true });
+        return same;
+      }
+      case 'walda_naming': {
+        // Escribir la frase (vacía = se queda la que había o, la primera vez, la de por defecto).
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const config = await this.gameConfig();
+        const player = this.session.requirePlayer();
+        const current = player.data.walda ?? { phrase: '', colors: [0, 0] as const, iconId: 0, patternId: 0, unlocked: false };
+        const input = opts.silent ? '' : await this.presenter.askText('', { initial: current.phrase, maxLength: config.wallpapers.walda.length });
+        let result = waldaPhraseInput(current.phrase, input);
+        let phrase = current.phrase;
+        if (result === 2) {
+          if (!current.phrase) phrase = config.wallpapers.walda.defaultPhrase;
+          else result = 1;
+        } else if (result === 0) phrase = input;
+        this.session.player = player.with({ walda: { ...current, phrase } });
+        return { run: (await this.engineReady()).patch(run, { temps: { VAR_0x8004: result }, strVars: { 0: phrase } }), pendingMoves: [], messageOpen: false };
+      }
+      case 'slot_machine':
+      case 'roulette': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const temps = effect.kind === 'roulette' ? await this.playRoulette(effect.table, effect.specialRate) : (await this.playSlots(effect.machine), {});
+        return { run: (await this.engineReady()).patch(run, { temps }), pendingMoves: [], messageOpen: false };
+      }
       case 'heal_party':
         await this.healParty();
         return same;
@@ -1443,6 +1486,15 @@ export class ScriptRunner {
       const items = await this.repository.getAllItems().catch(() => new Map());
       this.decorations = await this.repository.getDecorations().catch(() => null);
       for (const [id, item] of items) this.itemNames.set(id as string, (item as { name: string }).name);
+      // Movimiento de cada MT/MO (BufferTMHMMoveName).
+      const teaches = [...items].filter(([, item]) => (item as Item).effect?.kind === 'teach_move');
+      if (teaches.length > 0) {
+        const moves = await this.repository.getAllMoves().catch(() => new Map());
+        for (const [id, item] of teaches) {
+          const moveId = ((item as Item).effect as { moveId: string }).moveId;
+          this.tmMoveNames.set(id as string, (moves.get(MoveId(moveId)) as { name?: string } | undefined)?.name ?? moveId.toUpperCase().replace(/_/g, ' '));
+        }
+      }
     }
     return this.engine;
   }
@@ -1451,6 +1503,61 @@ export class ScriptRunner {
   private readonly speciesNames = new Map<string, string>();
   private readonly speciesNumbers = new Map<string, number>();
   private readonly itemNames = new Map<string, string>();
+  private readonly tmMoveNames = new Map<string, string>();
+
+  /** Hora local (para la ruleta). */
+  private hour(): number {
+    return new Date(this.clock?.now() ?? Date.now()).getHours();
+  }
+
+  private gameCornerView(pokes: readonly string[] = []): import('../ports/driven/IScriptPresenterPort').GameCornerView {
+    return { sounds: this.config?.gameCorner?.sounds ?? {}, pokeNames: pokes, hour: () => this.hour() };
+  }
+
+  /** Tragaperras: partida con las fichas del jugador; al levantarse se guardan y se cuentan las tiradas. */
+  private async playSlots(machine: number): Promise<void> {
+    const config = await this.gameConfig();
+    const gc = config.gameCorner;
+    if (!gc) return;
+    const player = this.session.requirePlayer();
+    const game = new SlotMachineGame(gc.slots, machine, player.data.coins ?? 0, config.maxCoins, this.random);
+    await this.presenter.playSlotMachine(game, this.gameCornerView());
+    let next = this.session.requirePlayer().with({ coins: game.coins });
+    if (gc.dailySlotsVar) next = next.setVar(gc.dailySlotsVar, Math.min(0xffff, next.getVar(gc.dailySlotsVar) + game.spins));
+    if (game.jackpots > 0) next = next.incrementStat(gc.jackpotStat, game.jackpots);
+    this.session.player = next;
+  }
+
+  /**
+   * Ruleta (PlayRoulette): mensaje de entrada con la apuesta mínima, la partida y al salir
+   * VAR_0x8004 = 1 si ya no llegan las fichas para la apuesta mínima.
+   */
+  private async playRoulette(table: number, specialRate: boolean): Promise<Record<string, number>> {
+    const config = await this.gameConfig();
+    const gc = config.gameCorner;
+    if (!gc) return {};
+    const player = this.session.requirePlayer();
+    const coins = player.data.coins ?? 0;
+    const helpers = gc.roulette.helpers.reduce((flags, species, i) => (player.data.party.some((m) => `SPECIES_${String(m.speciesId).toUpperCase()}` === species) ? flags | (1 << i) : flags), 0);
+    const game = new RouletteGame(gc.roulette, table, specialRate, coins, config.maxCoins, helpers, this.random);
+    const texts = gc.roulette.texts;
+    const fmt = (text: string): string[] => formatScriptText(text, { playerName: player.data.name, rivalName: '', strVars: [String(game.minBet)] });
+    await this.presenter.showCoins(coins);
+    let play = false;
+    if (game.canPlay()) {
+      if (specialRate && table === 1) await this.presenter.showMessage(fmt(texts.specialRate), { ask: 'none' });
+      play = await this.presenter.showMessage(fmt(texts.minimumWager), { ask: 'yesno' });
+    } else await this.presenter.showMessage(fmt(texts.notEnoughCoins), { ask: 'none' });
+    await this.presenter.closeMessage();
+    if (play) {
+      await this.presenter.playRoulette(game, this.gameCornerView(gc.roulette.pokes.map((p) => this.speciesName(p.species))));
+      let next = this.session.requirePlayer().with({ coins: game.coins });
+      if (gc.dailyRouletteVar) next = next.setVar(gc.dailyRouletteVar, Math.min(0xffff, next.getVar(gc.dailyRouletteVar) + game.spins));
+      this.session.player = next;
+    }
+    await this.presenter.showCoins(null);
+    return { VAR_0x8004: (this.session.requirePlayer().data.coins ?? 0) < game.minBet ? 1 : 0 };
+  }
 
   private config: GameConfig | null = null;
   private species: readonly Species[] | null = null;

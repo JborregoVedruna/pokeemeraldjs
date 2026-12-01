@@ -39,6 +39,7 @@ export const scriptsExtractor: Extractor = {
     );
     // Enumeraciones usadas como valores en comparaciones (PC_LOCATION_*).
     for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'PC_LOCATION_OTHER')) defines.set(k, String(v));
+    for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'SCROLL_MULTI_NONE')) defines.set(k, String(v));
     // Intercambios dentro del juego (INGAME_TRADE_*) y modos de chooseboxmon (SELECT_PC_MON_*).
     for (const [k, v] of source.enumValues(source.read('include/constants/trade.h'), 'INGAME_TRADE_SEEDOT')) defines.set(k, String(v));
     for (const [k, v] of source.enumValues(source.read('include/constants/party_menu.h'), 'SELECT_PC_MON_NORMAL')) defines.set(k, String(v));
@@ -159,6 +160,15 @@ export const scriptsExtractor: Extractor = {
         if (value !== undefined && !known.has(m[1] ?? '')) known.set(m[1] ?? '', value);
       }
     }
+    // ITEM_TM_<MOVIMIENTO> = ITEM_TMnn (las genera una macro con FOREACH_TM / FOREACH_HM de tms_hms.h).
+    const tmsHms = source.read('include/constants/tms_hms.h');
+    for (const kind of ['TM', 'HM'] as const) {
+      const list = [...(new RegExp(`#define FOREACH_${kind}\\(F\\)([\\s\\S]*?)\\n\\n`).exec(tmsHms)?.[1] ?? '').matchAll(/F\((\w+)\)/g)].map((m) => m[1] ?? '');
+      list.forEach((move, i) => {
+        const n = known.get(`ITEM_${kind}${String(i + 1).padStart(2, '0')}`);
+        if (n !== undefined && !known.has(`ITEM_${kind}_${move}`)) known.set(`ITEM_${kind}_${move}`, n);
+      });
+    }
     for (const label of Object.values(labels)) {
       if (label.kind !== 'script') continue;
       for (const c of label.commands) {
@@ -266,7 +276,7 @@ const splitArgs = (rest: string): string[] => {
 const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabel>): ScriptArg => {
   if (/^-?(0x[0-9a-fA-F]+|\d+)$/.test(token)) return Number(token);
   if (labels.has(token)) return token;
-  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_)/.test(token)) return token;
+  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_)/.test(token)) return token;
   // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
   const alias = defines.get(token);
   if (alias && /^VAR_\w+$/.test(alias)) return alias;

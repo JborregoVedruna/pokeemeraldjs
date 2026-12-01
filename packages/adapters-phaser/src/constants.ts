@@ -23,6 +23,8 @@ export const REGISTRY_KEYS = {
   pad: 'pokejs.pad',
   /** IAudioPort: las escenas lanzan los efectos al animar (golpes, Poké Ball…). */
   audio: 'pokejs.audio',
+  /** GameApplication: los menús del canvas leen la partida y envían comandos. */
+  app: 'pokejs.app',
 } as const;
 
 /** Duración de un giro en el sitio y del "andar contra la pared". */

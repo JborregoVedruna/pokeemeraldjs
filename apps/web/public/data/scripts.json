@@ -29695,13 +29695,13 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_2",
-            90
+            "DECOR_MUDKIP_DOLL"
           ]
         },
         {
           "op": "checkdecorspace",
           "args": [
-            90
+            "DECOR_MUDKIP_DOLL"
           ]
         },
         {
@@ -29722,7 +29722,7 @@
         {
           "op": "givedecoration",
           "args": [
-            90
+            "DECOR_MUDKIP_DOLL"
           ]
         },
         {
@@ -29828,13 +29828,13 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_2",
-            89
+            "DECOR_TORCHIC_DOLL"
           ]
         },
         {
           "op": "checkdecorspace",
           "args": [
-            89
+            "DECOR_TORCHIC_DOLL"
           ]
         },
         {
@@ -29855,7 +29855,7 @@
         {
           "op": "givedecoration",
           "args": [
-            89
+            "DECOR_TORCHIC_DOLL"
           ]
         },
         {
@@ -29883,13 +29883,13 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_2",
-            88
+            "DECOR_TREECKO_DOLL"
           ]
         },
         {
           "op": "checkdecorspace",
           "args": [
-            88
+            "DECOR_TREECKO_DOLL"
           ]
         },
         {
@@ -29910,7 +29910,7 @@
         {
           "op": "givedecoration",
           "args": [
-            88
+            "DECOR_TREECKO_DOLL"
           ]
         },
         {
@@ -30132,7 +30132,7 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_1",
-            90
+            "DECOR_MUDKIP_DOLL"
           ]
         },
         {
@@ -30215,13 +30215,13 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_2",
-            90
+            "DECOR_MUDKIP_DOLL"
           ]
         },
         {
           "op": "checkdecorspace",
           "args": [
-            90
+            "DECOR_MUDKIP_DOLL"
           ]
         },
         {
@@ -30241,7 +30241,7 @@
         {
           "op": "adddecoration",
           "args": [
-            90
+            "DECOR_MUDKIP_DOLL"
           ]
         },
         {
@@ -30362,13 +30362,13 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_2",
-            89
+            "DECOR_TORCHIC_DOLL"
           ]
         },
         {
           "op": "checkdecorspace",
           "args": [
-            89
+            "DECOR_TORCHIC_DOLL"
           ]
         },
         {
@@ -30388,7 +30388,7 @@
         {
           "op": "adddecoration",
           "args": [
-            89
+            "DECOR_TORCHIC_DOLL"
           ]
         },
         {
@@ -30441,13 +30441,13 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_2",
-            88
+            "DECOR_TREECKO_DOLL"
           ]
         },
         {
           "op": "checkdecorspace",
           "args": [
-            88
+            "DECOR_TREECKO_DOLL"
           ]
         },
         {
@@ -30467,7 +30467,7 @@
         {
           "op": "adddecoration",
           "args": [
-            88
+            "DECOR_TREECKO_DOLL"
           ]
         },
         {
@@ -30517,7 +30517,7 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_1",
-            89
+            "DECOR_TORCHIC_DOLL"
           ]
         },
         {
@@ -30542,7 +30542,7 @@
           "op": "bufferdecorationname",
           "args": [
             "STR_VAR_1",
-            88
+            "DECOR_TREECKO_DOLL"
           ]
         },
         {
@@ -34527,7 +34527,7 @@
         {
           "op": "givedecoration",
           "args": [
-            32
+            "DECOR_BLUE_TENT"
           ]
         },
         {
@@ -34542,7 +34542,7 @@
         {
           "op": "givedecoration",
           "args": [
-            31
+            "DECOR_RED_TENT"
           ]
         },
         {
@@ -36242,7 +36242,7 @@
         {
           "op": "givedecoration",
           "args": [
-            32
+            "DECOR_BLUE_TENT"
           ]
         },
         {
@@ -36257,7 +36257,7 @@
         {
           "op": "givedecoration",
           "args": [
-            31
+            "DECOR_RED_TENT"
           ]
         },
         {
@@ -49875,7 +49875,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "SCROLL_MULTI_BERRY_POWDER_VENDOR"
+            7
           ]
         },
         {
@@ -51535,19 +51535,19 @@
         {
           "op": "hword",
           "args": [
-            95
+            "DECOR_AZURILL_DOLL"
           ]
         },
         {
           "op": "hword",
           "args": [
-            78
+            "DECOR_MARILL_DOLL"
           ]
         },
         {
           "op": "hword",
           "args": [
-            96
+            "DECOR_SKITTY_DOLL"
           ]
         },
         {
@@ -51613,85 +51613,85 @@
         {
           "op": "hword",
           "args": [
-            25
+            "DECOR_RED_BRICK"
           ]
         },
         {
           "op": "hword",
           "args": [
-            27
+            "DECOR_BLUE_BRICK"
           ]
         },
         {
           "op": "hword",
           "args": [
-            26
+            "DECOR_YELLOW_BRICK"
           ]
         },
         {
           "op": "hword",
           "args": [
-            28
+            "DECOR_RED_BALLOON"
           ]
         },
         {
           "op": "hword",
           "args": [
-            29
+            "DECOR_BLUE_BALLOON"
           ]
         },
         {
           "op": "hword",
           "args": [
-            30
+            "DECOR_YELLOW_BALLOON"
           ]
         },
         {
           "op": "hword",
           "args": [
-            51
+            "DECOR_C_LOW_NOTE_MAT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            52
+            "DECOR_D_NOTE_MAT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            53
+            "DECOR_E_NOTE_MAT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            54
+            "DECOR_F_NOTE_MAT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            55
+            "DECOR_G_NOTE_MAT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            56
+            "DECOR_A_NOTE_MAT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            57
+            "DECOR_B_NOTE_MAT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            58
+            "DECOR_C_HIGH_NOTE_MAT"
           ]
         },
         {
@@ -78713,37 +78713,37 @@
         {
           "op": "hword",
           "args": [
-            19
+            "DECOR_RED_PLANT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            20
+            "DECOR_TROPICAL_PLANT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            21
+            "DECOR_PRETTY_FLOWERS"
           ]
         },
         {
           "op": "hword",
           "args": [
-            22
+            "DECOR_COLORFUL_PLANT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            23
+            "DECOR_BIG_PLANT"
           ]
         },
         {
           "op": "hword",
           "args": [
-            24
+            "DECOR_GORGEOUS_PLANT"
           ]
         },
         {
@@ -112890,11 +112890,24 @@
     "ITEM_X_ACCURACY": 126,
     "ITEM_HARBOR_MAIL": 200,
     "ITEM_COIN_CASE": 718,
+    "ITEM_HM_ROCK_SMASH": 687,
+    "ITEM_TM_SHOCK_WAVE": 615,
+    "ITEM_TM_ICE_BEAM": 594,
+    "ITEM_TM_THUNDERBOLT": 605,
+    "ITEM_TM_FLAMETHROWER": 616,
+    "ITEM_TM_PSYCHIC": 610,
+    "ITEM_TM_DOUBLE_TEAM": 613,
+    "DECOR_MUDKIP_DOLL": 90,
+    "DECOR_TORCHIC_DOLL": 89,
+    "DECOR_TREECKO_DOLL": 88,
     "ITEM_ACRO_BIKE": 708,
     "ITEM_MACH_BIKE": 707,
     "MOVE_ROLLOUT": 205,
+    "DECOR_BLUE_TENT": 32,
+    "DECOR_RED_TENT": 31,
     "ITEM_PP_MAX": 72,
     "ITEM_MAGNET": 428,
+    "ITEM_TM_TAUNT": 593,
     "ITEM_SMOKE_BALL": 468,
     "ITEM_HARD_STONE": 437,
     "ITEM_TIMER_BALL": 11,
@@ -112911,6 +112924,7 @@
     "ITEM_RED_SCARF": 413,
     "ITEM_SOOTHE_BELL": 463,
     "ITEM_DEVON_PARTS": 733,
+    "ITEM_TM_THIEF": 627,
     "ITEM_POTION": 28,
     "ITEM_ESCAPE_ROPE": 120,
     "ITEM_DEEP_SEA_SCALE": 398,
@@ -112926,10 +112940,33 @@
     "ITEM_HEAL_POWDER": 41,
     "ITEM_ENERGY_ROOT": 40,
     "ITEM_ENERGY_POWDER": 39,
+    "ITEM_TM_HIDDEN_POWER": 591,
+    "ITEM_TM_SECRET_POWER": 624,
+    "DECOR_AZURILL_DOLL": 95,
+    "DECOR_MARILL_DOLL": 78,
+    "DECOR_SKITTY_DOLL": 96,
+    "DECOR_RED_BRICK": 25,
+    "DECOR_BLUE_BRICK": 27,
+    "DECOR_YELLOW_BRICK": 26,
+    "DECOR_RED_BALLOON": 28,
+    "DECOR_BLUE_BALLOON": 29,
+    "DECOR_YELLOW_BALLOON": 30,
+    "DECOR_C_LOW_NOTE_MAT": 51,
+    "DECOR_D_NOTE_MAT": 52,
+    "DECOR_E_NOTE_MAT": 53,
+    "DECOR_F_NOTE_MAT": 54,
+    "DECOR_G_NOTE_MAT": 55,
+    "DECOR_A_NOTE_MAT": 56,
+    "DECOR_B_NOTE_MAT": 57,
+    "DECOR_C_HIGH_NOTE_MAT": 58,
     "ITEM_SODA_POP": 36,
     "ITEM_SOFT_SAND": 433,
     "ITEM_LETTER": 732,
+    "ITEM_TM_STEEL_WING": 628,
+    "ITEM_HM_FLASH": 686,
     "ITEM_SILK_SCARF": 425,
+    "ITEM_TM_SLUDGE_BOMB": 617,
+    "ITEM_TM_BULK_UP": 589,
     "ITEM_OLD_ROD": 709,
     "ITEM_EXP_SHARE": 461,
     "ITEM_ROOT_FOSSIL": 168,
@@ -112938,13 +112975,25 @@
     "SPECIES_LILEEP": 345,
     "SPECIES_WINGULL": 278,
     "MOVE_ROCK_SMASH": 249,
+    "ITEM_HM_STRENGTH": 685,
     "ITEM_BLACK_GLASSES": 440,
     "ITEM_REPEAT_BALL": 13,
+    "ITEM_HM_CUT": 682,
     "ITEM_QUICK_CLAW": 462,
+    "ITEM_TM_ROCK_TOMB": 620,
     "ITEM_MIRACLE_SEED": 429,
     "ITEM_WAILMER_PAIL": 720,
+    "DECOR_RED_PLANT": 19,
+    "DECOR_TROPICAL_PLANT": 20,
+    "DECOR_PRETTY_FLOWERS": 21,
+    "DECOR_COLORFUL_PLANT": 22,
+    "DECOR_BIG_PLANT": 23,
+    "DECOR_GORGEOUS_PLANT": 24,
+    "ITEM_TM_BULLET_SEED": 590,
     "ITEM_WHITE_HERB": 460,
     "ITEM_CHESTO_BERRY": 515,
+    "ITEM_HM_SURF": 684,
+    "ITEM_TM_FACADE": 623,
     "ITEM_ENIGMA_BERRY_E_READER": 581,
     "MOVE_CUT": 15,
     "SPECIES_CHIKORITA": 152,

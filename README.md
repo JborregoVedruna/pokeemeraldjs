@@ -20,8 +20,8 @@ cosas muy distintas, que cambian por motivos distintos y a ritmos distintos:
 2. **Los datos**: miles de especies, movimientos, mapas, textos y sonidos que ya existen en
    `pokeemerald-expansion`, pero escritos en C, ensamblador y formatos de la GBA.
 3. **La presentación del juego**: dibujar mapas y combates, animar, sonar, leer el teclado.
-4. **La página web**: el marco de consola, los controles táctiles, los paneles de equipo y mochila, el
-   guardado en el navegador y el despliegue.
+4. **La página web**: solo la pantalla del juego a toda la ventana, el mando táctil (en pantallas táctiles), el
+   guardado en el navegador y el despliegue. Título y menús van dentro del juego, como en el original.
 
 Si todo eso viviera junto, cualquier cambio en una parte arrastraría a las demás: no se podría probar
 una fórmula de daño sin arrancar Phaser, ni cambiar de motor gráfico sin reescribir las reglas. La
@@ -137,17 +137,16 @@ Aplicación Astro + Tailwind. Es la que se despliega en GitHub Pages. Hace tres 
 1. **Montar el juego** (`game/bootstrap.ts`): es la *composition root*. Crea los adaptadores concretos
    (repositorio que lee los JSON por `fetch`, guardado en IndexedDB, azar del navegador, Phaser) y se
    los pasa a `createGameApplication` del núcleo.
-2. **UI externa al canvas**: marco de consola, mando táctil, pantalla de inicio y paneles de equipo,
-   mochila y partida. Se comunica con el juego por el bus de comandos y escuchando eventos de dominio,
-   igual que Phaser.
+2. **Mando táctil**: una capa semitransparente sobre el juego, solo en pantallas táctiles. Todo lo demás
+   (título, menú START, equipo, mochila, Pokédex, guardar…) está dentro del canvas (`adapters-phaser/src/menus`).
 3. **Persistencia**: guardado en IndexedDB con respaldo en LocalStorage, con varias ranuras.
 
 Por qué Astro: la página es casi toda estática (HTML y CSS) con una sola parte interactiva, el juego.
 Astro genera HTML estático sin un framework de componentes cargado en el cliente, así que el único
 JavaScript pesado es el del juego. Además genera un sitio estático que GitHub Pages sirve sin servidor.
 
-Por qué Tailwind: los paneles y el marco de consola son estilos sencillos y responsivos (escritorio y
-móvil); Tailwind permite hacerlos sin mantener hojas de estilo aparte.
+Por qué Tailwind: la página es una pantalla completa con el mando táctil encima; Tailwind lo resuelve sin
+hojas de estilo aparte.
 
 Por qué la UI de equipo, mochila y guardado está en HTML y no dentro de Phaser: el HTML ya resuelve
 texto, scroll, accesibilidad y diseño responsivo; hacerlo en el canvas sería reinventarlo.
@@ -300,9 +299,8 @@ viven en `apps/web`:
    y a `createPhaserGame`, y elige partida nueva o cargada. Unas 150 líneas.
 3. **Los datos generados** (`apps/web/public/data` y `assets`), servidos desde tu web.
 
-La UI externa (marco de consola, mando táctil, paneles de equipo, mochila y guardado) también está en
-`apps/web`, pero es opcional: el juego funciona solo con el canvas y el teclado, y tu web puede hacer su
-propia UI enviando comandos al bus y escuchando eventos de dominio.
+Los menús del juego van dentro del canvas (pásale `app` a `createPhaserGame`); `apps/web` solo añade el mando
+táctil. Tu web puede añadir lo que quiera enviando comandos al bus y escuchando eventos de dominio.
 
 Además, `core` por sí solo no depende de nada, así que se podría usar con otro motor gráfico en lugar de
 Phaser implementando sus puertos (`IRendererPort`, `IScriptPresenterPort`, `IAudioPort`).
@@ -401,7 +399,8 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
   pinta NPCs y objetos, y anima lo que decide el dominio: pasos interpolados (andar/correr),
   giros, choques, saltos de bordillo, destello de encuentro y textos de scripts.
 - El jugador y los NPCs son sprites originales dibujados por código (`graphics/CharacterSprites.ts`).
-- Controles: flechas = moverse · X o Mayús = correr · Z / Intro = interactuar · Esc = cancelar.
+- Controles (`input/KeyMap.ts`): flechas o WASD = cruceta · Z / Intro / Espacio = A · X / Esc = B (mantener B o
+  Mayús = correr) · Retroceso / Q = START · C = SELECT.
 - `MovePlayerUseCase` espera a la animación de cada paso: mantener la tecla pulsada da un movimiento fluido.
 - Warps (puertas y alfombras de salida), conexiones entre mapas y fundidos. Si el mapa de destino
   aún no está exportado, se muestra un aviso y el jugador no se mueve.
@@ -602,3 +601,46 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
   tiempo la recoge; al picar hay que pulsar A a tiempo) y se lucha con un Pokémon del grupo de esa caña.
 - **Cuerda Huida**: como Excavar, en mapas de los que se puede escapar; se gasta y lleva a la entrada.
 
+## Historia I, hasta la 3ª medalla (FASE 13)
+
+- **Mapas**: Cueva Granito, Rutas 107–110, Slateport (museo, astillero, casas, tienda de Evaluanombres), Mauville
+  (gimnasio de Erico con sus barreras, Casino, tienda de bicis, casas), Ruta 117, Verdanturf, el Túnel Fervegal hasta su
+  final, la Casa Trampa (entrada, primer acertijo y la sala final), el Barco Abandonado y Nuevo Mauville (entrada).
+- **Bicis** (`GridOverworldEngine`): la Bici Carrera acelera hasta 3 niveles y frena al girar; la Acrobática sube por
+  los raíles y los saltos. Rampas de barro, suelo agrietado (caída a la planta de abajo con `setholewarp`), el reto del
+  Camino Bici con récord y la bici registrada en SELECT.
+- **Dinero, fichas y adornos** en los scripts (`checkmoney`, `addcoins`, `adddecoration`…), con sus cuadros.
+- **Evaluanombres** (cambia el mote y emite su programa de TV), **intercambios con personajes**, **tutor de movimientos**
+  y **el anciano del Centro Pokémon de Mauville** (bardo, hipster, comerciante, cuentacuentos y Giddy).
+- **Casino de Mauville** (`domain/gamecorner`): la tragaperras con las reglas de `slot_machine.c` (sesgos hacia los 7,
+  REEL TIME, rayos, repetición, la máquina que añade hasta 4 casillas al parar y la suerte de cada máquina) y la ruleta
+  de `roulette.c` (multiplicadores por fila y columna, 6 bolas por ronda, Shroomish y Taillow que sacan la bola atascada
+  y ayudan si van en el equipo). Las reglas y los textos los extrae el pipeline (`gameConfig.gameCorner`); los gráficos de
+  los símbolos y los iconos de la ruleta van a `assets/gamecorner/`. Mostradores de fichas, muñecos y MT
+  (`BufferTMHMMoveName`).
+- **Fondos de las cajas del PC y Walda** (`domain/storage/Wallpaper.ts`): opción CAJAS del PC para cambiar el fondo y el
+  nombre de cada caja; la frase de Walda (Rustboro) se valida con el algoritmo de `walda_phrase.c` contra el ID del
+  jugador y desbloquea el grupo FRIENDS.
+- **Otros `special`**: listas con desplazamiento (`ShowScrollableMultichoice`), el vendedor de polvo de bayas de
+  Slateport y los récords del Machaca Bayas (el polvo sale del Machaca Bayas, que es un juego por cable), y los
+  `special` que solo ponen, quitan o miran una flag (pepita de la Casa Trampa, llaves del Barco Abandonado).
+
+
+## Web a pantalla completa y menús dentro del juego
+
+- La página (`apps/web`) muestra solo la pantalla del juego, escalada a toda la ventana con píxeles nítidos. En
+  pantallas táctiles aparece encima el mando (cruceta, A, B, START, SELECT); en ordenador se juega con el teclado
+  (flechas o WASD, ver `input/KeyMap.ts`).
+- Todo lo demás está dentro del canvas, en `MenuScene` y `adapters-phaser/src/menus`, como en Esmeralda:
+  - **Título**: PULSA START, CONTINUAR (con los datos de la partida; con varias ranuras se elige cuál, o se borra),
+    NUEVA PARTIDA (chico o chica y el nombre) y OPCIONES.
+  - **Menú START**: POKéDEX, POKéMON, MOCHILA, POKéNAV (cuando se tienen), la ficha del jugador, GUARDAR, OPCIONES
+    y SALIR.
+  - **Equipo**: el primero en grande y los demás en filas; DATOS (tres páginas), movimientos de campo y CAMBIAR.
+  - **Mochila**: bolsillos con izquierda/derecha; USAR (eligiendo Pokémon, MT con APTO/NO APTO y olvidar un
+    movimiento), REGISTRAR para SELECT y TIRAR (comando `item.toss`).
+  - **Pokédex** (lista, ficha con grito y área), **ficha de entrenador** (anverso y reverso), **guardar** (en una de
+    tres ranuras), **opciones** (velocidad del texto, música y efectos, guardadas en el navegador), **POKéNAV**
+    (mapa y MATCH CALL) y el **sistema de frases**.
+- Cuando se usa algo que pasa en el mundo (un movimiento de campo, la bici, una piedra evolutiva), el menú se aparta
+  mientras dura y vuelve después.

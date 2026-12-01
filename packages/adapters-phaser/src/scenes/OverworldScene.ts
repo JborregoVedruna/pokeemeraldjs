@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import type { GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
+import { MENU_BLOCKING_KEY } from './MenuScene';
 import {
   FRAMES_PER_TILE,
   isObjectVisible,
@@ -113,12 +116,18 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
     const bus = this.registry.get(REGISTRY_KEYS.commandBus) as IGameCommandBus | undefined;
     const pad = (this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined) ?? null;
-    if (bus) this.keyboard = new KeyboardInput(this, bus, pad, (button, source) => dialog.handle(button, source));
+    // Con un menú abierto encima, el mapa no recibe botones.
+    if (bus) this.keyboard = new KeyboardInput(this, bus, pad, (button, source) => this.menuBlocking() || dialog.handle(button, source), (message) => void this.showMessage([message], { ask: 'none' }).then(() => this.closeMessage()));
     this.bus = bus ?? null;
   }
 
+  /** ¿Hay un menú del juego encima (y no está dejando paso al mundo)? */
+  private menuBlocking(): boolean {
+    return this.registry.get(MENU_BLOCKING_KEY) === true;
+  }
+
   override update(_time: number, delta: number): void {
-    this.keyboard?.update();
+    if (!this.menuBlocking()) this.keyboard?.update();
     this.updateDarkness();
     if (this.bike?.visible && this.player) this.bike.setPosition(this.player.x, this.player.y + 1).setDepth(this.player.depth - 1);
     if (this.surfBlob?.visible && this.player) {
@@ -128,7 +137,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.sinceTick += delta;
     if (this.sinceTick >= WORLD_TICK_MS) {
       this.sinceTick = 0;
-      if (this.bus && !this.bus.busy && !this.dialog?.isActive) void this.bus.dispatch({ type: 'world.tick' });
+      if (this.bus && !this.bus.busy && !this.dialog?.isActive && !this.menuBlocking()) void this.bus.dispatch({ type: 'world.tick' });
     }
   }
 
@@ -485,6 +494,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.dialog?.showCoins(amount);
   }
 
+  async showBerryPowder(amount: number | null): Promise<void> {
+    this.dialog?.showBerryPowder(amount);
+  }
+
   async showMoney(amount: number | null): Promise<void> {
     this.dialog?.showMoney(amount);
   }
@@ -770,6 +783,31 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       box.destroy();
       text.destroy();
     }
+  }
+
+  private gameCornerHost(): GameCornerHost {
+    return {
+      scene: this,
+      wait: (ms) => this.wait(ms),
+      setCapture: (fn) => {
+        if (this.dialog) this.dialog.capture = fn;
+      },
+      ask: (text, yesno) => this.showMessage(text.split(/\n\n/), { ask: yesno ? 'yesno' : 'none' }),
+      closeMessage: () => this.closeMessage(),
+      audio: () => this.audio(),
+      loadOnce: (enqueue) => this.loadOnce(enqueue),
+      assetsBase: '',
+    };
+  }
+
+  /** Tragaperras del Casino (ver overworld/GameCorner.ts). */
+  async playSlotMachine(game: SlotMachineGame, view: GameCornerView): Promise<void> {
+    await playSlotMachine(this.gameCornerHost(), game, view);
+  }
+
+  /** Ruleta del Casino. */
+  async playRoulette(game: RouletteGame, view: GameCornerView): Promise<void> {
+    await playRoulette(this.gameCornerHost(), game, view);
   }
 
   /** Escena de intercambio: el Pokémon que se va sale por arriba y el que llega baja. */

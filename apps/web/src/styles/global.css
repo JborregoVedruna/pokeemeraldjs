@@ -1,44 +1,17 @@
 @import "tailwindcss";
 
-@theme {
-  --color-shell: #4b3f8f;
-  --color-shell-dark: #2f2766;
-  --color-shell-light: #6a5cb8;
-  --color-screen: #0f1218;
-  --color-accent: #e8505b;
-  --color-panel: #17151f;
-  --color-panel-soft: #221f2e;
-  --font-pixel: "Press Start 2P", ui-monospace, monospace;
-}
-
-/* El canvas de Phaser escala con FIT; mantenemos píxeles nítidos. */
+/* El canvas de Phaser escala con FIT a toda la ventana; mantenemos píxeles nítidos. */
 #game canvas {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
-/* Iconos del equipo: hoja de 32x64 (2 frames); se muestra el primero. */
-.pkmn-icon {
-  width: 32px;
-  height: 32px;
-  background-size: 32px 64px;
-  background-position: 0 0;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-}
-.pkmn-icon.is-bouncing {
-  animation: icon-bounce 0.5s steps(1) infinite;
-}
-@keyframes icon-bounce {
-  50% { background-position: 0 -32px; }
-}
-
-/* Botones del mando: sin selección ni zoom por doble toque. */
+/* Botones del mando táctil: sin selección ni zoom por doble toque. */
 [data-pad] {
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 [data-pad].is-pressed {
-  filter: brightness(0.8);
+  filter: brightness(1.4);
   transform: translateY(1px);
 }

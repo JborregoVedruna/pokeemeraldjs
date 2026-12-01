@@ -1,4 +1,16 @@
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
+import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
+import type { RouletteGame } from '../../../domain/gamecorner/Roulette';
+
+/** Lo que la escena del Casino necesita además de la partida. */
+export interface GameCornerView {
+  /** Sonidos y fanfarrias (ids de audio). */
+  readonly sounds: Readonly<Record<string, string>>;
+  /** Nombres de los Pokémon del tablero de la ruleta (por columna). */
+  readonly pokeNames: readonly string[];
+  /** Hora local (la ruleta la usa al lanzar la bola). */
+  readonly hour: () => number;
+}
 import type { EasyChatGroup } from '../../../domain/easychat/EasyChat';
 import type { RegionMapData, RegionMapPosition } from '../../../domain/world/RegionMap';
 import type { MovementStep } from '../../../domain/scripting/Movement';
@@ -76,6 +88,8 @@ export interface IScriptPresenterPort {
   showMoney(amount: number | null): Promise<void>;
   /** Cuadro de las fichas del Casino (null = quitarlo). */
   showCoins(amount: number | null): Promise<void>;
+  /** Cuadro del polvo de bayas (null = quitarlo). */
+  showBerryPowder(amount: number | null): Promise<void>;
   /**
    * Pantalla para escribir un nombre (motes). Resuelve con el texto escrito
    * (vacío si se deja en blanco o se cancela).
@@ -107,6 +121,13 @@ export interface IScriptPresenterPort {
    * Devuelve si se ha enganchado. No muestra el mensaje final.
    */
   playFishing(plan: FishingPlan, texts: { readonly bite: string }): Promise<FishingResult>;
+  /**
+   * Tragaperras (slot_machine.c): la escena juega con `game` (meter fichas, STOP en cada
+   * rodillo, REEL TIME y premios) hasta que el jugador se levanta o se queda sin fichas.
+   */
+  playSlotMachine(game: SlotMachineGame, view: GameCornerView): Promise<void>;
+  /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */
+  playRoulette(game: RouletteGame, view: GameCornerView): Promise<void>;
   /** Clima en pantalla (lluvia, tormenta de arena, niebla…; 'none' lo quita). */
   setWeather(weather: string): Promise<void>;
   /** Oscuridad alrededor del jugador (0 = luz normal … 8 = a oscuras); `animate` la abre poco a poco. */

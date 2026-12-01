@@ -1,13 +1,180 @@
 import Phaser from 'phaser';
-import { SCENE_KEYS } from '../constants';
+import type { BattleCatalog, EasyChatRequest, GameApplication, IAudioPort } from '@pokejs/core';
+import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
+import { bindKeys } from '../input/KeyMap';
+import type { InputSource } from '../input/KeyboardInput';
+import type { PadButton, VirtualPad } from '../input/VirtualPad';
+import { DialogBox } from '../overworld/DialogBox';
+import { ButtonQueue } from '../menus/ButtonQueue';
+import { runEasyChat } from '../menus/EasyChatScreen';
+import { runPokenav } from '../menus/PokenavScreen';
+import { runStartMenu } from '../menus/StartMenu';
+import { runNewGameProfile, runTitle, type NewGameProfile, type TitleChoice } from '../menus/TitleScreen';
+import type { MenuContext } from '../menus/ui';
 
-/** Menús dentro del canvas (los paneles ricos viven en la UI de Astro). */
+/** Qué pantalla abre el menú y qué devuelve. */
+export type MenuRequest =
+  | { readonly kind: 'start' }
+  | { readonly kind: 'pokenav' }
+  | { readonly kind: 'easychat'; readonly request: EasyChatRequest }
+  | { readonly kind: 'title' }
+  | { readonly kind: 'newgame' };
+
+export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
+  ? readonly number[] | null
+  : R extends { kind: 'title' }
+    ? TitleChoice
+    : R extends { kind: 'newgame' }
+      ? NewGameProfile
+      : void;
+
+export interface MenuSceneData {
+  readonly request: MenuRequest;
+  readonly done: (result: unknown) => void;
+}
+
+/** Mientras es true, el mapa no recibe botones (hay un menú encima). */
+export const MENU_BLOCKING_KEY = 'pokejs.menuBlocking';
+
+/** Recuerdo del cursor del menú START entre aperturas. */
+const startCursor = { index: 0 };
+
+/**
+ * Menús dentro del canvas (como en el original): menú START, equipo, mochila, Pokédex,
+ * ficha, guardar, opciones, POKéNAV, el sistema de frases y la pantalla de título. Se
+ * superpone a la escena del mapa y se queda con los botones mientras está abierto.
+ */
 export class MenuScene extends Phaser.Scene {
+  private request: MenuRequest = { kind: 'start' };
+  private done: (result: unknown) => void = () => undefined;
+  private dialog: DialogBox | null = null;
+  private readonly queue = new ButtonQueue();
+  private suspended = false;
+
   constructor() {
     super({ key: SCENE_KEYS.menu });
   }
 
+  init(data: MenuSceneData): void {
+    this.request = data?.request ?? { kind: 'start' };
+    this.done = data?.done ?? (() => undefined);
+    this.suspended = false;
+  }
+
   create(): void {
-    this.add.text(8, 8, 'MENÚ', { fontFamily: 'monospace', fontSize: '10px', color: '#ffffff' });
+    const base = this.registry.get(REGISTRY_KEYS.assetsBaseUrl) as string | undefined;
+    if (base) this.load.setBaseURL(base.endsWith('/') ? base : `${base}/`);
+    this.cameras.main.roundPixels = true;
+    this.dialog = new DialogBox(this);
+    const accept = (button: PadButton, source: InputSource): void => {
+      if (this.suspended) return;
+      if (this.dialog?.handle(button, source)) return;
+      this.queue.push(button);
+    };
+    bindKeys(this, (b) => accept(b, 'keyboard'));
+    const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
+    const stopPad = pad?.onPress((b) => accept(b, 'pad'));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopPad?.();
+      this.queue.cancel();
+      this.registry.set(MENU_BLOCKING_KEY, false);
+    });
+    this.registry.set(MENU_BLOCKING_KEY, true);
+    void this.run();
+  }
+
+  private context(): MenuContext {
+    const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
+    const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog;
+    const audio = (this.registry.get(REGISTRY_KEYS.audio) as IAudioPort | undefined) ?? null;
+    const dialog = this.dialog as DialogBox;
+    const scene = this;
+    return {
+      scene,
+      app,
+      catalog,
+      dialog,
+      input: this.queue,
+      audio,
+      asset: (path) => path,
+      load: (enqueue) => this.loadOnce(enqueue),
+      inWorld: async (fn) => {
+        this.suspended = true;
+        this.registry.set(MENU_BLOCKING_KEY, false);
+        this.cameras.main.setVisible(false);
+        try {
+          return await fn();
+        } finally {
+          this.suspended = false;
+          if (this.scene.isActive()) {
+            this.cameras.main.setVisible(true);
+            this.registry.set(MENU_BLOCKING_KEY, true);
+          }
+        }
+      },
+      say: async (message, yesno = false) => {
+        const answer = await dialog.show(message.split('\n\n'), yesno ? 'yesno' : 'none');
+        dialog.close();
+        return answer;
+      },
+      sound: (id) => {
+        const map = { select: 'se_select', cancel: 'se_select', open: 'se_win_open', error: 'se_failure', save: 'se_save' } as const;
+        audio?.playSound(map[id]);
+      },
+    };
+  }
+
+  private async run(): Promise<void> {
+    const ctx = this.context();
+    let result: unknown;
+    try {
+      switch (this.request.kind) {
+        case 'start':
+          ctx.sound('open');
+          await runStartMenu(ctx, startCursor);
+          break;
+        case 'pokenav':
+          await runPokenav(ctx);
+          break;
+        case 'easychat':
+          result = await runEasyChat(ctx, this.request.request);
+          break;
+        case 'title':
+          result = await runTitle(ctx);
+          break;
+        case 'newgame':
+          result = await runNewGameProfile(ctx);
+          break;
+      }
+    } catch (e) {
+      console.error('[menú]', e);
+      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? { gender: 'male', name: 'BRENDAN' } : this.request.kind === 'title' ? { kind: 'new' } : undefined;
+    }
+    if (this.request.kind === 'start') {
+      const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
+      if (app.session.openMenu) await app.commands.dispatch({ type: 'ui.close_menu', menu: 'start' });
+    }
+    const done = this.done;
+    this.scene.stop();
+    done(result);
+  }
+
+  private loadOnce(enqueue: () => void): Promise<void> {
+    enqueue();
+    if (this.load.list.size === 0 && !this.load.isLoading()) return Promise.resolve();
+    return new Promise((resolve) => {
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+      this.load.start();
+    });
   }
 }
+
+/** Abre una pantalla de menú sobre lo que haya y resuelve con su resultado. */
+export const openMenu = <R extends MenuRequest>(game: Phaser.Game, request: R): Promise<MenuResult<R>> =>
+  new Promise((resolve) => {
+    const manager = game.scene;
+    if (manager.isActive(SCENE_KEYS.menu)) manager.stop(SCENE_KEYS.menu);
+    const data: MenuSceneData = { request, done: (r) => resolve(r as MenuResult<R>) };
+    manager.run(SCENE_KEYS.menu, data);
+    manager.bringToTop(SCENE_KEYS.menu);
+  });

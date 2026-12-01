@@ -14,7 +14,8 @@ import {
   type SideId,
 } from '@pokejs/core';
 import { BattleHud } from '../battle/BattleHud';
-import type { VirtualPad } from '../input/VirtualPad';
+import type { PadButton, VirtualPad } from '../input/VirtualPad';
+import { bindKeys } from '../input/KeyMap';
 import { BattleMenu, type MenuOption } from '../battle/BattleMenu';
 import { battleMessage, statChangeText, statusAppliedText, TYPE_LABEL, WEATHER_TEXT } from '../battle/battleTexts';
 import { DEPTH, REGISTRY_KEYS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
@@ -76,35 +77,18 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       .setDepth(DEPTH.ui + 1);
     this.menu = new BattleMenu(this, DEPTH.ui + 10);
 
-    const kb = this.input.keyboard;
-    if (kb) {
-      const K = Phaser.Input.Keyboard.KeyCodes;
-      // Las escenas de Phaser se reutilizan entre combates y conservan sus teclas:
-      // se quitan los oyentes al cerrar para que cada pulsación cuente una sola vez.
-      const keys: Phaser.Input.Keyboard.Key[] = [];
-      const on = (codes: number[], fn: () => void) =>
-        codes.forEach((c) => {
-          const key = kb.addKey(c);
-          key.on('down', fn);
-          keys.push(key);
-        });
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => keys.forEach((k) => k.removeAllListeners('down')));
-      on([K.UP], () => this.menu?.move(0, -1));
-      on([K.DOWN], () => this.menu?.move(0, 1));
-      on([K.LEFT], () => this.menu?.move(-1, 0));
-      on([K.RIGHT], () => this.menu?.move(1, 0));
-      on([K.Z, K.ENTER, K.SPACE], () => this.confirm());
-      on([K.X, K.ESC, K.BACKSPACE], () => this.menu?.cancel());
-    }
-    const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
-    const stopPad = pad?.onPress((button) => {
+    // Teclado (flechas o WASD, A, B…; ver KeyMap.ts) y mando táctil, con el mismo reparto.
+    const onButton = (button: PadButton): void => {
       if (button === 'up') this.menu?.move(0, -1);
       else if (button === 'down') this.menu?.move(0, 1);
       else if (button === 'left') this.menu?.move(-1, 0);
       else if (button === 'right') this.menu?.move(1, 0);
       else if (button === 'a') this.confirm();
       else if (button === 'b') this.menu?.cancel();
-    });
+    };
+    bindKeys(this, onButton);
+    const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
+    const stopPad = pad?.onPress(onButton);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => stopPad?.());
     this.input.on('pointerdown', () => {
       if (!this.menu?.isOpen) this.confirm();

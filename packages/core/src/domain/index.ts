@@ -22,3 +22,4 @@ export * from './decoration/Decoration';
 export * from './mauville/MauvilleOldMan';
 export * from './gamecorner/SlotMachine';
 export * from './gamecorner/Roulette';
+export * from './storage/Wallpaper';
