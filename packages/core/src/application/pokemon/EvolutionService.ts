@@ -1,0 +1,235 @@
+import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
+import { calculateStats } from '../../domain/mechanics/StatCalculator';
+import { expForLevel } from '../../domain/mechanics/Experience';
+import { adjustFriendship } from '../../domain/pokemon/Friendship';
+import { maxPp, type MoveId } from '../../domain/pokemon/Move';
+import { MAX_MOVES, PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
+import type { Species, SpeciesId } from '../../domain/pokemon/Species';
+import { evolutionTarget, splitEvolution, type EvolutionContext, type EvolutionTrigger } from '../../domain/pokemon/Evolution';
+import { markCaught } from '../../domain/pokedex/Pokedex';
+import { timeOfDay } from '../../domain/world/TimeOfDay';
+import { ItemId } from '../../domain/items/Item';
+import type { GameSession } from '../session/GameSession';
+import type { IAudioPort } from '../ports/driven/IAudioPort';
+import type { IClockPort } from '../ports/driven/IClockPort';
+import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
+import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
+import type { IRendererPort } from '../ports/driven/IRendererPort';
+
+/**
+ * Evolución fuera de combate (evolution_scene.c): tras un combate en el que subió de
+ * nivel, con el Caramelo Raro o con una piedra. La escena se puede cancelar con B
+ * (salvo con piedras); después aprende los movimientos de su nueva forma.
+ */
+export class EvolutionService {
+  constructor(
+    private readonly session: GameSession,
+    private readonly data: IDataRepositoryPort,
+    private readonly presenter: IRendererPort,
+    private readonly events: IEventPublisherPort,
+    private readonly audio: IAudioPort,
+    private readonly clock: IClockPort | null = null,
+  ) {}
+
+  private config: GameConfig | null = null;
+
+  private async gameConfig(): Promise<GameConfig> {
+    this.config ??= await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    return this.config;
+  }
+
+  /** Contexto de las condiciones (hora, zona, equipo, mochila…). */
+  async context(): Promise<EvolutionContext> {
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
+    const [moves, items] = await Promise.all([this.data.getAllMoves(), this.data.getAllItems().catch(() => new Map())]);
+    const hour = new Date(this.clock?.now() ?? Date.now()).getHours();
+    return {
+      timeOfDay: timeOfDay(hour, config.timesOfDay),
+      region: config.region,
+      mapSection: this.session.currentMap?.data.regionMapSection ?? null,
+      mapId: this.session.currentMap?.id ?? null,
+      party: player.data.party,
+      bagCount: (itemId) => player.inventory.quantityOf(ItemId(itemId)),
+      moveType: (moveId) => moves.get(moveId as MoveId)?.type,
+      holdEffect: (itemId) => (items.get(itemId as never) as { holdEffect?: string } | undefined)?.holdEffect,
+    };
+  }
+
+  /** ¿Puede evolucionar con este desencadenante? (sin animar nada) */
+  async target(mon: PokemonData, trigger: EvolutionTrigger): Promise<SpeciesId | null> {
+    const species = await this.data.getSpecies(mon.speciesId).catch(() => null);
+    return species ? evolutionTarget(mon, species, trigger, await this.context()) : null;
+  }
+
+  /** Tras un combate o el Caramelo Raro: evolucionan los que lo cumplen, uno tras otro. */
+  async afterLevelUp(uids: readonly PokemonUid[]): Promise<void> {
+    for (const uid of uids) {
+      const mon = this.session.requirePlayer().data.party.find((p) => p.uid === uid);
+      if (!mon || mon.currentHp <= 0) continue;
+      const into = await this.target(mon, { kind: 'level_up' });
+      if (into) await this.evolve(uid, into, true);
+    }
+  }
+
+  /** Caramelo Raro (ItemUseOutOfBattle_RareCandy): sube un nivel, aprende y puede evolucionar. */
+  async rareCandy(uid: PokemonUid): Promise<boolean> {
+    const player = this.session.requirePlayer();
+    const index = player.data.party.findIndex((p) => p.uid === uid);
+    const mon = player.data.party[index];
+    if (!mon || mon.level >= 100) return false;
+    const species = await this.data.getSpecies(mon.speciesId);
+    const level = mon.level + 1;
+    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, level, mon.nature, species.id === 'shedinja');
+    const raised = adjustFriendship({
+      ...mon,
+      level,
+      experience: Math.max(mon.experience, expForLevel(species.growthRate, level)),
+      stats,
+      currentHp: mon.currentHp === 0 ? 0 : Math.min(stats.hp, mon.currentHp + (stats.hp - mon.stats.hp)),
+    }, 'grow_level', { mapSection: this.session.currentMap?.data.regionMapSection ?? null });
+    const updated = player.withParty(player.data.party.map((p, i) => PokemonInstance.create(i === index ? raised : p)));
+    if (!updated.ok) return false;
+    this.session.player = updated.value;
+    const config = await this.gameConfig();
+    if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
+    await this.presenter.showMessage([`¡${mon.nickname ?? species.name.toUpperCase()} ha subido al nivel ${level}!`], { ask: 'none' });
+    await this.presenter.closeMessage();
+    for (const learn of species.levelUpMoves.filter((m) => m.level === level)) await this.learnMove(uid, learn.moveId);
+    await this.afterLevelUp([uid]);
+    this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+    return true;
+  }
+
+  /** Piedras evolutivas: devuelve si ha evolucionado. */
+  async withItem(uid: PokemonUid, itemId: string): Promise<boolean> {
+    const mon = this.session.requirePlayer().data.party.find((p) => p.uid === uid);
+    if (!mon) return false;
+    const into = await this.target(mon, { kind: 'item', itemId });
+    if (!into) return false;
+    return this.evolve(uid, into, false);
+  }
+
+  /** Escena de evolución y cambio de especie; devuelve false si se cancela. */
+  async evolve(uid: PokemonUid, into: SpeciesId, canStop: boolean): Promise<boolean> {
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
+    const index = player.data.party.findIndex((p) => p.uid === uid);
+    const mon = player.data.party[index];
+    if (!mon) return false;
+    const [from, to] = await Promise.all([this.data.getSpecies(mon.speciesId), this.data.getSpecies(into)]);
+    const name = mon.nickname ?? from.name.toUpperCase();
+    if (config.audio.evolution) this.audio.playMusic(config.audio.evolution);
+    await this.presenter.showMessage([`¿Qué? ¡${name} está evolucionando!`], { ask: 'none' });
+    await this.presenter.closeMessage();
+    const done = await this.presenter.playEvolution(from.id, to.id, canStop);
+    if (!done) {
+      await this.presenter.showMessage([`¿Eh? ¡${name} ha dejado de evolucionar!`], { ask: 'none' });
+      await this.presenter.closeMessage();
+      return false;
+    }
+    const evolved = this.evolvedData(mon, from, to);
+    const party = player.data.party.map((p, i) => (i === index ? evolved : p));
+    const updated = player.withParty(party.map((p) => PokemonInstance.create(p)));
+    if (!updated.ok) return false;
+    this.session.player = markCaught(updated.value, to.id);
+    const ctx = await this.context();
+    if (config.audio.evolved) void this.audio.playFanfare(config.audio.evolved);
+    await this.presenter.showMessage([`¡Enhorabuena! ¡Tu ${name} ha evolucionado en ${to.name.toUpperCase()}!`], { ask: 'none' });
+    await this.presenter.closeMessage();
+    // Movimientos de evolución (nivel 0) y los de su nivel actual en la nueva forma.
+    for (const learn of to.levelUpMoves.filter((m) => m.level === 0 || m.level === evolved.level)) {
+      await this.learnMove(uid, learn.moveId);
+    }
+    // Nincada: si hay hueco y una Poké Ball, aparece también Shedinja.
+    const split = splitEvolution(mon, from, to.id, ctx);
+    if (split) {
+      // La condición de la mochila (IF_BAG_ITEM_COUNT, una Poké Ball) es la Ball que se gasta.
+      const ball = split.conditions?.find((c) => c.kind === 'bag_item_count');
+      await this.addSplit(evolved, split.into, ball?.kind === 'bag_item_count' ? ball.itemId : null);
+    }
+    this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+    this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
+    return true;
+  }
+
+  /** Nueva especie: estadísticas recalculadas, misma habilidad por posición, PS perdidos conservados. */
+  private evolvedData(mon: PokemonData, from: Species, to: Species): PokemonData {
+    const stats = calculateStats(to.baseStats, mon.ivs, mon.evs, mon.level, mon.nature, to.id === 'shedinja');
+    const slot = Math.max(0, from.abilities.indexOf(mon.abilityId));
+    const abilityId = mon.abilityId === from.hiddenAbility && to.hiddenAbility ? to.hiddenAbility : to.abilities[slot] ?? to.abilities[0] ?? mon.abilityId;
+    const lost = mon.stats.hp - mon.currentHp;
+    return { ...mon, speciesId: to.id, stats, abilityId, currentHp: Math.max(mon.currentHp > 0 ? 1 : 0, stats.hp - lost) };
+  }
+
+  private async addSplit(parent: PokemonData, speciesId: SpeciesId, ball: string | null): Promise<void> {
+    const player = this.session.requirePlayer();
+    if (player.data.party.length >= 6 || (ball && player.inventory.quantityOf(ItemId(ball)) < 1)) return;
+    const species = await this.data.getSpecies(speciesId);
+    const stats = calculateStats(species.baseStats, parent.ivs, parent.evs, parent.level, parent.nature, speciesId === 'shedinja');
+    // CreateShedinja: copia del Pokémon sin mote ni objeto, con su Poké Ball.
+    const copy: PokemonData = {
+      ...parent,
+      uid: `${parent.uid}-split` as PokemonUid,
+      speciesId,
+      nickname: null,
+      heldItemId: null,
+      stats,
+      currentHp: stats.hp,
+      status: { kind: 'none' },
+      abilityId: species.abilities[0] ?? parent.abilityId,
+      caughtBall: ball ?? parent.caughtBall,
+    };
+    let base = player;
+    if (ball) {
+      const item = await this.data.getItem(ItemId(ball)).catch(() => null);
+      const removed = item ? player.inventory.remove(item.pocket, item.id) : null;
+      if (!removed?.ok) return;
+      base = player.withInventory(removed.value);
+    }
+    const updated = base.withParty([...base.party, PokemonInstance.create(copy)]);
+    if (updated.ok) this.session.player = markCaught(updated.value, speciesId);
+  }
+
+  /**
+   * Aprender un movimiento fuera de combate: si ya tiene 4, se pregunta cuál olvidar
+   * (o no aprenderlo), como tras subir de nivel o evolucionar.
+   */
+  async learnMove(uid: PokemonUid, moveId: MoveId): Promise<void> {
+    const player = this.session.requirePlayer();
+    const index = player.data.party.findIndex((p) => p.uid === uid);
+    const mon = player.data.party[index];
+    if (!mon || mon.moves.some((m) => m.moveId === moveId)) return;
+    const move = await this.data.getMove(moveId).catch(() => null);
+    if (!move) return;
+    const config = await this.gameConfig();
+    const name = mon.nickname ?? (await this.data.getSpecies(mon.speciesId)).name.toUpperCase();
+    const slot = { moveId, pp: maxPp(move, 0), ppUps: 0 };
+    let moves = mon.moves;
+    if (moves.length < MAX_MOVES) moves = [...moves, slot];
+    else {
+      const forget = await this.presenter.showMessage([`${name} quiere aprender ${move.name.toUpperCase()}, pero ya conoce cuatro movimientos.`, `¿Olvidar uno para aprender ${move.name.toUpperCase()}?`], { ask: 'yesno' });
+      if (!forget) {
+        await this.presenter.showMessage([`${name} no ha aprendido ${move.name.toUpperCase()}.`], { ask: 'none' });
+        await this.presenter.closeMessage();
+        return;
+      }
+      const names = await Promise.all(moves.map((m) => this.data.getMove(m.moveId).then((x) => x.name.toUpperCase()).catch(() => String(m.moveId))));
+      const choice = await this.presenter.choose('¿Qué movimiento olvidar?', names, { cancellable: true });
+      const forgotten = moves[choice];
+      if (choice < 0 || !forgotten || config.unforgettableMoves.includes(String(forgotten.moveId))) {
+        await this.presenter.showMessage([`${name} no ha aprendido ${move.name.toUpperCase()}.`], { ask: 'none' });
+        await this.presenter.closeMessage();
+        return;
+      }
+      await this.presenter.showMessage([`1, 2 y… ¡Puf! ${name} ha olvidado ${names[choice] ?? ''}.`], { ask: 'none' });
+      moves = moves.map((m, i) => (i === choice ? slot : m));
+    }
+    const party = player.data.party.map((p, i) => PokemonInstance.create(i === index ? { ...p, moves } : p));
+    const updated = player.withParty(party);
+    if (updated.ok) this.session.player = updated.value;
+    if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
+    await this.presenter.showMessage([`¡${name} ha aprendido ${move.name.toUpperCase()}!`], { ask: 'none' });
+    await this.presenter.closeMessage();
+  }
+}

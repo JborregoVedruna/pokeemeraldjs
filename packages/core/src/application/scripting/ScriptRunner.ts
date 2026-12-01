@@ -1,0 +1,1618 @@
+import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type MetatileRemap } from '../../domain/config/GameConfig';
+import { BerryService } from '../berries/BerryService';
+import { EasyChatFlow } from '../easychat/EasyChatFlow';
+import { MauvilleOldManService } from '../mauville/MauvilleOldManService';
+import { resetOldManDaily } from '../../domain/mauville/MauvilleOldMan';
+import { TvService } from '../tv/TvService';
+import { updateDewfordTrendsPerDay } from '../../domain/easychat/DewfordTrend';
+import { pokerusDaysPassed } from '../../domain/pokemon/Pokerus';
+import type { IClockPort } from '../ports/driven/IClockPort';
+import { PokenavService } from '../pokenav/PokenavService';
+import { PlayerPcFlow, PokemonStorageFlow } from '../pc/PcFlows';
+import * as Storage from '../../domain/storage/PokemonStorage';
+import { MartFlow } from '../shop/MartFlow';
+import type { WildEncounter } from '../../domain/services/OverworldEngine';
+import type { OverworldEngine } from '../../domain/services/OverworldEngine';
+import type { PokemonFactory } from '../../domain/services/PokemonFactory';
+import { PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
+import { SpeciesId, type Species } from '../../domain/pokemon/Species';
+import { formatScriptText } from '../../domain/scripting/ScriptText';
+import { markCaught, pokedexRatingIndex, pokedexSummary } from '../../domain/pokedex/Pokedex';
+import { ItemId, type Pocket } from '../../domain/items/Item';
+import type { DecorationData } from '../../domain/decoration/Decoration';
+import { MoveId, maxPp } from '../../domain/pokemon/Move';
+import { natureFromPersonality } from '../../domain/pokemon/Nature';
+import type { MovementStep } from '../../domain/scripting/Movement';
+import { ScriptEngine, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
+import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
+import { DIRECTION_DELTA, oppositeDirection, type Direction } from '../../domain/world/Direction';
+import { TrainerId, trainerFlag, type Trainer } from '../../domain/trainer/Trainer';
+import type { BattleOutcome } from '../../domain/battle/BattleTypes';
+import type { Item } from '../../domain/items/Item';
+import { TilePosition } from '../../domain/world/TilePosition';
+import { isSurfable } from '../../domain/world/TileBehavior';
+import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
+import { isOnBike } from '../../domain/player/PlayerState';
+import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
+import { isObjectVisible, type MetatileChange } from '../../domain/world/WorldMap';
+import { ok, err, domainError, type Result } from '../../shared/Result';
+import type { FieldEffect } from '../../domain/scripting/ScriptEngine';
+import type { MapId, WorldMap } from '../../domain/world/WorldMap';
+import type { GameSession } from '../session/GameSession';
+import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
+import type { IAudioPort } from '../ports/driven/IAudioPort';
+import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
+import type { IRandomPort } from '../ports/driven/IRandomPort';
+import type { IRendererPort } from '../ports/driven/IRendererPort';
+import type { PresenterTarget } from '../ports/driven/IScriptPresenterPort';
+
+type HealPoint = { readonly mapId: string; readonly x: number; readonly y: number };
+
+const FRAME_MS = 1000 / 60;
+/** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
+/** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
+const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw: 3, fled: 4, opponent_fled: 6, caught: 7 };
+
+const NICKNAME_LENGTH = 10;
+
+export interface StartScriptedBattle {
+  (encounter: WildEncounter, options: { readonly canEscape: boolean }): Promise<boolean>;
+}
+
+/** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
+export interface StartTrainerBattle {
+  (trainer: Trainer): Promise<boolean>;
+}
+
+const speciesIdOf = (constant: string): string => constant.replace(/^SPECIES_/, '').toLowerCase();
+
+
+/**
+ * Ejecuta scripts de eventos: conecta el ScriptEngine (puro) con la sesión,
+ * el presentador (Phaser) y el resto de casos de uso (combates, warps…).
+ */
+export class ScriptRunner {
+  private engine: ScriptEngine | null = null;
+  private data: ScriptData | null = null;
+  private running = false;
+
+  constructor(
+    private readonly session: GameSession,
+    private readonly repository: IDataRepositoryPort,
+    private readonly presenter: IRendererPort,
+    private readonly overworld: OverworldEngine,
+    private readonly factory: PokemonFactory,
+    private readonly random: IRandomPort,
+    private readonly events: IEventPublisherPort,
+    private readonly startBattle: StartScriptedBattle,
+    private readonly audio: IAudioPort,
+    private readonly startTrainerBattle: StartTrainerBattle = async () => false,
+    private readonly clock: IClockPort | null = null,
+  ) {
+    this.berries = new BerryService(session, repository, presenter, random, events, clock);
+    this.easyChat = new EasyChatFlow(session, repository, presenter, random);
+    this.oldMan = new MauvilleOldManService(session, repository, presenter, random);
+    this.tv = new TvService(session, repository, presenter, random);
+  }
+
+  /** Árboles de bayas (crecimiento y specials de BerryTreeScript). */
+  private readonly berries: BerryService;
+  /** Sistema de frases y frase de moda de Dewford. */
+  private readonly easyChat: EasyChatFlow;
+  private readonly oldMan: MauvilleOldManService;
+  /** Televisión. */
+  private readonly tv: TvService;
+
+  /** La pantalla quedó en negro por un fadescreen y aún no ha vuelto. */
+  private screenFaded = false;
+  private pendingFanfare: Promise<void> | null = null;
+  private pendingCry: Promise<void> | null = null;
+
+  /** Vuelve a sonar la música del mapa actual (al entrar en él o al acabar un combate). */
+  playMapMusic(): void {
+    // Haciendo Surf suena su música en vez de la del mapa (como en el original).
+    const mode = this.session.player?.data.movementMode;
+    const surfMusic = mode === 'surf' ? this.config?.field.surfMusic : undefined;
+    // En bici suena la música de la bici (Overworld_SetSavedMusic(MUS_CYCLING) de bike.c).
+    const bikeMusic = mode && isOnBike(mode) ? this.config?.field.bikeMusic : undefined;
+    const music = surfMusic || bikeMusic || this.session.currentMap?.data.music;
+    if (music) this.audio.playMusic(music);
+    else this.audio.stopMusic(500);
+  }
+
+  get isRunning(): boolean {
+    return this.running;
+  }
+
+  // -------------------------------------------------------- ciclo del mapa
+
+  /** Antes de dibujar un mapa: objetos según flags y script ON_TRANSITION. Devuelve el mapa efectivo. */
+  async prepareMap(map: WorldMap): Promise<WorldMap> {
+    const player = this.session.requirePlayer();
+    this.session.currentMap = map;
+    this.session.rememberOutdoor();
+    const config = await this.gameConfig();
+    // Flags temporales (Fuerza, FLAG_TEMP_*…) que se borran al cambiar de mapa.
+    const cleared = player.data.flags.filter((f) => clearedOnMapChange(config, f));
+    let arrived = cleared.length > 0 ? player.with({ flags: player.data.flags.filter((f) => !cleared.includes(f)) }) : player;
+    // Modo de movimiento según el mapa: bajo el agua se bucea; al emerger o salir del agua se nada o se anda.
+    const tile = map.contains(arrived.position) ? map.tileAt(arrived.position) : null;
+    const mode = arrived.data.movementMode;
+    if (map.data.mapType === 'underwater') arrived = arrived.with({ movementMode: 'underwater' });
+    // Donde no se puede ir en bici, se baja de ella (al entrar en casas, cuevas sin ciclismo…).
+    else if (isOnBike(mode) && !map.data.allowCycling) arrived = arrived.with({ movementMode: 'walk' });
+    else if ((mode === 'underwater' || mode === 'surf') && tile) arrived = arrived.with({ movementMode: isSurfable(tile.behavior) ? 'surf' : 'walk' });
+    if (arrived !== player) this.session.player = arrived;
+    this.session.resetObjects(map, arrived);
+    // Lo que pasa al pisar (setstepcallback) y los agujeros (setholewarp) son de cada mapa.
+    this.session.stepCallback = null;
+    this.session.crackedPending = [];
+    this.session.holeWarp = null;
+    this.session.bikeSpeed = 0;
+    // Mapas a oscuras: sin Destello, el máximo de oscuridad (SetDefaultFlashLevel de overworld.c).
+    if (map.data.requiresFlash) this.session.flashLevel = config.field.flashFlag && arrived.hasFlag(config.field.flashFlag) ? 1 : config.field.darkFlashLevel;
+    this.dailyEvents(config);
+    await this.tv.onMapLoaded();
+    await this.berries.update();
+    this.session.scriptTemps = {};
+    const scripts = (await this.load()).mapScripts[map.id];
+    if (scripts?.onTransition) await this.execute(scripts.onTransition, null, { silent: true });
+    // ON_LOAD: preparan la disposición del mapa (puertas abiertas, casillas cambiadas…).
+    if (scripts?.onLoad) await this.execute(scripts.onLoad, null, { silent: true });
+    // ON_RESUME: también al cargar el mapa (y al volver de un combate): pasos especiales, agujeros…
+    if (scripts?.onResume) await this.execute(scripts.onResume, null, { silent: true });
+    // Un setweather de ON_TRANSITION se aplica al cargar el mapa, sin doweather (como pokeemerald).
+    if (this.session.queuedWeather !== null) {
+      this.session.weather = this.session.queuedWeather;
+      this.session.queuedWeather = null;
+    }
+    this.playMapMusic();
+    return this.session.effectiveMap();
+  }
+
+  /**
+   * Sucesos diarios (DoDailyEvents de clock.c) al cambiar de día: se borran las flags
+   * diarias, cambian las frases de moda de Dewford y avanza el Pokérus.
+   */
+  private dailyEvents(config: GameConfig): void {
+    const now = new Date(this.clock?.now() ?? Date.now());
+    const today = Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
+    let player = this.session.requirePlayer();
+    const last = player.data.lastDailyUpdate;
+    if (last === undefined || today <= last) {
+      if (last === undefined) this.session.player = player.with({ lastDailyUpdate: today });
+      return;
+    }
+    const days = today - last;
+    const prefix = config.dailyFlagPrefix;
+    if (prefix) player = player.with({ flags: player.data.flags.filter((f) => !f.startsWith(prefix)) });
+    if (player.data.dewfordTrends?.length) player = player.with({ dewfordTrends: updateDewfordTrendsPerDay(player.data.dewfordTrends, days, this.random) });
+    player = player.with({ party: pokerusDaysPassed(player.data.party, days), lastDailyUpdate: today });
+    // ResetMauvilleOldManFlag: el anciano de Mauville vuelve a cantar, enseñar, intercambiar o grabar.
+    if (player.data.oldMan) player = player.with({ oldMan: resetOldManDaily(player.data.oldMan) });
+    this.session.player = this.tv.daily(player, days);
+  }
+
+  /**
+   * Lo que pasa en cada paso (sPerStepCallbacks de field_tasks.c). Suelo agrietado: el que se
+   * deja atrás se hunde; pisarlo sin ir a toda velocidad con la Bici Carrera, o pisar un
+   * agujero, pone a 0 la variable de caída (y el script ON_FRAME del mapa hace caer).
+   */
+  async afterStep(previousBikeSpeed: number): Promise<void> {
+    if (this.session.stepCallback !== 'STEP_CB_CRACKED_FLOOR') return;
+    const config = (await this.gameConfig()).field.crackedFloor;
+    if (!config) return;
+    const player = this.session.requirePlayer();
+    const map = this.session.effectiveMap();
+    const holes: MetatileChange[] = [];
+    this.session.crackedPending = this.session.crackedPending.filter((p) => {
+      if (p.x === player.position.x && p.y === player.position.y) return true;
+      const current = this.metatileAt(p.x, p.y);
+      const hole = current !== undefined ? config.holes[String(current)] ?? config.defaultHole : undefined;
+      if (hole !== undefined) holes.push({ x: p.x, y: p.y, metatile: hole, impassable: false });
+      return false;
+    });
+    if (holes.length > 0) {
+      for (const h of holes) this.session.tileOverrides.set(`${h.x},${h.y}`, h);
+      const raw = this.session.requireMap();
+      await this.presenter.setMetatiles(holes.map((c) => ({ ...c, above: raw.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+    }
+    const behavior = map.tileAt(player.position).behavior;
+    const fastest = player.data.movementMode === 'mach_bike' && previousBikeSpeed >= 2;
+    if (behavior === 'cracked_floor_hole' || (behavior === 'cracked_floor' && !fastest)) {
+      this.session.player = player.setVar(config.variable, 0);
+    }
+    if (behavior === 'cracked_floor' && !this.session.crackedPending.some((p) => p.x === player.position.x && p.y === player.position.y)) {
+      this.session.crackedPending.push({ x: player.position.x, y: player.position.y });
+    }
+  }
+
+  /** Tras dibujar el mapa (o tras cada paso): tablas ON_WARP_INTO y ON_FRAME. */
+  async afterEnter(): Promise<void> {
+    const scripts = (await this.load()).mapScripts[this.session.requireMap().id];
+    const entry = scripts ? this.firstMatching(scripts.onWarpInto) : null;
+    if (entry) await this.execute(entry.script, null, { silent: true });
+    await this.checkFrameScripts();
+  }
+
+  /** Ejecuta los scripts de la tabla ON_FRAME cuya variable coincide (cada uno debe cambiarla). */
+  async checkFrameScripts(): Promise<boolean> {
+    if (this.running || this.session.mode !== 'overworld') return false;
+    const scripts = (await this.load()).mapScripts[this.session.requireMap().id];
+    if (!scripts) return false;
+    let ran = false;
+    for (let guard = 0; guard < 8; guard++) {
+      const entry = this.firstMatching(scripts.onFrame);
+      if (!entry) break;
+      const before = this.session.requirePlayer().getVar(entry.variable);
+      await this.run(entry.script);
+      ran = true;
+      if (this.session.requirePlayer().getVar(entry.variable) === before || this.session.suspendedScript) break;
+    }
+    return ran;
+  }
+
+  /** Disparador por coordenada en la casilla actual (al llegar por una conexión). */
+  async checkCoordTrigger(): Promise<boolean> {
+    const script = this.overworld.coordScriptAt(this.session.requirePlayer(), this.session.effectiveMap());
+    if (!script) return false;
+    await this.run(script);
+    return true;
+  }
+
+  // ------------------------------------------------------------- ejecución
+
+  async run(label: string, triggeredBy: number | null = null): Promise<void> {
+    await this.execute(label, triggeredBy, { silent: false });
+  }
+
+  /**
+   * Al volver de un combate: si se perdió, se reaparece en el último lugar de
+   * curación; si era de entrenador y se ganó, queda marcado como derrotado y el
+   * script sigue según su trainerbattle (terminar, continuar o saltar).
+   */
+  async afterBattle(outcome: BattleOutcome | null): Promise<void> {
+    this.session.lastBattleOutcome = outcome?.kind ?? null;
+    const pending = this.session.pendingTrainerBattle;
+    this.session.pendingTrainerBattle = null;
+    if (outcome?.kind === 'lose') {
+      this.session.suspendedScript = null;
+      await this.whiteOut();
+      return;
+    }
+    if (pending) {
+      if (outcome?.kind === 'win') this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.trainerId));
+      const run = this.session.suspendedScript;
+      if (run) this.session.suspendedScript = (await this.engineReady()).afterTrainerBattle(run, pending.after);
+    }
+    this.playMapMusic();
+    // ON_RESUME del mapa al volver al campo (CB2_ReturnToField).
+    const mapScripts = this.session.currentMap ? (await this.load()).mapScripts[this.session.currentMap.id] : undefined;
+    if (mapScripts?.onResume) await this.execute(mapScripts.onResume, null, { silent: true });
+    await this.resume();
+  }
+
+  /**
+   * Tras cada paso: si un entrenador ve al jugador, aparece la "!", se acerca
+   * hasta quedar al lado y empieza su script (trainer_see.c).
+   */
+  async checkTrainerSight(): Promise<boolean> {
+    if (this.running || this.session.mode !== 'overworld' || this.session.suspendedScript) return false;
+    const player = this.session.requirePlayer();
+    const sighting = this.overworld.findSpottingTrainer(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)));
+    if (!sighting) return false;
+    const { trainer, distance, direction } = sighting;
+    const data = await this.repository.getTrainer(TrainerId(trainer.trainerId)).catch(() => null);
+    if (!data) return false;
+    if (data.encounterMusic) this.audio.playMusic(data.encounterMusic);
+    await this.presenter.moveObject(trainer.localId, [{ kind: 'emote', emote: 'exclamation' }]);
+    const steps: MovementStep[] = Array.from({ length: distance - 1 }, () => ({ kind: 'walk', direction, speed: 'normal' }));
+    if (steps.length > 0) {
+      this.applySteps(trainer.localId, steps);
+      await this.presenter.moveObject(trainer.localId, steps);
+    }
+    const facing = oppositeDirection(direction);
+    this.setFacing('player', facing);
+    await this.presenter.faceObject('player', facing);
+    if (trainer.scriptId) await this.run(trainer.scriptId, trainer.localId);
+    return true;
+  }
+
+  /** Continúa el script pausado (tras el combate de la elección de inicial). */
+  async resume(): Promise<void> {
+    const run = this.session.suspendedScript;
+    if (!run) return;
+    this.session.suspendedScript = null;
+    await this.ensureVisible();
+    await this.loop(run, { silent: false });
+    await this.checkFrameScripts();
+  }
+
+  private async execute(label: string, triggeredBy: number | null, opts: { silent: boolean }): Promise<void> {
+    const engine = await this.engineReady();
+    if (!engine.has(label)) return;
+    await this.loop(engine.start(label, triggeredBy, this.session.scriptTemps), opts, label);
+  }
+
+  private async loop(initial: ScriptRun, opts: { silent: boolean }, label = initial.stack[0]?.label ?? ''): Promise<void> {
+    const engine = await this.engineReady();
+    const config = await this.gameConfig();
+    const species = await this.allSpecies();
+    const pokedex = () => pokedexSummary(this.session.requirePlayer(), species, config.regionalDexSize);
+    const wasRunning = this.running;
+    this.running = true;
+    const partyBefore = this.session.requirePlayer().data.party;
+    const inventoryBefore = this.session.requirePlayer().data.inventory;
+    const dataBefore = this.session.requirePlayer().data;
+    let run = initial;
+    let pendingMoves: Promise<void>[] = [];
+    let messageOpen = false;
+    try {
+      for (let guard = 0; guard < 2_000; guard++) {
+        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
+        run = step.run;
+        this.session.player = step.player;
+        this.session.scriptTemps = run.temps;
+        const effect = step.effect;
+        if (!effect) break;
+        const outcome = await this.perform(effect, run, pendingMoves, messageOpen, opts);
+        pendingMoves = outcome.pendingMoves;
+        messageOpen = outcome.messageOpen;
+        run = outcome.run;
+        if (outcome.suspend) {
+          this.session.suspendedScript = run;
+          return;
+        }
+        if (run.done) break;
+      }
+      await Promise.all(pendingMoves);
+      if (messageOpen) await this.presenter.closeMessage();
+      if (!opts.silent) await this.ensureVisible();
+    } finally {
+      this.running = wasRunning;
+      const player = this.session.requirePlayer();
+      if (player.data.party !== partyBefore) this.events.publish({ type: 'party.changed', party: player.data.party });
+      // Cualquier cambio (objetos, dinero, medallas, flags…) se anuncia para la interfaz.
+      if (player.data !== dataBefore || player.data.inventory !== inventoryBefore) {
+        this.events.publish({ type: 'player.updated', player: player.toJSON() });
+      }
+      if (!this.session.suspendedScript) this.events.publish({ type: 'script.finished', scriptId: label });
+    }
+  }
+
+  private async perform(
+    effect: ScriptEffect,
+    run: ScriptRun,
+    pendingMoves: Promise<void>[],
+    messageOpen: boolean,
+    opts: { silent: boolean },
+  ): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean; suspend?: boolean }> {
+    const same = { run, pendingMoves, messageOpen };
+    switch (effect.kind) {
+      case 'message': {
+        if (effect.style === 'npc' && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
+        const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(effect.waitForButton === false ? { waitForButton: false } : {}) });
+        const next = effect.ask === 'yesno' ? (await this.engineReady()).answer(run, yes ? 1 : 0) : run;
+        return { ...same, run: next, messageOpen: true };
+      }
+      case 'close_message':
+        if (messageOpen) await this.presenter.closeMessage();
+        return { ...same, messageOpen: false };
+      case 'move': {
+        const target = this.resolve(effect.target);
+        if (target === null) return same;
+        // face_original se resuelve aquí: el presentador recibe siempre una dirección concreta.
+        const home = target === 'player' ? null : (this.session.objects.get(target)?.homeFacing ?? null);
+        const steps = effect.steps.map((step): MovementStep =>
+          step.kind === 'face_original' && home ? { kind: 'face', direction: home } : step,
+        );
+        this.applySteps(target, steps);
+        const promise = opts.silent ? Promise.resolve() : this.presenter.moveObject(target, steps);
+        return { ...same, pendingMoves: [...pendingMoves, promise] };
+      }
+      case 'wait_movement':
+        await Promise.all(pendingMoves);
+        // El barco del señor Briney (y similares) llevan al jugador más allá del borde del mapa.
+        if (!opts.silent) await this.followConnectionsIfOutside();
+        return { ...same, pendingMoves: [] };
+      case 'object_visible': {
+        const target = this.resolve(effect.target);
+        if (target === null || target === 'player') return same;
+        const state = this.session.objects.get(target);
+        if (!state) return same;
+        state.visible = effect.visible;
+        // removeobject activa la flag del objeto (así sigue oculto al volver al mapa).
+        if (!effect.visible && effect.permanent && state.event.hideFlag) {
+          this.session.player = this.session.requirePlayer().setFlag(state.event.hideFlag);
+        }
+        if (!opts.silent) await this.presenter.setObjectVisible(target, effect.visible, { ...state.event, at: { x: state.x, y: state.y }, facing: state.facing });
+        return same;
+      }
+      case 'object_position': {
+        const target = this.resolve(effect.target);
+        if (target === null) return same;
+        const facing = this.facingOf(target);
+        if (target === 'player') {
+          const player = this.session.requirePlayer();
+          this.session.player = player.moveTo(player.mapId, TilePosition.of(effect.x, effect.y), facing);
+        } else {
+          const state = this.session.objects.get(target);
+          if (state) {
+            state.x = effect.x;
+            state.y = effect.y;
+          }
+        }
+        if (!opts.silent) await this.presenter.setObjectPosition(target, { x: effect.x, y: effect.y }, facing);
+        return same;
+      }
+      case 'object_face': {
+        const target = this.resolve(effect.target);
+        if (target === null) return same;
+        if (effect.direction === 'player') {
+          if (target !== 'player') await this.faceTowardsPlayer(target, opts.silent);
+          return same;
+        }
+        this.setFacing(target, effect.direction);
+        if (!opts.silent) await this.presenter.faceObject(target, effect.direction);
+        return same;
+      }
+      case 'object_home_facing': {
+        const target = this.resolve(effect.target);
+        if (target === null || target === 'player') return same;
+        const state = this.session.objects.get(target);
+        if (state) state.homeFacing = effect.direction;
+        this.setFacing(target, effect.direction);
+        if (!opts.silent) await this.presenter.faceObject(target, effect.direction);
+        return same;
+      }
+      case 'warp': {
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y);
+        return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'choose_party_mon': {
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.ensureVisible();
+        const party = this.session.requirePlayer().data.party;
+        const names = party.map((m) => `${m.nickname ?? this.speciesName(m.speciesId)} Nv.${m.level}`);
+        const index = names.length === 0 ? -1 : await this.presenter.choose('¿Qué POKéMON?', names, { cancellable: true });
+        const engine = await this.engineReady();
+        // PARTY_NOTHING_CHOSEN = 255 (y VAR_RESULT, como ChooseMonFromParty).
+        const chosen = index >= 0 && index < party.length ? index : 255;
+        let result = chosen;
+        if (effect.mode === 'move_tutor') result = chosen === 255 || !effect.move ? 0 : (await this.tutorMove(chosen, effect.move)) ? 1 : 0;
+        return { run: engine.patch(run, { temps: { VAR_0x8004: chosen, VAR_RESULT: result } }), pendingMoves: [], messageOpen: false };
+      }
+      case 'random_berry': {
+        // Script_GiveRandomBerry + giveitem: una baya al azar entre las dos (orden de las bayas).
+        const berries = (await this.repository.getBerries().catch(() => ({ berries: [] as { item: string }[] }))).berries.map((b) => b.item);
+        const lo = berries.indexOf(effect.from);
+        const hi = berries.indexOf(effect.to);
+        const pick = lo >= 0 && hi >= lo ? berries[lo + this.random.nextInt(hi - lo + 1)] : undefined;
+        const engine = await this.engineReady();
+        const item = pick ? await this.addItem(pick, 1) : null;
+        if (!item) return { ...same, run: engine.setResult(run, 0) };
+        if (!opts.silent) {
+          const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
+          await this.presenter.showMessage([`¡Has obtenido ${item.name}!`], { ask: 'none' });
+          await fanfare;
+        }
+        return { ...same, run: engine.setResult(run, 1), messageOpen: !opts.silent };
+      }
+      case 'scripted_wild': {
+        // dowildbattle: el script queda suspendido hasta el final del combate (GetBattleOutcome después).
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const species = speciesIdOf(effect.species);
+        this.session.suspendedScript = run;
+        const started = await this.startBattle(
+          { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level, ...(effect.item ? { heldItem: effect.item } : {}) } as never,
+          { canEscape: true },
+        );
+        if (!started) {
+          this.session.suspendedScript = null;
+          return { run, pendingMoves: [], messageOpen: false };
+        }
+        return { run, pendingMoves: [], messageOpen: false, suspend: true };
+      }
+      case 'ingame_trade': {
+        await this.inGameTrade(effect.trade, effect.partyIndex);
+        return same;
+      }
+      case 'trade_scene': {
+        if (opts.silent || !this.lastTrade) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.presenter.playTrade(this.lastTrade.sent, this.lastTrade.received);
+        return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'name_rater_show': {
+        const result = this.tv.nameRaterShow(effect.previous, effect.partyIndex);
+        return { ...same, run: (await this.engineReady()).patch(run, { temps: { VAR_RESULT: result } }) };
+      }
+      case 'mauville_man': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        const outcome = await this.oldMan.run(effect.special, run.temps, run.strVars);
+        if (outcome.messageOpen && messageOpen) await this.presenter.closeMessage();
+        return { run: (await this.engineReady()).patch(run, outcome), pendingMoves: [], messageOpen: outcome.messageOpen || messageOpen };
+      }
+      case 'cycling_road': {
+        const engine = await this.engineReady();
+        const outcome = await this.cyclingRoad(effect.action);
+        return { ...same, run: engine.patch(run, outcome) };
+      }
+      case 'step_callback':
+        this.session.stepCallback = effect.callback;
+        return same;
+      case 'hole_warp':
+        this.session.holeWarp = effect.mapConstant;
+        return same;
+      case 'warp_hole': {
+        // Caer por un agujero: al mapa de abajo, en la misma casilla (SetWarpDestinationToFixedHoleWarp).
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const target = effect.mapConstant ?? this.session.holeWarp;
+        const at = this.session.requirePlayer().position;
+        if (target) await this.warp(target, null, at.x, at.y);
+        return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'give_mon': {
+        // VAR_RESULT: MON_GIVEN_TO_PARTY (0), MON_GIVEN_TO_PC (1) o MON_CANT_GIVE (2).
+        const result = await this.giveMon(speciesIdOf(effect.species), effect.level, effect.species);
+        return { ...same, run: (await this.engineReady()).setResult(run, result) };
+      }
+      case 'give_item': {
+        const item = await this.addItem(effect.item, effect.quantity);
+        if (!item || opts.silent) return same;
+        const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
+        await this.presenter.showMessage([`¡Has obtenido ${item.name}!`], { ask: 'none' });
+        await fanfare;
+        return { ...same, messageOpen: true };
+      }
+      case 'choose_starter': {
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const config = await this.gameConfig();
+        const starters = effect.species;
+        if (starters.length === 0) return same;
+        const names = await Promise.all(starters.map((s) => this.repository.getSpecies(SpeciesId(speciesIdOf(s))).then((sp) => sp.name).catch(() => speciesIdOf(s))));
+        await this.ensureVisible();
+        const index = await this.presenter.choose('¿Qué Pokémon eliges?', names);
+        const chosen = starters[index] ?? starters[0] ?? '';
+        if (config.vars.starterMon) this.session.player = this.session.requirePlayer().setVar(config.vars.starterMon, index);
+        await this.giveMon(speciesIdOf(chosen), config.starterLevel);
+        const engine = await this.engineReady();
+        const resumed = engine.setResult(run, index);
+        const first = config.starterBattle;
+        if (!first) return { ...same, run: resumed };
+        this.session.suspendedScript = resumed;
+        const firstSpecies = SpeciesId(speciesIdOf(first.species));
+        const started = await this.startBattle(
+          { method: 'land', slot: { speciesId: firstSpecies, minLevel: first.level, maxLevel: first.level, weight: 100 }, level: first.level },
+          { canEscape: false },
+        );
+        if (!started) {
+          this.session.suspendedScript = null;
+          return { run: resumed, pendingMoves: [], messageOpen: false };
+        }
+        return { run: resumed, pendingMoves: [], messageOpen: false, suspend: true };
+      }
+      case 'trainer_battle': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        const trainer = await this.repository.getTrainer(TrainerId(effect.trainer)).catch(() => null);
+        if (!trainer) {
+          this.events.publish({ type: 'script.unsupported', op: 'trainerbattle', detail: `${effect.trainer} no está en trainers.json` });
+          return same;
+        }
+        if (effect.facePlayer && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
+        if (effect.intro) {
+          if (trainer.encounterMusic) this.audio.playMusic(trainer.encounterMusic);
+          await this.presenter.showMessage(effect.intro, { ask: 'none' });
+        }
+        if (messageOpen || effect.intro) await this.presenter.closeMessage();
+        await this.ensureVisible();
+        this.session.pendingTrainerBattle = { trainerId: effect.trainer, after: effect.after };
+        this.session.suspendedScript = run;
+        const started = await this.startTrainerBattle({ ...trainer, defeatText: effect.defeat ? effect.defeat.join('\n') : null });
+        if (!started) {
+          this.session.pendingTrainerBattle = null;
+          this.session.suspendedScript = null;
+          return { run, pendingMoves: [], messageOpen: false };
+        }
+        return { run, pendingMoves: [], messageOpen: false, suspend: true };
+      }
+      case 'multichoice': {
+        await Promise.all(pendingMoves);
+        if (opts.silent) return { ...same, run: (await this.engineReady()).setResult(run, effect.initial) };
+        await this.ensureVisible();
+        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial: effect.initial });
+        // MULTI_B_PRESSED = 127, como en el original.
+        return { ...same, run: (await this.engineReady()).setResult(run, index < 0 ? 127 : index) };
+      }
+      case 'berry_tree': {
+        await Promise.all(pendingMoves);
+        if (effect.action === 'choose' && !opts.silent) await this.ensureVisible();
+        return { ...same, run: await this.berries.handle(effect.action, run, await this.engineReady()) };
+      }
+      case 'pokemon_storage':
+      case 'player_pc': {
+        await Promise.all(pendingMoves);
+        if (opts.silent) return same;
+        await this.ensureVisible();
+        const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events };
+        if (effect.kind === 'pokemon_storage') await new PokemonStorageFlow(deps).run();
+        else await new PlayerPcFlow(deps).run(effect.bedroom);
+        return same;
+      }
+      case 'region_map': {
+        await Promise.all(pendingMoves);
+        if (opts.silent) return same;
+        await this.ensureVisible();
+        await this.presenter.showRegionMap(await new PokenavService(this.session, this.repository, this.random, this.events).regionMap());
+        return same;
+      }
+      case 'pokenav':
+        await Promise.all(pendingMoves);
+        if (opts.silent) return same;
+        await this.presenter.openPokenav();
+        return same;
+      case 'shop': {
+        await Promise.all(pendingMoves);
+        if (opts.silent) return same;
+        await this.ensureVisible();
+        await new MartFlow(this.session, this.repository, this.presenter, this.audio, this.events).run(effect.items);
+        return same;
+      }
+      case 'weather':
+        if (effect.action === 'set') this.session.queuedWeather = effect.weather;
+        else if (effect.action === 'reset') this.session.queuedWeather = this.session.requireMap().data.weather ?? 'none';
+        else {
+          this.session.weather = this.session.queuedWeather ?? this.session.weather;
+          if (!opts.silent) await this.presenter.setWeather(this.session.weather);
+        }
+        return same;
+      case 'flash':
+        this.session.flashLevel = effect.level;
+        if (!opts.silent) await this.presenter.setFlashLevel(effect.level, effect.animate);
+        return same;
+      case 'set_metatiles': {
+        const map = this.session.requireMap();
+        for (const change of effect.tiles) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
+        if (opts.silent) return same;
+        if (effect.sound) this.audio.playSound(effect.sound);
+        await this.presenter.setMetatiles(effect.tiles.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+        return same;
+      }
+      case 'narration': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const cry = effect.cry ? this.audio.playCry(effect.cry) : Promise.resolve();
+        await this.presenter.showMessage(effect.pages, { ask: 'none' });
+        await cry;
+        if (effect.fanfare) await this.audio.playFanfare(effect.fanfare);
+        await this.presenter.closeMessage();
+        return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'find_item': {
+        // La Poké Ball del suelo desaparece (para siempre: su flag) y el objeto va a la mochila.
+        if (run.triggeredBy !== null) {
+          await this.perform({ kind: 'object_visible', target: run.triggeredBy, visible: false, permanent: true }, run, pendingMoves, messageOpen, opts);
+        }
+        const item = await this.addItem(effect.item, effect.quantity);
+        if (!item || opts.silent) return same;
+        const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
+        const name = this.session.requirePlayer().data.name;
+        await this.presenter.showMessage([`¡${name} ha encontrado ${effect.quantity > 1 ? `${effect.quantity} ` : ''}${item.name}!`], { ask: 'none' });
+        await fanfare;
+        return { ...same, messageOpen: true };
+      }
+      case 'remove_item': {
+        const player = this.session.requirePlayer();
+        const item = await this.repository.getItem(ItemId(effect.item.replace(/^ITEM_/, '').toLowerCase())).catch(() => null);
+        if (!item) return same;
+        const removed = player.inventory.remove(item.pocket, item.id, effect.quantity);
+        if (removed.ok) {
+          this.session.player = player.withInventory(removed.value);
+          this.events.publish({ type: 'inventory.changed', itemId: item.id, quantity: removed.value.quantityOf(item.id), inventory: removed.value.toJSON() });
+        }
+        return same;
+      }
+      case 'metatile_remap': {
+        const remap = (await this.gameConfig()).specials.metatileRemaps?.[effect.special];
+        if (!remap) return same;
+        const tiles = this.remapMetatiles(remap, effect.selected);
+        if (tiles.length === 0) return same;
+        const map = this.session.requireMap();
+        for (const change of tiles) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
+        if (opts.silent) return same;
+        await this.presenter.setMetatiles(tiles.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+        return same;
+      }
+      case 'add_item':
+        await this.addItem(effect.item, effect.quantity);
+        return same;
+      case 'money_box':
+        if (!opts.silent) await this.presenter.showMoney(effect.amount);
+        return same;
+      case 'coins_box':
+        if (!opts.silent) await this.presenter.showCoins(effect.amount);
+        return same;
+      case 'heal_party':
+        await this.healParty();
+        return same;
+      case 'delay':
+        if (!opts.silent) await this.presenter.delay(effect.frames * FRAME_MS);
+        return same;
+      case 'fade':
+        if (opts.silent) return same;
+        if (effect.to === 'black' && !this.screenFaded) await this.presenter.fadeOut(250);
+        if (effect.to === 'clear' && this.screenFaded) await this.presenter.fadeIn(250);
+        this.screenFaded = effect.to === 'black';
+        return same;
+      case 'audio':
+        if (!opts.silent) await this.playAudio(effect.action, effect.id);
+        return same;
+      case 'nickname': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.ensureVisible();
+        // ChangePokemonNicknameWithCallback: el mote anterior queda en STR_VAR_3.
+        const before = this.session.requirePlayer().data.party[effect.partyIndex ?? this.session.requirePlayer().data.party.length - 1];
+        const previous = before ? before.nickname ?? this.speciesName(before.speciesId) : '';
+        await this.renameMon(effect.partyIndex);
+        return { run: (await this.engineReady()).patch(run, { strVars: { 2: previous } }), pendingMoves: [], messageOpen: false };
+      }
+      case 'tv': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        const outcome = await this.tv.run(effect.special, run.temps, effect.resultVar);
+        if (outcome.messageOpen && messageOpen) await this.presenter.closeMessage();
+        const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
+        return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || messageOpen };
+      }
+      case 'time_events':
+        this.dailyEvents(await this.gameConfig());
+        return same;
+      case 'wall_clock': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.ensureVisible();
+        // Reloj de pared (wallclock.c): el motor usa la hora del sistema; "ponerlo en hora" solo lo marca como hecho.
+        const config = await this.gameConfig();
+        if (effect.set && config.flags.clockSet) this.session.player = this.session.requirePlayer().setFlag(config.flags.clockSet);
+        const now = new Date(this.clock?.now() ?? Date.now());
+        const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        await this.presenter.showMessage([effect.set ? `El reloj se pone en hora: son las ${time}.` : `El reloj marca las ${time}.`], { ask: 'none' });
+        await this.presenter.closeMessage();
+        return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'easy_chat': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        const keepMessage = effect.special === 'ShowEasyChatProfile';
+        if (messageOpen && (keepMessage || effect.special === 'ShowEasyChatScreen')) await this.presenter.closeMessage();
+        const outcome = await this.easyChat.run(effect.special, effect.type, run);
+        const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
+        return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || (messageOpen && !keepMessage && effect.special !== 'ShowEasyChatScreen') };
+      }
+      case 'pokedex_rating': {
+        if (opts.silent) return same;
+        const [data, config] = await Promise.all([this.repository.getMatchCall().catch(() => null), this.gameConfig()]);
+        const ratings = data?.birch.ratings ?? [];
+        // Los singulares capturados no cuentan (GetPokedexRatingText).
+        const caught = pokedexSummary(this.session.requirePlayer(), await this.allSpecies(), config.regionalDexSize).ratingCaught;
+        const label = ratings[pokedexRatingIndex(Math.min(effect.caught, caught), config.regionalDexSize, ratings.length)];
+        const text = label ? data?.texts[label] ?? '' : '';
+        if (!text) return same;
+        const player = this.session.requirePlayer();
+        const pages = formatScriptText(text, { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars: run.strVars });
+        await this.presenter.showMessage(pages, { ask: 'none' });
+        return { ...same, messageOpen: true };
+      }
+      case 'field_effect': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.fieldEffect(effect.effect, effect.partySlot);
+        // Segar hierba no devuelve el control al script (su waitstate no se despierta): termina ahí.
+        if (effect.effect === 'cut_grass') return { run: { ...run, done: true }, pendingMoves: [], messageOpen: false };
+        return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'wild_encounter': {
+        // RockSmashWildEncounter: VAR_RESULT = 1 si empieza un combate (el script sigue después).
+        const engine = await this.engineReady();
+        const encounter = opts.silent ? null : this.overworld.rollEncounter(this.session.requirePlayer(), this.session.requireMap(), effect.method, this.random);
+        if (!encounter) return { ...same, run: engine.setResult(run, 0) };
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const resumed = engine.setResult(run, 1);
+        this.session.suspendedScript = resumed;
+        const started = await this.startBattle(encounter, { canEscape: true });
+        if (!started) {
+          this.session.suspendedScript = null;
+          return { run: engine.setResult(run, 0), pendingMoves: [], messageOpen: false };
+        }
+        return { run: resumed, pendingMoves: [], messageOpen: false, suspend: true };
+      }
+      case 'wait_state':
+        return same;
+      case 'unsupported':
+        this.events.publish({ type: 'script.unsupported', op: effect.op, detail: effect.detail });
+        return same;
+    }
+  }
+
+  private async playAudio(action: AudioAction, id: string | null): Promise<void> {
+    switch (action) {
+      case 'music':
+        if (id) this.audio.playMusic(id);
+        return;
+      case 'default_music':
+        this.playMapMusic();
+        return;
+      case 'sound':
+        if (id) this.audio.playSound(id);
+        return;
+      case 'fanfare':
+        if (id) this.pendingFanfare = this.audio.playFanfare(id);
+        return;
+      case 'wait_fanfare':
+        await this.pendingFanfare;
+        this.pendingFanfare = null;
+        return;
+      case 'cry':
+        if (id) this.pendingCry = this.audio.playCry(id);
+        return;
+      case 'wait_cry':
+        await this.pendingCry;
+        this.pendingCry = null;
+        return;
+    }
+  }
+
+  /**
+   * Si un movimiento de script ha dejado al jugador fuera del mapa, se siguen las
+   * conexiones (como cuando el GBA tiene cargados los mapas vecinos) hasta el mapa
+   * donde está de verdad, y se muestra con un fundido.
+   */
+  private async followConnectionsIfOutside(): Promise<void> {
+    let map = this.session.requireMap();
+    const start = this.session.requirePlayer();
+    let { x, y } = start.position;
+    if (map.contains(start.position)) return;
+    // Fuera por dos lados (el barco a Slateport cruza varias rutas): se buscan las conexiones
+    // (en profundidad, pocas) hasta un mapa que contenga la posición.
+    const search = async (from: WorldMap, px: number, py: number, depth: number, seen: Set<string>): Promise<{ map: WorldMap; x: number; y: number } | null> => {
+      if (from.contains(TilePosition.of(px, py))) return { map: from, x: px, y: py };
+      if (depth >= 6) return null;
+      const { width, height } = from.data;
+      const out: Direction[] = [];
+      if (py < 0) out.push('up');
+      if (py >= height) out.push('down');
+      if (px < 0) out.push('left');
+      if (px >= width) out.push('right');
+      for (const direction of out) {
+        const connection = from.connection(direction);
+        if (!connection || seen.has(connection.mapId)) continue;
+        const next = await this.repository.getMap(connection.mapId).catch(() => null);
+        if (!next) continue;
+        let nx = px;
+        let ny = py;
+        if (direction === 'down') {
+          ny -= height;
+          nx -= connection.offset;
+        } else if (direction === 'up') {
+          ny += next.data.height;
+          nx -= connection.offset;
+        } else if (direction === 'right') {
+          nx -= width;
+          ny -= connection.offset;
+        } else {
+          nx += next.data.width;
+          ny -= connection.offset;
+        }
+        const found = await search(next, nx, ny, depth + 1, new Set([...seen, next.id]));
+        if (found) return found;
+      }
+      return null;
+    };
+    const found = await search(map, x, y, 0, new Set([map.id]));
+    if (!found) return;
+    ({ map, x, y } = found);
+    if (map.id === this.session.requireMap().id || !map.contains(TilePosition.of(x, y))) return;
+    const from = this.session.requireMap().id;
+    this.session.player = start.moveTo(map.id, TilePosition.of(x, y), start.facing);
+    await this.presenter.fadeOut(250);
+    const effective = await this.prepareMap(map);
+    await this.presenter.showMap(effective, this.session.requirePlayer());
+    await this.presenter.fadeIn(250);
+    this.events.publish({ type: 'map.changed', from, to: map.id, position: { x, y }, facing: start.facing, via: 'connection' });
+  }
+
+  /** Metatile actual de una casilla (con los cambios de los scripts). */
+  private metatileAt(x: number, y: number): number | undefined {
+    const map = this.session.requireMap();
+    const override = this.session.tileOverrides.get(`${x},${y}`);
+    if (override) return override.metatile;
+    if (x < 0 || y < 0 || x >= map.data.width || y >= map.data.height) return undefined;
+    return map.data.metatileIds?.[y * map.data.width + x];
+  }
+
+  /** Casillas que cambian con un special de `metatileRemaps` (calculadas sobre el estado anterior). */
+  private remapMetatiles(remap: MetatileRemap, selected: number): MetatileChange[] {
+    const changes = new Map<string, MetatileChange>();
+    const put = (x: number, y: number, metatile: number, impassable: boolean) => changes.set(`${x},${y}`, { x, y, metatile, impassable });
+    remap.select?.coords.forEach((c, i) => put(c.x, c.y, i === selected ? remap.select!.selected : remap.select!.other, false));
+    for (const c of remap.fixed?.coords ?? []) put(c.x, c.y, remap.fixed!.set.metatile, remap.fixed!.set.impassable);
+    const area = remap.area;
+    if (area && remap.rules) {
+      for (let y = area.y0; y < area.y1; y++) {
+        for (let x = area.x0; x < area.x1; x++) {
+          const current = this.metatileAt(x, y);
+          const rule = remap.rules.find((r) => r.from === current);
+          if (!rule) continue;
+          // Como en el original, la casilla de encima ya puede haber cambiado en esta pasada.
+          const above = changes.get(`${x},${y - 1}`)?.metatile ?? this.metatileAt(x, y - 1);
+          const to = rule.ifAbove === undefined || above === rule.ifAbove ? rule.to : rule.elseTo ?? rule.to;
+          put(x, y, to.metatile, to.impassable);
+        }
+      }
+    }
+    return [...changes.values()];
+  }
+
+  /** Añade un objeto (ITEM_*) a la mochila; devuelve el objeto o null si no existe. */
+  private async addItem(constant: string, quantity: number): Promise<Item | null> {
+    const item = await this.repository.getItem(ItemId(constant.replace(/^ITEM_/, '').toLowerCase())).catch(() => null);
+    if (!item) return null;
+    const player = this.session.requirePlayer();
+    const added = player.inventory.add(item.pocket, item.id, quantity);
+    if (added.ok) {
+      this.session.player = player.withInventory(added.value);
+      this.events.publish({ type: 'inventory.changed', itemId: item.id, quantity: added.value.quantityOf(item.id), inventory: added.value.toJSON() });
+    }
+    return item;
+  }
+
+  /** Cura al equipo por completo (PS, estado y PP). */
+  private async healParty(): Promise<void> {
+    const player = this.session.requirePlayer();
+    const moves = await this.repository.getAllMoves();
+    const healed = player.data.party.map((p) => ({
+      ...p,
+      currentHp: p.stats.hp,
+      status: { kind: 'none' as const },
+      moves: p.moves.map((m) => {
+        const move = moves.get(m.moveId);
+        return move ? { ...m, pp: maxPp(move, m.ppUps) } : m;
+      }),
+    }));
+    const result = player.withParty(healed.map((p) => PokemonInstance.create(p)));
+    if (result.ok) this.session.player = result.value;
+  }
+
+  /**
+   * Derrota: el equipo se cura y el jugador reaparece en el último lugar de
+   * curación (setrespawn) o, si no hay, en su casa (DoWhiteOut).
+   */
+  private async whiteOut(): Promise<void> {
+    const player = this.session.requirePlayer();
+    const home = genderedValue((await this.gameConfig()).playerHome, player.data.gender);
+    const locations = await this.repository.getHealLocations().catch(() => []);
+    const target = locations.find((l) => l.id === (player.data.respawn ?? home)) ?? locations.find((l) => l.id === home);
+    await this.healParty();
+    this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+    if (target) {
+      this.session.player = this.session.requirePlayer().face('up');
+      await this.warp(target.mapId, null, target.x, target.y);
+    } else {
+      this.playMapMusic();
+    }
+    this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
+  }
+
+  /**
+   * Efecto de un movimiento de campo (FLDEFF_USE_*): sale el Pokémon con su grito y,
+   * según el movimiento, el jugador se sube al agua, trepa la cascada o bucea.
+   */
+  private async fieldEffect(effect: FieldEffect, partySlot: number): Promise<void> {
+    const mon = this.session.requirePlayer().data.party[partySlot];
+    if (mon) {
+      const cry = this.audio.playCry(mon.speciesId);
+      await this.presenter.showFieldMoveMon(mon.speciesId);
+      await cry;
+    }
+    const config = await this.gameConfig();
+    const map = this.session.requireMap();
+    let player = this.session.requirePlayer();
+    switch (effect) {
+      case 'surf': {
+        const target = player.position.step(player.facing);
+        if (!map.contains(target) || !isSurfable(map.tileAt(target).behavior)) return;
+        const from = player.position;
+        this.session.player = player.moveTo(map.id, target, player.facing).with({ movementMode: 'surf' });
+        const event = { type: 'player.surf_mounted', from: from.toJSON(), to: target.toJSON(), facing: player.facing } as const;
+        this.events.publish(event);
+        await this.presenter.play(event);
+        if (config.field.surfMusic) this.audio.playMusic(config.field.surfMusic);
+        return;
+      }
+      case 'waterfall': {
+        // Sube mientras la casilla en la que está sea cascada (Fldeff_UseWaterfall).
+        for (let guard = 0; guard < 64; guard++) {
+          const target = player.position.step('up');
+          if (!map.contains(target)) break;
+          const event = { type: 'player.moved', from: player.position.toJSON(), to: target.toJSON(), facing: 'up', running: false } as const;
+          player = player.moveTo(map.id, target, 'up');
+          this.session.player = player;
+          await this.presenter.play(event);
+          if (map.tileAt(target).behavior !== 'waterfall') break;
+        }
+        this.events.publish({ type: 'player.updated', player: player.toJSON() });
+        return;
+      }
+      case 'dive': {
+        // Bucear (dive) o emerger (emerge) a la misma casilla del mapa conectado.
+        const destination = map.data.mapType === 'underwater' ? map.data.emergeMap : map.data.diveMap;
+        if (!destination) return;
+        await this.warp(destination, null, player.position.x, player.position.y);
+        return;
+      }
+      case 'cut_grass': {
+        const changes = this.grassAround();
+        for (const change of changes) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
+        await this.presenter.setMetatiles(changes.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+        return;
+      }
+      case 'cut_tree':
+      case 'rock_smash':
+      case 'strength':
+        return;
+    }
+  }
+
+  /** Hierba que Corte siega alrededor del jugador (3×3, misma elevación: SetUpFieldMove_Cut). */
+  private grassAround(): MetatileChange[] {
+    const map = this.session.effectiveMap();
+    const { x, y } = this.session.requirePlayer().position;
+    const elevation = map.contains(TilePosition.of(x, y)) ? map.tileAt(TilePosition.of(x, y)).elevation : 0;
+    return (map.data.cutGrass ?? []).filter((c) => {
+      if (Math.abs(c.x - x) > 1 || Math.abs(c.y - y) > 1) return false;
+      if (this.session.tileOverrides.has(`${c.x},${c.y}`)) return false;
+      return map.tileAt(TilePosition.of(c.x, c.y)).elevation === elevation;
+    });
+  }
+
+  /**
+   * Movimiento de campo usado desde el menú del equipo (SetUpFieldMove_* de pokeemerald):
+   * Corte, Golpe Roca, Fuerza, Destello, Vuelo, Teletransporte, Excavar, Dulce Aroma,
+   * Ovoescudo/Batido. Devuelve un error si no se puede usar aquí.
+   */
+  /**
+   * Reto del Camino Bici (Special_BeginCyclingRoadChallenge, FinishCyclingRoadChallenge,
+   * GetRecordedCyclingRoadResults, UpdateCyclingRoadState): tiempo y choques, la nota en
+   * VAR_RESULT (DetermineCyclingRoadResults) y el récord en tres variables.
+   */
+  private async cyclingRoad(action: 'begin' | 'finish' | 'record' | 'update'): Promise<{ temps?: Record<string, number>; strVars?: Record<number, string> }> {
+    const road = (await this.gameConfig()).bikes.cyclingRoad;
+    const now = this.clock?.now() ?? Date.now();
+    let player = this.session.requirePlayer();
+    const results = (frames: number, collisions: number) => {
+      let result = collisions === 0 ? 5 : collisions < 4 ? 4 : collisions < 10 ? 3 : collisions < 20 ? 2 : collisions < 100 ? 1 : 0;
+      const seconds = Math.floor(frames / 60);
+      result += seconds <= 10 ? 5 : seconds <= 15 ? 4 : seconds <= 20 ? 3 : seconds <= 40 ? 2 : seconds < 60 ? 1 : 0;
+      const times = collisions < 100 ? `${collisions}${road.texts.times}` : road.texts.timesMax;
+      const time = frames < 3600 ? `${String(seconds).padStart(2, ' ')}.${String(Math.floor(((frames % 60) * 100) / 60)).padStart(2, '0')}${road.texts.seconds}` : road.texts.minuteMax;
+      return { temps: { VAR_RESULT: result }, strVars: { 0: times, 1: time } };
+    };
+    switch (action) {
+      case 'begin':
+        this.session.cyclingChallenge = { startMs: now, collisions: 0 };
+        return {};
+      case 'finish': {
+        const challenge = this.session.cyclingChallenge ?? { startMs: now, collisions: 0 };
+        this.session.cyclingChallenge = null;
+        const frames = Math.round(((now - challenge.startMs) * 60) / 1000);
+        const record = player.getVar(road.recordTimeLow) + player.getVar(road.recordTimeHigh) * 65536;
+        if (record === 0 || record > frames) {
+          player = player.setVar(road.recordTimeLow, frames & 0xffff).setVar(road.recordTimeHigh, frames >>> 16).setVar(road.recordCollisions, challenge.collisions);
+          this.session.player = player;
+        }
+        return results(frames, challenge.collisions);
+      }
+      case 'record': {
+        const record = player.getVar(road.recordTimeLow) + player.getVar(road.recordTimeHigh) * 65536;
+        if (record === 0) return { temps: { VAR_RESULT: 0 } };
+        return { ...results(record, player.getVar(road.recordCollisions)), temps: { VAR_RESULT: 1 } };
+      }
+      case 'update': {
+        // Al volver a la ruta (no por la entrada norte), el reto a medias se anula.
+        if (this.session.lastWarpFrom === road.northEntrance) return {};
+        const state = player.getVar(road.stateVar);
+        if (state === 2 || state === 3) {
+          this.session.player = player.setVar(road.stateVar, 0);
+          this.session.cyclingChallenge = null;
+        }
+        return {};
+      }
+    }
+  }
+
+  /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
+  evolution: { learnMove(uid: PokemonUid, moveId: MoveId): Promise<void> } | null = null;
+  private lastTrade: { sent: string; received: string } | null = null;
+
+  /** Tutor de movimientos (SELECT_PC_MON_MOVE_TUTOR): solo si la especie puede aprenderlo. */
+  private async tutorMove(partyIndex: number, moveConstant: string): Promise<boolean> {
+    const mon = this.session.requirePlayer().data.party[partyIndex];
+    if (!mon || !this.evolution) return false;
+    const moveId = MoveId(moveConstant.replace(/^MOVE_/, '').toLowerCase());
+    const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
+    const name = mon.nickname ?? this.speciesName(mon.speciesId);
+    if (!species?.teachableMoves?.includes(moveId) || mon.moves.some((m) => m.moveId === moveId)) {
+      await this.presenter.showMessage([`${name} no puede aprender ese movimiento.`], { ask: 'none' });
+      await this.presenter.closeMessage();
+      return false;
+    }
+    await this.evolution.learnMove(mon.uid, moveId);
+    return this.session.requirePlayer().data.party[partyIndex]?.moves.some((m) => m.moveId === moveId) ?? false;
+  }
+
+  /** CreateInGameTradePokemon (trade.c): el Pokémon del intercambio, al nivel del que se da. */
+  private async inGameTrade(tradeIndex: number, partyIndex: number): Promise<void> {
+    const trade = (await this.gameConfig()).inGameTrades[tradeIndex];
+    let player = this.session.requirePlayer();
+    const given = player.data.party[partyIndex];
+    if (!trade || !given) return;
+    const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(trade.species)), this.repository.getAllMoves()]);
+    const created = this.factory.create(
+      { species, level: given.level, moves, originalTrainer: { name: trade.otName, id: trade.otId }, template: { speciesId: species.id, level: given.level, ivs: trade.ivs, nature: natureFromPersonality(trade.personality) } },
+      this.random,
+    ).toJSON();
+    const received: PokemonData = {
+      ...created,
+      nickname: trade.nickname,
+      personality: trade.personality,
+      heldItemId: trade.heldItem,
+      met: { level: given.level, mapSection: 'METLOC_IN_GAME_TRADE' },
+      condition: { cool: trade.conditions[0] ?? 0, beauty: trade.conditions[1] ?? 0, cute: trade.conditions[2] ?? 0, smart: trade.conditions[3] ?? 0, tough: trade.conditions[4] ?? 0, sheen: trade.sheen },
+    };
+    const party = player.data.party.map((m, i) => PokemonInstance.create(i === partyIndex ? received : m));
+    const updated = player.withParty(party);
+    if (!updated.ok) return;
+    player = markCaught(updated.value, trade.species);
+    this.session.player = player.incrementStat('pokemon_trades');
+    this.lastTrade = { sent: given.speciesId, received: trade.species };
+    this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+  }
+
+  /** Subir a la bici o bajarse (ItemUseOutOfBattle_Bike): solo en mapas con allow_cycling. */
+  async useBike(bike: 'mach' | 'acro'): Promise<Result<void>> {
+    if (this.running || this.session.mode !== 'overworld') return err(domainError('bike.busy', 'Ahora no se puede usar.'));
+    const player = this.session.requirePlayer();
+    const mode = player.data.movementMode;
+    const map = this.session.effectiveMap();
+    let next: 'walk' | 'mach_bike' | 'acro_bike';
+    if (isOnBike(mode)) next = 'walk';
+    else {
+      const tile = map.contains(player.position) ? map.tileAt(player.position).behavior : 'normal';
+      if (!map.data.allowCycling || mode === 'surf' || mode === 'underwater' || tile === 'no_running' || tile === 'long_grass') {
+        return err(domainError('bike.not_here', 'No se puede usar aquí.'));
+      }
+      next = bike === 'mach' ? 'mach_bike' : 'acro_bike';
+    }
+    this.session.player = player.with({ movementMode: next });
+    this.session.bikeSpeed = 0;
+    const event = { type: 'player.bike_changed', mode: next } as const;
+    this.events.publish(event);
+    await this.presenter.play(event);
+    this.playMapMusic();
+    return ok(undefined);
+  }
+
+  /**
+   * Pescar con una caña (ItemUseOutOfBattle_Rod y Task_Fishing): mirando al agua se
+   * juega el minijuego y, si se engancha, empieza el combate con un Pokémon del grupo
+   * de esa caña. Lo que se pesca y si pica lo decide el dominio; el tiempo, la vista.
+   */
+  async useRod(rod: FishingRod): Promise<Result<void>> {
+    if (this.running || this.session.mode !== 'overworld') return err(domainError('fishing.busy', 'Ahora no se puede usar.'));
+    const player = this.session.requirePlayer();
+    const map = this.session.effectiveMap();
+    if (!canFish(player, map)) return err(domainError('fishing.no_water', 'No se puede usar aquí.'));
+    const config = await this.gameConfig();
+    const rules = config.fishing;
+    const lead = player.data.party.find((m) => m.currentHp > 0) ?? player.data.party[0];
+    const stickyLead = !!lead && rules.stickyAbilities.includes(lead.abilityId as string);
+    const plan = planFishing(rod, rules, this.random, { hasMons: hasFishingMons(map, rod), stickyLead });
+    this.running = true;
+    let result: FishingResult;
+    try {
+      result = await this.presenter.playFishing(plan, { bite: rules.texts.bite });
+    } finally {
+      this.running = false;
+    }
+    if (result !== 'hooked') {
+      await this.presenter.showMessage([result === 'no_nibble' ? rules.texts.noNibble : rules.texts.gotAway], { ask: 'none' });
+      await this.presenter.closeMessage();
+      return ok(undefined);
+    }
+    await this.presenter.showMessage([rules.texts.hooked], { ask: 'none' });
+    await this.presenter.closeMessage();
+    const encounter = this.overworld.rollEncounter(this.session.requirePlayer(), map, ROD_ENCOUNTER_METHOD[rod], this.random, { guaranteed: true });
+    if (encounter) await this.startBattle(encounter, { canEscape: true });
+    return ok(undefined);
+  }
+
+  /** Overworld_ResetStateAfterFly/Teleport/DigEscRope (fuera Fuerza y Destello) y viaje al punto. */
+  private async escapeWarp(point: HealPoint, config: GameConfig): Promise<void> {
+    const cleared = [config.field.strengthFlag, config.field.flashFlag].filter(Boolean);
+    this.session.player = this.session.requirePlayer().with({ flags: this.session.requirePlayer().data.flags.filter((f) => !cleared.includes(f)), movementMode: 'walk' }).face('down');
+    this.running = true;
+    try {
+      await this.warp(point.mapId, null, point.x, point.y);
+    } finally {
+      this.running = false;
+    }
+    await this.afterEnter();
+  }
+
+  /**
+   * Cuerda Huida (ItemUseOutOfBattle_EscapeRope): como Excavar, solo en mapas de los
+   * que se puede escapar; se gasta y lleva a la última entrada desde el exterior.
+   */
+  async useEscapeRope(itemId: ItemId, itemName: string, pocket: Pocket = 'items', reusable = false): Promise<Result<void>> {
+    if (this.running || this.session.mode !== 'overworld') return err(domainError('item.busy', 'Ahora no se puede usar.'));
+    const player = this.session.requirePlayer();
+    const escape = player.data.escape;
+    if (!this.session.effectiveMap().data.allowEscaping || !escape) return err(domainError('item.cant_use', 'No se puede usar aquí.'));
+    // Con I_KEY_ESCAPE_ROPE la Cuerda Huida es un objeto clave que no se gasta.
+    if (!reusable) {
+      const removed = player.inventory.remove(pocket, itemId);
+      if (!removed.ok) return removed;
+      this.session.player = player.withInventory(removed.value);
+      this.events.publish({ type: 'inventory.changed', itemId, quantity: removed.value.quantityOf(itemId), inventory: removed.value.toJSON() });
+    } else if (player.inventory.quantityOf(itemId) <= 0) {
+      return err(domainError('item.not_owned', 'No tienes ese objeto.'));
+    }
+    await this.presenter.showMessage([`${player.data.name} usó ${itemName}.`], { ask: 'none' });
+    await this.presenter.closeMessage();
+    await this.escapeWarp(escape, await this.gameConfig());
+    return ok(undefined);
+  }
+
+  async useFieldMove(partyIndex: number, fieldMove: string, targetIndex: number | null = null): Promise<Result<void>> {
+    if (this.running || this.session.mode !== 'overworld') return err(domainError('field_move.busy', 'Ahora no se puede usar.'));
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
+    const mon = player.data.party[partyIndex];
+    const info = config.fieldMoves[fieldMove];
+    if (!mon || !info || !mon.moves.some((m) => m.moveId === info.move)) return err(domainError('field_move.unknown', 'Ese POKéMON no conoce ese movimiento.'));
+    if (info.unlockFlag && !player.hasFlag(info.unlockFlag)) return err(domainError('field_move.locked', 'Hace falta una MEDALLA para usarlo fuera de combate.'));
+    const cantUse = err(domainError('field_move.cant_use', 'No se puede usar aquí.'));
+    const map = this.session.effectiveMap();
+    const scripts = config.field.scripts;
+    const name = mon.nickname ?? this.speciesName(mon.speciesId);
+    const temps = { ...this.session.scriptTemps, FIELD_EFFECT_ARG_0: partyIndex, VAR_0x8004: partyIndex };
+    const runScript = async (label: string | undefined, target: number | null = null): Promise<Result<void>> => {
+      const engine = await this.engineReady();
+      if (!label || !engine.has(label)) return cantUse;
+      await this.loop(engine.patch(engine.start(label, target, temps), { strVars: { 0: name } }), { silent: false }, label);
+      await this.checkFrameScripts();
+      return ok(undefined);
+    };
+    // Objeto de delante sobre el que actúa el movimiento (árbol, roca, canto rodado).
+    const frontObject = (graphicsId: string | undefined): number | null => {
+      if (!graphicsId) return null;
+      const front = player.position.step(player.facing);
+      const event = map.data.events.find((e) => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && e.at.x === front.x && e.at.y === front.y && isObjectVisible(e, player));
+      return event && 'graphicsId' in event && event.graphicsId === graphicsId ? event.localId : null;
+    };
+    const flyTarget = async (healId: string | undefined): Promise<HealPoint | null> => {
+      const heal = (await this.repository.getHealLocations().catch(() => [])).find((h) => h.id === healId);
+      return heal?.fly ?? (heal ? { mapId: heal.mapId, x: heal.x, y: heal.y } : null);
+    };
+    const escapeTo = async (point: HealPoint | null): Promise<Result<void>> => {
+      if (!point) return cantUse;
+      await this.escapeWarp(point, config);
+      return ok(undefined);
+    };
+
+    switch (fieldMove) {
+      case 'FIELD_MOVE_CUT': {
+        const tree = frontObject(config.field.fieldMoveTargets[fieldMove]);
+        if (tree !== null) return runScript(scripts.cutTree, tree);
+        return this.grassAround().length > 0 ? runScript(scripts.cutGrass) : cantUse;
+      }
+      case 'FIELD_MOVE_ROCK_SMASH': {
+        const rock = frontObject(config.field.fieldMoveTargets[fieldMove]);
+        return rock !== null ? runScript(scripts.rockSmash, rock) : cantUse;
+      }
+      case 'FIELD_MOVE_STRENGTH': {
+        const boulder = frontObject(config.field.fieldMoveTargets[fieldMove]);
+        return boulder !== null && !player.hasFlag(config.field.strengthFlag) ? runScript(scripts.strength, boulder) : cantUse;
+      }
+      case 'FIELD_MOVE_FLASH': {
+        if (!map.data.requiresFlash || player.hasFlag(config.field.flashFlag)) return cantUse;
+        this.session.player = player.setFlag(config.field.flashFlag);
+        if (config.field.flashSound) this.audio.playSound(config.field.flashSound);
+        return runScript(scripts.flash);
+      }
+      case 'FIELD_MOVE_FLY': {
+        if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
+        const destinations = config.field.flyDestinations.filter((d) => player.hasFlag(d.visitedFlag));
+        if (destinations.length === 0) return cantUse;
+        const choice = await this.presenter.chooseFromList({ title: '¿Adónde quieres volar?', rows: destinations.map((d) => ({ label: d.name })), cancellable: true });
+        const destination = destinations[choice];
+        if (!destination) return ok(undefined);
+        const cry = this.audio.playCry(mon.speciesId);
+        await this.presenter.showFieldMoveMon(mon.speciesId);
+        await cry;
+        return escapeTo(await flyTarget(player.data.gender === 'female' ? destination.femaleHealLocation ?? destination.healLocation : destination.healLocation));
+      }
+      case 'FIELD_MOVE_TELEPORT': {
+        if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
+        const home = genderedValue(config.playerHome, player.data.gender);
+        const target = await flyTarget(player.data.respawn ?? home);
+        if (!target) return cantUse;
+        await this.presenter.showFieldMoveMon(mon.speciesId);
+        return escapeTo(target);
+      }
+      case 'FIELD_MOVE_DIG': {
+        if (!map.data.allowEscaping || !player.data.escape) return cantUse;
+        await this.presenter.showFieldMoveMon(mon.speciesId);
+        return escapeTo(player.data.escape);
+      }
+      case 'FIELD_MOVE_SWEET_SCENT': {
+        const method = encounterMethodHere(player, map);
+        const encounter = method ? this.overworld.rollEncounter(player, map, method, this.random, { guaranteed: true }) : null;
+        if (!encounter) return runScript(scripts.sweetScentFail);
+        await this.presenter.showMessage([`${name} usó DULCE AROMA.`], { ask: 'none' });
+        await this.presenter.closeMessage();
+        await this.startBattle(encounter, { canEscape: true });
+        return ok(undefined);
+      }
+      case 'FIELD_MOVE_SOFT_BOILED':
+      case 'FIELD_MOVE_MILK_DRINK': {
+        // SetUpFieldMove_SoftBoiled: hace falta más de 1/5 de los PS; se cede esa cantidad a otro.
+        const cost = Math.floor(mon.stats.hp / 5);
+        if (mon.currentHp <= cost) return err(domainError('field_move.not_enough_hp', 'No tiene PS suficientes.'));
+        let index = targetIndex;
+        if (index === null) {
+          const party = player.data.party;
+          index = await this.presenter.choose('¿A quién curar?', party.map((p) => `${p.nickname ?? this.speciesName(p.speciesId)} ${p.currentHp}/${p.stats.hp}`), { cancellable: true });
+        }
+        const target = player.data.party[index];
+        if (index < 0 || !target) return ok(undefined);
+        if (index === partyIndex || target.currentHp <= 0 || target.currentHp >= target.stats.hp) return cantUse;
+        const healed = Math.min(cost, target.stats.hp - target.currentHp);
+        const party = player.data.party.map((p, i) => PokemonInstance.create(i === partyIndex ? { ...p, currentHp: p.currentHp - cost } : i === index ? { ...p, currentHp: p.currentHp + healed } : p));
+        const updated = player.withParty(party);
+        if (!updated.ok) return updated;
+        this.session.player = updated.value;
+        this.events.publish({ type: 'party.changed', party: updated.value.data.party });
+        await this.presenter.showMessage([`${target.nickname ?? this.speciesName(target.speciesId)} recuperó ${healed} PS.`], { ask: 'none' });
+        await this.presenter.closeMessage();
+        return ok(undefined);
+      }
+      default:
+        // Surf, Cascada y Buceo se usan desde el agua (pulsando A delante).
+        return canUseFieldMove(player, config, fieldMove) ? err(domainError('field_move.from_water', 'Se usa pulsando A delante del agua.')) : cantUse;
+    }
+  }
+
+  /** Si un fadescreen dejó la pantalla en negro, la devuelve antes de mostrar algo que haya que ver. */
+  private async ensureVisible(): Promise<void> {
+    if (!this.screenFaded) return;
+    this.screenFaded = false;
+    await this.presenter.fadeIn(250);
+  }
+
+  /** Pantalla de mote (special ChangePokemonNickname). Vacío = sin mote. */
+  private async renameMon(partyIndex: number | null): Promise<void> {
+    const player = this.session.requirePlayer();
+    const party = player.data.party;
+    const index = partyIndex ?? party.length - 1;
+    const mon = party[index];
+    if (!mon) return;
+    const speciesName = (await this.repository.getSpecies(mon.speciesId).catch(() => null))?.name ?? this.speciesName(mon.speciesId);
+    const typed = (await this.presenter.askText(`Mote para ${speciesName}`, { initial: mon.nickname ?? speciesName, maxLength: NICKNAME_LENGTH })).trim();
+    const nickname = typed === '' || typed === speciesName ? null : typed.slice(0, NICKNAME_LENGTH);
+    const updated = party.map((p, i) => PokemonInstance.create(i === index ? { ...p, nickname } : p));
+    const result = player.withParty(updated);
+    if (result.ok) this.session.player = result.value;
+  }
+
+  // ------------------------------------------------------------ utilidades
+
+  private async engineReady(): Promise<ScriptEngine> {
+    if (!this.engine) {
+      this.engine = new ScriptEngine(await this.load(), await this.gameConfig());
+      // Nombres de especies y objetos para los textos (bufferspeciesname, bufferitemname).
+      for (const s of await this.allSpecies()) {
+        this.speciesNames.set(s.id as string, s.name);
+        this.speciesNumbers.set(s.id as string, s.nationalDex);
+      }
+      const items = await this.repository.getAllItems().catch(() => new Map());
+      this.decorations = await this.repository.getDecorations().catch(() => null);
+      for (const [id, item] of items) this.itemNames.set(id as string, (item as { name: string }).name);
+    }
+    return this.engine;
+  }
+
+  private decorations: DecorationData | null = null;
+  private readonly speciesNames = new Map<string, string>();
+  private readonly speciesNumbers = new Map<string, number>();
+  private readonly itemNames = new Map<string, string>();
+
+  private config: GameConfig | null = null;
+  private species: readonly Species[] | null = null;
+
+  /** Catálogo de especies (Pokédex). */
+  private async allSpecies(): Promise<readonly Species[]> {
+    this.species ??= [...(await this.repository.getAllSpecies().catch(() => new Map())).values()] as Species[];
+    return this.species;
+  }
+
+  /** Lo propio del juego (game_config.json); sin datos, una configuración vacía. */
+  async gameConfig(): Promise<GameConfig> {
+    this.config ??= await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    return this.config;
+  }
+
+  private async load(): Promise<ScriptData> {
+    if (!this.data) this.data = await this.repository.getScripts().catch(() => ({ labels: {}, mapScripts: {} }));
+    return this.data;
+  }
+
+  private firstMatching(table: readonly MapScriptTableEntry[]): MapScriptTableEntry | null {
+    const player = this.session.requirePlayer();
+    return table.find((e) => player.getVar(e.variable) === e.value) ?? null;
+  }
+
+  private localIdOf(name: string): number | undefined {
+    for (const [id, state] of this.session.objects) if (state.event.localIdName === name) return id;
+    return undefined;
+  }
+
+  /** LOCALID_* / número / jugador -> destino del presentador (null si no existe en el mapa). */
+  private resolve(ref: ObjectRef): PresenterTarget | null {
+    if (ref === 'player') return 'player';
+    if (typeof ref === 'number') return this.session.objects.has(ref) ? ref : null;
+    for (const [id, state] of this.session.objects) if (state.event.localIdName === ref) return id;
+    return null;
+  }
+
+  private positionOf(target: PresenterTarget): { x: number; y: number } {
+    if (target === 'player') return this.session.requirePlayer().position.toJSON();
+    const state = this.session.objects.get(target);
+    return state ? { x: state.x, y: state.y } : { x: 0, y: 0 };
+  }
+
+  private facingOf(target: PresenterTarget): Direction {
+    if (target === 'player') return this.session.requirePlayer().facing;
+    return this.session.objects.get(target)?.facing ?? 'down';
+  }
+
+  private setFacing(target: PresenterTarget, facing: Direction): void {
+    if (target === 'player') {
+      this.session.player = this.session.requirePlayer().face(facing);
+      return;
+    }
+    const state = this.session.objects.get(target);
+    if (state) state.facing = facing;
+  }
+
+  /** Actualiza el estado (posición y orientación) con el resultado de los pasos; el presentador anima en paralelo. */
+  private applySteps(target: PresenterTarget, steps: readonly MovementStep[]): void {
+    let { x, y } = this.positionOf(target);
+    let facing = this.facingOf(target);
+    for (const step of steps) {
+      if (step.kind === 'walk' || step.kind === 'jump') {
+        const distance = step.kind === 'walk' ? 1 : step.distance;
+        x += DIRECTION_DELTA[step.direction].dx * distance;
+        y += DIRECTION_DELTA[step.direction].dy * distance;
+        facing = step.direction;
+      } else if (step.kind === 'walk_in_place' || step.kind === 'face') {
+        facing = step.direction;
+      } else if (step.kind === 'face_player' && target !== 'player') {
+        facing = this.directionTowardsPlayer({ x, y });
+      }
+    }
+    if (target === 'player') {
+      const player = this.session.requirePlayer();
+      this.session.player = player.moveTo(player.mapId, TilePosition.of(x, y), facing);
+    } else {
+      const state = this.session.objects.get(target);
+      if (state) {
+        state.x = x;
+        state.y = y;
+        state.facing = facing;
+      }
+    }
+  }
+
+  private directionTowardsPlayer(from: { x: number; y: number }): Direction {
+    const p = this.session.requirePlayer().position;
+    const dx = p.x - from.x;
+    const dy = p.y - from.y;
+    if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+    return dy > 0 ? 'down' : 'up';
+  }
+
+  private async faceTowardsPlayer(target: number, silent = false): Promise<void> {
+    const direction = this.directionTowardsPlayer(this.positionOf(target));
+    this.setFacing(target, direction);
+    if (!silent) await this.presenter.faceObject(target, direction);
+  }
+
+  private speciesName(constant: string): string {
+    const id = speciesIdOf(constant);
+    return this.speciesNames.get(id) ?? id.replace(/^./, (c) => c.toUpperCase());
+  }
+
+  private async giveMon(speciesId: string, level: number, speciesConstant = `SPECIES_${speciesId.toUpperCase()}`): Promise<number> {
+    const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(speciesId)), this.repository.getAllMoves()]);
+    const player = this.session.requirePlayer();
+    const mon = this.factory.create(
+      { species, level, moves, originalTrainer: { name: player.data.name, id: player.data.trainerId } },
+      this.random,
+    );
+    const data = { ...mon.toJSON(), caughtBall: 'poke_ball', met: { level, mapSection: this.session.currentMap?.data.regionMapSection ?? null } };
+    let given = 0;
+    if (player.data.party.length < 6) {
+      const result = player.withParty([...player.party, PokemonInstance.create(data)]);
+      if (result.ok) this.session.player = result.value;
+    } else {
+      const stored = Storage.storeMon(player, data);
+      if (!stored.ok) return 2;
+      // Common_EventScript_TransferredToPC lee la caja y la especie de estas variables.
+      const boxVar = (await this.gameConfig()).vars.pcBoxToSendMon;
+      this.session.player = boxVar ? stored.value.player.setVar(boxVar, stored.value.box) : stored.value.player;
+      this.session.transferredSpecies = speciesConstant;
+      given = 1;
+    }
+    const updated = this.session.requirePlayer();
+    this.session.player = updated.with({
+      pokedex: {
+        seen: [...new Set([...updated.data.pokedex.seen, species.id])],
+        caught: [...new Set([...updated.data.pokedex.caught, species.id])],
+      },
+    });
+    return given;
+  }
+
+  /** Warp desde un script: misma secuencia que al cruzar una puerta. */
+  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null): Promise<void> {
+    const id = await this.resolveMapId(mapConstant);
+    if (!id) {
+      this.events.publish({ type: 'game.error', code: 'map.unavailable', message: `El mapa ${mapConstant} todavía no está disponible` });
+      return;
+    }
+    const from = this.session.requireMap().id;
+    this.session.lastWarpFrom = from;
+    const map = await this.repository.getMap(id);
+    let player = this.session.requirePlayer();
+    if (x !== null && y !== null) player = player.moveTo(map.id, TilePosition.of(x, y), player.facing);
+    else player = this.overworld.arriveAtWarp(player.moveTo(map.id, player.position, player.facing), map, warpId ?? 0);
+    this.session.player = player;
+    await this.presenter.fadeOut(250);
+    const effective = await this.prepareMap(map);
+    await this.presenter.showMap(effective, this.session.requirePlayer());
+    await this.presenter.fadeIn(250);
+    this.events.publish({ type: 'map.changed', from, to: map.id, position: player.position.toJSON(), facing: player.facing, via: 'warp' });
+  }
+
+  /** El pipeline ya traduce MAP_* a ids de mapa; si el mapa no está exportado, getMap falla. */
+  private async resolveMapId(id: string): Promise<MapId | null> {
+    return this.repository.getMap(id as MapId).then((m) => m.id).catch(() => null);
+  }
+}
+

@@ -1,0 +1,888 @@
+{
+  "id": "LittlerootTown_MaysHouse_1F",
+  "name": "LittlerootTown_MaysHouse_1F",
+  "width": 11,
+  "height": 9,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "door"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "television"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 1,
+        "y": 8
+      },
+      "destinationMap": "LittlerootTown",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 2,
+        "y": 8
+      },
+      "destinationMap": "LittlerootTown",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 2,
+        "y": 2
+      },
+      "destinationMap": "LittlerootTown_MaysHouse_2F",
+      "destinationWarpId": 0
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "localIdName": "LOCALID_PLAYERS_HOUSE_1F_MOM",
+      "at": {
+        "x": 8,
+        "y": 6
+      },
+      "graphicsId": "mom",
+      "facing": "left",
+      "scriptId": "PlayersHouse_1F_EventScript_Mom",
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM"
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 6,
+        "y": 5
+      },
+      "graphicsId": "vigoroth_facing_away",
+      "facing": "up",
+      "scriptId": "PlayersHouse_1F_EventScript_Vigoroth1",
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1"
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 9,
+        "y": 3
+      },
+      "graphicsId": "vigoroth_carrying_box",
+      "facing": "right",
+      "scriptId": "PlayersHouse_1F_EventScript_Vigoroth2",
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2",
+      "movement": {
+        "kind": "wander",
+        "axes": "horizontal"
+      },
+      "range": {
+        "x": 3,
+        "y": 0
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "localIdName": "LOCALID_RIVALS_HOUSE_1F_MOM",
+      "at": {
+        "x": 8,
+        "y": 7
+      },
+      "graphicsId": "woman_4",
+      "facing": "left",
+      "scriptId": "RivalsHouse_1F_EventScript_RivalMom",
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_MOM"
+    },
+    {
+      "kind": "npc",
+      "localId": 5,
+      "localIdName": "LOCALID_PLAYERS_HOUSE_1F_DAD",
+      "at": {
+        "x": 5,
+        "y": 6
+      },
+      "graphicsId": "norman",
+      "facing": "right",
+      "scriptId": null,
+      "hideFlag": "FLAG_HIDE_PLAYERS_HOUSE_DAD",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 6,
+      "at": {
+        "x": 9,
+        "y": 5
+      },
+      "graphicsId": "ninja_boy",
+      "facing": "right",
+      "scriptId": "RivalsHouse_1F_EventScript_RivalSibling",
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_SIBLING",
+      "movement": {
+        "kind": "wander",
+        "axes": "horizontal"
+      },
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 7,
+      "localIdName": "LOCALID_RIVALS_HOUSE_1F_RIVAL",
+      "at": {
+        "x": 2,
+        "y": 8
+      },
+      "graphicsId": "rival_may_normal",
+      "facing": "up",
+      "scriptId": null,
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MAY",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 2,
+        "y": 8
+      },
+      "scriptId": "LittlerootTown_MaysHouse_1F_EventScript_GoSeeRoom",
+      "condition": {
+        "variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "value": 4
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 1,
+        "y": 3
+      },
+      "scriptId": "LittlerootTown_MaysHouse_1F_EventScript_MeetRival0",
+      "condition": {
+        "variable": "VAR_LITTLEROOT_RIVAL_STATE",
+        "value": 2
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 2,
+        "y": 4
+      },
+      "scriptId": "LittlerootTown_MaysHouse_1F_EventScript_MeetRival1",
+      "condition": {
+        "variable": "VAR_LITTLEROOT_RIVAL_STATE",
+        "value": 2
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 3,
+        "y": 3
+      },
+      "scriptId": "LittlerootTown_MaysHouse_1F_EventScript_MeetRival2",
+      "condition": {
+        "variable": "VAR_LITTLEROOT_RIVAL_STATE",
+        "value": 2
+      }
+    }
+  ],
+  "music": "mus_littleroot",
+  "metatiles": {
+    "2": {
+      "behavior": "television",
+      "above": false
+    },
+    "3": {
+      "behavior": "television",
+      "above": false
+    },
+    "4": {
+      "behavior": "pc",
+      "above": false
+    },
+    "5": {
+      "behavior": "pc",
+      "above": false
+    },
+    "10": {
+      "behavior": "normal",
+      "above": false
+    },
+    "11": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "616": {
+      "behavior": "normal",
+      "above": false
+    },
+    "624": {
+      "behavior": "normal",
+      "above": false
+    },
+    "632": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "normal",
+      "above": false
+    },
+    "659": {
+      "behavior": "running_shoes_manual",
+      "above": false
+    },
+    "667": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    543,
+    543,
+    543,
+    535,
+    542,
+    542,
+    622,
+    622,
+    622,
+    542,
+    622,
+    622,
+    623,
+    521,
+    621,
+    550,
+    550,
+    579,
+    580,
+    561,
+    562,
+    560,
+    630,
+    631,
+    529,
+    629,
+    632,
+    517,
+    587,
+    588,
+    569,
+    570,
+    568,
+    516,
+    518,
+    517,
+    519,
+    633,
+    513,
+    582,
+    517,
+    517,
+    517,
+    517,
+    516,
+    513,
+    513,
+    513,
+    513,
+    513,
+    2,
+    576,
+    577,
+    513,
+    513,
+    516,
+    513,
+    513,
+    513,
+    688,
+    696,
+    691,
+    689,
+    690,
+    699,
+    513,
+    516,
+    513,
+    513,
+    513,
+    675,
+    704,
+    697,
+    698,
+    707,
+    677,
+    513,
+    516,
+    513,
+    513,
+    513,
+    675,
+    704,
+    705,
+    706,
+    707,
+    677,
+    513,
+    516,
+    514,
+    515,
+    513,
+    683,
+    684,
+    684,
+    684,
+    684,
+    685,
+    513
+  ],
+  "regionName": "LITTLEROOT TOWN",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_LITTLEROOT_TOWN",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/LittlerootTown_MaysHouse_1F.tmj"
+}

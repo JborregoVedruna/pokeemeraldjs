@@ -1,0 +1,597 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 14,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 10,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "RustboroCity_Flat1_2F"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rustboro"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 14,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1649,
+        1617,
+        1619,
+        1621,
+        1653,
+        1649,
+        1649,
+        1649,
+        1653,
+        1649,
+        1649,
+        1649,
+        1649,
+        1653,
+        1665,
+        1633,
+        1075,
+        1637,
+        1669,
+        1665,
+        1665,
+        1665,
+        1669,
+        1705,
+        1647,
+        1707,
+        1683,
+        1669,
+        1623,
+        1623,
+        1623,
+        1623,
+        1623,
+        1623,
+        1623,
+        1623,
+        1623,
+        1721,
+        1663,
+        1723,
+        1699,
+        1623,
+        1623,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1625,
+        1623,
+        1673,
+        1789,
+        1791,
+        1821,
+        1675,
+        1625,
+        1783,
+        1785,
+        1785,
+        1785,
+        1787,
+        1625,
+        1625,
+        1623,
+        1625,
+        1805,
+        1807,
+        1823,
+        1675,
+        1625,
+        1799,
+        1141,
+        1603,
+        1631,
+        1803,
+        1625,
+        1625,
+        1623,
+        1679,
+        1679,
+        1625,
+        1625,
+        1625,
+        1625,
+        1799,
+        1801,
+        1901,
+        2043,
+        1803,
+        1625,
+        1625,
+        1623,
+        1695,
+        1695,
+        1625,
+        1625,
+        1625,
+        1625,
+        1815,
+        1817,
+        1817,
+        1817,
+        1819,
+        1625,
+        1625
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 14,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        1620,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1604,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1680,
+        1680,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 32,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "RustboroCity_Flat1_1F"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RustboroCity_Flat1_2F_EventScript_WaldasMom"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pokefan_f"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "twin"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RustboroCity_Flat1_2F_EventScript_PokeDoll"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "skitty_doll"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RustboroCity_Flat1_2F_EventScript_PokeDoll"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "treecko_doll"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RustboroCity_Flat1_2F_EventScript_PokeDoll"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "torchic_doll"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 128,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RustboroCity_Flat1_2F_EventScript_WaldasDad"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 128,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RustboroCity_Flat1_2F_EventScript_PokeDoll"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "mudkip_doll"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RustboroCity_Flat1_2F_EventScript_PokeDoll"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pikachu_doll"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-genericbuilding",
+      "image": "../tilesets/building-genericbuilding.png",
+      "imagewidth": 512,
+      "imageheight": 1024,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 2048,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

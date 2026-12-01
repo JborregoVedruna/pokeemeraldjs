@@ -1,0 +1,106 @@
+/**
+ * Comportamientos de celda relevantes para la jugabilidad.
+ * Se derivan de los MB_* de pokeemerald (include/constants/metatile_behaviors.h)
+ * en el data-pipeline; el dominio solo conoce esta versión simplificada.
+ */
+export const TILE_BEHAVIORS = [
+  'normal',
+  'tall_grass',
+  'long_grass',
+  'sand',
+  'deep_sand',
+  'puddle',
+  'shallow_water',
+  'deep_water',
+  /** Agua profunda en la que se puede bucear (MB_DEEP_WATER…). */
+  'dive_water',
+  'waterfall',
+  /** Fondo marino: algas (con encuentros) y casillas en las que no se puede emerger. */
+  'seaweed',
+  'no_surfacing',
+  'ice',
+  'ledge_south',
+  'ledge_north',
+  'ledge_east',
+  'ledge_west',
+  'door',
+  'stairs',
+  'warp_pad',
+  /** Alfombra de salida: se activa al empujar contra el borde estando encima. */
+  'arrow_warp',
+  'counter',
+  'pc',
+  'sign',
+  'bookshelf',
+  'picture_bookshelf',
+  'pokecenter_bookshelf',
+  'television',
+  'region_map',
+  'running_shoes_manual',
+  'vase',
+  'trash_can',
+  'shop_shelf',
+  'blueprint',
+  'questionnaire',
+  'pokemart_sign',
+  'pokemon_center_sign',
+  'cave',
+  /** Suelo agrietado: se hunde al pisarlo (salvo con la Bici Carrera a toda velocidad) y su agujero. */
+  'cracked_floor',
+  'cracked_floor_hole',
+  /** Cuesta de barro (solo la sube la Bici Carrera a toda velocidad) y cuesta con baches (Bici Acrobática). */
+  'muddy_slope',
+  'bumpy_slope',
+  /** Bajada del Camino Bici: con la Bici Acrobática quieta, se rueda hacia abajo. */
+  'cycling_road_pull_down',
+  /** Raíles: solo con la Bici Acrobática dando saltitos, en su dirección. */
+  'vertical_rail',
+  'horizontal_rail',
+  'isolated_vertical_rail',
+  'isolated_horizontal_rail',
+  /** Sin correr ni bici (MB_NO_RUNNING, aguas termales…). */
+  'no_running',
+  'unknown',
+] as const;
+export type TileBehavior = (typeof TILE_BEHAVIORS)[number];
+
+/**
+ * Casillas con las que se interactúa (GetInteractedMetatileScript de
+ * field_control_avatar.c): script común que se lanza y, si hace falta,
+ * hacia dónde debe mirar el jugador.
+ */
+export const BEHAVIOR_SCRIPTS: Readonly<Partial<Record<TileBehavior, { readonly script: string; readonly facing?: 'up' }>>> = {
+  television: { script: 'EventScript_TV', facing: 'up' },
+  pc: { script: 'EventScript_PC' },
+  region_map: { script: 'EventScript_RegionMap' },
+  running_shoes_manual: { script: 'EventScript_RunningShoesManual' },
+  picture_bookshelf: { script: 'EventScript_PictureBookShelf' },
+  bookshelf: { script: 'EventScript_BookShelf' },
+  pokecenter_bookshelf: { script: 'EventScript_PokemonCenterBookShelf' },
+  vase: { script: 'EventScript_Vase' },
+  trash_can: { script: 'EventScript_EmptyTrashCan' },
+  shop_shelf: { script: 'EventScript_ShopShelf' },
+  blueprint: { script: 'EventScript_Blueprint' },
+  questionnaire: { script: 'EventScript_Questionnaire' },
+  pokemart_sign: { script: 'Common_EventScript_ShowPokemartSign', facing: 'up' },
+  pokemon_center_sign: { script: 'Common_EventScript_ShowPokemonCenterSign', facing: 'up' },
+};
+
+/** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
+export const isSurfable = (behavior: TileBehavior): boolean =>
+  behavior === 'deep_water' || behavior === 'dive_water' || behavior === 'waterfall' || behavior === 'seaweed' || behavior === 'no_surfacing';
+
+/** Capa de colisión tal y como la codifica el motor GBA (2 bits por metatile). */
+export const Collision = {
+  Passable: 0,
+  Blocked: 1,
+} as const;
+export type Collision = (typeof Collision)[keyof typeof Collision];
+
+/** Nivel de elevación (0-15) de la celda; usado para puentes y escaleras. */
+export type Elevation = number;
+
+export const isEncounterTile = (b: TileBehavior): boolean =>
+  b === 'tall_grass' || b === 'long_grass' || b === 'cave' || b === 'deep_water' || b === 'shallow_water';
+
+export const isLedge = (b: TileBehavior): boolean => b.startsWith('ledge_');

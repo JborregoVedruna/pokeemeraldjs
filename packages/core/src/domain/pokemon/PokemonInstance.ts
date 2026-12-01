@@ -1,0 +1,122 @@
+import type { Brand } from '../../shared/Brand';
+import type { AbilityId } from './Ability';
+import type { Nature } from './Nature';
+import type { MoveSlot } from './Move';
+import type { SpeciesId } from './Species';
+import type { EffortValues, IndividualValues, StatBlock } from './Stats';
+import { NO_STATUS, type MajorStatus } from './StatusCondition';
+
+export type PokemonUid = Brand<string, 'PokemonUid'>;
+export const PokemonUid = (value: string): PokemonUid => value as PokemonUid;
+
+export type Gender = 'male' | 'female' | 'genderless';
+
+export const MAX_MOVES = 4;
+export const MAX_PARTY_SIZE = 6;
+
+/** Snapshot serializable (lo que se guarda en la partida y viaja en los eventos). */
+export interface PokemonData {
+  readonly uid: PokemonUid;
+  readonly speciesId: SpeciesId;
+  readonly nickname: string | null;
+  readonly level: number;
+  readonly experience: number;
+  readonly personality: number;
+  readonly nature: Nature;
+  readonly gender: Gender;
+  readonly shiny: boolean;
+  readonly abilityId: AbilityId;
+  readonly ivs: IndividualValues;
+  readonly evs: EffortValues;
+  /** Stats calculados (se recalculan al subir de nivel o cambiar EVs). */
+  readonly stats: StatBlock;
+  readonly currentHp: number;
+  readonly status: MajorStatus;
+  readonly moves: readonly MoveSlot[];
+  readonly heldItemId: string | null;
+  readonly friendship: number;
+  readonly originalTrainer: { readonly name: string; readonly id: number } | null;
+  readonly caughtBall: string | null;
+  /** Dónde y a qué nivel se consiguió (nota del entrenador de la ficha): zona MAPSEC_*. */
+  readonly met?: { readonly level: number; readonly mapSection: string | null };
+  /** Pokérus (pokerus.c): cepa y días que le quedan; con días a 0 ya está curado (sigue duplicando los EV). */
+  readonly pokerus?: { readonly strain: number; readonly daysLeft: number };
+  /** Cintas (effort, las de concursos…). */
+  readonly ribbons?: readonly string[];
+  /** Condición de concursos (Carisma, Belleza, Dulzura, Ingenio, Dureza; 0-255) y brillo. */
+  readonly condition?: { readonly cool: number; readonly beauty: number; readonly cute: number; readonly smart: number; readonly tough: number; readonly sheen: number };
+}
+
+/**
+ * Entidad Pokémon. Inmutable: cada operación devuelve una nueva instancia,
+ * lo que simplifica el BattleEngine (estados como valores) y el guardado.
+ */
+export class PokemonInstance {
+  private constructor(readonly data: PokemonData) {}
+
+  static create(data: PokemonData): PokemonInstance {
+    if (data.moves.length === 0 || data.moves.length > MAX_MOVES) {
+      throw new RangeError(`Un Pokémon debe tener entre 1 y ${MAX_MOVES} movimientos`);
+    }
+    if (data.currentHp < 0 || data.currentHp > data.stats.hp) {
+      throw new RangeError(`PS fuera de rango: ${data.currentHp}/${data.stats.hp}`);
+    }
+    return new PokemonInstance(data);
+  }
+
+  get uid(): PokemonUid {
+    return this.data.uid;
+  }
+  get speciesId(): SpeciesId {
+    return this.data.speciesId;
+  }
+  get level(): number {
+    return this.data.level;
+  }
+  get currentHp(): number {
+    return this.data.currentHp;
+  }
+  get maxHp(): number {
+    return this.data.stats.hp;
+  }
+  get isFainted(): boolean {
+    return this.data.currentHp === 0;
+  }
+
+  displayName(speciesName: string): string {
+    return this.data.nickname ?? speciesName;
+  }
+
+  takeDamage(amount: number): PokemonInstance {
+    const hp = Math.max(0, this.data.currentHp - Math.max(0, Math.floor(amount)));
+    return this.with({ currentHp: hp });
+  }
+
+  restoreHp(amount: number): PokemonInstance {
+    const hp = Math.min(this.maxHp, this.data.currentHp + Math.max(0, Math.floor(amount)));
+    return this.with({ currentHp: hp });
+  }
+
+  setStatus(status: MajorStatus): PokemonInstance {
+    return this.with({ status });
+  }
+
+  cureStatus(): PokemonInstance {
+    return this.with({ status: NO_STATUS });
+  }
+
+  consumePp(slotIndex: number, amount = 1): PokemonInstance {
+    const moves = this.data.moves.map((slot, i) =>
+      i === slotIndex ? { ...slot, pp: Math.max(0, slot.pp - amount) } : slot,
+    );
+    return this.with({ moves });
+  }
+
+  with(patch: Partial<PokemonData>): PokemonInstance {
+    return PokemonInstance.create({ ...this.data, ...patch });
+  }
+
+  toJSON(): PokemonData {
+    return this.data;
+  }
+}

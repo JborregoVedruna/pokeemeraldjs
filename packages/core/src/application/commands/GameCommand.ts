@@ -1,0 +1,34 @@
+import type { BattleAction } from '../../domain/battle/BattleTypes';
+import type { GameMenu } from '../../domain/events/DomainEvent';
+import type { ItemId } from '../../domain/items/Item';
+import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
+import type { Direction } from '../../domain/world/Direction';
+import type { NewGameInput } from '../use-cases/NewGameUseCase';
+
+/**
+ * Comandos de entrada. Teclado, gamepad, controles táctiles de Astro o
+ * la propia UI de Phaser emiten exactamente los mismos comandos.
+ */
+export type GameCommand =
+  | { readonly type: 'player.move'; readonly direction: Direction; readonly running: boolean; /** Bici Acrobática: B pulsado (saltitos). */ readonly hop?: boolean; /** Movimiento forzado sin girarse (rodar cuesta abajo). */ readonly slide?: boolean }
+  | { readonly type: 'player.interact' }
+  /** Latido del mundo (lo envía la escena cada poco): los NPC deambulan o miran alrededor. */
+  | { readonly type: 'world.tick' }
+  | { readonly type: 'ui.cancel' }
+  | { readonly type: 'ui.open_menu'; readonly menu: GameMenu }
+  | { readonly type: 'ui.close_menu'; readonly menu: GameMenu }
+  | { readonly type: 'battle.submit_actions'; readonly actions: readonly BattleAction[] }
+  | { readonly type: 'battle.replace'; readonly partyIndex: number }
+  | { readonly type: 'item.register'; readonly itemId: ItemId }
+  | { readonly type: 'item.use_registered' }
+  | { readonly type: 'item.use'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly forgetMoveIndex?: number | null; readonly moveIndex?: number | null }
+  | { readonly type: 'party.reorder'; readonly from: number; readonly to: number }
+  /** Movimiento de campo desde el menú del equipo (FIELD_MOVE_*); `targetIndex` para Ovoescudo/Batido. */
+  | { readonly type: 'party.field_move'; readonly partyIndex: number; readonly fieldMove: string; readonly targetIndex?: number | null }
+  | { readonly type: 'game.new'; readonly options: NewGameInput }
+  | { readonly type: 'game.save'; readonly slot: string }
+  | { readonly type: 'game.load'; readonly slot: string }
+  | { readonly type: 'game.delete_save'; readonly slot: string };
+
+export type GameCommandType = GameCommand['type'];
+export type GameCommandOf<T extends GameCommandType> = Extract<GameCommand, { type: T }>;

@@ -1,0 +1,1520 @@
+{
+  "id": "SlateportCity_OceanicMuseum_1F",
+  "name": "SlateportCity_OceanicMuseum_1F",
+  "width": 20,
+  "height": 9,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "door"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "counter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 9,
+        "y": 8
+      },
+      "destinationMap": "SlateportCity",
+      "destinationWarpId": 5
+    },
+    {
+      "at": {
+        "x": 10,
+        "y": 8
+      },
+      "destinationMap": "SlateportCity",
+      "destinationWarpId": 7
+    },
+    {
+      "at": {
+        "x": 6,
+        "y": 1
+      },
+      "destinationMap": "SlateportCity_OceanicMuseum_2F",
+      "destinationWarpId": 0
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 7,
+        "y": 7
+      },
+      "graphicsId": "beauty",
+      "facing": "right",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_EntranceAttendant"
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 18,
+        "y": 5
+      },
+      "graphicsId": "aqua_member_m",
+      "facing": "up",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumGrunt3",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_AQUA_GRUNTS"
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 12,
+        "y": 2
+      },
+      "graphicsId": "aqua_member_m",
+      "facing": "up",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumGrunt4",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_AQUA_GRUNTS"
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "at": {
+        "x": 2,
+        "y": 8
+      },
+      "graphicsId": "aqua_member_m",
+      "facing": "up",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumGrunt2",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_AQUA_GRUNTS"
+    },
+    {
+      "kind": "npc",
+      "localId": 5,
+      "at": {
+        "x": 3,
+        "y": 4
+      },
+      "graphicsId": "aqua_member_f",
+      "facing": "left",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumGrunt1",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_AQUA_GRUNTS"
+    },
+    {
+      "kind": "npc",
+      "localId": 6,
+      "at": {
+        "x": 14,
+        "y": 4
+      },
+      "graphicsId": "aqua_member_m",
+      "facing": "right",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumGrunt5",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_AQUA_GRUNTS"
+    },
+    {
+      "kind": "npc",
+      "localId": 7,
+      "at": {
+        "x": 12,
+        "y": 7
+      },
+      "graphicsId": "beauty",
+      "facing": "left",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_EntranceAttendant"
+    },
+    {
+      "kind": "npc",
+      "localId": 8,
+      "at": {
+        "x": 8,
+        "y": 3
+      },
+      "graphicsId": "aqua_member_m",
+      "facing": "down",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumGrunt6",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_AQUA_GRUNTS"
+    },
+    {
+      "kind": "npc",
+      "localId": 9,
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "graphicsId": "woman_5",
+      "facing": "down",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron1",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "up",
+          "down",
+          "left",
+          "right"
+        ]
+      },
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 10,
+      "at": {
+        "x": 10,
+        "y": 2
+      },
+      "graphicsId": "maniac",
+      "facing": "up",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron2",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 11,
+      "at": {
+        "x": 17,
+        "y": 7
+      },
+      "graphicsId": "pokefan_m",
+      "facing": "right",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron3",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 12,
+      "at": {
+        "x": 18,
+        "y": 8
+      },
+      "graphicsId": "little_girl",
+      "facing": "up",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron4",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 13,
+      "localIdName": "LOCALID_OCEANIC_MUSEUM_FAMILIAR_GRUNT",
+      "at": {
+        "x": 9,
+        "y": 4
+      },
+      "graphicsId": "aqua_member_m",
+      "facing": "right",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_FamiliarGrunt",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_FAMILIAR_AQUA_GRUNT",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "up",
+          "left",
+          "right"
+        ]
+      },
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 14,
+      "at": {
+        "x": 7,
+        "y": 4
+      },
+      "graphicsId": "reporter_m",
+      "facing": "down",
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_Reporter",
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "up",
+          "down",
+          "left",
+          "right"
+        ]
+      },
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 9,
+        "y": 7
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_PayEntranceFeeLeft",
+      "condition": {
+        "variable": "VAR_SLATEPORT_MUSEUM_1F_STATE",
+        "value": 0
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 10,
+        "y": 7
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_PayEntranceFeeRight",
+      "condition": {
+        "variable": "VAR_SLATEPORT_MUSEUM_1F_STATE",
+        "value": 0
+      }
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 2,
+        "y": 7
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_WhirlpoolExperiment",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 2,
+        "y": 4
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_WaterfallExperiment",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 9,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_OceanSoilDisplay",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 12,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_BeachSandDisplay",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 10,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_OceanSoilDisplay",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 13,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_BeachSandDisplay",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 15,
+        "y": 4
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_OceanicMinifact1",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 18,
+        "y": 4
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_OceanicMinifact2",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 18,
+        "y": 7
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_OceanicMinifact3",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 2,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_FossilDisplay",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 3,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_FossilDisplay",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 16,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_DepthMeasuringMachine",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 17,
+        "y": 1
+      },
+      "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_DepthMeasuringMachine",
+      "facing": "any"
+    }
+  ],
+  "music": "mus_oceanic_museum",
+  "metatiles": {
+    "4": {
+      "behavior": "pc",
+      "above": false
+    },
+    "5": {
+      "behavior": "pc",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    516,
+    516,
+    530,
+    531,
+    517,
+    605,
+    518,
+    599,
+    516,
+    550,
+    551,
+    516,
+    550,
+    551,
+    516,
+    516,
+    532,
+    533,
+    516,
+    516,
+    524,
+    524,
+    538,
+    539,
+    525,
+    606,
+    526,
+    607,
+    524,
+    558,
+    559,
+    524,
+    558,
+    559,
+    524,
+    524,
+    540,
+    541,
+    524,
+    524,
+    514,
+    514,
+    514,
+    514,
+    514,
+    514,
+    514,
+    514,
+    514,
+    566,
+    567,
+    514,
+    566,
+    567,
+    514,
+    514,
+    514,
+    514,
+    514,
+    514,
+    514,
+    513,
+    544,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    545,
+    513,
+    513,
+    545,
+    513,
+    514,
+    513,
+    552,
+    579,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    553,
+    579,
+    513,
+    553,
+    579,
+    514,
+    513,
+    515,
+    587,
+    513,
+    546,
+    547,
+    547,
+    548,
+    513,
+    513,
+    546,
+    547,
+    547,
+    548,
+    515,
+    587,
+    513,
+    515,
+    587,
+    514,
+    513,
+    544,
+    513,
+    513,
+    597,
+    584,
+    585,
+    598,
+    579,
+    513,
+    597,
+    585,
+    563,
+    598,
+    579,
+    513,
+    513,
+    545,
+    513,
+    514,
+    513,
+    552,
+    579,
+    513,
+    574,
+    580,
+    515,
+    574,
+    579,
+    513,
+    574,
+    580,
+    515,
+    574,
+    579,
+    513,
+    513,
+    553,
+    579,
+    514,
+    513,
+    515,
+    587,
+    513,
+    608,
+    579,
+    513,
+    608,
+    522,
+    523,
+    608,
+    579,
+    513,
+    608,
+    579,
+    513,
+    513,
+    515,
+    587
+  ],
+  "regionName": "SLATEPORT CITY",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_SLATEPORT_CITY",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/SlateportCity_OceanicMuseum_1F.tmj"
+}

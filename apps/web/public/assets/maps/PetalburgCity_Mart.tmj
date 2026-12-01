@@ -1,0 +1,450 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 11,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 7,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "PetalburgCity_Mart"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_poke_mart"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1057,
+        1093,
+        1061,
+        1063,
+        1063,
+        1063,
+        1095,
+        1097,
+        1095,
+        1097,
+        1067,
+        1073,
+        1161,
+        1109,
+        1079,
+        1079,
+        1079,
+        1105,
+        1107,
+        1105,
+        1107,
+        1083,
+        1089,
+        1041,
+        1125,
+        1047,
+        1041,
+        1041,
+        1121,
+        1123,
+        1091,
+        1123,
+        1099,
+        1585,
+        1139,
+        1141,
+        1037,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1115,
+        1601,
+        1155,
+        1157,
+        1037,
+        1027,
+        1027,
+        1111,
+        1113,
+        1033,
+        1027,
+        1111,
+        1045,
+        1041,
+        1041,
+        1029,
+        1027,
+        1027,
+        1127,
+        1129,
+        1037,
+        1027,
+        1127,
+        1045,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1143,
+        1145,
+        1037,
+        1027,
+        1143,
+        1065,
+        1027,
+        1027,
+        1069,
+        1071,
+        1027,
+        1055,
+        1041,
+        1029,
+        1027,
+        1081
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1058,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1096,
+        1098,
+        1096,
+        1098,
+        1068,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1100,
+        1586,
+        1140,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1066,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1082
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "PetalburgCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "PetalburgCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "PetalburgCity_Mart_EventScript_Clerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "mart_employee"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "PetalburgCity_Mart_EventScript_Man"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "PetalburgCity_Mart_EventScript_Boy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "boy_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "PetalburgCity_Mart_EventScript_Woman"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-shop",
+      "image": "../tilesets/building-shop.png",
+      "imagewidth": 512,
+      "imageheight": 816,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1602,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

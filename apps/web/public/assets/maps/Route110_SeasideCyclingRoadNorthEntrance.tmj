@@ -1,0 +1,467 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 15,
+  "height": 6,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 8,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "Route110_SeasideCyclingRoadNorthEntrance"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_slateport"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 6,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1307,
+        1297,
+        1303,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1313,
+        1313,
+        1313,
+        1313,
+        1313,
+        1337,
+        1323,
+        1313,
+        1319,
+        1313,
+        1337,
+        1313,
+        1313,
+        1313,
+        1313,
+        1265,
+        1249,
+        1249,
+        1249,
+        1249,
+        1361,
+        1331,
+        1329,
+        1331,
+        1331,
+        1363,
+        1265,
+        1249,
+        1249,
+        1249,
+        1281,
+        1233,
+        1233,
+        1233,
+        1233,
+        1377,
+        1347,
+        1345,
+        1347,
+        1347,
+        1379,
+        1281,
+        1233,
+        1233,
+        1233,
+        1209,
+        1233,
+        1233,
+        1233,
+        1233,
+        1249,
+        1203,
+        1205,
+        1203,
+        1205,
+        1249,
+        1267,
+        1233,
+        1233,
+        1241,
+        1225,
+        1069,
+        1071,
+        1233,
+        1233,
+        1233,
+        1219,
+        1221,
+        1219,
+        1221,
+        1233,
+        1233,
+        1069,
+        1071,
+        1257
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 6,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1332,
+        1330,
+        1332,
+        1332,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1210,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1204,
+        1206,
+        1204,
+        1206,
+        0,
+        0,
+        0,
+        0,
+        1242,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 32,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 192,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "warp",
+          "type": "warp",
+          "x": 208,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_SeasideCyclingRoadNorthEntrance_EventScript_Clerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "mart_employee"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 112,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_SeasideCyclingRoadNorthEntrance_EventScript_BikeCheck"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 80,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_SeasideCyclingRoadNorthEntrance_EventScript_ClearCyclingRoad"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-shop",
+      "image": "../tilesets/building-shop.png",
+      "imagewidth": 512,
+      "imageheight": 816,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1602,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

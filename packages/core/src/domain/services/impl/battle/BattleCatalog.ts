@@ -1,0 +1,33 @@
+import type { Item } from '../../../items/Item';
+import { MoveId, type Move } from '../../../pokemon/Move';
+import type { Species } from '../../../pokemon/Species';
+import type { TypeChart } from '../../../pokemon/TypeChart';
+
+/** Datos estáticos que necesita el motor de combate (los carga la aplicación). */
+export interface BattleCatalog {
+  readonly species: ReadonlyMap<string, Species>;
+  readonly moves: ReadonlyMap<string, Move>;
+  readonly items: ReadonlyMap<string, Item>;
+  readonly typeChart: TypeChart;
+}
+
+/** Forcejeo: se usa cuando no quedan PP. Sin tipo (no aplica STAB ni tabla de tipos). */
+export const STRUGGLE: Move = {
+  id: MoveId('struggle'),
+  name: 'Struggle',
+  type: 'mystery',
+  category: 'physical',
+  power: 50,
+  accuracy: 0,
+  pp: 1,
+  priority: 0,
+  target: 'random_opponent',
+  criticalHitStage: 0,
+  effect: { kind: 'struggle', chance: null },
+  secondaryEffects: [],
+  flags: { makesContact: true, sound: false, punch: false, bite: false, protectable: true, mirrorMove: false, highCritRatio: false },
+  description: 'Se usa cuando no quedan PP.',
+};
+
+/** Índice de ranura que representa Forcejeo en una BattleAction. */
+export const STRUGGLE_SLOT = -1;

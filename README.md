@@ -1,1 +1,604 @@
-# pokeemeraldjs
+# pokejs
+
+Motor RPG 2D estilo Pokémon para navegador, con datos y reglas migrados desde
+`pokeemerald-expansion` (carpeta hermana `../pokeemerald-expansion-master`).
+
+## Arquitectura y por qué
+
+Esta sección explica cómo está organizado el proyecto y la razón de cada decisión. La separación en
+cuatro paquetes y la arquitectura hexagonal del núcleo venían marcadas en el encargo inicial
+(`CLAUDE.md`); el resto de decisiones (herramientas, formatos, cómo se reparte el trabajo entre capas)
+se tomaron durante el desarrollo. En ambos casos se explica aquí qué problema resuelven y qué cuestan.
+
+### El problema de partida
+
+Queremos un juego que se comporte como Pokémon Esmeralda, pero en el navegador. Eso mezcla cuatro
+cosas muy distintas, que cambian por motivos distintos y a ritmos distintos:
+
+1. **Las reglas del juego**: fórmulas de daño, experiencia, captura, movimiento por casillas, scripts de
+   la historia. Son la parte difícil y valiosa, y no dependen de cómo se dibuje nada.
+2. **Los datos**: miles de especies, movimientos, mapas, textos y sonidos que ya existen en
+   `pokeemerald-expansion`, pero escritos en C, ensamblador y formatos de la GBA.
+3. **La presentación del juego**: dibujar mapas y combates, animar, sonar, leer el teclado.
+4. **La página web**: el marco de consola, los controles táctiles, los paneles de equipo y mochila, el
+   guardado en el navegador y el despliegue.
+
+Si todo eso viviera junto, cualquier cambio en una parte arrastraría a las demás: no se podría probar
+una fórmula de daño sin arrancar Phaser, ni cambiar de motor gráfico sin reescribir las reglas. La
+arquitectura está pensada para que cada una de esas cuatro cosas sea un proyecto separado.
+
+### Por qué un monorepo
+
+Los cuatro proyectos se desarrollan a la vez y están muy acoplados en el tiempo: casi cualquier
+funcionalidad nueva (por ejemplo, el clima) toca el pipeline (extraer el dato), el núcleo (la regla),
+Phaser (el dibujo) y a veces la web. Con un repositorio por proyecto, cada cambio serían varios commits
+coordinados, versiones publicadas entre medias y riesgo de que no casen.
+
+En un monorepo:
+
+- Un solo commit cambia todo lo necesario y queda coherente.
+- Los tipos del núcleo se comparten sin publicar nada: si cambia un contrato, TypeScript señala al
+  momento todos los sitios afectados en los demás paquetes.
+- Hay una sola configuración de TypeScript (`tsconfig.base.json`), una de tests (`vitest.config.ts`),
+  un `package-lock.json` y una pipeline de despliegue.
+
+Y aun así cada paquete tiene su propio `package.json` con sus dependencias, así que los límites entre
+proyectos son explícitos: `core` no puede importar Phaser porque ni siquiera lo tiene instalado.
+
+**Por qué npm workspaces** (y no pnpm, Yarn, Turborepo o Nx): es lo que ya trae Node, no añade
+herramientas que instalar ni aprender, y para cuatro paquetes no hace falta caché de builds ni
+orquestación. Si el proyecto creciera mucho, se podría añadir Turborepo encima sin reorganizar nada.
+
+**Por qué los paquetes exportan el código fuente** (`"exports": "./src/index.ts"`) en vez de una
+versión compilada: nadie consume estos paquetes fuera del monorepo, así que compilarlos por separado
+solo añadiría un paso más y la posibilidad de usar una versión vieja. Vite (vía Astro), Vitest y `tsx`
+leen TypeScript directamente.
+
+### Los cuatro proyectos
+
+| Paquete | Qué hace | Depende de | Se ejecuta en |
+|---|---|---|---|
+| `packages/core` | Reglas del juego y casos de uso. TypeScript puro | nada | navegador, Node y tests |
+| `packages/data-pipeline` | Convierte `pokeemerald-expansion` en JSON, PNG y audio | core (solo tipos) | Node, en tu máquina |
+| `packages/adapters-phaser` | Dibuja, anima, suena y lee el teclado con Phaser 3 | core, phaser | navegador |
+| `apps/web` | Página Astro + Tailwind: monta todo, UI externa y guardado | core, adapters-phaser | navegador |
+
+Las flechas de dependencia apuntan siempre hacia `core`, nunca al revés:
+
+```
+   data-pipeline ──▶ core ◀── adapters-phaser
+                      ▲              ▲
+                      └──── apps/web ┘
+```
+
+#### `packages/core`: el juego en sí
+
+Contiene todo lo que hace que esto sea Pokémon: entidades (`PokemonInstance`, `PlayerState`,
+`WorldMap`…), mecánicas (stats, experiencia, captura), el cálculo de daño, el motor de combate por
+turnos, el movimiento por casillas y el intérprete de scripts de la historia.
+
+No sabe que existen Phaser, Astro, el DOM ni Node. Esto no depende de la disciplina: `core` compila con
+`lib: ES2023` y `types: []`, así que escribir `document`, `window`, `console` o `fs` en él es un error de
+compilación.
+
+Por qué es lo más importante del diseño:
+
+- **Se puede probar todo sin pantalla.** Los tests de `core` ejecutan combates, pasos por el mapa y
+  scripts enteros en milisegundos. La historia completa (de Villa Raíz a la medalla de Brawly) se ha
+  verificado jugándola sin navegador.
+- **Es determinista.** El azar y el tiempo entran por puertos (`IRandomPort`, `IClockPort`); con una
+  semilla fija, un combate da siempre el mismo resultado, lo que permite reproducir errores.
+- **Sobrevive a cambios de tecnología.** Si mañana se cambia Phaser por otro motor, o la web por una
+  app de escritorio, las reglas no se tocan.
+
+#### `packages/data-pipeline`: traer los datos del original
+
+Lee directamente el código de `pokeemerald-expansion` (cabeceras `.h`, tablas `.c`, scripts `.inc`,
+mapas `map.json`/`map.bin`, gráficos con paletas, MIDI y muestras de sonido) y genera en
+`apps/web/public` ficheros listos para usar: JSON de datos, tilemaps de Tiled, PNG y el banco de audio.
+
+Por qué es un proyecto aparte y se ejecuta antes, no en el navegador:
+
+- **Respeta la configuración del original.** Las cabeceras de expansion están llenas de `#if`,
+  `GEN_*` y macros. El pipeline incluye un pequeño preprocesador de C que resuelve todo eso igual que
+  el compilador, en lugar de copiar valores a mano.
+- **El navegador recibe solo lo necesario.** Los datos se recortan al alcance actual (mapas exportados,
+  especies que aparecen, movimientos que aprenden…), así que se descarga poco.
+- **El repositorio original no se publica.** La web no necesita `pokeemerald-expansion` para funcionar
+  ni para desplegarse: solo los ficheros generados, que están en el repo.
+- **No se traduce C a TypeScript línea a línea.** Se extraen *datos*; las *reglas* se reimplementan
+  limpias en `core`. El código del juego original está pensado para una GBA (memoria fija, ensamblador,
+  variables globales) y copiarlo traería esos problemas.
+
+Solo depende de `core` para los tipos: así, si cambia la forma de un dato en el núcleo, el pipeline deja
+de compilar en vez de generar un JSON que luego falle en el navegador.
+
+#### `packages/adapters-phaser`: dibujar y sonar
+
+Es la parte "de videojuego": escenas de Phaser (`BootScene`, `OverworldScene`, `BattleScene`,
+`MenuScene`), caja de diálogo, introducción de nombres, capa de clima, oscuridad, HUD de combate, entrada
+de teclado y mando virtual, y un sintetizador (`M4aSynth`) que reproduce la música con las muestras del
+juego original usando WebAudio.
+
+No decide nada: el núcleo le dice "el jugador ha dado un paso a (5,9)", "Mudkip ha recibido 12 de daño"
+o "muestra este mensaje con Sí/No", y la escena lo anima y espera a que termine. Por eso, por ejemplo,
+cambiar la velocidad de una animación nunca puede romper una regla del juego.
+
+Por qué Phaser 3: es el motor 2D de navegador más maduro, con tilemaps de Tiled, cámaras, tweens y
+audio ya resueltos, y encaja con un juego por casillas a resolución de GBA.
+
+Por qué es un paquete separado de la web: Phaser es pesado y tiene su propio ciclo de vida (escenas,
+bucle de juego). Separarlo deja claro qué es "el juego dentro del canvas" y qué es "la página alrededor".
+
+#### `apps/web`: la página
+
+Aplicación Astro + Tailwind. Es la que se despliega en GitHub Pages. Hace tres cosas:
+
+1. **Montar el juego** (`game/bootstrap.ts`): es la *composition root*. Crea los adaptadores concretos
+   (repositorio que lee los JSON por `fetch`, guardado en IndexedDB, azar del navegador, Phaser) y se
+   los pasa a `createGameApplication` del núcleo.
+2. **UI externa al canvas**: marco de consola, mando táctil, pantalla de inicio y paneles de equipo,
+   mochila y partida. Se comunica con el juego por el bus de comandos y escuchando eventos de dominio,
+   igual que Phaser.
+3. **Persistencia**: guardado en IndexedDB con respaldo en LocalStorage, con varias ranuras.
+
+Por qué Astro: la página es casi toda estática (HTML y CSS) con una sola parte interactiva, el juego.
+Astro genera HTML estático sin un framework de componentes cargado en el cliente, así que el único
+JavaScript pesado es el del juego. Además genera un sitio estático que GitHub Pages sirve sin servidor.
+
+Por qué Tailwind: los paneles y el marco de consola son estilos sencillos y responsivos (escritorio y
+móvil); Tailwind permite hacerlos sin mantener hojas de estilo aparte.
+
+Por qué la UI de equipo, mochila y guardado está en HTML y no dentro de Phaser: el HTML ya resuelve
+texto, scroll, accesibilidad y diseño responsivo; hacerlo en el canvas sería reinventarlo.
+
+### Arquitectura hexagonal dentro de `core`
+
+`core` está organizado en puertos y adaptadores (arquitectura hexagonal):
+
+```
+domain/           reglas puras: entidades, value objects, mecánicas y servicios de dominio
+  world/ pokemon/ items/ trainer/ player/ battle/ scripting/ audio/ events/ mechanics/ services/
+application/      orquestación: qué pasa cuando el jugador hace algo
+  commands/       GameCommand: todo lo que se puede pedir al juego
+  ports/          driving: IGameCommandBus
+                  driven: IRendererPort, IScriptPresenterPort, IAudioPort, IDataRepositoryPort,
+                          ISaveStoragePort, IEventPublisherPort, IRandomPort, IClockPort
+  use-cases/      MovePlayer, StartWildBattle, StartTrainerBattle, ExecuteBattleTurn, UseItem,
+                  NewGame, SaveGame, LoadGame, ManageSaves, ReorderParty, UpdateWorld
+  scripting/      ScriptRunner: ejecuta los efectos de los scripts contra los puertos
+  session/        GameSession: estado vivo de la partida (mapa actual, objetos, clima…)
+  createGameApplication.ts   ensambla el hexágono a partir de los adaptadores que se le pasen
+infrastructure/in-memory/    adaptadores sin dependencias (bus de eventos, PRNG de la GBA,
+                             guardado en memoria, reloj) para tests y para Node
+shared/           utilidades genéricas (Result, tipos "branded", inmutabilidad)
+```
+
+**Dominio**: las reglas, sin efectos secundarios. Ejemplos: `TurnBasedBattleEngine` recibe un estado de
+combate y unas acciones y devuelve el nuevo estado más una lista de eventos; `GridOverworldEngine` dice
+si un paso es posible y qué dispara; `ScriptEngine` es una máquina virtual que avanza un script hasta su
+siguiente efecto ("muestra este mensaje", "mueve a este NPC") sin ejecutarlo.
+
+**Aplicación**: los casos de uso. Toman un comando ("mover a la izquierda", "usar Poción en Mudkip"),
+llaman al dominio y ejecutan las consecuencias a través de los puertos: dibujar, sonar, guardar, publicar
+eventos.
+
+**Puertos**: interfaces que el núcleo define y otros implementan.
+
+- *De entrada* (driving): `IGameCommandBus`. Teclado, mando táctil y botones de la web solo pueden
+  hablar con el juego enviando comandos.
+- *De salida* (driven): lo que el núcleo necesita del mundo exterior (dibujar, sonar, leer datos,
+  guardar, azar, reloj), expresado en términos del juego y no de la tecnología.
+
+**Adaptadores**: implementaciones concretas, fuera del núcleo. Phaser implementa los puertos de
+presentación y audio; la web implementa los de datos, guardado y azar; `infrastructure/in-memory`
+tiene versiones simples para tests.
+
+Por qué esta arquitectura para un juego, que no es lo habitual:
+
+- **El dominio es complejo y hay que probarlo mucho.** Una fórmula de daño mal portada o un script de la
+  historia que no avanza son errores fáciles de cometer y difíciles de ver jugando. Con el dominio aislado
+  se prueba directamente.
+- **Hay varios "clientes" del mismo juego.** Phaser y la UI HTML reaccionan a los mismos hechos (por
+  ejemplo, un Pokémon que sube de nivel actualiza la barra de combate y el panel de equipo). Con eventos
+  de dominio y un bus de comandos, ninguno de los dos depende del otro.
+- **Separa "qué pasa" de "cómo se ve".** El núcleo decide; los adaptadores muestran. Esto es lo que
+  permitió, por ejemplo, verificar la historia entera sin navegador sustituyendo Phaser por un
+  presentador falso que solo escribe en consola.
+
+### Decisiones de diseño concretas
+
+- **Bus de comandos con cola.** Los comandos se ejecutan de uno en uno y en orden. Así, pulsar
+  "Guardar" en mitad de un paso no se pierde ni deja el estado a medias, y el núcleo nunca procesa dos
+  cosas a la vez.
+- **El núcleo espera a las animaciones.** Los puertos de presentación devuelven promesas: el caso de uso
+  de mover espera a que termine el paso antes de aceptar el siguiente. Así se consigue movimiento fluido
+  manteniendo la tecla sin que la lógica y el dibujo se desincronicen.
+- **Scripts: máquina virtual pura + ejecutor.** Los scripts del original se exportan tal cual (como datos)
+  y los interpreta `ScriptEngine` en el dominio; `ScriptRunner` en la aplicación convierte cada efecto en
+  llamadas a los puertos. De esta forma se reutilizan los scripts reales de la historia en vez de
+  reescribir cada escena a mano, y el intérprete se prueba sin pantalla.
+- **Eventos de dominio.** Todo lo relevante (paso dado, cambio de mapa, combate ganado, objeto obtenido…)
+  se publica por `IEventPublisherPort`. La UI web se actualiza escuchándolos, sin consultar a Phaser.
+- **Datos como JSON precalculado, mapas en formato Tiled.** Tiled es el estándar de facto para mapas 2D,
+  Phaser lo carga de serie y se pueden abrir y revisar los mapas con su editor.
+- **Gráficos propios donde hace falta.** El jugador, los NPC, el fondo de combate y la interfaz se dibujan
+  por código; los sprites de Pokémon, tilesets, música y textos salen de tu copia local del original vía
+  pipeline.
+- **`core` no sabe a qué juego pertenece.** Lo propio de Esmeralda (iniciales, nombre del rival, casa, flags del
+  sistema, músicas del motor, puertas del gimnasio de Petalburg, menús del PC, tutorial de Wally…) llega como datos en
+  `data/game_config.json` (`GameConfig`), que genera el extractor `gameConfig.ts` del pipeline. El intérprete
+  resuelve esos `special` con tablas genéricas (textos por género, menús, tablas de casillas, escenas narradas).
+- **TypeScript estricto en todo el repo** (`strict`, `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`…). En un proyecto con tantos datos y tantos tipos de evento, el compilador
+  atrapa la mayoría de errores antes de ejecutar nada.
+- **Vitest para todos los tests**, configurado una vez en la raíz (`vitest.config.ts`): misma herramienta,
+  mismos comandos y misma sintaxis en todos los paquetes, y entiende TypeScript sin compilar.
+
+### Lo que cuesta esta arquitectura
+
+- **Más código de "fontanería".** Cada capacidad nueva (por ejemplo, el clima) necesita un método en un
+  puerto, su implementación en Phaser y en los presentadores falsos de los tests. Es el precio de poder
+  probar y sustituir cada parte.
+- **Hay que pensar dónde va cada cosa.** La regla general: si es una regla del juego, va en `core/domain`;
+  si coordina reglas con el exterior, en `core/application`; si se ve o se oye, en `adapters-phaser`; si es
+  la página o el navegador, en `apps/web`; si lee el juego original, en `data-pipeline`.
+- **Los datos generados hay que regenerarlos.** Si se amplía el alcance (más mapas, más especies), hay
+  que ejecutar `npm run data:extract` con la copia de `pokeemerald-expansion` y subir los ficheros nuevos.
+
+## Preguntas frecuentes
+
+### ¿Qué diferencia hay entre `data-pipeline` y `adapters-phaser`?
+
+Nunca se ejecutan a la vez y hacen cosas distintas:
+
+- **`data-pipeline`** es una herramienta que se ejecuta en tu máquina con Node (`npm run data:extract`) cuando
+  quieres regenerar los datos. Lee `pokeemerald-expansion` y escribe JSON, PNG y audio en `apps/web/public`.
+  No forma parte del juego: no se despliega ni llega al navegador.
+- **`adapters-phaser`** sí es parte del juego y se ejecuta en el navegador de quien juega. Dibuja, anima, suena
+  y lee el teclado usando los ficheros que ya generó el pipeline y lo que le dice `core`. No sabe nada del
+  juego original ni de C.
+
+### Si el repositorio original se actualiza, ¿se pueden extraer esas actualizaciones con `data-pipeline`?
+
+**Sí, para cambios de contenido; no siempre para cambios de estructura.**
+
+El pipeline lee el código fuente directamente (no tiene datos copiados a mano) y respeta la configuración de
+`include/config/*.h`, así que basta con actualizar la copia de `pokeemerald-expansion` y ejecutar
+`npm run data:extract`. Se recogen sin tocar nada:
+
+- cambios de stats, tipos, habilidades, movimientos, aprendizajes o efectividades;
+- especies o movimientos nuevos (si entran en el alcance configurado);
+- cambios en mapas, eventos, encuentros, equipos de entrenadores, textos y scripts de los mapas exportados;
+- cambios en gráficos, paletas, música y gritos.
+
+Lo que puede romperlo es que expansion cambie la **forma** de sus ficheros: rutas renombradas, otro formato de
+`trainers.party`, macros nuevas en las tablas o comandos de script nuevos. En ese caso hay que adaptar el
+extractor afectado. Para detectarlo pronto:
+
+- `npm run extract -w @pokejs/data-pipeline -- --verify` comprueba que las rutas que se leen siguen existiendo;
+- `npm run validate -w @pokejs/data-pipeline` comprueba referencias cruzadas, assets y valores de referencia;
+- el pipeline lista avisos (por ejemplo, comandos de script desconocidos) al terminar.
+
+Además hay dos límites a tener en cuenta:
+
+- **Alcance**: solo se exportan los mapas de `INITIAL_SCOPE` (`packages/data-pipeline/src/config.ts`) y los
+  datos que necesitan. Una actualización que afecte a otras zonas no aparece hasta ampliar el alcance.
+- **Comportamiento**: el pipeline extrae *datos*, no *lógica*. Si expansion cambia una regla (una fórmula de
+  combate, el efecto de una habilidad, un `special` usado por un script), eso hay que reimplementarlo a mano
+  en `core`.
+
+### Con `core` y `adapters-phaser`, ¿puedo montar el juego en otra web distinta?
+
+**Sí, eso es justo lo que permite la arquitectura**, pero hoy hay que aportar tres piezas que ahora mismo
+viven en `apps/web`:
+
+1. **Adaptadores del navegador** (`apps/web/src/game/adapters`): leer los JSON por `fetch`
+   (`FetchDataRepository`), guardar partida (`IndexedDbSaveStorage` / `LocalStorageSaveStorage`) y azar
+   (`BrowserRandom`). Son ficheros pequeños que se pueden copiar o reescribir.
+2. **El montaje** (`apps/web/src/game/bootstrap.ts`): crea esos adaptadores, llama a `createGameApplication`
+   y a `createPhaserGame`, y elige partida nueva o cargada. Unas 150 líneas.
+3. **Los datos generados** (`apps/web/public/data` y `assets`), servidos desde tu web.
+
+La UI externa (marco de consola, mando táctil, paneles de equipo, mochila y guardado) también está en
+`apps/web`, pero es opcional: el juego funciona solo con el canvas y el teclado, y tu web puede hacer su
+propia UI enviando comandos al bus y escuchando eventos de dominio.
+
+Además, `core` por sí solo no depende de nada, así que se podría usar con otro motor gráfico en lugar de
+Phaser implementando sus puertos (`IRendererPort`, `IScriptPresenterPort`, `IAudioPort`).
+
+> Mejora posible: mover los adaptadores del navegador y el montaje a un paquete reutilizable (por ejemplo
+> `packages/adapters-browser`), para que una web nueva solo tenga que importar y llamar a una función. Forma
+> parte de la reorganización del repositorio que quedó aplazada.
+
+### ¿Sirve este repositorio como motor para crear mi propio juego de Pokémon?
+
+**Hoy no del todo. La base está preparada, pero no es todavía un motor completo.**
+
+Lo que ya se puede reutilizar:
+
+- **Datos**: especies, movimientos, habilidades, tabla de tipos, objetos, entrenadores, mapas, textos, sprites,
+  tilesets y música salen del original, y ampliar la cantidad es cuestión de configurar el alcance.
+- **Reglas implementadas** en `core`, independientes de la historia: cálculo de daño, combates individuales
+  (estados, clima, cambios, objetos, captura, huida, experiencia), mecánicas de stats y experiencia,
+  movimiento por casillas con colisiones, desniveles, warps, conexiones y encuentros, entrenadores que te ven,
+  NPC que se mueven, guardado y carga.
+- **Historia por datos**: el intérprete de scripts ejecuta el lenguaje de scripts de pokeemerald, así que
+  muchas escenas nuevas se pueden escribir como scripts sin tocar TypeScript.
+
+La forma realista de hacer tu propio juego hoy sería trabajar sobre **tu propio fork de
+`pokeemerald-expansion`**: editar mapas con Porymap, y entrenadores, textos y scripts en sus ficheros, y
+pasarlo por el pipeline. Es decir, pokeemerald es el "editor" y pokejs el "reproductor" en el navegador.
+
+Lo que falta para que sea un motor general:
+
+- **Sistemas de juego sin implementar.** Ahora mismo solo existe lo que pide la historia hasta la segunda
+  medalla. El resto de la historia y de los sistemas de Esmeralda están planificados por fases en `CLAUDE.md`:
+  tiendas, PC, bayas y PokéNav (FASE 10, hecha), movimientos de campo (FASE 11, hecha), Pokédex, ficha de entrenador,
+  frases y televisión (FASE 12), crianza y guardería (FASE 14), combates dobles, objetos equipados y revanchas
+  (FASE 15), bases secretas (FASE 17), Zona Safari (FASE 19), concursos (FASE 20) y Frente Batalla (FASE 23),
+  intercalados con los tramos de historia.
+- **Partes específicas de Esmeralda en el código.** Algunos `special` de los scripts (elegir inicial, el
+  tutorial de Wally, las puertas del gimnasio de Petalburg…) y los nombres del rival están implementados para
+  Esmeralda. Un juego distinto que use otros `special` tendría que añadirlos en `core`.
+- **El intérprete de scripts no cubre todo el lenguaje**: solo los comandos que usan los mapas exportados
+  hasta ahora. Cada zona nueva puede necesitar comandos nuevos.
+- **No hay herramientas de autor propias** ni documentación para crear contenido sin pokeemerald.
+
+El primer objetivo es migrar Esmeralda. Al terminar, `adapters-phaser` se dividirá en **`pokeengine`** (lo que
+tiene cualquier juego de Pokémon: overworld, combates, Pokédex, PC, tiendas, papeles comunes como rival, profesor o
+líderes…) y **`pokeemerald`** (mapas, historia y personajes de Esmeralda, que dependerá de `core` y `pokeengine`), de
+forma que un juego propio pueda construirse solo con `core` + `pokeengine`. Mientras tanto, el código nuevo ya se
+escribe con esa separación en mente (ver la sección 5 de `CLAUDE.md`).
+
+## Comandos
+
+```bash
+npm install              # una vez (regenera package-lock.json para el monorepo)
+npm run dev              # Astro en apps/web
+npm run typecheck        # tsc --noEmit en cada paquete + astro check
+npm test                 # Vitest: tests de todos los paquetes (core y data-pipeline)
+npm run data:extract     # pipeline (FASE 2); --verify comprueba rutas del repo original
+```
+
+`POKEEMERALD_PATH` permite apuntar a otra copia de pokeemerald-expansion.
+
+## Data pipeline (FASE 2)
+
+`npm run data:extract` lee pokeemerald-expansion respetando `include/config/*.h`
+(resuelve `#if`, ternarios `GEN_*` y macros locales) y escribe en `apps/web/public`:
+
+| Salida | Origen |
+|---|---|
+| `data/species.json` | `species_info/*_families.h` + `level_up_learnsets/gen_N.h` (Pokédex 1-151 + especies de los encuentros) |
+| `data/moves.json` | `moves_info.h` (solo los movimientos que aprenden esas especies) |
+| `data/abilities.json` | `abilities.h` |
+| `data/type_chart.json` | `types_info.h` (`gTypeEffectivenessTable`, solo celdas ≠ x1) |
+| `data/maps/<Mapa>.json` | `map.json` + `map.bin` + atributos de metatile + `wild_encounters.json` |
+| `assets/maps/<Mapa>.tmj` | Tilemap de Tiled (capas `below`, `above`, `events`) |
+| `assets/tilesets/<primario>-<secundario>.png` | Metatiles compuestos con sus paletas (2 huecos por metatile: bajo/sobre el jugador) |
+| `assets/pokemon/<id>/*.png` | Sprites frontal/trasero (normal y shiny) e icono, con índice 0 transparente |
+
+`npm run validate -w @pokejs/data-pipeline` comprueba referencias cruzadas,
+assets y valores de referencia (stats, movimientos, efectividades).
+Los mapas a exportar se configuran en `packages/data-pipeline/src/config.ts` (`INITIAL_SCOPE`).
+
+## Motor de dominio (FASE 3)
+
+Implementaciones en `packages/core/src/domain`:
+
+- `mechanics/`: stats, experiencia y EV, etapas, punto fijo 4.12, captura y huida.
+- `services/impl/DefaultDamageCalculator`: fórmula de daño de expansion (gen 9 por defecto).
+- `services/impl/GridOverworldEngine`: giro, colisiones, elevación, bordillos, warps, conexiones, disparadores, encuentros y repelente.
+- `services/impl/battle/TurnBasedBattleEngine`: combates individuales por turnos (orden por prioridad/Velocidad, estados, clima, retroceso, absorción, cambios, objetos, captura, huida, experiencia, subida de nivel, IA básica).
+- `createDomainServices(catalog, random)` crea los tres servicios listos para `createGameApplication`.
+
+Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest, configurado en `vitest.config.ts` de la raíz).
+
+## Overworld en Phaser (FASE 4)
+
+- `OverworldScene` carga bajo demanda el `.tmj` y el tileset de cada mapa (capas `below` / `above`),
+  pinta NPCs y objetos, y anima lo que decide el dominio: pasos interpolados (andar/correr),
+  giros, choques, saltos de bordillo, destello de encuentro y textos de scripts.
+- El jugador y los NPCs son sprites originales dibujados por código (`graphics/CharacterSprites.ts`).
+- Controles: flechas = moverse · X o Mayús = correr · Z / Intro = interactuar · Esc = cancelar.
+- `MovePlayerUseCase` espera a la animación de cada paso: mantener la tecla pulsada da un movimiento fluido.
+- Warps (puertas y alfombras de salida), conexiones entre mapas y fundidos. Si el mapa de destino
+  aún no está exportado, se muestra un aviso y el jugador no se mueve.
+
+## Combate en Phaser (FASE 5)
+
+- `BattleScene` reproduce los eventos del `BattleEngine`: entrada de Pokémon, ataques, parpadeo al recibir daño,
+  barras de PS y EXP animadas, estados, cambios de características, clima, debilitados, subidas de nivel y captura.
+- Menús con teclado (flechas, Z/Intro aceptar, X/Esc atrás) o ratón/dedo: LUCHAR, MOCHILA, POKéMON, HUIR,
+  movimientos con PP y tipo, objetos de la mochila y cambio de Pokémon (también el obligatorio al debilitarse).
+- Textos de combate en español (`battle/battleTexts.ts`); los nombres de Pokémon, movimientos y objetos salen de los datos.
+- Los sprites de Pokémon salen de tu copia de pokeemerald (vía pipeline); fondo, recuadros y la Ball son originales.
+- `items.json` (Poké Balls, Pociones, curas de estado, Revivir, Repelentes) lo genera el pipeline.
+- Partida nueva: 5 Poké Balls y 3 Pociones. Derrota (provisional): el equipo se recupera al volver al mapa.
+
+## Web: Astro + Tailwind (FASE 6)
+
+- **Pantalla de inicio** sobre el canvas: continuar (la última ranura usada primero), cargar otra o empezar de cero.
+- **Guardado** en IndexedDB (respaldo en LocalStorage) con 3 ranuras; muestra jugador, mapa, tiempo de juego y fecha.
+  Se puede guardar, cargar y borrar desde el panel "Partida". El tiempo de juego se acumula al guardar.
+- **Panel de juego** (al lado de la consola en escritorio; cajón inferior en móvil, se abre con "Menú", Start o Select):
+  - *Equipo*: PS, estado e icono; flechas para cambiar el orden (el primero sale a combatir).
+  - *Mochila*: objetos con descripción; "Usar" (Pociones, curas, Revivir, Repelentes) eligiendo el Pokémon.
+  - *Partida*: ranuras de guardado y "Nueva partida".
+  Mientras el cajón está abierto el jugador no se mueve.
+- **Mando táctil** (cruceta, A, B, Start, Select) conectado a un `VirtualPad` compartido con el teclado:
+  funciona igual en el mapa, en los menús de combate y en la pantalla de inicio. Mantener B = correr.
+- El bus de comandos ejecuta las órdenes en cola: pulsar "Guardar" durante un paso no se pierde.
+
+## Scripts y diálogos (FASE 7)
+
+- **Pipeline** (`extractors/scripts.ts`): convierte los `scripts.inc` de los mapas incluidos y los comunes
+  (`data/scripts/*.inc`, `data/text/*.inc`) a `public/data/scripts.json`: etiquetas de script (`{op, args}`),
+  textos y movimientos, más las tablas de cada mapa (ON_TRANSITION, ON_FRAME, ON_WARP_INTO…). Respeta
+  `.if/.else/.endif`, evalúa constantes y traduce `MAP_*` al id de carpeta del mapa.
+- **Núcleo** (`domain/scripting`): `ScriptEngine` es una máquina virtual pura que avanza un script hasta el
+  siguiente efecto visible (mensaje, movimiento, warp, dar Pokémon/objeto, elegir inicial…). Soporta saltos y
+  llamadas condicionales, flags y variables (incluidas las temporales), textos con `{PLAYER}`, `{RIVAL}` y
+  `{STR_VAR_n}`, y las macros de movimiento de `movement.inc`.
+- **Aplicación** (`application/scripting/ScriptRunner`): ejecuta los efectos con el puerto
+  `IScriptPresenterPort` y mantiene el estado de los objetos del mapa (posición, orientación, visibilidad).
+  Lanza los scripts al hablar, al pisar disparadores, al entrar en un mapa (tablas ON_FRAME / ON_WARP_INTO) y
+  reanuda el script que quedó en pausa tras un combate scriptado.
+- **Phaser**: cuadro de diálogo con máquina de escribir, páginas, pregunta Sí/No y menú de elección; NPC por
+  `localId`, movimientos scriptados (andar a varias velocidades, saltar, girarse, "!" encima de la cabeza).
+  Mientras hay un diálogo abierto, la entrada va al diálogo y no al bus.
+- **Partida nueva**: empieza en Littleroot, delante de casa, justo después de conocer a la rival. La gemela pide
+  ir a ver qué pasa, en la Ruta 101 se rescata a Birch, se elige Treecko, Torchic o Mudkip (combate sin huida
+  contra el Zigzagoon) y se continúa en el laboratorio. Sin Pokémon no hay encuentros salvajes.
+
+### Nombres, chica o chico, y audio (FASE 7, segunda parte)
+
+- **Partida nueva**: se elige chico o chica y el nombre. Con chico la casa propia es la de Brendan y el rival es
+  May; con chica, al revés (cambian el punto de salida, las flags de quién está en cada casa y los textos).
+- **Motes**: `special ChangePokemonNickname` abre una pantalla para escribir el nombre (rejilla con la cruceta y
+  A/B/Start, toque, o escribiendo directamente con el teclado físico; Intro acepta).
+- **Audio** (`extractors/audio.ts` → `public/assets/audio/`): la música y los efectos del original son MIDI con
+  instrumentos del motor m4a (voicegroups). El pipeline convierte cada canción usada (música de los mapas, las de
+  los scripts y las del motor) a JSON con su línea de `midi.cfg` (voicegroup, volumen, prioridad) y sus bucles
+  (`[`/`]`), exporta los voicegroups que necesitan (con keysplits y baterías), las muestras WAV con su bucle y los
+  gritos de las especies. En el navegador, `M4aSynth` (adapters-phaser) las toca con Web Audio: muestras con
+  envolvente ADSR del m4a, canales del Game Boy (pulso con su ciclo de trabajo, onda programable y ruido LFSR),
+  volumen, panorama, pitch bend y vibrato por pista.
+- Suena la música de cada mapa, la de los scripts (`playbgm`, `fadedefaultbgm`), efectos (`playse`), fanfarrias
+  que pausan la música (`playfanfare`/`waitfanfare`, también al recibir objetos), gritos, la música de combate y
+  de victoria, y efectos de combate (golpes según eficacia, debilitado, Poké Ball, huida, subir de nivel), de
+  menú y de chocar con paredes o saltar salientes. El audio arranca con la primera pulsación (norma del navegador).
+
+## Entrenadores (FASE 8)
+
+- **Mundo**: se añaden Oldale (pueblo, casas, Centro Pokémon y tienda) y las Rutas 102 y 103.
+- **Pipeline** (`extractors/trainers.ts`): los entrenadores que usan los scripts de los mapas incluidos salen de
+  `src/data/trainers.party` a `trainers.json` (equipo, clase, dinero base de `gTrainerClasses`, IA, música de
+  acercamiento y de combate) con su sprite frontal en `assets/trainers/`. También exporta `heal_locations.json`
+  (dónde se reaparece tras perder). El extractor de mapas anota qué entrenador es cada objeto con visión.
+- **Visión** (`OverworldEngine.findSpottingTrainer`): tras cada paso, un entrenador no derrotado que mira hacia el
+  jugador, dentro de su alcance y sin obstáculos en medio, lo ve: "!", música de encuentro, se acerca hasta
+  quedar al lado y empieza su script. Tienen prioridad sobre los Pokémon salvajes.
+- **Scripts**: `trainerbattle_single/double/no_intro/rematch/earlyrival` con la semántica del original (si ya está
+  derrotado, sigue la charla de después; al ganar, termina, continúa o salta al script de victoria),
+  `checktrainerflag`/`settrainerflag`, `switch`/`case`, `finditem` (Poké Balls del suelo), `checkitem`,
+  `removeitem`, `setrespawn`, `VAR_FACING` y `VAR_LAST_TALKED`, y la sintonía de la máquina del Centro Pokémon.
+- **Combate**: el equipo del entrenador sale de sus plantillas; no se puede huir ni capturar; experiencia ×1,5;
+  premio = 4 × nivel del último Pokémon × dinero de la clase; música por clase (rival, líder…) y de victoria.
+  En pantalla: el entrenador entra, se ven sus Poké Balls, "¡X sacó a Y!", y al final vuelve con su frase de derrota.
+- **Derrota** (contra quien sea): se pierde la mitad del dinero y se reaparece con el equipo curado en el último
+  Centro Pokémon visitado (o en casa).
+- Los combates dobles (gemelas de la Ruta 103) se juegan de momento uno contra uno.
+
+## Mundo hasta Dewford (FASE 9)
+
+- **Mapas** (39): Petalburg (gimnasio, Centro Pokémon, tienda, casas, casa de Wally), Ruta 104 (casa del señor
+  Briney, floristería), Bosque Petalia, Rustboro (gimnasio, Centro Pokémon, tienda, escuela, Devon, casas) y Ruta
+  116. Se exportan también los objetos que dan o esconden los scripts (MTs, objetos clave…) y el nombre de cada zona.
+- **NPC con vida** (`domain/world/NpcMovement.ts`): los `movement_type` del original se agrupan en deambular
+  dentro de su rango, mirar alrededor y girar. La escena envía `world.tick` cada 250 ms (solo si el bus está libre);
+  el núcleo decide con `IRandomPort` y el reloj, y la animación no bloquea al jugador. Un entrenador que mira a su
+  alrededor puede descubrirte al girarse. Los objetos `INVISIBLE` (anclas de scripts) no se dibujan.
+- **Cartel de zona** al entrar en una zona nueva (`show_map_name`), y línea de resumen en el panel: nombre, dinero
+  y medallas.
+- **Historia**: Norman y Wally en el gimnasio de Petalburg (la captura de Ralts se narra), Scott, el Team Aqua en el
+  Bosque Petalia, los gimnasios y la medalla Piedra de Roxanne (con la MT39).
+- **Scripts**: `goto_if_defeated`/`not_defeated`, `call_if_*_defeated`, `getplayerxy`, `setorcopyvar`; las flags
+  de medalla también se guardan en la lista de medallas.
+- **Arreglo**: al cruzar a un mapa conectado se comprueba la casilla de llegada (antes se podía aparecer dentro de
+  un muro del mapa vecino, como al llegar a Rustboro por la Ruta 104).
+- **Hasta Dewford (segunda medalla)**: Túnel Fervegal (soldado Aqua, Peeko, Briney), presidente de Devon (Carta,
+  PokéNav y tutorial de Match Call), combate con el rival en Rustboro, el barco de Briney (Rutas 105 y 106, llamada
+  de papá) y el gimnasio de Brawly, a oscuras hasta que lo vences (medalla Puño y MT08). Los movimientos de script
+  pueden cruzar el borde del mapa y seguir en el conectado. 52 mapas en total.
+- **`setmetatile`** y las puertas del gimnasio de Petalburg (`PetalburgGymUnlockRoomDoors`/`SlideOpenRoomDoors`).
+- **Menús de elección reales** (`multichoice`, `multichoicedefault`, `multichoicegrid`) con las opciones del original.
+- **Oscuridad** (`setflashlevel`/`animateflash`) y **clima**: `setweather`/`doweather`/`resetweather`, casillas de
+  clima, el clima del mapa y el clima inicial de los combates (`battleWeatherFor`). Un `setweather` de ON_TRANSITION
+  se aplica al cargar el mapa, como en pokeemerald.
+- **Constantes**: el pipeline resuelve las de `weather.h`, `script_menu.h`, `berry.h` y `PC_LOCATION_*`; `LOCALID_*`
+  usados como valor se resuelven con el mapa actual, y una constante desconocida ya no vale 0: nunca coincide en una
+  comparación (antes se lanzaban por error los scripts de clima anómalo de la Ruta 105).
+- Pendiente en fases posteriores (plan completo en `CLAUDE.md`): combates dobles (FASE 15).
+
+## Sistemas de apoyo (FASE 10)
+
+- **Tiendas** (`pokemart`): COMPRAR / VENDER / SALIR con lista desplazable, cantidad y ventana de dinero. Reglas en
+  `domain/shop/Mart.ts` (venta a 1/4 del precio, objetos clave no se venden, una Premier Ball por cada 10 Balls, como
+  en la configuración GEN_LATEST de expansion); el diálogo en `application/shop/MartFlow.ts`. Las listas salen de los
+  `.2byte ITEM_…` de los scripts (el pipeline los guarda como pseudo-comando `hword`). Las tiendas de decoración
+  (floristería) llegan con las bases secretas (FASE 17).
+- **PC** (`data/scripts/pc.inc`): la pantalla se enciende y apaga (`DoPCTurnOnEffect`), menú del original y:
+  - *Almacenamiento de Pokémon* (`domain/storage/PokemonStorage.ts`): 14 cajas de 30; sacar, dejar (no el último que
+    puede luchar), mover entre cajas, liberar, ver datos y quitar o dar objetos. Al guardarlos se curan (como en la GBA).
+  - *PC del jugador*: almacén de objetos (sacar, dejar, tirar; empieza con una Poción) y buzón.
+  - Con el equipo lleno, las capturas y los Pokémon regalados van a la caja actual (antes se perdían).
+- **Casillas con script** (`BEHAVIOR_SCRIPTS`): PC, televisión, mapa de pared, estanterías, jarrones, papeleras,
+  carteles de tienda y Centro Pokémon…, como `GetInteractedMetatileScript`.
+- **POKéNAV** (pestaña del panel, visible al recibirlo): mapa de Hoenn con la posición del jugador (los interiores se
+  sitúan por su entrada) y MATCH CALL con los contactos del original (mamá, papá, el rival, el Sr. Stone, líderes,
+  entrenadores registrados con `register_matchcall`…). Cada llamada elige el texto según la historia
+  (`domain/pokenav/MatchCall.ts`); el PROF. BIRCH valora la Pokédex. El tutorial abre el panel. Los mapas de pared
+  muestran el mismo mapa a pantalla completa.
+- **Bayas** (`domain/berries/BerryTree.ts`, `application/berries/BerryService.ts`): árboles iniciales con bayas,
+  crecimiento con el reloj real (4 etapas, GEN_3), riego con la Regadera, cosecha según lo regado, replantar, y
+  árboles que se secan si se abandonan. Sprites del original por etapa. Oran, Cheri, Chesto, Pecha, Rawst, Aspear y
+  Lum se pueden usar desde la mochila.
+- **Pipeline**: `pokenav.ts` (mapa de Hoenn compuesto desde el fondo afín de 8 bpp, iconos, `region_map.json` y
+  `match_call.json`) y `berries.ts` (`berries.json` y hojas de sprites de los árboles con sus paletas de NPC).
+- **Arreglo**: los menús de los scripts (Sí/No, multichoice) se dibujaban con la cámara y podían quedar fuera de la
+  pantalla en mapas grandes; ahora están fijos a la pantalla.
+
+## Movimientos de campo (FASE 11)
+
+- **Agua** (`domain/world/FieldInteraction.ts`, `GridOverworldEngine`): pulsar A delante del agua lanza el script de
+  Surf del juego si hay medalla y un Pokémon que lo sepa (`GetInteractedWaterScript`); el jugador salta a la tabla y
+  suena la música de Surf. Al nadar hacia tierra de elevación 3 se baja (`CanStopSurfing`). Las cascadas solo se suben
+  con Cascada; Buceo y emerger usan las conexiones `dive`/`emerge` de `map.json` y el tipo de mapa `underwater`.
+- **Obstáculos**: árboles cortables, rocas rompibles y cantos rodados se dibujan con su sprite del original
+  (extractor `fieldProps`, hojas en `assets/field_props/`) y sus scripts (`EventScript_CutTree`, `EventScript_RockSmash`,
+  `EventScript_StrengthBoulder`) funcionan tal cual: `checkfieldmove`, `dofieldeffect` (sale el Pokémon con su grito),
+  animación del árbol o la roca, y el encuentro salvaje de Golpe Roca. Con Fuerza activa, chocar con un canto rodado lo
+  empuja si detrás hay sitio. El túnel Fervegal avanza su estado al romper sus rocas (special condicional en `GameConfig`).
+- **Desde el equipo** (botones en el panel, comando `party.field_move`): Corte (árbol de delante o hierba alrededor),
+  Golpe Roca, Fuerza, Destello (cuevas con `requires_flash`), Vuelo (ciudades visitadas, desde exteriores),
+  Teletransporte (al último Centro Pokémon), Excavar (a la entrada de la cueva, mapas con `allow_escaping`),
+  Dulce Aroma (encuentro seguro) y Ovoescudo/Batido (cede 1/5 de los PS).
+- **MT y MO**: se enseñan desde la mochila; las MO (y las MT reutilizables) no se gastan y sus movimientos no se pueden
+  olvidar. Cada especie lleva sus `teachableMoves` (de `all_learnables.json`).
+- **Al cambiar de mapa** se borran las flags temporales (`FLAG_TEMP_*`, Fuerza…), como `ClearTempFieldEventData`;
+  Vuelo, Teletransporte y Excavar quitan también Destello.
+- **Pipeline**: comportamientos de agua (`dive_water`, `seaweed`, `no_surfacing`), hierba que siega Corte
+  (`SetCutGrassMetatile`), destinos de Vuelo (`region_map.c`), lugares de llegada al volar, y el *fallthrough* de los
+  scripts: una etiqueta que no termina en `end`/`return`/`goto` sigue en la siguiente, como en el ensamblador.
+- Todo lo propio de Esmeralda (scripts, flags, medallas, sonidos, gráficos empujables) llega en `game_config.json`
+  (`field`); el core no lo conoce.
+
+## Interfaz del jugador (FASE 12)
+
+- **Pokédex** (`domain/pokedex/Pokedex.ts`): vistos al aparecer en combate y capturados al atrapar o recibir;
+  cuentas regional y nacional, valoración del profesor (`ShowPokedexRatingMessage`) y los `special` de los scripts
+  (`ScriptGetPokedexInfo`, `HasAllHoennMons`, `EnableNationalPokedex`). En la web, la pestaña Pokédex (aparece al tener
+  la Pokédex) muestra fichas con categoría, descripción y áreas donde aparece. El orden regional sale de
+  `HOENN_DEX_IF`/`FOREACH` del original; las familias evolutivas se exportan completas.
+- **Ficha de entrenador y resumen**: estrellas (`config.trainerCard.starFlags` + Pokédex regional), estadísticas de
+  partida (`GAME_STAT_*`: pasos, combates, capturas…) y el resumen de cada Pokémon (pestaña Ficha y clic en el equipo).
+- **Evolución** (`domain/pokemon/Evolution.ts`, `application/pokemon/EvolutionService.ts`): por nivel, piedra,
+  intercambio o fin de combate, con todas las condiciones `IF_*` (amistad, hora, región, personalidad, objeto, movimiento
+  conocido…), la Piedra Eterna, la escena que B cancela y los movimientos nuevos. Shedinja aparece al evolucionar Nincada.
+  Caramelo Raro, vitaminas y Más PP/PP Máximos se usan desde la mochila.
+- **Amistad y Pokérus** (`Friendship.ts`, `Pokerus.ts`): la tabla de `AdjustFriendship` (subir de nivel, debilitarse,
+  vitaminas, MT, caminar cada 128 pasos) y el Pokérus que se contagia tras los combates y dobla los EV.
+- **Sistema de frases** (`domain/easychat`, extractor `easyChat`): grupos y palabras con sus reglas de desbloqueo,
+  perfil, cuestionario (frase del Regalo Misterioso) y la frase de moda de Dewford con su evolución diaria. En la web, una
+  ventana de la página para elegir palabras.
+- **Televisión** (`application/tv/TvService.ts`): pantallas encendidas o apagadas, noticias de casa, el mensaje de
+  "a mamá/papá le gustaría este programa" y el registro de programas (cada fase añade los suyos).
+- **Sucesos diarios**: flags `FLAG_DAILY_*`, frases de moda, Pokérus y televisión avanzan con los días reales
+  (`dotimebasedevents`); el reloj de pared pone el reloj en hora.
+- **Pesca** (`domain/world/Fishing.ts`): las cañas se usan mirando al agua; el dominio decide las rondas de puntos y si
+  pican (probabilidades de `include/config/fishing.h`, Ventosas/Viscosidad), la vista juega el minijuego (A antes de
+  tiempo la recoge; al picar hay que pulsar A a tiempo) y se lucha con un Pokémon del grupo de esa caña.
+- **Cuerda Huida**: como Excavar, en mapas de los que se puede escapar; se gasta y lleva a la entrada.
+

@@ -1,0 +1,59 @@
+import type { DecorationData } from '../../../domain/decoration/Decoration';
+import type { EasyChatData } from '../../../domain/easychat/EasyChat';
+import type { Item, ItemId } from '../../../domain/items/Item';
+import type { Ability, AbilityId } from '../../../domain/pokemon/Ability';
+import type { Move, MoveId } from '../../../domain/pokemon/Move';
+import type { Species, SpeciesId } from '../../../domain/pokemon/Species';
+import type { TypeChart } from '../../../domain/pokemon/TypeChart';
+import type { HealLocation, Trainer, TrainerId } from '../../../domain/trainer/Trainer';
+import type { MapId, WorldMap } from '../../../domain/world/WorldMap';
+import type { ScriptData } from '../../../domain/scripting/ScriptData';
+import type { RegionMapData } from '../../../domain/world/RegionMap';
+import type { MatchCallData } from '../../../domain/pokenav/MatchCall';
+import type { BerryData } from '../../../domain/berries/BerryTree';
+import type { GameConfig } from '../../../domain/config/GameConfig';
+
+/**
+ * Driven port de datos estáticos (JSON generados por el data-pipeline).
+ * Es asíncrono para permitir carga perezosa por fetch o import dinámico.
+ */
+export interface IDataRepositoryPort {
+  getSpecies(id: SpeciesId): Promise<Species>;
+  getAllSpecies(): Promise<ReadonlyMap<SpeciesId, Species>>;
+  getMove(id: MoveId): Promise<Move>;
+  getAllMoves(): Promise<ReadonlyMap<MoveId, Move>>;
+  getAbility(id: AbilityId): Promise<Ability>;
+  getItem(id: ItemId): Promise<Item>;
+  getAllItems(): Promise<ReadonlyMap<ItemId, Item>>;
+  getTrainer(id: TrainerId): Promise<Trainer>;
+  getTypeChart(): Promise<TypeChart>;
+  getMap(id: MapId): Promise<WorldMap>;
+  /** Flags que el juego original activa al empezar partida (oculta NPCs de la historia). */
+  getNewGameFlags(): Promise<readonly string[]>;
+  /** Scripts de eventos de los mapas exportados (scripts.json). */
+  getScripts(): Promise<ScriptData>;
+  /** Lugares donde se reaparece tras perder (heal_locations.json). */
+  getHealLocations(): Promise<readonly HealLocation[]>;
+  /** Mapa de la región (region_map.json). */
+  getRegionMap(): Promise<RegionMapData>;
+  /** Lo propio del juego: iniciales, rival, flags del sistema, specials con datos… (game_config.json). */
+  getGameConfig(): Promise<GameConfig>;
+  /** Bayas y árboles iniciales (berries.json). */
+  getBerries(): Promise<BerryData>;
+  /** Contactos y textos del MATCH CALL (match_call.json). */
+  getMatchCall(): Promise<MatchCallData>;
+  /** Palabras y pantallas del sistema de frases (Easy Chat). */
+  getEasyChat(): Promise<EasyChatData>;
+  /** Adornos de las bases secretas y lo que cabe de cada categoría. */
+  getDecorations(): Promise<DecorationData>;
+}
+
+export class DataNotFoundError extends Error {
+  constructor(
+    readonly kind: string,
+    readonly id: string,
+  ) {
+    super(`${kind} no encontrado: ${id}`);
+    this.name = 'DataNotFoundError';
+  }
+}

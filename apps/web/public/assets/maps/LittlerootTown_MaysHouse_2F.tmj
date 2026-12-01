@@ -1,0 +1,788 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 9,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 22,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "LittlerootTown_MaysHouse_2F"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_littleroot"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 9,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1041,
+        1049,
+        1045,
+        1103,
+        1197,
+        1193,
+        1185,
+        1193,
+        1187,
+        1057,
+        1065,
+        1061,
+        1119,
+        5,
+        1199,
+        1195,
+        1201,
+        1203,
+        1163,
+        1035,
+        1039,
+        1035,
+        1211,
+        1231,
+        1035,
+        1217,
+        1219,
+        1033,
+        1335,
+        1337,
+        1337,
+        1339,
+        1027,
+        1281,
+        1283,
+        1285,
+        1033,
+        1351,
+        1353,
+        1353,
+        1355,
+        1027,
+        1297,
+        1299,
+        1301,
+        1033,
+        1351,
+        1353,
+        1353,
+        1355,
+        1027,
+        1313,
+        1315,
+        1317,
+        1033,
+        1367,
+        1369,
+        1369,
+        1371,
+        1027,
+        1027,
+        1027,
+        1027,
+        1033,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 9,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        1050,
+        0,
+        0,
+        1198,
+        0,
+        1186,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1298,
+        1300,
+        1302,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LittlerootTown_MaysHouse_1F"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "RivalsHouse_2F_EventScript_Rival"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "rival_may_normal"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 0,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_0"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_4"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_5"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 0,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_6"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_7"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_8"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 11
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_9"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 12
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_a"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 13
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_b"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "mom"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 15
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pichu_doll"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 80,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LittlerootTown_MaysHouse_2F_EventScript_RivalsPokeBall"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 16
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "PlayersHouse_2F_EventScript_GameCube"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "PlayersHouse_2F_EventScript_Notebook"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LittlerootTown_MaysHouse_2F_EventScript_WallClock"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "sign",
+          "type": "sign",
+          "x": 128,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LittlerootTown_MaysHouse_2F_EventScript_PC"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-brendansmayshouse",
+      "image": "../tilesets/building-brendansmayshouse.png",
+      "imagewidth": 512,
+      "imageheight": 720,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1416,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

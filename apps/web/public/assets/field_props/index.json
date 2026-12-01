@@ -1,0 +1,74 @@
+{
+  "birchs_bag": {
+    "sprite": "field_props/birchs_bag.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "breakable_rock": {
+    "sprite": "field_props/breakable_rock.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4
+  },
+  "cuttable_tree": {
+    "sprite": "field_props/cuttable_tree.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4
+  },
+  "item_ball": {
+    "sprite": "field_props/item_ball.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 5
+  },
+  "mudkip_doll": {
+    "sprite": "field_props/mudkip_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "pichu_doll": {
+    "sprite": "field_props/pichu_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "pikachu_doll": {
+    "sprite": "field_props/pikachu_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "skitty_doll": {
+    "sprite": "field_props/skitty_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "swablu_doll": {
+    "sprite": "field_props/swablu_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "torchic_doll": {
+    "sprite": "field_props/torchic_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "treecko_doll": {
+    "sprite": "field_props/treecko_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "truck": {
+    "sprite": "field_props/truck.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1
+  }
+}

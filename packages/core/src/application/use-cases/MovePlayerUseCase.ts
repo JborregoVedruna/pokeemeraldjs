@@ -1,0 +1,167 @@
+import { adjustFriendship } from '../../domain/pokemon/Friendship';
+import type { PlayerState } from '../../domain/player/PlayerState';
+import { ok, err, domainError, type Result } from '../../shared/Result';
+import type { Direction } from '../../domain/world/Direction';
+import type { OverworldEngine, WildEncounter } from '../../domain/services/OverworldEngine';
+import type { DomainEvent } from '../../domain/events/DomainEvent';
+import { isObjectVisible, type MapObjectEvent, type WorldMap } from '../../domain/world/WorldMap';
+import { TilePosition } from '../../domain/world/TilePosition';
+import { Collision } from '../../domain/world/TileBehavior';
+import type { GameSession } from '../session/GameSession';
+import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
+import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
+import type { IRandomPort } from '../ports/driven/IRandomPort';
+import type { IRendererPort } from '../ports/driven/IRendererPort';
+import { NO_MAP_SCRIPTS, type MapLifecycle } from '../scripting/MapLifecycle';
+import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
+import { isOutdoorMapType } from '../../domain/world/RegionMap';
+import type { IAudioPort } from '../ports/driven/IAudioPort';
+
+export interface MovePlayerInput {
+  readonly direction: Direction;
+  readonly running: boolean;
+  readonly hop?: boolean;
+  readonly slide?: boolean;
+}
+
+export interface MovePlayerOutput {
+  readonly encounter: WildEncounter | null;
+  /** Script de disparador por coordenada pisado en este paso. */
+  readonly script: string | null;
+  /** Se ha entrado en otro mapa (para lanzar sus scripts de entrada). */
+  readonly enteredMap: 'warp' | 'connection' | null;
+}
+
+export class MovePlayerUseCase {
+  constructor(
+    private readonly session: GameSession,
+    private readonly overworld: OverworldEngine,
+    private readonly data: IDataRepositoryPort,
+    private readonly random: IRandomPort,
+    private readonly events: IEventPublisherPort,
+    private readonly renderer: IRendererPort,
+    private readonly lifecycle: MapLifecycle = NO_MAP_SCRIPTS,
+    private readonly audio: IAudioPort | null = null,
+  ) {}
+
+  private config: GameConfig | null = null;
+
+  /** Cuenta el paso; cada 128, la amistad del equipo puede subir (UpdateFriendshipStepCounter, 50 %). */
+  private walked(player: PlayerState): PlayerState {
+    const next = player.incrementStat('steps');
+    if (next.stat('steps') % 128 !== 0) return next;
+    const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
+    const party = next.data.party.map((p) => (this.random.nextInt(2) === 0 ? adjustFriendship(p, 'walking', { mapSection }) : p));
+    return next.with({ party });
+  }
+
+  async execute(input: MovePlayerInput): Promise<Result<MovePlayerOutput>> {
+    if (this.session.mode !== 'overworld') {
+      return err(domainError('overworld.not_active', 'El jugador no está en el mapa'));
+    }
+    const player = this.session.requirePlayer();
+    // Mapa con los objetos en su estado actual (los scripts los mueven, ocultan…).
+    const map = this.session.effectiveMap();
+    const objects = map.data.events.filter((e): e is MapObjectEvent => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && isObjectVisible(e, player));
+    const occupied = objects.map((e) => TilePosition.fromJSON(e.at));
+    // Con Fuerza activa, las rocas empujables se mueven al chocar con ellas.
+    this.config ??= await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const field = this.config.field;
+    const pushable = field.strengthFlag && player.hasFlag(field.strengthFlag)
+      ? objects.filter((e) => e.kind === 'npc' && field.pushableGraphics.includes(e.graphicsId)).map((e) => ({ localId: e.localId, at: TilePosition.fromJSON(e.at) }))
+      : [];
+
+    const result = this.overworld.step(
+      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false },
+      this.random,
+    );
+    this.session.bikeSpeed = result.bikeSpeed ?? 0;
+    // Reto del Camino Bici: cada choque cuenta (Bike_TryAdvanceCyclingRoadCollisions, hasta 100).
+    const challenge = this.session.cyclingChallenge;
+    if (challenge && result.outcome.kind === 'blocked' && challenge.collisions < 100) challenge.collisions++;
+
+    const outcome = result.outcome;
+    if (outcome.kind === 'pushed') {
+      const state = this.session.objects.get(outcome.localId);
+      if (state) {
+        state.x = outcome.to.x;
+        state.y = outcome.to.y;
+      }
+      if (field.pushSound) this.audio?.playSound(field.pushSound);
+      this.events.publishAll(result.events);
+      await this.renderer.playSequence(result.events);
+      return ok({ encounter: null, script: null, enteredMap: null });
+    }
+    if (outcome.kind === 'warp' || outcome.kind === 'connection') {
+      // Si el mapa de destino aún no está exportado, el paso se trata como un choque.
+      let next: WorldMap;
+      const bump = async (): Promise<Result<MovePlayerOutput>> => {
+        const blocked: DomainEvent = { type: 'player.blocked', at: player.position.toJSON(), facing: input.direction };
+        this.session.player = player.face(input.direction);
+        this.events.publish(blocked);
+        await this.renderer.play(blocked);
+        return ok({ encounter: null, script: null, enteredMap: null });
+      };
+      try {
+        next = await this.data.getMap(outcome.destinationMap);
+      } catch {
+        this.events.publish({ type: 'game.error', code: 'map.unavailable', message: `El mapa ${outcome.destinationMap} todavía no está disponible` });
+        return bump();
+      }
+      // Al cruzar a un mapa conectado, la casilla de llegada debe ser transitable (en el
+      // original el mapa vecino se comporta como parte del mismo: no se atraviesan sus muros).
+      if (outcome.kind === 'connection') {
+        const landing = this.overworld.arriveViaConnection(result.player, next, outcome.direction, outcome.offset).position;
+        if (!next.contains(landing) || next.tileAt(landing).collision !== Collision.Passable) return bump();
+      }
+      this.session.player = result.player;
+      if (outcome.kind === 'warp') this.session.lastWarpFrom = map.id;
+      this.session.rememberOutdoor();
+      // Al entrar desde el exterior a un interior o cueva se apunta la salida (SetEscapeWarp: una casilla por debajo).
+      if (outcome.kind === 'warp' && isOutdoorMapType(map.data.mapType) && !isOutdoorMapType(next.data.mapType)) {
+        const at = result.player.position;
+        this.session.player = result.player.with({ escape: { mapId: map.id, x: at.x, y: at.y + 1 } });
+      }
+      this.events.publishAll(result.events);
+      await this.renderer.playSequence(result.events);
+
+      const arrived = outcome.kind === 'warp'
+        ? this.overworld.arriveAtWarp(this.session.requirePlayer(), next, outcome.destinationWarpId)
+        : this.overworld.arriveViaConnection(this.session.requirePlayer(), next, outcome.direction, outcome.offset);
+      this.session.player = arrived;
+      if (outcome.kind === 'warp') await this.renderer.fadeOut(250);
+      const effective = await this.lifecycle.prepareMap(next);
+      await this.renderer.showMap(effective, this.session.requirePlayer());
+      if (outcome.kind === 'warp') await this.renderer.fadeIn(250);
+      this.events.publish({
+        type: 'map.changed',
+        from: map.id,
+        to: next.id,
+        position: arrived.position.toJSON(),
+        facing: arrived.facing,
+        via: outcome.kind,
+      });
+      return ok({ encounter: null, script: null, enteredMap: outcome.kind });
+    }
+
+    // Se publica primero (UI externa) y se espera a la animación: así el bus queda
+    // ocupado durante el paso y mantener la tecla pulsada produce un movimiento fluido.
+    this.session.player = outcome.kind === 'moved' || outcome.kind === 'jumped_ledge' ? this.walked(result.player) : result.player;
+    this.session.rememberOutdoor();
+    this.events.publishAll(result.events);
+    await this.renderer.playSequence(result.events);
+    if (result.events.some((e) => e.type === 'player.surf_dismounted')) this.lifecycle.playMapMusic();
+
+    // Casillas de clima (coord_events "weather"): cambian el clima al pisarlas.
+    const weatherTrigger = map.data.events.find(
+      (e) => e.kind === 'weather_trigger' && e.at.x === result.player.position.x && e.at.y === result.player.position.y,
+    );
+    if (weatherTrigger?.kind === 'weather_trigger' && weatherTrigger.weather !== this.session.weather) {
+      this.session.weather = weatherTrigger.weather;
+      await this.renderer.setWeather(weatherTrigger.weather);
+    }
+
+    const trigger = result.events.find((e) => e.type === 'script.triggered');
+    return ok({ encounter: result.encounter, script: trigger?.type === 'script.triggered' ? trigger.scriptId : null, enteredMap: null });
+  }
+}

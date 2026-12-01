@@ -1,0 +1,38 @@
+/** Botones de la consola. */
+export const PAD_BUTTONS = ['up', 'down', 'left', 'right', 'a', 'b', 'start', 'select'] as const;
+export type PadButton = (typeof PAD_BUTTONS)[number];
+
+type Listener = (button: PadButton) => void;
+
+/**
+ * Mando virtual compartido: los controles táctiles de la web lo pulsan y las
+ * escenas de Phaser lo leen junto al teclado. No depende del DOM ni de Phaser.
+ */
+export class VirtualPad {
+  private readonly held = new Set<PadButton>();
+  private readonly listeners = new Set<Listener>();
+
+  press(button: PadButton): void {
+    if (this.held.has(button)) return;
+    this.held.add(button);
+    for (const l of this.listeners) l(button);
+  }
+
+  release(button: PadButton): void {
+    this.held.delete(button);
+  }
+
+  releaseAll(): void {
+    this.held.clear();
+  }
+
+  isDown(button: PadButton): boolean {
+    return this.held.has(button);
+  }
+
+  /** Avisa de cada pulsación nueva. Devuelve la función para dejar de escuchar. */
+  onPress(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+}

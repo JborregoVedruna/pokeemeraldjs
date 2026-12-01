@@ -1,0 +1,156 @@
+import type { BattleState } from '../../domain/battle/BattleTypes';
+import type { GameMenu } from '../../domain/events/DomainEvent';
+import type { PlayerState } from '../../domain/player/PlayerState';
+import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/ScriptEngine';
+import type { Direction } from '../../domain/world/Direction';
+import { isObjectVisible, WorldMap, type MapEvent, type MapObjectEvent, type MetatileChange } from '../../domain/world/WorldMap';
+import { Collision } from '../../domain/world/TileBehavior';
+import { isOutdoorMapType, type OutdoorLocation } from '../../domain/world/RegionMap';
+
+export type SessionMode = 'title' | 'overworld' | 'battle' | 'menu' | 'cutscene';
+
+/** Estado en vivo de un objeto del mapa actual (lo modifican los scripts). */
+export interface MapObjectState {
+  readonly event: MapObjectEvent;
+  x: number;
+  y: number;
+  facing: Direction;
+  /** Orientación de reposo (la del mapa, o la que fije setobjectmovementtype). */
+  homeFacing: Direction;
+  /** Cuándo (ms del reloj) le toca la siguiente acción autónoma; undefined = aún no programada. */
+  nextIdleAt?: number;
+  visible: boolean;
+}
+
+const isObject = (e: MapEvent): e is MapObjectEvent => e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball';
+
+/**
+ * Estado mutable de la aplicación en ejecución. Solo los casos de uso
+ * lo modifican; el dominio trabaja con los valores inmutables que contiene.
+ */
+export class GameSession {
+  mode: SessionMode = 'title';
+  player: PlayerState | null = null;
+  currentMap: WorldMap | null = null;
+  battle: BattleState | null = null;
+  openMenu: GameMenu | null = null;
+  /** Momento (reloj de la aplicación) desde el que se cuenta el tiempo de juego aún no guardado. */
+  playClockStartedAt: number | null = null;
+  /** Bici Carrera: pasos seguidos en la misma dirección (0-2). */
+  bikeSpeed = 0;
+  /** Lo que pasa en cada paso en este mapa (setstepcallback): p. ej. STEP_CB_CRACKED_FLOOR. */
+  stepCallback: string | null = null;
+  /** Suelo agrietado pisado que se hundirá al salir de él. */
+  crackedPending: { x: number; y: number }[] = [];
+  /** Mapa al que se cae por los agujeros (setholewarp). */
+  holeWarp: string | null = null;
+  /** Resultado del último combate (GetBattleOutcome). */
+  lastBattleOutcome: string | null = null;
+  /** Mapa del que se vino por el último warp (gLastUsedWarp). */
+  lastWarpFrom: string | null = null;
+  /** Reto del Camino Bici en curso: inicio (ms del reloj) y choques. */
+  cyclingChallenge: { startMs: number; collisions: number } | null = null;
+  /** Objetos del mapa actual por local id. */
+  readonly objects = new Map<number, MapObjectState>();
+  /** Variables temporales de scripts (VAR_TEMP_*, VAR_RESULT…). */
+  scriptTemps: Readonly<Record<string, number>> = {};
+  /** Script en pausa esperando a que termine algo externo (un combate). */
+  suspendedScript: ScriptRun | null = null;
+  /** Combate de entrenador en curso lanzado por un script: qué hacer con el script si se gana. */
+  pendingTrainerBattle: { readonly trainerId: string; readonly after: TrainerBattleAfter } | null = null;
+
+  requirePlayer(): PlayerState {
+    if (!this.player) throw new Error('No hay partida en curso');
+    return this.player;
+  }
+
+  /** Apunta la posición actual si el mapa es exterior (como el escapeWarp del original). */
+  rememberOutdoor(): void {
+    const map = this.currentMap;
+    const player = this.player;
+    if (!map || !player || !map.data.regionMapSection || !isOutdoorMapType(map.data.mapType)) return;
+    this.lastOutdoor = { regionMapSection: map.data.regionMapSection, mapWidth: map.data.width, mapHeight: map.data.height, ...player.position.toJSON() };
+  }
+
+  /** Dónde está el jugador a efectos del mapa de la región. */
+  outdoorLocation(): OutdoorLocation | null {
+    this.rememberOutdoor();
+    const map = this.currentMap;
+    if (map && !isOutdoorMapType(map.data.mapType) && !this.lastOutdoor && map.data.regionMapSection) {
+      return { regionMapSection: map.data.regionMapSection, mapWidth: 1, mapHeight: 1, x: 0, y: 0 };
+    }
+    return this.lastOutdoor;
+  }
+
+  requireMap(): WorldMap {
+    if (!this.currentMap) throw new Error('No hay mapa cargado');
+    return this.currentMap;
+  }
+
+  requireBattle(): BattleState {
+    if (!this.battle) throw new Error('No hay combate en curso');
+    return this.battle;
+  }
+
+  /** Casillas cambiadas por scripts en el mapa actual (se rehacen al cargarlo: ON_LOAD). Clave "x,y". */
+  readonly tileOverrides = new Map<string, MetatileChange>();
+
+  /** Oscuridad del mapa actual (setflashlevel; 0 = luz normal). */
+  flashLevel = 0;
+  /** Clima actual (empieza siendo el del mapa; lo cambian scripts y casillas de clima). */
+  weather = 'none';
+  /** Clima en cola (setweather) a la espera de doweather. */
+  queuedWeather: string | null = null;
+  /** Último punto al aire libre (para situar los interiores en el mapa de la región). */
+  lastOutdoor: OutdoorLocation | null = null;
+  /** Especie (SPECIES_*) del último Pokémon enviado al PC por un script (para sus textos). */
+  transferredSpecies: string | null = null;
+
+  /** Reinicia el estado de objetos al entrar en un mapa (visibilidad según flags). */
+  resetObjects(map: WorldMap, player: PlayerState): void {
+    this.objects.clear();
+    this.tileOverrides.clear();
+    this.flashLevel = 0;
+    this.weather = map.data.weather ?? 'none';
+    this.queuedWeather = null;
+    for (const e of map.data.events) {
+      if (!isObject(e)) continue;
+      this.objects.set(e.localId, { event: e, x: e.at.x, y: e.at.y, facing: e.facing, homeFacing: e.facing, visible: isObjectVisible(e, player) });
+    }
+  }
+
+  /**
+   * Mapa "efectivo" para reglas y dibujo: los objetos en su posición actual,
+   * sin los ocultos y sin flag de ocultación (su visibilidad ya está resuelta).
+   */
+  effectiveMap(): WorldMap {
+    const map = this.requireMap();
+    const weatherChanged = this.weather !== (map.data.weather ?? 'none');
+    if (this.objects.size === 0 && this.tileOverrides.size === 0 && this.flashLevel === 0 && !weatherChanged) return map;
+    const flash = { ...(this.flashLevel > 0 ? { flashLevel: this.flashLevel } : {}), ...(weatherChanged ? { weather: this.weather } : {}) };
+    const events: MapEvent[] = map.data.events.flatMap((e): MapEvent[] => {
+      if (!isObject(e)) return [e];
+      const state = this.objects.get(e.localId);
+      if (!state || !state.visible) return [];
+      const { hideFlag: _omit, ...rest } = e;
+      const tree = e.berryTreeId !== undefined ? this.player?.data.berryTrees?.[String(e.berryTreeId)] : undefined;
+      return [{
+        ...rest,
+        at: { x: state.x, y: state.y },
+        facing: state.facing,
+        ...(e.berryTreeId !== undefined ? { berryTree: tree && tree.stage > 0 ? { item: tree.item, stage: tree.stage } : null } : {}),
+      }];
+    });
+    if (this.tileOverrides.size === 0) return new WorldMap({ ...map.data, events, ...flash });
+    // Casillas cambiadas: colisión según el script y comportamiento del nuevo metatile.
+    const tiles = [...map.data.tiles];
+    for (const change of this.tileOverrides.values()) {
+      const i = change.y * map.data.width + change.x;
+      const tile = tiles[i];
+      if (!tile) continue;
+      const info = map.data.metatiles?.[String(change.metatile)];
+      tiles[i] = { ...tile, collision: change.impassable ? Collision.Blocked : Collision.Passable, behavior: info?.behavior ?? tile.behavior };
+    }
+    return new WorldMap({ ...map.data, events, tiles, tileOverrides: [...this.tileOverrides.values()], ...flash });
+  }
+}

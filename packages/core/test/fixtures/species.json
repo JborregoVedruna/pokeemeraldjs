@@ -1,0 +1,1190 @@
+[
+ {
+  "id": "bulbasaur",
+  "nationalDex": 1,
+  "name": "Bulbasaur",
+  "types": [
+   "grass",
+   "poison"
+  ],
+  "baseStats": {
+   "hp": 45,
+   "attack": 49,
+   "defense": 49,
+   "speed": 45,
+   "spAttack": 65,
+   "spDefense": 65
+  },
+  "abilities": [
+   "overgrow"
+  ],
+  "hiddenAbility": "chlorophyll",
+  "catchRate": 45,
+  "baseExpYield": 64,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 0,
+   "speed": 0,
+   "spAttack": 1,
+   "spDefense": 0
+  },
+  "genderRatio": 31,
+  "eggCycles": 20,
+  "baseFriendship": 50,
+  "growthRate": "medium_slow",
+  "heightDm": 7,
+  "weightHg": 69,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "tackle"
+   },
+   {
+    "level": 1,
+    "moveId": "growl"
+   },
+   {
+    "level": 3,
+    "moveId": "vine_whip"
+   },
+   {
+    "level": 6,
+    "moveId": "growth"
+   },
+   {
+    "level": 9,
+    "moveId": "leech_seed"
+   },
+   {
+    "level": 12,
+    "moveId": "razor_leaf"
+   },
+   {
+    "level": 15,
+    "moveId": "poison_powder"
+   },
+   {
+    "level": 15,
+    "moveId": "sleep_powder"
+   },
+   {
+    "level": 18,
+    "moveId": "seed_bomb"
+   },
+   {
+    "level": 21,
+    "moveId": "take_down"
+   },
+   {
+    "level": 24,
+    "moveId": "sweet_scent"
+   },
+   {
+    "level": 27,
+    "moveId": "synthesis"
+   },
+   {
+    "level": 30,
+    "moveId": "worry_seed"
+   },
+   {
+    "level": 33,
+    "moveId": "power_whip"
+   },
+   {
+    "level": 36,
+    "moveId": "solar_beam"
+   }
+  ],
+  "evolutions": [
+   {
+    "into": "ivysaur",
+    "method": {
+     "kind": "level",
+     "level": 16
+    }
+   }
+  ],
+  "sprites": {
+   "front": "pokemon/bulbasaur/front.png",
+   "frontShiny": "pokemon/bulbasaur/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/bulbasaur/back.png",
+   "backShiny": "pokemon/bulbasaur/back_shiny.png",
+   "icon": "pokemon/bulbasaur/icon.png"
+  }
+ },
+ {
+  "id": "charmander",
+  "nationalDex": 4,
+  "name": "Charmander",
+  "types": [
+   "fire"
+  ],
+  "baseStats": {
+   "hp": 39,
+   "attack": 52,
+   "defense": 43,
+   "speed": 65,
+   "spAttack": 60,
+   "spDefense": 50
+  },
+  "abilities": [
+   "blaze"
+  ],
+  "hiddenAbility": "solar_power",
+  "catchRate": 45,
+  "baseExpYield": 62,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 0,
+   "speed": 1,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 31,
+  "eggCycles": 20,
+  "baseFriendship": 50,
+  "growthRate": "medium_slow",
+  "heightDm": 6,
+  "weightHg": 85,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "scratch"
+   },
+   {
+    "level": 1,
+    "moveId": "growl"
+   },
+   {
+    "level": 4,
+    "moveId": "ember"
+   },
+   {
+    "level": 8,
+    "moveId": "smokescreen"
+   },
+   {
+    "level": 12,
+    "moveId": "dragon_breath"
+   },
+   {
+    "level": 17,
+    "moveId": "fire_fang"
+   },
+   {
+    "level": 20,
+    "moveId": "slash"
+   },
+   {
+    "level": 24,
+    "moveId": "flamethrower"
+   },
+   {
+    "level": 28,
+    "moveId": "scary_face"
+   },
+   {
+    "level": 32,
+    "moveId": "fire_spin"
+   },
+   {
+    "level": 36,
+    "moveId": "inferno"
+   },
+   {
+    "level": 40,
+    "moveId": "flare_blitz"
+   }
+  ],
+  "evolutions": [
+   {
+    "into": "charmeleon",
+    "method": {
+     "kind": "level",
+     "level": 16
+    }
+   }
+  ],
+  "sprites": {
+   "front": "pokemon/charmander/front.png",
+   "frontShiny": "pokemon/charmander/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/charmander/back.png",
+   "backShiny": "pokemon/charmander/back_shiny.png",
+   "icon": "pokemon/charmander/icon.png"
+  }
+ },
+ {
+  "id": "squirtle",
+  "nationalDex": 7,
+  "name": "Squirtle",
+  "types": [
+   "water"
+  ],
+  "baseStats": {
+   "hp": 44,
+   "attack": 48,
+   "defense": 65,
+   "speed": 43,
+   "spAttack": 50,
+   "spDefense": 64
+  },
+  "abilities": [
+   "torrent"
+  ],
+  "hiddenAbility": "rain_dish",
+  "catchRate": 45,
+  "baseExpYield": 63,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 1,
+   "speed": 0,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 31,
+  "eggCycles": 20,
+  "baseFriendship": 50,
+  "growthRate": "medium_slow",
+  "heightDm": 5,
+  "weightHg": 90,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "tackle"
+   },
+   {
+    "level": 1,
+    "moveId": "tail_whip"
+   },
+   {
+    "level": 3,
+    "moveId": "water_gun"
+   },
+   {
+    "level": 6,
+    "moveId": "withdraw"
+   },
+   {
+    "level": 9,
+    "moveId": "rapid_spin"
+   },
+   {
+    "level": 12,
+    "moveId": "bite"
+   },
+   {
+    "level": 15,
+    "moveId": "water_pulse"
+   },
+   {
+    "level": 18,
+    "moveId": "protect"
+   },
+   {
+    "level": 21,
+    "moveId": "rain_dance"
+   },
+   {
+    "level": 24,
+    "moveId": "aqua_tail"
+   },
+   {
+    "level": 27,
+    "moveId": "shell_smash"
+   },
+   {
+    "level": 30,
+    "moveId": "iron_defense"
+   },
+   {
+    "level": 33,
+    "moveId": "hydro_pump"
+   },
+   {
+    "level": 36,
+    "moveId": "wave_crash"
+   }
+  ],
+  "evolutions": [
+   {
+    "into": "wartortle",
+    "method": {
+     "kind": "level",
+     "level": 16
+    }
+   }
+  ],
+  "sprites": {
+   "front": "pokemon/squirtle/front.png",
+   "frontShiny": "pokemon/squirtle/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/squirtle/back.png",
+   "backShiny": "pokemon/squirtle/back_shiny.png",
+   "icon": "pokemon/squirtle/icon.png"
+  }
+ },
+ {
+  "id": "pikachu",
+  "nationalDex": 25,
+  "name": "Pikachu",
+  "types": [
+   "electric"
+  ],
+  "baseStats": {
+   "hp": 35,
+   "attack": 55,
+   "defense": 40,
+   "speed": 90,
+   "spAttack": 50,
+   "spDefense": 50
+  },
+  "abilities": [
+   "static"
+  ],
+  "hiddenAbility": "lightning_rod",
+  "catchRate": 190,
+  "baseExpYield": 112,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 0,
+   "speed": 2,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 127,
+  "eggCycles": 10,
+  "baseFriendship": 50,
+  "growthRate": "medium_fast",
+  "heightDm": 4,
+  "weightHg": 60,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "nuzzle"
+   },
+   {
+    "level": 1,
+    "moveId": "nasty_plot"
+   },
+   {
+    "level": 1,
+    "moveId": "charm"
+   },
+   {
+    "level": 1,
+    "moveId": "sweet_kiss"
+   },
+   {
+    "level": 1,
+    "moveId": "play_nice"
+   },
+   {
+    "level": 1,
+    "moveId": "quick_attack"
+   },
+   {
+    "level": 1,
+    "moveId": "tail_whip"
+   },
+   {
+    "level": 1,
+    "moveId": "thunder_shock"
+   },
+   {
+    "level": 1,
+    "moveId": "growl"
+   },
+   {
+    "level": 4,
+    "moveId": "thunder_wave"
+   },
+   {
+    "level": 8,
+    "moveId": "double_team"
+   },
+   {
+    "level": 12,
+    "moveId": "electro_ball"
+   },
+   {
+    "level": 16,
+    "moveId": "feint"
+   },
+   {
+    "level": 20,
+    "moveId": "spark"
+   },
+   {
+    "level": 24,
+    "moveId": "agility"
+   },
+   {
+    "level": 28,
+    "moveId": "iron_tail"
+   },
+   {
+    "level": 32,
+    "moveId": "discharge"
+   },
+   {
+    "level": 36,
+    "moveId": "thunderbolt"
+   },
+   {
+    "level": 40,
+    "moveId": "light_screen"
+   },
+   {
+    "level": 44,
+    "moveId": "thunder"
+   }
+  ],
+  "evolutions": [
+   {
+    "into": "raichu",
+    "method": {
+     "kind": "item",
+     "itemId": "thunder_stone"
+    }
+   }
+  ],
+  "sprites": {
+   "front": "pokemon/pikachu/front.png",
+   "frontShiny": "pokemon/pikachu/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/pikachu/back.png",
+   "backShiny": "pokemon/pikachu/back_shiny.png",
+   "icon": "pokemon/pikachu/icon.png"
+  }
+ },
+ {
+  "id": "geodude",
+  "nationalDex": 74,
+  "name": "Geodude",
+  "types": [
+   "rock",
+   "ground"
+  ],
+  "baseStats": {
+   "hp": 40,
+   "attack": 80,
+   "defense": 100,
+   "speed": 20,
+   "spAttack": 30,
+   "spDefense": 30
+  },
+  "abilities": [
+   "rock_head",
+   "sturdy"
+  ],
+  "hiddenAbility": "sand_veil",
+  "catchRate": 255,
+  "baseExpYield": 60,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 1,
+   "speed": 0,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 127,
+  "eggCycles": 15,
+  "baseFriendship": 50,
+  "growthRate": "medium_slow",
+  "heightDm": 4,
+  "weightHg": 200,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "tackle"
+   },
+   {
+    "level": 1,
+    "moveId": "defense_curl"
+   },
+   {
+    "level": 6,
+    "moveId": "rock_polish"
+   },
+   {
+    "level": 10,
+    "moveId": "rollout"
+   },
+   {
+    "level": 12,
+    "moveId": "bulldoze"
+   },
+   {
+    "level": 16,
+    "moveId": "rock_throw"
+   },
+   {
+    "level": 18,
+    "moveId": "smack_down"
+   },
+   {
+    "level": 24,
+    "moveId": "self_destruct"
+   },
+   {
+    "level": 28,
+    "moveId": "stealth_rock"
+   },
+   {
+    "level": 30,
+    "moveId": "rock_blast"
+   },
+   {
+    "level": 34,
+    "moveId": "earthquake"
+   },
+   {
+    "level": 36,
+    "moveId": "explosion"
+   },
+   {
+    "level": 40,
+    "moveId": "double_edge"
+   },
+   {
+    "level": 42,
+    "moveId": "stone_edge"
+   }
+  ],
+  "evolutions": [
+   {
+    "into": "graveler",
+    "method": {
+     "kind": "level",
+     "level": 25
+    }
+   }
+  ],
+  "sprites": {
+   "front": "pokemon/geodude/front.png",
+   "frontShiny": "pokemon/geodude/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/geodude/back.png",
+   "backShiny": "pokemon/geodude/back_shiny.png",
+   "icon": "pokemon/geodude/icon.png"
+  }
+ },
+ {
+  "id": "gastly",
+  "nationalDex": 92,
+  "name": "Gastly",
+  "types": [
+   "ghost",
+   "poison"
+  ],
+  "baseStats": {
+   "hp": 30,
+   "attack": 35,
+   "defense": 30,
+   "speed": 80,
+   "spAttack": 100,
+   "spDefense": 35
+  },
+  "abilities": [
+   "levitate"
+  ],
+  "hiddenAbility": null,
+  "catchRate": 190,
+  "baseExpYield": 62,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 0,
+   "speed": 0,
+   "spAttack": 1,
+   "spDefense": 0
+  },
+  "genderRatio": 127,
+  "eggCycles": 20,
+  "baseFriendship": 50,
+  "growthRate": "medium_slow",
+  "heightDm": 13,
+  "weightHg": 1,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "confuse_ray"
+   },
+   {
+    "level": 1,
+    "moveId": "lick"
+   },
+   {
+    "level": 4,
+    "moveId": "hypnosis"
+   },
+   {
+    "level": 8,
+    "moveId": "mean_look"
+   },
+   {
+    "level": 12,
+    "moveId": "payback"
+   },
+   {
+    "level": 16,
+    "moveId": "spite"
+   },
+   {
+    "level": 20,
+    "moveId": "curse"
+   },
+   {
+    "level": 24,
+    "moveId": "hex"
+   },
+   {
+    "level": 28,
+    "moveId": "night_shade"
+   },
+   {
+    "level": 32,
+    "moveId": "sucker_punch"
+   },
+   {
+    "level": 36,
+    "moveId": "dark_pulse"
+   },
+   {
+    "level": 40,
+    "moveId": "shadow_ball"
+   },
+   {
+    "level": 44,
+    "moveId": "destiny_bond"
+   },
+   {
+    "level": 48,
+    "moveId": "dream_eater"
+   }
+  ],
+  "evolutions": [
+   {
+    "into": "haunter",
+    "method": {
+     "kind": "level",
+     "level": 25
+    }
+   }
+  ],
+  "sprites": {
+   "front": "pokemon/gastly/front.png",
+   "frontShiny": "pokemon/gastly/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/gastly/back.png",
+   "backShiny": "pokemon/gastly/back_shiny.png",
+   "icon": "pokemon/gastly/icon.png"
+  }
+ },
+ {
+  "id": "magikarp",
+  "nationalDex": 129,
+  "name": "Magikarp",
+  "types": [
+   "water"
+  ],
+  "baseStats": {
+   "hp": 20,
+   "attack": 10,
+   "defense": 55,
+   "speed": 80,
+   "spAttack": 15,
+   "spDefense": 20
+  },
+  "abilities": [
+   "swift_swim"
+  ],
+  "hiddenAbility": "rattled",
+  "catchRate": 255,
+  "baseExpYield": 40,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 0,
+   "speed": 1,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 127,
+  "eggCycles": 5,
+  "baseFriendship": 50,
+  "growthRate": "slow",
+  "heightDm": 9,
+  "weightHg": 100,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "splash"
+   },
+   {
+    "level": 15,
+    "moveId": "tackle"
+   },
+   {
+    "level": 25,
+    "moveId": "flail"
+   }
+  ],
+  "evolutions": [
+   {
+    "into": "gyarados",
+    "method": {
+     "kind": "level",
+     "level": 20
+    }
+   }
+  ],
+  "sprites": {
+   "front": "pokemon/magikarp/front.png",
+   "frontShiny": "pokemon/magikarp/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/magikarp/back.png",
+   "backShiny": "pokemon/magikarp/back_shiny.png",
+   "icon": "pokemon/magikarp/icon.png"
+  }
+ },
+ {
+  "id": "snorlax",
+  "nationalDex": 143,
+  "name": "Snorlax",
+  "types": [
+   "normal"
+  ],
+  "baseStats": {
+   "hp": 160,
+   "attack": 110,
+   "defense": 65,
+   "speed": 30,
+   "spAttack": 65,
+   "spDefense": 110
+  },
+  "abilities": [
+   "immunity",
+   "thick_fat"
+  ],
+  "hiddenAbility": "gluttony",
+  "catchRate": 25,
+  "baseExpYield": 189,
+  "evYield": {
+   "hp": 2,
+   "attack": 0,
+   "defense": 0,
+   "speed": 0,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 31,
+  "eggCycles": 40,
+  "baseFriendship": 50,
+  "growthRate": "slow",
+  "heightDm": 21,
+  "weightHg": 4600,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "tackle"
+   },
+   {
+    "level": 1,
+    "moveId": "last_resort"
+   },
+   {
+    "level": 1,
+    "moveId": "swallow"
+   },
+   {
+    "level": 1,
+    "moveId": "screech"
+   },
+   {
+    "level": 1,
+    "moveId": "defense_curl"
+   },
+   {
+    "level": 1,
+    "moveId": "metronome"
+   },
+   {
+    "level": 1,
+    "moveId": "lick"
+   },
+   {
+    "level": 1,
+    "moveId": "fling"
+   },
+   {
+    "level": 1,
+    "moveId": "recycle"
+   },
+   {
+    "level": 1,
+    "moveId": "stockpile"
+   },
+   {
+    "level": 1,
+    "moveId": "flail"
+   },
+   {
+    "level": 1,
+    "moveId": "covet"
+   },
+   {
+    "level": 1,
+    "moveId": "block"
+   },
+   {
+    "level": 12,
+    "moveId": "yawn"
+   },
+   {
+    "level": 16,
+    "moveId": "bite"
+   },
+   {
+    "level": 20,
+    "moveId": "snore"
+   },
+   {
+    "level": 20,
+    "moveId": "sleep_talk"
+   },
+   {
+    "level": 20,
+    "moveId": "rest"
+   },
+   {
+    "level": 24,
+    "moveId": "crunch"
+   },
+   {
+    "level": 28,
+    "moveId": "body_slam"
+   },
+   {
+    "level": 32,
+    "moveId": "heavy_slam"
+   },
+   {
+    "level": 36,
+    "moveId": "amnesia"
+   },
+   {
+    "level": 40,
+    "moveId": "high_horsepower"
+   },
+   {
+    "level": 44,
+    "moveId": "hammer_arm"
+   },
+   {
+    "level": 48,
+    "moveId": "belly_drum"
+   },
+   {
+    "level": 52,
+    "moveId": "belch"
+   },
+   {
+    "level": 56,
+    "moveId": "giga_impact"
+   }
+  ],
+  "evolutions": [],
+  "sprites": {
+   "front": "pokemon/snorlax/front.png",
+   "frontShiny": "pokemon/snorlax/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/snorlax/back.png",
+   "backShiny": "pokemon/snorlax/back_shiny.png",
+   "icon": "pokemon/snorlax/icon.png"
+  }
+ },
+ {
+  "id": "poochyena",
+  "nationalDex": 261,
+  "name": "Poochyena",
+  "types": [
+   "dark"
+  ],
+  "baseStats": {
+   "hp": 35,
+   "attack": 55,
+   "defense": 35,
+   "speed": 35,
+   "spAttack": 30,
+   "spDefense": 30
+  },
+  "abilities": [
+   "run_away",
+   "quick_feet"
+  ],
+  "hiddenAbility": "rattled",
+  "catchRate": 255,
+  "baseExpYield": 56,
+  "evYield": {
+   "hp": 0,
+   "attack": 1,
+   "defense": 0,
+   "speed": 0,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 127,
+  "eggCycles": 15,
+  "baseFriendship": 50,
+  "growthRate": "medium_fast",
+  "heightDm": 5,
+  "weightHg": 136,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "tackle"
+   },
+   {
+    "level": 4,
+    "moveId": "howl"
+   },
+   {
+    "level": 7,
+    "moveId": "sand_attack"
+   },
+   {
+    "level": 10,
+    "moveId": "bite"
+   },
+   {
+    "level": 13,
+    "moveId": "leer"
+   },
+   {
+    "level": 16,
+    "moveId": "roar"
+   },
+   {
+    "level": 19,
+    "moveId": "swagger"
+   },
+   {
+    "level": 22,
+    "moveId": "assurance"
+   },
+   {
+    "level": 25,
+    "moveId": "scary_face"
+   },
+   {
+    "level": 28,
+    "moveId": "taunt"
+   },
+   {
+    "level": 31,
+    "moveId": "crunch"
+   },
+   {
+    "level": 34,
+    "moveId": "yawn"
+   },
+   {
+    "level": 36,
+    "moveId": "take_down"
+   },
+   {
+    "level": 40,
+    "moveId": "sucker_punch"
+   },
+   {
+    "level": 44,
+    "moveId": "play_rough"
+   }
+  ],
+  "evolutions": [],
+  "sprites": {
+   "front": "pokemon/poochyena/front.png",
+   "frontShiny": "pokemon/poochyena/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/poochyena/back.png",
+   "backShiny": "pokemon/poochyena/back_shiny.png",
+   "icon": "pokemon/poochyena/icon.png"
+  }
+ },
+ {
+  "id": "zigzagoon",
+  "nationalDex": 263,
+  "name": "Zigzagoon",
+  "types": [
+   "normal"
+  ],
+  "baseStats": {
+   "hp": 38,
+   "attack": 30,
+   "defense": 41,
+   "speed": 60,
+   "spAttack": 30,
+   "spDefense": 41
+  },
+  "abilities": [
+   "pickup",
+   "gluttony"
+  ],
+  "hiddenAbility": "quick_feet",
+  "catchRate": 255,
+  "baseExpYield": 56,
+  "evYield": {
+   "hp": 0,
+   "attack": 0,
+   "defense": 0,
+   "speed": 1,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 127,
+  "eggCycles": 15,
+  "baseFriendship": 50,
+  "growthRate": "medium_fast",
+  "heightDm": 4,
+  "weightHg": 175,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "tackle"
+   },
+   {
+    "level": 1,
+    "moveId": "growl"
+   },
+   {
+    "level": 3,
+    "moveId": "sand_attack"
+   },
+   {
+    "level": 6,
+    "moveId": "tail_whip"
+   },
+   {
+    "level": 9,
+    "moveId": "covet"
+   },
+   {
+    "level": 12,
+    "moveId": "headbutt"
+   },
+   {
+    "level": 15,
+    "moveId": "baby_doll_eyes"
+   },
+   {
+    "level": 18,
+    "moveId": "pin_missile"
+   },
+   {
+    "level": 21,
+    "moveId": "rest"
+   },
+   {
+    "level": 24,
+    "moveId": "take_down"
+   },
+   {
+    "level": 27,
+    "moveId": "fling"
+   },
+   {
+    "level": 30,
+    "moveId": "flail"
+   },
+   {
+    "level": 33,
+    "moveId": "belly_drum"
+   },
+   {
+    "level": 36,
+    "moveId": "double_edge"
+   }
+  ],
+  "evolutions": [],
+  "sprites": {
+   "front": "pokemon/zigzagoon/front.png",
+   "frontShiny": "pokemon/zigzagoon/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/zigzagoon/back.png",
+   "backShiny": "pokemon/zigzagoon/back_shiny.png",
+   "icon": "pokemon/zigzagoon/icon.png"
+  }
+ },
+ {
+  "id": "wurmple",
+  "nationalDex": 265,
+  "name": "Wurmple",
+  "types": [
+   "bug"
+  ],
+  "baseStats": {
+   "hp": 45,
+   "attack": 45,
+   "defense": 35,
+   "speed": 20,
+   "spAttack": 20,
+   "spDefense": 30
+  },
+  "abilities": [
+   "shield_dust"
+  ],
+  "hiddenAbility": "run_away",
+  "catchRate": 255,
+  "baseExpYield": 56,
+  "evYield": {
+   "hp": 1,
+   "attack": 0,
+   "defense": 0,
+   "speed": 0,
+   "spAttack": 0,
+   "spDefense": 0
+  },
+  "genderRatio": 127,
+  "eggCycles": 15,
+  "baseFriendship": 50,
+  "growthRate": "medium_fast",
+  "heightDm": 3,
+  "weightHg": 36,
+  "levelUpMoves": [
+   {
+    "level": 1,
+    "moveId": "tackle"
+   },
+   {
+    "level": 1,
+    "moveId": "string_shot"
+   },
+   {
+    "level": 5,
+    "moveId": "poison_sting"
+   },
+   {
+    "level": 15,
+    "moveId": "bug_bite"
+   }
+  ],
+  "evolutions": [],
+  "sprites": {
+   "front": "pokemon/wurmple/front.png",
+   "frontShiny": "pokemon/wurmple/front_shiny.png",
+   "frontFrames": 2,
+   "back": "pokemon/wurmple/back.png",
+   "backShiny": "pokemon/wurmple/back_shiny.png",
+   "icon": "pokemon/wurmple/icon.png"
+  }
+ }
+]

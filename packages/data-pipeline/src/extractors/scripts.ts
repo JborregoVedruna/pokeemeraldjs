@@ -1,0 +1,457 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BEHAVIOR_SCRIPTS, type MapScriptTableEntry, type MapScripts, type ScriptArg, type ScriptCommand, type ScriptData, type ScriptLabel } from '@pokejs/core';
+import { collectDefines, evalExpr, type Defines } from '../lib/c/preprocessor';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { writeJson } from '../lib/io';
+import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
+
+/** Etiqueta en bruto tal y como aparece en el .inc. */
+interface RawLabel {
+  readonly name: string;
+  readonly lines: string[];
+  /** Etiqueta que viene justo después en el fichero (para el fallthrough). */
+  next?: string;
+}
+
+/** Macros de movimiento: si una etiqueta solo contiene estas, es una lista de pasos. */
+const MOVEMENT_OP = /^(walk|face|jump|delay|slide|player_run|ride|step_end|lock_facing|unlock_facing|set_invisible|set_visible|emote|disable_|enable_|nurse_joy|walk_in_place|fly|levitate|store_lock|figure_8|init_affine|clear_affine|reveal_trainer|rock_smash|cut_tree|set_fixed|acro_|spin_|walk_slow|walk_fast|walk_faster|walk_fastest|walk_diag|glide|hop)/;
+
+/**
+ * Convierte los scripts de eventos (.inc) en scripts.json.
+ * Solo exporta las etiquetas alcanzables desde los mapas exportados
+ * (scripts de mapa, objetos, disparadores y carteles) y todo lo que ellas usan.
+ */
+export const scriptsExtractor: Extractor = {
+  name: 'scripts',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const { source } = ctx;
+    const warnings: string[] = [];
+    // Constantes de scripts (MALE/FEMALE, DIR_*, YES/NO…) además de la configuración.
+    const defines = collectDefines(
+      ['include/constants/global.h', 'include/constants/event_objects.h', 'include/constants/metatile_labels.h',
+        'include/constants/weather.h', 'include/constants/script_menu.h', 'include/constants/berry.h',
+        // Tipos de pantalla del sistema de frases y valores de la tele (EASY_CHAT_TYPE_*, PLAYERS_HOUSE_TV_*).
+        'include/constants/easy_chat.h', 'include/constants/tv.h',
+        // El resto de cabeceras de constantes (MAUVILLE_MAN_*, …): cualquier #define que usen los scripts.
+        ...readdirSync(join(source.root, 'include/constants')).filter((f) => f.endsWith('.h')).map((f) => `include/constants/${f}`)].map((f) => source.read(f)),
+      new Map(source.defines),
+    );
+    // Enumeraciones usadas como valores en comparaciones (PC_LOCATION_*).
+    for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'PC_LOCATION_OTHER')) defines.set(k, String(v));
+    // Intercambios dentro del juego (INGAME_TRADE_*) y modos de chooseboxmon (SELECT_PC_MON_*).
+    for (const [k, v] of source.enumValues(source.read('include/constants/trade.h'), 'INGAME_TRADE_SEEDOT')) defines.set(k, String(v));
+    for (const [k, v] of source.enumValues(source.read('include/constants/party_menu.h'), 'SELECT_PC_MON_NORMAL')) defines.set(k, String(v));
+
+    // Macros que se expanden aquí (las demás las entiende el motor como comandos).
+    const macros = parseMacros(source.read('asm/macros/event.inc'), EXPANDED_MACROS);
+
+    // 1) Leer todas las etiquetas de los mapas exportados y de los scripts/textos comunes.
+    const files = [
+      ...INITIAL_SCOPE.maps.map((m) => `${SOURCE_PATHS.mapsDir}/${m}/scripts.inc`),
+      // Scripts comunes que no están en data/scripts (Common_EventScript_NameReceivedPartyMon…).
+      'data/event_scripts.s',
+      ...readdirSync(join(source.root, 'data/scripts')).filter((f) => f.endsWith('.inc')).map((f) => `data/scripts/${f}`),
+      ...readdirSync(join(source.root, 'data/text')).filter((f) => f.endsWith('.inc')).map((f) => `data/text/${f}`),
+    ];
+    // .set NAME, VALOR de los scripts comunes (ITEMID = VAR_0x8000 en obtain_item.inc).
+    for (const file of files) {
+      for (const m of source.read(file).matchAll(/^\s*\.set\s+(\w+)\s*,\s*(\w+)\s*$/gm)) if (!defines.has(m[1] ?? '')) defines.set(m[1] ?? '', m[2] ?? '');
+    }
+    const raw = new Map<string, RawLabel>();
+    for (const file of files) {
+      for (const label of parseInc(source.read(file), defines)) {
+        if (!raw.has(label.name)) raw.set(label.name, label);
+      }
+    }
+
+    // 2) Raíces: scripts de mapa y scripts de los eventos de cada mapa exportado.
+    const roots = new Set<string>();
+    const mapScripts: Record<string, MapScripts> = {};
+    for (const map of INITIAL_SCOPE.maps) {
+      const table = raw.get(`${map}_MapScripts`);
+      const ms = table ? parseMapScripts(table, raw) : emptyMapScripts();
+      mapScripts[map] = ms;
+      for (const s of [ms.onTransition, ms.onLoad, ms.onResume, ...ms.onFrame.map((e) => e.script), ...ms.onWarpInto.map((e) => e.script)]) {
+        if (s) roots.add(s);
+      }
+      const json = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${map}/map.json`)) as {
+        object_events: { script: string }[];
+        coord_events: { script?: string }[];
+        bg_events: { script?: string }[];
+      };
+      for (const e of [...json.object_events, ...json.coord_events, ...json.bg_events]) {
+        if (e.script && e.script !== '0x0') roots.add(e.script);
+      }
+    }
+
+    // Scripts que lanza el motor sin estar en un mapa (casillas con script, árboles de bayas…).
+    for (const label of ctx.state.requiredLabels) roots.add(label);
+    for (const entry of Object.values(BEHAVIOR_SCRIPTS)) if (entry) roots.add(entry.script);
+    // Scripts del agua que lanza el motor según game_config.json (Surf, Cascada, Buceo…).
+    const configFile = join(ctx.dataDir, 'game_config.json');
+    if (existsSync(configFile)) {
+      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { field?: { scripts?: Record<string, string> } };
+      for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
+    }
+
+    // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c).
+    const textGroups: Record<string, string[]> = {};
+    for (const m of source.read('src/tv.c').matchAll(/static const u8 \*const (s\w+TextGroup\w*)\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/g)) {
+      const labelsInGroup = [...(m[2] ?? '').matchAll(/(gTV\w+|gPokeNews\w+|NULL)/g)].map((x) => x[1] ?? '');
+      textGroups[m[1] ?? ''] = labelsInGroup.map((l) => (l === 'NULL' ? '' : l));
+      for (const l of labelsInGroup) if (l !== 'NULL') roots.add(l);
+    }
+
+    // Textos que usan los specials del anciano de Mauville (historias, frases de Giddy).
+    for (const m of source.read('src/mauville_old_man.c').matchAll(/\b((?:MauvilleCity_PokemonCenter_1F_Text|GiddyText)_\w+)\b/g)) if (raw.has(m[1] ?? '')) roots.add(m[1] ?? '');
+
+    // callstd STD_*: la tabla gStdScripts de event_scripts.s (en su orden) da la etiqueta de cada uno.
+    const stdBlock = /gStdScripts::([\s\S]*?)gStdScripts_End::/.exec(source.read('data/event_scripts.s'))?.[1] ?? '';
+    const stdScripts: Record<string, string> = {};
+    for (const m of stdBlock.matchAll(/\.4byte\s+(\w+)\s*@\s*(\w+)/g)) {
+      stdScripts[m[2] ?? ''] = m[1] ?? '';
+      roots.add(m[1] ?? '');
+    }
+
+    // MAP_* -> id de mapa (nombre de carpeta), para que los warps de scripts usen los mismos ids.
+    const mapIds = indexMapIds(source.root);
+    const toMapId = (arg: ScriptArg): ScriptArg => (typeof arg === 'string' && arg.startsWith('MAP_') ? (mapIds.get(arg) ?? arg) : arg);
+
+    // 3) Cierre: seguir cualquier argumento que sea el nombre de otra etiqueta.
+    const labels: Record<string, ScriptLabel> = {};
+    const queue = [...roots];
+    while (queue.length > 0) {
+      const name = queue.pop() ?? '';
+      if (labels[name]) continue;
+      const label = raw.get(name);
+      if (!label) {
+        warnings.push(`Etiqueta no encontrada: ${name}`);
+        continue;
+      }
+      const parsedRaw = toLabel(label, defines, raw, macros);
+      const parsed: ScriptLabel = parsedRaw.kind === 'script'
+        ? { kind: 'script', commands: parsedRaw.commands.map((c) => ({ op: c.op, args: c.args.map(toMapId) })) }
+        : parsedRaw;
+      labels[name] = parsed;
+      if (parsed.kind === 'script') {
+        for (const cmd of parsed.commands) for (const a of cmd.args) if (typeof a === 'string' && raw.has(a) && !labels[a]) queue.push(a);
+      }
+    }
+
+    // Menús multichoice que usan los scripts exportados (script_menu.h + textos de strings.c).
+    const usedMenus = new Set<string>();
+    for (const label of Object.values(labels)) {
+      if (label.kind !== 'script') continue;
+      for (const c of label.commands) if (c.op.startsWith('multichoice') && typeof c.args[2] === 'string') usedMenus.add(c.args[2]);
+    }
+    const multichoices = parseMultichoices(source.read('src/data/script_menu.h'), source.read('src/strings.c'), usedMenus);
+    // (DECOR_ también: givedecoration los guarda en VAR_0x8000.)
+    // Valores de las constantes de objetos, especies, movimientos y adornos que usan los scripts:
+    // se guardan en variables (setvar VAR_0x8004, ITEM_LETTER) y luego se leen por su número.
+    const constants: Record<string, number> = {};
+    // Los objetos, especies y movimientos son enum con valor explícito; los adornos, #define.
+    const known = new Map<string, number>();
+    for (const file of ['include/constants/items.h', 'include/constants/species.h', 'include/constants/moves.h', 'include/constants/decorations.h']) {
+      const text = source.read(file);
+      for (const m of text.matchAll(/^\s*(?:#define\s+)?((?:ITEM|SPECIES|MOVE|DECOR)_[A-Z0-9_]+)\s*(?:=\s*)?(\d+|0x[0-9A-Fa-f]+|(?:ITEM|SPECIES|MOVE|DECOR)_[A-Z0-9_]+)\s*,?\s*(?:\/\/.*)?$/gm)) {
+        const value = /^\d|^0x/.test(m[2] ?? '') ? Number(m[2]) : known.get(m[2] ?? '');
+        if (value !== undefined && !known.has(m[1] ?? '')) known.set(m[1] ?? '', value);
+      }
+    }
+    for (const label of Object.values(labels)) {
+      if (label.kind !== 'script') continue;
+      for (const c of label.commands) {
+        for (const a of c.args) {
+          if (typeof a !== 'string' || !/^(ITEM|SPECIES|MOVE|DECOR)_[A-Z0-9_]+$/.test(a) || a in constants) continue;
+          const n = known.get(a);
+          if (n !== undefined) constants[a] = n;
+        }
+      }
+    }
+    const data: ScriptData = { labels, mapScripts, multichoices, constants, stdScripts, textGroups };
+    const out = join(ctx.dataDir, 'scripts.json');
+    writeJson(out, data);
+    const unknownOps = new Set<string>();
+    for (const l of Object.values(labels)) if (l.kind === 'script') for (const c of l.commands) unknownOps.add(c.op);
+    ctx.log(`  comandos distintos: ${unknownOps.size}`);
+    return { name: 'scripts', outputs: [out], count: Object.keys(labels).length, warnings };
+  },
+};
+
+// ----------------------------------------------------------------- lectura .inc
+
+/** Divide el fichero en etiquetas resolviendo .if/.else/.endif y comentarios @. */
+const parseInc = (text: string, defines: Defines): RawLabel[] => {
+  const labels: RawLabel[] = [];
+  let current: RawLabel | null = null;
+  const stack: { active: boolean; taken: boolean }[] = [];
+  const active = () => stack.every((s) => s.active);
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = stripComment(rawLine).trim();
+    if (!line) continue;
+    const directive = /^\.(if|ifdef|ifndef|else|endif)\b\s*(.*)$/.exec(line);
+    if (directive) {
+      const [, d = '', arg = ''] = directive;
+      if (d === 'if' || d === 'ifdef' || d === 'ifndef') {
+        let cond = false;
+        try {
+          cond = d === 'if' ? evalExpr(arg, defines) !== 0 : d === 'ifdef' ? defines.has(arg.trim()) : !defines.has(arg.trim());
+        } catch {
+          cond = false;
+        }
+        stack.push({ active: cond, taken: cond });
+      } else if (d === 'else') {
+        const top = stack[stack.length - 1];
+        if (top) {
+          top.active = !top.taken;
+          top.taken = true;
+        }
+      } else stack.pop();
+      continue;
+    }
+    if (!active()) continue;
+    const label = /^([A-Za-z_][\w]*)::?(.*)$/.exec(line);
+    if (label?.[1] && !line.startsWith('.')) {
+      // La etiqueta anterior sigue en esta si no termina (fallthrough del ensamblador).
+      if (current) current.next = label[1];
+      current = { name: label[1], lines: [] };
+      labels.push(current);
+      const rest = (label[2] ?? '').trim();
+      if (rest) current.lines.push(rest);
+      continue;
+    }
+    // Directivas de ensamblador (.include, .align, .4byte…) no son comandos; los textos sí (.string).
+    // Listas de datos (.2byte ITEM_… de las tiendas) se guardan como pseudo-comando `hword`.
+    if (line.startsWith('.2byte')) {
+      current?.lines.push(`hword ${line.slice('.2byte'.length).trim()}`);
+      continue;
+    }
+    if (line.startsWith('.') && !line.startsWith('.string')) continue;
+    current?.lines.push(line);
+  }
+  return labels;
+};
+
+/** Quita comentarios @ … que no estén dentro de una cadena. */
+const stripComment = (line: string): string => {
+  let inString = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && line[i - 1] !== '\\') inString = !inString;
+    if (!inString && ch === '@') return line.slice(0, i);
+  }
+  return line;
+};
+
+const splitArgs = (rest: string): string[] => {
+  const out: string[] = [];
+  let depth = 0;
+  let last = 0;
+  for (let i = 0; i < rest.length; i++) {
+    const ch = rest[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (ch === ',' && depth === 0) {
+      out.push(rest.slice(last, i).trim());
+      last = i + 1;
+    }
+  }
+  const tail = rest.slice(last).trim();
+  if (tail) out.push(tail);
+  return out;
+};
+
+/** Números y constantes sencillas se resuelven; los símbolos (VAR_, FLAG_, etiquetas…) se mantienen. */
+const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabel>): ScriptArg => {
+  if (/^-?(0x[0-9a-fA-F]+|\d+)$/.test(token)) return Number(token);
+  if (labels.has(token)) return token;
+  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_)/.test(token)) return token;
+  // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
+  const alias = defines.get(token);
+  if (alias && /^VAR_\w+$/.test(alias)) return alias;
+  if (defines.has(token) || /[()+\-*/]/.test(token)) {
+    try {
+      return evalExpr(token, defines);
+    } catch {
+      return token;
+    }
+  }
+  return token;
+};
+
+/** Comandos tras los que el script no sigue en la línea siguiente. */
+const TERMINATORS = new Set(['end', 'return', 'goto', 'releaseall_end', 'goto_std']);
+
+/** Macros de asm/macros/event.inc que el pipeline expande (intercambios y tutores de movimientos). */
+const EXPANDED_MACROS = ['ingame_trade', 'move_tutor'];
+
+interface Macro {
+  readonly params: readonly { readonly name: string; readonly fallback: string | null }[];
+  readonly body: readonly string[];
+}
+
+/** .macro nombre arg1:req, arg2=valor … .endm */
+const parseMacros = (text: string, names: readonly string[]): Map<string, Macro> => {
+  const macros = new Map<string, Macro>();
+  for (const m of text.matchAll(/^\s*\.macro\s+(\w+)\s*([^\n]*)\n([\s\S]*?)^\s*\.endm/gm)) {
+    const name = m[1] ?? '';
+    if (!names.includes(name)) continue;
+    const params = (m[2] ?? '').split(/[\s,]+/).filter(Boolean).map((p) => {
+      const [pn, def] = p.split('=');
+      return { name: (pn ?? '').replace(/:req$/, ''), fallback: def ?? null };
+    });
+    macros.set(name, { params, body: (m[3] ?? '').split('\n').map((l) => l.replace(/@.*$/, '').trim()).filter(Boolean) });
+  }
+  return macros;
+};
+
+/** Expande una línea de macro: sustituye \arg y resuelve .if/.else/.endif según el argumento. */
+const expandMacro = (macro: Macro, argsText: string): string[] => {
+  const given = splitArgs(argsText);
+  const values = new Map<string, string>();
+  macro.params.forEach((p, i) => {
+    const named = given.find((g) => g.startsWith(`${p.name}=`));
+    const positional = given[i] !== undefined && !given[i]?.includes('=') ? given[i] : undefined;
+    values.set(p.name, named?.slice(p.name.length + 1) ?? positional ?? p.fallback ?? '');
+  });
+  const sub = (line: string) => line.replace(/\\(\w+)/g, (_, n: string) => values.get(n) ?? '');
+  const out: string[] = [];
+  const stack: boolean[] = [];
+  for (const raw of macro.body) {
+    const line = sub(raw);
+    const ifm = /^\.if\s+(.*)$/.exec(line);
+    if (ifm) {
+      const v = (ifm[1] ?? '').trim();
+      stack.push(v !== '' && v !== '0' && v !== 'FALSE');
+      continue;
+    }
+    if (line === '.else') {
+      stack.push(!stack.pop());
+      continue;
+    }
+    if (line === '.endif') {
+      stack.pop();
+      continue;
+    }
+    if (stack.every(Boolean)) out.push(line);
+  }
+  return out;
+};
+
+const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel>, macros: Map<string, Macro> = new Map()): ScriptLabel => {
+  const strings = label.lines.filter((l) => l.startsWith('.string'));
+  if (strings.length > 0) {
+    const text = strings
+      .map((l) => /"((?:[^"\\]|\\.)*)"/.exec(l)?.[1] ?? '')
+      .join('')
+      .replace(/\$$/, '');
+    return { kind: 'text', text };
+  }
+  const lines = label.lines.flatMap((l) => {
+    const m = /^(\w+)\s*(.*)$/.exec(l);
+    const macro = m ? macros.get(m[1] ?? '') : undefined;
+    return macro ? expandMacro(macro, m?.[2] ?? '') : [l];
+  });
+  const ops = lines.map((l) => /^([A-Za-z_][\w]*)\s*(.*)$/.exec(l)).filter((m): m is RegExpExecArray => !!m);
+  if (ops.length > 0 && ops.every((m) => MOVEMENT_OP.test(m[1] ?? '')) && ops.some((m) => m[1] === 'step_end')) {
+    const steps: string[] = [];
+    for (const m of ops) {
+      if (m[1] === 'step_end') break;
+      steps.push(m[1] ?? '');
+    }
+    return { kind: 'movement', steps };
+  }
+  const commands: ScriptCommand[] = ops
+    .filter((m) => !(m[1] ?? '').startsWith('.'))
+    .map((m) => ({ op: m[1] ?? '', args: splitArgs(m[2] ?? '').map((a) => resolveArg(a, defines, labels)) }));
+  // Sin end/return/goto al final, el ensamblador sigue en la etiqueta siguiente: se hace explícito.
+  const last = commands[commands.length - 1]?.op;
+  const isData = commands.some((c) => c.op === 'hword' || c.op.startsWith('map_script'));
+  if (label.next && !isData && !TERMINATORS.has(last ?? '') && labels.has(label.next)) commands.push({ op: 'goto', args: [label.next] });
+  return { kind: 'script', commands };
+};
+
+const emptyMapScripts = (): MapScripts => ({ onTransition: null, onLoad: null, onResume: null, onFrame: [], onWarpInto: [] });
+
+/** Tabla <Mapa>_MapScripts: map_script MAP_SCRIPT_X, Etiqueta (las *_TABLE apuntan a listas map_script_2). */
+const parseMapScripts = (table: RawLabel, labels: Map<string, RawLabel>): MapScripts => {
+  const result = { ...emptyMapScripts(), onFrame: [] as MapScriptTableEntry[], onWarpInto: [] as MapScriptTableEntry[] };
+  for (const line of table.lines) {
+    const m = /^map_script\s+(MAP_SCRIPT_\w+)\s*,\s*(\w+)/.exec(line);
+    if (!m) continue;
+    const [, kind = '', target = ''] = m;
+    const entries = (): MapScriptTableEntry[] =>
+      (labels.get(target)?.lines ?? [])
+        .map((l) => /^map_script_2\s+(\w+)\s*,\s*(\w+)\s*,\s*(\w+)/.exec(l))
+        .filter((x): x is RegExpExecArray => !!x)
+        .map((x) => ({ variable: x[1] ?? '', value: Number(x[2]), script: x[3] ?? '' }));
+    switch (kind) {
+      case 'MAP_SCRIPT_ON_TRANSITION': result.onTransition = target; break;
+      case 'MAP_SCRIPT_ON_LOAD': result.onLoad = target; break;
+      case 'MAP_SCRIPT_ON_RESUME': result.onResume = target; break;
+      case 'MAP_SCRIPT_ON_FRAME_TABLE': result.onFrame = entries(); break;
+      case 'MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE': result.onWarpInto = entries(); break;
+      default: break;
+    }
+  }
+  return result;
+};
+
+/**
+ * MAP_ROUTE101 -> "Route101". Se deduce el nombre de carpeta desde map_groups.json y solo
+ * se abre ese map.json para confirmarlo (leer los ~500 map.json es lento en discos de red).
+ */
+const indexMapIds = (root: string): { get(constant: string): string | undefined } => {
+  const dir = join(root, SOURCE_PATHS.mapsDir);
+  const groups = JSON.parse(readFileSync(join(dir, 'map_groups.json'), 'utf8')) as Record<string, string[]> & { group_order: string[] };
+  const names = groups.group_order.flatMap((g) => groups[g] ?? []);
+  const guess = new Map(names.map((n) => [`MAP_${n.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase()}`, n]));
+  const idOf = (name: string): string | undefined => {
+    const file = join(dir, name, 'map.json');
+    return existsSync(file) ? /"id"\s*:\s*"(MAP_\w+)"/.exec(readFileSync(file, 'utf8').slice(0, 200))?.[1] : undefined;
+  };
+  const cache = new Map<string, string | undefined>();
+  return {
+    get(constant) {
+      if (cache.has(constant)) return cache.get(constant);
+      const candidate = guess.get(constant);
+      const found = candidate && idOf(candidate) === constant ? candidate : names.find((n) => idOf(n) === constant);
+      cache.set(constant, found);
+      return found;
+    },
+  };
+};
+
+/** [MULTI_X] = MULTICHOICE(MultichoiceList_Y) + MultichoiceList_Y[] = { {gText_Z}, {COMPOUND_STRING("…")} }. */
+const parseMultichoices = (menus: string, strings: string, wanted: ReadonlySet<string>): Record<string, string[]> => {
+  const texts = new Map<string, string>();
+  // Textos de strings.c y los que define el propio script_menu.h (gText_Info2…).
+  for (const source of [strings, menus]) {
+    for (const m of source.matchAll(/const u8 (gText_\w+)\[\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\)/g)) if (m[1]) texts.set(m[1], m[2] ?? '');
+  }
+  const lists = new Map<string, string[]>();
+  for (const m of menus.matchAll(/static const struct MenuAction (\w+)\[\]\s*=\s*\{([\s\S]*?)\n\};/g)) {
+    const entries = [...(m[2] ?? '').matchAll(/\{\s*(?:COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)|(gText_\w+))/g)].map((e) => e[1] ?? texts.get(e[2] ?? '') ?? e[2] ?? '');
+    if (m[1]) lists.set(m[1], entries.map((t) => t.replace(/\{[^}]*\}/g, '').replace(/\\n/g, ' ')));
+  }
+  const out: Record<string, string[]> = {};
+  for (const m of menus.matchAll(/\[(MULTI_\w+)\]\s*=\s*MULTICHOICE\((\w+)\)/g)) {
+    const list = m[2] ? lists.get(m[2]) : undefined;
+    if (m[1] && list && wanted.has(m[1])) out[m[1]] = list;
+  }
+  return out;
+};
+
+/** Textos (.string) de los .inc indicados, ya unidos y sin el $ final. */
+export const readTexts = (read: (file: string) => string, files: readonly string[]): Map<string, string> => {
+  const out = new Map<string, string>();
+  for (const file of files) {
+    for (const label of parseInc(read(file), new Map())) {
+      const strings = label.lines.filter((l) => l.startsWith('.string'));
+      if (strings.length === 0 || out.has(label.name)) continue;
+      out.set(label.name, strings.map((l) => /"((?:[^"\\]|\\.)*)"/.exec(l)?.[1] ?? '').join('').replace(/\$$/, ''));
+    }
+  }
+  return out;
+};

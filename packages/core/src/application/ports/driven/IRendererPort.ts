@@ -1,0 +1,32 @@
+import type { BattleState } from '../../../domain/battle/BattleTypes';
+import type { DomainEvent } from '../../../domain/events/DomainEvent';
+import type { PlayerState } from '../../../domain/player/PlayerState';
+import type { WorldMap } from '../../../domain/world/WorldMap';
+import type { InventoryData } from '../../../domain/items/Inventory';
+
+/** Datos del jugador que la escena de combate necesita para sus menús. */
+export interface BattleViewContext {
+  readonly inventory: InventoryData;
+}
+
+export type RenderMode = 'boot' | 'overworld' | 'battle' | 'menu';
+
+/**
+ * Driven port de presentación. Las operaciones devuelven promesas que se
+ * resuelven cuando termina la animación, para que los casos de uso puedan
+ * esperar (p. ej. no aceptar otro paso hasta completar la interpolación).
+ */
+import type { IScriptPresenterPort } from './IScriptPresenterPort';
+
+export interface IRendererPort extends IScriptPresenterPort {
+  setMode(mode: RenderMode): Promise<void>;
+  showMap(map: WorldMap, player: PlayerState): Promise<void>;
+  showBattle(state: BattleState, context: BattleViewContext): Promise<void>;
+  /** Estado autoritativo tras cada transición (menús: PP, equipo, objetos). */
+  updateBattle(state: BattleState, context: BattleViewContext): Promise<void>;
+  /** Reproduce un evento de dominio (movimiento, daño, mensaje...). */
+  play(event: DomainEvent): Promise<void>;
+  playSequence(events: readonly DomainEvent[]): Promise<void>;
+  fadeOut(durationMs: number): Promise<void>;
+  fadeIn(durationMs: number): Promise<void>;
+}

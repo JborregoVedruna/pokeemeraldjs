@@ -1,0 +1,220 @@
+import type { EasyChatRequest, FishingPlan, FishingResult } from '@pokejs/core';
+import Phaser from 'phaser';
+import type {
+  ListRequest,
+  QuantityRequest,
+  RegionMapView,
+  BattleState,
+  BattleViewContext,
+  Direction,
+  DomainEvent,
+  IRendererPort,
+  MapObjectEvent,
+  MetatileChange,
+  MovementStep,
+  PlayerState,
+  PresenterTarget,
+  RenderMode,
+  TilePositionData,
+  WorldMap,
+} from '@pokejs/core';
+import { SCENE_KEYS, type SceneKey } from '../constants';
+import { BattleScene } from '../scenes/BattleScene';
+import { isEventPlayable } from '../scenes/EventPlayable';
+import { OverworldScene } from '../scenes/OverworldScene';
+
+const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
+  boot: SCENE_KEYS.boot,
+  overworld: SCENE_KEYS.overworld,
+  battle: SCENE_KEYS.battle,
+  menu: SCENE_KEYS.menu,
+};
+
+/** Implementa IRendererPort delegando en la escena activa. */
+export class PhaserRenderer implements IRendererPort {
+  /** Escena base (boot/overworld/battle); el menú se superpone sin detenerla. */
+  private active: SceneKey = SCENE_KEYS.boot;
+  private overlay: SceneKey | null = null;
+
+  constructor(private readonly game: Phaser.Game) {}
+
+  async setMode(mode: RenderMode): Promise<void> {
+    const manager = this.game.scene;
+    const next = MODE_SCENE[mode];
+    if (mode === 'menu') {
+      if (this.overlay === next) return;
+      manager.run(next);
+      this.overlay = next;
+      await this.waitForCreate(next);
+      return;
+    }
+    if (this.overlay) {
+      manager.stop(this.overlay);
+      this.overlay = null;
+    }
+    if (next === this.active) return;
+    manager.stop(this.active);
+    manager.start(next);
+    this.active = next;
+    await this.waitForCreate(next);
+  }
+
+  async showMap(map: WorldMap, player: PlayerState): Promise<void> {
+    await this.setMode('overworld');
+    await this.sceneAs(OverworldScene, SCENE_KEYS.overworld)?.showMap(map, player);
+  }
+
+  async showBattle(state: BattleState, context: BattleViewContext): Promise<void> {
+    await this.setMode('battle');
+    await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.showBattle(state, context);
+  }
+
+  async updateBattle(state: BattleState, context: BattleViewContext): Promise<void> {
+    this.sceneAs(BattleScene, SCENE_KEYS.battle)?.updateBattle(state, context);
+  }
+
+  async play(event: DomainEvent): Promise<void> {
+    const scene = this.game.scene.getScene(this.overlay ?? this.active);
+    if (isEventPlayable(scene)) await scene.playEvent(event);
+  }
+
+  async playSequence(events: readonly DomainEvent[]): Promise<void> {
+    for (const e of events) await this.play(e);
+  }
+
+  // ---------------------------------------- presentador de scripts (en el mapa)
+
+  showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
+    return this.overworld()?.showMessage(pages, options) ?? Promise.resolve(true);
+  }
+
+  async closeMessage(): Promise<void> {
+    await this.overworld()?.closeMessage();
+  }
+
+  choose(prompt: string, options: readonly string[], settings?: { readonly cancellable?: boolean; readonly initial?: number }): Promise<number> {
+    return this.overworld()?.choose(prompt, options, settings) ?? Promise.resolve(0);
+  }
+
+  chooseFromList(request: ListRequest): Promise<number> {
+    return this.overworld()?.chooseFromList(request) ?? Promise.resolve(-1);
+  }
+
+  chooseQuantity(request: QuantityRequest): Promise<number> {
+    return this.overworld()?.chooseQuantity(request) ?? Promise.resolve(0);
+  }
+
+  async showCoins(amount: number | null): Promise<void> {
+    await this.overworld()?.showCoins(amount);
+  }
+
+  async showMoney(amount: number | null): Promise<void> {
+    await this.overworld()?.showMoney(amount);
+  }
+
+  async updateBerryTree(target: number, tree: { readonly item: string; readonly stage: number } | null): Promise<void> {
+    await this.overworld()?.updateBerryTree(target, tree);
+  }
+
+  async showRegionMap(view: RegionMapView): Promise<void> {
+    await this.overworld()?.showRegionMap(view);
+  }
+
+  /** El POKéNAV es UI externa (panel web): aquí no hay nada que mostrar. */
+  async openPokenav(): Promise<void> {}
+
+  askText(prompt: string, options: { readonly initial: string; readonly maxLength: number }): Promise<string> {
+    return this.overworld()?.askText(prompt, options) ?? Promise.resolve(options.initial);
+  }
+
+  async moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void> {
+    await this.overworld()?.moveObject(target, steps);
+  }
+
+  async setObjectVisible(target: number, visible: boolean, event: MapObjectEvent | null): Promise<void> {
+    await this.overworld()?.setObjectVisible(target, visible, event);
+  }
+
+  async setObjectPosition(target: PresenterTarget, position: TilePositionData, facing: Direction): Promise<void> {
+    await this.overworld()?.setObjectPosition(target, position, facing);
+  }
+
+  async faceObject(target: PresenterTarget, direction: Direction): Promise<void> {
+    await this.overworld()?.faceObject(target, direction);
+  }
+
+  async setWeather(weather: string): Promise<void> {
+    await this.overworld()?.setWeather(weather);
+  }
+
+  async setFlashLevel(level: number, animate: boolean): Promise<void> {
+    await this.overworld()?.setFlashLevel(level, animate);
+  }
+
+  async setMetatiles(changes: readonly (MetatileChange & { readonly above: boolean })[]): Promise<void> {
+    await this.overworld()?.setMetatiles(changes);
+  }
+
+  /** El editor de frases lo pone la página (DOM): en Phaser solo se cancela. */
+  async composeEasyChat(_request: EasyChatRequest): Promise<readonly number[] | null> {
+    return null;
+  }
+
+  async playFishing(plan: FishingPlan, texts: { readonly bite: string }): Promise<FishingResult> {
+    return (await this.overworld()?.playFishing(plan, texts)) ?? (plan.bite ? 'hooked' : 'no_nibble');
+  }
+
+  async playTrade(sent: string, received: string): Promise<void> {
+    await this.overworld()?.playTrade(sent, received);
+  }
+
+  async playEvolution(from: string, to: string, canStop: boolean): Promise<boolean> {
+    return (await this.overworld()?.playEvolution(from, to, canStop)) ?? true;
+  }
+
+  async showFieldMoveMon(speciesId: string): Promise<void> {
+    await this.overworld()?.showFieldMoveMon(speciesId);
+  }
+
+  delay(ms: number): Promise<void> {
+    return this.overworld()?.delay(ms) ?? new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  /** La escena del mapa, solo si es la activa (los scripts no se dibujan en combate). */
+  private overworld(): OverworldScene | null {
+    return this.active === SCENE_KEYS.overworld ? this.sceneAs(OverworldScene, SCENE_KEYS.overworld) : null;
+  }
+
+  fadeOut(durationMs: number): Promise<void> {
+    return this.fade('out', durationMs);
+  }
+
+  fadeIn(durationMs: number): Promise<void> {
+    return this.fade('in', durationMs);
+  }
+
+  private fade(direction: 'in' | 'out', durationMs: number): Promise<void> {
+    const camera = this.game.scene.getScene(this.active)?.cameras.main;
+    if (!camera) return Promise.resolve();
+    return new Promise((resolve) => {
+      if (direction === 'out') {
+        camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
+        camera.fadeOut(durationMs, 0, 0, 0);
+      } else {
+        camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => resolve());
+        camera.fadeIn(durationMs, 0, 0, 0);
+      }
+    });
+  }
+
+  private sceneAs<T extends Phaser.Scene>(ctor: new (...args: never[]) => T, key: SceneKey): T | null {
+    const scene = this.game.scene.getScene(key);
+    return scene instanceof ctor ? scene : null;
+  }
+
+  private waitForCreate(key: SceneKey): Promise<void> {
+    const scene = this.game.scene.getScene(key);
+    if (!scene || scene.sys.isActive()) return Promise.resolve();
+    return new Promise((resolve) => scene.events.once(Phaser.Scenes.Events.CREATE, () => resolve()));
+  }
+}

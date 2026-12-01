@@ -1,0 +1,459 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { GameConfig, MetatileChange } from '@pokejs/core';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { writeJson } from '../lib/io';
+import { evalExpr } from '../lib/c/preprocessor';
+import { parseMetatileRemap } from '../lib/metatileSpecials';
+
+/**
+ * Lo propio de Esmeralda que el motor necesita como datos (data/game_config.json):
+ * iniciales, rival, casa, flags del sistema, música del motor y los `special`
+ * de los scripts que solo necesitan una tabla. Lo que se puede leer del código
+ * fuente se lee; el resto se documenta aquí con su origen.
+ */
+export const gameConfigExtractor: Extractor = {
+  name: 'gameConfig',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const { source } = ctx;
+    const warnings: string[] = [];
+
+    // Iniciales: sStarterMon de starter_choose.c (GRASS/FIRE/WATER_STARTER con IS_FRLG = FALSE).
+    const starterC = source.read('src/starter_choose.c');
+    const starterDefines = new Map([...starterC.matchAll(/#define\s+(\w+_STARTER)\s+\(IS_FRLG \? \w+\s*:\s*(SPECIES_\w+)\s*\)/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const starterBlock = /sStarterMon\[[^\]]*\]\s*=\s*\{([^}]*)\}/.exec(starterC)?.[1] ?? '';
+    const starters = starterBlock.split(',').map((t) => t.trim()).filter(Boolean).map((t) => starterDefines.get(t) ?? t);
+    if (starters.length === 0) warnings.push('No se encontraron los iniciales en starter_choose.c');
+
+    // PC del jugador al empezar: sNewGamePCItems de player_pc.c.
+    const pcC = source.read('src/player_pc.c');
+    const pcBlock = /sNewGamePCItems\[\]\[2\]\s*=\s*\{([\s\S]*?)\n\};/.exec(pcC)?.[1] ?? '';
+    const newGamePcItems = [...pcBlock.matchAll(/\{\s*(ITEM_\w+),\s*(\d+)\s*\}/g)]
+      .filter((m) => m[1] !== 'ITEM_NONE')
+      .map((m) => ({ item: (m[1] ?? '').replace(/^ITEM_/, '').toLowerCase(), quantity: Number(m[2]) }));
+
+    const metatiles = new Map([...source.read('include/constants/metatile_labels.h').matchAll(/#define\s+(METATILE_\w+)\s+(0x[0-9a-fA-F]+|\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+    const metatile = (label: string): number => {
+      const id = metatiles.get(label);
+      if (id === undefined) warnings.push(`Falta ${label}`);
+      return id ?? 0;
+    };
+
+    // Puertas de las salas del gimnasio de Petalburg (PetalburgGymSetDoorMetatiles de field_specials.c):
+    // esquina superior de cada puerta por sala; la puerta abierta ocupa dos filas (+8 la de abajo).
+    const doorsByRoom: Record<number, readonly (readonly [number, number])[]> = {
+      1: [[1, 104], [7, 104]], 2: [[1, 78], [7, 78]], 3: [[1, 91], [7, 91]], 4: [[7, 39]],
+      5: [[1, 52], [7, 52]], 6: [[1, 65]], 7: [[7, 13]], 8: [[1, 26]],
+    };
+    const openDoor = metatile('METATILE_PetalburgGym_SlidingDoor_Frame4');
+    const doorTables: Record<string, readonly MetatileChange[]> = Object.fromEntries(
+      Object.entries(doorsByRoom).map(([room, doors]) => [
+        room,
+        doors.flatMap(([x, y]) => [
+          { x, y, metatile: openDoor, impassable: true },
+          { x, y: y + 1, metatile: openDoor + 8, impassable: true },
+        ]),
+      ]),
+    );
+
+    // Pantalla del PC (PCTurnOnEffect_SetMetatile): según VAR_0x8004 = PC_LOCATION_OTHER / BRENDANS_HOUSE / MAYS_HOUSE.
+    const pcScreen = (state: 'On' | 'Off'): Record<string, number> => ({
+      0: metatile(`METATILE_Building_PC_${state}`),
+      1: metatile(`METATILE_BrendansMaysHouse_BrendanPC_${state}`),
+      2: metatile(`METATILE_BrendansMaysHouse_MayPC_${state}`),
+    });
+
+    // Movimientos de campo (gFieldMoveInfo de field_move.c): movimiento y medalla que lo desbloquea.
+    const fieldMoveC = source.readPreprocessed('src/field_move.c');
+    const fieldMoves: Record<string, { move: string; unlockFlag: string | null }> = {};
+    for (const m of fieldMoveC.matchAll(/\[(FIELD_MOVE_\w+)\]\s*=\s*\{([\s\S]*?)\n\s*\},/g)) {
+      const body = m[2] ?? '';
+      const unlock = /\.unlockType\s*=\s*(\w+)/.exec(body)?.[1];
+      const move = /\.moveID\s*=\s*(MOVE_\w+)/.exec(body)?.[1];
+      if (!move || unlock === 'CANT_UNLOCK') continue;
+      // .arg = IS_FRLG ? FLAG_TO_BADGE(A) : FLAG_TO_BADGE(B) -> B (Esmeralda); o FLAG_TO_BADGE(A).
+      const flags = [...body.matchAll(/FLAG_TO_BADGE\((FLAG_\w+)\)/g)].map((f) => f[1] ?? '');
+      const badge = unlock === 'BADGE_UNLOCK' ? (flags.length > 1 ? flags[1] : flags[0]) ?? null : null;
+      fieldMoves[m[1] ?? ''] = { move: move.replace(/^MOVE_/, '').toLowerCase(), unlockFlag: badge };
+    }
+    if (!fieldMoves['FIELD_MOVE_SURF']) warnings.push('No se encontraron los movimientos de campo en field_move.c');
+    // Movimientos de las MO: no se pueden olvidar.
+    const unforgettableMoves = [...source.read('src/data/items.h').matchAll(/\[ITEM_HM_(\w+)\]\s*=/g)].map((m) => (m[1] ?? '').toLowerCase());
+
+    // Destinos de Vuelo (region_map.c): secciones de ciudad con flag de visitado y lugar de curación.
+    const regionMapC = source.read('src/region_map.c');
+    const sectionNames = new Map(
+      (JSON.parse(source.read('src/data/region_map/region_map_sections.json')) as { map_sections: { id: string; name: string }[] }).map_sections.map((m) => [m.id, m.name] as const),
+    );
+    const healOfSection = new Map([...regionMapC.matchAll(/\[(MAPSEC_\w+)\]\s*=\s*\{[^}]*?(HEAL_LOCATION_\w+)\}/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const flyDestinations = [...regionMapC.matchAll(/case (MAPSEC_\w+):\s*return FlagGet\((FLAG_VISITED_\w+)\) \? MAPSECTYPE_CITY_CANFLY/g)].flatMap((m) => {
+      const heal = healOfSection.get(m[1] ?? '');
+      if (!heal || heal === 'HEAL_LOCATION_NONE') return [];
+      // Excepciones por género del destino de Vuelo (Littleroot: fuera de la casa propia).
+      const gendered = new RegExp(`case ${m[1]}:\\s*return \\(gSaveBlock2Ptr->playerGender == MALE \\? (HEAL_LOCATION_\\w+) : (HEAL_LOCATION_\\w+)\\)`).exec(regionMapC);
+      return [{ name: sectionNames.get(m[1] ?? '') ?? m[1] ?? '', visitedFlag: m[2] ?? '', healLocation: gendered?.[1] ?? heal, ...(gendered?.[2] ? { femaleHealLocation: gendered[2] } : {}) }];
+    });
+    if (flyDestinations.length === 0) warnings.push('No se encontraron destinos de Vuelo en region_map.c');
+
+    // Horas de cada parte del día según OW_TIMES_OF_DAY (include/constants/rtc.h).
+    const timesOfDay = (): GameConfig['timesOfDay'] => {
+      const { defines } = source.readWithDefines('include/constants/rtc.h');
+      const hours = (name: string): number => source.number(defines.get(name) ?? '0', defines);
+      const range = (p: string): readonly [number, number] => [hours(`${p}_HOUR_BEGIN`), hours(`${p}_HOUR_END`)];
+      return { morning: range('MORNING'), day: range('DAY'), evening: range('EVENING'), night: range('NIGHT') };
+    };
+
+    // MAP_X -> carpeta del mapa (id que usa el motor).
+    const mapFolders = new Map<string, string>();
+    for (const folder of readdirSync(join(source.root, 'data/maps'))) {
+      const file = join(source.root, 'data/maps', folder, 'map.json');
+      if (!existsSync(file)) continue;
+      const id = (JSON.parse(readFileSync(file, 'utf8')) as { id?: string }).id;
+      if (id) mapFolders.set(id, folder);
+    }
+    // GetMartEmployeeObjectEventId (field_specials.c): dependiente de cada tienda.
+    const fieldSpecials = source.read('src/field_specials.c');
+    const martTable = /sPokeMarts\[\]\[3\]\s*=\s*\{([\s\S]*?)\};/.exec(fieldSpecials)?.[1] ?? '';
+    const martClerks: Record<string, string> = {};
+    for (const m of martTable.matchAll(/MAP_GROUP\((MAP_\w+)\)[^,]*,\s*MAP_NUM\(\w+\)\s*,\s*(LOCALID_\w+)/g)) {
+      const folder = mapFolders.get(m[1] ?? '');
+      if (folder) martClerks[folder] = m[2] ?? '';
+    }
+
+    const tvDefines = source.readWithDefines('include/constants/tv.h').defines;
+    const tvConst = (name: string): number => source.number(tvDefines.get(name) ?? '0', tvDefines);
+
+    const config: GameConfig = {
+      unforgettableMoves,
+      fieldMoves,
+      starters,
+      // CB2_GiveStarter (battle_setup.c): ScriptGiveMon(starterMon, 5, …).
+      starterLevel: 5,
+      // BATTLE_TYPE_FIRST_BATTLE (battle_controllers.c): CreateWildMon(SPECIES_ZIGZAGOON, 2).
+      starterBattle: { species: 'SPECIES_ZIGZAGOON', level: 2 },
+      vars: { starterMon: 'VAR_STARTER_MON', pcBoxToSendMon: 'VAR_PC_BOX_TO_SEND_MON', transferredSpecies: 'VAR_TEMP_TRANSFERRED_SPECIES' },
+      audio: {
+        wildBattle: 'mus_vs_wild',
+        wildVictory: 'mus_victory_wild',
+        trainerVictory: 'mus_victory_trainer',
+        caught: 'mus_caught',
+        obtainItem: 'mus_obtain_item',
+        heal: 'mus_heal',
+        shop: 'se_shop',
+        // evolution_scene.c: MUS_EVOLUTION durante la escena, MUS_EVOLVED al terminar, MUS_LEVEL_UP al aprender.
+        evolution: 'mus_evolution',
+        evolved: 'mus_evolved',
+        levelUp: 'mus_level_up',
+      },
+      // El rival es May si el jugador es chico, Brendan si es chica.
+      rivalName: { male: 'MAY', female: 'BRENDAN' },
+      // DoWhiteOut sin lugar de curación guardado: la habitación del jugador.
+      playerHome: { male: 'HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F', female: 'HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F' },
+      newGamePcItems,
+      // I_PREMIER_BALL_BONUS: una Premier Ball por cada 10 Balls.
+      martBonusItem: 'premier_ball',
+      storageName: { default: "SOMEONE'S PC", alternatives: [{ flag: 'FLAG_SYS_PC_LANETTE', name: "LANETTE'S PC" }] },
+      flags: {
+        pokenav: 'FLAG_SYS_POKENAV_GET',
+        pokedex: 'FLAG_SYS_POKEDEX_GET',
+        clockSet: 'FLAG_SYS_CLOCK_SET',
+        gameClear: 'FLAG_SYS_GAME_CLEAR',
+        badges: Array.from({ length: 8 }, (_, i) => `FLAG_BADGE0${i + 1}_GET`),
+        ribbonGet: 'FLAG_SYS_RIBBON_GET',
+        boxFullShown: 'FLAG_SHOWN_BOX_WAS_FULL_MESSAGE',
+      },
+      // CountPlayerTrainerStars: Salón de la Fama (aquí, juego terminado); los cuadros del museo y los
+      // símbolos del Frente Batalla se añaden con los concursos (FASE 20) y el Frente Batalla (FASE 23).
+      trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'] },
+      // tv.c: CheckForPlayersHouseNews, UpdateTVScreensOnMap, GetMomOrDadStringForTVMessage.
+      tv: {
+        playersHouse: { male: 'LittlerootTown_BrendansHouse_1F', female: 'LittlerootTown_MaysHouse_1F' },
+        latiFlag: 'FLAG_SYS_TV_LATIAS_LATIOS',
+        movieFlag: 'FLAG_SYS_TV_HOME',
+        startFlag: 'FLAG_SYS_TV_START',
+        watchFlag: 'FLAG_SYS_TV_WATCH',
+        momOrDadVar: 'VAR_TEMP_3',
+        houseNews: { none: tvConst('PLAYERS_HOUSE_TV_NONE'), lati: tvConst('PLAYERS_HOUSE_TV_LATI'), movie: tvConst('PLAYERS_HOUSE_TV_MOVIE') },
+        screenOn: metatile('METATILE_Building_TV_On'),
+        screenOff: metatile('METATILE_Building_TV_Off'),
+        mom: 'MOM',
+        dad: 'DAD',
+      },
+      // include/config/pokerus.h; cepas como en Esmeralda y la 4.ª generación (GetRandomPokerusStrain).
+      pokerus: {
+        enabled: source.number('P_POKERUS_ENABLED') !== 0,
+        infectionOdds: source.number('P_POKERUS_INFECTION_ODDS'),
+        spreadOdds: source.number('P_POKERUS_SPREAD_ODDS'),
+        strainWeights: [0, 31, 31, 31, 31, 31, 31, 31, 0, 1, 1, 1, 1, 1, 1, 1],
+      },
+      // Bicis: objetos (secondaryId MACH_BIKE/ACRO_BIKE) y el reto del Camino Bici (field_specials.c).
+      bikes: {
+        items: { mach: 'mach_bike', acro: 'acro_bike' },
+        cyclingRoad: {
+          stateVar: 'VAR_CYCLING_CHALLENGE_STATE',
+          recordTimeLow: 'VAR_CYCLING_ROAD_RECORD_TIME_L',
+          recordTimeHigh: 'VAR_CYCLING_ROAD_RECORD_TIME_H',
+          recordCollisions: 'VAR_CYCLING_ROAD_RECORD_COLLISIONS',
+          northEntrance: 'Route110_SeasideCyclingRoadNorthEntrance',
+          texts: {
+            times: cText(fieldSpecials, 'sText_SpaceTimes'),
+            timesMax: cText(fieldSpecials, 'sText_99TimesPlus'),
+            seconds: cText(fieldSpecials, 'sText_SpaceSeconds'),
+            minuteMax: cText(fieldSpecials, 'sText_1MinutePlus'),
+          },
+        },
+      },
+      mauvilleMan: mauvilleMan(source),
+      // Intercambios con personajes (src/data/trade.h).
+      inGameTrades: inGameTrades(source),
+      // MAX_COINS (include/constants/coins.h).
+      maxCoins: Number(/#define\s+MAX_COINS\s+(\d+)/.exec(source.read('include/constants/coins.h'))?.[1] ?? 9999),
+      fishing: fishingRules(source, warnings),
+      // ClearDailyFlags (event_data.c): las flags FLAG_DAILY_* se borran cada día.
+      dailyFlagPrefix: 'FLAG_DAILY_',
+      // IsEasyChatGroupUnlocked (easy_chat.c) y dewford_trend.c.
+      easyChat: {
+        groupFlags: { trendy_saying: 'FLAG_UNLOCKED_TRENDY_SAYINGS', events: 'FLAG_SYS_GAME_CLEAR', move_1: 'FLAG_SYS_GAME_CLEAR', move_2: 'FLAG_SYS_GAME_CLEAR' },
+        seenGroups: ['pokemon', 'pokemon_national'],
+        nationalGroup: 'pokemon_national',
+        trendyGroup: 'trendy_saying',
+        profileFlag: 'FLAG_SYS_CHAT_USED',
+        types: { profile: 0, trendyPhrase: 9, questionnaire: 20 },
+        dewford: {
+          firstChangeFlag: 'FLAG_SYS_CHANGED_DEWFORD_TREND',
+          mixRecordFlag: 'FLAG_SYS_MIX_RECORD',
+          firstGroup: 'conditions',
+          secondGroups: ['lifestyle', 'hobbies'],
+          randomWordGroups: ['hobbies', 'lifestyle'],
+        },
+      },
+      region: 'REGION_HOENN',
+      timesOfDay: timesOfDay(),
+      field: {
+        // GetInteractedWaterScript y TrySetDiveWarp (field_control_avatar.c).
+        scripts: {
+          surf: 'EventScript_UseSurf',
+          waterfall: 'EventScript_UseWaterfall',
+          waterfallBlocked: 'EventScript_CannotUseWaterfall',
+          dive: 'EventScript_UseDive',
+          emerge: 'EventScript_UseDiveUnderwater',
+          // Desde el menú del equipo (CreateFieldMoveTask y FieldCallback_* de pokeemerald).
+          cutTree: 'EventScript_UseCut',
+          cutGrass: 'EventScript_UseCutGrass',
+          rockSmash: 'EventScript_UseRockSmash',
+          strength: 'EventScript_UseStrength',
+          flash: 'EventScript_UseFlash',
+          sweetScentFail: 'EventScript_FailSweetScent',
+        },
+        // CheckObjectGraphicsInFrontOfPlayer de SetUpFieldMove_Cut/RockSmash/Strength.
+        fieldMoveTargets: { FIELD_MOVE_CUT: 'cuttable_tree', FIELD_MOVE_ROCK_SMASH: 'breakable_rock', FIELD_MOVE_STRENGTH: 'pushable_boulder' },
+        flashSound: 'se_m_reflect',
+        strengthFlag: 'FLAG_SYS_USE_STRENGTH',
+        flashFlag: 'FLAG_SYS_USE_FLASH',
+        // ClearTempFieldEventData (event_data.c): flags temporales y de sistema que no sobreviven a un cambio de mapa.
+        clearOnMapChange: {
+          flags: ['FLAG_SYS_USE_STRENGTH', 'FLAG_SYS_ENC_UP_ITEM', 'FLAG_SYS_ENC_DOWN_ITEM', 'FLAG_SYS_CTRL_OBJ_DELETE', 'FLAG_NURSE_UNION_ROOM_REMINDER'],
+          prefixes: ['FLAG_TEMP_'],
+        },
+        pushableGraphics: ['pushable_boulder'],
+        pushSound: 'se_m_strength',
+        surfMusic: 'mus_surf',
+        // gMaxFlashLevel (field_screen_effect.c).
+        darkFlashLevel: 8,
+        flyDestinations,
+        // Overworld_MapTypeAllowsTeleportAndFly (overworld.c).
+        flyMapTypes: ['town', 'city', 'route', 'ocean_route'],
+        // Suelo agrietado (SetCrackedFloorHoleMetatile de field_tasks.c) y música de la bici.
+        crackedFloor: {
+          variable: 'VAR_ICE_STEP_COUNT',
+          holes: { [String(metatile('METATILE_Cave_CrackedFloor'))]: metatile('METATILE_Cave_CrackedFloor_Hole') },
+          defaultHole: metatile('METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole'),
+        },
+        bikeMusic: 'mus_cycling',
+      },
+      // REGIONAL_DEX_COUNT - 1 sin los singulares (Jirachi y Deoxys): GetPokedexRatingText.
+      regionalDexSize: ctx.state.pokedex?.ratingMax ?? 0,
+      // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
+      pokedex: { regionalName: 'HOENN', regionalSize: ctx.state.pokedex?.regionalSize ?? 0, nationalSize: ctx.state.pokedex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
+      specials: {
+        ignored: [
+          // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
+          'SetMauvilleOldManObjEventGfx',
+          // Sala de conexión (cable / inalámbrico): sin juego en red.
+          'InitUnionRoom',
+          'BufferUnionRoomPlayerName',
+          'PlayerFaceTrainerAfterBattle', 'SetUnlockedPokedexFlags', 'InitBirchState', 'DrawWholeMapView',
+          'ResetTVShowState', 'IncrementDailyPickedBerries', 'IncrementDailyPlantedBerries',
+          // Tutorial de Wally: su equipo se presta y se devuelve (la captura se narra).
+          'SavePlayerParty', 'LoadWallyZigzagoon', 'LoadPlayerParty',
+          // Muebles de la habitación (llegan con las bases secretas y la decoración, FASE 17).
+          'InitSecretBaseDecorationSprites',
+        ],
+        genderedStrings: {
+          GetRivalSonDaughterString: { strVar: 0, male: 'daughter', female: 'son' },
+          GetPlayerBigGuyGirlString: { strVar: 0, male: 'big guy', female: 'big girl' },
+        },
+        menus: {
+          // CreatePCMultichoice (script_menu.c).
+          ScriptMenu_CreatePCMultichoice: {
+            initial: 0,
+            options: [
+              { text: "SOMEONE'S PC", unlessFlag: 'FLAG_SYS_PC_LANETTE' },
+              { text: "LANETTE'S PC", flag: 'FLAG_SYS_PC_LANETTE' },
+              { text: "{PLAYER}'s PC" },
+              { text: 'HALL OF FAME', flag: 'FLAG_SYS_GAME_CLEAR' },
+              { text: 'LOG OFF' },
+            ],
+          },
+          // Tutorial del MATCH CALL: el menú de inicio con el cursor en POKéNAV.
+          ScriptMenu_CreateStartMenuForPokenavTutorial: {
+            initial: 3,
+            options: ['POKéDEX', 'POKéMON', 'MOCHILA', 'POKéNAV', '{PLAYER}', 'GUARDAR', 'OPCIONES', 'SALIR'].map((text) => ({ text })),
+          },
+        },
+        metatileTables: {
+          PetalburgGymUnlockRoomDoors: { variable: 'VAR_0x8004', tables: doorTables, sound: null },
+          PetalburgGymSlideOpenRoomDoors: { variable: 'VAR_0x8004', tables: doorTables, sound: 'se_unlock' },
+        },
+        // Barreras e interruptores del gimnasio de Mauville (field_specials.c).
+        metatileRemaps: Object.fromEntries(['MauvilleGymSetDefaultBarriers', 'MauvilleGymPressSwitch', 'MauvilleGymDeactivatePuzzle'].map((n) => [n, parseMetatileRemap(fieldSpecials, n, metatile) ?? {}])),
+        frontMetatile: {
+          DoPCTurnOnEffect: { variable: 'VAR_0x8004', metatiles: pcScreen('On') },
+          DoPCTurnOffEffect: { variable: 'VAR_0x8004', metatiles: pcScreen('Off') },
+        },
+        mapLocalIds: { GetMartEmployeeObjectEventId: martClerks },
+        // Sin cable, adaptador inalámbrico ni lector de tarjetas: siempre 0. El mantillo depende de OW_BERRY_MULCH_USAGE
+        // (si se activa, la mochila decide y no es una constante).
+        constantResults: {
+          IsWirelessAdapterConnected: 0,
+          IsEnigmaBerryValid: 0,
+          ShouldDistributeEonTicket: 0,
+          IsBadEggInParty: 0,
+          DoesPartyHaveEnigmaBerry: 0,
+          ...(source.number('OW_BERRY_MULCH_USAGE') ? {} : { PlayerHasMulch: 0 }),
+        },
+        notAtMap: { PlayerNotAtTrainerHillEntrance: 'TrainerHill_Entrance' },
+        // ResetHealLocationFromDewford: tras volver en barco, se reaparece en Petalburg y no en Dewford.
+        respawnResets: { ResetHealLocationFromDewford: { from: 'HEAL_LOCATION_DEWFORD_TOWN', to: 'HEAL_LOCATION_PETALBURG_CITY' } },
+        conditionals: {
+          // FoundBlackGlasses: ¿se recogió el objeto oculto de la Ruta 116?
+          FoundBlackGlasses: { cases: [{ flag: 'FLAG_HIDDEN_ITEM_ROUTE_116_BLACK_GLASSES' }] },
+          // TryUpdateRusturfTunnelState (field_specials.c): al romper una roca del túnel avanza su estado.
+          TryUpdateRusturfTunnelState: {
+            mapId: 'RusturfTunnel',
+            unlessFlag: 'FLAG_RUSTURF_TUNNEL_OPENED',
+            cases: [
+              { flag: 'FLAG_HIDE_RUSTURF_TUNNEL_ROCK_1', setVar: { name: 'VAR_RUSTURF_TUNNEL_STATE', value: 4 } },
+              { flag: 'FLAG_HIDE_RUSTURF_TUNNEL_ROCK_2', setVar: { name: 'VAR_RUSTURF_TUNNEL_STATE', value: 5 } },
+            ],
+          },
+        },
+        narrations: {
+          // StartWallyTutorialBattle: un combate que solo se mira; aquí se cuenta.
+          StartWallyTutorialBattle: {
+            pages: ['¡Un RALTS salvaje apareció!', 'WALLY: ¡Adelante, ZIGZAGOON!', 'ZIGZAGOON usó PLACAJE.', 'WALLY lanzó una POKé BALL…', '¡Ya está! ¡WALLY atrapó a RALTS!'],
+            cry: 'ralts',
+            fanfare: 'mus_caught',
+          },
+        },
+      },
+    };
+    const out = join(ctx.dataDir, 'game_config.json');
+    writeJson(out, config);
+    return { name: 'gameConfig', outputs: [out], count: 1, warnings };
+  },
+};
+
+/**
+ * Pesca (include/config/fishing.h y src/fishing.c): probabilidad de que piquen según
+ * I_FISHING_BITE_ODDS, efecto de Ventosas/Viscosidad según I_FISHING_STICKY_BOOST,
+ * tiempos de reelTimeouts y los textos del minijuego.
+ */
+const fishingRules = (source: ExtractContext['source'], warnings: string[]): GameConfig['fishing'] => {
+  const gen = (name: string): number => source.number(name);
+  const odds = gen('I_FISHING_BITE_ODDS');
+  const biteOdds = odds >= gen('GEN_4') ? { old: 25, good: 50, super: 75 } : odds >= gen('GEN_3') ? { old: 50, good: 50, super: 50 } : { old: 100, good: 33, super: 50 };
+  const c = source.read('src/fishing.c');
+  const text = (label: string): string => {
+    const m = new RegExp(`${label}\\[\\]\\s*=\\s*_\\("([^"]*)"\\)`).exec(c);
+    if (!m) warnings.push(`Falta ${label} en fishing.c`);
+    return (m?.[1] ?? '').replace(/\{[A-Z_]+\}/g, '');
+  };
+  const timeouts = /reelTimeouts\[3\]\s*=\s*\{[^}]*OLD_ROD\]\s*=\s*(\d+)[^}]*GOOD_ROD\]\s*=\s*(\d+)[^}]*SUPER_ROD\]\s*=\s*(\d+)/.exec(c);
+  if (!timeouts) warnings.push('No se encontraron los reelTimeouts de fishing.c');
+  return {
+    biteOdds,
+    stickyAbilities: ['suction_cups', 'sticky_hold'],
+    stickyMode: gen('I_FISHING_STICKY_BOOST') >= gen('GEN_4') ? 'double' : 'gen3',
+    reelFrames: { old: Number(timeouts?.[1] ?? 36), good: Number(timeouts?.[2] ?? 33), super: Number(timeouts?.[3] ?? 30) },
+    texts: { bite: text('sText_OhABite'), hooked: text('sText_PokemonOnHook'), noNibble: text('sText_NotEvenANibble'), gotAway: text('sText_ItGotAway') },
+  };
+};
+
+/** Texto de un static const u8 sText_X[] = _("…"); de un .c. */
+const cText = (c: string, label: string): string => new RegExp(`${label}\\[\\]\\s*=\\s*_\\("([^"]*)"\\)`).exec(c)?.[1] ?? '';
+
+/** sIngameTrades (src/data/trade.h), en el orden de INGAME_TRADE_*. */
+const inGameTrades = (source: ExtractContext['source']): GameConfig['inGameTrades'] => {
+  const text = source.read('src/data/trade.h');
+  const block = /sIngameTrades\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(text)?.[1] ?? '';
+  const id = (c: string, prefix: string) => c.replace(prefix, '').toLowerCase();
+  return [...block.matchAll(/\[INGAME_TRADE_\w+\]\s*=\s*\{([\s\S]*?)\n\s*\},?/g)].map((m) => {
+    const body = m[1] ?? '';
+    const field = (name: string) => new RegExp(`\\.${name}\\s*=\\s*([^,\\n]+(?:\\{[^}]*\\})?)`).exec(body)?.[1]?.trim() ?? '';
+    const str = (name: string) => /_\("([^"]*)"\)/.exec(field(name))?.[1] ?? '';
+    const nums = (name: string) => (new RegExp(`\\.${name}\\s*=\\s*\\{([^}]*)\\}`).exec(body)?.[1] ?? '').split(',').map((x) => Number(x.trim())).filter((x) => !Number.isNaN(x));
+    const ivs = nums('ivs');
+    const held = field('heldItem');
+    return {
+      nickname: str('nickname'),
+      species: id(field('species'), 'SPECIES_'),
+      ivs: { hp: ivs[0] ?? 0, attack: ivs[1] ?? 0, defense: ivs[2] ?? 0, speed: ivs[3] ?? 0, spAttack: ivs[4] ?? 0, spDefense: ivs[5] ?? 0 },
+      abilityNum: Number(field('abilityNum')) || 0,
+      otId: Number(field('otId')) || 0,
+      otName: str('otName'),
+      personality: Number(field('personality')) || 0,
+      heldItem: held && held !== 'ITEM_NONE' ? id(held, 'ITEM_') : null,
+      conditions: nums('conditions'),
+      sheen: Number(field('sheen')) || 0,
+      requestedSpecies: id(field('requestedSpecies'), 'SPECIES_'),
+    };
+  });
+};
+
+/** El anciano de Mauville (mauville_old_man.c, trader.c y constants/global.h). */
+const mauvilleMan = (source: ExtractContext['source']): GameConfig['mauvilleMan'] => {
+  const c = source.read('src/mauville_old_man.c');
+  const trader = source.read('src/trader.c');
+  const { defines } = source.readWithDefines('include/constants/easy_chat.h');
+  const ec = (w: string) => evalExpr(w, defines);
+  const globals = source.readWithDefines('include/constants/global.h').defines;
+  const global = (name: string) => evalExpr(name, globals);
+  const list = (name: string, text = c) => (new RegExp(`${name}\\[[^\\]]*\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(text)?.[1] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const stories = [...(/sStorytellerStories\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(c)?.[1] ?? '').matchAll(/\{\s*(\w+),\s*(\d+),\s*(\w+),\s*(\w+),\s*(\w+)\s*\}/g)].map((m) => ({
+    // 50 = GAME_STAT_SAVED_GAME (StorytellerGetGameStat).
+    stat: m[1] === '50' ? 'saved_game' : (m[1] ?? '').replace(/^GAME_STAT_/, '').toLowerCase(),
+    minVal: Number(m[2]),
+    title: m[3] ?? '',
+    action: m[4] ?? '',
+    story: m[5] ?? '',
+  }));
+  const traderNames = list('sDefaultTraderNames', trader).map((x) => /"([^"]*)"/.exec(x)?.[1] ?? '');
+  const traderDecor = list('sDefaultTraderDecorations', trader).map((x) => x.replace(/^DECOR_/, '').toLowerCase());
+  return {
+    bardSongType: ec('EASY_CHAT_TYPE_BARD_SONG'),
+    bardLyrics: list('sDefaultBardSongLyrics').map(ec),
+    traderItems: traderNames.map((name, i) => ({ name, decoration: traderDecor[i] ?? '' })),
+    stories,
+    storytellerTales: global('NUM_STORYTELLER_TALES'),
+    giddy: {
+      maxTales: global('GIDDY_MAX_TALES'),
+      adjectives: list('sGiddyAdjectives'),
+      questions: list('sGiddyQuestions'),
+      is: 'GiddyText_Is',
+      dontYouAgree: 'GiddyText_DontYouAgree',
+      groups: ['pokemon', 'lifestyle', 'hobbies', 'move_1', 'move_2', 'pokemon_national'],
+    },
+    exitText: /gText_Exit\[\]\s*=\s*_\("([^"]*)"\)/.exec(source.read('src/strings.c'))?.[1] ?? 'EXIT',
+  };
+};

@@ -1,0 +1,66 @@
+/** Zona del mapa de la región (src/data/region_map/region_map_sections.json). */
+export interface RegionMapSection {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Datos del mapa de la región que exporta el pipeline (data/region_map.json). */
+export interface RegionMapData {
+  /** Imagen de fondo (240×160) y rejilla: la casilla (0,0) empieza en `origin` (en casillas de 8 px). */
+  readonly image: string;
+  readonly origin: { readonly x: number; readonly y: number };
+  readonly cellSize: number;
+  readonly sections: Readonly<Record<string, RegionMapSection>>;
+  /** Zonas fuera de la rejilla que se muestran en otra (Bosque Petalia -> Ruta 104…). */
+  readonly aliases: Readonly<Record<string, string>>;
+  /**
+   * Zonas con forma irregular: `xBreaks` = columna según la x del jugador en su
+   * mapa (cuántos umbrales supera); `xZeroBelowFirstRow` = fuera de la primera fila, columna 0.
+   */
+  readonly irregular?: Readonly<Record<string, { readonly xBreaks?: readonly number[]; readonly xZeroBelowFirstRow?: boolean }>>;
+  /** Icono del jugador según el género. */
+  readonly playerIcons: { readonly male: string; readonly female: string };
+}
+
+/** Dónde está el jugador en el mapa de la región: zona y casilla de la rejilla. */
+export interface RegionMapPosition {
+  readonly section: RegionMapSection;
+  readonly cellX: number;
+  readonly cellY: number;
+}
+
+/** Último punto conocido al aire libre (los interiores se muestran donde está su entrada). */
+export interface OutdoorLocation {
+  readonly regionMapSection: string;
+  readonly mapWidth: number;
+  readonly mapHeight: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * Casilla del jugador en el mapa de la región (InitMapBasedOnPlayerLocation de
+ * region_map.c): la posición dentro del mapa se escala al tamaño de la zona.
+ */
+export const regionMapPosition = (data: RegionMapData, where: OutdoorLocation): RegionMapPosition | null => {
+  const id = data.aliases[where.regionMapSection] ?? where.regionMapSection;
+  const section = data.sections[id];
+  if (!section) return null;
+  const scaleX = Math.max(1, Math.floor(where.mapWidth / section.width));
+  const scaleY = Math.max(1, Math.floor(where.mapHeight / section.height));
+  let x = Math.min(section.width - 1, Math.floor(where.x / scaleX));
+  const y = Math.min(section.height - 1, Math.floor(where.y / scaleY));
+  // Zonas con forma irregular (los datos dicen cuáles y cómo).
+  const irregular = data.irregular?.[id];
+  if (irregular?.xZeroBelowFirstRow && y !== 0) x = 0;
+  if (irregular?.xBreaks) x = irregular.xBreaks.filter((limit) => where.x > limit).length;
+  return { section, cellX: section.x + x, cellY: section.y + y };
+};
+
+/** Tipos de mapa "al aire libre" (los demás se sitúan por su entrada). */
+export const isOutdoorMapType = (mapType: string | undefined): boolean =>
+  mapType === undefined || ['town', 'city', 'route', 'ocean_route', 'underwater'].includes(mapType);

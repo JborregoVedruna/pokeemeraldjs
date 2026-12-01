@@ -1,0 +1,117 @@
+import {
+  DataNotFoundError,
+  TypeChart,
+  WorldMap,
+  type Ability,
+  type AbilityId,
+  type IDataRepositoryPort,
+  type Item,
+  type ItemId,
+  type MapId,
+  type HealLocation,
+  type Move,
+  type ScriptData,
+  type RegionMapData,
+  type MatchCallData,
+  type EasyChatData,
+  type DecorationData,
+  type BerryData,
+  type GameConfig,
+  type MoveId,
+  type Species,
+  type SpeciesId,
+  type Trainer,
+  type TrainerId,
+  type TypeChartData,
+  type WorldMapData,
+} from '@pokejs/core';
+
+/** IDataRepositoryPort que lee los JSON generados por el data-pipeline (servidos en /data). */
+export class FetchDataRepository implements IDataRepositoryPort {
+  private readonly cache = new Map<string, Promise<unknown>>();
+
+  constructor(private readonly baseUrl: string) {}
+
+  async getSpecies(id: SpeciesId): Promise<Species> {
+    return this.pick('species', await this.getAllSpecies(), id);
+  }
+  async getAllSpecies(): Promise<ReadonlyMap<SpeciesId, Species>> {
+    return this.indexed<SpeciesId, Species>('species.json');
+  }
+  async getMove(id: MoveId): Promise<Move> {
+    return this.pick('move', await this.getAllMoves(), id);
+  }
+  async getAllMoves(): Promise<ReadonlyMap<MoveId, Move>> {
+    return this.indexed<MoveId, Move>('moves.json');
+  }
+  async getAbility(id: AbilityId): Promise<Ability> {
+    return this.pick('ability', await this.indexed<AbilityId, Ability>('abilities.json'), id);
+  }
+  async getItem(id: ItemId): Promise<Item> {
+    return this.pick('item', await this.getAllItems(), id);
+  }
+  async getAllItems(): Promise<ReadonlyMap<ItemId, Item>> {
+    return this.indexed<ItemId, Item>('items.json');
+  }
+  async getTrainer(id: TrainerId): Promise<Trainer> {
+    return this.pick('trainer', await this.indexed<TrainerId, Trainer>('trainers.json'), id);
+  }
+  async getTypeChart(): Promise<TypeChart> {
+    return new TypeChart(await this.json<TypeChartData>('type_chart.json'));
+  }
+  async getNewGameFlags(): Promise<readonly string[]> {
+    return (await this.json<{ flags: readonly string[] }>('new_game.json')).flags;
+  }
+  getHealLocations(): Promise<readonly HealLocation[]> {
+    return this.json<readonly HealLocation[]>('heal_locations.json');
+  }
+  getRegionMap(): Promise<RegionMapData> {
+    return this.json<RegionMapData>('region_map.json');
+  }
+  getGameConfig(): Promise<GameConfig> {
+    return this.json<GameConfig>('game_config.json');
+  }
+  getBerries(): Promise<BerryData> {
+    return this.json<BerryData>('berries.json');
+  }
+  getEasyChat(): Promise<EasyChatData> {
+    return this.json<EasyChatData>('easy_chat.json');
+  }
+  getDecorations(): Promise<DecorationData> {
+    return this.json<DecorationData>('decorations.json');
+  }
+
+  getMatchCall(): Promise<MatchCallData> {
+    return this.json<MatchCallData>('match_call.json');
+  }
+  getScripts(): Promise<ScriptData> {
+    return this.json<ScriptData>('scripts.json');
+  }
+  async getMap(id: MapId): Promise<WorldMap> {
+    return new WorldMap(await this.json<WorldMapData>(`maps/${id}.json`));
+  }
+
+  private pick<K, V>(kind: string, map: ReadonlyMap<K, V>, id: K): V {
+    const value = map.get(id);
+    if (value === undefined) throw new DataNotFoundError(kind, String(id));
+    return value;
+  }
+
+  private async indexed<K, V extends { readonly id: K }>(file: string): Promise<ReadonlyMap<K, V>> {
+    const list = await this.json<readonly V[]>(file);
+    return new Map(list.map((v) => [v.id, v]));
+  }
+
+  private json<T>(file: string): Promise<T> {
+    const url = `${this.baseUrl}${file}`;
+    let pending = this.cache.get(url);
+    if (!pending) {
+      pending = fetch(url).then((r) => {
+        if (!r.ok) throw new DataNotFoundError('file', url);
+        return r.json() as Promise<unknown>;
+      });
+      this.cache.set(url, pending);
+    }
+    return pending as Promise<T>;
+  }
+}

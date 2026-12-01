@@ -1,0 +1,261 @@
+import { PokenavService } from './pokenav/PokenavService';
+import { EvolutionService } from './pokemon/EvolutionService';
+import { waterScriptFor } from '../domain/world/FieldInteraction';
+import type { GameConfig } from '../domain/config/GameConfig';
+import type { RegionMapData } from '../domain/world/RegionMap';
+import { AbilityId, type Ability } from '../domain/pokemon/Ability';
+import { ok, err, domainError, type Result } from '../shared/Result';
+import type { GameCommand } from './commands/GameCommand';
+import type { BattleEngine } from '../domain/services/BattleEngine';
+import type { OverworldEngine } from '../domain/services/OverworldEngine';
+import type { PokemonFactory } from '../domain/services/PokemonFactory';
+import { GameCommandBus } from './GameCommandBus';
+import type { IGameCommandBus } from './ports/driving/IGameCommandBus';
+import type { IAudioPort } from './ports/driven/IAudioPort';
+import type { IClockPort } from './ports/driven/IClockPort';
+import type { IDataRepositoryPort } from './ports/driven/IDataRepositoryPort';
+import type { IEventPublisherPort } from './ports/driven/IEventPublisherPort';
+import type { IRandomPort } from './ports/driven/IRandomPort';
+import type { IRendererPort } from './ports/driven/IRendererPort';
+import type { ISaveStoragePort } from './ports/driven/ISaveStoragePort';
+import { GameSession } from './session/GameSession';
+import { ExecuteBattleTurnUseCase } from './use-cases/ExecuteBattleTurnUseCase';
+import { LoadGameUseCase } from './use-cases/LoadGameUseCase';
+import { MovePlayerUseCase } from './use-cases/MovePlayerUseCase';
+import { NewGameUseCase } from './use-cases/NewGameUseCase';
+import { ReorderPartyUseCase } from './use-cases/ReorderPartyUseCase';
+import { ManageSavesUseCase } from './use-cases/ManageSavesUseCase';
+import { ScriptRunner } from './scripting/ScriptRunner';
+import type { SaveSlotSummary } from './ports/driven/ISaveStoragePort';
+import type { PlayerStateData } from '../domain/player/PlayerState';
+import { SaveGameUseCase } from './use-cases/SaveGameUseCase';
+import { UpdateWorldUseCase } from './use-cases/UpdateWorldUseCase';
+import { StartTrainerBattleUseCase } from './use-cases/StartTrainerBattleUseCase';
+import { StartWildBattleUseCase } from './use-cases/StartWildBattleUseCase';
+import { UseItemUseCase } from './use-cases/UseItemUseCase';
+
+export interface DrivenPorts {
+  readonly renderer: IRendererPort;
+  readonly audio: IAudioPort;
+  readonly data: IDataRepositoryPort;
+  readonly storage: ISaveStoragePort;
+  readonly events: IEventPublisherPort;
+  readonly random: IRandomPort;
+  readonly clock: IClockPort;
+}
+
+export interface DomainServices {
+  readonly overworld: OverworldEngine;
+  readonly battle: BattleEngine;
+  readonly pokemonFactory: PokemonFactory;
+}
+
+/** Consultas de solo lectura para la UI (no cambian el estado del juego). */
+export interface GameQueries {
+  listSaves(): Promise<readonly SaveSlotSummary[]>;
+  /** Instantánea del jugador actual (o null si no hay partida). */
+  player(): PlayerStateData | null;
+  /** Tiempo de juego acumulado, incluido el de la sesión actual. */
+  playTimeMs(): number;
+  /** Configuración del juego (movimientos de campo, nombres…) para la interfaz. */
+  gameConfig(): Promise<GameConfig>;
+  /** Mapa de la región (áreas de la Pokédex), o null si el juego no tiene. */
+  regionMap(): Promise<RegionMapData | null>;
+  /** Habilidad por id (nombre y descripción para la ficha del Pokémon). */
+  ability(id: string): Promise<Ability | null>;
+}
+
+export interface GameApplication {
+  readonly commands: IGameCommandBus;
+  readonly queries: GameQueries;
+  readonly session: GameSession;
+  readonly events: IEventPublisherPort;
+  /** POKéNAV: mapa de la región y MATCH CALL (para la interfaz externa). */
+  readonly pokenav: PokenavService;
+}
+
+/** Composition root del hexágono: conecta puertos, servicios y casos de uso. */
+export const createGameApplication = (ports: DrivenPorts, services: DomainServices): GameApplication => {
+  const session = new GameSession();
+  const bus = new GameCommandBus();
+
+  const startWildBattle = new StartWildBattleUseCase(
+    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio,
+  );
+  const startTrainerBattle = new StartTrainerBattleUseCase(
+    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio,
+  );
+  // Intérprete de scripts: diálogos, escenas, scripts de mapa y combates de entrenador.
+  const scripts = new ScriptRunner(
+    session, ports.data, ports.renderer, services.overworld, services.pokemonFactory, ports.random, ports.events,
+    async (encounter, options) => (await startWildBattle.execute(encounter, options)).ok,
+    ports.audio,
+    async (trainer) => (await startTrainerBattle.execute(trainer)).ok,
+    ports.clock,
+  );
+  const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer);
+  const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
+  const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, ports.clock);
+  scripts.evolution = evolution;
+  const battleTurn = new ExecuteBattleTurnUseCase(session, services.battle, ports.data, ports.events, ports.renderer, ports.audio, (outcome) =>
+    scripts.afterBattle(outcome), evolution, ports.random,
+  );
+  const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution);
+  const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events);
+  const newGame = new NewGameUseCase(session, ports.data, services.pokemonFactory, ports.random, ports.events, ports.renderer, ports.clock, scripts);
+  const reorderParty = new ReorderPartyUseCase(session, ports.events);
+  const saves = new ManageSavesUseCase(ports.storage, ports.events);
+  const loadGame = new LoadGameUseCase(session, ports.storage, ports.data, ports.events, ports.renderer, ports.clock, scripts);
+
+  const done = (r: Result<unknown>): Result<void> => (r.ok ? ok(undefined) : r);
+
+  let lastMoveAt = 0;
+  const handleMove = async (c: Extract<GameCommand, { type: 'player.move' }>): Promise<Result<void>> => {
+    // Con un menú abierto (panel de la web) el jugador no se mueve.
+    if (session.openMenu) return ok(undefined);
+    if (scripts.isRunning || session.suspendedScript) return ok(undefined);
+    const bikeSpeed = session.bikeSpeed;
+    lastMoveAt = ports.clock.now();
+    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false });
+    if (!moved.ok) return moved;
+    await scripts.afterStep(bikeSpeed);
+    const { encounter, script, enteredMap } = moved.value;
+    if (script) {
+      await scripts.run(script);
+      return ok(undefined);
+    }
+    if (enteredMap) {
+      await scripts.afterEnter();
+      // Al cruzar una conexión se comprueba el disparador de la casilla de llegada.
+      if (enteredMap === 'connection' && session.mode === 'overworld' && !session.suspendedScript) await scripts.checkCoordTrigger();
+      return ok(undefined);
+    }
+    // Los entrenadores que te ven tienen prioridad sobre los Pokémon salvajes.
+    if (await scripts.checkTrainerSight()) return ok(undefined);
+    if (encounter) return done(await startWildBattle.execute(encounter));
+    await scripts.checkFrameScripts();
+    return ok(undefined);
+  };
+  bus.register('player.move', handleMove);
+  bus.register('world.tick', async () => {
+    if (session.mode !== 'overworld' || session.openMenu || scripts.isRunning || session.suspendedScript) return ok(undefined);
+    // Bicis sin pulsar nada: la Carrera sigue rodando y frena (MachBikeTransition_TrySlowDown);
+    // la Acrobática, en la bajada del Camino Bici, rueda cuesta abajo.
+    const rider = session.requirePlayer();
+    const idle = ports.clock.now() - lastMoveAt > 180;
+    const here = session.effectiveMap();
+    const onPullDown = here.contains(rider.position) && here.tileAt(rider.position).behavior === 'cycling_road_pull_down';
+    if (idle && rider.data.movementMode === 'mach_bike' && session.bikeSpeed > 0) {
+      const speed = session.bikeSpeed;
+      await handleMove({ type: 'player.move', direction: rider.facing, running: true });
+      session.bikeSpeed = Math.max(0, speed - 1);
+      return ok(undefined);
+    }
+    if (idle && rider.data.movementMode === 'acro_bike' && onPullDown) {
+      // Rueda hacia atrás sin girarse.
+      await handleMove({ type: 'player.move', direction: 'down', running: true, slide: true });
+      return ok(undefined);
+    }
+    // Un entrenador que mira a su alrededor puede descubrir al jugador al girarse.
+    if (updateWorld.execute()) await scripts.checkTrainerSight();
+    return ok(undefined);
+  });
+  bus.register('player.interact', async () => {
+    if (session.mode !== 'overworld') return ok(undefined);
+    if (scripts.isRunning || session.suspendedScript) return ok(undefined);
+    const event = services.overworld.interact(session.requirePlayer(), session.effectiveMap());
+    if (event?.type === 'script.triggered') {
+      ports.events.publish(event);
+      await scripts.run(event.scriptId, event.localId ?? null);
+      await scripts.checkFrameScripts();
+      return ok(undefined);
+    }
+    // Agua: Surf, Cascada, Buceo (según los scripts del juego).
+    const water = waterScriptFor(session.requirePlayer(), session.effectiveMap(), await scripts.gameConfig());
+    if (water) {
+      await scripts.run(water, null);
+      await scripts.checkFrameScripts();
+    }
+    return ok(undefined);
+  });
+  bus.register('game.new', async (c) => done(await newGame.execute(c.options)));
+  bus.register('party.reorder', async (c) => reorderParty.execute(c.from, c.to));
+  bus.register('game.delete_save', async (c) => saves.delete(c.slot));
+  bus.register('battle.submit_actions', async (c) => done(await battleTurn.execute({ kind: 'actions', actions: c.actions })));
+  bus.register('battle.replace', async (c) => done(await battleTurn.execute({ kind: 'replacement', partyIndex: c.partyIndex })));
+  const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
+    // Las cañas se usan mirando al agua y fuera del menú (como un movimiento de campo).
+    const item = await ports.data.getItem(c.itemId).catch(() => null);
+    if (item?.effect.kind === 'fishing') {
+      if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
+      if (session.openMenu) {
+        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+        session.openMenu = null;
+      }
+      return scripts.useRod(item.effect.rod);
+    }
+    if (item?.effect.kind === 'bike') {
+      if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
+      if (session.openMenu) {
+        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+        session.openMenu = null;
+      }
+      return scripts.useBike(item.effect.bike);
+    }
+    if (item?.effect.kind === 'escape') {
+      if (session.openMenu) {
+        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+        session.openMenu = null;
+      }
+      return scripts.useEscapeRope(item.id, item.name, item.pocket, item.reusable ?? false);
+    }
+    return useItem.execute({ itemId: c.itemId, targetUid: c.targetUid, forgetMoveIndex: c.forgetMoveIndex ?? null, moveIndex: c.moveIndex ?? null });
+  };
+  bus.register('item.use', handleUseItem);
+  // Objeto registrado (SELECT): se registra desde la mochila y se usa con un botón.
+  bus.register('item.register', async (c) => {
+    const player = session.requirePlayer();
+    session.player = player.with({ registeredItem: player.data.registeredItem === c.itemId ? null : c.itemId });
+    return ok(undefined);
+  });
+  bus.register('item.use_registered', async () => {
+    const id = session.requirePlayer().data.registeredItem;
+    if (!id) return err(domainError('item.none_registered', 'No hay ningún objeto registrado.'));
+    return handleUseItem({ type: 'item.use', itemId: id as never, targetUid: null });
+  });
+  bus.register('game.save', async (c) => saveGame.execute(c.slot));
+  bus.register('game.load', async (c) => done(await loadGame.execute(c.slot)));
+  bus.register('party.field_move', async (c) => {
+    // Se usa fuera del menú: lo cierra primero (como al elegirlo en el original).
+    if (session.openMenu) {
+      ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+      session.openMenu = null;
+    }
+    return scripts.useFieldMove(c.partyIndex, c.fieldMove, c.targetIndex ?? null);
+  });
+  bus.register('ui.open_menu', async (c) => {
+    session.openMenu = c.menu;
+    ports.events.publish({ type: 'menu.opened', menu: c.menu });
+    return ok(undefined);
+  });
+  bus.register('ui.close_menu', async (c) => {
+    session.openMenu = null;
+    ports.events.publish({ type: 'menu.closed', menu: c.menu });
+    return ok(undefined);
+  });
+
+  const queries: GameQueries = {
+    listSaves: () => saves.list(),
+    gameConfig: () => scripts.gameConfig(),
+    regionMap: () => ports.data.getRegionMap().catch(() => null),
+    ability: (id) => ports.data.getAbility(AbilityId(id)).catch(() => null),
+    player: () => session.player?.toJSON() ?? null,
+    playTimeMs: () => {
+      const base = session.player?.data.playTimeMs ?? 0;
+      return session.playClockStartedAt === null ? base : base + Math.max(0, ports.clock.now() - session.playClockStartedAt);
+    },
+  };
+
+  const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
+  return { commands: bus, queries, session, events: ports.events, pokenav };
+};

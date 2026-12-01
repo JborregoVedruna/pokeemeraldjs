@@ -1,0 +1,1068 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 20,
+  "height": 9,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 30,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "SlateportCity_OceanicMuseum_2F"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_oceanic_museum"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 20,
+      "height": 9,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1033,
+        1033,
+        1033,
+        1033,
+        1033,
+        1219,
+        1039,
+        1223,
+        1041,
+        1043,
+        1099,
+        1033,
+        1069,
+        1071,
+        1033,
+        1041,
+        1043,
+        1033,
+        1041,
+        1043,
+        1049,
+        1049,
+        1049,
+        1049,
+        1049,
+        1221,
+        1055,
+        1225,
+        1057,
+        1059,
+        1099,
+        1049,
+        1085,
+        1087,
+        1049,
+        1057,
+        1059,
+        1049,
+        1057,
+        1059,
+        1029,
+        1029,
+        1179,
+        1181,
+        1181,
+        1183,
+        1029,
+        1029,
+        1073,
+        1075,
+        1115,
+        1029,
+        1029,
+        1029,
+        1029,
+        1073,
+        1075,
+        1029,
+        1073,
+        1075,
+        1159,
+        1027,
+        1137,
+        1139,
+        1153,
+        1113,
+        1159,
+        1027,
+        1027,
+        1027,
+        1131,
+        1159,
+        1191,
+        1193,
+        1027,
+        1191,
+        1193,
+        1027,
+        1089,
+        1027,
+        1159,
+        1027,
+        1125,
+        1127,
+        1127,
+        1129,
+        1159,
+        1027,
+        1027,
+        1027,
+        1031,
+        1175,
+        1207,
+        1209,
+        1027,
+        1207,
+        1209,
+        1027,
+        1105,
+        1159,
+        1159,
+        1027,
+        1163,
+        1165,
+        1165,
+        1167,
+        1175,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1031,
+        1031,
+        1027,
+        1031,
+        1031,
+        1027,
+        1031,
+        1175,
+        1159,
+        1027,
+        1109,
+        1121,
+        1123,
+        1113,
+        1159,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1187,
+        1189,
+        1027,
+        1027,
+        1027,
+        1089,
+        1027,
+        1159,
+        1027,
+        1125,
+        1127,
+        1127,
+        1129,
+        1159,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1203,
+        1205,
+        1159,
+        1027,
+        1027,
+        1105,
+        1159,
+        1159,
+        1027,
+        1031,
+        1031,
+        1031,
+        1031,
+        1175,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1031,
+        1031,
+        1175,
+        1027,
+        1027,
+        1031,
+        1175
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 20,
+      "height": 9,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1180,
+        1182,
+        1182,
+        1184,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1192,
+        1194,
+        0,
+        1192,
+        1194,
+        0,
+        1090,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1164,
+        1166,
+        1166,
+        1168,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1188,
+        1190,
+        0,
+        0,
+        0,
+        1090,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 96,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_1F"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "npc",
+          "type": "npc",
+          "x": 208,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_CaptStern"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "scientist_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "archie"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "aqua_member_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "aqua_member_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 192,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron1"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "old_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron2"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pokefan_f"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron3"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "ninja_boy"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "sign",
+          "type": "sign",
+          "x": 288,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_WaterQualitySample1"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "sign",
+          "type": "sign",
+          "x": 288,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_WaterQualitySample2"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "sign",
+          "type": "sign",
+          "x": 64,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SubmersibleReplica"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "sign",
+          "type": "sign",
+          "x": 64,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SubmersibleReplica"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SubmarineReplica"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "sign",
+          "type": "sign",
+          "x": 32,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SubmarineReplica"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SubmarineReplica"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "sign",
+          "type": "sign",
+          "x": 64,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "sign",
+          "type": "sign",
+          "x": 208,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SSAnneReplica"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "sign",
+          "type": "sign",
+          "x": 224,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SSAnneReplica"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "sign",
+          "type": "sign",
+          "x": 288,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SurfaceSeawaterDisplay"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "sign",
+          "type": "sign",
+          "x": 304,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SurfaceSeawaterDisplay"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "sign",
+          "type": "sign",
+          "x": 240,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_DeepSeawaterDisplay"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "sign",
+          "type": "sign",
+          "x": 256,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_DeepSeawaterDisplay"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "sign",
+          "type": "sign",
+          "x": 128,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_HoennModel"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "sign",
+          "type": "sign",
+          "x": 144,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_HoennModel"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_PressureExperiment"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "sign",
+          "type": "sign",
+          "x": 208,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_PressureExperiment"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "sign",
+          "type": "sign",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "SlateportCity_OceanicMuseum_2F_EventScript_SSTidalReplica"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-oceanicmuseum",
+      "image": "../tilesets/building-oceanicmuseum.png",
+      "imagewidth": 512,
+      "imageheight": 640,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1268,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

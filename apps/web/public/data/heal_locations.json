@@ -1,0 +1,123 @@
+[
+  {
+    "id": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+    "mapId": "LittlerootTown_BrendansHouse_1F",
+    "x": 2,
+    "y": 7,
+    "fly": {
+      "mapId": "LittlerootTown_BrendansHouse_2F",
+      "x": 4,
+      "y": 2
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F",
+    "mapId": "LittlerootTown_MaysHouse_1F",
+    "x": 8,
+    "y": 7,
+    "fly": {
+      "mapId": "LittlerootTown_MaysHouse_2F",
+      "x": 4,
+      "y": 2
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_PETALBURG_CITY",
+    "mapId": "PetalburgCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "PetalburgCity",
+      "x": 20,
+      "y": 17
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_SLATEPORT_CITY",
+    "mapId": "SlateportCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "SlateportCity",
+      "x": 19,
+      "y": 20
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_MAUVILLE_CITY",
+    "mapId": "MauvilleCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "MauvilleCity",
+      "x": 22,
+      "y": 6
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_RUSTBORO_CITY",
+    "mapId": "RustboroCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "RustboroCity",
+      "x": 16,
+      "y": 39
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE",
+    "mapId": "LittlerootTown_BrendansHouse_1F",
+    "x": 2,
+    "y": 7,
+    "fly": {
+      "mapId": "LittlerootTown",
+      "x": 5,
+      "y": 9
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE",
+    "mapId": "LittlerootTown_MaysHouse_1F",
+    "x": 8,
+    "y": 7,
+    "fly": {
+      "mapId": "LittlerootTown",
+      "x": 14,
+      "y": 9
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_OLDALE_TOWN",
+    "mapId": "OldaleTown_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "OldaleTown",
+      "x": 6,
+      "y": 17
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_DEWFORD_TOWN",
+    "mapId": "DewfordTown_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "DewfordTown",
+      "x": 2,
+      "y": 11
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_VERDANTURF_TOWN",
+    "mapId": "VerdanturfTown_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "VerdanturfTown",
+      "x": 16,
+      "y": 4
+    }
+  }
+]

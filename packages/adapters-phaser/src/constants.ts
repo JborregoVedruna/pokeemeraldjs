@@ -1,0 +1,37 @@
+/** Resolución nativa de GBA y tamaño de metatile. */
+export const SCREEN_WIDTH = 240;
+export const SCREEN_HEIGHT = 160;
+export const TILE_SIZE = 16;
+
+/** Duración de un paso andando / corriendo (16 y 8 frames a 60 fps en el original). */
+export const WALK_STEP_MS = 266;
+export const RUN_STEP_MS = 133;
+
+export const SCENE_KEYS = {
+  boot: 'BootScene',
+  overworld: 'OverworldScene',
+  battle: 'BattleScene',
+  menu: 'MenuScene',
+} as const;
+export type SceneKey = (typeof SCENE_KEYS)[keyof typeof SCENE_KEYS];
+
+/** Claves del registry de Phaser usadas para inyectar dependencias en las escenas. */
+export const REGISTRY_KEYS = {
+  commandBus: 'pokejs.commandBus',
+  assetsBaseUrl: 'pokejs.assetsBaseUrl',
+  catalog: 'pokejs.catalog',
+  pad: 'pokejs.pad',
+  /** IAudioPort: las escenas lanzan los efectos al animar (golpes, Poké Ball…). */
+  audio: 'pokejs.audio',
+} as const;
+
+/** Duración de un giro en el sitio y del "andar contra la pared". */
+export const TURN_MS = 100;
+
+/** Capas de profundidad: suelo < personajes (ordenados por Y) < capa superior del mapa < interfaz. */
+export const DEPTH = {
+  ground: 0,
+  actors: 100,
+  overhead: 10_000,
+  ui: 20_000,
+} as const;

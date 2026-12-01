@@ -1,0 +1,24 @@
+{
+  "name": "@pokejs/data-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Extractores que leen pokeemerald-expansion y generan JSON/Tiled para el motor.",
+  "scripts": {
+    "extract": "tsx src/cli.ts",
+    "verify-source": "tsx src/cli.ts --verify",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "validate": "tsx src/validate.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@pokejs/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

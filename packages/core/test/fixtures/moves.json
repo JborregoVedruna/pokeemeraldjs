@@ -1,0 +1,3873 @@
+[
+ {
+  "id": "agility",
+  "name": "Agility",
+  "type": "psychic",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 30,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "speed": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Relaxes the body to sharply raise Speed."
+ },
+ {
+  "id": "amnesia",
+  "name": "Amnesia",
+  "type": "psychic",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "spDef": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Forgets about something and sharply raises Sp. Def."
+ },
+ {
+  "id": "aqua_tail",
+  "name": "Aqua Tail",
+  "type": "water",
+  "category": "physical",
+  "power": 90,
+  "accuracy": 90,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "The user swings its tail like a wave to attack."
+ },
+ {
+  "id": "assurance",
+  "name": "Assurance",
+  "type": "dark",
+  "category": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "assurance",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "An attack that gains power if the foe has been hurt."
+ },
+ {
+  "id": "baby_doll_eyes",
+  "name": "Baby-Doll Eyes",
+  "type": "fairy",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 30,
+  "priority": 1,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "attack": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Lowers the foe's Attack before it can move."
+ },
+ {
+  "id": "belch",
+  "name": "Belch",
+  "type": "poison",
+  "category": "special",
+  "power": 120,
+  "accuracy": 90,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "belch",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Lets out a loud belch. Must eat a Berry to use it."
+ },
+ {
+  "id": "belly_drum",
+  "name": "Belly Drum",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "belly_drum",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "attack": "change_force_max"
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Maximizes Attack while sacrificing half the max HP."
+ },
+ {
+  "id": "bite",
+  "name": "Bite",
+  "type": "dark",
+  "category": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "pp": 25,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "flinch",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": true,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Bites with vicious fangs. May cause flinching."
+ },
+ {
+  "id": "block",
+  "name": "Block",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 5,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "mean_look",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Blocks the foe's way to prevent escape."
+ },
+ {
+  "id": "body_slam",
+  "name": "Body Slam",
+  "type": "normal",
+  "category": "physical",
+  "power": 85,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A full-body slam that may cause paralysis."
+ },
+ {
+  "id": "bug_bite",
+  "name": "Bug Bite",
+  "type": "bug",
+  "category": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "bug_bite",
+    "chance": 100
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Eats the foe's held Berry and gains its effect."
+ },
+ {
+  "id": "bulldoze",
+  "name": "Bulldoze",
+  "type": "ground",
+  "category": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "all_others",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "earthquake",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_minus",
+    "chance": 100,
+    "params": {
+     "speed": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Stomps down on the ground. Hits all and lowers Speed."
+ },
+ {
+  "id": "charm",
+  "name": "Charm",
+  "type": "fairy",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "attack": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Charms the foe and harshly lowers its Attack."
+ },
+ {
+  "id": "confuse_ray",
+  "name": "Confuse Ray",
+  "type": "ghost",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "confuse",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A sinister ray that confuses the foe."
+ },
+ {
+  "id": "covet",
+  "name": "Covet",
+  "type": "normal",
+  "category": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "pp": 25,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "steal_item",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Cutely begs to obtain an item held by the foe."
+ },
+ {
+  "id": "crunch",
+  "name": "Crunch",
+  "type": "dark",
+  "category": "physical",
+  "power": 80,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_minus",
+    "chance": 20,
+    "params": {
+     "defense": 1,
+     "spDef": 0
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": true,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Crunches with sharp fangs. May lower Defense."
+ },
+ {
+  "id": "curse",
+  "name": "Curse",
+  "type": "ghost",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "curse",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "speed": 1
+    }
+   },
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "attack": 1,
+     "defense": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "A move that functions differently for Ghosts."
+ },
+ {
+  "id": "dark_pulse",
+  "name": "Dark Pulse",
+  "type": "dark",
+  "category": "special",
+  "power": 80,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "flinch",
+    "chance": 20
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Attacks with a horrible aura. May cause flinching."
+ },
+ {
+  "id": "defense_curl",
+  "name": "Defense Curl",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 40,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "defense_curl",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "defense": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Curls up to conceal weak spots and raise Defense."
+ },
+ {
+  "id": "destiny_bond",
+  "name": "Destiny Bond",
+  "type": "ghost",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 5,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "destiny_bond",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "If the user faints, the foe is also made to faint."
+ },
+ {
+  "id": "discharge",
+  "name": "Discharge",
+  "type": "electric",
+  "category": "special",
+  "power": 80,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "all_others",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Zaps all others with electricity. May paralyze."
+ },
+ {
+  "id": "double_edge",
+  "name": "Double-Edge",
+  "type": "normal",
+  "category": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "recoil",
+   "chance": null,
+   "params": {
+    "recoilPercentage": 33
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A life-risking tackle that also hurts the user."
+ },
+ {
+  "id": "double_team",
+  "name": "Double Team",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 15,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "evasion": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Creates illusory copies to raise evasiveness."
+ },
+ {
+  "id": "dragon_breath",
+  "name": "Dragon Breath",
+  "type": "dragon",
+  "category": "special",
+  "power": 60,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Strikes the foe with a blast of breath. May paralyze."
+ },
+ {
+  "id": "dream_eater",
+  "name": "Dream Eater",
+  "type": "psychic",
+  "category": "special",
+  "power": 100,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "dream_eater",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "absorb",
+    "chance": 100,
+    "params": {
+     "absorbPercentage": 50
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Absorbs one half the damage inflicted on a sleeping foe."
+ },
+ {
+  "id": "earthquake",
+  "name": "Earthquake",
+  "type": "ground",
+  "category": "physical",
+  "power": 100,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "all_others",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "earthquake",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A powerful quake that hits all other Pok\u00e9mon."
+ },
+ {
+  "id": "electro_ball",
+  "name": "Electro Ball",
+  "type": "electric",
+  "category": "special",
+  "power": 1,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "electro_ball",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Hurls an orb that does more damage to a slower foe."
+ },
+ {
+  "id": "ember",
+  "name": "Ember",
+  "type": "fire",
+  "category": "special",
+  "power": 40,
+  "accuracy": 100,
+  "pp": 25,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "burn",
+    "chance": 10
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A weak fire attack that may inflict a burn."
+ },
+ {
+  "id": "explosion",
+  "name": "Explosion",
+  "type": "normal",
+  "category": "physical",
+  "power": 250,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "all_others",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Inflicts severe damage but makes the user faint."
+ },
+ {
+  "id": "feint",
+  "name": "Feint",
+  "type": "normal",
+  "category": "physical",
+  "power": 30,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 2,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "feint",
+    "chance": 100,
+    "params": {
+     "brokeProtect": 0
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Hits a protecting foe and lifts those effects."
+ },
+ {
+  "id": "fire_fang",
+  "name": "Fire Fang",
+  "type": "fire",
+  "category": "physical",
+  "power": 65,
+  "accuracy": 95,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "burn",
+    "chance": 10
+   },
+   {
+    "kind": "flinch",
+    "chance": 10
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": true,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "May cause flinching or leave the foe with a burn."
+ },
+ {
+  "id": "fire_spin",
+  "name": "Fire Spin",
+  "type": "fire",
+  "category": "special",
+  "power": 35,
+  "accuracy": 85,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "wrap",
+    "chance": 100,
+    "params": {
+     "wrapped": 0
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Traps the foe in a ring of fire for  turns."
+ },
+ {
+  "id": "flail",
+  "name": "Flail",
+  "type": "normal",
+  "category": "physical",
+  "power": 1,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "flail",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Inflicts more damage when the user's HP is down."
+ },
+ {
+  "id": "flamethrower",
+  "name": "Flamethrower",
+  "type": "fire",
+  "category": "special",
+  "power": 90,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "burn",
+    "chance": 10
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A powerful fire attack that may inflict a burn."
+ },
+ {
+  "id": "flare_blitz",
+  "name": "Flare Blitz",
+  "type": "fire",
+  "category": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "recoil",
+   "chance": null,
+   "params": {
+    "recoilPercentage": 33
+   }
+  },
+  "secondaryEffects": [
+   {
+    "kind": "burn",
+    "chance": 10
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A charge that may burn the foe. Also hurts the user."
+ },
+ {
+  "id": "fling",
+  "name": "Fling",
+  "type": "dark",
+  "category": "physical",
+  "power": 1,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "fling",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "item_message",
+    "chance": 100,
+    "params": {
+     "preAttackEffect": true,
+     "self": true
+    }
+   },
+   {
+    "kind": "fling",
+    "chance": 100
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "The effectiveness varies with the held item."
+ },
+ {
+  "id": "giga_impact",
+  "name": "Giga Impact",
+  "type": "normal",
+  "category": "physical",
+  "power": 150,
+  "accuracy": 90,
+  "pp": 5,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "recharge",
+    "chance": 100,
+    "params": {
+     "self": true
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Powerful, but leaves the user immobile the next turn."
+ },
+ {
+  "id": "growl",
+  "name": "Growl",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 40,
+  "priority": 0,
+  "target": "all_opponents",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "attack": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": true,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Growls cutely to lower the foes' Attack."
+ },
+ {
+  "id": "growth",
+  "name": "Growth",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "growth",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "attack": 1,
+     "spAtk": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Forces the body to grow and raises Attack and Sp. Atk."
+ },
+ {
+  "id": "hammer_arm",
+  "name": "Hammer Arm",
+  "type": "fighting",
+  "category": "physical",
+  "power": 100,
+  "accuracy": 90,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_minus",
+    "chance": 100,
+    "params": {
+     "speed": 1,
+     "self": true
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": true,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Swings with a heavy fist. Lowers the user's Speed."
+ },
+ {
+  "id": "headbutt",
+  "name": "Headbutt",
+  "type": "normal",
+  "category": "physical",
+  "power": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "flinch",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A ramming attack that may cause flinching."
+ },
+ {
+  "id": "heavy_slam",
+  "name": "Heavy Slam",
+  "type": "steel",
+  "category": "physical",
+  "power": 1,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "heat_crash",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Greater power the more the user outweighs the foe."
+ },
+ {
+  "id": "hex",
+  "name": "Hex",
+  "type": "ghost",
+  "category": "special",
+  "power": 65,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "double_power_on_arg_status",
+   "chance": null,
+   "params": {
+    "status": "any"
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Does double damage if the foe has a status problem."
+ },
+ {
+  "id": "high_horsepower",
+  "name": "High Horsepower",
+  "type": "ground",
+  "category": "physical",
+  "power": 95,
+  "accuracy": 95,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Slams hard into the foe with its entire body."
+ },
+ {
+  "id": "howl",
+  "name": "Howl",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 40,
+  "priority": 0,
+  "target": "user_and_ally",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "attack": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": true,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Howls to raise the spirit and raises allies' Attack."
+ },
+ {
+  "id": "hydro_pump",
+  "name": "Hydro Pump",
+  "type": "water",
+  "category": "special",
+  "power": 110,
+  "accuracy": 80,
+  "pp": 5,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Blasts water at high power to strike the foe."
+ },
+ {
+  "id": "hypnosis",
+  "name": "Hypnosis",
+  "type": "psychic",
+  "category": "status",
+  "power": 0,
+  "accuracy": 60,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "non_volatile_status",
+   "chance": null,
+   "params": {
+    "nonVolatileStatus": "sleep"
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A hypnotizing move that induces sleep."
+ },
+ {
+  "id": "inferno",
+  "name": "Inferno",
+  "type": "fire",
+  "category": "special",
+  "power": 100,
+  "accuracy": 50,
+  "pp": 5,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "burn",
+    "chance": 100
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Powerful and sure to inflict a burn, but inaccurate."
+ },
+ {
+  "id": "iron_defense",
+  "name": "Iron Defense",
+  "type": "steel",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 15,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "defense": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Hardens the body's surface to sharply raise Defense."
+ },
+ {
+  "id": "iron_tail",
+  "name": "Iron Tail",
+  "type": "steel",
+  "category": "physical",
+  "power": 100,
+  "accuracy": 75,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_minus",
+    "chance": 30,
+    "params": {
+     "defense": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Attacks with a rock-hard tail. May lower Defense."
+ },
+ {
+  "id": "last_resort",
+  "name": "Last Resort",
+  "type": "normal",
+  "category": "physical",
+  "power": 140,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "last_resort",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Can only be used if every other move has been used."
+ },
+ {
+  "id": "leech_seed",
+  "name": "Leech Seed",
+  "type": "grass",
+  "category": "status",
+  "power": 0,
+  "accuracy": 90,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "leech_seed",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Plants a seed on the foe to steal HP on every turn."
+ },
+ {
+  "id": "leer",
+  "name": "Leer",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 30,
+  "priority": 0,
+  "target": "all_opponents",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "defense": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Frightens the foes with a leer to lower Defense."
+ },
+ {
+  "id": "lick",
+  "name": "Lick",
+  "type": "ghost",
+  "category": "physical",
+  "power": 30,
+  "accuracy": 100,
+  "pp": 30,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Licks with a long tongue to injure. May also paralyze."
+ },
+ {
+  "id": "light_screen",
+  "name": "Light Screen",
+  "type": "psychic",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 30,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "light_screen",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "For 5 turns, a wall of light reduces special damage."
+ },
+ {
+  "id": "mean_look",
+  "name": "Mean Look",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 5,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "mean_look",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Fixes the foe with a mean look that prevents escape."
+ },
+ {
+  "id": "metronome",
+  "name": "Metronome",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 0,
+  "target": "depends",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "metronome",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Waggles a finger to use any Pok\u00e9mon move at random."
+ },
+ {
+  "id": "nasty_plot",
+  "name": "Nasty Plot",
+  "type": "dark",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "spAtk": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Thinks bad thoughts to sharply raise Sp. Atk."
+ },
+ {
+  "id": "night_shade",
+  "name": "Night Shade",
+  "type": "ghost",
+  "category": "special",
+  "power": 1,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "level_damage",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Inflicts damage identical to the user's level."
+ },
+ {
+  "id": "nuzzle",
+  "name": "Nuzzle",
+  "type": "electric",
+  "category": "physical",
+  "power": 20,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 100
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Rubs its cheeks against the foe, paralyzing it."
+ },
+ {
+  "id": "payback",
+  "name": "Payback",
+  "type": "dark",
+  "category": "physical",
+  "power": 50,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "payback",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "An attack that gains power if the user moves last."
+ },
+ {
+  "id": "pin_missile",
+  "name": "Pin Missile",
+  "type": "bug",
+  "category": "physical",
+  "power": 25,
+  "accuracy": 95,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Sharp pins are fired to strike 2 to 5 times."
+ },
+ {
+  "id": "play_nice",
+  "name": "Play Nice",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "attack": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Befriend the foe, lowering its Attack without fail."
+ },
+ {
+  "id": "play_rough",
+  "name": "Play Rough",
+  "type": "fairy",
+  "category": "physical",
+  "power": 90,
+  "accuracy": 90,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_minus",
+    "chance": 10,
+    "params": {
+     "attack": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Plays rough with the foe. May lower Attack."
+ },
+ {
+  "id": "poison_powder",
+  "name": "Poison Powder",
+  "type": "poison",
+  "category": "status",
+  "power": 0,
+  "accuracy": 75,
+  "pp": 35,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "non_volatile_status",
+   "chance": null,
+   "params": {
+    "nonVolatileStatus": "poison"
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Scatters a toxic powder that poisons the foe."
+ },
+ {
+  "id": "poison_sting",
+  "name": "Poison Sting",
+  "type": "poison",
+  "category": "physical",
+  "power": 15,
+  "accuracy": 100,
+  "pp": 35,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "poison",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A toxic attack with barbs, etc., that may poison."
+ },
+ {
+  "id": "power_whip",
+  "name": "Power Whip",
+  "type": "grass",
+  "category": "physical",
+  "power": 120,
+  "accuracy": 85,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Violently lashes the foe with vines or tentacles."
+ },
+ {
+  "id": "protect",
+  "name": "Protect",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 4,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "protect",
+   "chance": null,
+   "params": {
+    "protectMethod": 0
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Evades attack, but may fail if used in succession."
+ },
+ {
+  "id": "quick_attack",
+  "name": "Quick Attack",
+  "type": "normal",
+  "category": "physical",
+  "power": 40,
+  "accuracy": 100,
+  "pp": 30,
+  "priority": 1,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "An extremely fast attack that always strikes first."
+ },
+ {
+  "id": "rain_dance",
+  "name": "Rain Dance",
+  "type": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 5,
+  "priority": 0,
+  "target": "field",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "weather",
+   "chance": null,
+   "params": {
+    "weatherType": "rain"
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Boosts the power of Water- type moves for 5 turns."
+ },
+ {
+  "id": "rapid_spin",
+  "name": "Rapid Spin",
+  "type": "normal",
+  "category": "physical",
+  "power": 50,
+  "accuracy": 100,
+  "pp": 40,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "rapid_spin",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_plus",
+    "chance": 100,
+    "params": {
+     "speed": 1,
+     "self": true
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Spins to remove traps and raise Speed."
+ },
+ {
+  "id": "razor_leaf",
+  "name": "Razor Leaf",
+  "type": "grass",
+  "category": "physical",
+  "power": 55,
+  "accuracy": 95,
+  "pp": 25,
+  "priority": 0,
+  "target": "all_opponents",
+  "criticalHitStage": 1,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": true
+  },
+  "description": "Cuts enemies with leaves. High critical-hit ratio."
+ },
+ {
+  "id": "recover",
+  "name": "Recover",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 5,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "restore_hp",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Recovers up to half the user's maximum HP."
+ },
+ {
+  "id": "recycle",
+  "name": "Recycle",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "recycle",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Recycles a used item for one more use."
+ },
+ {
+  "id": "rest",
+  "name": "Rest",
+  "type": "psychic",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 5,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "rest",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "The user sleeps for 2 turns, restoring HP and status."
+ },
+ {
+  "id": "roar",
+  "name": "Roar",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": -6,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "roar",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": true,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "The foe is scared to switch it out or end wild battles."
+ },
+ {
+  "id": "rock_blast",
+  "name": "Rock Blast",
+  "type": "rock",
+  "category": "physical",
+  "power": 25,
+  "accuracy": 90,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Hurls boulders at the foe 2 to 5 times in a row."
+ },
+ {
+  "id": "rock_polish",
+  "name": "Rock Polish",
+  "type": "rock",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "speed": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Polishes the body to sharply raise Speed."
+ },
+ {
+  "id": "rock_throw",
+  "name": "Rock Throw",
+  "type": "rock",
+  "category": "physical",
+  "power": 50,
+  "accuracy": 90,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Throws small rocks to strike the foe."
+ },
+ {
+  "id": "rollout",
+  "name": "Rollout",
+  "type": "rock",
+  "category": "physical",
+  "power": 30,
+  "accuracy": 90,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "rollout",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "An attack lasting 5 turns with rising intensity."
+ },
+ {
+  "id": "sand_attack",
+  "name": "Sand Attack",
+  "type": "ground",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "accuracy": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Lowers the foe's accuracy by hurling sand in its face."
+ },
+ {
+  "id": "scary_face",
+  "name": "Scary Face",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "speed": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Frightens with a scary face to harshly lower Speed."
+ },
+ {
+  "id": "scratch",
+  "name": "Scratch",
+  "type": "normal",
+  "category": "physical",
+  "power": 40,
+  "accuracy": 100,
+  "pp": 35,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Scratches the foe with sharp claws."
+ },
+ {
+  "id": "screech",
+  "name": "Screech",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 85,
+  "pp": 40,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "defense": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": true,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Emits a screech to harshly lower the foe's Defense."
+ },
+ {
+  "id": "seed_bomb",
+  "name": "Seed Bomb",
+  "type": "grass",
+  "category": "physical",
+  "power": 80,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A barrage of hard seeds is fired at the foe."
+ },
+ {
+  "id": "seismic_toss",
+  "name": "Seismic Toss",
+  "type": "fighting",
+  "category": "physical",
+  "power": 1,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "level_damage",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Inflicts damage identical to the user's level."
+ },
+ {
+  "id": "self_destruct",
+  "name": "Self-Destruct",
+  "type": "normal",
+  "category": "physical",
+  "power": 200,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "all_others",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Inflicts severe damage but makes the user faint."
+ },
+ {
+  "id": "shadow_ball",
+  "name": "Shadow Ball",
+  "type": "ghost",
+  "category": "special",
+  "power": 80,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_minus",
+    "chance": 20,
+    "params": {
+     "spDef": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Hurls a black blob that may lower the foe's Sp. Def."
+ },
+ {
+  "id": "shell_smash",
+  "name": "Shell Smash",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 15,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "defense": 1,
+     "spDef": 1
+    }
+   },
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "attack": 2,
+     "spAtk": 2,
+     "speed": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Sharply raises offenses and Speed, but lowers defenses."
+ },
+ {
+  "id": "slash",
+  "name": "Slash",
+  "type": "normal",
+  "category": "physical",
+  "power": 70,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 1,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": true
+  },
+  "description": "Slashes with claws, etc. Has a high critical-hit ratio."
+ },
+ {
+  "id": "sleep_powder",
+  "name": "Sleep Powder",
+  "type": "grass",
+  "category": "status",
+  "power": 0,
+  "accuracy": 75,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "non_volatile_status",
+   "chance": null,
+   "params": {
+    "nonVolatileStatus": "sleep"
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Scatters a powder that causes the foe to sleep."
+ },
+ {
+  "id": "sleep_talk",
+  "name": "Sleep Talk",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 0,
+  "target": "depends",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "sleep_talk",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Uses an available move randomly while asleep."
+ },
+ {
+  "id": "smack_down",
+  "name": "Smack Down",
+  "type": "rock",
+  "category": "physical",
+  "power": 50,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "smack_down",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Throws a rock to knock the foe down to the ground."
+ },
+ {
+  "id": "smokescreen",
+  "name": "Smokescreen",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "accuracy": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Lowers the foe's accuracy using smoke, ink, etc."
+ },
+ {
+  "id": "snore",
+  "name": "Snore",
+  "type": "normal",
+  "category": "special",
+  "power": 50,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "snore",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "flinch",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": true,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A loud move that can be used only while asleep. May flinch."
+ },
+ {
+  "id": "solar_beam",
+  "name": "Solar Beam",
+  "type": "grass",
+  "category": "special",
+  "power": 120,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "solar_beam",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Absorbs light in one turn, then attacks next turn."
+ },
+ {
+  "id": "spark",
+  "name": "Spark",
+  "type": "electric",
+  "category": "physical",
+  "power": 65,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "An electrified tackle that may paralyze the foe."
+ },
+ {
+  "id": "spite",
+  "name": "Spite",
+  "type": "ghost",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "spite",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Spitefully cuts the PP of the foe's last move by 4."
+ },
+ {
+  "id": "splash",
+  "name": "Splash",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 40,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "do_nothing",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "It's just a splash... Has no effect whatsoever."
+ },
+ {
+  "id": "stealth_rock",
+  "name": "Stealth Rock",
+  "type": "rock",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "opponents_field",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stealth_rock",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Sets floating stones that hurt a foe switching in."
+ },
+ {
+  "id": "stockpile",
+  "name": "Stockpile",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stockpile",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "defense": 1,
+     "spDef": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Charges up power for up to 3 turns. Raises defenses."
+ },
+ {
+  "id": "stone_edge",
+  "name": "Stone Edge",
+  "type": "rock",
+  "category": "physical",
+  "power": 100,
+  "accuracy": 80,
+  "pp": 5,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 1,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": true
+  },
+  "description": "Stabs the foe with stones. High critical-hit ratio."
+ },
+ {
+  "id": "string_shot",
+  "name": "String Shot",
+  "type": "bug",
+  "category": "status",
+  "power": 0,
+  "accuracy": 95,
+  "pp": 40,
+  "priority": 0,
+  "target": "all_opponents",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "speed": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Binds the foe with string to harshly lower its Speed."
+ },
+ {
+  "id": "sucker_punch",
+  "name": "Sucker Punch",
+  "type": "dark",
+  "category": "physical",
+  "power": 70,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 1,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "sucker_punch",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Attacks first if the foe is readying an attack."
+ },
+ {
+  "id": "swagger",
+  "name": "Swagger",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 85,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "swagger",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "attack": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Confuses the foe, but also sharply raises its Attack."
+ },
+ {
+  "id": "swallow",
+  "name": "Swallow",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "swallow",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Absorbs stockpiled power and restores HP."
+ },
+ {
+  "id": "sweet_kiss",
+  "name": "Sweet Kiss",
+  "type": "fairy",
+  "category": "status",
+  "power": 0,
+  "accuracy": 75,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "confuse",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Demands a kiss with a cute look. Causes confusion."
+ },
+ {
+  "id": "sweet_scent",
+  "name": "Sweet Scent",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "all_opponents",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "evasion": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Allures the foes to harshly lower evasiveness."
+ },
+ {
+  "id": "swords_dance",
+  "name": "Swords Dance",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 20,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "attack": 2
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "A fighting dance that sharply raises Attack."
+ },
+ {
+  "id": "synthesis",
+  "name": "Synthesis",
+  "type": "grass",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 5,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "synthesis",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Restores HP. The amount varies with the weather."
+ },
+ {
+  "id": "tackle",
+  "name": "Tackle",
+  "type": "normal",
+  "category": "physical",
+  "power": 40,
+  "accuracy": 100,
+  "pp": 35,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Charges the foe with a full- body tackle."
+ },
+ {
+  "id": "tail_whip",
+  "name": "Tail Whip",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 30,
+  "priority": 0,
+  "target": "all_opponents",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_minus",
+    "chance": 100,
+    "params": {
+     "defense": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Wags the tail to lower the foes' Defense."
+ },
+ {
+  "id": "take_down",
+  "name": "Take Down",
+  "type": "normal",
+  "category": "physical",
+  "power": 90,
+  "accuracy": 85,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "recoil",
+   "chance": null,
+   "params": {
+    "recoilPercentage": 25
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A reckless charge attack that also hurts the user."
+ },
+ {
+  "id": "taunt",
+  "name": "Taunt",
+  "type": "dark",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "taunt",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "The foe can use only attack moves for 3 turns."
+ },
+ {
+  "id": "thunder",
+  "name": "Thunder",
+  "type": "electric",
+  "category": "special",
+  "power": 110,
+  "accuracy": 70,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 30
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A lightning attack that may cause paralysis."
+ },
+ {
+  "id": "thunder_shock",
+  "name": "Thunder Shock",
+  "type": "electric",
+  "category": "special",
+  "power": 40,
+  "accuracy": 100,
+  "pp": 30,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 10
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "An electrical attack that may paralyze the foe."
+ },
+ {
+  "id": "thunder_wave",
+  "name": "Thunder Wave",
+  "type": "electric",
+  "category": "status",
+  "power": 0,
+  "accuracy": 90,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "non_volatile_status",
+   "chance": null,
+   "params": {
+    "nonVolatileStatus": "paralysis"
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A weak jolt of electricity that paralyzes the foe."
+ },
+ {
+  "id": "thunderbolt",
+  "name": "Thunderbolt",
+  "type": "electric",
+  "category": "special",
+  "power": 90,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "paralysis",
+    "chance": 10
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A strong electrical attack that may paralyze the foe."
+ },
+ {
+  "id": "vine_whip",
+  "name": "Vine Whip",
+  "type": "grass",
+  "category": "physical",
+  "power": 45,
+  "accuracy": 100,
+  "pp": 25,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Strikes the foe with slender, whiplike vines."
+ },
+ {
+  "id": "water_gun",
+  "name": "Water Gun",
+  "type": "water",
+  "category": "special",
+  "power": 40,
+  "accuracy": 100,
+  "pp": 25,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Squirts water to attack the foe."
+ },
+ {
+  "id": "water_pulse",
+  "name": "Water Pulse",
+  "type": "water",
+  "category": "special",
+  "power": 60,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "hit",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "confusion",
+    "chance": 20
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Attacks with ultrasonic waves. May confuse the foe."
+ },
+ {
+  "id": "wave_crash",
+  "name": "Wave Crash",
+  "type": "water",
+  "category": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "recoil",
+   "chance": null,
+   "params": {
+    "recoilPercentage": 33
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": true,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "A slam shrouded in water. It also hurts the user."
+ },
+ {
+  "id": "withdraw",
+  "name": "Withdraw",
+  "type": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 40,
+  "priority": 0,
+  "target": "user",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "stat_change",
+   "chance": null
+  },
+  "secondaryEffects": [
+   {
+    "kind": "stat_change_effect_plus",
+    "chance": 100,
+    "params": {
+     "defense": 1
+    }
+   }
+  ],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": false,
+   "mirrorMove": false,
+   "highCritRatio": false
+  },
+  "description": "Withdraws the body into its hard shell to raise Defense."
+ },
+ {
+  "id": "worry_seed",
+  "name": "Worry Seed",
+  "type": "grass",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "overwrite_ability",
+   "chance": null,
+   "params": {
+    "overwriteAbility": 0
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Plants a seed on the foe giving it Insomnia."
+ },
+ {
+  "id": "yawn",
+  "name": "Yawn",
+  "type": "normal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 0,
+  "pp": 10,
+  "priority": 0,
+  "target": "selected",
+  "criticalHitStage": 0,
+  "effect": {
+   "kind": "yawn",
+   "chance": null,
+   "params": {
+    "nonVolatileStatus": "sleep"
+   }
+  },
+  "secondaryEffects": [],
+  "flags": {
+   "makesContact": false,
+   "sound": false,
+   "punch": false,
+   "bite": false,
+   "protectable": true,
+   "mirrorMove": true,
+   "highCritRatio": false
+  },
+  "description": "Lulls the foe into yawning, then sleeping next turn."
+ }
+]

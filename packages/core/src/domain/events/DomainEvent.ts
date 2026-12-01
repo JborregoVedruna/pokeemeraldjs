@@ -1,0 +1,86 @@
+import type { BattleAction, BattleId, BattleOutcome, BattlerRef, BattleState } from '../battle/BattleTypes';
+import type { Weather } from '../battle/Weather';
+import type { ItemId } from '../items/Item';
+import type { InventoryData } from '../items/Inventory';
+import type { PlayerStateData } from '../player/PlayerState';
+import type { MoveId } from '../pokemon/Move';
+import type { PokemonData, PokemonUid } from '../pokemon/PokemonInstance';
+import type { BattleStat } from '../pokemon/Stats';
+import type { MajorStatusKind } from '../pokemon/StatusCondition';
+import type { Direction } from '../world/Direction';
+import type { TilePositionData } from '../world/TilePosition';
+import type { EncounterMethod, MapId } from '../world/WorldMap';
+
+/**
+ * Eventos de dominio. Son el único canal por el que el núcleo comunica
+ * cambios hacia fuera (Phaser los anima; la UI de Astro los refleja).
+ * Todos son datos planos serializables.
+ */
+export type DomainEvent = OverworldEvent | BattleEvent | GameEvent;
+export type DomainEventType = DomainEvent['type'];
+export type DomainEventOf<T extends DomainEventType> = Extract<DomainEvent, { type: T }>;
+
+// ---------- Overworld ----------
+export type OverworldEvent =
+  | { readonly type: 'player.turned'; readonly facing: Direction }
+  | { readonly type: 'player.moved'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction; readonly running: boolean }
+  | { readonly type: 'player.blocked'; readonly at: TilePositionData; readonly facing: Direction }
+  | { readonly type: 'player.jumped_ledge'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction }
+  /** Empieza o deja de hacer Surf saltando a/desde el agua. */
+  | { readonly type: 'player.surf_mounted'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction }
+  | { readonly type: 'player.surf_dismounted'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction }
+  /** Resbala por una cuesta de barro (o rueda cuesta abajo en el Camino Bici). */
+  | { readonly type: 'player.slid'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction }
+  /** Sube o baja de la bici (Carrera o Acrobática). */
+  | { readonly type: 'player.bike_changed'; readonly mode: 'walk' | 'mach_bike' | 'acro_bike' }
+  /** Un objeto empujado con Fuerza. */
+  | { readonly type: 'object.pushed'; readonly localId: number; readonly from: TilePositionData; readonly to: TilePositionData; readonly direction: Direction }
+  | { readonly type: 'map.changed'; readonly from: MapId; readonly to: MapId; readonly position: TilePositionData; readonly facing: Direction; readonly via: 'warp' | 'connection' | 'load' }
+  | { readonly type: 'encounter.triggered'; readonly mapId: MapId; readonly method: EncounterMethod; readonly speciesId: string; readonly level: number }
+  | { readonly type: 'script.triggered'; readonly mapId: MapId; readonly scriptId: string; readonly source: 'interact' | 'coord' | 'sign'; readonly localId?: number }
+  | { readonly type: 'script.finished'; readonly scriptId: string }
+  | { readonly type: 'script.unsupported'; readonly op: string; readonly detail: string }
+  | { readonly type: 'trainer.spotted'; readonly mapId: MapId; readonly trainerId: string; readonly localId: number };
+
+// ---------- Combate ----------
+export type BattleEvent =
+  | { readonly type: 'battle.started'; readonly battleId: BattleId; readonly state: BattleState }
+  | { readonly type: 'battle.awaiting_action'; readonly battleId: BattleId; readonly actor: BattlerRef; readonly turn: number }
+  | { readonly type: 'battle.awaiting_replacement'; readonly battleId: BattleId; readonly side: 'player' }
+  | { readonly type: 'battle.action_rejected'; readonly battleId: BattleId; readonly action: BattleAction; readonly reason: string }
+  | { readonly type: 'battle.pokemon_sent_out'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData }
+  | { readonly type: 'battle.pokemon_withdrawn'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemonUid: PokemonUid }
+  | { readonly type: 'battle.move_used'; readonly battleId: BattleId; readonly user: BattlerRef; readonly moveId: MoveId; readonly targets: readonly BattlerRef[] }
+  | { readonly type: 'battle.move_missed'; readonly battleId: BattleId; readonly user: BattlerRef; readonly target: BattlerRef }
+  | { readonly type: 'battle.damage_dealt'; readonly battleId: BattleId; readonly target: BattlerRef; readonly amount: number; readonly hpBefore: number; readonly hpAfter: number; readonly maxHp: number; readonly effectiveness: number; readonly critical: boolean }
+  | { readonly type: 'battle.healed'; readonly battleId: BattleId; readonly target: BattlerRef; readonly hpBefore: number; readonly hpAfter: number; readonly maxHp: number }
+  | { readonly type: 'battle.stat_changed'; readonly battleId: BattleId; readonly target: BattlerRef; readonly stat: BattleStat; readonly delta: number; readonly newStage: number }
+  | { readonly type: 'battle.status_applied'; readonly battleId: BattleId; readonly target: BattlerRef; readonly status: MajorStatusKind }
+  | { readonly type: 'battle.status_cured'; readonly battleId: BattleId; readonly target: BattlerRef; readonly status: MajorStatusKind }
+  | { readonly type: 'battle.weather_changed'; readonly battleId: BattleId; readonly weather: Weather }
+  | { readonly type: 'battle.ability_activated'; readonly battleId: BattleId; readonly at: BattlerRef; readonly abilityId: string }
+  | { readonly type: 'battle.pokemon_fainted'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemonUid: PokemonUid }
+  | { readonly type: 'battle.exp_gained'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly amount: number; readonly expBefore: number; readonly expAfter: number }
+  | { readonly type: 'battle.level_up'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly newLevel: number }
+  | { readonly type: 'battle.move_learn_prompt'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly moveId: MoveId }
+  | { readonly type: 'battle.capture_attempted'; readonly battleId: BattleId; readonly ballId: ItemId; readonly shakes: number; readonly success: boolean }
+  | { readonly type: 'battle.escape_attempted'; readonly battleId: BattleId; readonly success: boolean }
+  | { readonly type: 'battle.message'; readonly battleId: BattleId; readonly key: string; readonly params: Readonly<Record<string, string | number>> }
+  | { readonly type: 'battle.turn_ended'; readonly battleId: BattleId; readonly turn: number }
+  | { readonly type: 'battle.ended'; readonly battleId: BattleId; readonly outcome: BattleOutcome };
+
+// ---------- Partida / UI ----------
+export type GameEvent =
+  | { readonly type: 'game.saved'; readonly slot: string; readonly savedAt: string }
+  | { readonly type: 'game.loaded'; readonly slot: string; readonly player: PlayerStateData }
+  | { readonly type: 'game.new_game'; readonly player: PlayerStateData }
+  | { readonly type: 'party.changed'; readonly party: readonly PokemonData[] }
+  | { readonly type: 'inventory.changed'; readonly itemId: ItemId; readonly quantity: number; readonly inventory: InventoryData }
+  | { readonly type: 'save.deleted'; readonly slot: string }
+  | { readonly type: 'player.updated'; readonly player: PlayerStateData }
+  | { readonly type: 'item.used'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly context: 'field' | 'battle' }
+  | { readonly type: 'menu.opened'; readonly menu: GameMenu }
+  | { readonly type: 'menu.closed'; readonly menu: GameMenu }
+  | { readonly type: 'game.error'; readonly code: string; readonly message: string };
+
+export type GameMenu = 'start' | 'party' | 'bag' | 'pokedex' | 'save' | 'options' | 'trainer_card';

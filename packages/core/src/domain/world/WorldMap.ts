@@ -1,0 +1,212 @@
+import type { NpcMovement } from './NpcMovement';
+import type { Brand } from '../../shared/Brand';
+import type { Direction } from './Direction';
+import type { SpeciesId } from '../pokemon/Species';
+import { Collision, type Elevation, type TileBehavior } from './TileBehavior';
+import { TilePosition, type TilePositionData } from './TilePosition';
+
+export type MapId = Brand<string, 'MapId'>;
+export const MapId = (value: string): MapId => value as MapId;
+
+export interface MapTile {
+  readonly collision: Collision;
+  readonly elevation: Elevation;
+  readonly behavior: TileBehavior;
+}
+
+export interface Warp {
+  readonly at: TilePositionData;
+  readonly destinationMap: MapId;
+  /** Índice del warp de destino (equivale a dest_warp_id en map.json). */
+  readonly destinationWarpId: number;
+}
+
+export interface MapConnection {
+  readonly direction: Direction;
+  readonly mapId: MapId;
+  /** Desplazamiento en tiles a lo largo del borde (offset de map.json). */
+  readonly offset: number;
+}
+
+export type EncounterMethod = 'land' | 'water' | 'rock_smash' | 'fishing_old' | 'fishing_good' | 'fishing_super';
+
+export interface EncounterSlot {
+  readonly speciesId: SpeciesId;
+  readonly minLevel: number;
+  readonly maxLevel: number;
+  /** Peso relativo del slot (pokeemerald usa tablas de porcentajes fijos por índice). */
+  readonly weight: number;
+}
+
+export interface EncounterTable {
+  readonly method: EncounterMethod;
+  /** Tasa base de encuentro (encounter_rate en wild_encounters.json). */
+  readonly rate: number;
+  readonly slots: readonly EncounterSlot[];
+}
+
+export interface MapObjectEvent {
+  readonly kind: 'npc' | 'item_ball' | 'trainer';
+  readonly localId: number;
+  /** Nombre simbólico (LOCALID_*) con el que lo citan los scripts, si lo tiene. */
+  readonly localIdName?: string;
+  /** Árbol de bayas (MOVEMENT_TYPE_BERRY_TREE_GROWTH): número de árbol BERRY_TREE_*. */
+  readonly berryTreeId?: number;
+  /** Estado del árbol (solo en el mapa "efectivo" de la sesión): baya plantada y etapa. */
+  readonly berryTree?: { readonly item: string; readonly stage: number } | null;
+  readonly at: TilePositionData;
+  readonly graphicsId: string;
+  readonly facing: Direction;
+  readonly scriptId: string | null;
+  readonly trainerId?: string;
+  readonly sightRange?: number;
+  /** Flag que, si está activada, oculta el objeto (campo "flag" de map.json). */
+  readonly hideFlag?: string;
+  /** Movimiento autónomo (si no tiene, se queda quieto mirando a `facing`). */
+  readonly movement?: NpcMovement;
+  /** Cuántas casillas puede alejarse de su posición original al deambular. */
+  readonly range?: { readonly x: number; readonly y: number };
+  /** Objetos de referencia para los scripts que no se dibujan (MOVEMENT_TYPE_INVISIBLE). */
+  readonly invisible?: boolean;
+}
+
+/** ¿Está visible el objeto para el jugador? (Los ocultos ni se dibujan, ni bloquean, ni se habla con ellos.) */
+export const isObjectVisible = (event: MapEvent, flags: { hasFlag(flag: string): boolean }): boolean =>
+  !('hideFlag' in event && event.hideFlag !== undefined && flags.hasFlag(event.hideFlag));
+
+export interface MapTriggerEvent {
+  readonly kind: 'coord_trigger';
+  readonly at: TilePositionData;
+  readonly scriptId: string;
+  /** Variable/valor que activa el disparador (como en coord_events de pokeemerald). */
+  readonly condition?: { readonly variable: string; readonly value: number };
+}
+
+export interface MapSignEvent {
+  readonly kind: 'sign' | 'hidden_item';
+  readonly at: TilePositionData;
+  readonly scriptId: string | null;
+  readonly facing?: Direction | 'any';
+}
+
+/** Casilla que cambia el clima al pisarla (coord_events de tipo weather). */
+export interface MapWeatherTriggerEvent {
+  readonly kind: 'weather_trigger';
+  readonly at: TilePositionData;
+  readonly weather: string;
+}
+
+export type MapEvent = MapObjectEvent | MapTriggerEvent | MapSignEvent | MapWeatherTriggerEvent;
+
+/** Representación serializable producida por el data-pipeline. */
+export interface MetatileInfo {
+  readonly behavior: TileBehavior;
+  readonly above: boolean;
+}
+
+/** Cambio de una casilla por un script (setmetatile): nuevo metatile y si se puede pisar. */
+export interface MetatileChange {
+  readonly x: number;
+  readonly y: number;
+  readonly metatile: number;
+  readonly impassable: boolean;
+}
+
+export interface WorldMapData {
+  /** Metatile de cada casilla (bits 0-9 de map.bin), para los specials que lo leen. */
+  readonly metatileIds?: readonly number[];
+  readonly id: MapId;
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  /** Fila mayor: índice = y * width + x. */
+  readonly tiles: readonly MapTile[];
+  readonly warps: readonly Warp[];
+  readonly connections: readonly MapConnection[];
+  readonly encounters: readonly EncounterTable[];
+  readonly events: readonly MapEvent[];
+  readonly music: string | null;
+  readonly weather: string | null;
+  /**
+   * Metatiles que los scripts de este mapa pueden poner (setmetatile): comportamiento y si
+   * tienen capa sobre el jugador. Clave = id del metatile.
+   */
+  readonly metatiles?: Readonly<Record<string, MetatileInfo>>;
+  /** Oscuridad (0 = luz normal … 8 = a oscuras), como en las cuevas o el gimnasio de Dewford. */
+  readonly flashLevel?: number;
+  /** Casillas cambiadas en tiempo de juego (solo en el mapa "efectivo" de la sesión). */
+  readonly tileOverrides?: readonly MetatileChange[];
+  /** Nombre de la zona (región del mapa: "PETALBURG CITY", "ROUTE 104"…). */
+  readonly regionName?: string | null;
+  /** MAPSEC_* de la zona (para el mapa de la región). */
+  readonly regionMapSection?: string;
+  /** Tipo de mapa: town, city, route, ocean_route, underground, indoor, underwater, secret_base… */
+  readonly mapType?: string;
+  /** Mapa al que se baja buceando (conexión "dive") y al que se sube al emerger ("emerge"). */
+  readonly diveMap?: MapId;
+  readonly emergeMap?: MapId;
+  /** Mapa a oscuras hasta usar Destello (requires_flash). */
+  readonly requiresFlash?: boolean;
+  /** Se puede salir con Excavar o una Cuerda Huida (allow_escaping). */
+  readonly allowEscaping?: boolean;
+  /** Se puede ir en bici (allow_cycling) y correr (allow_running; por defecto sí). */
+  readonly allowCycling?: boolean;
+  readonly allowRunning?: boolean;
+  /** Hierba que se puede segar con Corte: casilla y metatile segado. */
+  readonly cutGrass?: readonly MetatileChange[];
+  /** Si al entrar se muestra el cartel con el nombre de la zona (show_map_name). */
+  readonly showMapName?: boolean;
+  /** Ruta del tilemap compatible con Tiled que usará el renderer. */
+  readonly tiledAsset: string;
+}
+
+const OUT_OF_BOUNDS: MapTile = { collision: Collision.Blocked, elevation: 0, behavior: 'unknown' };
+
+/** Agregado de solo lectura con consultas espaciales. */
+export class WorldMap {
+  private readonly warpIndex = new Map<string, Warp>();
+
+  constructor(readonly data: WorldMapData) {
+    if (data.tiles.length !== data.width * data.height) {
+      throw new RangeError(
+        `Mapa ${data.id}: ${data.tiles.length} tiles para ${data.width}x${data.height}`,
+      );
+    }
+    for (const warp of data.warps) this.warpIndex.set(key(warp.at.x, warp.at.y), warp);
+  }
+
+  get id(): MapId {
+    return this.data.id;
+  }
+
+  contains(pos: TilePosition): boolean {
+    return pos.x >= 0 && pos.y >= 0 && pos.x < this.data.width && pos.y < this.data.height;
+  }
+
+  tileAt(pos: TilePosition): MapTile {
+    if (!this.contains(pos)) return OUT_OF_BOUNDS;
+    return this.data.tiles[pos.y * this.data.width + pos.x] ?? OUT_OF_BOUNDS;
+  }
+
+  warpAt(pos: TilePosition): Warp | undefined {
+    return this.warpIndex.get(key(pos.x, pos.y));
+  }
+
+  warpById(index: number): Warp | undefined {
+    return this.data.warps[index];
+  }
+
+  connection(direction: Direction): MapConnection | undefined {
+    return this.data.connections.find((c) => c.direction === direction);
+  }
+
+  encounterTable(method: EncounterMethod): EncounterTable | undefined {
+    return this.data.encounters.find((e) => e.method === method);
+  }
+
+  eventsAt(pos: TilePosition): readonly MapEvent[] {
+    return this.data.events.filter((e) => e.at.x === pos.x && e.at.y === pos.y);
+  }
+}
+
+const key = (x: number, y: number): string => `${x},${y}`;

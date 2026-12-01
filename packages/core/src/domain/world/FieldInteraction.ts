@@ -1,0 +1,48 @@
+import type { GameConfig } from '../config/GameConfig';
+import type { PlayerState } from '../player/PlayerState';
+import type { PokemonData } from '../pokemon/PokemonInstance';
+import { isSurfable } from './TileBehavior';
+import type { WorldMap } from './WorldMap';
+
+/** ¿Puede usar el jugador este movimiento de campo (FIELD_MOVE_*)? Medalla y un Pokémon que lo conozca. */
+export const canUseFieldMove = (player: PlayerState, config: GameConfig, fieldMove: string): boolean => {
+  const info = config.fieldMoves[fieldMove];
+  if (!info) return false;
+  if (info.unlockFlag && !player.hasFlag(info.unlockFlag)) return false;
+  return player.data.party.some((m) => m.moves.some((mv) => mv.moveId === info.move));
+};
+
+/**
+ * Script del agua al pulsar A (GetInteractedWaterScript y TrySetDiveWarp de
+ * field_control_avatar.c): subirse con Surf, trepar una cascada, bucear o emerger.
+ * Devuelve null si no hay nada que hacer.
+ */
+export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameConfig): string | null => {
+  const scripts = config.field.scripts;
+  const mode = player.data.movementMode;
+  const front = player.position.step(player.facing);
+  const frontTile = map.contains(front) ? map.tileAt(front) : null;
+  if (frontTile && mode !== 'surf' && mode !== 'underwater' && isSurfable(frontTile.behavior) && frontTile.behavior !== 'waterfall') {
+    return scripts.surf && canUseFieldMove(player, config, 'FIELD_MOVE_SURF') ? scripts.surf : null;
+  }
+  if (frontTile?.behavior === 'waterfall' && mode === 'surf') {
+    return canUseFieldMove(player, config, 'FIELD_MOVE_WATERFALL') && player.facing === 'up' ? scripts.waterfall ?? null : scripts.waterfallBlocked ?? null;
+  }
+  const here = map.contains(player.position) ? map.tileAt(player.position) : null;
+  if (!here || !canUseFieldMove(player, config, 'FIELD_MOVE_DIVE')) return null;
+  if (mode === 'surf' && here.behavior === 'dive_water' && map.data.diveMap) return scripts.dive ?? null;
+  if (mode === 'underwater' && here.behavior !== 'no_surfacing' && map.data.emergeMap) return scripts.emerge ?? null;
+  return null;
+};
+
+/** Movimientos de campo (FIELD_MOVE_*) que conoce un Pokémon, en el orden del juego (menú del equipo). */
+export const fieldMovesOf = (mon: Pick<PokemonData, 'moves'>, config: GameConfig): string[] =>
+  Object.entries(config.fieldMoves).filter(([, info]) => mon.moves.some((m) => m.moveId === info.move)).map(([key]) => key);
+
+/** Método de encuentro en la casilla actual (Dulce Aroma): agua haciendo Surf, hierba o cueva en tierra. */
+export const encounterMethodHere = (player: PlayerState, map: WorldMap): 'land' | 'water' | null => {
+  if (!map.contains(player.position)) return null;
+  const behavior = map.tileAt(player.position).behavior;
+  if (player.data.movementMode === 'surf') return behavior === 'deep_water' || behavior === 'dive_water' ? 'water' : null;
+  return behavior === 'tall_grass' || behavior === 'long_grass' || behavior === 'cave' ? 'land' : null;
+};

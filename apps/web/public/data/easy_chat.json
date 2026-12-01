@@ -1,0 +1,7956 @@
+{
+  "maskBits": 9,
+  "groups": [
+    {
+      "id": 0,
+      "key": "pokemon",
+      "name": "POKéMON",
+      "words": [
+        {
+          "word": 0,
+          "text": "ABRA",
+          "speciesId": "abra"
+        },
+        {
+          "word": 1,
+          "text": "ABSOL",
+          "speciesId": "absol"
+        },
+        {
+          "word": 2,
+          "text": "AGGRON",
+          "speciesId": "aggron"
+        },
+        {
+          "word": 3,
+          "text": "ALAKAZAM",
+          "speciesId": "alakazam"
+        },
+        {
+          "word": 4,
+          "text": "ALTARIA",
+          "speciesId": "altaria"
+        },
+        {
+          "word": 5,
+          "text": "ANORITH",
+          "speciesId": "anorith"
+        },
+        {
+          "word": 6,
+          "text": "ARMALDO",
+          "speciesId": "armaldo"
+        },
+        {
+          "word": 7,
+          "text": "ARON",
+          "speciesId": "aron"
+        },
+        {
+          "word": 8,
+          "text": "AZUMARILL",
+          "speciesId": "azumarill"
+        },
+        {
+          "word": 9,
+          "text": "AZURILL",
+          "speciesId": "azurill"
+        },
+        {
+          "word": 10,
+          "text": "BAGON",
+          "speciesId": "bagon"
+        },
+        {
+          "word": 11,
+          "text": "BALTOY",
+          "speciesId": "baltoy"
+        },
+        {
+          "word": 12,
+          "text": "BANETTE",
+          "speciesId": "banette"
+        },
+        {
+          "word": 13,
+          "text": "BARBOACH",
+          "speciesId": "barboach"
+        },
+        {
+          "word": 14,
+          "text": "BEAUTIFLY",
+          "speciesId": "beautifly"
+        },
+        {
+          "word": 15,
+          "text": "BELDUM",
+          "speciesId": "beldum"
+        },
+        {
+          "word": 16,
+          "text": "BELLOSSOM",
+          "speciesId": "bellossom"
+        },
+        {
+          "word": 17,
+          "text": "BLAZIKEN",
+          "speciesId": "blaziken"
+        },
+        {
+          "word": 18,
+          "text": "BRELOOM",
+          "speciesId": "breloom"
+        },
+        {
+          "word": 19,
+          "text": "CACNEA",
+          "speciesId": "cacnea"
+        },
+        {
+          "word": 20,
+          "text": "CACTURNE",
+          "speciesId": "cacturne"
+        },
+        {
+          "word": 21,
+          "text": "CAMERUPT",
+          "speciesId": "camerupt"
+        },
+        {
+          "word": 22,
+          "text": "CARVANHA",
+          "speciesId": "carvanha"
+        },
+        {
+          "word": 23,
+          "text": "CASCOON",
+          "speciesId": "cascoon"
+        },
+        {
+          "word": 24,
+          "text": "CASTFORM",
+          "speciesId": "castform"
+        },
+        {
+          "word": 25,
+          "text": "CHIMECHO",
+          "speciesId": "chimecho"
+        },
+        {
+          "word": 26,
+          "text": "CHINCHOU",
+          "speciesId": "chinchou"
+        },
+        {
+          "word": 27,
+          "text": "CLAMPERL",
+          "speciesId": "clamperl"
+        },
+        {
+          "word": 28,
+          "text": "CLAYDOL",
+          "speciesId": "claydol"
+        },
+        {
+          "word": 29,
+          "text": "COMBUSKEN",
+          "speciesId": "combusken"
+        },
+        {
+          "word": 30,
+          "text": "CORPHISH",
+          "speciesId": "corphish"
+        },
+        {
+          "word": 31,
+          "text": "CORSOLA",
+          "speciesId": "corsola"
+        },
+        {
+          "word": 32,
+          "text": "CRADILY",
+          "speciesId": "cradily"
+        },
+        {
+          "word": 33,
+          "text": "CRAWDAUNT",
+          "speciesId": "crawdaunt"
+        },
+        {
+          "word": 34,
+          "text": "CROBAT",
+          "speciesId": "crobat"
+        },
+        {
+          "word": 35,
+          "text": "DELCATTY",
+          "speciesId": "delcatty"
+        },
+        {
+          "word": 36,
+          "text": "DEOXYS",
+          "speciesId": "deoxys"
+        },
+        {
+          "word": 37,
+          "text": "DODRIO",
+          "speciesId": "dodrio"
+        },
+        {
+          "word": 38,
+          "text": "DODUO",
+          "speciesId": "doduo"
+        },
+        {
+          "word": 39,
+          "text": "DONPHAN",
+          "speciesId": "donphan"
+        },
+        {
+          "word": 40,
+          "text": "DUSCLOPS",
+          "speciesId": "dusclops"
+        },
+        {
+          "word": 41,
+          "text": "DUSKULL",
+          "speciesId": "duskull"
+        },
+        {
+          "word": 42,
+          "text": "DUSTOX",
+          "speciesId": "dustox"
+        },
+        {
+          "word": 43,
+          "text": "ELECTRIKE",
+          "speciesId": "electrike"
+        },
+        {
+          "word": 44,
+          "text": "ELECTRODE",
+          "speciesId": "electrode"
+        },
+        {
+          "word": 45,
+          "text": "EXPLOUD",
+          "speciesId": "exploud"
+        },
+        {
+          "word": 46,
+          "text": "FEEBAS",
+          "speciesId": "feebas"
+        },
+        {
+          "word": 47,
+          "text": "FLYGON",
+          "speciesId": "flygon"
+        },
+        {
+          "word": 48,
+          "text": "GARDEVOIR",
+          "speciesId": "gardevoir"
+        },
+        {
+          "word": 49,
+          "text": "GEODUDE",
+          "speciesId": "geodude"
+        },
+        {
+          "word": 50,
+          "text": "GIRAFARIG",
+          "speciesId": "girafarig"
+        },
+        {
+          "word": 51,
+          "text": "GLALIE",
+          "speciesId": "glalie"
+        },
+        {
+          "word": 52,
+          "text": "GLOOM",
+          "speciesId": "gloom"
+        },
+        {
+          "word": 53,
+          "text": "GOLBAT",
+          "speciesId": "golbat"
+        },
+        {
+          "word": 54,
+          "text": "GOLDEEN",
+          "speciesId": "goldeen"
+        },
+        {
+          "word": 55,
+          "text": "GOLDUCK",
+          "speciesId": "golduck"
+        },
+        {
+          "word": 56,
+          "text": "GOLEM",
+          "speciesId": "golem"
+        },
+        {
+          "word": 57,
+          "text": "GOREBYSS",
+          "speciesId": "gorebyss"
+        },
+        {
+          "word": 58,
+          "text": "GRAVELER",
+          "speciesId": "graveler"
+        },
+        {
+          "word": 59,
+          "text": "GRIMER",
+          "speciesId": "grimer"
+        },
+        {
+          "word": 60,
+          "text": "GROUDON",
+          "speciesId": "groudon"
+        },
+        {
+          "word": 61,
+          "text": "GROVYLE",
+          "speciesId": "grovyle"
+        },
+        {
+          "word": 62,
+          "text": "GRUMPIG",
+          "speciesId": "grumpig"
+        },
+        {
+          "word": 63,
+          "text": "GULPIN",
+          "speciesId": "gulpin"
+        },
+        {
+          "word": 64,
+          "text": "GYARADOS",
+          "speciesId": "gyarados"
+        },
+        {
+          "word": 65,
+          "text": "HARIYAMA",
+          "speciesId": "hariyama"
+        },
+        {
+          "word": 66,
+          "text": "HERACROSS",
+          "speciesId": "heracross"
+        },
+        {
+          "word": 67,
+          "text": "HORSEA",
+          "speciesId": "horsea"
+        },
+        {
+          "word": 68,
+          "text": "HUNTAIL",
+          "speciesId": "huntail"
+        },
+        {
+          "word": 69,
+          "text": "IGGLYBUFF",
+          "speciesId": "igglybuff"
+        },
+        {
+          "word": 70,
+          "text": "ILLUMISE",
+          "speciesId": "illumise"
+        },
+        {
+          "word": 71,
+          "text": "JIGGLYPUFF",
+          "speciesId": "jigglypuff"
+        },
+        {
+          "word": 72,
+          "text": "JIRACHI",
+          "speciesId": "jirachi"
+        },
+        {
+          "word": 73,
+          "text": "KADABRA",
+          "speciesId": "kadabra"
+        },
+        {
+          "word": 74,
+          "text": "KECLEON",
+          "speciesId": "kecleon"
+        },
+        {
+          "word": 75,
+          "text": "KINGDRA",
+          "speciesId": "kingdra"
+        },
+        {
+          "word": 76,
+          "text": "KIRLIA",
+          "speciesId": "kirlia"
+        },
+        {
+          "word": 77,
+          "text": "KOFFING",
+          "speciesId": "koffing"
+        },
+        {
+          "word": 78,
+          "text": "KYOGRE",
+          "speciesId": "kyogre"
+        },
+        {
+          "word": 79,
+          "text": "LAIRON",
+          "speciesId": "lairon"
+        },
+        {
+          "word": 80,
+          "text": "LANTURN",
+          "speciesId": "lanturn"
+        },
+        {
+          "word": 81,
+          "text": "LATIAS",
+          "speciesId": "latias"
+        },
+        {
+          "word": 82,
+          "text": "LATIOS",
+          "speciesId": "latios"
+        },
+        {
+          "word": 83,
+          "text": "LILEEP",
+          "speciesId": "lileep"
+        },
+        {
+          "word": 84,
+          "text": "LINOONE",
+          "speciesId": "linoone"
+        },
+        {
+          "word": 85,
+          "text": "LOMBRE",
+          "speciesId": "lombre"
+        },
+        {
+          "word": 86,
+          "text": "LOTAD",
+          "speciesId": "lotad"
+        },
+        {
+          "word": 87,
+          "text": "LOUDRED",
+          "speciesId": "loudred"
+        },
+        {
+          "word": 88,
+          "text": "LUDICOLO",
+          "speciesId": "ludicolo"
+        },
+        {
+          "word": 89,
+          "text": "LUNATONE",
+          "speciesId": "lunatone"
+        },
+        {
+          "word": 90,
+          "text": "LUVDISC",
+          "speciesId": "luvdisc"
+        },
+        {
+          "word": 91,
+          "text": "MACHAMP",
+          "speciesId": "machamp"
+        },
+        {
+          "word": 92,
+          "text": "MACHOKE",
+          "speciesId": "machoke"
+        },
+        {
+          "word": 93,
+          "text": "MACHOP",
+          "speciesId": "machop"
+        },
+        {
+          "word": 94,
+          "text": "MAGCARGO",
+          "speciesId": "magcargo"
+        },
+        {
+          "word": 95,
+          "text": "MAGIKARP",
+          "speciesId": "magikarp"
+        },
+        {
+          "word": 96,
+          "text": "MAGNEMITE",
+          "speciesId": "magnemite"
+        },
+        {
+          "word": 97,
+          "text": "MAGNETON",
+          "speciesId": "magneton"
+        },
+        {
+          "word": 98,
+          "text": "MAKUHITA",
+          "speciesId": "makuhita"
+        },
+        {
+          "word": 99,
+          "text": "MANECTRIC",
+          "speciesId": "manectric"
+        },
+        {
+          "word": 100,
+          "text": "MARILL",
+          "speciesId": "marill"
+        },
+        {
+          "word": 101,
+          "text": "MARSHTOMP",
+          "speciesId": "marshtomp"
+        },
+        {
+          "word": 102,
+          "text": "MASQUERAIN",
+          "speciesId": "masquerain"
+        },
+        {
+          "word": 103,
+          "text": "MAWILE",
+          "speciesId": "mawile"
+        },
+        {
+          "word": 104,
+          "text": "MEDICHAM",
+          "speciesId": "medicham"
+        },
+        {
+          "word": 105,
+          "text": "MEDITITE",
+          "speciesId": "meditite"
+        },
+        {
+          "word": 106,
+          "text": "METAGROSS",
+          "speciesId": "metagross"
+        },
+        {
+          "word": 107,
+          "text": "METANG",
+          "speciesId": "metang"
+        },
+        {
+          "word": 108,
+          "text": "MIGHTYENA",
+          "speciesId": "mightyena"
+        },
+        {
+          "word": 109,
+          "text": "MILOTIC",
+          "speciesId": "milotic"
+        },
+        {
+          "word": 110,
+          "text": "MINUN",
+          "speciesId": "minun"
+        },
+        {
+          "word": 111,
+          "text": "MUDKIP",
+          "speciesId": "mudkip"
+        },
+        {
+          "word": 112,
+          "text": "MUK",
+          "speciesId": "muk"
+        },
+        {
+          "word": 113,
+          "text": "NATU",
+          "speciesId": "natu"
+        },
+        {
+          "word": 114,
+          "text": "NINCADA",
+          "speciesId": "nincada"
+        },
+        {
+          "word": 115,
+          "text": "NINETALES",
+          "speciesId": "ninetales"
+        },
+        {
+          "word": 116,
+          "text": "NINJASK",
+          "speciesId": "ninjask"
+        },
+        {
+          "word": 117,
+          "text": "NOSEPASS",
+          "speciesId": "nosepass"
+        },
+        {
+          "word": 118,
+          "text": "NUMEL",
+          "speciesId": "numel"
+        },
+        {
+          "word": 119,
+          "text": "NUZLEAF",
+          "speciesId": "nuzleaf"
+        },
+        {
+          "word": 120,
+          "text": "ODDISH",
+          "speciesId": "oddish"
+        },
+        {
+          "word": 121,
+          "text": "PELIPPER",
+          "speciesId": "pelipper"
+        },
+        {
+          "word": 122,
+          "text": "PHANPY",
+          "speciesId": "phanpy"
+        },
+        {
+          "word": 123,
+          "text": "PICHU",
+          "speciesId": "pichu"
+        },
+        {
+          "word": 124,
+          "text": "PIKACHU",
+          "speciesId": "pikachu"
+        },
+        {
+          "word": 125,
+          "text": "PINSIR",
+          "speciesId": "pinsir"
+        },
+        {
+          "word": 126,
+          "text": "PLUSLE",
+          "speciesId": "plusle"
+        },
+        {
+          "word": 127,
+          "text": "POOCHYENA",
+          "speciesId": "poochyena"
+        },
+        {
+          "word": 128,
+          "text": "PSYDUCK",
+          "speciesId": "psyduck"
+        },
+        {
+          "word": 129,
+          "text": "RAICHU",
+          "speciesId": "raichu"
+        },
+        {
+          "word": 130,
+          "text": "RALTS",
+          "speciesId": "ralts"
+        },
+        {
+          "word": 131,
+          "text": "RAYQUAZA",
+          "speciesId": "rayquaza"
+        },
+        {
+          "word": 132,
+          "text": "REGICE",
+          "speciesId": "regice"
+        },
+        {
+          "word": 133,
+          "text": "REGIROCK",
+          "speciesId": "regirock"
+        },
+        {
+          "word": 134,
+          "text": "REGISTEEL",
+          "speciesId": "registeel"
+        },
+        {
+          "word": 135,
+          "text": "RELICANTH",
+          "speciesId": "relicanth"
+        },
+        {
+          "word": 136,
+          "text": "RHYDON",
+          "speciesId": "rhydon"
+        },
+        {
+          "word": 137,
+          "text": "RHYHORN",
+          "speciesId": "rhyhorn"
+        },
+        {
+          "word": 138,
+          "text": "ROSELIA",
+          "speciesId": "roselia"
+        },
+        {
+          "word": 139,
+          "text": "SABLEYE",
+          "speciesId": "sableye"
+        },
+        {
+          "word": 140,
+          "text": "SALAMENCE",
+          "speciesId": "salamence"
+        },
+        {
+          "word": 141,
+          "text": "SANDSHREW",
+          "speciesId": "sandshrew"
+        },
+        {
+          "word": 142,
+          "text": "SANDSLASH",
+          "speciesId": "sandslash"
+        },
+        {
+          "word": 143,
+          "text": "SCEPTILE",
+          "speciesId": "sceptile"
+        },
+        {
+          "word": 144,
+          "text": "SEADRA",
+          "speciesId": "seadra"
+        },
+        {
+          "word": 145,
+          "text": "SEAKING",
+          "speciesId": "seaking"
+        },
+        {
+          "word": 146,
+          "text": "SEALEO",
+          "speciesId": "sealeo"
+        },
+        {
+          "word": 147,
+          "text": "SEEDOT",
+          "speciesId": "seedot"
+        },
+        {
+          "word": 148,
+          "text": "SEVIPER",
+          "speciesId": "seviper"
+        },
+        {
+          "word": 149,
+          "text": "SHARPEDO",
+          "speciesId": "sharpedo"
+        },
+        {
+          "word": 150,
+          "text": "SHEDINJA",
+          "speciesId": "shedinja"
+        },
+        {
+          "word": 151,
+          "text": "SHELGON",
+          "speciesId": "shelgon"
+        },
+        {
+          "word": 152,
+          "text": "SHIFTRY",
+          "speciesId": "shiftry"
+        },
+        {
+          "word": 153,
+          "text": "SHROOMISH",
+          "speciesId": "shroomish"
+        },
+        {
+          "word": 154,
+          "text": "SHUPPET",
+          "speciesId": "shuppet"
+        },
+        {
+          "word": 155,
+          "text": "SILCOON",
+          "speciesId": "silcoon"
+        },
+        {
+          "word": 156,
+          "text": "SKARMORY",
+          "speciesId": "skarmory"
+        },
+        {
+          "word": 157,
+          "text": "SKITTY",
+          "speciesId": "skitty"
+        },
+        {
+          "word": 158,
+          "text": "SLAKING",
+          "speciesId": "slaking"
+        },
+        {
+          "word": 159,
+          "text": "SLAKOTH",
+          "speciesId": "slakoth"
+        },
+        {
+          "word": 160,
+          "text": "SLUGMA",
+          "speciesId": "slugma"
+        },
+        {
+          "word": 161,
+          "text": "SNORUNT",
+          "speciesId": "snorunt"
+        },
+        {
+          "word": 162,
+          "text": "SOLROCK",
+          "speciesId": "solrock"
+        },
+        {
+          "word": 163,
+          "text": "SPHEAL",
+          "speciesId": "spheal"
+        },
+        {
+          "word": 164,
+          "text": "SPINDA",
+          "speciesId": "spinda"
+        },
+        {
+          "word": 165,
+          "text": "SPOINK",
+          "speciesId": "spoink"
+        },
+        {
+          "word": 166,
+          "text": "STARMIE",
+          "speciesId": "starmie"
+        },
+        {
+          "word": 167,
+          "text": "STARYU",
+          "speciesId": "staryu"
+        },
+        {
+          "word": 168,
+          "text": "SURSKIT",
+          "speciesId": "surskit"
+        },
+        {
+          "word": 169,
+          "text": "SWABLU",
+          "speciesId": "swablu"
+        },
+        {
+          "word": 170,
+          "text": "SWALOT",
+          "speciesId": "swalot"
+        },
+        {
+          "word": 171,
+          "text": "SWAMPERT",
+          "speciesId": "swampert"
+        },
+        {
+          "word": 172,
+          "text": "SWELLOW",
+          "speciesId": "swellow"
+        },
+        {
+          "word": 173,
+          "text": "TAILLOW",
+          "speciesId": "taillow"
+        },
+        {
+          "word": 174,
+          "text": "TENTACOOL",
+          "speciesId": "tentacool"
+        },
+        {
+          "word": 175,
+          "text": "TENTACRUEL",
+          "speciesId": "tentacruel"
+        },
+        {
+          "word": 176,
+          "text": "TORCHIC",
+          "speciesId": "torchic"
+        },
+        {
+          "word": 177,
+          "text": "TORKOAL",
+          "speciesId": "torkoal"
+        },
+        {
+          "word": 178,
+          "text": "TRAPINCH",
+          "speciesId": "trapinch"
+        },
+        {
+          "word": 179,
+          "text": "TREECKO",
+          "speciesId": "treecko"
+        },
+        {
+          "word": 180,
+          "text": "TROPIUS",
+          "speciesId": "tropius"
+        },
+        {
+          "word": 181,
+          "text": "VIBRAVA",
+          "speciesId": "vibrava"
+        },
+        {
+          "word": 182,
+          "text": "VIGOROTH",
+          "speciesId": "vigoroth"
+        },
+        {
+          "word": 183,
+          "text": "VILEPLUME",
+          "speciesId": "vileplume"
+        },
+        {
+          "word": 184,
+          "text": "VOLBEAT",
+          "speciesId": "volbeat"
+        },
+        {
+          "word": 185,
+          "text": "VOLTORB",
+          "speciesId": "voltorb"
+        },
+        {
+          "word": 186,
+          "text": "VULPIX",
+          "speciesId": "vulpix"
+        },
+        {
+          "word": 187,
+          "text": "WAILMER",
+          "speciesId": "wailmer"
+        },
+        {
+          "word": 188,
+          "text": "WAILORD",
+          "speciesId": "wailord"
+        },
+        {
+          "word": 189,
+          "text": "WALREIN",
+          "speciesId": "walrein"
+        },
+        {
+          "word": 190,
+          "text": "WEEZING",
+          "speciesId": "weezing"
+        },
+        {
+          "word": 191,
+          "text": "WHISCASH",
+          "speciesId": "whiscash"
+        },
+        {
+          "word": 192,
+          "text": "WHISMUR",
+          "speciesId": "whismur"
+        },
+        {
+          "word": 193,
+          "text": "WIGGLYTUFF",
+          "speciesId": "wigglytuff"
+        },
+        {
+          "word": 194,
+          "text": "WINGULL",
+          "speciesId": "wingull"
+        },
+        {
+          "word": 195,
+          "text": "WOBBUFFET",
+          "speciesId": "wobbuffet"
+        },
+        {
+          "word": 196,
+          "text": "WURMPLE",
+          "speciesId": "wurmple"
+        },
+        {
+          "word": 197,
+          "text": "WYNAUT",
+          "speciesId": "wynaut"
+        },
+        {
+          "word": 198,
+          "text": "XATU",
+          "speciesId": "xatu"
+        },
+        {
+          "word": 199,
+          "text": "ZANGOOSE",
+          "speciesId": "zangoose"
+        },
+        {
+          "word": 200,
+          "text": "ZIGZAGOON",
+          "speciesId": "zigzagoon"
+        },
+        {
+          "word": 201,
+          "text": "ZUBAT",
+          "speciesId": "zubat"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "key": "trainer",
+      "name": "TRAINER",
+      "words": [
+        {
+          "word": 512,
+          "text": "I CHOOSE YOU"
+        },
+        {
+          "word": 513,
+          "text": "GOTCHA"
+        },
+        {
+          "word": 514,
+          "text": "TRADE"
+        },
+        {
+          "word": 515,
+          "text": "SAPPHIRE"
+        },
+        {
+          "word": 516,
+          "text": "EVOLVE"
+        },
+        {
+          "word": 517,
+          "text": "ENCYCLOPEDIA"
+        },
+        {
+          "word": 518,
+          "text": "NATURE"
+        },
+        {
+          "word": 519,
+          "text": "CENTER"
+        },
+        {
+          "word": 520,
+          "text": "EGG"
+        },
+        {
+          "word": 521,
+          "text": "LINK"
+        },
+        {
+          "word": 522,
+          "text": "SP. ABILITY"
+        },
+        {
+          "word": 523,
+          "text": "TRAINER"
+        },
+        {
+          "word": 524,
+          "text": "VERSION"
+        },
+        {
+          "word": 525,
+          "text": "POKéNAV"
+        },
+        {
+          "word": 526,
+          "text": "POKéMON"
+        },
+        {
+          "word": 527,
+          "text": "GET"
+        },
+        {
+          "word": 528,
+          "text": "POKéDEX"
+        },
+        {
+          "word": 529,
+          "text": "RUBY"
+        },
+        {
+          "word": 530,
+          "text": "LEVEL"
+        },
+        {
+          "word": 533,
+          "text": "BAG"
+        },
+        {
+          "word": 538,
+          "text": "EMERALD"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "key": "status",
+      "name": "STATUS",
+      "words": [
+        {
+          "word": 1024,
+          "text": "DARK"
+        },
+        {
+          "word": 1025,
+          "text": "STENCH"
+        },
+        {
+          "word": 1026,
+          "text": "THICK FAT"
+        },
+        {
+          "word": 1027,
+          "text": "RAIN DISH"
+        },
+        {
+          "word": 1028,
+          "text": "DRIZZLE"
+        },
+        {
+          "word": 1029,
+          "text": "ARENA TRAP"
+        },
+        {
+          "word": 1030,
+          "text": "INTIMIDATE"
+        },
+        {
+          "word": 1031,
+          "text": "ROCK HEAD"
+        },
+        {
+          "word": 1032,
+          "text": "COLOR"
+        },
+        {
+          "word": 1033,
+          "text": "ALT. COLOR"
+        },
+        {
+          "word": 1034,
+          "text": "ROCK"
+        },
+        {
+          "word": 1035,
+          "text": "BEAUTIFUL"
+        },
+        {
+          "word": 1036,
+          "text": "BEAUTY"
+        },
+        {
+          "word": 1037,
+          "text": "AIR LOCK"
+        },
+        {
+          "word": 1038,
+          "text": "PSYCHIC"
+        },
+        {
+          "word": 1039,
+          "text": "HYPER CUTTER"
+        },
+        {
+          "word": 1040,
+          "text": "FIGHTING"
+        },
+        {
+          "word": 1041,
+          "text": "SHADOW TAG"
+        },
+        {
+          "word": 1042,
+          "text": "SMART"
+        },
+        {
+          "word": 1043,
+          "text": "SMARTNESS"
+        },
+        {
+          "word": 1044,
+          "text": "SPEED BOOST"
+        },
+        {
+          "word": 1045,
+          "text": "COOL"
+        },
+        {
+          "word": 1046,
+          "text": "COOLNESS"
+        },
+        {
+          "word": 1047,
+          "text": "BATTLE ARMOR"
+        },
+        {
+          "word": 1048,
+          "text": "CUTE"
+        },
+        {
+          "word": 1049,
+          "text": "CUTENESS"
+        },
+        {
+          "word": 1050,
+          "text": "STURDY"
+        },
+        {
+          "word": 1051,
+          "text": "SUCTION CUPS"
+        },
+        {
+          "word": 1052,
+          "text": "GRASS"
+        },
+        {
+          "word": 1053,
+          "text": "CLEAR BODY"
+        },
+        {
+          "word": 1054,
+          "text": "TORRENT"
+        },
+        {
+          "word": 1055,
+          "text": "GHOST"
+        },
+        {
+          "word": 1056,
+          "text": "ICE"
+        },
+        {
+          "word": 1057,
+          "text": "GUTS"
+        },
+        {
+          "word": 1058,
+          "text": "ROUGH SKIN"
+        },
+        {
+          "word": 1059,
+          "text": "SHELL ARMOR"
+        },
+        {
+          "word": 1060,
+          "text": "NATURAL CURE"
+        },
+        {
+          "word": 1061,
+          "text": "DAMP"
+        },
+        {
+          "word": 1062,
+          "text": "GROUND"
+        },
+        {
+          "word": 1063,
+          "text": "LIMBER"
+        },
+        {
+          "word": 1064,
+          "text": "MAGNET PULL"
+        },
+        {
+          "word": 1065,
+          "text": "WHITE SMOKE"
+        },
+        {
+          "word": 1066,
+          "text": "SYNCHRONIZE"
+        },
+        {
+          "word": 1067,
+          "text": "OVERGROW"
+        },
+        {
+          "word": 1068,
+          "text": "SWIFT SWIM"
+        },
+        {
+          "word": 1069,
+          "text": "SAND STREAM"
+        },
+        {
+          "word": 1070,
+          "text": "SAND VEIL"
+        },
+        {
+          "word": 1071,
+          "text": "KEEN EYE"
+        },
+        {
+          "word": 1072,
+          "text": "INNER FOCUS"
+        },
+        {
+          "word": 1073,
+          "text": "STATIC"
+        },
+        {
+          "word": 1074,
+          "text": "TYPE"
+        },
+        {
+          "word": 1075,
+          "text": "TOUGH"
+        },
+        {
+          "word": 1076,
+          "text": "TOUGHNESS"
+        },
+        {
+          "word": 1077,
+          "text": "SHED SKIN"
+        },
+        {
+          "word": 1078,
+          "text": "HUGE POWER"
+        },
+        {
+          "word": 1079,
+          "text": "VOLT ABSORB"
+        },
+        {
+          "word": 1080,
+          "text": "WATER ABSORB"
+        },
+        {
+          "word": 1081,
+          "text": "ELECTRIC"
+        },
+        {
+          "word": 1082,
+          "text": "FORECAST"
+        },
+        {
+          "word": 1083,
+          "text": "SERENE GRACE"
+        },
+        {
+          "word": 1084,
+          "text": "POISON"
+        },
+        {
+          "word": 1085,
+          "text": "POISON POINT"
+        },
+        {
+          "word": 1086,
+          "text": "DRAGON"
+        },
+        {
+          "word": 1087,
+          "text": "TRACE"
+        },
+        {
+          "word": 1088,
+          "text": "OBLIVIOUS"
+        },
+        {
+          "word": 1089,
+          "text": "TRUANT"
+        },
+        {
+          "word": 1090,
+          "text": "RUN AWAY"
+        },
+        {
+          "word": 1091,
+          "text": "STICKY HOLD"
+        },
+        {
+          "word": 1092,
+          "text": "CLOUD NINE"
+        },
+        {
+          "word": 1093,
+          "text": "NORMAL"
+        },
+        {
+          "word": 1094,
+          "text": "STEEL"
+        },
+        {
+          "word": 1095,
+          "text": "ILLUMINATE"
+        },
+        {
+          "word": 1096,
+          "text": "EARLY BIRD"
+        },
+        {
+          "word": 1097,
+          "text": "HUSTLE"
+        },
+        {
+          "word": 1098,
+          "text": "SHINE"
+        },
+        {
+          "word": 1099,
+          "text": "FLYING"
+        },
+        {
+          "word": 1100,
+          "text": "DROUGHT"
+        },
+        {
+          "word": 1101,
+          "text": "LIGHTNINGROD"
+        },
+        {
+          "word": 1102,
+          "text": "COMPOUNDEYES"
+        },
+        {
+          "word": 1103,
+          "text": "MARVEL SCALE"
+        },
+        {
+          "word": 1104,
+          "text": "WONDER GUARD"
+        },
+        {
+          "word": 1105,
+          "text": "INSOMNIA"
+        },
+        {
+          "word": 1106,
+          "text": "LEVITATE"
+        },
+        {
+          "word": 1107,
+          "text": "PLUS"
+        },
+        {
+          "word": 1108,
+          "text": "PRESSURE"
+        },
+        {
+          "word": 1109,
+          "text": "LIQUID OOZE"
+        },
+        {
+          "word": 1110,
+          "text": "COLOR CHANGE"
+        },
+        {
+          "word": 1111,
+          "text": "SOUNDPROOF"
+        },
+        {
+          "word": 1112,
+          "text": "EFFECT SPORE"
+        },
+        {
+          "word": 1113,
+          "text": "{PK}RS"
+        },
+        {
+          "word": 1114,
+          "text": "FIRE"
+        },
+        {
+          "word": 1115,
+          "text": "FLAME BODY"
+        },
+        {
+          "word": 1116,
+          "text": "MINUS"
+        },
+        {
+          "word": 1117,
+          "text": "OWN TEMPO"
+        },
+        {
+          "word": 1118,
+          "text": "MAGMA ARMOR"
+        },
+        {
+          "word": 1119,
+          "text": "WATER"
+        },
+        {
+          "word": 1120,
+          "text": "WATER VEIL"
+        },
+        {
+          "word": 1121,
+          "text": "BUG"
+        },
+        {
+          "word": 1122,
+          "text": "SWARM"
+        },
+        {
+          "word": 1123,
+          "text": "CUTE CHARM"
+        },
+        {
+          "word": 1124,
+          "text": "IMMUNITY"
+        },
+        {
+          "word": 1125,
+          "text": "BLAZE"
+        },
+        {
+          "word": 1126,
+          "text": "PICKUP"
+        },
+        {
+          "word": 1127,
+          "text": "PATTERN"
+        },
+        {
+          "word": 1128,
+          "text": "FLASH FIRE"
+        },
+        {
+          "word": 1129,
+          "text": "VITAL SPIRIT"
+        },
+        {
+          "word": 1130,
+          "text": "CHLOROPHYLL"
+        },
+        {
+          "word": 1131,
+          "text": "PURE POWER"
+        },
+        {
+          "word": 1132,
+          "text": "SHIELD DUST"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "key": "battle",
+      "name": "BATTLE",
+      "words": [
+        {
+          "word": 1536,
+          "text": "MATCH UP"
+        },
+        {
+          "word": 1537,
+          "text": "GO"
+        },
+        {
+          "word": 1538,
+          "text": "NO. 1"
+        },
+        {
+          "word": 1539,
+          "text": "DECIDE"
+        },
+        {
+          "word": 1540,
+          "text": "LET ME WIN"
+        },
+        {
+          "word": 1541,
+          "text": "WINS"
+        },
+        {
+          "word": 1542,
+          "text": "WIN"
+        },
+        {
+          "word": 1543,
+          "text": "WON"
+        },
+        {
+          "word": 1544,
+          "text": "IF I WIN"
+        },
+        {
+          "word": 1545,
+          "text": "WHEN I WIN"
+        },
+        {
+          "word": 1546,
+          "text": "CAN'T WIN"
+        },
+        {
+          "word": 1547,
+          "text": "CAN WIN"
+        },
+        {
+          "word": 1548,
+          "text": "NO MATCH"
+        },
+        {
+          "word": 1549,
+          "text": "SPIRIT"
+        },
+        {
+          "word": 1550,
+          "text": "DECIDED"
+        },
+        {
+          "word": 1551,
+          "text": "TRUMP CARD"
+        },
+        {
+          "word": 1552,
+          "text": "TAKE THAT"
+        },
+        {
+          "word": 1553,
+          "text": "COME ON"
+        },
+        {
+          "word": 1554,
+          "text": "ATTACK"
+        },
+        {
+          "word": 1555,
+          "text": "SURRENDER"
+        },
+        {
+          "word": 1556,
+          "text": "GUTSY"
+        },
+        {
+          "word": 1557,
+          "text": "TALENT"
+        },
+        {
+          "word": 1558,
+          "text": "STRATEGY"
+        },
+        {
+          "word": 1559,
+          "text": "SMITE"
+        },
+        {
+          "word": 1560,
+          "text": "MATCH"
+        },
+        {
+          "word": 1561,
+          "text": "VICTORY"
+        },
+        {
+          "word": 1562,
+          "text": "OFFENSIVE"
+        },
+        {
+          "word": 1563,
+          "text": "SENSE"
+        },
+        {
+          "word": 1564,
+          "text": "VERSUS"
+        },
+        {
+          "word": 1565,
+          "text": "FIGHTS"
+        },
+        {
+          "word": 1566,
+          "text": "POWER"
+        },
+        {
+          "word": 1567,
+          "text": "CHALLENGE"
+        },
+        {
+          "word": 1568,
+          "text": "STRONG"
+        },
+        {
+          "word": 1569,
+          "text": "TOO STRONG"
+        },
+        {
+          "word": 1570,
+          "text": "GO EASY"
+        },
+        {
+          "word": 1571,
+          "text": "FOE"
+        },
+        {
+          "word": 1572,
+          "text": "GENIUS"
+        },
+        {
+          "word": 1573,
+          "text": "LEGEND"
+        },
+        {
+          "word": 1574,
+          "text": "ESCAPE"
+        },
+        {
+          "word": 1575,
+          "text": "AIM"
+        },
+        {
+          "word": 1576,
+          "text": "BATTLE"
+        },
+        {
+          "word": 1577,
+          "text": "FIGHT"
+        },
+        {
+          "word": 1578,
+          "text": "RESUSCITATE"
+        },
+        {
+          "word": 1579,
+          "text": "POINTS"
+        },
+        {
+          "word": 1580,
+          "text": "SERIOUS"
+        },
+        {
+          "word": 1581,
+          "text": "GIVE UP"
+        },
+        {
+          "word": 1582,
+          "text": "LOSS"
+        },
+        {
+          "word": 1583,
+          "text": "IF I LOSE"
+        },
+        {
+          "word": 1584,
+          "text": "LOST"
+        },
+        {
+          "word": 1585,
+          "text": "LOSE"
+        },
+        {
+          "word": 1586,
+          "text": "GUARD"
+        },
+        {
+          "word": 1587,
+          "text": "PARTNER"
+        },
+        {
+          "word": 1588,
+          "text": "REJECT"
+        },
+        {
+          "word": 1589,
+          "text": "ACCEPT"
+        },
+        {
+          "word": 1590,
+          "text": "INVINCIBLE"
+        },
+        {
+          "word": 1591,
+          "text": "RECEIVED"
+        },
+        {
+          "word": 1592,
+          "text": "EASY"
+        },
+        {
+          "word": 1593,
+          "text": "WEAK"
+        },
+        {
+          "word": 1594,
+          "text": "TOO WEAK"
+        },
+        {
+          "word": 1595,
+          "text": "PUSHOVER"
+        },
+        {
+          "word": 1596,
+          "text": "LEADER"
+        },
+        {
+          "word": 1597,
+          "text": "RULE"
+        },
+        {
+          "word": 1598,
+          "text": "MOVE"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "key": "greetings",
+      "name": "GREETINGS",
+      "words": [
+        {
+          "word": 2048,
+          "text": "THANKS"
+        },
+        {
+          "word": 2049,
+          "text": "YES"
+        },
+        {
+          "word": 2050,
+          "text": "HERE GOES"
+        },
+        {
+          "word": 2051,
+          "text": "HERE I COME"
+        },
+        {
+          "word": 2052,
+          "text": "HERE IT IS"
+        },
+        {
+          "word": 2053,
+          "text": "YEAH"
+        },
+        {
+          "word": 2054,
+          "text": "WELCOME"
+        },
+        {
+          "word": 2055,
+          "text": "OI"
+        },
+        {
+          "word": 2056,
+          "text": "HOW DO"
+        },
+        {
+          "word": 2057,
+          "text": "CONGRATS"
+        },
+        {
+          "word": 2058,
+          "text": "GIVE ME"
+        },
+        {
+          "word": 2059,
+          "text": "SORRY"
+        },
+        {
+          "word": 2060,
+          "text": "APOLOGIZE"
+        },
+        {
+          "word": 2061,
+          "text": "FORGIVE"
+        },
+        {
+          "word": 2062,
+          "text": "HEY, THERE"
+        },
+        {
+          "word": 2063,
+          "text": "HELLO"
+        },
+        {
+          "word": 2064,
+          "text": "GOOD-BYE"
+        },
+        {
+          "word": 2065,
+          "text": "THANK YOU"
+        },
+        {
+          "word": 2066,
+          "text": "I'VE ARRIVED"
+        },
+        {
+          "word": 2067,
+          "text": "PARDON"
+        },
+        {
+          "word": 2068,
+          "text": "EXCUSE"
+        },
+        {
+          "word": 2069,
+          "text": "SEE YA"
+        },
+        {
+          "word": 2070,
+          "text": "EXCUSE ME"
+        },
+        {
+          "word": 2071,
+          "text": "WELL, THEN"
+        },
+        {
+          "word": 2072,
+          "text": "GO AHEAD"
+        },
+        {
+          "word": 2073,
+          "text": "APPRECIATE"
+        },
+        {
+          "word": 2074,
+          "text": "HEY?"
+        },
+        {
+          "word": 2075,
+          "text": "WHAT'S UP?"
+        },
+        {
+          "word": 2076,
+          "text": "HUH?"
+        },
+        {
+          "word": 2077,
+          "text": "NO"
+        },
+        {
+          "word": 2078,
+          "text": "HI"
+        },
+        {
+          "word": 2079,
+          "text": "YEAH, YEAH"
+        },
+        {
+          "word": 2080,
+          "text": "BYE-BYE"
+        },
+        {
+          "word": 2081,
+          "text": "MEET YOU"
+        },
+        {
+          "word": 2082,
+          "text": "HEY"
+        },
+        {
+          "word": 2083,
+          "text": "SMELL"
+        },
+        {
+          "word": 2084,
+          "text": "LISTENING"
+        },
+        {
+          "word": 2085,
+          "text": "HOO-HAH"
+        },
+        {
+          "word": 2086,
+          "text": "YAHOO"
+        },
+        {
+          "word": 2087,
+          "text": "YO"
+        },
+        {
+          "word": 2088,
+          "text": "COME OVER"
+        },
+        {
+          "word": 2089,
+          "text": "COUNT ON"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "key": "people",
+      "name": "PEOPLE",
+      "words": [
+        {
+          "word": 2560,
+          "text": "OPPONENT"
+        },
+        {
+          "word": 2561,
+          "text": "I"
+        },
+        {
+          "word": 2562,
+          "text": "YOU"
+        },
+        {
+          "word": 2563,
+          "text": "YOURS"
+        },
+        {
+          "word": 2564,
+          "text": "SON"
+        },
+        {
+          "word": 2565,
+          "text": "YOUR"
+        },
+        {
+          "word": 2566,
+          "text": "YOU'RE"
+        },
+        {
+          "word": 2567,
+          "text": "YOU'VE"
+        },
+        {
+          "word": 2568,
+          "text": "MOTHER"
+        },
+        {
+          "word": 2569,
+          "text": "GRANDFATHER"
+        },
+        {
+          "word": 2570,
+          "text": "UNCLE"
+        },
+        {
+          "word": 2571,
+          "text": "FATHER"
+        },
+        {
+          "word": 2572,
+          "text": "BOY"
+        },
+        {
+          "word": 2573,
+          "text": "ADULT"
+        },
+        {
+          "word": 2574,
+          "text": "BROTHER"
+        },
+        {
+          "word": 2575,
+          "text": "SISTER"
+        },
+        {
+          "word": 2576,
+          "text": "GRANDMOTHER"
+        },
+        {
+          "word": 2577,
+          "text": "AUNT"
+        },
+        {
+          "word": 2578,
+          "text": "PARENT"
+        },
+        {
+          "word": 2579,
+          "text": "MAN"
+        },
+        {
+          "word": 2580,
+          "text": "ME"
+        },
+        {
+          "word": 2581,
+          "text": "GIRL"
+        },
+        {
+          "word": 2582,
+          "text": "BABE"
+        },
+        {
+          "word": 2583,
+          "text": "FAMILY"
+        },
+        {
+          "word": 2584,
+          "text": "HER"
+        },
+        {
+          "word": 2585,
+          "text": "HIM"
+        },
+        {
+          "word": 2586,
+          "text": "HE"
+        },
+        {
+          "word": 2587,
+          "text": "PLACE"
+        },
+        {
+          "word": 2588,
+          "text": "DAUGHTER"
+        },
+        {
+          "word": 2589,
+          "text": "HIS"
+        },
+        {
+          "word": 2590,
+          "text": "HE'S"
+        },
+        {
+          "word": 2591,
+          "text": "AREN'T"
+        },
+        {
+          "word": 2592,
+          "text": "SIBLINGS"
+        },
+        {
+          "word": 2593,
+          "text": "KID"
+        },
+        {
+          "word": 2594,
+          "text": "CHILDREN"
+        },
+        {
+          "word": 2595,
+          "text": "MR."
+        },
+        {
+          "word": 2596,
+          "text": "MRS."
+        },
+        {
+          "word": 2597,
+          "text": "MYSELF"
+        },
+        {
+          "word": 2598,
+          "text": "I WAS"
+        },
+        {
+          "word": 2599,
+          "text": "TO ME"
+        },
+        {
+          "word": 2600,
+          "text": "MY"
+        },
+        {
+          "word": 2601,
+          "text": "I AM"
+        },
+        {
+          "word": 2602,
+          "text": "I'VE"
+        },
+        {
+          "word": 2603,
+          "text": "WHO"
+        },
+        {
+          "word": 2604,
+          "text": "SOMEONE"
+        },
+        {
+          "word": 2605,
+          "text": "WHO WAS"
+        },
+        {
+          "word": 2606,
+          "text": "TO WHOM"
+        },
+        {
+          "word": 2607,
+          "text": "WHOSE"
+        },
+        {
+          "word": 2608,
+          "text": "WHO IS"
+        },
+        {
+          "word": 2609,
+          "text": "IT'S"
+        },
+        {
+          "word": 2610,
+          "text": "LADY"
+        },
+        {
+          "word": 2611,
+          "text": "FRIEND"
+        },
+        {
+          "word": 2612,
+          "text": "ALLY"
+        },
+        {
+          "word": 2613,
+          "text": "PERSON"
+        },
+        {
+          "word": 2614,
+          "text": "DUDE"
+        },
+        {
+          "word": 2615,
+          "text": "THEY"
+        },
+        {
+          "word": 2616,
+          "text": "THEY WERE"
+        },
+        {
+          "word": 2617,
+          "text": "TO THEM"
+        },
+        {
+          "word": 2618,
+          "text": "THEIR"
+        },
+        {
+          "word": 2619,
+          "text": "THEY'RE"
+        },
+        {
+          "word": 2620,
+          "text": "THEY'VE"
+        },
+        {
+          "word": 2621,
+          "text": "WE"
+        },
+        {
+          "word": 2622,
+          "text": "BEEN"
+        },
+        {
+          "word": 2623,
+          "text": "TO US"
+        },
+        {
+          "word": 2624,
+          "text": "OUR"
+        },
+        {
+          "word": 2625,
+          "text": "WE'RE"
+        },
+        {
+          "word": 2626,
+          "text": "RIVAL"
+        },
+        {
+          "word": 2627,
+          "text": "WE'VE"
+        },
+        {
+          "word": 2628,
+          "text": "WOMAN"
+        },
+        {
+          "word": 2629,
+          "text": "SHE"
+        },
+        {
+          "word": 2630,
+          "text": "SHE WAS"
+        },
+        {
+          "word": 2631,
+          "text": "TO HER"
+        },
+        {
+          "word": 2632,
+          "text": "HERS"
+        },
+        {
+          "word": 2633,
+          "text": "SHE IS"
+        },
+        {
+          "word": 2634,
+          "text": "SOME"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "key": "voices",
+      "name": "VOICES",
+      "words": [
+        {
+          "word": 3072,
+          "text": "!"
+        },
+        {
+          "word": 3073,
+          "text": "!!"
+        },
+        {
+          "word": 3074,
+          "text": "?!"
+        },
+        {
+          "word": 3075,
+          "text": "?"
+        },
+        {
+          "word": 3076,
+          "text": "…"
+        },
+        {
+          "word": 3077,
+          "text": "…!"
+        },
+        {
+          "word": 3078,
+          "text": "………"
+        },
+        {
+          "word": 3079,
+          "text": "-"
+        },
+        {
+          "word": 3080,
+          "text": "- - -"
+        },
+        {
+          "word": 3081,
+          "text": "UH-OH"
+        },
+        {
+          "word": 3082,
+          "text": "WAAAH"
+        },
+        {
+          "word": 3083,
+          "text": "AHAHA"
+        },
+        {
+          "word": 3084,
+          "text": "OH?"
+        },
+        {
+          "word": 3085,
+          "text": "NOPE"
+        },
+        {
+          "word": 3086,
+          "text": "URGH"
+        },
+        {
+          "word": 3087,
+          "text": "HMM"
+        },
+        {
+          "word": 3088,
+          "text": "WHOAH"
+        },
+        {
+          "word": 3089,
+          "text": "WROOOAAR!"
+        },
+        {
+          "word": 3090,
+          "text": "WOW"
+        },
+        {
+          "word": 3091,
+          "text": "GIGGLE"
+        },
+        {
+          "word": 3092,
+          "text": "SIGH"
+        },
+        {
+          "word": 3093,
+          "text": "UNBELIEVABLE"
+        },
+        {
+          "word": 3094,
+          "text": "CRIES"
+        },
+        {
+          "word": 3095,
+          "text": "AGREE"
+        },
+        {
+          "word": 3096,
+          "text": "EH?"
+        },
+        {
+          "word": 3097,
+          "text": "CRY"
+        },
+        {
+          "word": 3098,
+          "text": "EHEHE"
+        },
+        {
+          "word": 3099,
+          "text": "OI, OI, OI"
+        },
+        {
+          "word": 3100,
+          "text": "OH, YEAH"
+        },
+        {
+          "word": 3101,
+          "text": "OH"
+        },
+        {
+          "word": 3102,
+          "text": "OOPS"
+        },
+        {
+          "word": 3103,
+          "text": "SHOCKED"
+        },
+        {
+          "word": 3104,
+          "text": "EEK"
+        },
+        {
+          "word": 3105,
+          "text": "GRAAAH"
+        },
+        {
+          "word": 3106,
+          "text": "GWAHAHAHA"
+        },
+        {
+          "word": 3107,
+          "text": "WAY"
+        },
+        {
+          "word": 3108,
+          "text": "TCH"
+        },
+        {
+          "word": 3109,
+          "text": "HEHE"
+        },
+        {
+          "word": 3110,
+          "text": "HAH"
+        },
+        {
+          "word": 3111,
+          "text": "YUP"
+        },
+        {
+          "word": 3112,
+          "text": "HAHAHA"
+        },
+        {
+          "word": 3113,
+          "text": "AIYEEH"
+        },
+        {
+          "word": 3114,
+          "text": "HIYAH"
+        },
+        {
+          "word": 3115,
+          "text": "FUFUFU"
+        },
+        {
+          "word": 3116,
+          "text": "LOL"
+        },
+        {
+          "word": 3117,
+          "text": "SNORT"
+        },
+        {
+          "word": 3118,
+          "text": "HUMPH"
+        },
+        {
+          "word": 3119,
+          "text": "HEHEHE"
+        },
+        {
+          "word": 3120,
+          "text": "HEH"
+        },
+        {
+          "word": 3121,
+          "text": "HOHOHO"
+        },
+        {
+          "word": 3122,
+          "text": "UH-HUH"
+        },
+        {
+          "word": 3123,
+          "text": "OH, DEAR"
+        },
+        {
+          "word": 3124,
+          "text": "ARRGH"
+        },
+        {
+          "word": 3125,
+          "text": "MUFUFU"
+        },
+        {
+          "word": 3126,
+          "text": "MMM"
+        },
+        {
+          "word": 3127,
+          "text": "OH-KAY"
+        },
+        {
+          "word": 3128,
+          "text": "OKAY"
+        },
+        {
+          "word": 3129,
+          "text": "LALALA"
+        },
+        {
+          "word": 3130,
+          "text": "YAY"
+        },
+        {
+          "word": 3131,
+          "text": "AWW"
+        },
+        {
+          "word": 3132,
+          "text": "WOWEE"
+        },
+        {
+          "word": 3133,
+          "text": "GWAH"
+        },
+        {
+          "word": 3134,
+          "text": "WAHAHAHA"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "key": "speech",
+      "name": "SPEECH",
+      "words": [
+        {
+          "word": 3584,
+          "text": "LISTEN"
+        },
+        {
+          "word": 3585,
+          "text": "NOT VERY"
+        },
+        {
+          "word": 3586,
+          "text": "MEAN"
+        },
+        {
+          "word": 3587,
+          "text": "LIE"
+        },
+        {
+          "word": 3588,
+          "text": "LAY"
+        },
+        {
+          "word": 3589,
+          "text": "RECOMMEND"
+        },
+        {
+          "word": 3590,
+          "text": "NITWIT"
+        },
+        {
+          "word": 3591,
+          "text": "QUITE"
+        },
+        {
+          "word": 3592,
+          "text": "FROM"
+        },
+        {
+          "word": 3593,
+          "text": "FEELING"
+        },
+        {
+          "word": 3594,
+          "text": "BUT"
+        },
+        {
+          "word": 3595,
+          "text": "HOWEVER"
+        },
+        {
+          "word": 3596,
+          "text": "CASE"
+        },
+        {
+          "word": 3597,
+          "text": "THE"
+        },
+        {
+          "word": 3598,
+          "text": "MISS"
+        },
+        {
+          "word": 3599,
+          "text": "HOW"
+        },
+        {
+          "word": 3600,
+          "text": "HIT"
+        },
+        {
+          "word": 3601,
+          "text": "ENOUGH"
+        },
+        {
+          "word": 3602,
+          "text": "A LOT"
+        },
+        {
+          "word": 3603,
+          "text": "A LITTLE"
+        },
+        {
+          "word": 3604,
+          "text": "ABSOLUTELY"
+        },
+        {
+          "word": 3605,
+          "text": "AND"
+        },
+        {
+          "word": 3606,
+          "text": "ONLY"
+        },
+        {
+          "word": 3607,
+          "text": "AROUND"
+        },
+        {
+          "word": 3608,
+          "text": "PROBABLY"
+        },
+        {
+          "word": 3609,
+          "text": "IF"
+        },
+        {
+          "word": 3610,
+          "text": "VERY"
+        },
+        {
+          "word": 3611,
+          "text": "A TINY BIT"
+        },
+        {
+          "word": 3612,
+          "text": "WILD"
+        },
+        {
+          "word": 3613,
+          "text": "THAT'S"
+        },
+        {
+          "word": 3614,
+          "text": "JUST"
+        },
+        {
+          "word": 3615,
+          "text": "EVEN SO,"
+        },
+        {
+          "word": 3616,
+          "text": "MUST BE"
+        },
+        {
+          "word": 3617,
+          "text": "NATURALLY"
+        },
+        {
+          "word": 3618,
+          "text": "FOR NOW,"
+        },
+        {
+          "word": 3619,
+          "text": "UNDERSTOOD"
+        },
+        {
+          "word": 3620,
+          "text": "JOKING"
+        },
+        {
+          "word": 3621,
+          "text": "READY"
+        },
+        {
+          "word": 3622,
+          "text": "SOMETHING"
+        },
+        {
+          "word": 3623,
+          "text": "SOMEHOW"
+        },
+        {
+          "word": 3624,
+          "text": "ALTHOUGH"
+        },
+        {
+          "word": 3625,
+          "text": "ALSO"
+        },
+        {
+          "word": 3626,
+          "text": "PERFECT"
+        },
+        {
+          "word": 3627,
+          "text": "AS MUCH AS"
+        },
+        {
+          "word": 3628,
+          "text": "REALLY"
+        },
+        {
+          "word": 3629,
+          "text": "TRULY"
+        },
+        {
+          "word": 3630,
+          "text": "SERIOUSLY"
+        },
+        {
+          "word": 3631,
+          "text": "TOTALLY"
+        },
+        {
+          "word": 3632,
+          "text": "UNTIL"
+        },
+        {
+          "word": 3633,
+          "text": "AS IF"
+        },
+        {
+          "word": 3634,
+          "text": "MOOD"
+        },
+        {
+          "word": 3635,
+          "text": "RATHER"
+        },
+        {
+          "word": 3636,
+          "text": "AWFULLY"
+        },
+        {
+          "word": 3637,
+          "text": "MODE"
+        },
+        {
+          "word": 3638,
+          "text": "MORE"
+        },
+        {
+          "word": 3639,
+          "text": "TOO LATE"
+        },
+        {
+          "word": 3640,
+          "text": "FINALLY"
+        },
+        {
+          "word": 3641,
+          "text": "ANY"
+        },
+        {
+          "word": 3642,
+          "text": "INSTEAD"
+        },
+        {
+          "word": 3643,
+          "text": "FANTASTIC"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "key": "endings",
+      "name": "ENDINGS",
+      "words": [
+        {
+          "word": 4096,
+          "text": "WILL"
+        },
+        {
+          "word": 4097,
+          "text": "WILL BE HERE"
+        },
+        {
+          "word": 4098,
+          "text": "OR"
+        },
+        {
+          "word": 4099,
+          "text": "TIMES"
+        },
+        {
+          "word": 4100,
+          "text": "WONDER"
+        },
+        {
+          "word": 4101,
+          "text": "IS IT?"
+        },
+        {
+          "word": 4102,
+          "text": "BE"
+        },
+        {
+          "word": 4103,
+          "text": "GIMME"
+        },
+        {
+          "word": 4104,
+          "text": "COULD"
+        },
+        {
+          "word": 4105,
+          "text": "LIKELY TO"
+        },
+        {
+          "word": 4106,
+          "text": "WOULD"
+        },
+        {
+          "word": 4107,
+          "text": "IS"
+        },
+        {
+          "word": 4108,
+          "text": "ISN'T IT?"
+        },
+        {
+          "word": 4109,
+          "text": "LET'S"
+        },
+        {
+          "word": 4110,
+          "text": "OTHER"
+        },
+        {
+          "word": 4111,
+          "text": "ARE"
+        },
+        {
+          "word": 4112,
+          "text": "WAS"
+        },
+        {
+          "word": 4113,
+          "text": "WERE"
+        },
+        {
+          "word": 4114,
+          "text": "THOSE"
+        },
+        {
+          "word": 4115,
+          "text": "ISN'T"
+        },
+        {
+          "word": 4116,
+          "text": "WON'T"
+        },
+        {
+          "word": 4117,
+          "text": "CAN'T"
+        },
+        {
+          "word": 4118,
+          "text": "CAN"
+        },
+        {
+          "word": 4119,
+          "text": "DON'T"
+        },
+        {
+          "word": 4120,
+          "text": "DO"
+        },
+        {
+          "word": 4121,
+          "text": "DOES"
+        },
+        {
+          "word": 4122,
+          "text": "WHOM"
+        },
+        {
+          "word": 4123,
+          "text": "WHICH"
+        },
+        {
+          "word": 4124,
+          "text": "WASN'T"
+        },
+        {
+          "word": 4125,
+          "text": "WEREN'T"
+        },
+        {
+          "word": 4126,
+          "text": "HAVE"
+        },
+        {
+          "word": 4127,
+          "text": "HAVEN'T"
+        },
+        {
+          "word": 4128,
+          "text": "A"
+        },
+        {
+          "word": 4129,
+          "text": "AN"
+        },
+        {
+          "word": 4130,
+          "text": "NOT"
+        },
+        {
+          "word": 4131,
+          "text": "THERE"
+        },
+        {
+          "word": 4132,
+          "text": "OK?"
+        },
+        {
+          "word": 4133,
+          "text": "SO"
+        },
+        {
+          "word": 4134,
+          "text": "MAYBE"
+        },
+        {
+          "word": 4135,
+          "text": "ABOUT"
+        },
+        {
+          "word": 4136,
+          "text": "OVER"
+        },
+        {
+          "word": 4137,
+          "text": "IT"
+        },
+        {
+          "word": 4138,
+          "text": "ALL"
+        },
+        {
+          "word": 4139,
+          "text": "FOR"
+        },
+        {
+          "word": 4140,
+          "text": "ON"
+        },
+        {
+          "word": 4141,
+          "text": "OFF"
+        },
+        {
+          "word": 4142,
+          "text": "AS"
+        },
+        {
+          "word": 4143,
+          "text": "TO"
+        },
+        {
+          "word": 4144,
+          "text": "WITH"
+        },
+        {
+          "word": 4145,
+          "text": "BETTER"
+        },
+        {
+          "word": 4146,
+          "text": "EVER"
+        },
+        {
+          "word": 4147,
+          "text": "SINCE"
+        },
+        {
+          "word": 4148,
+          "text": "OF"
+        },
+        {
+          "word": 4149,
+          "text": "BELONGS TO"
+        },
+        {
+          "word": 4150,
+          "text": "AT"
+        },
+        {
+          "word": 4151,
+          "text": "IN"
+        },
+        {
+          "word": 4152,
+          "text": "OUT"
+        },
+        {
+          "word": 4153,
+          "text": "TOO"
+        },
+        {
+          "word": 4154,
+          "text": "LIKE"
+        },
+        {
+          "word": 4155,
+          "text": "DID"
+        },
+        {
+          "word": 4156,
+          "text": "DIDN'T"
+        },
+        {
+          "word": 4157,
+          "text": "DOESN'T"
+        },
+        {
+          "word": 4158,
+          "text": "WITHOUT"
+        },
+        {
+          "word": 4159,
+          "text": "AFTER"
+        },
+        {
+          "word": 4160,
+          "text": "BEFORE"
+        },
+        {
+          "word": 4161,
+          "text": "WHILE"
+        },
+        {
+          "word": 4162,
+          "text": "THAN"
+        },
+        {
+          "word": 4163,
+          "text": "ONCE"
+        },
+        {
+          "word": 4164,
+          "text": "ANYWHERE"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "key": "feelings",
+      "name": "FEELINGS",
+      "words": [
+        {
+          "word": 4608,
+          "text": "MEET"
+        },
+        {
+          "word": 4609,
+          "text": "PLAY"
+        },
+        {
+          "word": 4610,
+          "text": "HURRIED"
+        },
+        {
+          "word": 4611,
+          "text": "GOES"
+        },
+        {
+          "word": 4612,
+          "text": "GIDDY"
+        },
+        {
+          "word": 4613,
+          "text": "HAPPY"
+        },
+        {
+          "word": 4614,
+          "text": "HAPPINESS"
+        },
+        {
+          "word": 4615,
+          "text": "EXCITE"
+        },
+        {
+          "word": 4616,
+          "text": "IMPORTANT"
+        },
+        {
+          "word": 4617,
+          "text": "FUNNY"
+        },
+        {
+          "word": 4618,
+          "text": "GOT"
+        },
+        {
+          "word": 4619,
+          "text": "GO HOME"
+        },
+        {
+          "word": 4620,
+          "text": "DISAPPOINTED"
+        },
+        {
+          "word": 4621,
+          "text": "DISAPPOINTS"
+        },
+        {
+          "word": 4622,
+          "text": "SAD"
+        },
+        {
+          "word": 4623,
+          "text": "TRY"
+        },
+        {
+          "word": 4624,
+          "text": "TRIES"
+        },
+        {
+          "word": 4625,
+          "text": "HEARS"
+        },
+        {
+          "word": 4626,
+          "text": "THINK"
+        },
+        {
+          "word": 4627,
+          "text": "HEAR"
+        },
+        {
+          "word": 4628,
+          "text": "WANTS"
+        },
+        {
+          "word": 4629,
+          "text": "MISHEARD"
+        },
+        {
+          "word": 4630,
+          "text": "DISLIKE"
+        },
+        {
+          "word": 4631,
+          "text": "ANGRY"
+        },
+        {
+          "word": 4632,
+          "text": "ANGER"
+        },
+        {
+          "word": 4633,
+          "text": "SCARY"
+        },
+        {
+          "word": 4634,
+          "text": "LONESOME"
+        },
+        {
+          "word": 4635,
+          "text": "DISAPPOINT"
+        },
+        {
+          "word": 4636,
+          "text": "JOY"
+        },
+        {
+          "word": 4637,
+          "text": "GETS"
+        },
+        {
+          "word": 4638,
+          "text": "NEVER"
+        },
+        {
+          "word": 4639,
+          "text": "DARN"
+        },
+        {
+          "word": 4640,
+          "text": "DOWNCAST"
+        },
+        {
+          "word": 4641,
+          "text": "INCREDIBLE"
+        },
+        {
+          "word": 4642,
+          "text": "LIKES"
+        },
+        {
+          "word": 4643,
+          "text": "DISLIKES"
+        },
+        {
+          "word": 4644,
+          "text": "BORING"
+        },
+        {
+          "word": 4645,
+          "text": "CARE"
+        },
+        {
+          "word": 4646,
+          "text": "CARES"
+        },
+        {
+          "word": 4647,
+          "text": "ALL RIGHT"
+        },
+        {
+          "word": 4648,
+          "text": "ADORE"
+        },
+        {
+          "word": 4649,
+          "text": "DISASTER"
+        },
+        {
+          "word": 4650,
+          "text": "ENJOY"
+        },
+        {
+          "word": 4651,
+          "text": "ENJOYS"
+        },
+        {
+          "word": 4652,
+          "text": "EAT"
+        },
+        {
+          "word": 4653,
+          "text": "LACKING"
+        },
+        {
+          "word": 4654,
+          "text": "BAD"
+        },
+        {
+          "word": 4655,
+          "text": "HARD"
+        },
+        {
+          "word": 4656,
+          "text": "TERRIBLE"
+        },
+        {
+          "word": 4657,
+          "text": "SHOULD"
+        },
+        {
+          "word": 4658,
+          "text": "NICE"
+        },
+        {
+          "word": 4659,
+          "text": "DRINK"
+        },
+        {
+          "word": 4660,
+          "text": "SURPRISE"
+        },
+        {
+          "word": 4661,
+          "text": "FEAR"
+        },
+        {
+          "word": 4662,
+          "text": "WANT"
+        },
+        {
+          "word": 4663,
+          "text": "WAIT"
+        },
+        {
+          "word": 4664,
+          "text": "SATISFIED"
+        },
+        {
+          "word": 4665,
+          "text": "SEE"
+        },
+        {
+          "word": 4666,
+          "text": "RARE"
+        },
+        {
+          "word": 4667,
+          "text": "NEGATIVE"
+        },
+        {
+          "word": 4668,
+          "text": "DONE"
+        },
+        {
+          "word": 4669,
+          "text": "DANGER"
+        },
+        {
+          "word": 4670,
+          "text": "DEFEATED"
+        },
+        {
+          "word": 4671,
+          "text": "BEAT"
+        },
+        {
+          "word": 4672,
+          "text": "GREAT"
+        },
+        {
+          "word": 4673,
+          "text": "ROMANTIC"
+        },
+        {
+          "word": 4674,
+          "text": "QUESTION"
+        },
+        {
+          "word": 4675,
+          "text": "UNDERSTAND"
+        },
+        {
+          "word": 4676,
+          "text": "UNDERSTANDS"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "key": "conditions",
+      "name": "CONDITIONS",
+      "words": [
+        {
+          "word": 5120,
+          "text": "HOT"
+        },
+        {
+          "word": 5121,
+          "text": "EXISTS"
+        },
+        {
+          "word": 5122,
+          "text": "EXCESS"
+        },
+        {
+          "word": 5123,
+          "text": "APPROVED"
+        },
+        {
+          "word": 5124,
+          "text": "HAS"
+        },
+        {
+          "word": 5125,
+          "text": "GOOD"
+        },
+        {
+          "word": 5126,
+          "text": "LESS"
+        },
+        {
+          "word": 5127,
+          "text": "MOMENTUM"
+        },
+        {
+          "word": 5128,
+          "text": "GOING"
+        },
+        {
+          "word": 5129,
+          "text": "WEIRD"
+        },
+        {
+          "word": 5130,
+          "text": "BUSY"
+        },
+        {
+          "word": 5131,
+          "text": "TOGETHER"
+        },
+        {
+          "word": 5132,
+          "text": "FULL"
+        },
+        {
+          "word": 5133,
+          "text": "ABSENT"
+        },
+        {
+          "word": 5134,
+          "text": "BEING"
+        },
+        {
+          "word": 5135,
+          "text": "NEED"
+        },
+        {
+          "word": 5136,
+          "text": "TASTY"
+        },
+        {
+          "word": 5137,
+          "text": "SKILLED"
+        },
+        {
+          "word": 5138,
+          "text": "NOISY"
+        },
+        {
+          "word": 5139,
+          "text": "BIG"
+        },
+        {
+          "word": 5140,
+          "text": "LATE"
+        },
+        {
+          "word": 5141,
+          "text": "CLOSE"
+        },
+        {
+          "word": 5142,
+          "text": "DOCILE"
+        },
+        {
+          "word": 5143,
+          "text": "AMUSING"
+        },
+        {
+          "word": 5144,
+          "text": "ENTERTAINING"
+        },
+        {
+          "word": 5145,
+          "text": "PERFECTION"
+        },
+        {
+          "word": 5146,
+          "text": "PRETTY"
+        },
+        {
+          "word": 5147,
+          "text": "HEALTHY"
+        },
+        {
+          "word": 5148,
+          "text": "EXCELLENT"
+        },
+        {
+          "word": 5149,
+          "text": "UPSIDE DOWN"
+        },
+        {
+          "word": 5150,
+          "text": "COLD"
+        },
+        {
+          "word": 5151,
+          "text": "REFRESHING"
+        },
+        {
+          "word": 5152,
+          "text": "UNAVOIDABLE"
+        },
+        {
+          "word": 5153,
+          "text": "MUCH"
+        },
+        {
+          "word": 5154,
+          "text": "OVERWHELMING"
+        },
+        {
+          "word": 5155,
+          "text": "FABULOUS"
+        },
+        {
+          "word": 5156,
+          "text": "ELSE"
+        },
+        {
+          "word": 5157,
+          "text": "EXPENSIVE"
+        },
+        {
+          "word": 5158,
+          "text": "CORRECT"
+        },
+        {
+          "word": 5159,
+          "text": "IMPOSSIBLE"
+        },
+        {
+          "word": 5160,
+          "text": "SMALL"
+        },
+        {
+          "word": 5161,
+          "text": "DIFFERENT"
+        },
+        {
+          "word": 5162,
+          "text": "TIRED"
+        },
+        {
+          "word": 5163,
+          "text": "SKILL"
+        },
+        {
+          "word": 5164,
+          "text": "TOP"
+        },
+        {
+          "word": 5165,
+          "text": "NON-STOP"
+        },
+        {
+          "word": 5166,
+          "text": "PREPOSTEROUS"
+        },
+        {
+          "word": 5167,
+          "text": "NONE"
+        },
+        {
+          "word": 5168,
+          "text": "NOTHING"
+        },
+        {
+          "word": 5169,
+          "text": "NATURAL"
+        },
+        {
+          "word": 5170,
+          "text": "BECOMES"
+        },
+        {
+          "word": 5171,
+          "text": "LUKEWARM"
+        },
+        {
+          "word": 5172,
+          "text": "FAST"
+        },
+        {
+          "word": 5173,
+          "text": "LOW"
+        },
+        {
+          "word": 5174,
+          "text": "AWFUL"
+        },
+        {
+          "word": 5175,
+          "text": "ALONE"
+        },
+        {
+          "word": 5176,
+          "text": "BORED"
+        },
+        {
+          "word": 5177,
+          "text": "SECRET"
+        },
+        {
+          "word": 5178,
+          "text": "MYSTERY"
+        },
+        {
+          "word": 5179,
+          "text": "LACKS"
+        },
+        {
+          "word": 5180,
+          "text": "BEST"
+        },
+        {
+          "word": 5181,
+          "text": "LOUSY"
+        },
+        {
+          "word": 5182,
+          "text": "MISTAKE"
+        },
+        {
+          "word": 5183,
+          "text": "KIND"
+        },
+        {
+          "word": 5184,
+          "text": "WELL"
+        },
+        {
+          "word": 5185,
+          "text": "WEAKENED"
+        },
+        {
+          "word": 5186,
+          "text": "SIMPLE"
+        },
+        {
+          "word": 5187,
+          "text": "SEEMS"
+        },
+        {
+          "word": 5188,
+          "text": "BADLY"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "key": "actions",
+      "name": "ACTIONS",
+      "words": [
+        {
+          "word": 5632,
+          "text": "MEETS"
+        },
+        {
+          "word": 5633,
+          "text": "CONCEDE"
+        },
+        {
+          "word": 5634,
+          "text": "GIVE"
+        },
+        {
+          "word": 5635,
+          "text": "GIVES"
+        },
+        {
+          "word": 5636,
+          "text": "PLAYED"
+        },
+        {
+          "word": 5637,
+          "text": "PLAYS"
+        },
+        {
+          "word": 5638,
+          "text": "COLLECT"
+        },
+        {
+          "word": 5639,
+          "text": "WALKING"
+        },
+        {
+          "word": 5640,
+          "text": "WALKS"
+        },
+        {
+          "word": 5641,
+          "text": "SAYS"
+        },
+        {
+          "word": 5642,
+          "text": "WENT"
+        },
+        {
+          "word": 5643,
+          "text": "SAID"
+        },
+        {
+          "word": 5644,
+          "text": "WAKE UP"
+        },
+        {
+          "word": 5645,
+          "text": "WAKES UP"
+        },
+        {
+          "word": 5646,
+          "text": "ANGERS"
+        },
+        {
+          "word": 5647,
+          "text": "TEACH"
+        },
+        {
+          "word": 5648,
+          "text": "TEACHES"
+        },
+        {
+          "word": 5649,
+          "text": "PLEASE"
+        },
+        {
+          "word": 5650,
+          "text": "LEARN"
+        },
+        {
+          "word": 5651,
+          "text": "CHANGE"
+        },
+        {
+          "word": 5652,
+          "text": "STORY"
+        },
+        {
+          "word": 5653,
+          "text": "TRUST"
+        },
+        {
+          "word": 5654,
+          "text": "LAVISH"
+        },
+        {
+          "word": 5655,
+          "text": "LISTENS"
+        },
+        {
+          "word": 5656,
+          "text": "HEARING"
+        },
+        {
+          "word": 5657,
+          "text": "TRAINS"
+        },
+        {
+          "word": 5658,
+          "text": "CHOOSE"
+        },
+        {
+          "word": 5659,
+          "text": "COME"
+        },
+        {
+          "word": 5660,
+          "text": "CAME"
+        },
+        {
+          "word": 5661,
+          "text": "SEARCH"
+        },
+        {
+          "word": 5662,
+          "text": "MAKE"
+        },
+        {
+          "word": 5663,
+          "text": "CAUSE"
+        },
+        {
+          "word": 5664,
+          "text": "KNOW"
+        },
+        {
+          "word": 5665,
+          "text": "KNOWS"
+        },
+        {
+          "word": 5666,
+          "text": "REFUSE"
+        },
+        {
+          "word": 5667,
+          "text": "STORES"
+        },
+        {
+          "word": 5668,
+          "text": "BRAG"
+        },
+        {
+          "word": 5669,
+          "text": "IGNORANT"
+        },
+        {
+          "word": 5670,
+          "text": "THINKS"
+        },
+        {
+          "word": 5671,
+          "text": "BELIEVE"
+        },
+        {
+          "word": 5672,
+          "text": "SLIDE"
+        },
+        {
+          "word": 5673,
+          "text": "EATS"
+        },
+        {
+          "word": 5674,
+          "text": "USE"
+        },
+        {
+          "word": 5675,
+          "text": "USES"
+        },
+        {
+          "word": 5676,
+          "text": "USING"
+        },
+        {
+          "word": 5677,
+          "text": "COULDN'T"
+        },
+        {
+          "word": 5678,
+          "text": "CAPABLE"
+        },
+        {
+          "word": 5679,
+          "text": "DISAPPEAR"
+        },
+        {
+          "word": 5680,
+          "text": "APPEAR"
+        },
+        {
+          "word": 5681,
+          "text": "THROW"
+        },
+        {
+          "word": 5682,
+          "text": "WORRY"
+        },
+        {
+          "word": 5683,
+          "text": "SLEPT"
+        },
+        {
+          "word": 5684,
+          "text": "SLEEP"
+        },
+        {
+          "word": 5685,
+          "text": "RELEASE"
+        },
+        {
+          "word": 5686,
+          "text": "DRINKS"
+        },
+        {
+          "word": 5687,
+          "text": "RUNS"
+        },
+        {
+          "word": 5688,
+          "text": "RUN"
+        },
+        {
+          "word": 5689,
+          "text": "WORKS"
+        },
+        {
+          "word": 5690,
+          "text": "WORKING"
+        },
+        {
+          "word": 5691,
+          "text": "TALKING"
+        },
+        {
+          "word": 5692,
+          "text": "TALK"
+        },
+        {
+          "word": 5693,
+          "text": "SINK"
+        },
+        {
+          "word": 5694,
+          "text": "SMACK"
+        },
+        {
+          "word": 5695,
+          "text": "PRETEND"
+        },
+        {
+          "word": 5696,
+          "text": "PRAISE"
+        },
+        {
+          "word": 5697,
+          "text": "OVERDO"
+        },
+        {
+          "word": 5698,
+          "text": "SHOW"
+        },
+        {
+          "word": 5699,
+          "text": "LOOKS"
+        },
+        {
+          "word": 5700,
+          "text": "SEES"
+        },
+        {
+          "word": 5701,
+          "text": "SEEK"
+        },
+        {
+          "word": 5702,
+          "text": "OWN"
+        },
+        {
+          "word": 5703,
+          "text": "TAKE"
+        },
+        {
+          "word": 5704,
+          "text": "ALLOW"
+        },
+        {
+          "word": 5705,
+          "text": "FORGET"
+        },
+        {
+          "word": 5706,
+          "text": "FORGETS"
+        },
+        {
+          "word": 5707,
+          "text": "APPEARS"
+        },
+        {
+          "word": 5708,
+          "text": "FAINT"
+        },
+        {
+          "word": 5709,
+          "text": "FAINTED"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "key": "lifestyle",
+      "name": "LIFESTYLE",
+      "words": [
+        {
+          "word": 6144,
+          "text": "CHORES"
+        },
+        {
+          "word": 6145,
+          "text": "HOME"
+        },
+        {
+          "word": 6146,
+          "text": "MONEY"
+        },
+        {
+          "word": 6147,
+          "text": "ALLOWANCE"
+        },
+        {
+          "word": 6148,
+          "text": "BATH"
+        },
+        {
+          "word": 6149,
+          "text": "CONVERSATION"
+        },
+        {
+          "word": 6150,
+          "text": "SCHOOL"
+        },
+        {
+          "word": 6151,
+          "text": "COMMEMORATE"
+        },
+        {
+          "word": 6152,
+          "text": "HABIT"
+        },
+        {
+          "word": 6153,
+          "text": "GROUP"
+        },
+        {
+          "word": 6154,
+          "text": "WORD"
+        },
+        {
+          "word": 6155,
+          "text": "STORE"
+        },
+        {
+          "word": 6156,
+          "text": "SERVICE"
+        },
+        {
+          "word": 6157,
+          "text": "WORK"
+        },
+        {
+          "word": 6158,
+          "text": "SYSTEM"
+        },
+        {
+          "word": 6159,
+          "text": "TRAIN"
+        },
+        {
+          "word": 6160,
+          "text": "CLASS"
+        },
+        {
+          "word": 6161,
+          "text": "LESSONS"
+        },
+        {
+          "word": 6162,
+          "text": "INFORMATION"
+        },
+        {
+          "word": 6163,
+          "text": "LIVING"
+        },
+        {
+          "word": 6164,
+          "text": "TEACHER"
+        },
+        {
+          "word": 6165,
+          "text": "TOURNAMENT"
+        },
+        {
+          "word": 6166,
+          "text": "LETTER"
+        },
+        {
+          "word": 6167,
+          "text": "EVENT"
+        },
+        {
+          "word": 6168,
+          "text": "DIGITAL"
+        },
+        {
+          "word": 6169,
+          "text": "TEST"
+        },
+        {
+          "word": 6170,
+          "text": "DEPT. STORE"
+        },
+        {
+          "word": 6171,
+          "text": "TELEVISION"
+        },
+        {
+          "word": 6172,
+          "text": "PHONE"
+        },
+        {
+          "word": 6173,
+          "text": "ITEM"
+        },
+        {
+          "word": 6174,
+          "text": "NAME"
+        },
+        {
+          "word": 6175,
+          "text": "NEWS"
+        },
+        {
+          "word": 6176,
+          "text": "POPULAR"
+        },
+        {
+          "word": 6177,
+          "text": "PARTY"
+        },
+        {
+          "word": 6178,
+          "text": "STUDY"
+        },
+        {
+          "word": 6179,
+          "text": "MACHINE"
+        },
+        {
+          "word": 6180,
+          "text": "MAIL"
+        },
+        {
+          "word": 6181,
+          "text": "MESSAGE"
+        },
+        {
+          "word": 6182,
+          "text": "PROMISE"
+        },
+        {
+          "word": 6183,
+          "text": "DREAM"
+        },
+        {
+          "word": 6184,
+          "text": "KINDERGARTEN"
+        },
+        {
+          "word": 6185,
+          "text": "LIFE"
+        },
+        {
+          "word": 6186,
+          "text": "RADIO"
+        },
+        {
+          "word": 6187,
+          "text": "RENTAL"
+        },
+        {
+          "word": 6188,
+          "text": "WORLD"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "key": "hobbies",
+      "name": "HOBBIES",
+      "words": [
+        {
+          "word": 6656,
+          "text": "IDOL"
+        },
+        {
+          "word": 6657,
+          "text": "ANIME"
+        },
+        {
+          "word": 6658,
+          "text": "SONG"
+        },
+        {
+          "word": 6659,
+          "text": "MOVIE"
+        },
+        {
+          "word": 6660,
+          "text": "SWEETS"
+        },
+        {
+          "word": 6661,
+          "text": "CHAT"
+        },
+        {
+          "word": 6662,
+          "text": "CHILD'S PLAY"
+        },
+        {
+          "word": 6663,
+          "text": "TOYS"
+        },
+        {
+          "word": 6664,
+          "text": "MUSIC"
+        },
+        {
+          "word": 6665,
+          "text": "CARDS"
+        },
+        {
+          "word": 6666,
+          "text": "SHOPPING"
+        },
+        {
+          "word": 6667,
+          "text": "CAMERA"
+        },
+        {
+          "word": 6668,
+          "text": "VIEWING"
+        },
+        {
+          "word": 6669,
+          "text": "SPECTATOR"
+        },
+        {
+          "word": 6670,
+          "text": "GOURMET"
+        },
+        {
+          "word": 6671,
+          "text": "GAME"
+        },
+        {
+          "word": 6672,
+          "text": "RPG"
+        },
+        {
+          "word": 6673,
+          "text": "COLLECTION"
+        },
+        {
+          "word": 6674,
+          "text": "COMPLETE"
+        },
+        {
+          "word": 6675,
+          "text": "MAGAZINE"
+        },
+        {
+          "word": 6676,
+          "text": "WALK"
+        },
+        {
+          "word": 6677,
+          "text": "BIKE"
+        },
+        {
+          "word": 6678,
+          "text": "HOBBY"
+        },
+        {
+          "word": 6679,
+          "text": "SPORTS"
+        },
+        {
+          "word": 6680,
+          "text": "SOFTWARE"
+        },
+        {
+          "word": 6681,
+          "text": "SONGS"
+        },
+        {
+          "word": 6682,
+          "text": "DIET"
+        },
+        {
+          "word": 6683,
+          "text": "TREASURE"
+        },
+        {
+          "word": 6684,
+          "text": "TRAVEL"
+        },
+        {
+          "word": 6685,
+          "text": "DANCE"
+        },
+        {
+          "word": 6686,
+          "text": "CHANNEL"
+        },
+        {
+          "word": 6687,
+          "text": "MAKING"
+        },
+        {
+          "word": 6688,
+          "text": "FISHING"
+        },
+        {
+          "word": 6689,
+          "text": "DATE"
+        },
+        {
+          "word": 6690,
+          "text": "DESIGN"
+        },
+        {
+          "word": 6691,
+          "text": "LOCOMOTIVE"
+        },
+        {
+          "word": 6692,
+          "text": "PLUSH DOLL"
+        },
+        {
+          "word": 6693,
+          "text": "PC"
+        },
+        {
+          "word": 6694,
+          "text": "FLOWERS"
+        },
+        {
+          "word": 6695,
+          "text": "HERO"
+        },
+        {
+          "word": 6696,
+          "text": "NAP"
+        },
+        {
+          "word": 6697,
+          "text": "HEROINE"
+        },
+        {
+          "word": 6698,
+          "text": "FASHION"
+        },
+        {
+          "word": 6699,
+          "text": "ADVENTURE"
+        },
+        {
+          "word": 6700,
+          "text": "BOARD"
+        },
+        {
+          "word": 6701,
+          "text": "BALL"
+        },
+        {
+          "word": 6702,
+          "text": "BOOK"
+        },
+        {
+          "word": 6703,
+          "text": "FESTIVAL"
+        },
+        {
+          "word": 6704,
+          "text": "COMICS"
+        },
+        {
+          "word": 6705,
+          "text": "HOLIDAY"
+        },
+        {
+          "word": 6706,
+          "text": "PLANS"
+        },
+        {
+          "word": 6707,
+          "text": "TRENDY"
+        },
+        {
+          "word": 6708,
+          "text": "VACATION"
+        },
+        {
+          "word": 6709,
+          "text": "LOOK"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "key": "time",
+      "name": "TIME",
+      "words": [
+        {
+          "word": 7168,
+          "text": "FALL"
+        },
+        {
+          "word": 7169,
+          "text": "MORNING"
+        },
+        {
+          "word": 7170,
+          "text": "TOMORROW"
+        },
+        {
+          "word": 7171,
+          "text": "LAST"
+        },
+        {
+          "word": 7172,
+          "text": "DAY"
+        },
+        {
+          "word": 7173,
+          "text": "SOMETIME"
+        },
+        {
+          "word": 7174,
+          "text": "ALWAYS"
+        },
+        {
+          "word": 7175,
+          "text": "CURRENT"
+        },
+        {
+          "word": 7176,
+          "text": "FOREVER"
+        },
+        {
+          "word": 7177,
+          "text": "DAYS"
+        },
+        {
+          "word": 7178,
+          "text": "END"
+        },
+        {
+          "word": 7179,
+          "text": "TUESDAY"
+        },
+        {
+          "word": 7180,
+          "text": "YESTERDAY"
+        },
+        {
+          "word": 7181,
+          "text": "TODAY"
+        },
+        {
+          "word": 7182,
+          "text": "FRIDAY"
+        },
+        {
+          "word": 7183,
+          "text": "MONDAY"
+        },
+        {
+          "word": 7184,
+          "text": "LATER"
+        },
+        {
+          "word": 7185,
+          "text": "EARLIER"
+        },
+        {
+          "word": 7186,
+          "text": "ANOTHER"
+        },
+        {
+          "word": 7187,
+          "text": "TIME"
+        },
+        {
+          "word": 7188,
+          "text": "FINISH"
+        },
+        {
+          "word": 7189,
+          "text": "WEDNESDAY"
+        },
+        {
+          "word": 7190,
+          "text": "SOON"
+        },
+        {
+          "word": 7191,
+          "text": "START"
+        },
+        {
+          "word": 7192,
+          "text": "MONTH"
+        },
+        {
+          "word": 7193,
+          "text": "STOP"
+        },
+        {
+          "word": 7194,
+          "text": "NOW"
+        },
+        {
+          "word": 7195,
+          "text": "FINAL"
+        },
+        {
+          "word": 7196,
+          "text": "NEXT"
+        },
+        {
+          "word": 7197,
+          "text": "AGE"
+        },
+        {
+          "word": 7198,
+          "text": "SATURDAY"
+        },
+        {
+          "word": 7199,
+          "text": "SUMMER"
+        },
+        {
+          "word": 7200,
+          "text": "SUNDAY"
+        },
+        {
+          "word": 7201,
+          "text": "BEGINNING"
+        },
+        {
+          "word": 7202,
+          "text": "SPRING"
+        },
+        {
+          "word": 7203,
+          "text": "DAYTIME"
+        },
+        {
+          "word": 7204,
+          "text": "WINTER"
+        },
+        {
+          "word": 7205,
+          "text": "DAILY"
+        },
+        {
+          "word": 7206,
+          "text": "OLDEN"
+        },
+        {
+          "word": 7207,
+          "text": "ALMOST"
+        },
+        {
+          "word": 7208,
+          "text": "NEARLY"
+        },
+        {
+          "word": 7209,
+          "text": "THURSDAY"
+        },
+        {
+          "word": 7210,
+          "text": "NIGHTTIME"
+        },
+        {
+          "word": 7211,
+          "text": "NIGHT"
+        },
+        {
+          "word": 7212,
+          "text": "WEEK"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "key": "misc",
+      "name": "MISC.",
+      "words": [
+        {
+          "word": 7680,
+          "text": "HIGHS"
+        },
+        {
+          "word": 7681,
+          "text": "LOWS"
+        },
+        {
+          "word": 7682,
+          "text": "UM"
+        },
+        {
+          "word": 7683,
+          "text": "REAR"
+        },
+        {
+          "word": 7684,
+          "text": "THINGS"
+        },
+        {
+          "word": 7685,
+          "text": "THING"
+        },
+        {
+          "word": 7686,
+          "text": "BELOW"
+        },
+        {
+          "word": 7687,
+          "text": "ABOVE"
+        },
+        {
+          "word": 7688,
+          "text": "BACK"
+        },
+        {
+          "word": 7689,
+          "text": "HIGH"
+        },
+        {
+          "word": 7690,
+          "text": "HERE"
+        },
+        {
+          "word": 7691,
+          "text": "INSIDE"
+        },
+        {
+          "word": 7692,
+          "text": "OUTSIDE"
+        },
+        {
+          "word": 7693,
+          "text": "BESIDE"
+        },
+        {
+          "word": 7694,
+          "text": "THIS IS IT!"
+        },
+        {
+          "word": 7695,
+          "text": "THIS"
+        },
+        {
+          "word": 7696,
+          "text": "EVERY"
+        },
+        {
+          "word": 7697,
+          "text": "THESE"
+        },
+        {
+          "word": 7698,
+          "text": "THESE WERE"
+        },
+        {
+          "word": 7699,
+          "text": "DOWN"
+        },
+        {
+          "word": 7700,
+          "text": "THAT"
+        },
+        {
+          "word": 7701,
+          "text": "THOSE ARE"
+        },
+        {
+          "word": 7702,
+          "text": "THOSE WERE"
+        },
+        {
+          "word": 7703,
+          "text": "THAT'S IT!"
+        },
+        {
+          "word": 7704,
+          "text": "AM"
+        },
+        {
+          "word": 7705,
+          "text": "THAT WAS"
+        },
+        {
+          "word": 7706,
+          "text": "FRONT"
+        },
+        {
+          "word": 7707,
+          "text": "UP"
+        },
+        {
+          "word": 7708,
+          "text": "CHOICE"
+        },
+        {
+          "word": 7709,
+          "text": "FAR"
+        },
+        {
+          "word": 7710,
+          "text": "AWAY"
+        },
+        {
+          "word": 7711,
+          "text": "NEAR"
+        },
+        {
+          "word": 7712,
+          "text": "WHERE"
+        },
+        {
+          "word": 7713,
+          "text": "WHEN"
+        },
+        {
+          "word": 7714,
+          "text": "WHAT"
+        },
+        {
+          "word": 7715,
+          "text": "DEEP"
+        },
+        {
+          "word": 7716,
+          "text": "SHALLOW"
+        },
+        {
+          "word": 7717,
+          "text": "WHY"
+        },
+        {
+          "word": 7718,
+          "text": "CONFUSED"
+        },
+        {
+          "word": 7719,
+          "text": "OPPOSITE"
+        },
+        {
+          "word": 7720,
+          "text": "LEFT"
+        },
+        {
+          "word": 7721,
+          "text": "RIGHT"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "key": "adjectives",
+      "name": "ADJECTIVES",
+      "words": [
+        {
+          "word": 8192,
+          "text": "WANDERING"
+        },
+        {
+          "word": 8193,
+          "text": "RICKETY"
+        },
+        {
+          "word": 8194,
+          "text": "ROCK-SOLID"
+        },
+        {
+          "word": 8195,
+          "text": "HUNGRY"
+        },
+        {
+          "word": 8196,
+          "text": "TIGHT"
+        },
+        {
+          "word": 8197,
+          "text": "TICKLISH"
+        },
+        {
+          "word": 8198,
+          "text": "TWIRLING"
+        },
+        {
+          "word": 8199,
+          "text": "SPIRALING"
+        },
+        {
+          "word": 8200,
+          "text": "THIRSTY"
+        },
+        {
+          "word": 8201,
+          "text": "LOLLING"
+        },
+        {
+          "word": 8202,
+          "text": "SILKY"
+        },
+        {
+          "word": 8203,
+          "text": "SADLY"
+        },
+        {
+          "word": 8204,
+          "text": "HOPELESS"
+        },
+        {
+          "word": 8205,
+          "text": "USELESS"
+        },
+        {
+          "word": 8206,
+          "text": "DROOLING"
+        },
+        {
+          "word": 8207,
+          "text": "EXCITING"
+        },
+        {
+          "word": 8208,
+          "text": "THICK"
+        },
+        {
+          "word": 8209,
+          "text": "SMOOTH"
+        },
+        {
+          "word": 8210,
+          "text": "SLIMY"
+        },
+        {
+          "word": 8211,
+          "text": "THIN"
+        },
+        {
+          "word": 8212,
+          "text": "BREAK"
+        },
+        {
+          "word": 8213,
+          "text": "VORACIOUS"
+        },
+        {
+          "word": 8214,
+          "text": "SCATTER"
+        },
+        {
+          "word": 8215,
+          "text": "AWESOME"
+        },
+        {
+          "word": 8216,
+          "text": "WIMPY"
+        },
+        {
+          "word": 8217,
+          "text": "WOBBLY"
+        },
+        {
+          "word": 8218,
+          "text": "SHAKY"
+        },
+        {
+          "word": 8219,
+          "text": "RIPPED"
+        },
+        {
+          "word": 8220,
+          "text": "SHREDDED"
+        },
+        {
+          "word": 8221,
+          "text": "INCREASING"
+        },
+        {
+          "word": 8222,
+          "text": "YET"
+        },
+        {
+          "word": 8223,
+          "text": "DESTROYED"
+        },
+        {
+          "word": 8224,
+          "text": "FIERY"
+        },
+        {
+          "word": 8225,
+          "text": "LOVEY-DOVEY"
+        },
+        {
+          "word": 8226,
+          "text": "HAPPILY"
+        },
+        {
+          "word": 8227,
+          "text": "ANTICIPATION"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "key": "events",
+      "name": "EVENTS",
+      "words": [
+        {
+          "word": 8704,
+          "text": "APPEAL"
+        },
+        {
+          "word": 8705,
+          "text": "EVENTS"
+        },
+        {
+          "word": 8706,
+          "text": "STAY-AT-HOME"
+        },
+        {
+          "word": 8707,
+          "text": "BERRY"
+        },
+        {
+          "word": 8708,
+          "text": "CONTEST"
+        },
+        {
+          "word": 8709,
+          "text": "MC"
+        },
+        {
+          "word": 8710,
+          "text": "JUDGE"
+        },
+        {
+          "word": 8711,
+          "text": "SUPER"
+        },
+        {
+          "word": 8712,
+          "text": "STAGE"
+        },
+        {
+          "word": 8713,
+          "text": "HALL OF FAME"
+        },
+        {
+          "word": 8714,
+          "text": "EVOLUTION"
+        },
+        {
+          "word": 8715,
+          "text": "HYPER"
+        },
+        {
+          "word": 8716,
+          "text": "BATTLE TOWER"
+        },
+        {
+          "word": 8717,
+          "text": "LEADERS"
+        },
+        {
+          "word": 8718,
+          "text": "BATTLE ROOM"
+        },
+        {
+          "word": 8719,
+          "text": "HIDDEN"
+        },
+        {
+          "word": 8720,
+          "text": "SECRET BASE"
+        },
+        {
+          "word": 8721,
+          "text": "BLEND"
+        },
+        {
+          "word": 8722,
+          "text": "{POKEBLOCK}"
+        },
+        {
+          "word": 8723,
+          "text": "MASTER"
+        },
+        {
+          "word": 8724,
+          "text": "RANK"
+        },
+        {
+          "word": 8725,
+          "text": "RIBBON"
+        },
+        {
+          "word": 8726,
+          "text": "CRUSH"
+        },
+        {
+          "word": 8727,
+          "text": "DIRECT"
+        },
+        {
+          "word": 8728,
+          "text": "TOWER"
+        },
+        {
+          "word": 8729,
+          "text": "UNION"
+        },
+        {
+          "word": 8730,
+          "text": "ROOM"
+        },
+        {
+          "word": 8731,
+          "text": "WIRELESS"
+        },
+        {
+          "word": 8732,
+          "text": "FRONTIER"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "key": "move_1",
+      "name": "MOVE 1",
+      "words": [
+        {
+          "word": 9216,
+          "text": "ABSORB"
+        },
+        {
+          "word": 9217,
+          "text": "AEROBLAST"
+        },
+        {
+          "word": 9218,
+          "text": "AGILITY"
+        },
+        {
+          "word": 9219,
+          "text": "AIR CUTTER"
+        },
+        {
+          "word": 9220,
+          "text": "ANCIENT POWER"
+        },
+        {
+          "word": 9221,
+          "text": "AROMATHERAPY"
+        },
+        {
+          "word": 9222,
+          "text": "ASTONISH"
+        },
+        {
+          "word": 9223,
+          "text": "AURORA BEAM"
+        },
+        {
+          "word": 9224,
+          "text": "BIDE"
+        },
+        {
+          "word": 9225,
+          "text": "BIND"
+        },
+        {
+          "word": 9226,
+          "text": "BITE"
+        },
+        {
+          "word": 9227,
+          "text": "BRICK BREAK"
+        },
+        {
+          "word": 9228,
+          "text": "BUBBLE"
+        },
+        {
+          "word": 9229,
+          "text": "CHARGE"
+        },
+        {
+          "word": 9230,
+          "text": "CHARM"
+        },
+        {
+          "word": 9231,
+          "text": "CLAMP"
+        },
+        {
+          "word": 9232,
+          "text": "CONFUSE RAY"
+        },
+        {
+          "word": 9233,
+          "text": "CONSTRICT"
+        },
+        {
+          "word": 9234,
+          "text": "COSMIC POWER"
+        },
+        {
+          "word": 9235,
+          "text": "COUNTER"
+        },
+        {
+          "word": 9236,
+          "text": "CRABHAMMER"
+        },
+        {
+          "word": 9237,
+          "text": "CROSS CHOP"
+        },
+        {
+          "word": 9238,
+          "text": "CRUNCH"
+        },
+        {
+          "word": 9239,
+          "text": "CUT"
+        },
+        {
+          "word": 9240,
+          "text": "DIG"
+        },
+        {
+          "word": 9241,
+          "text": "DISABLE"
+        },
+        {
+          "word": 9242,
+          "text": "DOUBLE TEAM"
+        },
+        {
+          "word": 9243,
+          "text": "DOUBLE-EDGE"
+        },
+        {
+          "word": 9244,
+          "text": "DOUBLE SLAP"
+        },
+        {
+          "word": 9245,
+          "text": "EARTHQUAKE"
+        },
+        {
+          "word": 9246,
+          "text": "ENCORE"
+        },
+        {
+          "word": 9247,
+          "text": "ENDEAVOR"
+        },
+        {
+          "word": 9248,
+          "text": "ENDURE"
+        },
+        {
+          "word": 9249,
+          "text": "EXTRASENSORY"
+        },
+        {
+          "word": 9250,
+          "text": "EXTREME SPEED"
+        },
+        {
+          "word": 9251,
+          "text": "FACADE"
+        },
+        {
+          "word": 9252,
+          "text": "FAKE TEARS"
+        },
+        {
+          "word": 9253,
+          "text": "FISSURE"
+        },
+        {
+          "word": 9254,
+          "text": "FLAIL"
+        },
+        {
+          "word": 9255,
+          "text": "FLAME WHEEL"
+        },
+        {
+          "word": 9256,
+          "text": "FLAMETHROWER"
+        },
+        {
+          "word": 9257,
+          "text": "FLATTER"
+        },
+        {
+          "word": 9258,
+          "text": "FLY"
+        },
+        {
+          "word": 9259,
+          "text": "FOCUS ENERGY"
+        },
+        {
+          "word": 9260,
+          "text": "FOCUS PUNCH"
+        },
+        {
+          "word": 9261,
+          "text": "FOLLOW ME"
+        },
+        {
+          "word": 9262,
+          "text": "GIGA DRAIN"
+        },
+        {
+          "word": 9263,
+          "text": "GRASS WHISTLE"
+        },
+        {
+          "word": 9264,
+          "text": "GROWTH"
+        },
+        {
+          "word": 9265,
+          "text": "GRUDGE"
+        },
+        {
+          "word": 9266,
+          "text": "GUST"
+        },
+        {
+          "word": 9267,
+          "text": "HAIL"
+        },
+        {
+          "word": 9268,
+          "text": "HARDEN"
+        },
+        {
+          "word": 9269,
+          "text": "HAZE"
+        },
+        {
+          "word": 9270,
+          "text": "HEADBUTT"
+        },
+        {
+          "word": 9271,
+          "text": "HEAL BELL"
+        },
+        {
+          "word": 9272,
+          "text": "HYPNOSIS"
+        },
+        {
+          "word": 9273,
+          "text": "ICE BALL"
+        },
+        {
+          "word": 9274,
+          "text": "ICY WIND"
+        },
+        {
+          "word": 9275,
+          "text": "IRON TAIL"
+        },
+        {
+          "word": 9276,
+          "text": "KARATE CHOP"
+        },
+        {
+          "word": 9277,
+          "text": "KINESIS"
+        },
+        {
+          "word": 9278,
+          "text": "LEECH LIFE"
+        },
+        {
+          "word": 9279,
+          "text": "LICK"
+        },
+        {
+          "word": 9280,
+          "text": "LOVELY KISS"
+        },
+        {
+          "word": 9281,
+          "text": "LOW KICK"
+        },
+        {
+          "word": 9282,
+          "text": "MEAN LOOK"
+        },
+        {
+          "word": 9283,
+          "text": "MEMENTO"
+        },
+        {
+          "word": 9284,
+          "text": "METAL SOUND"
+        },
+        {
+          "word": 9285,
+          "text": "METEOR MASH"
+        },
+        {
+          "word": 9286,
+          "text": "MIND READER"
+        },
+        {
+          "word": 9287,
+          "text": "MIRROR MOVE"
+        },
+        {
+          "word": 9288,
+          "text": "MIST"
+        },
+        {
+          "word": 9289,
+          "text": "MORNING SUN"
+        },
+        {
+          "word": 9290,
+          "text": "NATURE POWER"
+        },
+        {
+          "word": 9291,
+          "text": "NIGHTMARE"
+        },
+        {
+          "word": 9292,
+          "text": "OCTAZOOKA"
+        },
+        {
+          "word": 9293,
+          "text": "ODOR SLEUTH"
+        },
+        {
+          "word": 9294,
+          "text": "OUTRAGE"
+        },
+        {
+          "word": 9295,
+          "text": "OVERHEAT"
+        },
+        {
+          "word": 9296,
+          "text": "PAIN SPLIT"
+        },
+        {
+          "word": 9297,
+          "text": "POWDER SNOW"
+        },
+        {
+          "word": 9298,
+          "text": "PSYBEAM"
+        },
+        {
+          "word": 9299,
+          "text": "PSYCH UP"
+        },
+        {
+          "word": 9300,
+          "text": "PSYCHIC"
+        },
+        {
+          "word": 9301,
+          "text": "PSYCHO BOOST"
+        },
+        {
+          "word": 9302,
+          "text": "PSYWAVE"
+        },
+        {
+          "word": 9303,
+          "text": "PURSUIT"
+        },
+        {
+          "word": 9304,
+          "text": "RAGE"
+        },
+        {
+          "word": 9305,
+          "text": "RAIN DANCE"
+        },
+        {
+          "word": 9306,
+          "text": "RAPID SPIN"
+        },
+        {
+          "word": 9307,
+          "text": "RAZOR WIND"
+        },
+        {
+          "word": 9308,
+          "text": "RECOVER"
+        },
+        {
+          "word": 9309,
+          "text": "RETURN"
+        },
+        {
+          "word": 9310,
+          "text": "REVERSAL"
+        },
+        {
+          "word": 9311,
+          "text": "ROCK SLIDE"
+        },
+        {
+          "word": 9312,
+          "text": "ROCK SMASH"
+        },
+        {
+          "word": 9313,
+          "text": "ROCK THROW"
+        },
+        {
+          "word": 9314,
+          "text": "ROCK TOMB"
+        },
+        {
+          "word": 9315,
+          "text": "ROLLOUT"
+        },
+        {
+          "word": 9316,
+          "text": "SACRED FIRE"
+        },
+        {
+          "word": 9317,
+          "text": "SAFEGUARD"
+        },
+        {
+          "word": 9318,
+          "text": "SAND TOMB"
+        },
+        {
+          "word": 9319,
+          "text": "SAND ATTACK"
+        },
+        {
+          "word": 9320,
+          "text": "SANDSTORM"
+        },
+        {
+          "word": 9321,
+          "text": "SCARY FACE"
+        },
+        {
+          "word": 9322,
+          "text": "SCREECH"
+        },
+        {
+          "word": 9323,
+          "text": "SELF-DESTRUCT"
+        },
+        {
+          "word": 9324,
+          "text": "SHADOW BALL"
+        },
+        {
+          "word": 9325,
+          "text": "SHADOW PUNCH"
+        },
+        {
+          "word": 9326,
+          "text": "SHARPEN"
+        },
+        {
+          "word": 9327,
+          "text": "SHEER COLD"
+        },
+        {
+          "word": 9328,
+          "text": "SIGNAL BEAM"
+        },
+        {
+          "word": 9329,
+          "text": "SILVER WIND"
+        },
+        {
+          "word": 9330,
+          "text": "SING"
+        },
+        {
+          "word": 9331,
+          "text": "SKETCH"
+        },
+        {
+          "word": 9332,
+          "text": "SKILL SWAP"
+        },
+        {
+          "word": 9333,
+          "text": "SKY ATTACK"
+        },
+        {
+          "word": 9334,
+          "text": "SKY UPPERCUT"
+        },
+        {
+          "word": 9335,
+          "text": "SLASH"
+        },
+        {
+          "word": 9336,
+          "text": "SMELLING SALTS"
+        },
+        {
+          "word": 9337,
+          "text": "SMOG"
+        },
+        {
+          "word": 9338,
+          "text": "SMOKESCREEN"
+        },
+        {
+          "word": 9339,
+          "text": "SNORE"
+        },
+        {
+          "word": 9340,
+          "text": "SOLAR BEAM"
+        },
+        {
+          "word": 9341,
+          "text": "SONIC BOOM"
+        },
+        {
+          "word": 9342,
+          "text": "SPARK"
+        },
+        {
+          "word": 9343,
+          "text": "SPIDER WEB"
+        },
+        {
+          "word": 9344,
+          "text": "SPITE"
+        },
+        {
+          "word": 9345,
+          "text": "SPORE"
+        },
+        {
+          "word": 9346,
+          "text": "STRENGTH"
+        },
+        {
+          "word": 9347,
+          "text": "STRING SHOT"
+        },
+        {
+          "word": 9348,
+          "text": "STUN SPORE"
+        },
+        {
+          "word": 9349,
+          "text": "SUBMISSION"
+        },
+        {
+          "word": 9350,
+          "text": "SUPER FANG"
+        },
+        {
+          "word": 9351,
+          "text": "SWAGGER"
+        },
+        {
+          "word": 9352,
+          "text": "SWEET SCENT"
+        },
+        {
+          "word": 9353,
+          "text": "SWIFT"
+        },
+        {
+          "word": 9354,
+          "text": "SYNTHESIS"
+        },
+        {
+          "word": 9355,
+          "text": "TAIL WHIP"
+        },
+        {
+          "word": 9356,
+          "text": "THRASH"
+        },
+        {
+          "word": 9357,
+          "text": "THUNDER"
+        },
+        {
+          "word": 9358,
+          "text": "THUNDERBOLT"
+        },
+        {
+          "word": 9359,
+          "text": "THUNDER PUNCH"
+        },
+        {
+          "word": 9360,
+          "text": "TICKLE"
+        },
+        {
+          "word": 9361,
+          "text": "TORMENT"
+        },
+        {
+          "word": 9362,
+          "text": "UPROAR"
+        },
+        {
+          "word": 9363,
+          "text": "VITAL THROW"
+        },
+        {
+          "word": 9364,
+          "text": "WATER SPOUT"
+        },
+        {
+          "word": 9365,
+          "text": "WEATHER BALL"
+        },
+        {
+          "word": 9366,
+          "text": "WHIRLPOOL"
+        },
+        {
+          "word": 9367,
+          "text": "WILL-O-WISP"
+        },
+        {
+          "word": 9368,
+          "text": "WITHDRAW"
+        },
+        {
+          "word": 9369,
+          "text": "YAWN"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "key": "move_2",
+      "name": "MOVE 2",
+      "words": [
+        {
+          "word": 9728,
+          "text": "ACID"
+        },
+        {
+          "word": 9729,
+          "text": "ACID ARMOR"
+        },
+        {
+          "word": 9730,
+          "text": "AERIAL ACE"
+        },
+        {
+          "word": 9731,
+          "text": "AMNESIA"
+        },
+        {
+          "word": 9732,
+          "text": "ARM THRUST"
+        },
+        {
+          "word": 9733,
+          "text": "ASSIST"
+        },
+        {
+          "word": 9734,
+          "text": "ATTRACT"
+        },
+        {
+          "word": 9735,
+          "text": "BARRAGE"
+        },
+        {
+          "word": 9736,
+          "text": "BARRIER"
+        },
+        {
+          "word": 9737,
+          "text": "BATON PASS"
+        },
+        {
+          "word": 9738,
+          "text": "BEAT UP"
+        },
+        {
+          "word": 9739,
+          "text": "BELLY DRUM"
+        },
+        {
+          "word": 9740,
+          "text": "BLAST BURN"
+        },
+        {
+          "word": 9741,
+          "text": "BLAZE KICK"
+        },
+        {
+          "word": 9742,
+          "text": "BLIZZARD"
+        },
+        {
+          "word": 9743,
+          "text": "BLOCK"
+        },
+        {
+          "word": 9744,
+          "text": "BODY SLAM"
+        },
+        {
+          "word": 9745,
+          "text": "BONE CLUB"
+        },
+        {
+          "word": 9746,
+          "text": "BONE RUSH"
+        },
+        {
+          "word": 9747,
+          "text": "BONEMERANG"
+        },
+        {
+          "word": 9748,
+          "text": "BOUNCE"
+        },
+        {
+          "word": 9749,
+          "text": "BUBBLE BEAM"
+        },
+        {
+          "word": 9750,
+          "text": "BULK UP"
+        },
+        {
+          "word": 9751,
+          "text": "BULLET SEED"
+        },
+        {
+          "word": 9752,
+          "text": "CALM MIND"
+        },
+        {
+          "word": 9753,
+          "text": "CAMOUFLAGE"
+        },
+        {
+          "word": 9754,
+          "text": "COMET PUNCH"
+        },
+        {
+          "word": 9755,
+          "text": "CONFUSION"
+        },
+        {
+          "word": 9756,
+          "text": "CONVERSION"
+        },
+        {
+          "word": 9757,
+          "text": "CONVERSION 2"
+        },
+        {
+          "word": 9758,
+          "text": "COTTON SPORE"
+        },
+        {
+          "word": 9759,
+          "text": "COVET"
+        },
+        {
+          "word": 9760,
+          "text": "CRUSH CLAW"
+        },
+        {
+          "word": 9761,
+          "text": "CURSE"
+        },
+        {
+          "word": 9762,
+          "text": "DEFENSE CURL"
+        },
+        {
+          "word": 9763,
+          "text": "DESTINY BOND"
+        },
+        {
+          "word": 9764,
+          "text": "DETECT"
+        },
+        {
+          "word": 9765,
+          "text": "DIVE"
+        },
+        {
+          "word": 9766,
+          "text": "DIZZY PUNCH"
+        },
+        {
+          "word": 9767,
+          "text": "DOOM DESIRE"
+        },
+        {
+          "word": 9768,
+          "text": "DOUBLE KICK"
+        },
+        {
+          "word": 9769,
+          "text": "DRAGON CLAW"
+        },
+        {
+          "word": 9770,
+          "text": "DRAGON DANCE"
+        },
+        {
+          "word": 9771,
+          "text": "DRAGON RAGE"
+        },
+        {
+          "word": 9772,
+          "text": "DRAGON BREATH"
+        },
+        {
+          "word": 9773,
+          "text": "DREAM EATER"
+        },
+        {
+          "word": 9774,
+          "text": "DRILL PECK"
+        },
+        {
+          "word": 9775,
+          "text": "DYNAMIC PUNCH"
+        },
+        {
+          "word": 9776,
+          "text": "EGG BOMB"
+        },
+        {
+          "word": 9777,
+          "text": "EMBER"
+        },
+        {
+          "word": 9778,
+          "text": "ERUPTION"
+        },
+        {
+          "word": 9779,
+          "text": "EXPLOSION"
+        },
+        {
+          "word": 9780,
+          "text": "FEINT ATTACK"
+        },
+        {
+          "word": 9781,
+          "text": "FAKE OUT"
+        },
+        {
+          "word": 9782,
+          "text": "FALSE SWIPE"
+        },
+        {
+          "word": 9783,
+          "text": "FEATHER DANCE"
+        },
+        {
+          "word": 9784,
+          "text": "FIRE BLAST"
+        },
+        {
+          "word": 9785,
+          "text": "FIRE PUNCH"
+        },
+        {
+          "word": 9786,
+          "text": "FIRE SPIN"
+        },
+        {
+          "word": 9787,
+          "text": "FLASH"
+        },
+        {
+          "word": 9788,
+          "text": "FORESIGHT"
+        },
+        {
+          "word": 9789,
+          "text": "FRENZY PLANT"
+        },
+        {
+          "word": 9790,
+          "text": "FRUSTRATION"
+        },
+        {
+          "word": 9791,
+          "text": "FURY ATTACK"
+        },
+        {
+          "word": 9792,
+          "text": "FURY CUTTER"
+        },
+        {
+          "word": 9793,
+          "text": "FURY SWIPES"
+        },
+        {
+          "word": 9794,
+          "text": "FUTURE SIGHT"
+        },
+        {
+          "word": 9795,
+          "text": "GLARE"
+        },
+        {
+          "word": 9796,
+          "text": "GROWL"
+        },
+        {
+          "word": 9797,
+          "text": "GUILLOTINE"
+        },
+        {
+          "word": 9798,
+          "text": "HEAT WAVE"
+        },
+        {
+          "word": 9799,
+          "text": "HELPING HAND"
+        },
+        {
+          "word": 9800,
+          "text": "HIGH JUMP KICK"
+        },
+        {
+          "word": 9801,
+          "text": "HIDDEN POWER"
+        },
+        {
+          "word": 9802,
+          "text": "HORN ATTACK"
+        },
+        {
+          "word": 9803,
+          "text": "HORN DRILL"
+        },
+        {
+          "word": 9804,
+          "text": "HOWL"
+        },
+        {
+          "word": 9805,
+          "text": "HYDRO CANNON"
+        },
+        {
+          "word": 9806,
+          "text": "HYDRO PUMP"
+        },
+        {
+          "word": 9807,
+          "text": "HYPER BEAM"
+        },
+        {
+          "word": 9808,
+          "text": "HYPER FANG"
+        },
+        {
+          "word": 9809,
+          "text": "HYPER VOICE"
+        },
+        {
+          "word": 9810,
+          "text": "ICE BEAM"
+        },
+        {
+          "word": 9811,
+          "text": "ICE PUNCH"
+        },
+        {
+          "word": 9812,
+          "text": "ICICLE SPEAR"
+        },
+        {
+          "word": 9813,
+          "text": "IMPRISON"
+        },
+        {
+          "word": 9814,
+          "text": "INGRAIN"
+        },
+        {
+          "word": 9815,
+          "text": "IRON DEFENSE"
+        },
+        {
+          "word": 9816,
+          "text": "JUMP KICK"
+        },
+        {
+          "word": 9817,
+          "text": "KNOCK OFF"
+        },
+        {
+          "word": 9818,
+          "text": "LEAF BLADE"
+        },
+        {
+          "word": 9819,
+          "text": "LEECH SEED"
+        },
+        {
+          "word": 9820,
+          "text": "LEER"
+        },
+        {
+          "word": 9821,
+          "text": "LIGHT SCREEN"
+        },
+        {
+          "word": 9822,
+          "text": "LOCK-ON"
+        },
+        {
+          "word": 9823,
+          "text": "LUSTER PURGE"
+        },
+        {
+          "word": 9824,
+          "text": "MACH PUNCH"
+        },
+        {
+          "word": 9825,
+          "text": "MAGIC COAT"
+        },
+        {
+          "word": 9826,
+          "text": "MAGICAL LEAF"
+        },
+        {
+          "word": 9827,
+          "text": "MAGNITUDE"
+        },
+        {
+          "word": 9828,
+          "text": "MEDITATE"
+        },
+        {
+          "word": 9829,
+          "text": "MEGA DRAIN"
+        },
+        {
+          "word": 9830,
+          "text": "MEGA KICK"
+        },
+        {
+          "word": 9831,
+          "text": "MEGA PUNCH"
+        },
+        {
+          "word": 9832,
+          "text": "MEGAHORN"
+        },
+        {
+          "word": 9833,
+          "text": "METAL CLAW"
+        },
+        {
+          "word": 9834,
+          "text": "METRONOME"
+        },
+        {
+          "word": 9835,
+          "text": "MILK DRINK"
+        },
+        {
+          "word": 9836,
+          "text": "MIMIC"
+        },
+        {
+          "word": 9837,
+          "text": "MINIMIZE"
+        },
+        {
+          "word": 9838,
+          "text": "MIRROR COAT"
+        },
+        {
+          "word": 9839,
+          "text": "MIST BALL"
+        },
+        {
+          "word": 9840,
+          "text": "MOONLIGHT"
+        },
+        {
+          "word": 9841,
+          "text": "MUD SHOT"
+        },
+        {
+          "word": 9842,
+          "text": "MUD SPORT"
+        },
+        {
+          "word": 9843,
+          "text": "MUD-SLAP"
+        },
+        {
+          "word": 9844,
+          "text": "MUDDY WATER"
+        },
+        {
+          "word": 9845,
+          "text": "NEEDLE ARM"
+        },
+        {
+          "word": 9846,
+          "text": "NIGHT SHADE"
+        },
+        {
+          "word": 9847,
+          "text": "PAY DAY"
+        },
+        {
+          "word": 9848,
+          "text": "PECK"
+        },
+        {
+          "word": 9849,
+          "text": "PERISH SONG"
+        },
+        {
+          "word": 9850,
+          "text": "PETAL DANCE"
+        },
+        {
+          "word": 9851,
+          "text": "PIN MISSILE"
+        },
+        {
+          "word": 9852,
+          "text": "POISON FANG"
+        },
+        {
+          "word": 9853,
+          "text": "POISON GAS"
+        },
+        {
+          "word": 9854,
+          "text": "POISON STING"
+        },
+        {
+          "word": 9855,
+          "text": "POISON TAIL"
+        },
+        {
+          "word": 9856,
+          "text": "POISON POWDER"
+        },
+        {
+          "word": 9857,
+          "text": "POUND"
+        },
+        {
+          "word": 9858,
+          "text": "PRESENT"
+        },
+        {
+          "word": 9859,
+          "text": "PROTECT"
+        },
+        {
+          "word": 9860,
+          "text": "QUICK ATTACK"
+        },
+        {
+          "word": 9861,
+          "text": "RAZOR LEAF"
+        },
+        {
+          "word": 9862,
+          "text": "RECYCLE"
+        },
+        {
+          "word": 9863,
+          "text": "REFLECT"
+        },
+        {
+          "word": 9864,
+          "text": "REFRESH"
+        },
+        {
+          "word": 9865,
+          "text": "REST"
+        },
+        {
+          "word": 9866,
+          "text": "REVENGE"
+        },
+        {
+          "word": 9867,
+          "text": "ROAR"
+        },
+        {
+          "word": 9868,
+          "text": "ROCK BLAST"
+        },
+        {
+          "word": 9869,
+          "text": "ROLE PLAY"
+        },
+        {
+          "word": 9870,
+          "text": "ROLLING KICK"
+        },
+        {
+          "word": 9871,
+          "text": "SCRATCH"
+        },
+        {
+          "word": 9872,
+          "text": "SECRET POWER"
+        },
+        {
+          "word": 9873,
+          "text": "SEISMIC TOSS"
+        },
+        {
+          "word": 9874,
+          "text": "SHOCK WAVE"
+        },
+        {
+          "word": 9875,
+          "text": "SKULL BASH"
+        },
+        {
+          "word": 9876,
+          "text": "SLACK OFF"
+        },
+        {
+          "word": 9877,
+          "text": "SLAM"
+        },
+        {
+          "word": 9878,
+          "text": "SLEEP POWDER"
+        },
+        {
+          "word": 9879,
+          "text": "SLEEP TALK"
+        },
+        {
+          "word": 9880,
+          "text": "SLUDGE"
+        },
+        {
+          "word": 9881,
+          "text": "SLUDGE BOMB"
+        },
+        {
+          "word": 9882,
+          "text": "SNATCH"
+        },
+        {
+          "word": 9883,
+          "text": "SOFT-BOILED"
+        },
+        {
+          "word": 9884,
+          "text": "SPIKE CANNON"
+        },
+        {
+          "word": 9885,
+          "text": "SPIKES"
+        },
+        {
+          "word": 9886,
+          "text": "SPIT UP"
+        },
+        {
+          "word": 9887,
+          "text": "SPLASH"
+        },
+        {
+          "word": 9888,
+          "text": "STEEL WING"
+        },
+        {
+          "word": 9889,
+          "text": "STOCKPILE"
+        },
+        {
+          "word": 9890,
+          "text": "STOMP"
+        },
+        {
+          "word": 9891,
+          "text": "STRUGGLE"
+        },
+        {
+          "word": 9892,
+          "text": "SUBSTITUTE"
+        },
+        {
+          "word": 9893,
+          "text": "SUNNY DAY"
+        },
+        {
+          "word": 9894,
+          "text": "SUPERPOWER"
+        },
+        {
+          "word": 9895,
+          "text": "SUPERSONIC"
+        },
+        {
+          "word": 9896,
+          "text": "SURF"
+        },
+        {
+          "word": 9897,
+          "text": "SWALLOW"
+        },
+        {
+          "word": 9898,
+          "text": "SWEET KISS"
+        },
+        {
+          "word": 9899,
+          "text": "SWORDS DANCE"
+        },
+        {
+          "word": 9900,
+          "text": "TACKLE"
+        },
+        {
+          "word": 9901,
+          "text": "TAIL GLOW"
+        },
+        {
+          "word": 9902,
+          "text": "TAKE DOWN"
+        },
+        {
+          "word": 9903,
+          "text": "TAUNT"
+        },
+        {
+          "word": 9904,
+          "text": "TEETER DANCE"
+        },
+        {
+          "word": 9905,
+          "text": "TELEPORT"
+        },
+        {
+          "word": 9906,
+          "text": "THIEF"
+        },
+        {
+          "word": 9907,
+          "text": "THUNDER WAVE"
+        },
+        {
+          "word": 9908,
+          "text": "THUNDER SHOCK"
+        },
+        {
+          "word": 9909,
+          "text": "TOXIC"
+        },
+        {
+          "word": 9910,
+          "text": "TRANSFORM"
+        },
+        {
+          "word": 9911,
+          "text": "TRI ATTACK"
+        },
+        {
+          "word": 9912,
+          "text": "TRICK"
+        },
+        {
+          "word": 9913,
+          "text": "TRIPLE KICK"
+        },
+        {
+          "word": 9914,
+          "text": "TWINEEDLE"
+        },
+        {
+          "word": 9915,
+          "text": "TWISTER"
+        },
+        {
+          "word": 9916,
+          "text": "VISE GRIP"
+        },
+        {
+          "word": 9917,
+          "text": "VINE WHIP"
+        },
+        {
+          "word": 9918,
+          "text": "VOLT TACKLE"
+        },
+        {
+          "word": 9919,
+          "text": "WATER GUN"
+        },
+        {
+          "word": 9920,
+          "text": "WATER PULSE"
+        },
+        {
+          "word": 9921,
+          "text": "WATER SPORT"
+        },
+        {
+          "word": 9922,
+          "text": "WATERFALL"
+        },
+        {
+          "word": 9923,
+          "text": "WHIRLWIND"
+        },
+        {
+          "word": 9924,
+          "text": "WING ATTACK"
+        },
+        {
+          "word": 9925,
+          "text": "WISH"
+        },
+        {
+          "word": 9926,
+          "text": "WRAP"
+        },
+        {
+          "word": 9927,
+          "text": "ZAP CANNON"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "key": "trendy_saying",
+      "name": "TRENDY SAYING",
+      "words": [
+        {
+          "word": 10240,
+          "text": "KTHX, BYE."
+        },
+        {
+          "word": 10241,
+          "text": "YES, SIR!"
+        },
+        {
+          "word": 10242,
+          "text": "AVANT GARDE"
+        },
+        {
+          "word": 10243,
+          "text": "COUPLE"
+        },
+        {
+          "word": 10244,
+          "text": "MUCH OBLIGED"
+        },
+        {
+          "word": 10245,
+          "text": "YEEHAW!"
+        },
+        {
+          "word": 10246,
+          "text": "MEGA"
+        },
+        {
+          "word": 10247,
+          "text": "1-HIT KO!"
+        },
+        {
+          "word": 10248,
+          "text": "DESTINY"
+        },
+        {
+          "word": 10249,
+          "text": "CANCEL"
+        },
+        {
+          "word": 10250,
+          "text": "NEW"
+        },
+        {
+          "word": 10251,
+          "text": "FLATTEN"
+        },
+        {
+          "word": 10252,
+          "text": "KIDDING"
+        },
+        {
+          "word": 10253,
+          "text": "LOSER"
+        },
+        {
+          "word": 10254,
+          "text": "LOSING"
+        },
+        {
+          "word": 10255,
+          "text": "HAPPENING"
+        },
+        {
+          "word": 10256,
+          "text": "HIP AND"
+        },
+        {
+          "word": 10257,
+          "text": "SHAKE"
+        },
+        {
+          "word": 10258,
+          "text": "SHADY"
+        },
+        {
+          "word": 10259,
+          "text": "UPBEAT"
+        },
+        {
+          "word": 10260,
+          "text": "MODERN"
+        },
+        {
+          "word": 10261,
+          "text": "SMELL YA"
+        },
+        {
+          "word": 10262,
+          "text": "BANG"
+        },
+        {
+          "word": 10263,
+          "text": "KNOCKOUT"
+        },
+        {
+          "word": 10264,
+          "text": "HASSLE"
+        },
+        {
+          "word": 10265,
+          "text": "WINNER"
+        },
+        {
+          "word": 10266,
+          "text": "FEVER"
+        },
+        {
+          "word": 10267,
+          "text": "WANNABE"
+        },
+        {
+          "word": 10268,
+          "text": "BABY"
+        },
+        {
+          "word": 10269,
+          "text": "HEART"
+        },
+        {
+          "word": 10270,
+          "text": "OLD"
+        },
+        {
+          "word": 10271,
+          "text": "YOUNG"
+        },
+        {
+          "word": 10272,
+          "text": "UGLY"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "key": "pokemon_national",
+      "name": "POKéMON2",
+      "words": [
+        {
+          "word": 10752,
+          "text": "ABRA",
+          "speciesId": "abra"
+        },
+        {
+          "word": 10753,
+          "text": "AERODACTYL",
+          "speciesId": "aerodactyl"
+        },
+        {
+          "word": 10754,
+          "text": "AIPOM",
+          "speciesId": "aipom"
+        },
+        {
+          "word": 10755,
+          "text": "ALAKAZAM",
+          "speciesId": "alakazam"
+        },
+        {
+          "word": 10756,
+          "text": "AMPHAROS",
+          "speciesId": "ampharos"
+        },
+        {
+          "word": 10757,
+          "text": "ARBOK",
+          "speciesId": "arbok"
+        },
+        {
+          "word": 10758,
+          "text": "ARCANINE",
+          "speciesId": "arcanine"
+        },
+        {
+          "word": 10759,
+          "text": "ARIADOS",
+          "speciesId": "ariados"
+        },
+        {
+          "word": 10760,
+          "text": "ARTICUNO",
+          "speciesId": "articuno"
+        },
+        {
+          "word": 10761,
+          "text": "AZUMARILL",
+          "speciesId": "azumarill"
+        },
+        {
+          "word": 10762,
+          "text": "BAYLEEF",
+          "speciesId": "bayleef"
+        },
+        {
+          "word": 10763,
+          "text": "BEEDRILL",
+          "speciesId": "beedrill"
+        },
+        {
+          "word": 10764,
+          "text": "BELLOSSOM",
+          "speciesId": "bellossom"
+        },
+        {
+          "word": 10765,
+          "text": "BELLSPROUT",
+          "speciesId": "bellsprout"
+        },
+        {
+          "word": 10766,
+          "text": "BLASTOISE",
+          "speciesId": "blastoise"
+        },
+        {
+          "word": 10767,
+          "text": "BLISSEY",
+          "speciesId": "blissey"
+        },
+        {
+          "word": 10768,
+          "text": "BULBASAUR",
+          "speciesId": "bulbasaur"
+        },
+        {
+          "word": 10769,
+          "text": "BUTTERFREE",
+          "speciesId": "butterfree"
+        },
+        {
+          "word": 10770,
+          "text": "CATERPIE",
+          "speciesId": "caterpie"
+        },
+        {
+          "word": 10771,
+          "text": "CELEBI",
+          "speciesId": "celebi"
+        },
+        {
+          "word": 10772,
+          "text": "CHANSEY",
+          "speciesId": "chansey"
+        },
+        {
+          "word": 10773,
+          "text": "CHARIZARD",
+          "speciesId": "charizard"
+        },
+        {
+          "word": 10774,
+          "text": "CHARMANDER",
+          "speciesId": "charmander"
+        },
+        {
+          "word": 10775,
+          "text": "CHARMELEON",
+          "speciesId": "charmeleon"
+        },
+        {
+          "word": 10776,
+          "text": "CHIKORITA",
+          "speciesId": "chikorita"
+        },
+        {
+          "word": 10777,
+          "text": "CHINCHOU",
+          "speciesId": "chinchou"
+        },
+        {
+          "word": 10778,
+          "text": "CLEFABLE",
+          "speciesId": "clefable"
+        },
+        {
+          "word": 10779,
+          "text": "CLEFAIRY",
+          "speciesId": "clefairy"
+        },
+        {
+          "word": 10780,
+          "text": "CLEFFA",
+          "speciesId": "cleffa"
+        },
+        {
+          "word": 10781,
+          "text": "CLOYSTER",
+          "speciesId": "cloyster"
+        },
+        {
+          "word": 10782,
+          "text": "CORSOLA",
+          "speciesId": "corsola"
+        },
+        {
+          "word": 10783,
+          "text": "CROBAT",
+          "speciesId": "crobat"
+        },
+        {
+          "word": 10784,
+          "text": "CROCONAW",
+          "speciesId": "croconaw"
+        },
+        {
+          "word": 10785,
+          "text": "CUBONE",
+          "speciesId": "cubone"
+        },
+        {
+          "word": 10786,
+          "text": "CYNDAQUIL",
+          "speciesId": "cyndaquil"
+        },
+        {
+          "word": 10787,
+          "text": "DELIBIRD",
+          "speciesId": "delibird"
+        },
+        {
+          "word": 10788,
+          "text": "DEWGONG",
+          "speciesId": "dewgong"
+        },
+        {
+          "word": 10789,
+          "text": "DIGLETT",
+          "speciesId": "diglett"
+        },
+        {
+          "word": 10790,
+          "text": "DITTO",
+          "speciesId": "ditto"
+        },
+        {
+          "word": 10791,
+          "text": "DODRIO",
+          "speciesId": "dodrio"
+        },
+        {
+          "word": 10792,
+          "text": "DODUO",
+          "speciesId": "doduo"
+        },
+        {
+          "word": 10793,
+          "text": "DONPHAN",
+          "speciesId": "donphan"
+        },
+        {
+          "word": 10794,
+          "text": "DRAGONAIR",
+          "speciesId": "dragonair"
+        },
+        {
+          "word": 10795,
+          "text": "DRAGONITE",
+          "speciesId": "dragonite"
+        },
+        {
+          "word": 10796,
+          "text": "DRATINI",
+          "speciesId": "dratini"
+        },
+        {
+          "word": 10797,
+          "text": "DROWZEE",
+          "speciesId": "drowzee"
+        },
+        {
+          "word": 10798,
+          "text": "DUGTRIO",
+          "speciesId": "dugtrio"
+        },
+        {
+          "word": 10799,
+          "text": "DUNSPARCE",
+          "speciesId": "dunsparce"
+        },
+        {
+          "word": 10800,
+          "text": "EEVEE",
+          "speciesId": "eevee"
+        },
+        {
+          "word": 10801,
+          "text": "EKANS",
+          "speciesId": "ekans"
+        },
+        {
+          "word": 10802,
+          "text": "ELECTABUZZ",
+          "speciesId": "electabuzz"
+        },
+        {
+          "word": 10803,
+          "text": "ELECTRODE",
+          "speciesId": "electrode"
+        },
+        {
+          "word": 10804,
+          "text": "ELEKID",
+          "speciesId": "elekid"
+        },
+        {
+          "word": 10805,
+          "text": "ENTEI",
+          "speciesId": "entei"
+        },
+        {
+          "word": 10806,
+          "text": "ESPEON",
+          "speciesId": "espeon"
+        },
+        {
+          "word": 10807,
+          "text": "EXEGGCUTE",
+          "speciesId": "exeggcute"
+        },
+        {
+          "word": 10808,
+          "text": "EXEGGUTOR",
+          "speciesId": "exeggutor"
+        },
+        {
+          "word": 10809,
+          "text": "FARFETCH'D",
+          "speciesId": "farfetchd"
+        },
+        {
+          "word": 10810,
+          "text": "FEAROW",
+          "speciesId": "fearow"
+        },
+        {
+          "word": 10811,
+          "text": "FERALIGATR",
+          "speciesId": "feraligatr"
+        },
+        {
+          "word": 10812,
+          "text": "FLAAFFY",
+          "speciesId": "flaaffy"
+        },
+        {
+          "word": 10813,
+          "text": "FLAREON",
+          "speciesId": "flareon"
+        },
+        {
+          "word": 10814,
+          "text": "FORRETRESS",
+          "speciesId": "forretress"
+        },
+        {
+          "word": 10815,
+          "text": "FURRET",
+          "speciesId": "furret"
+        },
+        {
+          "word": 10816,
+          "text": "GASTLY",
+          "speciesId": "gastly"
+        },
+        {
+          "word": 10817,
+          "text": "GENGAR",
+          "speciesId": "gengar"
+        },
+        {
+          "word": 10818,
+          "text": "GEODUDE",
+          "speciesId": "geodude"
+        },
+        {
+          "word": 10819,
+          "text": "GIRAFARIG",
+          "speciesId": "girafarig"
+        },
+        {
+          "word": 10820,
+          "text": "GLIGAR",
+          "speciesId": "gligar"
+        },
+        {
+          "word": 10821,
+          "text": "GLOOM",
+          "speciesId": "gloom"
+        },
+        {
+          "word": 10822,
+          "text": "GOLBAT",
+          "speciesId": "golbat"
+        },
+        {
+          "word": 10823,
+          "text": "GOLDEEN",
+          "speciesId": "goldeen"
+        },
+        {
+          "word": 10824,
+          "text": "GOLDUCK",
+          "speciesId": "golduck"
+        },
+        {
+          "word": 10825,
+          "text": "GOLEM",
+          "speciesId": "golem"
+        },
+        {
+          "word": 10826,
+          "text": "GRANBULL",
+          "speciesId": "granbull"
+        },
+        {
+          "word": 10827,
+          "text": "GRAVELER",
+          "speciesId": "graveler"
+        },
+        {
+          "word": 10828,
+          "text": "GRIMER",
+          "speciesId": "grimer"
+        },
+        {
+          "word": 10829,
+          "text": "GROWLITHE",
+          "speciesId": "growlithe"
+        },
+        {
+          "word": 10830,
+          "text": "GYARADOS",
+          "speciesId": "gyarados"
+        },
+        {
+          "word": 10831,
+          "text": "HAUNTER",
+          "speciesId": "haunter"
+        },
+        {
+          "word": 10832,
+          "text": "HERACROSS",
+          "speciesId": "heracross"
+        },
+        {
+          "word": 10833,
+          "text": "HITMONCHAN",
+          "speciesId": "hitmonchan"
+        },
+        {
+          "word": 10834,
+          "text": "HITMONLEE",
+          "speciesId": "hitmonlee"
+        },
+        {
+          "word": 10835,
+          "text": "HITMONTOP",
+          "speciesId": "hitmontop"
+        },
+        {
+          "word": 10836,
+          "text": "HO-OH",
+          "speciesId": "ho_oh"
+        },
+        {
+          "word": 10837,
+          "text": "HOOTHOOT",
+          "speciesId": "hoothoot"
+        },
+        {
+          "word": 10838,
+          "text": "HOPPIP",
+          "speciesId": "hoppip"
+        },
+        {
+          "word": 10839,
+          "text": "HORSEA",
+          "speciesId": "horsea"
+        },
+        {
+          "word": 10840,
+          "text": "HOUNDOOM",
+          "speciesId": "houndoom"
+        },
+        {
+          "word": 10841,
+          "text": "HOUNDOUR",
+          "speciesId": "houndour"
+        },
+        {
+          "word": 10842,
+          "text": "HYPNO",
+          "speciesId": "hypno"
+        },
+        {
+          "word": 10843,
+          "text": "IGGLYBUFF",
+          "speciesId": "igglybuff"
+        },
+        {
+          "word": 10844,
+          "text": "IVYSAUR",
+          "speciesId": "ivysaur"
+        },
+        {
+          "word": 10845,
+          "text": "JIGGLYPUFF",
+          "speciesId": "jigglypuff"
+        },
+        {
+          "word": 10846,
+          "text": "JOLTEON",
+          "speciesId": "jolteon"
+        },
+        {
+          "word": 10847,
+          "text": "JUMPLUFF",
+          "speciesId": "jumpluff"
+        },
+        {
+          "word": 10848,
+          "text": "JYNX",
+          "speciesId": "jynx"
+        },
+        {
+          "word": 10849,
+          "text": "KABUTO",
+          "speciesId": "kabuto"
+        },
+        {
+          "word": 10850,
+          "text": "KABUTOPS",
+          "speciesId": "kabutops"
+        },
+        {
+          "word": 10851,
+          "text": "KADABRA",
+          "speciesId": "kadabra"
+        },
+        {
+          "word": 10852,
+          "text": "KAKUNA",
+          "speciesId": "kakuna"
+        },
+        {
+          "word": 10853,
+          "text": "KANGASKHAN",
+          "speciesId": "kangaskhan"
+        },
+        {
+          "word": 10854,
+          "text": "KINGDRA",
+          "speciesId": "kingdra"
+        },
+        {
+          "word": 10855,
+          "text": "KINGLER",
+          "speciesId": "kingler"
+        },
+        {
+          "word": 10856,
+          "text": "KOFFING",
+          "speciesId": "koffing"
+        },
+        {
+          "word": 10857,
+          "text": "KRABBY",
+          "speciesId": "krabby"
+        },
+        {
+          "word": 10858,
+          "text": "LANTURN",
+          "speciesId": "lanturn"
+        },
+        {
+          "word": 10859,
+          "text": "LAPRAS",
+          "speciesId": "lapras"
+        },
+        {
+          "word": 10860,
+          "text": "LARVITAR",
+          "speciesId": "larvitar"
+        },
+        {
+          "word": 10861,
+          "text": "LEDIAN",
+          "speciesId": "ledian"
+        },
+        {
+          "word": 10862,
+          "text": "LEDYBA",
+          "speciesId": "ledyba"
+        },
+        {
+          "word": 10863,
+          "text": "LICKITUNG",
+          "speciesId": "lickitung"
+        },
+        {
+          "word": 10864,
+          "text": "LUGIA",
+          "speciesId": "lugia"
+        },
+        {
+          "word": 10865,
+          "text": "MACHAMP",
+          "speciesId": "machamp"
+        },
+        {
+          "word": 10866,
+          "text": "MACHOKE",
+          "speciesId": "machoke"
+        },
+        {
+          "word": 10867,
+          "text": "MACHOP",
+          "speciesId": "machop"
+        },
+        {
+          "word": 10868,
+          "text": "MAGBY",
+          "speciesId": "magby"
+        },
+        {
+          "word": 10869,
+          "text": "MAGCARGO",
+          "speciesId": "magcargo"
+        },
+        {
+          "word": 10870,
+          "text": "MAGIKARP",
+          "speciesId": "magikarp"
+        },
+        {
+          "word": 10871,
+          "text": "MAGMAR",
+          "speciesId": "magmar"
+        },
+        {
+          "word": 10872,
+          "text": "MAGNEMITE",
+          "speciesId": "magnemite"
+        },
+        {
+          "word": 10873,
+          "text": "MAGNETON",
+          "speciesId": "magneton"
+        },
+        {
+          "word": 10874,
+          "text": "MANKEY",
+          "speciesId": "mankey"
+        },
+        {
+          "word": 10875,
+          "text": "MANTINE",
+          "speciesId": "mantine"
+        },
+        {
+          "word": 10876,
+          "text": "MAREEP",
+          "speciesId": "mareep"
+        },
+        {
+          "word": 10877,
+          "text": "MARILL",
+          "speciesId": "marill"
+        },
+        {
+          "word": 10878,
+          "text": "MAROWAK",
+          "speciesId": "marowak"
+        },
+        {
+          "word": 10879,
+          "text": "MEGANIUM",
+          "speciesId": "meganium"
+        },
+        {
+          "word": 10880,
+          "text": "MEOWTH",
+          "speciesId": "meowth"
+        },
+        {
+          "word": 10881,
+          "text": "METAPOD",
+          "speciesId": "metapod"
+        },
+        {
+          "word": 10882,
+          "text": "MEW",
+          "speciesId": "mew"
+        },
+        {
+          "word": 10883,
+          "text": "MEWTWO",
+          "speciesId": "mewtwo"
+        },
+        {
+          "word": 10884,
+          "text": "MILTANK",
+          "speciesId": "miltank"
+        },
+        {
+          "word": 10885,
+          "text": "MISDREAVUS",
+          "speciesId": "misdreavus"
+        },
+        {
+          "word": 10886,
+          "text": "MOLTRES",
+          "speciesId": "moltres"
+        },
+        {
+          "word": 10887,
+          "text": "MR. MIME",
+          "speciesId": "mr_mime"
+        },
+        {
+          "word": 10888,
+          "text": "MUK",
+          "speciesId": "muk"
+        },
+        {
+          "word": 10889,
+          "text": "MURKROW",
+          "speciesId": "murkrow"
+        },
+        {
+          "word": 10890,
+          "text": "NATU",
+          "speciesId": "natu"
+        },
+        {
+          "word": 10891,
+          "text": "NIDOKING",
+          "speciesId": "nidoking"
+        },
+        {
+          "word": 10892,
+          "text": "NIDOQUEEN",
+          "speciesId": "nidoqueen"
+        },
+        {
+          "word": 10893,
+          "text": "NIDORAN♀",
+          "speciesId": "nidoran_f"
+        },
+        {
+          "word": 10894,
+          "text": "NIDORAN♂",
+          "speciesId": "nidoran_m"
+        },
+        {
+          "word": 10895,
+          "text": "NIDORINA",
+          "speciesId": "nidorina"
+        },
+        {
+          "word": 10896,
+          "text": "NIDORINO",
+          "speciesId": "nidorino"
+        },
+        {
+          "word": 10897,
+          "text": "NINETALES",
+          "speciesId": "ninetales"
+        },
+        {
+          "word": 10898,
+          "text": "NOCTOWL",
+          "speciesId": "noctowl"
+        },
+        {
+          "word": 10899,
+          "text": "OCTILLERY",
+          "speciesId": "octillery"
+        },
+        {
+          "word": 10900,
+          "text": "ODDISH",
+          "speciesId": "oddish"
+        },
+        {
+          "word": 10901,
+          "text": "OMANYTE",
+          "speciesId": "omanyte"
+        },
+        {
+          "word": 10902,
+          "text": "OMASTAR",
+          "speciesId": "omastar"
+        },
+        {
+          "word": 10903,
+          "text": "ONIX",
+          "speciesId": "onix"
+        },
+        {
+          "word": 10904,
+          "text": "PARAS",
+          "speciesId": "paras"
+        },
+        {
+          "word": 10905,
+          "text": "PARASECT",
+          "speciesId": "parasect"
+        },
+        {
+          "word": 10906,
+          "text": "PERSIAN",
+          "speciesId": "persian"
+        },
+        {
+          "word": 10907,
+          "text": "PHANPY",
+          "speciesId": "phanpy"
+        },
+        {
+          "word": 10908,
+          "text": "PICHU",
+          "speciesId": "pichu"
+        },
+        {
+          "word": 10909,
+          "text": "PIDGEOT",
+          "speciesId": "pidgeot"
+        },
+        {
+          "word": 10910,
+          "text": "PIDGEOTTO",
+          "speciesId": "pidgeotto"
+        },
+        {
+          "word": 10911,
+          "text": "PIDGEY",
+          "speciesId": "pidgey"
+        },
+        {
+          "word": 10912,
+          "text": "PIKACHU",
+          "speciesId": "pikachu"
+        },
+        {
+          "word": 10913,
+          "text": "PILOSWINE",
+          "speciesId": "piloswine"
+        },
+        {
+          "word": 10914,
+          "text": "PINECO",
+          "speciesId": "pineco"
+        },
+        {
+          "word": 10915,
+          "text": "PINSIR",
+          "speciesId": "pinsir"
+        },
+        {
+          "word": 10916,
+          "text": "POLITOED",
+          "speciesId": "politoed"
+        },
+        {
+          "word": 10917,
+          "text": "POLIWAG",
+          "speciesId": "poliwag"
+        },
+        {
+          "word": 10918,
+          "text": "POLIWHIRL",
+          "speciesId": "poliwhirl"
+        },
+        {
+          "word": 10919,
+          "text": "POLIWRATH",
+          "speciesId": "poliwrath"
+        },
+        {
+          "word": 10920,
+          "text": "PONYTA",
+          "speciesId": "ponyta"
+        },
+        {
+          "word": 10921,
+          "text": "PORYGON",
+          "speciesId": "porygon"
+        },
+        {
+          "word": 10922,
+          "text": "PORYGON2",
+          "speciesId": "porygon2"
+        },
+        {
+          "word": 10923,
+          "text": "PRIMEAPE",
+          "speciesId": "primeape"
+        },
+        {
+          "word": 10924,
+          "text": "PSYDUCK",
+          "speciesId": "psyduck"
+        },
+        {
+          "word": 10925,
+          "text": "PUPITAR",
+          "speciesId": "pupitar"
+        },
+        {
+          "word": 10926,
+          "text": "QUAGSIRE",
+          "speciesId": "quagsire"
+        },
+        {
+          "word": 10927,
+          "text": "QUILAVA",
+          "speciesId": "quilava"
+        },
+        {
+          "word": 10928,
+          "text": "QWILFISH",
+          "speciesId": "qwilfish"
+        },
+        {
+          "word": 10929,
+          "text": "RAICHU",
+          "speciesId": "raichu"
+        },
+        {
+          "word": 10930,
+          "text": "RAIKOU",
+          "speciesId": "raikou"
+        },
+        {
+          "word": 10931,
+          "text": "RAPIDASH",
+          "speciesId": "rapidash"
+        },
+        {
+          "word": 10932,
+          "text": "RATICATE",
+          "speciesId": "raticate"
+        },
+        {
+          "word": 10933,
+          "text": "RATTATA",
+          "speciesId": "rattata"
+        },
+        {
+          "word": 10934,
+          "text": "REMORAID",
+          "speciesId": "remoraid"
+        },
+        {
+          "word": 10935,
+          "text": "RHYDON",
+          "speciesId": "rhydon"
+        },
+        {
+          "word": 10936,
+          "text": "RHYHORN",
+          "speciesId": "rhyhorn"
+        },
+        {
+          "word": 10937,
+          "text": "SANDSHREW",
+          "speciesId": "sandshrew"
+        },
+        {
+          "word": 10938,
+          "text": "SANDSLASH",
+          "speciesId": "sandslash"
+        },
+        {
+          "word": 10939,
+          "text": "SCIZOR",
+          "speciesId": "scizor"
+        },
+        {
+          "word": 10940,
+          "text": "SCYTHER",
+          "speciesId": "scyther"
+        },
+        {
+          "word": 10941,
+          "text": "SEADRA",
+          "speciesId": "seadra"
+        },
+        {
+          "word": 10942,
+          "text": "SEAKING",
+          "speciesId": "seaking"
+        },
+        {
+          "word": 10943,
+          "text": "SEEL",
+          "speciesId": "seel"
+        },
+        {
+          "word": 10944,
+          "text": "SENTRET",
+          "speciesId": "sentret"
+        },
+        {
+          "word": 10945,
+          "text": "SHELLDER",
+          "speciesId": "shellder"
+        },
+        {
+          "word": 10946,
+          "text": "SHUCKLE",
+          "speciesId": "shuckle"
+        },
+        {
+          "word": 10947,
+          "text": "SKARMORY",
+          "speciesId": "skarmory"
+        },
+        {
+          "word": 10948,
+          "text": "SKIPLOOM",
+          "speciesId": "skiploom"
+        },
+        {
+          "word": 10949,
+          "text": "SLOWBRO",
+          "speciesId": "slowbro"
+        },
+        {
+          "word": 10950,
+          "text": "SLOWKING",
+          "speciesId": "slowking"
+        },
+        {
+          "word": 10951,
+          "text": "SLOWPOKE",
+          "speciesId": "slowpoke"
+        },
+        {
+          "word": 10952,
+          "text": "SLUGMA",
+          "speciesId": "slugma"
+        },
+        {
+          "word": 10953,
+          "text": "SMEARGLE",
+          "speciesId": "smeargle"
+        },
+        {
+          "word": 10954,
+          "text": "SMOOCHUM",
+          "speciesId": "smoochum"
+        },
+        {
+          "word": 10955,
+          "text": "SNEASEL",
+          "speciesId": "sneasel"
+        },
+        {
+          "word": 10956,
+          "text": "SNORLAX",
+          "speciesId": "snorlax"
+        },
+        {
+          "word": 10957,
+          "text": "SNUBBULL",
+          "speciesId": "snubbull"
+        },
+        {
+          "word": 10958,
+          "text": "SPEAROW",
+          "speciesId": "spearow"
+        },
+        {
+          "word": 10959,
+          "text": "SPINARAK",
+          "speciesId": "spinarak"
+        },
+        {
+          "word": 10960,
+          "text": "SQUIRTLE",
+          "speciesId": "squirtle"
+        },
+        {
+          "word": 10961,
+          "text": "STANTLER",
+          "speciesId": "stantler"
+        },
+        {
+          "word": 10962,
+          "text": "STARMIE",
+          "speciesId": "starmie"
+        },
+        {
+          "word": 10963,
+          "text": "STARYU",
+          "speciesId": "staryu"
+        },
+        {
+          "word": 10964,
+          "text": "STEELIX",
+          "speciesId": "steelix"
+        },
+        {
+          "word": 10965,
+          "text": "SUDOWOODO",
+          "speciesId": "sudowoodo"
+        },
+        {
+          "word": 10966,
+          "text": "SUICUNE",
+          "speciesId": "suicune"
+        },
+        {
+          "word": 10967,
+          "text": "SUNFLORA",
+          "speciesId": "sunflora"
+        },
+        {
+          "word": 10968,
+          "text": "SUNKERN",
+          "speciesId": "sunkern"
+        },
+        {
+          "word": 10969,
+          "text": "SWINUB",
+          "speciesId": "swinub"
+        },
+        {
+          "word": 10970,
+          "text": "TANGELA",
+          "speciesId": "tangela"
+        },
+        {
+          "word": 10971,
+          "text": "TAUROS",
+          "speciesId": "tauros"
+        },
+        {
+          "word": 10972,
+          "text": "TEDDIURSA",
+          "speciesId": "teddiursa"
+        },
+        {
+          "word": 10973,
+          "text": "TENTACOOL",
+          "speciesId": "tentacool"
+        },
+        {
+          "word": 10974,
+          "text": "TENTACRUEL",
+          "speciesId": "tentacruel"
+        },
+        {
+          "word": 10975,
+          "text": "TOGEPI",
+          "speciesId": "togepi"
+        },
+        {
+          "word": 10976,
+          "text": "TOGETIC",
+          "speciesId": "togetic"
+        },
+        {
+          "word": 10977,
+          "text": "TOTODILE",
+          "speciesId": "totodile"
+        },
+        {
+          "word": 10978,
+          "text": "TYPHLOSION",
+          "speciesId": "typhlosion"
+        },
+        {
+          "word": 10979,
+          "text": "TYRANITAR",
+          "speciesId": "tyranitar"
+        },
+        {
+          "word": 10980,
+          "text": "TYROGUE",
+          "speciesId": "tyrogue"
+        },
+        {
+          "word": 10981,
+          "text": "UMBREON",
+          "speciesId": "umbreon"
+        },
+        {
+          "word": 10982,
+          "text": "UNOWN",
+          "speciesId": "unown"
+        },
+        {
+          "word": 10983,
+          "text": "URSARING",
+          "speciesId": "ursaring"
+        },
+        {
+          "word": 10984,
+          "text": "VAPOREON",
+          "speciesId": "vaporeon"
+        },
+        {
+          "word": 10985,
+          "text": "VENOMOTH",
+          "speciesId": "venomoth"
+        },
+        {
+          "word": 10986,
+          "text": "VENONAT",
+          "speciesId": "venonat"
+        },
+        {
+          "word": 10987,
+          "text": "VENUSAUR",
+          "speciesId": "venusaur"
+        },
+        {
+          "word": 10988,
+          "text": "VICTREEBEL",
+          "speciesId": "victreebel"
+        },
+        {
+          "word": 10989,
+          "text": "VILEPLUME",
+          "speciesId": "vileplume"
+        },
+        {
+          "word": 10990,
+          "text": "VOLTORB",
+          "speciesId": "voltorb"
+        },
+        {
+          "word": 10991,
+          "text": "VULPIX",
+          "speciesId": "vulpix"
+        },
+        {
+          "word": 10992,
+          "text": "WARTORTLE",
+          "speciesId": "wartortle"
+        },
+        {
+          "word": 10993,
+          "text": "WEEDLE",
+          "speciesId": "weedle"
+        },
+        {
+          "word": 10994,
+          "text": "WEEPINBELL",
+          "speciesId": "weepinbell"
+        },
+        {
+          "word": 10995,
+          "text": "WEEZING",
+          "speciesId": "weezing"
+        },
+        {
+          "word": 10996,
+          "text": "WIGGLYTUFF",
+          "speciesId": "wigglytuff"
+        },
+        {
+          "word": 10997,
+          "text": "WOBBUFFET",
+          "speciesId": "wobbuffet"
+        },
+        {
+          "word": 10998,
+          "text": "WOOPER",
+          "speciesId": "wooper"
+        },
+        {
+          "word": 10999,
+          "text": "XATU",
+          "speciesId": "xatu"
+        },
+        {
+          "word": 11000,
+          "text": "YANMA",
+          "speciesId": "yanma"
+        },
+        {
+          "word": 11001,
+          "text": "ZAPDOS",
+          "speciesId": "zapdos"
+        },
+        {
+          "word": 11002,
+          "text": "ZUBAT",
+          "speciesId": "zubat"
+        }
+      ]
+    }
+  ],
+  "screens": {
+    "0": {
+      "words": 4,
+      "columns": 2,
+      "title": "PROFILE"
+    },
+    "1": {
+      "words": 6,
+      "columns": 2,
+      "title": "At the battle's start:"
+    },
+    "2": {
+      "words": 6,
+      "columns": 2,
+      "title": "Upon winning a battle:"
+    },
+    "3": {
+      "words": 6,
+      "columns": 2,
+      "title": "Upon losing a battle:"
+    },
+    "4": {
+      "words": 10,
+      "columns": 2,
+      "title": ""
+    },
+    "5": {
+      "words": 4,
+      "columns": 2,
+      "title": "Interview"
+    },
+    "6": {
+      "words": 6,
+      "columns": 2,
+      "title": "The BARD's Song"
+    },
+    "7": {
+      "words": 1,
+      "columns": 1,
+      "title": "Interview"
+    },
+    "9": {
+      "words": 2,
+      "columns": 2,
+      "title": "What's hip and happening?"
+    },
+    "10": {
+      "words": 1,
+      "columns": 1,
+      "title": "Interview"
+    },
+    "11": {
+      "words": 1,
+      "columns": 1,
+      "title": "Interview"
+    },
+    "12": {
+      "words": 1,
+      "columns": 1,
+      "title": "Interview"
+    },
+    "13": {
+      "words": 2,
+      "columns": 2,
+      "title": "Good saying"
+    },
+    "14": {
+      "words": 1,
+      "columns": 1,
+      "title": "Fan's question"
+    },
+    "15": {
+      "words": 1,
+      "columns": 1,
+      "title": "The quiz answer is?"
+    },
+    "16": {
+      "words": 10,
+      "columns": 2,
+      "title": ""
+    },
+    "17": {
+      "words": 10,
+      "columns": 2,
+      "title": ""
+    },
+    "18": {
+      "words": 1,
+      "columns": 1,
+      "title": "The quiz answer is?"
+    },
+    "19": {
+      "words": 6,
+      "columns": 2,
+      "title": "Apprentice's phrase"
+    },
+    "20": {
+      "words": 4,
+      "columns": 2,
+      "title": "QUESTIONNAIRE"
+    }
+  },
+  "mysteryGiftPhrase": [
+    521,
+    5131,
+    4144,
+    4138
+  ]
+}

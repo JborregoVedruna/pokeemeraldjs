@@ -1,0 +1,692 @@
+{
+  "id": "NewMauville_Entrance",
+  "name": "NewMauville_Entrance",
+  "width": 9,
+  "height": 9,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "door"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 4,
+        "y": 6
+      },
+      "destinationMap": "Route110",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 4,
+        "y": 1
+      },
+      "destinationMap": "NewMauville_Inside",
+      "destinationWarpId": 0
+    }
+  ],
+  "connections": [],
+  "encounters": [
+    {
+      "method": "land",
+      "rate": 10,
+      "slots": [
+        {
+          "speciesId": "voltorb",
+          "minLevel": 24,
+          "maxLevel": 24,
+          "weight": 20
+        },
+        {
+          "speciesId": "magnemite",
+          "minLevel": 24,
+          "maxLevel": 24,
+          "weight": 20
+        },
+        {
+          "speciesId": "voltorb",
+          "minLevel": 25,
+          "maxLevel": 25,
+          "weight": 10
+        },
+        {
+          "speciesId": "magnemite",
+          "minLevel": 25,
+          "maxLevel": 25,
+          "weight": 10
+        },
+        {
+          "speciesId": "voltorb",
+          "minLevel": 23,
+          "maxLevel": 23,
+          "weight": 10
+        },
+        {
+          "speciesId": "magnemite",
+          "minLevel": 23,
+          "maxLevel": 23,
+          "weight": 10
+        },
+        {
+          "speciesId": "voltorb",
+          "minLevel": 26,
+          "maxLevel": 26,
+          "weight": 5
+        },
+        {
+          "speciesId": "magnemite",
+          "minLevel": 26,
+          "maxLevel": 26,
+          "weight": 5
+        },
+        {
+          "speciesId": "voltorb",
+          "minLevel": 22,
+          "maxLevel": 22,
+          "weight": 4
+        },
+        {
+          "speciesId": "magnemite",
+          "minLevel": 22,
+          "maxLevel": 22,
+          "weight": 4
+        },
+        {
+          "speciesId": "voltorb",
+          "minLevel": 22,
+          "maxLevel": 22,
+          "weight": 1
+        },
+        {
+          "speciesId": "magnemite",
+          "minLevel": 22,
+          "maxLevel": 22,
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "scriptId": "NewMauville_Entrance_EventScript_Door",
+      "condition": {
+        "variable": "VAR_NEW_MAUVILLE_STATE",
+        "value": 0
+      }
+    }
+  ],
+  "music": "mus_mt_pyre",
+  "metatiles": {
+    "707": {
+      "behavior": "normal",
+      "above": true
+    },
+    "708": {
+      "behavior": "normal",
+      "above": true
+    },
+    "709": {
+      "behavior": "normal",
+      "above": true
+    },
+    "715": {
+      "behavior": "normal",
+      "above": false
+    },
+    "716": {
+      "behavior": "door",
+      "above": false
+    },
+    "717": {
+      "behavior": "normal",
+      "above": false
+    },
+    "723": {
+      "behavior": "normal",
+      "above": false
+    },
+    "724": {
+      "behavior": "normal",
+      "above": false
+    },
+    "725": {
+      "behavior": "normal",
+      "above": false
+    },
+    "788": {
+      "behavior": "normal",
+      "above": false
+    },
+    "789": {
+      "behavior": "normal",
+      "above": false
+    },
+    "790": {
+      "behavior": "normal",
+      "above": false
+    },
+    "796": {
+      "behavior": "normal",
+      "above": false
+    },
+    "797": {
+      "behavior": "normal",
+      "above": false
+    },
+    "798": {
+      "behavior": "normal",
+      "above": false
+    },
+    "804": {
+      "behavior": "normal",
+      "above": false
+    },
+    "805": {
+      "behavior": "normal",
+      "above": false
+    },
+    "806": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    116,
+    124,
+    124,
+    707,
+    708,
+    709,
+    124,
+    124,
+    137,
+    117,
+    116,
+    169,
+    715,
+    716,
+    717,
+    169,
+    137,
+    115,
+    117,
+    117,
+    976,
+    974,
+    976,
+    975,
+    976,
+    980,
+    115,
+    117,
+    117,
+    976,
+    976,
+    976,
+    976,
+    976,
+    980,
+    115,
+    117,
+    117,
+    976,
+    976,
+    976,
+    976,
+    976,
+    980,
+    115,
+    117,
+    117,
+    976,
+    976,
+    976,
+    976,
+    976,
+    980,
+    115,
+    117,
+    117,
+    976,
+    976,
+    967,
+    976,
+    976,
+    980,
+    115,
+    117,
+    191,
+    982,
+    977,
+    978,
+    979,
+    982,
+    190,
+    115,
+    191,
+    108,
+    108,
+    108,
+    108,
+    108,
+    108,
+    108,
+    190
+  ],
+  "regionName": "NEW MAUVILLE",
+  "showMapName": true,
+  "regionMapSection": "MAPSEC_NEW_MAUVILLE",
+  "mapType": "underground",
+  "allowEscaping": true,
+  "allowCycling": true,
+  "weather": "none",
+  "tiledAsset": "maps/NewMauville_Entrance.tmj"
+}

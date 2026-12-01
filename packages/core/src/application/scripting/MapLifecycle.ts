@@ -1,0 +1,19 @@
+import type { WorldMap } from '../../domain/world/WorldMap';
+
+/**
+ * Ciclo de vida de un mapa visto desde los casos de uso: antes de dibujarlo
+ * (scripts ON_TRANSITION, objetos) y después (ON_WARP_INTO / ON_FRAME).
+ * Lo implementa el ScriptRunner; sin scripts, NO_MAP_SCRIPTS no hace nada.
+ */
+export interface MapLifecycle {
+  prepareMap(map: WorldMap): Promise<WorldMap>;
+  afterEnter(): Promise<void>;
+  /** Vuelve a poner la música del mapa (p. ej. al dejar de hacer Surf). */
+  playMapMusic(): void;
+}
+
+export const NO_MAP_SCRIPTS: MapLifecycle = {
+  prepareMap: async (map) => map,
+  afterEnter: async () => {},
+  playMapMusic: () => {},
+};

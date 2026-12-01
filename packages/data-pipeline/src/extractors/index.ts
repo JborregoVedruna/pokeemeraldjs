@@ -1,0 +1,45 @@
+import type { Extractor } from '../lib/Extractor';
+import { abilitiesExtractor } from './abilities';
+import { audioExtractor } from './audio';
+import { berriesExtractor } from './berries';
+import { itemsExtractor } from './items';
+import { mapsExtractor } from './maps';
+import { movesExtractor } from './moves';
+import { newGameExtractor } from './newGame';
+import { gameConfigExtractor } from './gameConfig';
+import { pokenavExtractor } from './pokenav';
+import { scriptsExtractor } from './scripts';
+import { speciesExtractor } from './species';
+import { fieldPropsExtractor } from './fieldProps';
+import { easyChatExtractor } from './easyChat';
+import { decorationsExtractor } from './decorations';
+import { trainersExtractor } from './trainers';
+import { typeChartExtractor } from './typeChart';
+
+/**
+ * Orden relevante: los mapas declaran las especies de sus encuentros,
+ * las especies declaran los movimientos y habilidades que hay que exportar.
+ */
+export const EXTRACTORS: readonly Extractor[] = [
+  mapsExtractor,
+  // Antes que especies y movimientos: los equipos de los entrenadores los declaran.
+  trainersExtractor,
+  speciesExtractor,
+  movesExtractor,
+  abilitiesExtractor,
+  typeChartExtractor,
+  newGameExtractor,
+  gameConfigExtractor,
+  itemsExtractor,
+  berriesExtractor,
+  // Después de los mapas: sprites de los objetos inanimados que aparecen en ellos.
+  fieldPropsExtractor,
+  // Después de especies (nombres de los grupos de Pokémon).
+  easyChatExtractor,
+  // Mapa de Hoenn y MATCH CALL.
+  pokenavExtractor,
+  decorationsExtractor,
+  scriptsExtractor,
+  // Después de mapas, especies y scripts: de ellos salen las canciones y gritos necesarios.
+  audioExtractor,
+];

@@ -1,0 +1,2711 @@
+[
+  {
+    "id": "poke_ball",
+    "name": "Poké Ball",
+    "pocket": "poke_balls",
+    "price": 200,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A tool used for catching wild Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "great_ball",
+    "name": "Great Ball",
+    "pocket": "poke_balls",
+    "price": 600,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1.5
+    },
+    "description": "A good Ball with a higher catch rate than a Poké Ball.",
+    "icon": ""
+  },
+  {
+    "id": "ultra_ball",
+    "name": "Ultra Ball",
+    "pocket": "poke_balls",
+    "price": 800,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 2
+    },
+    "description": "A better Ball with a higher catch rate than a Great Ball.",
+    "icon": ""
+  },
+  {
+    "id": "master_ball",
+    "name": "Master Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 255
+    },
+    "description": "The best Ball that catches a Pokémon without fail.",
+    "icon": ""
+  },
+  {
+    "id": "premier_ball",
+    "name": "Premier Ball",
+    "pocket": "poke_balls",
+    "price": 20,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A rare Ball made in commemoration of some event.",
+    "icon": ""
+  },
+  {
+    "id": "nest_ball",
+    "name": "Nest Ball",
+    "pocket": "poke_balls",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Ball that works better on weaker Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "timer_ball",
+    "name": "Timer Ball",
+    "pocket": "poke_balls",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Ball that gains power in battles taking many turns.",
+    "icon": ""
+  },
+  {
+    "id": "repeat_ball",
+    "name": "Repeat Ball",
+    "pocket": "poke_balls",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Ball that works better on Pokémon caught before.",
+    "icon": ""
+  },
+  {
+    "id": "potion",
+    "name": "Potion",
+    "pocket": "items",
+    "price": 200,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 20
+    },
+    "description": "Restores the HP of a Pokémon by 20 points.",
+    "icon": ""
+  },
+  {
+    "id": "super_potion",
+    "name": "Super Potion",
+    "pocket": "items",
+    "price": 700,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 60
+    },
+    "description": "Restores the HP of a Pokémon by 60 points.",
+    "icon": ""
+  },
+  {
+    "id": "hyper_potion",
+    "name": "Hyper Potion",
+    "pocket": "items",
+    "price": 1500,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 120
+    },
+    "description": "Restores the HP of a Pokémon by 120 points.",
+    "icon": ""
+  },
+  {
+    "id": "max_potion",
+    "name": "Max Potion",
+    "pocket": "items",
+    "price": 2500,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": "full"
+    },
+    "description": "Fully restores the HP of a Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "revive",
+    "name": "Revive",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "both",
+    "effect": {
+      "kind": "revive",
+      "hpFraction": 0.5
+    },
+    "description": "Revives a fainted Pokémon with half its HP.",
+    "icon": ""
+  },
+  {
+    "id": "max_revive",
+    "name": "Max Revive",
+    "pocket": "items",
+    "price": 4000,
+    "usage": "both",
+    "effect": {
+      "kind": "revive",
+      "hpFraction": 1
+    },
+    "description": "Revives a fainted Pokémon with all its HP.",
+    "icon": ""
+  },
+  {
+    "id": "soda_pop",
+    "name": "Soda Pop",
+    "pocket": "items",
+    "price": 300,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A fizzy soda drink that restores HP by 50 points.",
+    "icon": ""
+  },
+  {
+    "id": "energy_powder",
+    "name": "Energy Powder",
+    "pocket": "items",
+    "price": 500,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A bitter powder that restores HP by 60 points.",
+    "icon": ""
+  },
+  {
+    "id": "energy_root",
+    "name": "Energy Root",
+    "pocket": "items",
+    "price": 1200,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A bitter root that restores HP by 120 points.",
+    "icon": ""
+  },
+  {
+    "id": "heal_powder",
+    "name": "Heal Powder",
+    "pocket": "items",
+    "price": 300,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A bitter powder that heals all status problems.",
+    "icon": ""
+  },
+  {
+    "id": "revival_herb",
+    "name": "Revival Herb",
+    "pocket": "items",
+    "price": 2800,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A very bitter herb that revives a fainted Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "antidote",
+    "name": "Antidote",
+    "pocket": "items",
+    "price": 200,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "poison",
+        "toxic"
+      ]
+    },
+    "description": "Heals a poisoned Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "paralyze_heal",
+    "name": "Paralyze Heal",
+    "pocket": "items",
+    "price": 200,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "paralysis"
+      ]
+    },
+    "description": "Heals a paralyzed Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "burn_heal",
+    "name": "Burn Heal",
+    "pocket": "items",
+    "price": 200,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "burn"
+      ]
+    },
+    "description": "Heals Pokémon of a burn.",
+    "icon": ""
+  },
+  {
+    "id": "ice_heal",
+    "name": "Ice Heal",
+    "pocket": "items",
+    "price": 200,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "freeze",
+        "frostbite"
+      ]
+    },
+    "description": "Defrosts a frozen Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "awakening",
+    "name": "Awakening",
+    "pocket": "items",
+    "price": 200,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "sleep"
+      ]
+    },
+    "description": "Awakens a sleeping Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "full_heal",
+    "name": "Full Heal",
+    "pocket": "items",
+    "price": 400,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "Heals all the status problems of one Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "hp_up",
+    "name": "HP Up",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "ev_boost",
+      "stat": "hp",
+      "amount": 10,
+      "limit": 252
+    },
+    "description": "Raises the base HP of one Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "protein",
+    "name": "Protein",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "ev_boost",
+      "stat": "attack",
+      "amount": 10,
+      "limit": 252
+    },
+    "description": "Raises the base Attack stat of one Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "iron",
+    "name": "Iron",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "ev_boost",
+      "stat": "defense",
+      "amount": 10,
+      "limit": 252
+    },
+    "description": "Raises the base Defense stat of one Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "calcium",
+    "name": "Calcium",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "ev_boost",
+      "stat": "spAttack",
+      "amount": 10,
+      "limit": 252
+    },
+    "description": "Raises the base Sp. Atk stat of one Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "zinc",
+    "name": "Zinc",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "ev_boost",
+      "stat": "spDefense",
+      "amount": 10,
+      "limit": 252
+    },
+    "description": "Raises the base Sp. Def stat of one Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "carbos",
+    "name": "Carbos",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "ev_boost",
+      "stat": "speed",
+      "amount": 10,
+      "limit": 252
+    },
+    "description": "Raises the base Speed stat of one Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "pp_up",
+    "name": "PP Up",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "pp_up",
+      "max": false
+    },
+    "description": "Raises the maximum PP of a selected move.",
+    "icon": ""
+  },
+  {
+    "id": "pp_max",
+    "name": "PP Max",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "pp_up",
+      "max": true
+    },
+    "description": "Raises the PP of a move to its maximum points.",
+    "icon": ""
+  },
+  {
+    "id": "rare_candy",
+    "name": "Rare Candy",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "level_up"
+    },
+    "description": "Raises the level of a Pokémon by one.",
+    "icon": ""
+  },
+  {
+    "id": "exp_candy_xs",
+    "name": "Exp. Candy XS",
+    "pocket": "items",
+    "price": 20,
+    "usage": "field",
+    "effect": {
+      "kind": "level_up"
+    },
+    "description": "Grants a very small amount of Exp. to a single Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "exp_candy_s",
+    "name": "Exp. Candy S",
+    "pocket": "items",
+    "price": 240,
+    "usage": "field",
+    "effect": {
+      "kind": "level_up"
+    },
+    "description": "Grants a small amount of Exp. to a single Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "exp_candy_m",
+    "name": "Exp. Candy M",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "field",
+    "effect": {
+      "kind": "level_up"
+    },
+    "description": "Grants a moderate amount of Exp. to a single Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "exp_candy_l",
+    "name": "Exp. Candy L",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "level_up"
+    },
+    "description": "Grants a large amount of Exp. to a single Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "exp_candy_xl",
+    "name": "Exp. Candy XL",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "level_up"
+    },
+    "description": "Grants a very large amount of Exp. to a single Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "repel",
+    "name": "Repel",
+    "pocket": "items",
+    "price": 400,
+    "usage": "field",
+    "effect": {
+      "kind": "repel",
+      "steps": 100
+    },
+    "description": "Repels weak wild Pokémon for 100 steps.",
+    "icon": ""
+  },
+  {
+    "id": "super_repel",
+    "name": "Super Repel",
+    "pocket": "items",
+    "price": 700,
+    "usage": "field",
+    "effect": {
+      "kind": "repel",
+      "steps": 200
+    },
+    "description": "Repels weak wild Pokémon for 200 steps.",
+    "icon": ""
+  },
+  {
+    "id": "max_repel",
+    "name": "Max Repel",
+    "pocket": "items",
+    "price": 900,
+    "usage": "field",
+    "effect": {
+      "kind": "repel",
+      "steps": 250
+    },
+    "description": "Repels weak wild Pokémon for 250 steps.",
+    "icon": ""
+  },
+  {
+    "id": "escape_rope",
+    "name": "Escape Rope",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "escape"
+    },
+    "description": "Use to escape instantly from a cave or a dungeon.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "x_attack",
+    "name": "X Attack",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Sharply raises the Attack stat during one battle.",
+    "icon": ""
+  },
+  {
+    "id": "x_defense",
+    "name": "X Defense",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Sharply raises the Defense stat during one battle.",
+    "icon": ""
+  },
+  {
+    "id": "x_sp_atk",
+    "name": "X Sp. Atk",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Sharply raises the Sp. Atk stat during one battle.",
+    "icon": ""
+  },
+  {
+    "id": "x_speed",
+    "name": "X Speed",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Sharply raises the Speed stat during one battle.",
+    "icon": ""
+  },
+  {
+    "id": "x_accuracy",
+    "name": "X Accuracy",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Sharply raises accuracy during one battle.",
+    "icon": ""
+  },
+  {
+    "id": "dire_hit",
+    "name": "Dire Hit",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Raises the critical-hit ratio during one battle.",
+    "icon": ""
+  },
+  {
+    "id": "guard_spec",
+    "name": "Guard Spec.",
+    "pocket": "items",
+    "price": 1500,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Prevents stat lowering when used in battle.",
+    "icon": ""
+  },
+  {
+    "id": "fluffy_tail",
+    "name": "Fluffy Tail",
+    "pocket": "items",
+    "price": 100,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Use to flee from any battle with a wild Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "root_fossil",
+    "name": "Root Fossil",
+    "pocket": "items",
+    "price": 7000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A fossil of an ancient, seafloor- dwelling Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "claw_fossil",
+    "name": "Claw Fossil",
+    "pocket": "items",
+    "price": 7000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A fossil of an ancient, seafloor- dwelling Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "orange_mail",
+    "name": "Orange Mail",
+    "pocket": "items",
+    "price": 50,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Zigzagoon-print Mail to be held by a Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "harbor_mail",
+    "name": "Harbor Mail",
+    "pocket": "items",
+    "price": 50,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Wingull-print Mail to be held by a Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "fire_stone",
+    "name": "Fire Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "water_stone",
+    "name": "Water Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "thunder_stone",
+    "name": "Thunder Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "leaf_stone",
+    "name": "Leaf Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "ice_stone",
+    "name": "Ice Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "sun_stone",
+    "name": "Sun Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "moon_stone",
+    "name": "Moon Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "shiny_stone",
+    "name": "Shiny Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "dusk_stone",
+    "name": "Dusk Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "dawn_stone",
+    "name": "Dawn Stone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "Makes certain species of Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "sweet_apple",
+    "name": "Sweet Apple",
+    "pocket": "items",
+    "price": 2200,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar apple that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "tart_apple",
+    "name": "Tart Apple",
+    "pocket": "items",
+    "price": 2200,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar apple that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "cracked_pot",
+    "name": "Cracked Pot",
+    "pocket": "items",
+    "price": 1600,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar teapot that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "chipped_pot",
+    "name": "Chipped Pot",
+    "pocket": "items",
+    "price": 38000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar teapot that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "galarica_cuff",
+    "name": "Galarica Cuff",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A cuff that makes Galarian Slowpoke happy.",
+    "icon": ""
+  },
+  {
+    "id": "galarica_wreath",
+    "name": "Galarica Wreath",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A wreath that makes Galarian Slowpoke happy.",
+    "icon": ""
+  },
+  {
+    "id": "deep_sea_scale",
+    "name": "Deep Sea Scale",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts the Sp. Def of Clamperl.",
+    "icon": "",
+    "holdEffect": "deep_sea_scale"
+  },
+  {
+    "id": "deep_sea_tooth",
+    "name": "Deep Sea Tooth",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts the Sp. Atk of Clamperl.",
+    "icon": "",
+    "holdEffect": "deep_sea_tooth"
+  },
+  {
+    "id": "red_scarf",
+    "name": "Red Scarf",
+    "pocket": "items",
+    "price": 100,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Cool in Contests.",
+    "icon": ""
+  },
+  {
+    "id": "blue_scarf",
+    "name": "Blue Scarf",
+    "pocket": "items",
+    "price": 100,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Beauty in Contests.",
+    "icon": ""
+  },
+  {
+    "id": "pink_scarf",
+    "name": "Pink Scarf",
+    "pocket": "items",
+    "price": 100,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Cute in Contests.",
+    "icon": ""
+  },
+  {
+    "id": "green_scarf",
+    "name": "Green Scarf",
+    "pocket": "items",
+    "price": 100,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Smart in Contests.",
+    "icon": ""
+  },
+  {
+    "id": "yellow_scarf",
+    "name": "Yellow Scarf",
+    "pocket": "items",
+    "price": 100,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Tough in Contests.",
+    "icon": ""
+  },
+  {
+    "id": "silk_scarf",
+    "name": "Silk Scarf",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Normal-type moves.",
+    "icon": "",
+    "holdEffect": "type_power"
+  },
+  {
+    "id": "magnet",
+    "name": "Magnet",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Electric- type moves.",
+    "icon": "",
+    "holdEffect": "type_power"
+  },
+  {
+    "id": "miracle_seed",
+    "name": "Miracle Seed",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Grass-type moves.",
+    "icon": "",
+    "holdEffect": "type_power"
+  },
+  {
+    "id": "soft_sand",
+    "name": "Soft Sand",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Ground-type moves.",
+    "icon": "",
+    "holdEffect": "type_power"
+  },
+  {
+    "id": "hard_stone",
+    "name": "Hard Stone",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Rock-type moves.",
+    "icon": "",
+    "holdEffect": "type_power"
+  },
+  {
+    "id": "black_glasses",
+    "name": "Black Glasses",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Dark-type moves.",
+    "icon": "",
+    "holdEffect": "type_power"
+  },
+  {
+    "id": "white_herb",
+    "name": "White Herb",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that restores any lowered stat once.",
+    "icon": "",
+    "holdEffect": "white_herb"
+  },
+  {
+    "id": "exp_share",
+    "name": "Exp. Share",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that gets Exp. Points from battles.",
+    "icon": "",
+    "holdEffect": "exp_share"
+  },
+  {
+    "id": "quick_claw",
+    "name": "Quick Claw",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that occasionally allows the first strike.",
+    "icon": "",
+    "holdEffect": "quick_claw"
+  },
+  {
+    "id": "soothe_bell",
+    "name": "Soothe Bell",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that calms spirits and fosters friendship.",
+    "icon": "",
+    "holdEffect": "friendship_up"
+  },
+  {
+    "id": "smoke_ball",
+    "name": "Smoke Ball",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that assures fleeing from wild Pokémon.",
+    "icon": "",
+    "holdEffect": "can_always_run"
+  },
+  {
+    "id": "cheri_berry",
+    "name": "Cheri Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "paralysis"
+      ]
+    },
+    "description": "A held item that heals paralysis in battle.",
+    "icon": "",
+    "holdEffect": "cure_par"
+  },
+  {
+    "id": "chesto_berry",
+    "name": "Chesto Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "sleep"
+      ]
+    },
+    "description": "A held item that awakens Pokémon in battle.",
+    "icon": "",
+    "holdEffect": "cure_slp"
+  },
+  {
+    "id": "pecha_berry",
+    "name": "Pecha Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "poison",
+        "toxic"
+      ]
+    },
+    "description": "A held item that heals poisoning in battle.",
+    "icon": "",
+    "holdEffect": "cure_psn"
+  },
+  {
+    "id": "rawst_berry",
+    "name": "Rawst Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "burn"
+      ]
+    },
+    "description": "A held item that heals a burn in battle.",
+    "icon": "",
+    "holdEffect": "cure_brn"
+  },
+  {
+    "id": "aspear_berry",
+    "name": "Aspear Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "freeze",
+        "frostbite"
+      ]
+    },
+    "description": "A held item that defrosts Pokémon in battle.",
+    "icon": "",
+    "holdEffect": "cure_frz"
+  },
+  {
+    "id": "leppa_berry",
+    "name": "Leppa Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that restores 10 PP in battle.",
+    "icon": "",
+    "holdEffect": "restore_pp"
+  },
+  {
+    "id": "oran_berry",
+    "name": "Oran Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 10
+    },
+    "description": "A held item that restores 10 HP in battle.",
+    "icon": "",
+    "holdEffect": "restore_hp"
+  },
+  {
+    "id": "persim_berry",
+    "name": "Persim Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that heals confusion in battle.",
+    "icon": "",
+    "holdEffect": "cure_confusion"
+  },
+  {
+    "id": "lum_berry",
+    "name": "Lum Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A held item that heals any status problem in battle.",
+    "icon": "",
+    "holdEffect": "cure_status"
+  },
+  {
+    "id": "sitrus_berry",
+    "name": "Sitrus Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that restores a little HP in battle.",
+    "icon": "",
+    "holdEffect": "restore_pct_hp"
+  },
+  {
+    "id": "figy_berry",
+    "name": "Figy Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Restores HP, but confuses if the flavor is hated.",
+    "icon": "",
+    "holdEffect": "confuse_flavor"
+  },
+  {
+    "id": "wiki_berry",
+    "name": "Wiki Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Restores HP, but confuses if the flavor is hated.",
+    "icon": "",
+    "holdEffect": "confuse_flavor"
+  },
+  {
+    "id": "mago_berry",
+    "name": "Mago Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Restores HP, but confuses if the flavor is hated.",
+    "icon": "",
+    "holdEffect": "confuse_flavor"
+  },
+  {
+    "id": "aguav_berry",
+    "name": "Aguav Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Restores HP, but confuses if the flavor is hated.",
+    "icon": "",
+    "holdEffect": "confuse_flavor"
+  },
+  {
+    "id": "iapapa_berry",
+    "name": "Iapapa Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Restores HP, but confuses if the flavor is hated.",
+    "icon": "",
+    "holdEffect": "confuse_flavor"
+  },
+  {
+    "id": "razz_berry",
+    "name": "Razz Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Razz.",
+    "icon": ""
+  },
+  {
+    "id": "bluk_berry",
+    "name": "Bluk Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Bluk.",
+    "icon": ""
+  },
+  {
+    "id": "nanab_berry",
+    "name": "Nanab Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Nanab.",
+    "icon": ""
+  },
+  {
+    "id": "wepear_berry",
+    "name": "Wepear Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Wepear.",
+    "icon": ""
+  },
+  {
+    "id": "pinap_berry",
+    "name": "Pinap Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Pinap.",
+    "icon": ""
+  },
+  {
+    "id": "pomeg_berry",
+    "name": "Pomeg Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Makes a Pokémon friendly but lowers base HP.",
+    "icon": ""
+  },
+  {
+    "id": "kelpsy_berry",
+    "name": "Kelpsy Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Makes a Pokémon friendly but lowers base Attack.",
+    "icon": ""
+  },
+  {
+    "id": "qualot_berry",
+    "name": "Qualot Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Makes a Pokémon friendly but lowers base Defense.",
+    "icon": ""
+  },
+  {
+    "id": "hondew_berry",
+    "name": "Hondew Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Makes a Pokémon friendly but lowers base Sp. Atk.",
+    "icon": ""
+  },
+  {
+    "id": "grepa_berry",
+    "name": "Grepa Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Makes a Pokémon friendly but lowers base Sp. Def.",
+    "icon": ""
+  },
+  {
+    "id": "tamato_berry",
+    "name": "Tamato Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Makes a Pokémon friendly but lowers base Speed.",
+    "icon": ""
+  },
+  {
+    "id": "cornn_berry",
+    "name": "Cornn Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Cornn.",
+    "icon": ""
+  },
+  {
+    "id": "magost_berry",
+    "name": "Magost Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Magost.",
+    "icon": ""
+  },
+  {
+    "id": "rabuta_berry",
+    "name": "Rabuta Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Rabuta.",
+    "icon": ""
+  },
+  {
+    "id": "nomel_berry",
+    "name": "Nomel Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Nomel.",
+    "icon": ""
+  },
+  {
+    "id": "spelon_berry",
+    "name": "Spelon Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Spelon.",
+    "icon": ""
+  },
+  {
+    "id": "pamtre_berry",
+    "name": "Pamtre Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Pamtre.",
+    "icon": ""
+  },
+  {
+    "id": "watmel_berry",
+    "name": "Watmel Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Watmel.",
+    "icon": ""
+  },
+  {
+    "id": "durin_berry",
+    "name": "Durin Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Durin.",
+    "icon": ""
+  },
+  {
+    "id": "belue_berry",
+    "name": "Belue Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Belue.",
+    "icon": ""
+  },
+  {
+    "id": "chilan_berry",
+    "name": "Chilan Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that weakens one Normal-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "occa_berry",
+    "name": "Occa Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Fire-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "passho_berry",
+    "name": "Passho Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Water-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "wacan_berry",
+    "name": "Wacan Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Electric move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "rindo_berry",
+    "name": "Rindo Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Grass-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "yache_berry",
+    "name": "Yache Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Ice-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "chople_berry",
+    "name": "Chople Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Fighting move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "kebia_berry",
+    "name": "Kebia Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Poison-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "shuca_berry",
+    "name": "Shuca Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Ground-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "coba_berry",
+    "name": "Coba Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Flying-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "payapa_berry",
+    "name": "Payapa Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Psychic-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "tanga_berry",
+    "name": "Tanga Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Bug-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "charti_berry",
+    "name": "Charti Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Rock-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "kasib_berry",
+    "name": "Kasib Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Ghost-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "haban_berry",
+    "name": "Haban Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Dragon-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "colbur_berry",
+    "name": "Colbur Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Dark-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "babiri_berry",
+    "name": "Babiri Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Steel-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "roseli_berry",
+    "name": "Roseli Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Weakens one supereffective Fairy-type move.",
+    "icon": "",
+    "holdEffect": "resist_berry"
+  },
+  {
+    "id": "liechi_berry",
+    "name": "Liechi Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Attack in a pinch.",
+    "icon": "",
+    "holdEffect": "attack_up"
+  },
+  {
+    "id": "ganlon_berry",
+    "name": "Ganlon Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Defense in a pinch.",
+    "icon": "",
+    "holdEffect": "defense_up"
+  },
+  {
+    "id": "salac_berry",
+    "name": "Salac Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Speed in a pinch.",
+    "icon": "",
+    "holdEffect": "speed_up"
+  },
+  {
+    "id": "petaya_berry",
+    "name": "Petaya Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Sp. Atk in a pinch.",
+    "icon": "",
+    "holdEffect": "sp_attack_up"
+  },
+  {
+    "id": "apicot_berry",
+    "name": "Apicot Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Sp. Def in a pinch.",
+    "icon": "",
+    "holdEffect": "sp_defense_up"
+  },
+  {
+    "id": "lansat_berry",
+    "name": "Lansat Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that ups the critical- hit rate in a pinch.",
+    "icon": "",
+    "holdEffect": "critical_up"
+  },
+  {
+    "id": "starf_berry",
+    "name": "Starf Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that sharply raises a stat in a pinch.",
+    "icon": "",
+    "holdEffect": "random_stat_up"
+  },
+  {
+    "id": "enigma_berry",
+    "name": "Enigma Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Restores HP when hit by a super effective move.",
+    "icon": "",
+    "holdEffect": "enigma_berry"
+  },
+  {
+    "id": "micle_berry",
+    "name": "Micle Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts accuracy in a pinch.",
+    "icon": "",
+    "holdEffect": "micle_berry"
+  },
+  {
+    "id": "custap_berry",
+    "name": "Custap Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "The holder gets to move first just once in a pinch.",
+    "icon": "",
+    "holdEffect": "custap_berry"
+  },
+  {
+    "id": "jaboca_berry",
+    "name": "Jaboca Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If hit by a physical move, the foe will also take damage.",
+    "icon": "",
+    "holdEffect": "jaboca_berry"
+  },
+  {
+    "id": "rowap_berry",
+    "name": "Rowap Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If hit by a special move, the foe will also take damage.",
+    "icon": "",
+    "holdEffect": "rowap_berry"
+  },
+  {
+    "id": "kee_berry",
+    "name": "Kee Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If hit by a physical move, it raises the holder's Defense.",
+    "icon": "",
+    "holdEffect": "kee_berry"
+  },
+  {
+    "id": "maranga_berry",
+    "name": "Maranga Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If hit by a special move, it raises the holder's Sp. Def.",
+    "icon": "",
+    "holdEffect": "maranga_berry"
+  },
+  {
+    "id": "enigma_berry_e_reader",
+    "name": "Enigma Berry",
+    "pocket": "berries",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow a mystery.",
+    "icon": ""
+  },
+  {
+    "id": "tm_bulk_up",
+    "name": "TM08",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "bulk_up"
+    },
+    "description": "Bulks up the body to raise both Attack & Defense.",
+    "icon": ""
+  },
+  {
+    "id": "tm_bullet_seed",
+    "name": "TM09",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "bullet_seed"
+    },
+    "description": "Shoots 2 to 5 seeds in a row to strike the foe.",
+    "icon": ""
+  },
+  {
+    "id": "tm_hidden_power",
+    "name": "TM10",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "hidden_power"
+    },
+    "description": "The type varies among different Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "tm_taunt",
+    "name": "TM12",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "taunt"
+    },
+    "description": "The foe can only use attack moves for 3 turns.",
+    "icon": ""
+  },
+  {
+    "id": "tm_ice_beam",
+    "name": "TM13",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "ice_beam"
+    },
+    "description": "Fires an icy cold beam that may freeze the foe.",
+    "icon": ""
+  },
+  {
+    "id": "tm_thunderbolt",
+    "name": "TM24",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "thunderbolt"
+    },
+    "description": "A powerful electric attack that may cause paralysis.",
+    "icon": ""
+  },
+  {
+    "id": "tm_psychic",
+    "name": "TM29",
+    "pocket": "tm_hm",
+    "price": 2000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "psychic"
+    },
+    "description": "A powerful psychic attack that may lower Sp. Def.",
+    "icon": ""
+  },
+  {
+    "id": "tm_double_team",
+    "name": "TM32",
+    "pocket": "tm_hm",
+    "price": 2000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "double_team"
+    },
+    "description": "Creates illusory copies to raise evasiveness.",
+    "icon": ""
+  },
+  {
+    "id": "tm_shock_wave",
+    "name": "TM34",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "shock_wave"
+    },
+    "description": "Zaps the foe with a jolt of electricity that never misses.",
+    "icon": ""
+  },
+  {
+    "id": "tm_flamethrower",
+    "name": "TM35",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "flamethrower"
+    },
+    "description": "Looses a stream of fire that may burn the foe.",
+    "icon": ""
+  },
+  {
+    "id": "tm_sludge_bomb",
+    "name": "TM36",
+    "pocket": "tm_hm",
+    "price": 1000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "sludge_bomb"
+    },
+    "description": "Hurls sludge at the foe. It may poison the foe.",
+    "icon": ""
+  },
+  {
+    "id": "tm_rock_tomb",
+    "name": "TM39",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "rock_tomb"
+    },
+    "description": "Stops the foe from moving with rocks. May lower Speed.",
+    "icon": ""
+  },
+  {
+    "id": "tm_facade",
+    "name": "TM42",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "facade"
+    },
+    "description": "Boosts power when poisoned, burned, or paralyzed.",
+    "icon": ""
+  },
+  {
+    "id": "tm_secret_power",
+    "name": "TM43",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "secret_power"
+    },
+    "description": "Adds an effect to attack depending on the location.",
+    "icon": ""
+  },
+  {
+    "id": "tm_thief",
+    "name": "TM46",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "thief"
+    },
+    "description": "While attacking, it steals the foe's held item.",
+    "icon": ""
+  },
+  {
+    "id": "tm_steel_wing",
+    "name": "TM47",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "steel_wing"
+    },
+    "description": "Slams into the foe. This may raise Defense.",
+    "icon": ""
+  },
+  {
+    "id": "hm_cut",
+    "name": "HM01",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "cut"
+    },
+    "description": "Attacks the foe with sharp blades or claws.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "hm_fly",
+    "name": "HM02",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "fly"
+    },
+    "description": "Flies up on the first turn, then attacks next turn.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "hm_surf",
+    "name": "HM03",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "surf"
+    },
+    "description": "Creates a huge wave, then crashes it on all others.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "hm_strength",
+    "name": "HM04",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "strength"
+    },
+    "description": "Builds enormous power, then slams the foe.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "hm_flash",
+    "name": "HM05",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "flash"
+    },
+    "description": "Looses a powerful blast of light that lowers accuracy.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "hm_rock_smash",
+    "name": "HM06",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "rock_smash"
+    },
+    "description": "A rock-crushingly tough attack that may lower Defense.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "hm_waterfall",
+    "name": "HM07",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "waterfall"
+    },
+    "description": "Attacks with power to climb waterfalls. May flinch.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "hm_dive",
+    "name": "HM08",
+    "pocket": "tm_hm",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "dive"
+    },
+    "description": "Dives underwater the 1st turn, then attacks next turn.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "mach_bike",
+    "name": "Mach Bike",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "bike",
+      "bike": "mach"
+    },
+    "description": "A folding bicycle that doubles your speed or better.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "acro_bike",
+    "name": "Acro Bike",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "bike",
+      "bike": "acro"
+    },
+    "description": "A folding bicycle capable of jumps and wheelies.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "old_rod",
+    "name": "Old Rod",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "fishing",
+      "rod": "old"
+    },
+    "description": "Use by any body of water to fish for wild Pokémon.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "good_rod",
+    "name": "Good Rod",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "fishing",
+      "rod": "good"
+    },
+    "description": "A decent fishing rod for catching wild Pokémon.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "super_rod",
+    "name": "Super Rod",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "fishing",
+      "rod": "super"
+    },
+    "description": "The best fishing rod for catching wild Pokémon.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "dowsing_machine",
+    "name": "Dowsing Machine",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A device that signals an invisible item by sound.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "coin_case",
+    "name": "Coin Case",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A case that holds up to 9,999 Coins.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "powder_jar",
+    "name": "Powder Jar",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Stores Berry Powder made using a Berry Crusher.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "wailmer_pail",
+    "name": "Wailmer Pail",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A tool used for watering Berries and plants.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "letter",
+    "name": "Letter",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A letter to Steven from the President of the Devon Corp.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "devon_parts",
+    "name": "Devon Parts",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A package that contains Devon's machine parts.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "basement_key",
+    "name": "Basement Key",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "The key for New Mauville beneath Mauville City.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "scanner",
+    "name": "Scanner",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A device found inside the Abandoned Ship.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "storage_key",
+    "name": "Storage Key",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "The key to the storage inside the Abandoned Ship.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "key_to_room_1",
+    "name": "Key to Room 1",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A key that opens a door inside the Abandoned Ship.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "key_to_room_2",
+    "name": "Key to Room 2",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A key that opens a door inside the Abandoned Ship.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "key_to_room_4",
+    "name": "Key to Room 4",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A key that opens a door inside the Abandoned Ship.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "key_to_room_6",
+    "name": "Key to Room 6",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A key that opens a door inside the Abandoned Ship.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "auspicious_armor",
+    "name": "Auspicious Armor",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A set of armor that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "malicious_armor",
+    "name": "Malicious Armor",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A set of armor that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "scroll_of_darkness",
+    "name": "Scroll of Darkness",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar scroll that makes certain Pokémon evolve.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "scroll_of_waters",
+    "name": "Scroll of Waters",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar scroll that makes certain Pokémon evolve.",
+    "icon": "",
+    "reusable": true
+  },
+  {
+    "id": "black_augurite",
+    "name": "Black Augurite",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A black stone. It is loved by a certain Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "linking_cord",
+    "name": "Linking Cord",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A string exuding energy loved by certain Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "peat_block",
+    "name": "Peat Block",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A block of material. It is loved by a certain Pokémon.",
+    "icon": ""
+  },
+  {
+    "id": "syrupy_apple",
+    "name": "Syrupy Apple",
+    "pocket": "items",
+    "price": 2200,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar apple that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "unremarkable_teacup",
+    "name": "Unremarkable Teacup",
+    "pocket": "items",
+    "price": 1600,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar teacup that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "masterpiece_teacup",
+    "name": "Masterpiece Teacup",
+    "pocket": "items",
+    "price": 38000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar teacup that makes certain Pokémon evolve.",
+    "icon": ""
+  },
+  {
+    "id": "metal_alloy",
+    "name": "Metal Alloy",
+    "pocket": "items",
+    "price": 6000,
+    "usage": "field",
+    "effect": {
+      "kind": "evolution"
+    },
+    "description": "A peculiar metal that makes certain Pokémon evolve.",
+    "icon": ""
+  }
+]

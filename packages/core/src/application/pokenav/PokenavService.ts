@@ -1,0 +1,94 @@
+import { matchCallEntries, matchCallMessage, type MatchCallEntry } from '../../domain/pokenav/MatchCall';
+import { pokedexSummary } from '../../domain/pokedex/Pokedex';
+import { formatScriptText } from '../../domain/scripting/ScriptText';
+import { regionMapPosition } from '../../domain/world/RegionMap';
+import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
+import type { GameSession } from '../session/GameSession';
+import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
+import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
+import type { IRandomPort } from '../ports/driven/IRandomPort';
+import type { RegionMapView } from '../ports/driven/IScriptPresenterPort';
+
+
+export interface PokenavContact extends MatchCallEntry {
+  /** Nombre de la zona donde está (o null si no se sabe). */
+  readonly location: string | null;
+}
+
+export interface PokenavView {
+  readonly map: RegionMapView;
+  readonly contacts: readonly PokenavContact[];
+}
+
+/**
+ * POKéNAV: mapa de la región con la posición del jugador y MATCH CALL (contactos y
+ * llamadas). Las condiciones y cintas llegan con los concursos (FASE 20).
+ */
+export class PokenavService {
+  constructor(
+    private readonly session: GameSession,
+    private readonly repository: IDataRepositoryPort,
+    private readonly random: IRandomPort,
+    private readonly events: IEventPublisherPort,
+  ) {}
+
+  /** ¿Tiene el jugador el POKéNAV? (la flag la decide la configuración del juego) */
+  async available(): Promise<boolean> {
+    const flag = (await this.config()).flags.pokenav;
+    return !!flag && (this.session.player?.hasFlag(flag) ?? false);
+  }
+
+  private config(): Promise<GameConfig> {
+    return this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+  }
+
+  async regionMap(): Promise<RegionMapView> {
+    const data = await this.repository.getRegionMap();
+    const where = this.session.outdoorLocation();
+    return {
+      data,
+      position: where ? regionMapPosition(data, where) : null,
+      gender: this.session.requirePlayer().data.gender,
+    };
+  }
+
+  async view(): Promise<PokenavView | null> {
+    if (!(await this.available())) return null;
+    const [map, data] = await Promise.all([this.regionMap(), this.repository.getMatchCall()]);
+    const contacts = matchCallEntries(data, this.session.requirePlayer()).map((c) => ({
+      ...c,
+      location: c.mapSec ? (map.data.sections[map.data.aliases[c.mapSec] ?? c.mapSec]?.name ?? null) : null,
+    }));
+    return { map, contacts };
+  }
+
+  /** Llama a un contacto: devuelve las páginas del mensaje ya formateadas. */
+  async call(contactId: string): Promise<readonly string[]> {
+    const [data, config] = await Promise.all([this.repository.getMatchCall(), this.config()]);
+    let player = this.session.requirePlayer();
+    // El profesor valora la Pokédex regional (sin contar los singulares).
+    const dex = pokedexSummary(player, (await this.repository.getAllSpecies().catch(() => new Map())).values(), config.regionalDexSize);
+    const messages = matchCallMessage(data, player, contactId, () => this.random.nextInt(65_536) / 65_536, {
+      seen: dex.regional.seen,
+      caught: dex.ratingCaught,
+      total: config.regionalDexSize,
+    }, config.flags.gameClear);
+    const pages: string[] = [];
+    for (const m of messages) {
+      const raw = data.texts[m.text] ?? '';
+      pages.push(
+        ...formatScriptText(raw, {
+          playerName: player.data.name,
+          rivalName: genderedValue(config.rivalName, player.data.gender),
+          strVars: m.strVars,
+        }),
+      );
+      if (m.sets) player = player.setFlag(m.sets);
+    }
+    if (player !== this.session.player) {
+      this.session.player = player;
+      this.events.publish({ type: 'player.updated', player: player.toJSON() });
+    }
+    return pages;
+  }
+}

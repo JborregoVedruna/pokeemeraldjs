@@ -1,0 +1,68 @@
+import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
+import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
+import { ok, err, domainError, type Result } from '../../shared/Result';
+import { BattleId, type BattleState } from '../../domain/battle/BattleTypes';
+import type { BattleEngine } from '../../domain/services/BattleEngine';
+import type { PokemonFactory } from '../../domain/services/PokemonFactory';
+import type { WildEncounter } from '../../domain/services/OverworldEngine';
+import { battleWeatherFor } from '../../domain/world/OverworldWeather';
+import type { GameSession } from '../session/GameSession';
+import type { IAudioPort } from '../ports/driven/IAudioPort';
+import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
+import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
+import type { IRandomPort } from '../ports/driven/IRandomPort';
+import type { IRendererPort } from '../ports/driven/IRendererPort';
+
+export class StartWildBattleUseCase {
+  constructor(
+    private readonly session: GameSession,
+    private readonly data: IDataRepositoryPort,
+    private readonly factory: PokemonFactory,
+    private readonly engine: BattleEngine,
+    private readonly random: IRandomPort,
+    private readonly events: IEventPublisherPort,
+    private readonly renderer: IRendererPort,
+    private readonly audio: IAudioPort,
+  ) {}
+
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean } = {}): Promise<Result<BattleState>> {
+    const player = this.session.requirePlayer();
+    if (!player.firstAblePokemon()) {
+      return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
+    }
+    const [species, moves] = await Promise.all([
+      this.data.getSpecies(encounter.slot.speciesId),
+      this.data.getAllMoves(),
+    ]);
+    const wild = this.factory.create({ species, level: encounter.level, moves }, this.random);
+
+    const transition = this.engine.start({
+      kind: 'wild',
+      format: 'single',
+      playerParty: player.data.party,
+      opponentParty: [wild.toJSON()],
+      opponentTrainer: null,
+      // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
+      initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
+      canEscape: options.canEscape ?? true,
+    });
+    // El motor asigna el id; si no lo hace (stub), generamos uno determinista.
+    const state: BattleState = transition.state.id
+      ? transition.state
+      : { ...transition.state, id: BattleId(`wild-${this.random.nextUint32()}`) };
+
+    this.session.battle = state;
+    this.session.mode = 'battle';
+    this.audio.playSfx('encounter');
+    this.audio.playMusic((await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio.wildBattle);
+    const context = { inventory: player.data.inventory };
+    await this.renderer.setMode('battle');
+    await this.renderer.showBattle(state, context);
+    // Pokédex: los rivales que salen quedan vistos.
+    this.session.player = markSeen(this.session.requirePlayer(), opponentsSentOut(transition.events)).incrementStat('total_battles').incrementStat('wild_battles');
+    this.events.publishAll(transition.events);
+    await this.renderer.playSequence(transition.events);
+    await this.renderer.updateBattle(state, context);
+    return ok(state);
+  }
+}

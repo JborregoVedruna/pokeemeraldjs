@@ -1,0 +1,27 @@
+{
+  "name": "@pokejs/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@pokejs/adapters-phaser": "*",
+    "@pokejs/core": "*",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.0",
+    "phaser": "^3.90.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "*",
+    "typescript": "^5.9.0"
+  }
+}

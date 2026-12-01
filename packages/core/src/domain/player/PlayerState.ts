@@ -1,0 +1,173 @@
+import type { OldManState } from '../mauville/MauvilleOldMan';
+import type { DewfordTrend } from '../easychat/DewfordTrend';
+import type { TvShow } from '../tv/TvShow';
+import type { Direction } from '../world/Direction';
+import { TilePosition, type TilePositionData } from '../world/TilePosition';
+import type { MapId } from '../world/WorldMap';
+import { Inventory, type InventoryData, type ItemStack } from '../items/Inventory';
+import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData } from '../pokemon/PokemonInstance';
+import type { SpeciesId } from '../pokemon/Species';
+import type { BerryTrees } from '../berries/BerryTree';
+import { err, ok, domainError, type Result } from '../../shared/Result';
+
+/** Estadísticas de partida que lleva el motor (como gSaveBlock1Ptr->gameStats). */
+export type GameStat = 'steps' | 'total_battles' | 'wild_battles' | 'trainer_battles' | 'pokemon_captures' | (string & {});
+
+/** Cómo se mueve el jugador; las bicis son las del juego (Carrera y Acrobática). */
+export type MovementMode = 'walk' | 'run' | 'mach_bike' | 'acro_bike' | 'surf' | 'underwater';
+
+export const isOnBike = (mode: MovementMode): boolean => mode === 'mach_bike' || mode === 'acro_bike';
+
+export interface PlayerLocation {
+  readonly mapId: MapId;
+  readonly position: TilePositionData;
+  readonly facing: Direction;
+}
+
+/** Snapshot serializable de todo el progreso del jugador. */
+export interface PlayerStateData {
+  readonly name: string;
+  readonly gender: 'male' | 'female';
+  readonly trainerId: number;
+  readonly location: PlayerLocation;
+  readonly movementMode: MovementMode;
+  readonly party: readonly PokemonData[];
+  /** Cajas del PC de almacenamiento (14 de 30 en el original), sin huecos. */
+  readonly boxes: readonly (readonly PokemonData[])[];
+  /** Caja abierta por última vez: ahí van las capturas con el equipo lleno. */
+  readonly currentBox?: number;
+  readonly boxNames?: readonly string[];
+  /** Árboles de bayas por número de árbol (BERRY_TREE_*). */
+  readonly berryTrees?: BerryTrees;
+  /** Último momento (reloj de la aplicación, ms) en que crecieron los árboles. */
+  readonly berryClockMs?: number;
+  /** Objetos guardados en el PC del jugador. */
+  readonly pcItems?: readonly ItemStack[];
+  readonly inventory: InventoryData;
+  readonly money: number;
+  /** FLAG_* activados. */
+  readonly flags: readonly string[];
+  /** VAR_* con su valor. */
+  readonly vars: Readonly<Record<string, number>>;
+  readonly pokedex: { readonly seen: readonly SpeciesId[]; readonly caught: readonly SpeciesId[] };
+  readonly badges: readonly string[];
+  readonly repelStepsLeft: number;
+  readonly playTimeMs: number;
+  /** Lugar de curación (HEAL_LOCATION_*) al que se vuelve tras perder; lo fija setrespawn. */
+  readonly respawn?: string;
+  /** Salida de Excavar / Cuerda Huida: delante de la última entrada desde el exterior (escapeWarp). */
+  readonly escape?: { readonly mapId: string; readonly x: number; readonly y: number };
+  /** Estadísticas de partida (GAME_STAT_*): pasos, combates, capturas… */
+  readonly stats?: Readonly<Record<string, number>>;
+  /** Sistema de frases: perfil, palabras de moda desbloqueadas y respuesta del cuestionario. */
+  readonly easyChat?: {
+    readonly profile?: readonly number[];
+    readonly trendyUnlocked?: readonly number[];
+    readonly questionnaire?: readonly number[];
+  };
+  /** Frases de moda de Dewford (la primera es la actual). */
+  readonly dewfordTrends?: readonly DewfordTrend[];
+  /** Programas de televisión guardados. */
+  readonly tv?: { readonly shows?: readonly TvShow[] };
+  /** Último día (desde 1970) en que se aplicaron los sucesos diarios. */
+  readonly lastDailyUpdate?: number;
+  /** El anciano del Centro Pokémon de Mauville. */
+  readonly oldMan?: OldManState;
+  /** Objeto clave registrado (botón SELECT). */
+  readonly registeredItem?: string | null;
+  /** Fichas del Casino (COINS; como mucho config.maxCoins). */
+  readonly coins?: number;
+  /** Adornos que tiene el jugador (ids de decorations.json; se repiten si hay varios). */
+  readonly decorations?: readonly string[];
+}
+
+/** Agregado raíz del progreso del jugador (inmutable). */
+export class PlayerState {
+  private constructor(readonly data: PlayerStateData) {}
+
+  static fromJSON(data: PlayerStateData): PlayerState {
+    if (data.party.length > MAX_PARTY_SIZE) {
+      throw new RangeError(`El equipo no puede superar ${MAX_PARTY_SIZE} Pokémon`);
+    }
+    return new PlayerState(data);
+  }
+
+  get position(): TilePosition {
+    return TilePosition.fromJSON(this.data.location.position);
+  }
+  get mapId(): MapId {
+    return this.data.location.mapId;
+  }
+  get facing(): Direction {
+    return this.data.location.facing;
+  }
+  get party(): readonly PokemonInstance[] {
+    return this.data.party.map((p) => PokemonInstance.create(p));
+  }
+  get inventory(): Inventory {
+    return Inventory.fromJSON(this.data.inventory);
+  }
+
+  firstAblePokemon(): PokemonInstance | undefined {
+    return this.party.find((p) => !p.isFainted);
+  }
+
+  isWhitedOut(): boolean {
+    return this.party.every((p) => p.isFainted);
+  }
+
+  moveTo(mapId: MapId, position: TilePosition, facing: Direction): PlayerState {
+    return this.with({ location: { mapId, position: position.toJSON(), facing } });
+  }
+
+  face(facing: Direction): PlayerState {
+    return this.with({ location: { ...this.data.location, facing } });
+  }
+
+  withParty(party: readonly PokemonInstance[]): Result<PlayerState> {
+    if (party.length > MAX_PARTY_SIZE) {
+      return err(domainError('party.full', `El equipo no puede superar ${MAX_PARTY_SIZE} Pokémon`));
+    }
+    return ok(this.with({ party: party.map((p) => p.toJSON()) }));
+  }
+
+  withInventory(inventory: Inventory): PlayerState {
+    return this.with({ inventory: inventory.toJSON() });
+  }
+
+  hasFlag(flag: string): boolean {
+    return this.data.flags.includes(flag);
+  }
+
+  setFlag(flag: string): PlayerState {
+    return this.hasFlag(flag) ? this : this.with({ flags: [...this.data.flags, flag] });
+  }
+
+  clearFlag(flag: string): PlayerState {
+    return this.hasFlag(flag) ? this.with({ flags: this.data.flags.filter((f) => f !== flag) }) : this;
+  }
+
+  stat(name: GameStat): number {
+    return this.data.stats?.[name] ?? 0;
+  }
+
+  incrementStat(name: GameStat, by = 1): PlayerState {
+    return this.with({ stats: { ...this.data.stats, [name]: this.stat(name) + by } });
+  }
+
+  getVar(name: string): number {
+    return this.data.vars[name] ?? 0;
+  }
+
+  setVar(name: string, value: number): PlayerState {
+    return this.with({ vars: { ...this.data.vars, [name]: value } });
+  }
+
+  with(patch: Partial<PlayerStateData>): PlayerState {
+    return PlayerState.fromJSON({ ...this.data, ...patch });
+  }
+
+  toJSON(): PlayerStateData {
+    return this.data;
+  }
+}

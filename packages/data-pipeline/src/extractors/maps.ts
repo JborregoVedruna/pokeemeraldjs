@@ -1,0 +1,501 @@
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type {
+  Direction, EncounterMethod, EncounterTable, MapConnection, MapEvent, MapId, MetatileChange, MapTile, MetatileInfo, NpcMovement, TileBehavior, Warp, WorldMapData,
+} from '@pokejs/core';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { writeBinary, writeJson } from '../lib/io';
+import { constToId } from '../lib/names';
+import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset } from '../lib/tileset';
+import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
+
+// ---- formatos JSON de pokeemerald (data/maps/*/map.json, layouts.json, wild_encounters.json) ----
+interface RawMap {
+  id: string; name: string; layout: string; music: string; weather: string; region_map_section?: string; show_map_name?: boolean; map_type?: string; requires_flash?: boolean; allow_escaping?: boolean; allow_cycling?: boolean; allow_running?: boolean;
+  connections: { map: string; offset: number; direction: string }[] | null;
+  object_events: { local_id?: string; graphics_id: string; x: number; y: number; movement_type: string; trainer_type: string; trainer_sight_or_berry_tree_id: string; script: string; flag?: string; movement_range_x?: number; movement_range_y?: number }[];
+  warp_events: { x: number; y: number; dest_map: string; dest_warp_id: string }[];
+  coord_events: { type: string; x: number; y: number; var?: string; var_value?: string; script?: string; weather?: string }[];
+  bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string }[];
+}
+interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string }
+interface RawMonSlot { min_level: number; max_level: number; species: string }
+interface RawEncounters {
+  wild_encounter_groups: {
+    fields?: { type: string; encounter_rates: number[]; groups?: Record<string, number[]> }[];
+    encounters: ({ map?: string } & Record<string, { encounter_rate: number; mons: RawMonSlot[] } | string | undefined>)[];
+  }[];
+}
+
+const MAPGRID_UNDEFINED = 0x3ff;
+
+/** Mapas -> data/maps/<Nombre>.json (WorldMapData) + assets/maps/<Nombre>.tmj (Tiled) + tileset compuesto. */
+export const mapsExtractor: Extractor = {
+  name: 'maps',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const { source, state } = ctx;
+    const root = source.root;
+    const warnings: string[] = [];
+    const outputs: string[] = [];
+
+    const mapNames = indexMapNames(root);
+    const layouts = (JSON.parse(source.read(SOURCE_PATHS.layoutsJson)) as { layouts: RawLayout[] }).layouts;
+    const encounters = JSON.parse(source.read(SOURCE_PATHS.wildEncounters)) as RawEncounters;
+    const behaviors = behaviorNames(source.read(SOURCE_PATHS.metatileBehaviors));
+    const catalog = new TilesetCatalog(source);
+    const composed = new Map<string, { key: string; tileset: ComposedTileset }>();
+
+    // #define METATILE_* (metatile_labels.h): los nombres que usan los scripts.
+    const metatileLabels = new Map<string, number>();
+    for (const m of source.read('include/constants/metatile_labels.h').matchAll(/#define\s+(METATILE_\w+)\s+(0x[0-9a-fA-F]+|\d+)/g)) {
+      if (m[1] && m[2]) metatileLabels.set(m[1], Number(m[2]));
+    }
+    // Nombres de las zonas (MAPSEC_* -> "PETALBURG CITY") para el cartel al entrar.
+    // BERRY_TREE_* -> número de árbol (include/constants/berry.h).
+    const berryTreeIds = new Map(
+      [...source.read('include/constants/berry.h').matchAll(/#define\s+(BERRY_TREE_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]),
+    );
+    const regionNames = new Map(
+      (JSON.parse(source.read('src/data/region_map/region_map_sections.json')) as { map_sections: { id: string; name: string }[] }).map_sections.map(
+        (m) => [m.id, m.name] as const,
+      ),
+    );
+    // Hierba que siega Corte (SetCutGrassMetatile de fldeff_cut.c): metatile -> metatile segado.
+    const cutTable = new Map<number, number>();
+    {
+      const cut = source.read('src/fldeff_cut.c');
+      const body = /static void SetCutGrassMetatile\(s16 x, s16 y\)\s*\{([\s\S]*?)\n\}/.exec(cut)?.[1] ?? '';
+      let pending: number[] = [];
+      for (const m of body.matchAll(/case\s+(METATILE_\w+):|MapGridSetMetatileIdAt\(x, y, (METATILE_\w+)\)/g)) {
+        if (m[1]) {
+          const id = metatileLabels.get(m[1]);
+          if (id !== undefined) pending.push(id);
+        } else if (m[2]) {
+          const to = metatileLabels.get(m[2]);
+          if (to !== undefined) for (const from of pending) cutTable.set(from, to);
+          pending = [];
+        }
+      }
+      if (cutTable.size === 0) warnings.push('No se encontró la tabla de hierba de Corte (fldeff_cut.c)');
+    }
+
+    for (const name of INITIAL_SCOPE.maps) {
+      const raw = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
+      const layout = layouts.find((l) => l.id === raw.layout);
+      if (!layout) throw new Error(`${name}: layout ${raw.layout} no encontrado`);
+
+      // Tileset compuesto (compartido entre mapas con el mismo par primario/secundario).
+      const pairKey = `${layout.primary_tileset}+${layout.secondary_tileset}`;
+      let entry = composed.get(pairKey);
+      if (!entry) {
+        const key = `${constToId(layout.primary_tileset, 'gTileset_')}-${constToId(layout.secondary_tileset, 'gTileset_')}`;
+        const tileset = composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset));
+        const file = join(ctx.assetsDir, 'tilesets', `${key}.png`);
+        writeBinary(file, tileset.png);
+        outputs.push(file);
+        entry = { key, tileset };
+        composed.set(pairKey, entry);
+      }
+      const { tileset } = entry;
+
+      // map.bin: u16 por celda (bits 0-9 metatile, 10-11 colisión, 12-15 elevación).
+      const blocks = readFileSync(join(root, layout.blockdata_filepath));
+      const tiles: MapTile[] = [];
+      const metatileIds: number[] = [];
+      const below: number[] = [];
+      const above: number[] = [];
+      const cutGrass: MetatileChange[] = [];
+      for (let i = 0; i < layout.width * layout.height; i++) {
+        const v = blocks.readUInt16LE(i * 2);
+        const metatile = v & 0x3ff;
+        const collision = (v >> 10) & 0x3;
+        const elevation = (v >> 12) & 0xf;
+        const valid = metatile !== MAPGRID_UNDEFINED && metatile < tileset.metatileCount;
+        const mb = valid ? behaviors[(tileset.attributes[metatile] ?? 0) & 0xff] ?? 'MB_NORMAL' : 'MB_INVALID';
+        tiles.push({ collision: collision !== 0 || !valid ? 1 : 0, elevation, behavior: valid ? toBehavior(mb) : 'unknown' });
+        metatileIds.push(metatile);
+        // Solo hierba de verdad (MetatileBehavior_IsCuttableGrass): los ids de metatile de otros tilesets secundarios se repiten.
+        const cutTo = valid && /^MB_(TALL_GRASS|LONG_GRASS|ASHGRASS)$/.test(mb) ? cutTable.get(metatile) : undefined;
+        if (cutTo !== undefined) cutGrass.push({ x: i % layout.width, y: Math.floor(i / layout.width), metatile: cutTo, impassable: false });
+        below.push(valid ? metatile * 2 + 1 : 0);
+        above.push(valid && tileset.hasAbove[metatile] ? metatile * 2 + 2 : 0);
+      }
+
+      // Metatiles que pueden poner los scripts de este mapa (setmetatile y specials que cambian casillas).
+      const scriptMetatiles = new Set<number>();
+      const mapScripts = existsSync(join(root, SOURCE_PATHS.mapsDir, name, 'scripts.inc')) ? readFileSync(join(root, SOURCE_PATHS.mapsDir, name, 'scripts.inc'), 'utf8') : '';
+      for (const m of mapScripts.matchAll(/\b(METATILE_\w+)\b/g)) {
+        const id = metatileLabels.get(m[1] ?? '');
+        if (id !== undefined) scriptMetatiles.add(id);
+      }
+      const isIndoor = raw.map_type === 'MAP_TYPE_INDOOR';
+      // Teles: las enciende y apaga el motor (UpdateTVScreensOnMap, TurnOn/OffTVScreen).
+      const hasTv = tiles.some((t) => t.behavior === 'television');
+      // Suelo agrietado: los agujeros en los que se convierte (STEP_CB_CRACKED_FLOOR).
+      const cracked = tiles.some((t) => t.behavior === 'cracked_floor') ? ['METATILE_Cave_CrackedFloor_Hole', 'METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole'] : [];
+      for (const label of [...(SPECIAL_METATILES[name] ?? []), ...(isIndoor ? PC_METATILES : []), ...(hasTv ? ['METATILE_Building_TV_On', 'METATILE_Building_TV_Off'] : []), ...cracked]) {
+        const id = metatileLabels.get(label);
+        if (id !== undefined) scriptMetatiles.add(id);
+      }
+      for (const c of cutGrass) scriptMetatiles.add(c.metatile);
+      const metatiles: Record<string, MetatileInfo> = {};
+      for (const base of scriptMetatiles) {
+        // Las puertas ocupan dos filas: también el metatile de debajo (METATILE_ROW_WIDTH = 8).
+        for (const id of [base, base + 8]) {
+          if (id >= tileset.metatileCount) continue;
+          const mb = behaviors[(tileset.attributes[id] ?? 0) & 0xff] ?? 'MB_NORMAL';
+          metatiles[String(id)] = { behavior: toBehavior(mb), above: tileset.hasAbove[id] ?? false };
+        }
+      }
+
+      const resolveMap = (constant: string): string => {
+        const n = mapNames.get(constant);
+        if (!n) warnings.push(`${name}: mapa destino desconocido ${constant}`);
+        return n ?? constant;
+      };
+      const warps: Warp[] = raw.warp_events.map((w) => ({
+        at: { x: w.x, y: w.y },
+        destinationMap: resolveMap(w.dest_map) as Warp['destinationMap'],
+        destinationWarpId: Number(w.dest_warp_id),
+      }));
+      const connections: MapConnection[] = (raw.connections ?? [])
+        .filter((c) => ['up', 'down', 'left', 'right'].includes(c.direction))
+        .map((c) => ({ direction: c.direction as Direction, mapId: resolveMap(c.map) as MapConnection['mapId'], offset: c.offset }));
+      for (const w of warps) if (!(INITIAL_SCOPE.maps as readonly string[]).includes(w.destinationMap)) warnings.push(`${name}: warp a ${w.destinationMap} (no exportado todavía)`);
+
+      // Entrenador de cada script: el primer trainerbattle* tras su etiqueta en scripts.inc.
+      const scriptsFile = join(ctx.source.root, SOURCE_PATHS.mapsDir, name, 'scripts.inc');
+      const scriptsText = existsSync(scriptsFile) ? readFileSync(scriptsFile, 'utf8') : '';
+      const trainerOf = (label: string): string | undefined => {
+        const start = scriptsText.indexOf(`${label}::`);
+        if (start < 0) return undefined;
+        const end = scriptsText.indexOf('\n\n', start);
+        const body = scriptsText.slice(start, end < 0 ? undefined : end);
+        return /^\s*trainerbattle\w*\s+(TRAINER_\w+)/m.exec(body)?.[1];
+      };
+      const events: MapEvent[] = [
+        ...raw.object_events.map((o, index): MapEvent => {
+          const trainerId = o.script ? trainerOf(o.script) : undefined;
+          const isTrainer = o.trainer_type !== 'TRAINER_TYPE_NONE';
+          const kind = isTrainer ? 'trainer' : /ITEM_BALL/.test(o.graphics_id) ? 'item_ball' : 'npc';
+          return {
+            kind,
+            localId: index + 1,
+            ...(o.local_id ? { localIdName: o.local_id } : {}),
+            at: { x: o.x, y: o.y },
+            graphicsId: constToId(o.graphics_id, 'OBJ_EVENT_GFX_'),
+            facing: facingFrom(o.movement_type),
+            scriptId: o.script && o.script !== '0x0' ? o.script : null,
+            ...(isTrainer ? { sightRange: Number(o.trainer_sight_or_berry_tree_id) || 0 } : {}),
+            ...(isTrainer && trainerId ? { trainerId } : {}),
+            ...(o.flag && o.flag !== '0' ? { hideFlag: o.flag } : {}),
+            ...(movementOf(o.movement_type) ? { movement: movementOf(o.movement_type) as NpcMovement } : {}),
+            ...((o.movement_range_x ?? 0) > 0 || (o.movement_range_y ?? 0) > 0 ? { range: { x: o.movement_range_x ?? 0, y: o.movement_range_y ?? 0 } } : {}),
+            ...(o.movement_type === 'MOVEMENT_TYPE_INVISIBLE' ? { invisible: true } : {}),
+            ...(o.movement_type === 'MOVEMENT_TYPE_BERRY_TREE_GROWTH' ? { berryTreeId: berryTreeIds.get(o.trainer_sight_or_berry_tree_id) ?? (Number(o.trainer_sight_or_berry_tree_id) || 0) } : {}),
+          };
+        }),
+        ...raw.coord_events
+          .filter((c) => c.type === 'trigger' && c.script)
+          .map((c): MapEvent => ({
+            kind: 'coord_trigger',
+            at: { x: c.x, y: c.y },
+            scriptId: c.script ?? '',
+            ...(c.var ? { condition: { variable: c.var, value: Number(c.var_value ?? 0) } } : {}),
+          })),
+        ...raw.coord_events
+          .filter((c) => c.type === 'weather' && c.weather)
+          .map((c): MapEvent => ({ kind: 'weather_trigger', at: { x: c.x, y: c.y }, weather: constToId(c.weather ?? '', 'COORD_EVENT_WEATHER_') })),
+        ...raw.bg_events
+          .filter((b) => b.type === 'sign' || b.type === 'hidden_item')
+          .map((b): MapEvent => ({
+            kind: b.type === 'sign' ? 'sign' : 'hidden_item',
+            at: { x: b.x, y: b.y },
+            scriptId: b.script ?? null,
+            facing: facingFromBg(b.player_facing_dir),
+          })),
+      ];
+
+      const tables = encounterTables(encounters, raw.id);
+      for (const t of tables) {
+        for (const s of t.slots) {
+          const constant = `SPECIES_${s.speciesId.toUpperCase()}`;
+          state.requiredSpecies.add(constant);
+          // Áreas de la Pokédex: la zona del mapa de la región donde sale.
+          if (raw.region_map_section) {
+            const areas = state.speciesAreas.get(constant) ?? new Set<string>();
+            areas.add(raw.region_map_section);
+            state.speciesAreas.set(constant, areas);
+          }
+        }
+      }
+
+      const data: WorldMapData = {
+        id: name as WorldMapData['id'],
+        name,
+        width: layout.width,
+        height: layout.height,
+        tiles,
+        warps,
+        connections,
+        encounters: tables,
+        events,
+        music: raw.music ? raw.music.toLowerCase() : null,
+        ...(Object.keys(metatiles).length > 0 ? { metatiles } : {}),
+        metatileIds,
+        regionName: raw.region_map_section ? (regionNames.get(raw.region_map_section) ?? null) : null,
+        showMapName: raw.show_map_name ?? false,
+        ...(raw.region_map_section ? { regionMapSection: raw.region_map_section } : {}),
+        ...(raw.map_type ? { mapType: constToId(raw.map_type, 'MAP_TYPE_') } : {}),
+        // Buceo: conexiones "dive" (bajar) y "emerge" (subir) a la misma casilla de otro mapa.
+        ...diveLinks(raw, resolveMap),
+        ...(raw.requires_flash ? { requiresFlash: true } : {}),
+        ...(raw.allow_escaping ? { allowEscaping: true } : {}),
+        ...(raw.allow_cycling ? { allowCycling: true } : {}),
+        ...(raw.allow_running === false ? { allowRunning: false } : {}),
+        ...(cutGrass.length > 0 ? { cutGrass } : {}),
+        weather: raw.weather ? constToId(raw.weather, 'WEATHER_') : null,
+        tiledAsset: `maps/${name}.tmj`,
+      };
+      const dataFile = join(ctx.dataDir, 'maps', `${name}.json`);
+      writeJson(dataFile, data);
+      outputs.push(dataFile);
+
+      const tmjFile = join(ctx.assetsDir, 'maps', `${name}.tmj`);
+      writeJson(tmjFile, toTiled(data, entry.key, tileset, below, above));
+      outputs.push(tmjFile);
+    }
+
+    return { name: 'maps', outputs, count: INITIAL_SCOPE.maps.length, warnings };
+  },
+};
+
+/**
+ * MAP_ROUTE101 -> "Route101". Se deduce del nombre de carpeta (map_groups.json) y
+ * solo se abre el map.json correspondiente para confirmarlo; leer los ~500 map.json
+ * es lento en discos de red.
+ */
+const indexMapNames = (root: string): { get(constant: string): string | undefined } => {
+  const dir = join(root, SOURCE_PATHS.mapsDir);
+  const groups = JSON.parse(readFileSync(join(dir, 'map_groups.json'), 'utf8')) as Record<string, string[]> & { group_order: string[] };
+  const names = groups.group_order.flatMap((g) => groups[g] ?? []);
+  const guess = new Map(names.map((n) => [`MAP_${n.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase()}`, n]));
+  const idOf = (name: string): string | undefined => {
+    const file = join(dir, name, 'map.json');
+    return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { id: string }).id : undefined;
+  };
+  const cache = new Map<string, string>();
+  return {
+    get(constant) {
+      const hit = cache.get(constant);
+      if (hit) return hit;
+      const candidate = guess.get(constant);
+      let found = candidate && idOf(candidate) === constant ? candidate : undefined;
+      if (!found) found = readdirSync(dir).find((n) => idOf(n) === constant);
+      if (found) cache.set(constant, found);
+      return found;
+    },
+  };
+};
+
+/** enum { MB_NORMAL, MB_SECRET_BASE_WALL, ... } -> nombre por índice. */
+const behaviorNames = (header: string): string[] => {
+  const body = header.slice(header.indexOf('{') + 1, header.indexOf('}'));
+  return body
+    .replace(/\/\/[^\n]*/g, '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^MB_\w+$/.test(s));
+};
+
+const diveLinks = (raw: RawMap, resolveMap: (m: string) => string): { diveMap?: MapId; emergeMap?: MapId } => {
+  const link = (direction: string): MapId | undefined => {
+    const c = (raw.connections ?? []).find((x) => x.direction === direction);
+    return c ? (resolveMap(c.map) as MapId) : undefined;
+  };
+  const dive = link('dive');
+  const emerge = link('emerge');
+  return { ...(dive ? { diveMap: dive } : {}), ...(emerge ? { emergeMap: emerge } : {}) };
+};
+
+const toBehavior = (mb: string): TileBehavior => {
+  const direct: Record<string, TileBehavior> = {
+    MB_TALL_GRASS: 'tall_grass',
+    MB_LONG_GRASS: 'long_grass',
+    MB_SAND: 'sand',
+    MB_DEEP_SAND: 'deep_sand',
+    MB_PUDDLE: 'puddle',
+    MB_SHALLOW_WATER: 'shallow_water',
+    MB_WATERFALL: 'waterfall',
+    MB_ICE: 'ice',
+    MB_JUMP_SOUTH: 'ledge_south',
+    MB_JUMP_NORTH: 'ledge_north',
+    MB_JUMP_EAST: 'ledge_east',
+    MB_JUMP_WEST: 'ledge_west',
+    MB_COUNTER: 'counter',
+    MB_PC: 'pc',
+    MB_TELEVISION: 'television',
+    MB_REGION_MAP: 'region_map',
+    MB_RUNNING_SHOES_INSTRUCTION: 'running_shoes_manual',
+    MB_PICTURE_BOOK_SHELF: 'picture_bookshelf',
+    MB_BOOKSHELF: 'bookshelf',
+    MB_POKEMON_CENTER_BOOKSHELF: 'pokecenter_bookshelf',
+    MB_VASE: 'vase',
+    MB_TRASH_CAN: 'trash_can',
+    MB_SHOP_SHELF: 'shop_shelf',
+    MB_BLUEPRINT: 'blueprint',
+    MB_QUESTIONNAIRE: 'questionnaire',
+    MB_POKEMART_SIGN: 'pokemart_sign',
+    MB_POKEMON_CENTER_SIGN: 'pokemon_center_sign',
+    MB_CAVE: 'cave',
+    MB_CRACKED_FLOOR: 'cracked_floor',
+    MB_CRACKED_FLOOR_HOLE: 'cracked_floor_hole',
+    MB_MUDDY_SLOPE: 'muddy_slope',
+    MB_BUMPY_SLOPE: 'bumpy_slope',
+    MB_CYCLING_ROAD_PULL_DOWN: 'cycling_road_pull_down',
+    MB_CYCLING_ROAD_PULL_DOWN_GRASS: 'cycling_road_pull_down',
+    MB_VERTICAL_RAIL: 'vertical_rail',
+    MB_HORIZONTAL_RAIL: 'horizontal_rail',
+    MB_ISOLATED_VERTICAL_RAIL: 'isolated_vertical_rail',
+    MB_ISOLATED_HORIZONTAL_RAIL: 'isolated_horizontal_rail',
+    MB_NO_RUNNING: 'no_running',
+    MB_HOT_SPRINGS: 'no_running',
+  };
+  const hit = direct[mb];
+  if (hit) return hit;
+  // Agua en la que se bucea (MetatileBehavior_IsDiveable) y fondo marino.
+  if (mb === 'MB_DEEP_WATER' || mb === 'MB_INTERIOR_DEEP_WATER' || mb === 'MB_SOOTOPOLIS_DEEP_WATER') return 'dive_water';
+  if (mb === 'MB_NO_SURFACING' || mb === 'MB_SEAWEED_NO_SURFACING') return 'no_surfacing';
+  if (mb === 'MB_SEAWEED') return 'seaweed';
+  // Resto del agua navegable (TILE_FLAG_SURFABLE): océano, estanques, corrientes, agua rápida…
+  if (/WATER|CURRENT/.test(mb) && !/SHALLOW|PUDDLE|DOOR|ARROW_WARP|SPLASH/.test(mb)) return 'deep_water';
+  if (/DOOR/.test(mb)) return 'door';
+  if (/STAIR/.test(mb)) return 'stairs';
+  if (/ARROW_WARP/.test(mb)) return 'arrow_warp';
+  if (/WARP/.test(mb)) return 'warp_pad';
+  if (/SIGN/.test(mb)) return 'sign';
+  if (/BOOKSHELF/.test(mb)) return 'bookshelf';
+  return 'normal';
+};
+
+const facingFrom = (movementType: string): Direction => {
+  const m = /(UP|DOWN|LEFT|RIGHT|NORTH|SOUTH|EAST|WEST)(?!.*(UP|DOWN|LEFT|RIGHT|NORTH|SOUTH|EAST|WEST))/.exec(movementType);
+  switch (m?.[1]) {
+    case 'UP': case 'NORTH': return 'up';
+    case 'LEFT': case 'WEST': return 'left';
+    case 'RIGHT': case 'EAST': return 'right';
+    default: return 'down';
+  }
+};
+
+/** Metatiles que ponen specials en C (no aparecen en los scripts). */
+/** Pantallas de PC encendida/apagada (DoPCTurnOnEffect): pueden aparecer en cualquier interior. */
+const PC_METATILES = [
+  'METATILE_Building_PC_On', 'METATILE_Building_PC_Off',
+  'METATILE_BrendansMaysHouse_BrendanPC_On', 'METATILE_BrendansMaysHouse_BrendanPC_Off',
+  'METATILE_BrendansMaysHouse_MayPC_On', 'METATILE_BrendansMaysHouse_MayPC_Off',
+] as const;
+
+const SPECIAL_METATILES: Readonly<Record<string, readonly string[]>> = {
+  PetalburgCity_Gym: [0, 1, 2, 3, 4].map((i) => `METATILE_PetalburgGym_SlidingDoor_Frame${i}`),
+};
+
+/** movement_type -> comportamiento autónomo (los que solo miran a un lado se quedan quietos). */
+const movementOf = (type: string): NpcMovement | undefined => {
+  const t = type.replace(/^MOVEMENT_TYPE_/, '');
+  if (t === 'LOOK_AROUND') return { kind: 'look', directions: ['up', 'down', 'left', 'right'] };
+  if (/^ROTATE_(COUNTER)?CLOCKWISE$/.test(t)) return { kind: 'rotate', clockwise: !t.includes('COUNTER') };
+  if (/^(WANDER_AROUND|WANDER_AROUND_SLOWER|WALK_SEQUENCE_)/.test(t)) return { kind: 'wander', axes: 'both' };
+  if (/^(WANDER|WALK)_(UP_AND_DOWN|DOWN_AND_UP)$/.test(t)) return { kind: 'wander', axes: 'vertical' };
+  if (/^(WANDER|WALK)_(LEFT_AND_RIGHT|RIGHT_AND_LEFT)$/.test(t)) return { kind: 'wander', axes: 'horizontal' };
+  const face = /^FACE_((?:UP|DOWN|LEFT|RIGHT)(?:_(?:AND_)?(?:UP|DOWN|LEFT|RIGHT))+)$/.exec(t);
+  if (face?.[1]) {
+    const directions = face[1].split('_').filter((w) => w !== 'AND').map((w) => w.toLowerCase() as Direction);
+    return { kind: 'look', directions };
+  }
+  return undefined;
+};
+
+const facingFromBg = (dir: string | undefined): Direction | 'any' => {
+  if (!dir || /ANY/.test(dir)) return 'any';
+  return facingFrom(dir);
+};
+
+const METHOD_OF: Record<string, EncounterMethod> = {
+  land_mons: 'land',
+  water_mons: 'water',
+  rock_smash_mons: 'rock_smash',
+};
+const ROD_METHOD: Record<string, EncounterMethod> = { old_rod: 'fishing_old', good_rod: 'fishing_good', super_rod: 'fishing_super' };
+
+const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTable[] => {
+  const tables: EncounterTable[] = [];
+  for (const group of data.wild_encounter_groups) {
+    const fields = group.fields ?? [];
+    // Puede haber variantes por hora del día (base_label con sufijo); usamos la primera.
+    const entry = group.encounters.find((e) => e.map === mapConstant);
+    if (!entry) continue;
+    for (const field of fields) {
+      const raw = entry[field.type];
+      if (!raw || typeof raw === 'string') continue;
+      const slots = raw.mons.map((m, i) => ({
+        speciesId: constToId(m.species, 'SPECIES_') as EncounterTable['slots'][number]['speciesId'],
+        minLevel: m.min_level,
+        maxLevel: m.max_level,
+        weight: field.encounter_rates[i] ?? 0,
+      }));
+      if (field.groups) {
+        for (const [rod, indices] of Object.entries(field.groups)) {
+          const method = ROD_METHOD[rod];
+          if (method) tables.push({ method, rate: raw.encounter_rate, slots: indices.map((i) => slots[i]).filter((s) => s !== undefined) });
+        }
+      } else {
+        const method = METHOD_OF[field.type];
+        if (method) tables.push({ method, rate: raw.encounter_rate, slots });
+      }
+    }
+    break;
+  }
+  return tables;
+};
+
+/** Tilemap ortogonal de Tiled 1.10 con tileset embebido y capas below/above/events. */
+const toTiled = (map: WorldMapData, tilesetKey: string, ts: ComposedTileset, below: number[], above: number[]) => {
+  let objectId = 1;
+  const props = (o: Record<string, string | number | boolean | null | undefined>) =>
+    Object.entries(o)
+      .filter(([, v]) => v !== undefined && v !== null)
+      .map(([name, value]) => ({ name, type: typeof value === 'number' ? 'int' : typeof value === 'boolean' ? 'bool' : 'string', value }));
+  const object = (type: string, x: number, y: number, properties: Record<string, string | number | boolean | null | undefined>) => ({
+    id: objectId++, name: type, type, x: x * METATILE_SIZE, y: y * METATILE_SIZE,
+    width: METATILE_SIZE, height: METATILE_SIZE, rotation: 0, visible: true, properties: props(properties),
+  });
+  const objects = [
+    ...map.warps.map((w, i) => object('warp', w.at.x, w.at.y, { index: i, destinationMap: w.destinationMap, destinationWarpId: w.destinationWarpId })),
+    ...map.events.map((e) => object(e.kind, e.at.x, e.at.y, {
+      ...('scriptId' in e ? { scriptId: e.scriptId } : {}),
+      ...('weather' in e ? { weather: e.weather } : {}),
+      ...('localId' in e ? { localId: e.localId, graphicsId: e.graphicsId, facing: e.facing } : {}),
+      ...('condition' in e && e.condition ? { variable: e.condition.variable, value: e.condition.value } : {}),
+    })),
+  ];
+  const layer = (id: number, name: string, data: number[]) => ({
+    id, name, type: 'tilelayer', width: map.width, height: map.height, x: 0, y: 0, opacity: 1, visible: true, data,
+  });
+  return {
+    type: 'map', version: '1.10', tiledversion: '1.10.2', orientation: 'orthogonal', renderorder: 'right-down',
+    infinite: false, width: map.width, height: map.height, tilewidth: METATILE_SIZE, tileheight: METATILE_SIZE,
+    nextlayerid: 4, nextobjectid: objectId,
+    properties: props({ mapId: map.id, music: map.music, weather: map.weather }),
+    layers: [
+      layer(1, 'below', below),
+      layer(2, 'above', above),
+      { id: 3, name: 'events', type: 'objectgroup', draworder: 'topdown', x: 0, y: 0, opacity: 1, visible: true, objects },
+    ],
+    tilesets: [{
+      firstgid: 1, name: tilesetKey, image: `../tilesets/${tilesetKey}.png`,
+      imagewidth: ts.imageWidth, imageheight: ts.imageHeight, tilewidth: METATILE_SIZE, tileheight: METATILE_SIZE,
+      tilecount: ts.tileCount, columns: ts.columns, margin: 0, spacing: 0,
+    }],
+  };
+};

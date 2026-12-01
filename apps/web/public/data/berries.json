@@ -1,0 +1,950 @@
+{
+  "berries": [
+    {
+      "item": "cheri_berry",
+      "name": "CHERI",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 12,
+      "sprite": "berry_trees/cheri.png"
+    },
+    {
+      "item": "chesto_berry",
+      "name": "CHESTO",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 12,
+      "sprite": "berry_trees/chesto.png"
+    },
+    {
+      "item": "pecha_berry",
+      "name": "PECHA",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 12,
+      "sprite": "berry_trees/pecha.png"
+    },
+    {
+      "item": "rawst_berry",
+      "name": "RAWST",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 12,
+      "sprite": "berry_trees/rawst.png"
+    },
+    {
+      "item": "aspear_berry",
+      "name": "ASPEAR",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 12,
+      "sprite": "berry_trees/aspear.png"
+    },
+    {
+      "item": "leppa_berry",
+      "name": "LEPPA",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 16,
+      "sprite": "berry_trees/leppa.png"
+    },
+    {
+      "item": "oran_berry",
+      "name": "ORAN",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 12,
+      "sprite": "berry_trees/oran.png"
+    },
+    {
+      "item": "persim_berry",
+      "name": "PERSIM",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 12,
+      "sprite": "berry_trees/persim.png"
+    },
+    {
+      "item": "lum_berry",
+      "name": "LUM",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 48,
+      "sprite": "berry_trees/lum.png"
+    },
+    {
+      "item": "sitrus_berry",
+      "name": "SITRUS",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 24,
+      "sprite": "berry_trees/sitrus.png"
+    },
+    {
+      "item": "figy_berry",
+      "name": "FIGY",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 24,
+      "sprite": "berry_trees/figy.png"
+    },
+    {
+      "item": "wiki_berry",
+      "name": "WIKI",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 24,
+      "sprite": "berry_trees/wiki.png"
+    },
+    {
+      "item": "mago_berry",
+      "name": "MAGO",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 24,
+      "sprite": "berry_trees/mago.png"
+    },
+    {
+      "item": "aguav_berry",
+      "name": "AGUAV",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 24,
+      "sprite": "berry_trees/aguav.png"
+    },
+    {
+      "item": "iapapa_berry",
+      "name": "IAPAPA",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthHours": 24,
+      "sprite": "berry_trees/iapapa.png"
+    },
+    {
+      "item": "razz_berry",
+      "name": "RAZZ",
+      "minYield": 3,
+      "maxYield": 6,
+      "growthHours": 4,
+      "sprite": "berry_trees/razz.png"
+    },
+    {
+      "item": "bluk_berry",
+      "name": "BLUK",
+      "minYield": 3,
+      "maxYield": 6,
+      "growthHours": 4,
+      "sprite": "berry_trees/razz.png"
+    },
+    {
+      "item": "nanab_berry",
+      "name": "NANAB",
+      "minYield": 3,
+      "maxYield": 6,
+      "growthHours": 4,
+      "sprite": "berry_trees/mago.png"
+    },
+    {
+      "item": "wepear_berry",
+      "name": "WEPEAR",
+      "minYield": 3,
+      "maxYield": 6,
+      "growthHours": 4,
+      "sprite": "berry_trees/wepear.png"
+    },
+    {
+      "item": "pinap_berry",
+      "name": "PINAP",
+      "minYield": 3,
+      "maxYield": 6,
+      "growthHours": 4,
+      "sprite": "berry_trees/iapapa.png"
+    },
+    {
+      "item": "pomeg_berry",
+      "name": "POMEG",
+      "minYield": 2,
+      "maxYield": 6,
+      "growthHours": 12,
+      "sprite": "berry_trees/pomeg.png"
+    },
+    {
+      "item": "kelpsy_berry",
+      "name": "KELPSY",
+      "minYield": 2,
+      "maxYield": 6,
+      "growthHours": 12,
+      "sprite": "berry_trees/kelpsy.png"
+    },
+    {
+      "item": "qualot_berry",
+      "name": "QUALOT",
+      "minYield": 2,
+      "maxYield": 6,
+      "growthHours": 12,
+      "sprite": "berry_trees/wepear.png"
+    },
+    {
+      "item": "hondew_berry",
+      "name": "HONDEW",
+      "minYield": 2,
+      "maxYield": 6,
+      "growthHours": 12,
+      "sprite": "berry_trees/hondew.png"
+    },
+    {
+      "item": "grepa_berry",
+      "name": "GREPA",
+      "minYield": 2,
+      "maxYield": 6,
+      "growthHours": 12,
+      "sprite": "berry_trees/grepa.png"
+    },
+    {
+      "item": "tamato_berry",
+      "name": "TAMATO",
+      "minYield": 2,
+      "maxYield": 4,
+      "growthHours": 24,
+      "sprite": "berry_trees/tamato.png"
+    },
+    {
+      "item": "cornn_berry",
+      "name": "CORNN",
+      "minYield": 2,
+      "maxYield": 4,
+      "growthHours": 24,
+      "sprite": "berry_trees/cornn.png"
+    },
+    {
+      "item": "magost_berry",
+      "name": "MAGOST",
+      "minYield": 2,
+      "maxYield": 4,
+      "growthHours": 24,
+      "sprite": "berry_trees/pomeg.png"
+    },
+    {
+      "item": "rabuta_berry",
+      "name": "RABUTA",
+      "minYield": 2,
+      "maxYield": 4,
+      "growthHours": 24,
+      "sprite": "berry_trees/rabuta.png"
+    },
+    {
+      "item": "nomel_berry",
+      "name": "NOMEL",
+      "minYield": 2,
+      "maxYield": 4,
+      "growthHours": 24,
+      "sprite": "berry_trees/nomel.png"
+    },
+    {
+      "item": "spelon_berry",
+      "name": "SPELON",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 72,
+      "sprite": "berry_trees/spelon.png"
+    },
+    {
+      "item": "pamtre_berry",
+      "name": "PAMTRE",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 72,
+      "sprite": "berry_trees/pamtre.png"
+    },
+    {
+      "item": "watmel_berry",
+      "name": "WATMEL",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 72,
+      "sprite": "berry_trees/rabuta.png"
+    },
+    {
+      "item": "durin_berry",
+      "name": "DURIN",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 72,
+      "sprite": "berry_trees/durin.png"
+    },
+    {
+      "item": "belue_berry",
+      "name": "BELUE",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 72,
+      "sprite": "berry_trees/hondew.png"
+    },
+    {
+      "item": "occa_berry",
+      "name": "OCCA",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/occa.png"
+    },
+    {
+      "item": "passho_berry",
+      "name": "PASSHO",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/cornn.png"
+    },
+    {
+      "item": "wacan_berry",
+      "name": "WACAN",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/razz.png"
+    },
+    {
+      "item": "rindo_berry",
+      "name": "RINDO",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/tamato.png"
+    },
+    {
+      "item": "yache_berry",
+      "name": "YACHE",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/yache.png"
+    },
+    {
+      "item": "chople_berry",
+      "name": "CHOPLE",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/chople.png"
+    },
+    {
+      "item": "kebia_berry",
+      "name": "KEBIA",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/kebia.png"
+    },
+    {
+      "item": "shuca_berry",
+      "name": "SHUCA",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/shuca.png"
+    },
+    {
+      "item": "coba_berry",
+      "name": "COBA",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/rawst.png"
+    },
+    {
+      "item": "payapa_berry",
+      "name": "PAYAPA",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/payapa.png"
+    },
+    {
+      "item": "tanga_berry",
+      "name": "TANGA",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/tanga.png"
+    },
+    {
+      "item": "charti_berry",
+      "name": "CHARTI",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/lansat.png"
+    },
+    {
+      "item": "kasib_berry",
+      "name": "KASIB",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/kasib.png"
+    },
+    {
+      "item": "haban_berry",
+      "name": "HABAN",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/haban.png"
+    },
+    {
+      "item": "colbur_berry",
+      "name": "COLBUR",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/colbur.png"
+    },
+    {
+      "item": "babiri_berry",
+      "name": "BABIRI",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/liechi.png"
+    },
+    {
+      "item": "chilan_berry",
+      "name": "CHILAN",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/grepa.png"
+    },
+    {
+      "item": "liechi_berry",
+      "name": "LIECHI",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/liechi.png"
+    },
+    {
+      "item": "ganlon_berry",
+      "name": "GANLON",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/hondew.png"
+    },
+    {
+      "item": "salac_berry",
+      "name": "SALAC",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/aguav.png"
+    },
+    {
+      "item": "petaya_berry",
+      "name": "PETAYA",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/pomeg.png"
+    },
+    {
+      "item": "apicot_berry",
+      "name": "APICOT",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/grepa.png"
+    },
+    {
+      "item": "lansat_berry",
+      "name": "LANSAT",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/lansat.png"
+    },
+    {
+      "item": "starf_berry",
+      "name": "STARF",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/cornn.png"
+    },
+    {
+      "item": "enigma_berry",
+      "name": "ENIGMA",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/durin.png"
+    },
+    {
+      "item": "micle_berry",
+      "name": "MICLE",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/micle.png"
+    },
+    {
+      "item": "custap_berry",
+      "name": "CUSTAP",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/custap.png"
+    },
+    {
+      "item": "jaboca_berry",
+      "name": "JABOCA",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/jaboca.png"
+    },
+    {
+      "item": "rowap_berry",
+      "name": "ROWAP",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/rowap.png"
+    },
+    {
+      "item": "roseli_berry",
+      "name": "ROSELI",
+      "minYield": 2,
+      "maxYield": 5,
+      "growthHours": 84,
+      "sprite": "berry_trees/roseli.png"
+    },
+    {
+      "item": "kee_berry",
+      "name": "KEE",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/pecha.png"
+    },
+    {
+      "item": "maranga_berry",
+      "name": "MARNGA",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/occa.png"
+    },
+    {
+      "item": "engima_e_reader_berry",
+      "name": "ENIGMA",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthHours": 96,
+      "sprite": "berry_trees/durin.png"
+    }
+  ],
+  "initialTrees": [
+    {
+      "tree": 2,
+      "item": "oran_berry",
+      "stage": 5
+    },
+    {
+      "tree": 1,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 11,
+      "item": "oran_berry",
+      "stage": 5
+    },
+    {
+      "tree": 13,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 4,
+      "item": "oran_berry",
+      "stage": 5
+    },
+    {
+      "tree": 76,
+      "item": "cheri_berry",
+      "stage": 5
+    },
+    {
+      "tree": 8,
+      "item": "cheri_berry",
+      "stage": 5
+    },
+    {
+      "tree": 10,
+      "item": "leppa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 25,
+      "item": "pinap_berry",
+      "stage": 5
+    },
+    {
+      "tree": 26,
+      "item": "chesto_berry",
+      "stage": 5
+    },
+    {
+      "tree": 66,
+      "item": "chesto_berry",
+      "stage": 5
+    },
+    {
+      "tree": 67,
+      "item": "pinap_berry",
+      "stage": 5
+    },
+    {
+      "tree": 69,
+      "item": "kelpsy_berry",
+      "stage": 5
+    },
+    {
+      "tree": 70,
+      "item": "kelpsy_berry",
+      "stage": 5
+    },
+    {
+      "tree": 71,
+      "item": "kelpsy_berry",
+      "stage": 5
+    },
+    {
+      "tree": 55,
+      "item": "bluk_berry",
+      "stage": 5
+    },
+    {
+      "tree": 56,
+      "item": "bluk_berry",
+      "stage": 5
+    },
+    {
+      "tree": 5,
+      "item": "cheri_berry",
+      "stage": 5
+    },
+    {
+      "tree": 6,
+      "item": "leppa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 7,
+      "item": "cheri_berry",
+      "stage": 5
+    },
+    {
+      "tree": 16,
+      "item": "nanab_berry",
+      "stage": 5
+    },
+    {
+      "tree": 17,
+      "item": "nanab_berry",
+      "stage": 5
+    },
+    {
+      "tree": 18,
+      "item": "nanab_berry",
+      "stage": 5
+    },
+    {
+      "tree": 29,
+      "item": "wepear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 28,
+      "item": "wepear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 27,
+      "item": "wepear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 24,
+      "item": "rawst_berry",
+      "stage": 5
+    },
+    {
+      "tree": 23,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 22,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 21,
+      "item": "rawst_berry",
+      "stage": 5
+    },
+    {
+      "tree": 19,
+      "item": "razz_berry",
+      "stage": 5
+    },
+    {
+      "tree": 20,
+      "item": "razz_berry",
+      "stage": 5
+    },
+    {
+      "tree": 80,
+      "item": "oran_berry",
+      "stage": 5
+    },
+    {
+      "tree": 81,
+      "item": "oran_berry",
+      "stage": 5
+    },
+    {
+      "tree": 77,
+      "item": "persim_berry",
+      "stage": 5
+    },
+    {
+      "tree": 78,
+      "item": "persim_berry",
+      "stage": 5
+    },
+    {
+      "tree": 68,
+      "item": "persim_berry",
+      "stage": 5
+    },
+    {
+      "tree": 31,
+      "item": "sitrus_berry",
+      "stage": 5
+    },
+    {
+      "tree": 33,
+      "item": "sitrus_berry",
+      "stage": 5
+    },
+    {
+      "tree": 34,
+      "item": "pomeg_berry",
+      "stage": 5
+    },
+    {
+      "tree": 35,
+      "item": "pomeg_berry",
+      "stage": 5
+    },
+    {
+      "tree": 36,
+      "item": "pomeg_berry",
+      "stage": 5
+    },
+    {
+      "tree": 83,
+      "item": "hondew_berry",
+      "stage": 5
+    },
+    {
+      "tree": 84,
+      "item": "hondew_berry",
+      "stage": 5
+    },
+    {
+      "tree": 85,
+      "item": "sitrus_berry",
+      "stage": 5
+    },
+    {
+      "tree": 86,
+      "item": "leppa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 37,
+      "item": "aspear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 38,
+      "item": "aspear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 39,
+      "item": "aspear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 40,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 41,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 42,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 46,
+      "item": "wepear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 45,
+      "item": "pinap_berry",
+      "stage": 5
+    },
+    {
+      "tree": 44,
+      "item": "nanab_berry",
+      "stage": 5
+    },
+    {
+      "tree": 43,
+      "item": "razz_berry",
+      "stage": 5
+    },
+    {
+      "tree": 47,
+      "item": "persim_berry",
+      "stage": 5
+    },
+    {
+      "tree": 48,
+      "item": "aspear_berry",
+      "stage": 5
+    },
+    {
+      "tree": 49,
+      "item": "rawst_berry",
+      "stage": 5
+    },
+    {
+      "tree": 50,
+      "item": "chesto_berry",
+      "stage": 5
+    },
+    {
+      "tree": 52,
+      "item": "nanab_berry",
+      "stage": 5
+    },
+    {
+      "tree": 53,
+      "item": "nanab_berry",
+      "stage": 5
+    },
+    {
+      "tree": 62,
+      "item": "leppa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 64,
+      "item": "leppa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 58,
+      "item": "pomeg_berry",
+      "stage": 5
+    },
+    {
+      "tree": 59,
+      "item": "pomeg_berry",
+      "stage": 5
+    },
+    {
+      "tree": 60,
+      "item": "grepa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 61,
+      "item": "grepa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 79,
+      "item": "qualot_berry",
+      "stage": 5
+    },
+    {
+      "tree": 14,
+      "item": "qualot_berry",
+      "stage": 5
+    },
+    {
+      "tree": 15,
+      "item": "pomeg_berry",
+      "stage": 5
+    },
+    {
+      "tree": 30,
+      "item": "pomeg_berry",
+      "stage": 5
+    },
+    {
+      "tree": 65,
+      "item": "grepa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 72,
+      "item": "grepa_berry",
+      "stage": 5
+    },
+    {
+      "tree": 73,
+      "item": "qualot_berry",
+      "stage": 5
+    },
+    {
+      "tree": 74,
+      "item": "qualot_berry",
+      "stage": 5
+    },
+    {
+      "tree": 87,
+      "item": "pecha_berry",
+      "stage": 5
+    },
+    {
+      "tree": 88,
+      "item": "sitrus_berry",
+      "stage": 5
+    },
+    {
+      "tree": 89,
+      "item": "rawst_berry",
+      "stage": 5
+    },
+    {
+      "tree": 82,
+      "item": "liechi_berry",
+      "stage": 5
+    }
+  ]
+}

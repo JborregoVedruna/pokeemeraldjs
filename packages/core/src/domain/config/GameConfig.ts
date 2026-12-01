@@ -1,0 +1,367 @@
+import type { FishingRules } from '../world/Fishing';
+import type { MetatileChange } from '../world/WorldMap';
+import type { TimesOfDay } from '../world/TimeOfDay';
+import type { EasyChatRules } from '../easychat/EasyChat';
+import type { PokerusRules } from '../pokemon/Pokerus';
+import type { SlotMachineRules } from '../gamecorner/SlotMachine';
+import type { RouletteRules } from '../gamecorner/Roulette';
+
+/** Una casilla nueva: metatile y si se puede pisar. */
+export interface MetatileSet {
+  readonly metatile: number;
+  readonly impassable: boolean;
+}
+
+/** Ver `specials.metatileRemaps`. */
+export interface MetatileRemap {
+  readonly area?: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
+  readonly rules?: readonly { readonly from: number; readonly to: MetatileSet; readonly ifAbove?: number; readonly elseTo?: MetatileSet }[];
+  /** Casillas que se ponen siempre (todas a `set`). */
+  readonly fixed?: { readonly coords: readonly { readonly x: number; readonly y: number }[]; readonly set: MetatileSet };
+  readonly select?: { readonly variable: string; readonly coords: readonly { readonly x: number; readonly y: number }[]; readonly selected: number; readonly other: number };
+}
+
+/** Intercambio con un personaje (sIngameTrades de src/data/trade.h). */
+export interface InGameTrade {
+  readonly nickname: string;
+  readonly species: string;
+  readonly ivs: { readonly hp: number; readonly attack: number; readonly defense: number; readonly speed: number; readonly spAttack: number; readonly spDefense: number };
+  readonly abilityNum: number;
+  readonly otId: number;
+  readonly otName: string;
+  readonly personality: number;
+  readonly heldItem: string | null;
+  readonly conditions: readonly number[];
+  readonly sheen: number;
+  readonly requestedSpecies: string;
+}
+
+/** Un valor distinto según el género del jugador. */
+export interface GenderedText {
+  readonly male: string;
+  readonly female: string;
+}
+
+/** Opción de un menú de special: se muestra solo si `flag` está activa y/o `unlessFlag` no lo está. */
+export interface MenuOptionConfig {
+  /** Texto; admite {PLAYER}. */
+  readonly text: string;
+  readonly flag?: string;
+  readonly unlessFlag?: string;
+}
+
+/** Scripts comunes que lanza el motor al interactuar con el agua (vacío = ninguno). */
+export interface FieldScripts {
+  readonly surf?: string;
+  readonly waterfall?: string;
+  readonly waterfallBlocked?: string;
+  readonly dive?: string;
+  readonly emerge?: string;
+  /** Desde el menú del equipo: cortar el árbol de delante o la hierba, romper la roca, Fuerza, Destello… */
+  readonly cutTree?: string;
+  readonly cutGrass?: string;
+  readonly rockSmash?: string;
+  readonly strength?: string;
+  readonly flash?: string;
+  readonly sweetScentFail?: string;
+}
+
+export interface FieldConfig {
+  readonly scripts: FieldScripts;
+  /** Flag que activa Fuerza (permite empujar rocas) y flag de Destello usado en el mapa. */
+  readonly strengthFlag: string;
+  readonly flashFlag: string;
+  /** Flags que se borran al cambiar de mapa (exactas y por prefijo). */
+  readonly clearOnMapChange: { readonly flags: readonly string[]; readonly prefixes: readonly string[] };
+  /** Objeto (graphicsId) sobre el que actúa cada movimiento de campo usado desde el equipo. */
+  readonly fieldMoveTargets: Readonly<Record<string, string>>;
+  /** Sonido de Destello. */
+  readonly flashSound: string;
+  /** Gráficos de objetos que se pueden empujar con Fuerza. */
+  readonly pushableGraphics: readonly string[];
+  /** Sonido al empujar con Fuerza. */
+  readonly pushSound: string;
+  /** Música mientras se hace Surf y nivel de oscuridad de los mapas que piden Destello. */
+  readonly surfMusic: string;
+  readonly darkFlashLevel: number;
+  /** Destinos de Vuelo: nombre, flag de visitado y lugar de curación (HEAL_LOCATION_*) al que se llega. */
+  readonly flyDestinations: readonly { readonly name: string; readonly visitedFlag: string; readonly healLocation: string; readonly femaleHealLocation?: string }[];
+  /** Tipos de mapa (mapType) desde los que se puede volar o usar Teletransporte. */
+  readonly flyMapTypes: readonly string[];
+  /**
+   * Suelo agrietado (STEP_CB_CRACKED_FLOOR de field_tasks.c): la variable que hace caer
+   * (0 = caer por el agujero) y en qué agujero se convierte cada metatile agrietado.
+   */
+  readonly crackedFloor?: { readonly variable: string; readonly holes: Readonly<Record<string, number>>; readonly defaultHole: number };
+  /** Bici: música mientras se va en bici (MUS_CYCLING). */
+  readonly bikeMusic?: string;
+}
+
+/**
+ * Lo que distingue a un juego concreto y el motor no debe saber de memoria:
+ * iniciales, nombres, flags del sistema y los `special` de sus scripts que solo
+ * necesitan datos. Lo genera el data-pipeline (data/game_config.json).
+ */
+export interface GameConfig {
+  /** Pokémon iniciales (SPECIES_*) en el orden en que se ofrecen, y su nivel. */
+  readonly starters: readonly string[];
+  readonly starterLevel: number;
+  /** Combate salvaje que empieza nada más elegir inicial (null = ninguno). */
+  readonly starterBattle: { readonly species: string; readonly level: number } | null;
+  /** Variables del juego que el motor rellena (inicial elegido, caja de destino, especie enviada al PC). */
+  readonly vars: { readonly starterMon: string; readonly pcBoxToSendMon: string; readonly transferredSpecies: string };
+  /** Música y sonidos que el motor pone por su cuenta. */
+  readonly audio: {
+    readonly wildBattle: string;
+    readonly wildVictory: string;
+    readonly trainerVictory: string;
+    readonly caught: string;
+    readonly obtainItem: string;
+    readonly heal: string;
+    readonly shop: string;
+    /** Escena de evolución, fanfarria al terminar y la de aprender un movimiento. */
+    readonly evolution?: string;
+    readonly evolved?: string;
+    readonly levelUp?: string;
+  };
+  /** Nombre del rival según el género del jugador. */
+  readonly rivalName: GenderedText;
+  /** Lugar de curación (HEAL_LOCATION_*) de casa, al que se vuelve tras perder sin otro guardado. */
+  readonly playerHome: GenderedText;
+  /** Objetos con los que empieza el PC del jugador. */
+  readonly newGamePcItems: readonly { readonly item: string; readonly quantity: number }[];
+  /** Objeto que regalan las tiendas por cada 10 Balls (null = ninguno). */
+  readonly martBonusItem: string | null;
+  /** Nombre del PC de almacenamiento ("SOMEONE'S PC"…) y los que lo sustituyen al activar una flag. */
+  readonly storageName: { readonly default: string; readonly alternatives: readonly { readonly flag: string; readonly name: string }[] };
+  /** Flags del sistema que usa el motor. */
+  readonly flags: {
+    readonly pokenav: string;
+    /** Tener la Pokédex (se ve en el menú). */
+    readonly pokedex: string;
+    /** Reloj puesto en hora (StartWallClock). */
+    readonly clockSet?: string;
+    readonly gameClear: string;
+    /** Flags de medalla en orden (la primera es la medalla 1). */
+    readonly badges: readonly string[];
+    /** Se ha conseguido una cinta (FLAG_SYS_RIBBON_GET) y ya se avisó de que la caja estaba llena. */
+    readonly ribbonGet?: string;
+    readonly boxFullShown?: string;
+  };
+  /** Movimientos que no se pueden olvidar al aprender otro (los de las MO). */
+  readonly unforgettableMoves: readonly string[];
+  /** Movimientos de campo: movimiento que hay que conocer y flag que lo desbloquea (null = siempre). */
+  readonly fieldMoves: Readonly<Record<string, { readonly move: string; readonly unlockFlag: string | null }>>;
+  /** Región del juego (condiciones IF_REGION de las evoluciones) y horas de cada parte del día. */
+  readonly region: string;
+  readonly timesOfDay: TimesOfDay;
+  /** Televisión (tv.c): casa del jugador, flags, metatiles de la pantalla y textos de mamá/papá. */
+  readonly tv: {
+    readonly playersHouse: GenderedText;
+    readonly latiFlag: string;
+    readonly movieFlag: string;
+    readonly startFlag: string;
+    readonly watchFlag: string;
+    readonly momOrDadVar: string;
+    readonly houseNews: { readonly none: number; readonly lati: number; readonly movie: number };
+    readonly screenOn: number;
+    readonly screenOff: number;
+    readonly mom: string;
+    readonly dad: string;
+  };
+  /** Pokérus: contagio tras los combates y cepas. */
+  readonly pokerus: PokerusRules;
+  /**
+   * Bicis: objetos de cada una (SwapRegisteredBike) y el reto del Camino Bici (field_specials.c):
+   * variables del récord y del estado, la entrada norte (no se reinicia el reto al salir por ella)
+   * y los textos de los resultados.
+   */
+  readonly bikes: {
+    readonly items: { readonly mach: string; readonly acro: string };
+    readonly cyclingRoad: {
+      readonly stateVar: string;
+      readonly recordTimeLow: string;
+      readonly recordTimeHigh: string;
+      readonly recordCollisions: string;
+      readonly northEntrance: string;
+      readonly texts: { readonly times: string; readonly timesMax: string; readonly seconds: string; readonly minuteMax: string };
+    };
+  };
+  /**
+   * El anciano del Centro Pokémon de Mauville (mauville_old_man.c): uno de cinco según el ID del
+   * jugador. Canción del bardo por defecto, objetos del comerciante, historias del cuentacuentos
+   * (estadística, mínimo y textos) y frases de Giddy.
+   */
+  readonly mauvilleMan: {
+    readonly bardSongType: number;
+    readonly bardLyrics: readonly number[];
+    readonly traderItems: readonly { readonly name: string; readonly decoration: string }[];
+    readonly stories: readonly { readonly stat: string; readonly minVal: number; readonly title: string; readonly action: string; readonly story: string }[];
+    readonly storytellerTales: number;
+    readonly giddy: {
+      readonly maxTales: number;
+      readonly adjectives: readonly string[];
+      readonly questions: readonly string[];
+      readonly is: string;
+      readonly dontYouAgree: string;
+      readonly groups: readonly string[];
+    };
+    /** Texto de la opción de salir de las listas (gText_Exit). */
+    readonly exitText: string;
+  };
+  /** Intercambios con personajes (INGAME_TRADE_* en orden). */
+  readonly inGameTrades: readonly InGameTrade[];
+  /** Máximo de fichas del Casino (MAX_COINS). */
+  readonly maxCoins: number;
+  /** Pesca: probabilidades, tiempo para pulsar A y textos. */
+  readonly fishing: FishingRules;
+  /**
+   * Casino (slot_machine.c, roulette.c): reglas de la tragaperras y la ruleta, variables de
+   * uso diario, estadística de premios gordos y sonidos. null = el juego no tiene casino.
+   */
+  readonly gameCorner: {
+    readonly slots: SlotMachineRules;
+    readonly roulette: RouletteRules;
+    /** Variable de las tiradas del día (VAR_DAILY_SLOTS / VAR_DAILY_ROULETTE). */
+    readonly dailySlotsVar: string;
+    readonly dailyRouletteVar: string;
+    /** Estadística de premios gordos de la tragaperras (GAME_STAT_SLOT_JACKPOTS). */
+    readonly jackpotStat: string;
+    /** Bit de VAR_0x8004 que marca la tarifa especial de la ruleta (ROULETTE_SPECIAL_RATE). */
+    readonly specialRateBit: number;
+    readonly sounds: Readonly<Record<'bet' | 'stop' | 'coin' | 'jackpot' | 'win' | 'tooBad' | 'reelTime' | 'explosion' | 'ball' | 'bounce' | 'boo' | 'select', string>>;
+  } | null;
+  /** Sucesos diarios: flags que se borran cada día (ClearDailyFlags). */
+  readonly dailyFlagPrefix: string;
+  /** Sistema de frases: desbloqueo de grupos, tipos de pantalla y frase de moda de Dewford. */
+  readonly easyChat: EasyChatRules & {
+    /** Flag que se activa al crear el perfil (FLAG_SYS_CHAT_USED). */
+    readonly profileFlag: string;
+    /** EASY_CHAT_TYPE_* que el motor sabe guardar. */
+    readonly types: { readonly profile: number; readonly trendyPhrase: number; readonly questionnaire: number };
+    readonly dewford: {
+      /** Primera frase propuesta (se acepta siempre) y frases recibidas por mezcla de registros. */
+      readonly firstChangeFlag: string;
+      readonly mixRecordFlag: string;
+      /** Grupos de las frases iniciales: primera palabra y, al azar, uno de los de la segunda. */
+      readonly firstGroup: string;
+      readonly secondGroups: readonly string[];
+      /** Grupos de la palabra al azar de BufferDeepLinkPhrase. */
+      readonly randomWordGroups: readonly string[];
+    };
+  };
+  /** Ficha de entrenador: flags de los logros que dan una estrella (además de la Pokédex regional). */
+  readonly trainerCard: { readonly starFlags: readonly string[] };
+  /** Mundo: scripts y flags de los movimientos de campo y objetos que se empujan. */
+  readonly field: FieldConfig;
+  /** Pokémon de la Pokédex regional que cuentan para completarla (valoración del profesor). */
+  readonly regionalDexSize: number;
+  /** Pokédex: nombre y tamaño de la regional, tamaño de la nacional y flag que la activa. */
+  readonly pokedex: { readonly regionalName: string; readonly regionalSize: number; readonly nationalSize: number; readonly nationalFlag: string };
+  /** `special` de los scripts que se resuelven solo con datos. */
+  readonly specials: {
+    /** Sin efecto en el motor (cosas internas del original). */
+    readonly ignored: readonly string[];
+    /** Escriben un texto según el género del jugador en STR_VAR_n (0 = STR_VAR_1). */
+    readonly genderedStrings: Readonly<Record<string, GenderedText & { readonly strVar: number }>>;
+    /** Muestran un menú de opciones; la elección queda en VAR_RESULT. */
+    readonly menus: Readonly<Record<string, { readonly options: readonly MenuOptionConfig[]; readonly initial: number }>>;
+    /** Cambian casillas según el valor de una variable (p. ej. abrir puertas). */
+    readonly metatileTables: Readonly<Record<string, {
+      readonly variable: string;
+      readonly tables: Readonly<Record<string, readonly MetatileChange[]>>;
+      readonly sound: string | null;
+    }>>;
+    /**
+     * Cambian las casillas de una zona según el metatile que tienen ahora (las barreras del
+     * gimnasio de Mauville): cada regla pasa de `from` a `to`; con `ifAbove`, solo si la
+     * casilla de encima es ese metatile (si no, `elseTo`). `select` pulsa un interruptor:
+     * la casilla número VAR toma `selected` y las demás `other`.
+     */
+    readonly metatileRemaps: Readonly<Record<string, MetatileRemap>>;
+    /** Cambian la casilla de delante del jugador según una variable (pantallas de PC). */
+    readonly frontMetatile: Readonly<Record<string, { readonly variable: string; readonly metatiles: Readonly<Record<string, number>> }>>;
+    /**
+     * `specialvar` que comprueban el estado: si se está en `mapId` (opcional) y no está
+     * `unlessFlag`, el primer caso cuya flag esté activa fija su variable y devuelve 1.
+     */
+    readonly conditionals: Readonly<Record<string, {
+      readonly mapId?: string;
+      readonly unlessFlag?: string;
+      readonly cases: readonly { readonly flag: string; readonly setVar?: { readonly name: string; readonly value: number } }[];
+    }>>;
+    /** `specialvar` que devuelven el local id de un personaje según el mapa (dependiente de la tienda…). */
+    readonly mapLocalIds: Readonly<Record<string, Readonly<Record<string, string>>>>;
+    /** Specials que devuelven siempre lo mismo en este juego (sin cable ni lector, opciones desactivadas…). */
+    readonly constantResults?: Readonly<Record<string, number>>;
+    /** specialvar que devuelven si el jugador NO está en ese mapa (PlayerNotAtTrainerHillEntrance). */
+    readonly notAtMap?: Readonly<Record<string, string>>;
+    /** Specials que cambian el lugar de reaparición si es uno concreto. */
+    readonly respawnResets: Readonly<Record<string, { readonly from: string; readonly to: string }>>;
+    /** Escenas que se cuentan con mensajes (combates que solo se miran…). */
+    readonly narrations: Readonly<Record<string, { readonly pages: readonly string[]; readonly cry?: string; readonly fanfare?: string }>>;
+  };
+}
+
+/** Configuración vacía: sin iniciales, sin specials propios. */
+export const EMPTY_GAME_CONFIG: GameConfig = {
+  starters: [],
+  starterLevel: 5,
+  starterBattle: null,
+  vars: { starterMon: '', pcBoxToSendMon: '', transferredSpecies: '' },
+  audio: { wildBattle: '', wildVictory: '', trainerVictory: '', caught: '', obtainItem: '', heal: '', shop: '' },
+  rivalName: { male: '', female: '' },
+  playerHome: { male: '', female: '' },
+  newGamePcItems: [],
+  martBonusItem: null,
+  storageName: { default: 'PC', alternatives: [] },
+  flags: { pokenav: '', pokedex: '', gameClear: '', badges: [] },
+  unforgettableMoves: [],
+  fieldMoves: {},
+  trainerCard: { starFlags: [] },
+  tv: {
+    playersHouse: { male: '', female: '' }, latiFlag: '', movieFlag: '', startFlag: '', watchFlag: '', momOrDadVar: 'VAR_TEMP_3',
+    houseNews: { none: 0, lati: 1, movie: 2 }, screenOn: -1, screenOff: -1, mom: 'MOM', dad: 'DAD',
+  },
+  pokerus: { enabled: false, infectionOdds: 0, spreadOdds: 0, strainWeights: [] },
+  bikes: {
+    items: { mach: 'mach_bike', acro: 'acro_bike' },
+    cyclingRoad: {
+      stateVar: '', recordTimeLow: '', recordTimeHigh: '', recordCollisions: '', northEntrance: '',
+      texts: { times: ' veces', timesMax: '99 veces +', seconds: ' segundos', minuteMax: '1 minuto +' },
+    },
+  },
+  inGameTrades: [],
+  mauvilleMan: {
+    bardSongType: -1, bardLyrics: [], traderItems: [], stories: [], storytellerTales: 4,
+    giddy: { maxTales: 10, adjectives: [], questions: [], is: '', dontYouAgree: '', groups: [] }, exitText: 'SALIR',
+  },
+  maxCoins: 9999,
+  gameCorner: null,
+  fishing: {
+    biteOdds: { old: 25, good: 50, super: 75 }, stickyAbilities: [], stickyMode: 'double', reelFrames: { old: 36, good: 33, super: 30 },
+    texts: { bite: '¡Ha picado!', hooked: '¡Un Pokémon ha mordido el anzuelo!', noNibble: 'Ni un mordisco…', gotAway: 'Se ha escapado…' },
+  },
+  dailyFlagPrefix: '',
+  easyChat: {
+    groupFlags: {}, seenGroups: [], nationalGroup: '', trendyGroup: '', profileFlag: '',
+    types: { profile: -1, trendyPhrase: -1, questionnaire: -1 },
+    dewford: { firstChangeFlag: '', mixRecordFlag: '', firstGroup: '', secondGroups: [], randomWordGroups: [] },
+  },
+  region: '',
+  timesOfDay: { morning: [4, 10], day: [10, 18], evening: [18, 20], night: [20, 4] },
+  field: { scripts: {}, fieldMoveTargets: {}, flashSound: '', strengthFlag: '', flashFlag: '', clearOnMapChange: { flags: [], prefixes: [] }, pushableGraphics: [], pushSound: '', surfMusic: '', darkFlashLevel: 0, flyDestinations: [], flyMapTypes: [] },
+  regionalDexSize: 0,
+  pokedex: { regionalName: '', regionalSize: 0, nationalSize: 0, nationalFlag: '' },
+  specials: { ignored: [], genderedStrings: {}, menus: {}, metatileTables: {}, metatileRemaps: {}, frontMetatile: {}, conditionals: {}, mapLocalIds: {}, respawnResets: {}, narrations: {} },
+};
+
+export const genderedValue = (text: GenderedText, gender: 'male' | 'female'): string => text[gender];
+
+/** Nombre actual del PC de almacenamiento. */
+export const storageName = (config: GameConfig, hasFlag: (flag: string) => boolean): string =>
+  config.storageName.alternatives.find((a) => hasFlag(a.flag))?.name ?? config.storageName.default;
+
+/** ¿Se borra esta flag al cambiar de mapa? */
+export const clearedOnMapChange = (config: GameConfig, flag: string): boolean =>
+  config.field.clearOnMapChange.flags.includes(flag) || config.field.clearOnMapChange.prefixes.some((p) => flag.startsWith(p));

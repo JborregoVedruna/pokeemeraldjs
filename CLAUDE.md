@@ -1,0 +1,96 @@
+Actúa como un Arquitecto de Software Senior especializado en desarrollo de videojuegos web (TypeScript, Phaser 3), desarrollo frontend moderno (Astro, Tailwind CSS) e ingeniería inversa de motores clásicos (C / decompilación GBA).
+
+Tu objetivo es construir un motor RPG 2D estilo Pokémon en navegador migrando los datos, reglas de negocio y lógica jugable desde un repositorio local de `pokeemerald-expansion` ubicado en: `C:\Users\admin\development\Cliente\pokejs\pokeemerald-expansion-master`.
+
+### 1. STACK TECNOLÓGICO Y ESTRUCTURA DEL MONOREPO
+Crea un proyecto modular en TypeScript estricto con la siguiente estructura:
+- `/packages/core` -> Dominio y casos de uso (100% TypeScript puro, CERO dependencias de Phaser, DOM o Astro).
+- `/packages/adapters-phaser` -> Motor gráfico, renderizado, audio, inputs y escenas de Phaser 3.
+- `/packages/data-pipeline` -> Scripts en Node.js/TS para parsear los archivos `.h`, `.c` y mapas de `pokeemerald-expansion` a JSON/Tiled.
+- `/apps/web` -> Aplicación web en Astro + Tailwind CSS que aloja el canvas del juego, UI externa (controles táctiles, menús auxiliares, estado de partida) y persistencia en LocalStorage/IndexedDB.
+
+---
+
+### 2. ARQUITECTURA HEXAGONAL (PORTS & ADAPTERS) EN `/packages/core`
+Debes respetar estrictamente la regla de dependencia: el dominio no sabe que existe Phaser ni Astro.
+
+1. **Domain (`src/domain/`):**
+   - **Entidades y Value Objects:** `PokemonInstance`, `Species`, `Move`, `Stats`, `Nature`, `TypeChart`, `Trainer`, `Inventory`, `WorldMap`, `TilePosition`, `PlayerState`.
+   - **Servicios de Dominio:**
+     - `DamageCalculator`: Fórmulas exactas de daño, críticos, STAB, efectividad de tipos y clima de `pokeemerald-expansion`.
+     - `BattleEngine`: Máquina de estados pura por turnos (selección de acciones, orden por prioridad/velocidad, ejecución de movimientos, estados alterados, habilidades, captura y experiencia).
+     - `OverworldEngine`: Lógica de movimiento en cuadrícula (grid-based), colisiones, saltos de desniveles (ledges), encuentros aleatorios en hierba y disparadores de eventos.
+
+2. **Application (`src/application/`):**
+   - **Casos de Uso:** `MovePlayerUseCase`, `StartWildBattleUseCase`, `ExecuteBattleTurnUseCase`, `UseItemUseCase`, `SaveGameUseCase`, `LoadGameUseCase`.
+   - **Ports (Interfaces):**
+     - *Driving Ports (Entrada):* `IGameCommandBus` (comandos emitidos por teclado, gamepad o botones UI de Astro/Tailwind).
+     - *Driven Ports (Salida):* `IRendererPort`, `IAudioPort`, `IDataRepositoryPort` (carga de JSONs de especies, movimientos, mapas), `ISaveStoragePort`, `IEventPublisherPort` (emite eventos de dominio hacia Phaser y hacia la UI de Astro).
+
+3. **Adapters (`packages/adapters-phaser` y `apps/web`):**
+   - **Phaser Adapter:** Implementa `IRendererPort` y se suscribe a `IEventPublisherPort`. Escenas principales: `BootScene`, `OverworldScene` (Tilemaps de Tiled, movimiento interpolado entre tiles, cámaras), `BattleScene` (HUD de combate, barras de PS animadas, sprites frontal/trasero, cola de mensajes) y `MenuScene`.
+   - **Web / Astro Adapter:** Integra el canvas de Phaser en una isla interactiva de Astro. Usa Tailwind CSS para envolver el juego con marco estilo consola portátil, controles táctiles responsivos para móvil y paneles reactivos (equipo Pokémon, mochila, guardar/cargar) sincronizados mediante eventos del dominio.
+
+---
+
+### 3. REGLAS DE MIGRACIÓN DESDE `pokeemerald-expansion`
+- **NO traduzcas C a TypeScript línea por línea.** Extrae los datos y reimplementa las reglas limpiamente en el dominio.
+- Crea parsers en `/packages/data-pipeline` que lean directamente de `pokeemerald-expansion`:
+  - `src/data/pokemon/species_info.h` -> `species.json`
+  - `src/data/moves_info.h` -> `moves.json`
+  - `src/battle_main.c` / tablas de tipos -> `type_chart.json`
+  - Sprites y tilesets -> convertir/indexar PNGs y paletas a assets listos para Phaser.
+  - Mapas (`data/maps/`) -> exportar estructura de colisiones, warps y encuentros a formato JSON compatible con Tiled.
+
+---
+
+### 4. METODOLOGÍA DE EJECUCIÓN POR FASES (OBLIGATORIO)
+No intentes generar todo el código a la vez. Trabajaremos de forma iterativa. Al finalizar cada fase, detente, verifica que compila sin errores de tipos (`tsc --noEmit`) y pídeme confirmación para pasar a la siguiente:
+
+- **FASE 1 (Scaffolding y Arquitectura):** Inicializa el workspace, configura TypeScript estricto, Astro + Tailwind CSS en `/apps/web`, Phaser 3 en `/packages/adapters-phaser` y define todas las interfaces (Ports), entidades y modelos base en `/packages/core`.
+- **FASE 2 (Data Pipeline):** Inspecciona la estructura real de `C:\Users\admin\development\Cliente\pokejs\pokeemerald-expansion-master` y construye los scripts extractores para generar los primeros JSON reales (al menos los primeros 151 Pokémon, sus movimientos, tabla de tipos y 1 mapa inicial como Littleroot Town + Ruta 101).
+- **FASE 3 (Core Domain + Tests Unitarios):** Implementa `OverworldEngine`, `DamageCalculator` y `BattleEngine` en `/packages/core` con tests unitarios (Vitest) que validen las fórmulas de combate sin levantar Phaser.
+- **FASE 4 (Adaptador Phaser - Overworld):** Conecta Phaser al dominio. Renderiza el mapa inicial, movimiento por cuadrícula fluido, colisiones, transiciones de mapa (warps) y detección de encuentros salvajes.
+- **FASE 5 (Adaptador Phaser - Combate):** Implementa `BattleScene` reaccionando a los eventos de `BattleEngine` (apariciones, selección de ataques, barras de vida, texto de batalla por turnos, captura).
+- **FASE 6 (Integración Astro + Tailwind UI):** Envuelve el juego en la página de Astro con diseño responsivo con Tailwind, controles táctiles en pantalla para móviles, sistema de guardado en navegador y selector de equipo rápido.
+- **FASE 7 (Scripts y diálogos):** intérprete de los scripts de pokeemerald, diálogos, nombres, elegir chico o chica y audio. *Hecha.*
+- **FASE 8 (Entrenadores):** entrenadores que te ven, equipos, dinero, derrotas y música. *Hecha.*
+- **FASE 9 (Mundo hasta Dewford):** Petalburg, Bosque Petalia, Rustboro, Túnel Fervegal, barco de Briney y Dewford (medallas Piedra y Puño), NPC que se mueven, `setmetatile`, menús de elección, oscuridad y clima. *Hecha.*
+
+Las fases 1 a 12 están hechas. El primer objetivo es **migrar Esmeralda completo**; los tramos de historia se intercalan con los sistemas que esa parte de la historia necesita:
+
+- **FASE 10 (Sistemas de apoyo):** tiendas, PC de almacenamiento, bayas (plantar, regar, recoger) y la app del PokéNav (mapa y Match Call). *Hecha.*
+- **FASE 11 (Movimientos de campo):** Corte, Destello, Golpe Roca, Fuerza, Surf, Vuelo, Buceo y Cascada fuera de combate, con sus obstáculos, el agua y las medallas que exige cada uno; también enseñar MT/MO, Teletransporte, Excavar, Dulce Aroma, Ovoescudo/Batido, segar hierba y los encuentros de Golpe Roca. *Hecha.*
+- **FASE 12 (Interfaz del jugador):** Pokédex (vistos/capturados, fichas, áreas y valoración), ficha de entrenador, sistema de frases (Easy Chat) con cartas, buzón, perfil y cuestionario, y programas de televisión. *Hecha.* Notas: escribir cartas y el buzón pasan a la FASE 15 (necesitan los objetos equipados); cada programa de televisión llega con la fase que lo produce (Evaluanombres FASE 13, Gabby y Ty FASE 16, entrevistas y club de fans FASE 18, concursos FASE 20, brotes masivos y noticias FASE 22, Torre Batalla FASE 23); los programas por mezcla de registros no se emiten en un jugador. La pesca (cañas Vieja, Buena y Súper) y la Cuerda Huida no estaban en ninguna fase y se hicieron aquí.
+- **FASE 13 (Historia I, hasta la 3ª medalla):** Cueva Granito (carta para Máximo), Rutas 107–110, Slateport (museo, Team Aqua, capitán Stern), Mauville (Erico, combate con Wally), Ruta 117, Verdanturf y el final del Túnel Fervegal.
+- **FASE 14 (Crianza y guardería):** guardería de la Ruta 117, compatibilidad, huevos (movimientos heredados, naturaleza, IV) y eclosión al caminar.
+- **FASE 15 (Combate avanzado):** combates dobles (motor y escena 2 contra 2: entrenadores dobles, parejas y gimnasio de Mossdeep), objetos equipados en combate (bayas, Restos… y dar/quitar objetos desde el equipo) y revanchas de entrenadores (peticiones por MATCH CALL y equipos de revancha).
+- **FASE 16 (Historia II, hasta la 5ª medalla):** Rutas 111–114, desierto, Senda Ígnea, Fallarbor, Cascada Meteoro, Monte Cenizo y Team Magma, Camino Abrupto, Lavacalda (Candela) y Petalburg (Norman, Surf).
+- **FASE 17 (Bases secretas):** Poder Secreto (Ruta 111), crear la base, decorarla con muebles y adornos (y las tiendas de decoración), y bases de otros entrenadores.
+- **FASE 18 (Historia III, hasta la 6ª medalla):** Rutas 118–121, Instituto Meteorológico, Vuelo, Fortree (Alana), Monte Pírico, Lilycove y Guarida Aqua.
+- **FASE 19 (Zona Safari):** Safari Balls, cebo y rocas, pasos limitados y sus zonas (entrada en la Ruta 121).
+- **FASE 20 (Concursos):** Pokéblocks y licuadora de bayas, condiciones (Carisma, Belleza, Dulzura, Ingenio, Dureza), concursos de Lilycove en todos los rangos y las condiciones y cintas del PokéNav.
+- **FASE 21 (Historia IV, hasta la 8ª medalla):** Mossdeep (Vito y Leti, combate doble), Centro Espacial, Buceo, Cueva Abisal, Arrecípolis, Groudon y Kyogre, Pilar Celeste y Rayquaza, Cascada y Plubio. Incluye las mecánicas de casilla de esos mapas: corrientes marinas y agua rápida (Rutas 132–134), hielo resbaladizo (gimnasio de Arrecípolis) y el fondo marino (algas y casillas sin salida a la superficie).
+- **FASE 22 (Historia V, Liga y post-game):** Rutas marítimas restantes, Calle Victoria, Liga Pokémon, Salón de la Fama y créditos, y el contenido posterior (legendarios, zonas que se abren al terminar).
+- **FASE 23 (Frente Batalla):** Carpas Batalla de Slateport, Verdanturf y Fallarbor, y las instalaciones, reglas y puntos de batalla del Frente Batalla.
+- **FASE 24 (Audio):** completar y pulir el audio.
+- **FASE 25 (Calidad y publicación):** pruebas de extremo a extremo, rendimiento, revisión general y publicación.
+
+Al terminar la migración (sin fase asignada todavía): dividir `adapters-phaser` en `pokeengine` y `pokeemerald` y documentar cómo crear un juego propio (ver sección 5).
+
+**Cosas que faltan:** siempre que digas que algo no está implementado, indica si está previsto en una fase posterior (y en cuál). Si no está en ninguna fase, impleméntalo en ese momento.
+
+---
+
+### 5. OBJETIVO FINAL: MOTOR REUTILIZABLE (`pokeengine`) Y JUEGO (`pokeemerald`)
+Ahora mismo hay 4 proyectos: `core` (TypeScript puro), `data-pipeline` (extrae datos del decompilado), `apps/web` (Astro) y `adapters-phaser` (el motor en Phaser). Cuando termine la migración, `adapters-phaser` se dividirá en dos paquetes:
+- **`pokeengine`**: todo lo que tiene cualquier juego de Pokémon (bienvenida y partida nueva, overworld, diálogos, menús, combates, Pokédex, PC, tiendas, bayas, PokéNav o equivalente, medallas, guardado…) y los papeles que aparecen siempre (jugador, rival, profesor, líderes de gimnasio, Alto Mando, campeón…), parametrizados por datos.
+- **`pokeemerald`**: lo propio de Esmeralda (mapas, historia, personajes concretos, textos y ajustes del original), que dependerá de `core` y de `pokeengine`.
+El objetivo es poder crear después un juego propio (`pokecustom`) usando solo `core` + `pokeengine` y sus propios datos.
+
+No hay que hacer esa división todavía, pero **todo el código nuevo o que se toque se escribe pensando en ella** y se va refactorizando poco a poco:
+- Lo genérico no conoce nombres ni constantes de Esmeralda (mapas, MAPSEC, FLAG/VAR concretas, personajes, especies iniciales, textos). Eso llega por datos o por configuración.
+- Lo específico de Esmeralda vive en módulos claramente identificables (por ejemplo, una carpeta `emerald/` o ficheros con nombre propio), nunca mezclado dentro de una clase genérica. Si una pieza genérica necesita un caso concreto, se extrae a una tabla o a un punto de extensión.
+- Los papeles comunes (rival, profesor, líderes, medallas…) se modelan una vez de forma genérica y se reutilizan.
+- **`core` es agnóstico al juego**: nada de nombres, flags, mapas, especies, músicas ni textos de Esmeralda. Lo propio de un juego le llega como datos: `GameConfig` (`data/game_config.json`, que genera el pipeline: iniciales, rival, casa, flags del sistema, músicas del motor y los `special` que solo necesitan una tabla) y el resto de JSON. Los `special` con lógica genérica (elegir inicial, PC, tiendas, bayas…) se quedan en `core` y reciben sus datos por argumento.
+

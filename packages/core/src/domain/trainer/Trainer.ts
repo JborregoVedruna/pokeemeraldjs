@@ -1,0 +1,60 @@
+import type { Brand } from '../../shared/Brand';
+import type { Nature } from '../pokemon/Nature';
+import type { MoveId } from '../pokemon/Move';
+import type { SpeciesId } from '../pokemon/Species';
+import type { EffortValues, IndividualValues } from '../pokemon/Stats';
+import type { ItemId } from '../items/Item';
+
+export type TrainerId = Brand<string, 'TrainerId'>;
+export const TrainerId = (value: string): TrainerId => value as TrainerId;
+
+/** Plantilla de Pokémon de entrenador (formato de src/data/trainers.party). */
+export interface TrainerPokemonTemplate {
+  readonly speciesId: SpeciesId;
+  readonly level: number;
+  readonly nickname?: string;
+  readonly heldItemId?: ItemId;
+  readonly abilityId?: string;
+  readonly nature?: Nature;
+  readonly ivs?: Partial<IndividualValues>;
+  readonly evs?: Partial<EffortValues>;
+  /** Si se omite, se usan los 4 últimos movimientos aprendidos por nivel. */
+  readonly moves?: readonly MoveId[];
+}
+
+/** AI_FLAG_* simplificados. */
+export type TrainerAiFlag = 'check_bad_move' | 'try_to_faint' | 'check_viability' | 'smart_switching' | 'random';
+
+export interface Trainer {
+  readonly id: TrainerId;
+  readonly trainerClass: string;
+  readonly name: string;
+  readonly gender: 'male' | 'female';
+  readonly party: readonly TrainerPokemonTemplate[];
+  readonly items: readonly ItemId[];
+  readonly aiFlags: readonly TrainerAiFlag[];
+  readonly doubleBattle: boolean;
+  readonly baseReward: number;
+  readonly sprite: string;
+  readonly introText: string | null;
+  readonly defeatText: string | null;
+  /** Música mientras el entrenador se acerca (mus_encounter_*), o null si no tiene. */
+  readonly encounterMusic: string | null;
+  /** Música del combate (mus_vs_trainer, mus_vs_rival…). */
+  readonly battleMusic: string;
+  /** Música al ganar (si no se indica, la general de la configuración del juego). */
+  readonly victoryMusic?: string;
+}
+
+/** Flag que marca a un entrenador como derrotado (en el original, trainer + TRAINER_FLAGS_START). */
+export const trainerFlag = (trainerConstant: string): string => `FLAG_DEFEATED_${trainerConstant}`;
+
+/** Lugar al que se vuelve tras perder un combate (heal_locations.json). */
+export interface HealLocation {
+  readonly id: string;
+  readonly mapId: string;
+  readonly x: number;
+  readonly y: number;
+  /** A dónde se llega volando (o con Teletransporte): fuera del Centro Pokémon. */
+  readonly fly?: { readonly mapId: string; readonly x: number; readonly y: number };
+}

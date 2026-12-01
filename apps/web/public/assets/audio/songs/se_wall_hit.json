@@ -1,0 +1,42 @@
+{
+  "id": "se_wall_hit",
+  "voicegroup": "rs_sfx_1",
+  "volume": 127,
+  "priority": 2,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      272727
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 24,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        89
+      ],
+      [
+        0,
+        2,
+        80
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        43,
+        127,
+        18
+      ]
+    ]
+  ]
+}

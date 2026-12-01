@@ -1,0 +1,29 @@
+{
+  "name": "pokejs",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Motor RPG 2D estilo Pokémon en navegador (arquitectura hexagonal) con datos migrados de pokeemerald-expansion.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/data-pipeline",
+    "packages/adapters-phaser",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @pokejs/web",
+    "build": "npm run build -w @pokejs/web",
+    "preview": "npm run preview -w @pokejs/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "data:extract": "npm run extract -w @pokejs/data-pipeline",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

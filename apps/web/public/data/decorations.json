@@ -1,0 +1,1104 @@
+{
+  "decorations": [
+    {
+      "id": "small_desk",
+      "constant": "DECOR_SMALL_DESK",
+      "num": 1,
+      "name": "SMALL DESK",
+      "category": "desk",
+      "price": 3000,
+      "description": "A small desk built for one."
+    },
+    {
+      "id": "pokemon_desk",
+      "constant": "DECOR_POKEMON_DESK",
+      "num": 2,
+      "name": "POKéMON DESK",
+      "category": "desk",
+      "price": 3000,
+      "description": "A small desk built in the shape of a POKé BALL."
+    },
+    {
+      "id": "heavy_desk",
+      "constant": "DECOR_HEAVY_DESK",
+      "num": 3,
+      "name": "HEAVY DESK",
+      "category": "desk",
+      "price": 6000,
+      "description": "A large desk made of steel. Put some decorations on it."
+    },
+    {
+      "id": "ragged_desk",
+      "constant": "DECOR_RAGGED_DESK",
+      "num": 4,
+      "name": "RAGGED DESK",
+      "category": "desk",
+      "price": 6000,
+      "description": "A large desk made of wood. Put some decorations on it."
+    },
+    {
+      "id": "comfort_desk",
+      "constant": "DECOR_COMFORT_DESK",
+      "num": 5,
+      "name": "COMFORT DESK",
+      "category": "desk",
+      "price": 6000,
+      "description": "A large desk made of leaves. Put some decorations on it."
+    },
+    {
+      "id": "pretty_desk",
+      "constant": "DECOR_PRETTY_DESK",
+      "num": 6,
+      "name": "PRETTY DESK",
+      "category": "desk",
+      "price": 9000,
+      "description": "A huge desk made of glass. Holds lots of decorations."
+    },
+    {
+      "id": "brick_desk",
+      "constant": "DECOR_BRICK_DESK",
+      "num": 7,
+      "name": "BRICK DESK",
+      "category": "desk",
+      "price": 9000,
+      "description": "A huge desk made of brick. Holds lots of decorations."
+    },
+    {
+      "id": "camp_desk",
+      "constant": "DECOR_CAMP_DESK",
+      "num": 8,
+      "name": "CAMP DESK",
+      "category": "desk",
+      "price": 9000,
+      "description": "A huge desk made of logs. Put lots of decorations on it."
+    },
+    {
+      "id": "hard_desk",
+      "constant": "DECOR_HARD_DESK",
+      "num": 9,
+      "name": "HARD DESK",
+      "category": "desk",
+      "price": 9000,
+      "description": "A huge desk made of rocks. Holds many decorations."
+    },
+    {
+      "id": "small_chair",
+      "constant": "DECOR_SMALL_CHAIR",
+      "num": 10,
+      "name": "SMALL CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made for one."
+    },
+    {
+      "id": "pokemon_chair",
+      "constant": "DECOR_POKEMON_CHAIR",
+      "num": 11,
+      "name": "POKéMON CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair built in the shape of a POKé BALL."
+    },
+    {
+      "id": "heavy_chair",
+      "constant": "DECOR_HEAVY_CHAIR",
+      "num": 12,
+      "name": "HEAVY CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made of steel."
+    },
+    {
+      "id": "pretty_chair",
+      "constant": "DECOR_PRETTY_CHAIR",
+      "num": 13,
+      "name": "PRETTY CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made of glass."
+    },
+    {
+      "id": "comfort_chair",
+      "constant": "DECOR_COMFORT_CHAIR",
+      "num": 14,
+      "name": "COMFORT CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made of leaves."
+    },
+    {
+      "id": "ragged_chair",
+      "constant": "DECOR_RAGGED_CHAIR",
+      "num": 15,
+      "name": "RAGGED CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made of wood."
+    },
+    {
+      "id": "brick_chair",
+      "constant": "DECOR_BRICK_CHAIR",
+      "num": 16,
+      "name": "BRICK CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made of brick."
+    },
+    {
+      "id": "camp_chair",
+      "constant": "DECOR_CAMP_CHAIR",
+      "num": 17,
+      "name": "CAMP CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made of logs."
+    },
+    {
+      "id": "hard_chair",
+      "constant": "DECOR_HARD_CHAIR",
+      "num": 18,
+      "name": "HARD CHAIR",
+      "category": "chair",
+      "price": 2000,
+      "description": "A small chair made of rock."
+    },
+    {
+      "id": "red_plant",
+      "constant": "DECOR_RED_PLANT",
+      "num": 19,
+      "name": "RED PLANT",
+      "category": "plant",
+      "price": 3000,
+      "description": "A vivid red potted plant."
+    },
+    {
+      "id": "tropical_plant",
+      "constant": "DECOR_TROPICAL_PLANT",
+      "num": 20,
+      "name": "TROPICAL PLANT",
+      "category": "plant",
+      "price": 3000,
+      "description": "A flowering tropical plant in a pot."
+    },
+    {
+      "id": "pretty_flowers",
+      "constant": "DECOR_PRETTY_FLOWERS",
+      "num": 21,
+      "name": "PRETTY FLOWERS",
+      "category": "plant",
+      "price": 3000,
+      "description": "A pot of cute flowers."
+    },
+    {
+      "id": "colorful_plant",
+      "constant": "DECOR_COLORFUL_PLANT",
+      "num": 22,
+      "name": "COLORFUL PLANT",
+      "category": "plant",
+      "price": 5000,
+      "description": "A large pot with many colorful flowers."
+    },
+    {
+      "id": "big_plant",
+      "constant": "DECOR_BIG_PLANT",
+      "num": 23,
+      "name": "BIG PLANT",
+      "category": "plant",
+      "price": 5000,
+      "description": "A large, umbrella- shaped plant in a big pot."
+    },
+    {
+      "id": "gorgeous_plant",
+      "constant": "DECOR_GORGEOUS_PLANT",
+      "num": 24,
+      "name": "GORGEOUS PLANT",
+      "category": "plant",
+      "price": 5000,
+      "description": "A large, impressive plant in a big pot."
+    },
+    {
+      "id": "red_brick",
+      "constant": "DECOR_RED_BRICK",
+      "num": 25,
+      "name": "RED BRICK",
+      "category": "ornament",
+      "price": 500,
+      "description": "A red-colored brick. Decorations can be placed on top."
+    },
+    {
+      "id": "yellow_brick",
+      "constant": "DECOR_YELLOW_BRICK",
+      "num": 26,
+      "name": "YELLOW BRICK",
+      "category": "ornament",
+      "price": 500,
+      "description": "A yellow-colored brick. Put some decorations on top."
+    },
+    {
+      "id": "blue_brick",
+      "constant": "DECOR_BLUE_BRICK",
+      "num": 27,
+      "name": "BLUE BRICK",
+      "category": "ornament",
+      "price": 500,
+      "description": "A blue-colored brick. Put some decorations on top."
+    },
+    {
+      "id": "red_balloon",
+      "constant": "DECOR_RED_BALLOON",
+      "num": 28,
+      "name": "RED BALLOON",
+      "category": "ornament",
+      "price": 500,
+      "description": "A red balloon filled with water. Bursts if stepped on."
+    },
+    {
+      "id": "blue_balloon",
+      "constant": "DECOR_BLUE_BALLOON",
+      "num": 29,
+      "name": "BLUE BALLOON",
+      "category": "ornament",
+      "price": 500,
+      "description": "A blue balloon filled with water. Bursts if stepped on."
+    },
+    {
+      "id": "yellow_balloon",
+      "constant": "DECOR_YELLOW_BALLOON",
+      "num": 30,
+      "name": "YELLOW BALLOON",
+      "category": "ornament",
+      "price": 500,
+      "description": "A yellow balloon filled with water. Pops if stepped on."
+    },
+    {
+      "id": "red_tent",
+      "constant": "DECOR_RED_TENT",
+      "num": 31,
+      "name": "RED TENT",
+      "category": "ornament",
+      "price": 10000,
+      "description": "A large red tent. You can hide inside it."
+    },
+    {
+      "id": "blue_tent",
+      "constant": "DECOR_BLUE_TENT",
+      "num": 32,
+      "name": "BLUE TENT",
+      "category": "ornament",
+      "price": 10000,
+      "description": "A large blue tent. You can hide inside it."
+    },
+    {
+      "id": "solid_board",
+      "constant": "DECOR_SOLID_BOARD",
+      "num": 33,
+      "name": "SOLID BOARD",
+      "category": "ornament",
+      "price": 3000,
+      "description": "Place over a hole to cross to the other side."
+    },
+    {
+      "id": "slide",
+      "constant": "DECOR_SLIDE",
+      "num": 34,
+      "name": "SLIDE",
+      "category": "ornament",
+      "price": 8000,
+      "description": "Use to slide down from the platform."
+    },
+    {
+      "id": "fence_length",
+      "constant": "DECOR_FENCE_LENGTH",
+      "num": 35,
+      "name": "FENCE LENGTH",
+      "category": "ornament",
+      "price": 500,
+      "description": "A small fence that blocks passage."
+    },
+    {
+      "id": "fence_width",
+      "constant": "DECOR_FENCE_WIDTH",
+      "num": 36,
+      "name": "FENCE WIDTH",
+      "category": "ornament",
+      "price": 500,
+      "description": "A small fence that blocks passage."
+    },
+    {
+      "id": "tire",
+      "constant": "DECOR_TIRE",
+      "num": 37,
+      "name": "TIRE",
+      "category": "ornament",
+      "price": 800,
+      "description": "An old large tire. Decorations can be placed on top."
+    },
+    {
+      "id": "stand",
+      "constant": "DECOR_STAND",
+      "num": 38,
+      "name": "STAND",
+      "category": "ornament",
+      "price": 7000,
+      "description": "A large pedestal with steps."
+    },
+    {
+      "id": "mud_ball",
+      "constant": "DECOR_MUD_BALL",
+      "num": 39,
+      "name": "MUD BALL",
+      "category": "ornament",
+      "price": 200,
+      "description": "A large ball of mud. Crumbles if stepped on."
+    },
+    {
+      "id": "breakable_door",
+      "constant": "DECOR_BREAKABLE_DOOR",
+      "num": 40,
+      "name": "BREAKABLE DOOR",
+      "category": "ornament",
+      "price": 3000,
+      "description": "A weird door that people can walk right through."
+    },
+    {
+      "id": "sand_ornament",
+      "constant": "DECOR_SAND_ORNAMENT",
+      "num": 41,
+      "name": "SAND ORNAMENT",
+      "category": "ornament",
+      "price": 3000,
+      "description": "An ornament made of sand. Crumbles if touched."
+    },
+    {
+      "id": "silver_shield",
+      "constant": "DECOR_SILVER_SHIELD",
+      "num": 42,
+      "name": "SILVER SHIELD",
+      "category": "ornament",
+      "price": 0,
+      "description": "Awarded for 50 straight wins at the BATTLE TOWER."
+    },
+    {
+      "id": "gold_shield",
+      "constant": "DECOR_GOLD_SHIELD",
+      "num": 43,
+      "name": "GOLD SHIELD",
+      "category": "ornament",
+      "price": 0,
+      "description": "Awarded for 100 straight wins at the BATTLE TOWER."
+    },
+    {
+      "id": "glass_ornament",
+      "constant": "DECOR_GLASS_ORNAMENT",
+      "num": 44,
+      "name": "GLASS ORNAMENT",
+      "category": "ornament",
+      "price": 0,
+      "description": "A glass replica of a famous sculpture at the ART MUSEUM."
+    },
+    {
+      "id": "tv",
+      "constant": "DECOR_TV",
+      "num": 45,
+      "name": "TV",
+      "category": "ornament",
+      "price": 3000,
+      "description": "A small, gray- colored toy TV."
+    },
+    {
+      "id": "round_tv",
+      "constant": "DECOR_ROUND_TV",
+      "num": 46,
+      "name": "ROUND TV",
+      "category": "ornament",
+      "price": 4000,
+      "description": "A toy TV modeled in the image of a SEEDOT."
+    },
+    {
+      "id": "cute_tv",
+      "constant": "DECOR_CUTE_TV",
+      "num": 47,
+      "name": "CUTE TV",
+      "category": "ornament",
+      "price": 4000,
+      "description": "A toy TV modeled in the image of a SKITTY."
+    },
+    {
+      "id": "glitter_mat",
+      "constant": "DECOR_GLITTER_MAT",
+      "num": 48,
+      "name": "GLITTER MAT",
+      "category": "mat",
+      "price": 2000,
+      "description": "An odd mat that glitters if stepped on."
+    },
+    {
+      "id": "jump_mat",
+      "constant": "DECOR_JUMP_MAT",
+      "num": 49,
+      "name": "JUMP MAT",
+      "category": "mat",
+      "price": 2000,
+      "description": "A trick mat that jumps when it is stepped on."
+    },
+    {
+      "id": "spin_mat",
+      "constant": "DECOR_SPIN_MAT",
+      "num": 50,
+      "name": "SPIN MAT",
+      "category": "mat",
+      "price": 2000,
+      "description": "A trick mat that spins around when stepped on."
+    },
+    {
+      "id": "c_low_note_mat",
+      "constant": "DECOR_C_LOW_NOTE_MAT",
+      "num": 51,
+      "name": "C Low NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays a low C note when stepped on."
+    },
+    {
+      "id": "d_note_mat",
+      "constant": "DECOR_D_NOTE_MAT",
+      "num": 52,
+      "name": "D NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays a D note when stepped on."
+    },
+    {
+      "id": "e_note_mat",
+      "constant": "DECOR_E_NOTE_MAT",
+      "num": 53,
+      "name": "E NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays an E note when stepped on."
+    },
+    {
+      "id": "f_note_mat",
+      "constant": "DECOR_F_NOTE_MAT",
+      "num": 54,
+      "name": "F NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays an F note when stepped on."
+    },
+    {
+      "id": "g_note_mat",
+      "constant": "DECOR_G_NOTE_MAT",
+      "num": 55,
+      "name": "G NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays a G note when stepped on."
+    },
+    {
+      "id": "a_note_mat",
+      "constant": "DECOR_A_NOTE_MAT",
+      "num": 56,
+      "name": "A NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays an A note when stepped on."
+    },
+    {
+      "id": "b_note_mat",
+      "constant": "DECOR_B_NOTE_MAT",
+      "num": 57,
+      "name": "B NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays a B note when stepped on."
+    },
+    {
+      "id": "c_high_note_mat",
+      "constant": "DECOR_C_HIGH_NOTE_MAT",
+      "num": 58,
+      "name": "C High NOTE MAT",
+      "category": "mat",
+      "price": 500,
+      "description": "A mat that plays a high C note when stepped on."
+    },
+    {
+      "id": "surf_mat",
+      "constant": "DECOR_SURF_MAT",
+      "num": 59,
+      "name": "SURF MAT",
+      "category": "mat",
+      "price": 4000,
+      "description": "A mat designed with a SURF image. Put items on top."
+    },
+    {
+      "id": "thunder_mat",
+      "constant": "DECOR_THUNDER_MAT",
+      "num": 60,
+      "name": "THUNDER MAT",
+      "category": "mat",
+      "price": 4000,
+      "description": "A mat designed with a THUNDER image. Put items on top."
+    },
+    {
+      "id": "fire_blast_mat",
+      "constant": "DECOR_FIRE_BLAST_MAT",
+      "num": 61,
+      "name": "FIRE BLAST MAT",
+      "category": "mat",
+      "price": 4000,
+      "description": "A mat designed with a FIRE BLAST image. Put items on top."
+    },
+    {
+      "id": "powder_snow_mat",
+      "constant": "DECOR_POWDER_SNOW_MAT",
+      "num": 62,
+      "name": "POWDER SNOW MAT",
+      "category": "mat",
+      "price": 4000,
+      "description": "A mat with a POWDER SNOW image design. Put items on top."
+    },
+    {
+      "id": "attract_mat",
+      "constant": "DECOR_ATTRACT_MAT",
+      "num": 63,
+      "name": "ATTRACT MAT",
+      "category": "mat",
+      "price": 4000,
+      "description": "A mat designed with an ATTRACT image. Put items on top."
+    },
+    {
+      "id": "fissure_mat",
+      "constant": "DECOR_FISSURE_MAT",
+      "num": 64,
+      "name": "FISSURE MAT",
+      "category": "mat",
+      "price": 4000,
+      "description": "A mat designed with a FISSURE image. Put items on top."
+    },
+    {
+      "id": "spikes_mat",
+      "constant": "DECOR_SPIKES_MAT",
+      "num": 65,
+      "name": "SPIKES MAT",
+      "category": "mat",
+      "price": 4000,
+      "description": "A mat designed with a SPIKES image. Put items on top."
+    },
+    {
+      "id": "ball_poster",
+      "constant": "DECOR_BALL_POSTER",
+      "num": 66,
+      "name": "BALL POSTER",
+      "category": "poster",
+      "price": 1000,
+      "description": "A small poster printed with POKé BALLS."
+    },
+    {
+      "id": "green_poster",
+      "constant": "DECOR_GREEN_POSTER",
+      "num": 67,
+      "name": "GREEN POSTER",
+      "category": "poster",
+      "price": 1000,
+      "description": "A small poster with a TREECKO print."
+    },
+    {
+      "id": "red_poster",
+      "constant": "DECOR_RED_POSTER",
+      "num": 68,
+      "name": "RED POSTER",
+      "category": "poster",
+      "price": 1000,
+      "description": "A small poster with a TORCHIC print."
+    },
+    {
+      "id": "blue_poster",
+      "constant": "DECOR_BLUE_POSTER",
+      "num": 69,
+      "name": "BLUE POSTER",
+      "category": "poster",
+      "price": 1000,
+      "description": "A small poster with a MUDKIP print."
+    },
+    {
+      "id": "cute_poster",
+      "constant": "DECOR_CUTE_POSTER",
+      "num": 70,
+      "name": "CUTE POSTER",
+      "category": "poster",
+      "price": 1000,
+      "description": "A small poster with an AZURILL print."
+    },
+    {
+      "id": "pika_poster",
+      "constant": "DECOR_PIKA_POSTER",
+      "num": 71,
+      "name": "PIKA POSTER",
+      "category": "poster",
+      "price": 1500,
+      "description": "A large poster with a PIKACHU and PICHU print."
+    },
+    {
+      "id": "long_poster",
+      "constant": "DECOR_LONG_POSTER",
+      "num": 72,
+      "name": "LONG POSTER",
+      "category": "poster",
+      "price": 1500,
+      "description": "A large poster with a SEVIPER print."
+    },
+    {
+      "id": "sea_poster",
+      "constant": "DECOR_SEA_POSTER",
+      "num": 73,
+      "name": "SEA POSTER",
+      "category": "poster",
+      "price": 1500,
+      "description": "A large poster with a RELICANTH print."
+    },
+    {
+      "id": "sky_poster",
+      "constant": "DECOR_SKY_POSTER",
+      "num": 74,
+      "name": "SKY POSTER",
+      "category": "poster",
+      "price": 1500,
+      "description": "A large poster with a WINGULL print."
+    },
+    {
+      "id": "kiss_poster",
+      "constant": "DECOR_KISS_POSTER",
+      "num": 75,
+      "name": "KISS POSTER",
+      "category": "poster",
+      "price": 1500,
+      "description": "A large poster with a SMOOCHUM print."
+    },
+    {
+      "id": "pichu_doll",
+      "constant": "DECOR_PICHU_DOLL",
+      "num": 76,
+      "name": "PICHU DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A PICHU doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "pikachu_doll",
+      "constant": "DECOR_PIKACHU_DOLL",
+      "num": 77,
+      "name": "PIKACHU DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A PIKACHU doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "marill_doll",
+      "constant": "DECOR_MARILL_DOLL",
+      "num": 78,
+      "name": "MARILL DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A MARILL doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "togepi_doll",
+      "constant": "DECOR_TOGEPI_DOLL",
+      "num": 79,
+      "name": "TOGEPI DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A TOGEPI doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "cyndaquil_doll",
+      "constant": "DECOR_CYNDAQUIL_DOLL",
+      "num": 80,
+      "name": "CYNDAQUIL DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A CYNDAQUIL doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "chikorita_doll",
+      "constant": "DECOR_CHIKORITA_DOLL",
+      "num": 81,
+      "name": "CHIKORITA DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A CHIKORITA doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "totodile_doll",
+      "constant": "DECOR_TOTODILE_DOLL",
+      "num": 82,
+      "name": "TOTODILE DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A TOTODILE doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "jigglypuff_doll",
+      "constant": "DECOR_JIGGLYPUFF_DOLL",
+      "num": 83,
+      "name": "JIGGLYPUFF DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A JIGGLYPUFF doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "meowth_doll",
+      "constant": "DECOR_MEOWTH_DOLL",
+      "num": 84,
+      "name": "MEOWTH DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A MEOWTH doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "clefairy_doll",
+      "constant": "DECOR_CLEFAIRY_DOLL",
+      "num": 85,
+      "name": "CLEFAIRY DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A CLEFAIRY doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "ditto_doll",
+      "constant": "DECOR_DITTO_DOLL",
+      "num": 86,
+      "name": "DITTO DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A DITTO doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "smoochum_doll",
+      "constant": "DECOR_SMOOCHUM_DOLL",
+      "num": 87,
+      "name": "SMOOCHUM DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A SMOOCHUM doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "treecko_doll",
+      "constant": "DECOR_TREECKO_DOLL",
+      "num": 88,
+      "name": "TREECKO DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A TREECKO doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "torchic_doll",
+      "constant": "DECOR_TORCHIC_DOLL",
+      "num": 89,
+      "name": "TORCHIC DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A TORCHIC doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "mudkip_doll",
+      "constant": "DECOR_MUDKIP_DOLL",
+      "num": 90,
+      "name": "MUDKIP DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A MUDKIP doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "duskull_doll",
+      "constant": "DECOR_DUSKULL_DOLL",
+      "num": 91,
+      "name": "DUSKULL DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A DUSKULL doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "wynaut_doll",
+      "constant": "DECOR_WYNAUT_DOLL",
+      "num": 92,
+      "name": "WYNAUT DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A WYNAUT doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "baltoy_doll",
+      "constant": "DECOR_BALTOY_DOLL",
+      "num": 93,
+      "name": "BALTOY DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A BALTOY doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "kecleon_doll",
+      "constant": "DECOR_KECLEON_DOLL",
+      "num": 94,
+      "name": "KECLEON DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A KECLEON doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "azurill_doll",
+      "constant": "DECOR_AZURILL_DOLL",
+      "num": 95,
+      "name": "AZURILL DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "An AZURILL doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "skitty_doll",
+      "constant": "DECOR_SKITTY_DOLL",
+      "num": 96,
+      "name": "SKITTY DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A SKITTY doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "swablu_doll",
+      "constant": "DECOR_SWABLU_DOLL",
+      "num": 97,
+      "name": "SWABLU DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A SWABLU doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "gulpin_doll",
+      "constant": "DECOR_GULPIN_DOLL",
+      "num": 98,
+      "name": "GULPIN DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A GULPIN doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "lotad_doll",
+      "constant": "DECOR_LOTAD_DOLL",
+      "num": 99,
+      "name": "LOTAD DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A LOTAD doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "seedot_doll",
+      "constant": "DECOR_SEEDOT_DOLL",
+      "num": 100,
+      "name": "SEEDOT DOLL",
+      "category": "doll",
+      "price": 3000,
+      "description": "A SEEDOT doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "pika_cushion",
+      "constant": "DECOR_PIKA_CUSHION",
+      "num": 101,
+      "name": "PIKA CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A PIKACHU cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "round_cushion",
+      "constant": "DECOR_ROUND_CUSHION",
+      "num": 102,
+      "name": "ROUND CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A MARILL cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "kiss_cushion",
+      "constant": "DECOR_KISS_CUSHION",
+      "num": 103,
+      "name": "KISS CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A SMOOCHUM cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "zigzag_cushion",
+      "constant": "DECOR_ZIGZAG_CUSHION",
+      "num": 104,
+      "name": "ZIGZAG CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A ZIGZAGOON cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "spin_cushion",
+      "constant": "DECOR_SPIN_CUSHION",
+      "num": 105,
+      "name": "SPIN CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A SPINDA cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "diamond_cushion",
+      "constant": "DECOR_DIAMOND_CUSHION",
+      "num": 106,
+      "name": "DIAMOND CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A SABLEYE cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "ball_cushion",
+      "constant": "DECOR_BALL_CUSHION",
+      "num": 107,
+      "name": "BALL CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A BALL cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "grass_cushion",
+      "constant": "DECOR_GRASS_CUSHION",
+      "num": 108,
+      "name": "GRASS CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A grass-mark cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "fire_cushion",
+      "constant": "DECOR_FIRE_CUSHION",
+      "num": 109,
+      "name": "FIRE CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A fire-mark cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "water_cushion",
+      "constant": "DECOR_WATER_CUSHION",
+      "num": 110,
+      "name": "WATER CUSHION",
+      "category": "cushion",
+      "price": 2000,
+      "description": "A water-mark cushion. Place it on a mat or a desk."
+    },
+    {
+      "id": "snorlax_doll",
+      "constant": "DECOR_SNORLAX_DOLL",
+      "num": 111,
+      "name": "SNORLAX DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "rhydon_doll",
+      "constant": "DECOR_RHYDON_DOLL",
+      "num": 112,
+      "name": "RHYDON DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "lapras_doll",
+      "constant": "DECOR_LAPRAS_DOLL",
+      "num": 113,
+      "name": "LAPRAS DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "venusaur_doll",
+      "constant": "DECOR_VENUSAUR_DOLL",
+      "num": 114,
+      "name": "VENUSAUR DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "charizard_doll",
+      "constant": "DECOR_CHARIZARD_DOLL",
+      "num": 115,
+      "name": "CHARIZARD DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "blastoise_doll",
+      "constant": "DECOR_BLASTOISE_DOLL",
+      "num": 116,
+      "name": "BLASTOISE DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "wailmer_doll",
+      "constant": "DECOR_WAILMER_DOLL",
+      "num": 117,
+      "name": "WAILMER DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "regirock_doll",
+      "constant": "DECOR_REGIROCK_DOLL",
+      "num": 118,
+      "name": "REGIROCK DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "regice_doll",
+      "constant": "DECOR_REGICE_DOLL",
+      "num": 119,
+      "name": "REGICE DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    },
+    {
+      "id": "registeel_doll",
+      "constant": "DECOR_REGISTEEL_DOLL",
+      "num": 120,
+      "name": "REGISTEEL DOLL",
+      "category": "doll",
+      "price": 10000,
+      "description": "A large doll. Place it on a mat or a desk."
+    }
+  ],
+  "capacity": {
+    "desk": 10,
+    "chair": 10,
+    "plant": 10,
+    "ornament": 30,
+    "mat": 30,
+    "poster": 10,
+    "doll": 40,
+    "cushion": 10
+  },
+  "categoryNames": {
+    "desk": "DESK",
+    "chair": "CHAIR",
+    "plant": "PLANT",
+    "ornament": "ORNAMENT",
+    "mat": "MAT",
+    "poster": "POSTER",
+    "doll": "DOLL",
+    "cushion": "CUSHION"
+  }
+}

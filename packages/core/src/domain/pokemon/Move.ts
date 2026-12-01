@@ -1,0 +1,68 @@
+import type { Brand } from '../../shared/Brand';
+import type { PokemonType } from './PokemonType';
+
+export type MoveId = Brand<string, 'MoveId'>;
+export const MoveId = (value: string): MoveId => value as MoveId;
+
+export type MoveCategory = 'physical' | 'special' | 'status';
+
+/** MOVE_TARGET_* simplificado. */
+export type MoveTarget =
+  | 'selected'
+  | 'user'
+  | 'random_opponent'
+  | 'all_opponents'
+  | 'all_others'
+  | 'ally'
+  | 'user_or_ally'
+  | 'user_and_ally'
+  | 'field'
+  | 'opponents_field'
+  | 'users_field'
+  | 'depends';
+
+export interface MoveFlags {
+  readonly makesContact: boolean;
+  readonly sound: boolean;
+  readonly punch: boolean;
+  readonly bite: boolean;
+  readonly protectable: boolean;
+  readonly mirrorMove: boolean;
+  readonly highCritRatio: boolean;
+}
+
+/** Efecto secundario (EFFECT_* + additionalEffects de moves_info.h). */
+export interface MoveEffect {
+  readonly kind: string;
+  readonly chance: number | null;
+  readonly params?: Readonly<Record<string, number | string | boolean>>;
+}
+
+export interface Move {
+  readonly id: MoveId;
+  readonly name: string;
+  readonly type: PokemonType;
+  readonly category: MoveCategory;
+  /** 0 para movimientos de estado o daño fijo. */
+  readonly power: number;
+  /** 0 = nunca falla (como en el motor original). */
+  readonly accuracy: number;
+  readonly pp: number;
+  readonly priority: number;
+  readonly target: MoveTarget;
+  readonly criticalHitStage: number;
+  readonly effect: MoveEffect;
+  readonly secondaryEffects: readonly MoveEffect[];
+  readonly flags: MoveFlags;
+  readonly description: string;
+}
+
+/** Ranura de movimiento dentro de un Pokémon concreto. */
+export interface MoveSlot {
+  readonly moveId: MoveId;
+  readonly pp: number;
+  readonly ppUps: number;
+}
+
+export const maxPp = (move: Pick<Move, 'pp'>, ppUps: number): number =>
+  move.pp + Math.floor((move.pp * Math.min(3, ppUps)) / 5);

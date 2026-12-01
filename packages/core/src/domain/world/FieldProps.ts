@@ -1,0 +1,11 @@
+/**
+ * Hoja de sprites de un objeto inanimado del mapa (árbol cortable, roca, canto rodado…):
+ * fotogramas de izquierda a derecha; el primero es el objeto quieto y el resto, su
+ * animación al quitarlo (Corte, Golpe Roca). Lo genera el data-pipeline.
+ */
+export interface FieldPropSprite {
+  readonly sprite: string;
+  readonly frameWidth: number;
+  readonly frameHeight: number;
+  readonly frames: number;
+}

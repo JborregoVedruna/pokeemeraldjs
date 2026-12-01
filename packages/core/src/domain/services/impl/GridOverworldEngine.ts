@@ -1,0 +1,362 @@
+import type { DomainEvent } from '../../events/DomainEvent';
+import { isOnBike, type PlayerState } from '../../player/PlayerState';
+import type { Direction } from '../../world/Direction';
+import { BEHAVIOR_SCRIPTS, Collision, isSurfable, type TileBehavior } from '../../world/TileBehavior';
+import { TilePosition } from '../../world/TilePosition';
+import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
+import { DIRECTION_DELTA } from '../../world/Direction';
+import type { OverworldEngine, StepInput, StepOutcome, StepResult, TrainerSighting, WildEncounter } from '../OverworldEngine';
+import type { RandomSource } from '../RandomSource';
+
+/** Tope de la tasa de encuentro (MAX_ENCOUNTER_RATE en wild_encounter.c). */
+const MAX_ENCOUNTER_RATE = 2880;
+
+const LEDGE_DIRECTION: Partial<Record<TileBehavior, Direction>> = {
+  ledge_south: 'down',
+  ledge_north: 'up',
+  ledge_east: 'right',
+  ledge_west: 'left',
+};
+
+/** Comportamientos en los que un warp se activa aunque la celda sea sólida (se "entra" en ellos). */
+const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad']);
+
+const VERTICAL_RAIL: ReadonlySet<TileBehavior> = new Set(['vertical_rail', 'isolated_vertical_rail']);
+const HORIZONTAL_RAIL: ReadonlySet<TileBehavior> = new Set(['horizontal_rail', 'isolated_horizontal_rail']);
+
+/** CanBikeFaceDirOnMetatile: en un raíl solo se mira a lo largo del raíl. */
+const canFaceOnRail = (behavior: TileBehavior, direction: Direction): boolean =>
+  direction === 'left' || direction === 'right' ? !VERTICAL_RAIL.has(behavior) : !HORIZONTAL_RAIL.has(behavior);
+
+/**
+ * Casillas especiales de las bicis (bike.c): en bici no se entra en hierba alta ni donde no se
+ * puede correr; los raíles solo con la Acrobática dando saltitos y a lo largo del raíl; la cuesta
+ * con baches, solo con la Acrobática.
+ */
+const bikeCanEnter = (mode: string, behavior: TileBehavior, direction: Direction, hop: boolean): boolean => {
+  const onBike = mode === 'mach_bike' || mode === 'acro_bike';
+  if (onBike && (behavior === 'long_grass' || behavior === 'no_running')) return false;
+  if (VERTICAL_RAIL.has(behavior)) return mode === 'acro_bike' && hop && (direction === 'up' || direction === 'down');
+  if (HORIZONTAL_RAIL.has(behavior)) return mode === 'acro_bike' && hop && (direction === 'left' || direction === 'right');
+  if (behavior === 'bumpy_slope') return mode === 'acro_bike';
+  return true;
+};
+
+/** Elevaciones 0 y 15 son "comodín": conectan con cualquier altura. */
+const elevationsCompatible = (from: number, to: number): boolean =>
+  from === 0 || from === 15 || to === 0 || to === 15 || from === to;
+
+const encounterMethodFor = (tile: MapTile, surfing: boolean): EncounterMethod | null => {
+  if (surfing) return tile.behavior === 'deep_water' || tile.behavior === 'dive_water' ? 'water' : null;
+  if (tile.behavior === 'tall_grass' || tile.behavior === 'long_grass' || tile.behavior === 'cave') return 'land';
+  return null;
+};
+
+export interface GridOverworldOptions {
+  /** Multiplicador de la tasa de encuentros (bici, flauta, habilidades...). 1 por defecto. */
+  readonly encounterRateMultiplier?: number;
+  /** Desactiva los encuentros (modo depuración). */
+  readonly encountersEnabled?: boolean;
+}
+
+/**
+ * Motor de cuadrícula: un paso = una celda. Replica las reglas de field_player_avatar.c
+ * y wild_encounter.c que afectan a la jugabilidad (no a la presentación).
+ */
+export class GridOverworldEngine implements OverworldEngine {
+  constructor(private readonly options: GridOverworldOptions = {}) {}
+
+  step(input: StepInput, random: RandomSource): StepResult {
+    const { map, direction, running } = input;
+    let player = input.player;
+    const from = player.position;
+    const events: DomainEvent[] = [];
+
+    const mode = player.data.movementMode;
+    const onBike = isOnBike(mode);
+    const speed = mode === 'mach_bike' ? input.bikeSpeed ?? 0 : 0;
+    // En un raíl la bici no puede girarse de lado (CanBikeFaceDirOnMetatile).
+    const standing = map.contains(from) ? map.tileAt(from).behavior : 'normal';
+    if (onBike && player.facing !== direction && !canFaceOnRail(standing, direction)) return this.blocked(player, from, player.facing);
+
+    // 1) Si mira hacia otro lado, primero gira en el sitio (como pulsar brevemente en el original).
+    //    La Bici Carrera en marcha gira sin pararse, pero pierde velocidad (MachBikeTransition_TrySlowDown).
+    const keepFacing = input.slide ? player.facing : null;
+    if (input.slide) player = player.face(direction);
+    if (player.facing !== direction && !(mode === 'mach_bike' && speed > 0)) {
+      player = player.face(direction);
+      return { player, outcome: { kind: 'turned' }, encounter: null, events: [{ type: 'player.turned', facing: direction }], bikeSpeed: 0 };
+    }
+    const stepSpeed = player.facing !== direction ? Math.max(0, speed - 1) : speed;
+    if (player.facing !== direction) player = player.face(direction);
+
+    const target = from.step(direction);
+    const fromTile = map.tileAt(from);
+
+    // Alfombras de salida: empujar contra el borde o una pared estando encima activa el warp.
+    const standingWarp = map.warpAt(from);
+    const pushingOut = !map.contains(target) ? !map.connection(direction) : map.tileAt(target).collision !== Collision.Passable && !map.warpAt(target);
+    if (standingWarp && fromTile.behavior === 'arrow_warp' && pushingOut) {
+      return {
+        player,
+        outcome: { kind: 'warp', destinationMap: standingWarp.destinationMap, destinationWarpId: standingWarp.destinationWarpId },
+        encounter: null,
+        events,
+      };
+    }
+
+    // 2) Salir del mapa: conexión o bloqueo.
+    if (!map.contains(target)) {
+      const connection = map.connection(direction);
+      if (!connection) return this.blocked(player, from, direction);
+      const outcome: StepOutcome = { kind: 'connection', destinationMap: connection.mapId, direction, offset: connection.offset };
+      events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running });
+      return { player, outcome, encounter: null, events };
+    }
+
+    const targetTile = map.tileAt(target);
+    const occupied = (pos: TilePosition): boolean => input.occupied.some((o) => o.equals(pos));
+
+    // 3) Warp en la celda de destino (puertas: se activan al chocar con ellas; las alfombras, no).
+    const warp = map.warpAt(target);
+    if (warp && targetTile.behavior !== 'arrow_warp' && (ENTERABLE_WARP.has(targetTile.behavior) || targetTile.collision === Collision.Passable)) {
+      player = player.moveTo(map.id, target, direction);
+      events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running });
+      return {
+        player,
+        outcome: { kind: 'warp', destinationMap: warp.destinationMap, destinationWarpId: warp.destinationWarpId },
+        encounter: null,
+        events,
+      };
+    }
+
+    // 4) Bordillos: se comprueban antes que la colisión (en map.bin están marcados como sólidos).
+    if (LEDGE_DIRECTION[targetTile.behavior] === direction) {
+      const landing = target.step(direction);
+      const landingTile = map.tileAt(landing);
+      if (!map.contains(landing) || landingTile.collision !== Collision.Passable || occupied(landing)) {
+        return this.blocked(player, from, direction);
+      }
+      player = player.moveTo(map.id, landing, direction);
+      events.push({ type: 'player.jumped_ledge', from: from.toJSON(), to: landing.toJSON(), facing: direction });
+      return this.afterMove(player, map, landing, landingTile, events, { kind: 'jumped_ledge' }, random);
+    }
+
+    // 5) Fuerza: el objeto empujable de delante avanza una casilla si la siguiente está libre.
+    const pushable = input.pushable?.find((p) => p.at.equals(target));
+    if (pushable) {
+      const beyond = target.step(direction);
+      const beyondTile = map.contains(beyond) ? map.tileAt(beyond) : null;
+      const free = beyondTile !== null && beyondTile.collision === Collision.Passable && !isSurfable(beyondTile.behavior) && !occupied(beyond) && !map.warpAt(beyond) &&
+        elevationsCompatible(targetTile.elevation, beyondTile.elevation);
+      if (!free) return this.blocked(player, from, direction);
+      events.push({ type: 'object.pushed', localId: pushable.localId, from: target.toJSON(), to: beyond.toJSON(), direction });
+      return { player, outcome: { kind: 'pushed', localId: pushable.localId, to: beyond }, encounter: null, events };
+    }
+
+    // 6) Colisiones: celda sólida, agua sin Surf, cascada hacia arriba (solo con Cascada), NPC o elevación.
+    const surfing = mode === 'surf';
+    const water = isSurfable(targetTile.behavior);
+    // Bajar del agua: con Surf se salta a tierra de elevación 3 (CanStopSurfing de field_player_avatar.c).
+    if (surfing && !water && targetTile.collision === Collision.Passable && !occupied(target) && targetTile.elevation === 3) {
+      player = player.moveTo(map.id, target, direction).with({ movementMode: 'walk' });
+      events.push({ type: 'player.surf_dismounted', from: from.toJSON(), to: target.toJSON(), facing: direction });
+      return this.afterMove(player, map, target, targetTile, events, { kind: 'moved' }, random);
+    }
+    if (
+      targetTile.collision !== Collision.Passable ||
+      (water && !surfing && mode !== 'underwater') ||
+      (surfing && !water) ||
+      (surfing && targetTile.behavior === 'waterfall' && direction === 'up') ||
+      occupied(target) ||
+      (!surfing && mode !== 'underwater' && !elevationsCompatible(fromTile.elevation, targetTile.elevation)) ||
+      !bikeCanEnter(mode, targetTile.behavior, direction, input.hop ?? false)
+    ) {
+      return { ...this.blocked(player, from, direction), bikeSpeed: 0 };
+    }
+
+    // 7) Paso normal.
+    player = player.moveTo(map.id, target, direction);
+    events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running: running || onBike });
+    // Cuesta de barro (ForcedMovement_MuddySlope): solo se sube con la Bici Carrera a toda velocidad;
+    // si no, se resbala hacia abajo hasta salir de ella.
+    let at = target;
+    let atTile = targetTile;
+    if (targetTile.behavior === 'muddy_slope' && !(direction === 'up' && mode === 'mach_bike' && stepSpeed >= 2)) {
+      let next = at.step('down');
+      while (map.contains(next) && map.tileAt(at).behavior === 'muddy_slope' && map.tileAt(next).collision === Collision.Passable && !occupied(next)) {
+        at = next;
+        next = at.step('down');
+      }
+      if (!at.equals(target)) {
+        atTile = map.tileAt(at);
+        player = player.moveTo(map.id, at, direction);
+        events.push({ type: 'player.slid', from: target.toJSON(), to: at.toJSON(), facing: direction });
+      }
+    }
+    if (keepFacing) player = player.face(keepFacing);
+    const result = this.afterMove(player, map, at, atTile, events, { kind: 'moved' }, random);
+    return { ...result, bikeSpeed: mode === 'mach_bike' && at.equals(target) ? Math.min(2, stepSpeed + 1) : 0 };
+  }
+
+  interact(player: PlayerState, map: WorldMap): DomainEvent | null {
+    let front = player.position.step(player.facing);
+    // Mostradores: se habla con quien está detrás.
+    if (map.tileAt(front).behavior === 'counter') front = front.step(player.facing);
+    for (const event of map.eventsAt(front).filter((e) => isObjectVisible(e, player))) {
+      if ((event.kind === 'npc' || event.kind === 'trainer' || event.kind === 'item_ball') && event.scriptId) {
+        return { type: 'script.triggered', mapId: map.id, scriptId: event.scriptId, source: 'interact', localId: event.localId };
+      }
+      if (event.kind === 'sign' && event.scriptId && (event.facing === undefined || event.facing === 'any' || event.facing === player.facing)) {
+        return { type: 'script.triggered', mapId: map.id, scriptId: event.scriptId, source: 'sign' };
+      }
+    }
+    // Casillas con script propio (PC, televisión, estanterías, carteles de tienda…).
+    const behavior = BEHAVIOR_SCRIPTS[map.tileAt(front).behavior];
+    if (behavior && (!behavior.facing || behavior.facing === player.facing)) {
+      return { type: 'script.triggered', mapId: map.id, scriptId: behavior.script, source: 'sign' };
+    }
+    return null;
+  }
+
+  /** Disparador por coordenada activo en la casilla del jugador (p. ej. al llegar por una conexión). */
+  coordScriptAt(player: PlayerState, map: WorldMap): string | null {
+    for (const e of map.eventsAt(player.position)) {
+      if (e.kind === 'coord_trigger' && this.conditionMet(player, e)) return e.scriptId;
+    }
+    return null;
+  }
+
+  arriveAtWarp(player: PlayerState, map: WorldMap, warpId: number): PlayerState {
+    const warp = map.warpById(warpId) ?? map.data.warps[0];
+    if (!warp) throw new Error(`El mapa ${map.id} no tiene warps (pedido ${warpId})`);
+    const at = TilePosition.fromJSON(warp.at);
+    // Al salir por una puerta sólida se aparece una casilla por delante, mirando hacia fuera.
+    const tile = map.tileAt(at);
+    if (tile.behavior === 'door' && tile.collision !== Collision.Passable) {
+      const front = at.step('down');
+      if (map.tileAt(front).collision === Collision.Passable) return player.moveTo(map.id, front, 'down');
+    }
+    return player.moveTo(map.id, at, player.facing);
+  }
+
+  arriveViaConnection(player: PlayerState, destination: WorldMap, direction: Direction, offset: number): PlayerState {
+    const { x, y } = player.position;
+    const { width, height } = destination.data;
+    const entry =
+      direction === 'down' ? TilePosition.of(x - offset, 0)
+      : direction === 'up' ? TilePosition.of(x - offset, height - 1)
+      : direction === 'right' ? TilePosition.of(0, y - offset)
+      : TilePosition.of(width - 1, y - offset);
+    return player.moveTo(destination.id, entry, direction);
+  }
+
+  // ---------------------------------------------------------------------------
+
+  findSpottingTrainer(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting | null {
+    const objects = map.data.events.filter((e) => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && isObjectVisible(e, player));
+    const occupied = (x: number, y: number): boolean => objects.some((o) => o.at.x === x && o.at.y === y);
+    const target = player.position;
+    for (const event of objects) {
+      if (event.kind !== 'trainer' || !event.trainerId || !event.sightRange || isDefeated(event.trainerId)) continue;
+      const { dx, dy } = DIRECTION_DELTA[event.facing];
+      const ox = target.x - event.at.x;
+      const oy = target.y - event.at.y;
+      // El jugador debe estar justo en la dirección a la que mira, dentro del alcance.
+      const distance = dx !== 0 ? ox * dx : oy * dy;
+      const aligned = dx !== 0 ? oy === 0 : ox === 0;
+      if (!aligned || distance < 1 || distance > event.sightRange) continue;
+      let clear = true;
+      for (let i = 1; i < distance && clear; i++) {
+        const x = event.at.x + dx * i;
+        const y = event.at.y + dy * i;
+        const pos = TilePosition.of(x, y);
+        clear = map.contains(pos) && map.tileAt(pos).collision === Collision.Passable && !occupied(x, y);
+      }
+      if (clear) return { trainer: { ...event, trainerId: event.trainerId }, distance, direction: event.facing };
+    }
+    return null;
+  }
+
+  private blocked(player: PlayerState, at: TilePosition, facing: Direction): StepResult {
+    return { player, outcome: { kind: 'blocked' }, encounter: null, events: [{ type: 'player.blocked', at: at.toJSON(), facing }] };
+  }
+
+  private afterMove(
+    initial: PlayerState,
+    map: WorldMap,
+    at: TilePosition,
+    tile: MapTile,
+    events: DomainEvent[],
+    outcome: StepOutcome,
+    random: RandomSource,
+  ): StepResult {
+    let player = initial;
+    // Disparadores por coordenada (coord_events) con condición de variable.
+    for (const e of map.eventsAt(at)) {
+      if (e.kind === 'coord_trigger' && this.conditionMet(player, e)) {
+        events.push({ type: 'script.triggered', mapId: map.id, scriptId: e.scriptId, source: 'coord' });
+        return { player, outcome, encounter: null, events };
+      }
+    }
+
+    // Repelente: cuenta pasos.
+    const repel = player.data.repelStepsLeft;
+    if (repel > 0) player = player.with({ repelStepsLeft: repel - 1 });
+
+    const method = this.options.encountersEnabled === false ? null : encounterMethodFor(tile, player.data.movementMode === 'surf');
+    const encounter = method ? this.rollEncounter(player, map, method, random) : null;
+    if (encounter) {
+      events.push({
+        type: 'encounter.triggered',
+        mapId: map.id,
+        method: encounter.method,
+        speciesId: encounter.slot.speciesId,
+        level: encounter.level,
+      });
+    }
+    return { player, outcome, encounter, events };
+  }
+
+  private conditionMet(player: PlayerState, e: Extract<MapEvent, { kind: 'coord_trigger' }>): boolean {
+    return !e.condition || player.getVar(e.condition.variable) === e.condition.value;
+  }
+
+  rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options: { readonly guaranteed?: boolean } = {}): WildEncounter | null {
+    // Sin ningún Pokémon que pueda luchar no hay encuentros (como al principio del juego).
+    if (!player.firstAblePokemon()) return null;
+    const table = map.encounterTable(method);
+    if (!table || table.slots.length === 0) return null;
+
+    // En bici, un 80 % (ApplyFluteEncounterRateMod / bici en wild_encounter.c).
+    const bike = isOnBike(player.data.movementMode) ? 0.8 : 1;
+    const rate = Math.min(MAX_ENCOUNTER_RATE, Math.floor(table.rate * 16 * bike * (this.options.encounterRateMultiplier ?? 1)));
+    // Dulce Aroma fuerza el encuentro (sin tirar la tasa).
+    if (!options.guaranteed && random.nextInt(MAX_ENCOUNTER_RATE) >= rate) return null;
+
+    const pick = pickSlot(table, random);
+    if (!pick) return null;
+    const { slot } = pick;
+    const level = slot.minLevel >= slot.maxLevel ? slot.minLevel : slot.minLevel + random.nextInt(slot.maxLevel - slot.minLevel + 1);
+
+    // Con repelente activo no aparecen salvajes de nivel inferior al primer Pokémon del equipo.
+    const lead = player.firstAblePokemon();
+    if (player.data.repelStepsLeft > 0 && lead && level < lead.level) return null;
+    return { method, slot, level };
+  }
+}
+
+/** Selección ponderada de slot (los pesos de tierra suman 100: 20,20,10,10,10,10,5,5,4,4,1,1). */
+export const pickSlot = (table: EncounterTable, random: RandomSource): { slot: EncounterTable['slots'][number]; index: number } | null => {
+  const total = table.slots.reduce((acc, s) => acc + s.weight, 0);
+  if (total <= 0) return null;
+  let roll = random.nextInt(total);
+  for (let index = 0; index < table.slots.length; index++) {
+    const slot = table.slots[index];
+    if (!slot) continue;
+    if (roll < slot.weight) return { slot, index };
+    roll -= slot.weight;
+  }
+  return null;
+};
+

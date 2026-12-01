@@ -1,0 +1,1939 @@
+{
+  "unforgettableMoves": [
+    "cut",
+    "fly",
+    "surf",
+    "strength",
+    "flash",
+    "rock_smash",
+    "waterfall",
+    "dive"
+  ],
+  "fieldMoves": {
+    "FIELD_MOVE_CUT": {
+      "move": "cut",
+      "unlockFlag": "FLAG_BADGE01_GET"
+    },
+    "FIELD_MOVE_FLASH": {
+      "move": "flash",
+      "unlockFlag": "FLAG_BADGE02_GET"
+    },
+    "FIELD_MOVE_ROCK_SMASH": {
+      "move": "rock_smash",
+      "unlockFlag": "FLAG_BADGE03_GET"
+    },
+    "FIELD_MOVE_STRENGTH": {
+      "move": "strength",
+      "unlockFlag": "FLAG_BADGE04_GET"
+    },
+    "FIELD_MOVE_SURF": {
+      "move": "surf",
+      "unlockFlag": "FLAG_BADGE05_GET"
+    },
+    "FIELD_MOVE_FLY": {
+      "move": "fly",
+      "unlockFlag": "FLAG_BADGE06_GET"
+    },
+    "FIELD_MOVE_DIVE": {
+      "move": "dive",
+      "unlockFlag": "FLAG_BADGE07_GET"
+    },
+    "FIELD_MOVE_WATERFALL": {
+      "move": "waterfall",
+      "unlockFlag": "FLAG_BADGE08_GET"
+    },
+    "FIELD_MOVE_TELEPORT": {
+      "move": "teleport",
+      "unlockFlag": null
+    },
+    "FIELD_MOVE_DIG": {
+      "move": "dig",
+      "unlockFlag": null
+    },
+    "FIELD_MOVE_SECRET_POWER": {
+      "move": "secret_power",
+      "unlockFlag": null
+    },
+    "FIELD_MOVE_MILK_DRINK": {
+      "move": "milk_drink",
+      "unlockFlag": null
+    },
+    "FIELD_MOVE_SOFT_BOILED": {
+      "move": "soft_boiled",
+      "unlockFlag": null
+    },
+    "FIELD_MOVE_SWEET_SCENT": {
+      "move": "sweet_scent",
+      "unlockFlag": null
+    }
+  },
+  "starters": [
+    "SPECIES_TREECKO",
+    "SPECIES_TORCHIC",
+    "SPECIES_MUDKIP"
+  ],
+  "starterLevel": 5,
+  "starterBattle": {
+    "species": "SPECIES_ZIGZAGOON",
+    "level": 2
+  },
+  "vars": {
+    "starterMon": "VAR_STARTER_MON",
+    "pcBoxToSendMon": "VAR_PC_BOX_TO_SEND_MON",
+    "transferredSpecies": "VAR_TEMP_TRANSFERRED_SPECIES"
+  },
+  "audio": {
+    "wildBattle": "mus_vs_wild",
+    "wildVictory": "mus_victory_wild",
+    "trainerVictory": "mus_victory_trainer",
+    "caught": "mus_caught",
+    "obtainItem": "mus_obtain_item",
+    "heal": "mus_heal",
+    "shop": "se_shop",
+    "evolution": "mus_evolution",
+    "evolved": "mus_evolved",
+    "levelUp": "mus_level_up"
+  },
+  "rivalName": {
+    "male": "MAY",
+    "female": "BRENDAN"
+  },
+  "playerHome": {
+    "male": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+    "female": "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F"
+  },
+  "newGamePcItems": [
+    {
+      "item": "potion",
+      "quantity": 1
+    }
+  ],
+  "martBonusItem": "premier_ball",
+  "storageName": {
+    "default": "SOMEONE'S PC",
+    "alternatives": [
+      {
+        "flag": "FLAG_SYS_PC_LANETTE",
+        "name": "LANETTE'S PC"
+      }
+    ]
+  },
+  "flags": {
+    "pokenav": "FLAG_SYS_POKENAV_GET",
+    "pokedex": "FLAG_SYS_POKEDEX_GET",
+    "clockSet": "FLAG_SYS_CLOCK_SET",
+    "gameClear": "FLAG_SYS_GAME_CLEAR",
+    "badges": [
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET"
+    ],
+    "ribbonGet": "FLAG_SYS_RIBBON_GET",
+    "boxFullShown": "FLAG_SHOWN_BOX_WAS_FULL_MESSAGE"
+  },
+  "trainerCard": {
+    "starFlags": [
+      "FLAG_SYS_GAME_CLEAR"
+    ]
+  },
+  "tv": {
+    "playersHouse": {
+      "male": "LittlerootTown_BrendansHouse_1F",
+      "female": "LittlerootTown_MaysHouse_1F"
+    },
+    "latiFlag": "FLAG_SYS_TV_LATIAS_LATIOS",
+    "movieFlag": "FLAG_SYS_TV_HOME",
+    "startFlag": "FLAG_SYS_TV_START",
+    "watchFlag": "FLAG_SYS_TV_WATCH",
+    "momOrDadVar": "VAR_TEMP_3",
+    "houseNews": {
+      "none": 0,
+      "lati": 1,
+      "movie": 2
+    },
+    "screenOn": 3,
+    "screenOff": 2,
+    "mom": "MOM",
+    "dad": "DAD"
+  },
+  "pokerus": {
+    "enabled": true,
+    "infectionOdds": 3,
+    "spreadOdds": 21846,
+    "strainWeights": [
+      0,
+      31,
+      31,
+      31,
+      31,
+      31,
+      31,
+      31,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "bikes": {
+    "items": {
+      "mach": "mach_bike",
+      "acro": "acro_bike"
+    },
+    "cyclingRoad": {
+      "stateVar": "VAR_CYCLING_CHALLENGE_STATE",
+      "recordTimeLow": "VAR_CYCLING_ROAD_RECORD_TIME_L",
+      "recordTimeHigh": "VAR_CYCLING_ROAD_RECORD_TIME_H",
+      "recordCollisions": "VAR_CYCLING_ROAD_RECORD_COLLISIONS",
+      "northEntrance": "Route110_SeasideCyclingRoadNorthEntrance",
+      "texts": {
+        "times": " time(s)",
+        "timesMax": "99 times +",
+        "seconds": " seconds",
+        "minuteMax": "1 minute +"
+      }
+    }
+  },
+  "mauvilleMan": {
+    "bardSongType": 6,
+    "bardLyrics": [
+      10257,
+      4137,
+      4120,
+      3597,
+      6682,
+      6685
+    ],
+    "traderItems": [
+      {
+        "name": "TRISTAN",
+        "decoration": "duskull_doll"
+      },
+      {
+        "name": "PHILIP",
+        "decoration": "ball_cushion"
+      },
+      {
+        "name": "DENNIS",
+        "decoration": "tire"
+      },
+      {
+        "name": "ROBERTO",
+        "decoration": "pretty_flowers"
+      }
+    ],
+    "stories": [
+      {
+        "stat": "saved_game",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_SavedGameTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_SavedGameAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_SavedGameStory"
+      },
+      {
+        "stat": "started_trends",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_TrendsStartedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_TrendsStartedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_TrendsStartedStory"
+      },
+      {
+        "stat": "planted_berries",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_BerriesPlantedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_BerriesPlantedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_BerriesPlantedStory"
+      },
+      {
+        "stat": "traded_bikes",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_BikeTradesTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_BikeTradesAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_BikeTradesStory"
+      },
+      {
+        "stat": "got_interviewed",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_InterviewsTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_InterviewsAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_InterviewsStory"
+      },
+      {
+        "stat": "trainer_battles",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_TrainerBattlesTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_TrainerBattlesAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_TrainerBattlesStory"
+      },
+      {
+        "stat": "pokemon_captures",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_PokemonCaughtTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_PokemonCaughtAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_PokemonCaughtStory"
+      },
+      {
+        "stat": "fishing_encounters",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_FishingPokemonCaughtTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_FishingPokemonCaughtAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_FishingPokemonCaughtStory"
+      },
+      {
+        "stat": "hatched_eggs",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_EggsHatchedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_EggsHatchedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_EggsHatchedStory"
+      },
+      {
+        "stat": "evolved_pokemon",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_PokemonEvolvedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_PokemonEvolvedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_PokemonEvolvedStory"
+      },
+      {
+        "stat": "used_pokecenter",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_UsedPokemonCenterTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_UsedPokemonCenterAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_UsedPokemonCenterStory"
+      },
+      {
+        "stat": "rested_at_home",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_RestedAtHomeTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_RestedAtHomeAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_RestedAtHomeStory"
+      },
+      {
+        "stat": "entered_safari_zone",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_SafariGamesTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_SafariGamesAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_SafariGamesStory"
+      },
+      {
+        "stat": "used_cut",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_UsedCutTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_UsedCutAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_UsedCutStory"
+      },
+      {
+        "stat": "used_rock_smash",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_UsedRockSmashTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_UsedRockSmashAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_UsedRockSmashStory"
+      },
+      {
+        "stat": "moved_secret_base",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_MovedBasesTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_MovedBasesAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_MovedBasesStory"
+      },
+      {
+        "stat": "used_splash",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_UsedSplashTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_UsedSplashAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_UsedSplashStory"
+      },
+      {
+        "stat": "used_struggle",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_UsedStruggleTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_UsedStruggleAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_UsedStruggleStory"
+      },
+      {
+        "stat": "slot_jackpots",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_SlotJackpotsTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_SlotJackpotsAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_SlotJackpotsStory"
+      },
+      {
+        "stat": "consecutive_roulette_wins",
+        "minVal": 2,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_RouletteWinsTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_RouletteWinsAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_RouletteWinsStory"
+      },
+      {
+        "stat": "entered_battle_tower",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_BattleTowerChallengesTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_BattleTowerChallengesAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_BattleTowerChallengesStory"
+      },
+      {
+        "stat": "pokeblocks",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_MadePokeblocksTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_MadePokeblocksAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_MadePokeblocksStory"
+      },
+      {
+        "stat": "entered_contest",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_EnteredContestsTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_EnteredContestsAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_EnteredContestsStory"
+      },
+      {
+        "stat": "won_contest",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_WonContestsTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_WonContestsAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_WonContestsStory"
+      },
+      {
+        "stat": "shopped",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_TimesShoppedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_TimesShoppedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_TimesShoppedStory"
+      },
+      {
+        "stat": "used_itemfinder",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_UsedItemFinderTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_UsedItemFinderAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_UsedItemFinderStory"
+      },
+      {
+        "stat": "got_rained_on",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_TimesRainedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_TimesRainedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_TimesRainedStory"
+      },
+      {
+        "stat": "checked_pokedex",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_CheckedPokedexTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_CheckedPokedexAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_CheckedPokedexStory"
+      },
+      {
+        "stat": "received_ribbons",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_ReceivedRibbonsTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_ReceivedRibbonsAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_ReceivedRibbonsStory"
+      },
+      {
+        "stat": "jumped_down_ledges",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_LedgesJumpedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_LedgesJumpedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_LedgesJumpedStory"
+      },
+      {
+        "stat": "watched_tv",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_TVWatchedTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_TVWatchedAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_TVWatchedStory"
+      },
+      {
+        "stat": "checked_clock",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_CheckedClockTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_CheckedClockAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_CheckedClockStory"
+      },
+      {
+        "stat": "won_pokemon_lottery",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_WonLotteryTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_WonLotteryAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_WonLotteryStory"
+      },
+      {
+        "stat": "used_daycare",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_UsedDaycareTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_UsedDaycareAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_UsedDaycareStory"
+      },
+      {
+        "stat": "rode_cable_car",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_RodeCableCarTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_RodeCableCarAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_RodeCableCarStory"
+      },
+      {
+        "stat": "entered_hot_springs",
+        "minVal": 1,
+        "title": "MauvilleCity_PokemonCenter_1F_Text_HotSpringsTitle",
+        "action": "MauvilleCity_PokemonCenter_1F_Text_HotSpringsAction",
+        "story": "MauvilleCity_PokemonCenter_1F_Text_HotSpringsStory"
+      }
+    ],
+    "storytellerTales": 4,
+    "giddy": {
+      "maxTales": 10,
+      "adjectives": [
+        "GiddyText_SoPretty",
+        "GiddyText_SoDarling",
+        "GiddyText_SoRelaxed",
+        "GiddyText_SoSunny",
+        "GiddyText_SoDesirable",
+        "GiddyText_SoExciting",
+        "GiddyText_SoAmusing",
+        "GiddyText_SoMagical"
+      ],
+      "questions": [
+        "GiddyText_ISoWantToGoOnAVacation",
+        "GiddyText_IBoughtCrayonsWith120Colors",
+        "GiddyText_WouldntItBeNiceIfWeCouldFloat",
+        "GiddyText_WhenYouWriteOnASandyBeach",
+        "GiddyText_WhatsTheBottomOfTheSeaLike",
+        "GiddyText_WhenYouSeeTheSettingSunDoesIt",
+        "GiddyText_LyingBackInTheGreenGrass",
+        "GiddyText_SecretBasesAreSoWonderful"
+      ],
+      "is": "GiddyText_Is",
+      "dontYouAgree": "GiddyText_DontYouAgree",
+      "groups": [
+        "pokemon",
+        "lifestyle",
+        "hobbies",
+        "move_1",
+        "move_2",
+        "pokemon_national"
+      ]
+    },
+    "exitText": "EXIT"
+  },
+  "inGameTrades": [
+    {
+      "nickname": "DOTS",
+      "species": "seedot",
+      "ivs": {
+        "hp": 5,
+        "attack": 4,
+        "defense": 5,
+        "speed": 4,
+        "spAttack": 4,
+        "spDefense": 4
+      },
+      "abilityNum": 1,
+      "otId": 38726,
+      "otName": "KOBE",
+      "personality": 132,
+      "heldItem": "chesto_berry",
+      "conditions": [
+        30,
+        5,
+        5,
+        5,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "ralts"
+    },
+    {
+      "nickname": "PLUSES",
+      "species": "plusle",
+      "ivs": {
+        "hp": 4,
+        "attack": 4,
+        "defense": 4,
+        "speed": 5,
+        "spAttack": 5,
+        "spDefense": 4
+      },
+      "abilityNum": 0,
+      "otId": 73996,
+      "otName": "ROMAN",
+      "personality": 111,
+      "heldItem": "wood_mail",
+      "conditions": [
+        5,
+        5,
+        30,
+        5,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "volbeat"
+    },
+    {
+      "nickname": "SEASOR",
+      "species": "horsea",
+      "ivs": {
+        "hp": 5,
+        "attack": 4,
+        "defense": 4,
+        "speed": 4,
+        "spAttack": 5,
+        "spDefense": 4
+      },
+      "abilityNum": 0,
+      "otId": 46285,
+      "otName": "SKYLAR",
+      "personality": 127,
+      "heldItem": "wave_mail",
+      "conditions": [
+        5,
+        5,
+        5,
+        5,
+        30
+      ],
+      "sheen": 10,
+      "requestedSpecies": "bagon"
+    },
+    {
+      "nickname": "MEOWOW",
+      "species": "meowth",
+      "ivs": {
+        "hp": 4,
+        "attack": 5,
+        "defense": 4,
+        "speed": 5,
+        "spAttack": 4,
+        "spDefense": 4
+      },
+      "abilityNum": 0,
+      "otId": 91481,
+      "otName": "ISIS",
+      "personality": 139,
+      "heldItem": "retro_mail",
+      "conditions": [
+        5,
+        5,
+        5,
+        30,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "skitty"
+    },
+    {
+      "nickname": "MIMIEN",
+      "species": "mr_mime",
+      "ivs": {
+        "hp": 20,
+        "attack": 15,
+        "defense": 17,
+        "speed": 24,
+        "spAttack": 23,
+        "spDefense": 22
+      },
+      "abilityNum": 0,
+      "otId": 1985,
+      "otName": "REYLEY",
+      "personality": 40110,
+      "heldItem": null,
+      "conditions": [
+        5,
+        5,
+        5,
+        30,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "abra"
+    },
+    {
+      "nickname": "ZYNX",
+      "species": "jynx",
+      "ivs": {
+        "hp": 18,
+        "attack": 17,
+        "defense": 18,
+        "speed": 22,
+        "spAttack": 25,
+        "spDefense": 21
+      },
+      "abilityNum": 0,
+      "otId": 36728,
+      "otName": "DONTAE",
+      "personality": 1233792541,
+      "heldItem": "fab_mail",
+      "conditions": [
+        5,
+        30,
+        5,
+        5,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "poliwhirl"
+    },
+    {
+      "nickname": "MS. NIDO",
+      "species": "nidoran_f",
+      "ivs": {
+        "hp": 22,
+        "attack": 18,
+        "defense": 25,
+        "speed": 19,
+        "spAttack": 15,
+        "spDefense": 22
+      },
+      "abilityNum": 0,
+      "otId": 63184,
+      "otName": "SAIGE",
+      "personality": 1284967305,
+      "heldItem": "tiny_mushroom",
+      "conditions": [
+        5,
+        5,
+        5,
+        5,
+        30
+      ],
+      "sheen": 10,
+      "requestedSpecies": "nidoran_m"
+    },
+    {
+      "nickname": "CH'DING",
+      "species": "farfetchd",
+      "ivs": {
+        "hp": 20,
+        "attack": 25,
+        "defense": 21,
+        "speed": 24,
+        "spAttack": 15,
+        "spDefense": 20
+      },
+      "abilityNum": 0,
+      "otId": 8810,
+      "otName": "ELYSSA",
+      "personality": 353977303,
+      "heldItem": "stick",
+      "conditions": [
+        30,
+        5,
+        5,
+        5,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "spearow"
+    },
+    {
+      "nickname": "NINA",
+      "species": "nidorina",
+      "ivs": {
+        "hp": 22,
+        "attack": 25,
+        "defense": 18,
+        "speed": 19,
+        "spAttack": 22,
+        "spDefense": 15
+      },
+      "abilityNum": 0,
+      "otId": 13637,
+      "otName": "TURNER",
+      "personality": 15649301,
+      "heldItem": null,
+      "conditions": [
+        5,
+        5,
+        30,
+        5,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "nidorino"
+    },
+    {
+      "nickname": "MARC",
+      "species": "lickitung",
+      "ivs": {
+        "hp": 24,
+        "attack": 19,
+        "defense": 21,
+        "speed": 15,
+        "spAttack": 23,
+        "spDefense": 21
+      },
+      "abilityNum": 0,
+      "otId": 1239,
+      "otName": "HADEN",
+      "personality": 1158875307,
+      "heldItem": null,
+      "conditions": [
+        5,
+        5,
+        5,
+        5,
+        30
+      ],
+      "sheen": 10,
+      "requestedSpecies": "golduck"
+    },
+    {
+      "nickname": "ESPHERE",
+      "species": "electrode",
+      "ivs": {
+        "hp": 19,
+        "attack": 16,
+        "defense": 18,
+        "speed": 25,
+        "spAttack": 25,
+        "spDefense": 19
+      },
+      "abilityNum": 1,
+      "otId": 50298,
+      "otName": "CLIFTON",
+      "personality": 104075286,
+      "heldItem": null,
+      "conditions": [
+        30,
+        5,
+        5,
+        5,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "raichu"
+    },
+    {
+      "nickname": "TANGENY",
+      "species": "tangela",
+      "ivs": {
+        "hp": 22,
+        "attack": 17,
+        "defense": 25,
+        "speed": 16,
+        "spAttack": 23,
+        "spDefense": 20
+      },
+      "abilityNum": 0,
+      "otId": 60042,
+      "otName": "NORMA",
+      "personality": 1551363322,
+      "heldItem": "stardust",
+      "conditions": [
+        5,
+        5,
+        30,
+        5,
+        5
+      ],
+      "sheen": 10,
+      "requestedSpecies": "venonat"
+    },
+    {
+      "nickname": "SEELOR",
+      "species": "seel",
+      "ivs": {
+        "hp": 24,
+        "attack": 15,
+        "defense": 22,
+        "speed": 16,
+        "spAttack": 23,
+        "spDefense": 22
+      },
+      "abilityNum": 0,
+      "otId": 9853,
+      "otName": "GARETT",
+      "personality": 1210887305,
+      "heldItem": null,
+      "conditions": [
+        5,
+        5,
+        5,
+        5,
+        30
+      ],
+      "sheen": 10,
+      "requestedSpecies": "ponyta"
+    }
+  ],
+  "maxCoins": 9999,
+  "fishing": {
+    "biteOdds": {
+      "old": 25,
+      "good": 50,
+      "super": 75
+    },
+    "stickyAbilities": [
+      "suction_cups",
+      "sticky_hold"
+    ],
+    "stickyMode": "double",
+    "reelFrames": {
+      "old": 36,
+      "good": 33,
+      "super": 30
+    },
+    "texts": {
+      "bite": "Oh! A bite!",
+      "hooked": "A POKéMON's on the hook!",
+      "noNibble": "Not even a nibble…",
+      "gotAway": "It got away…"
+    }
+  },
+  "dailyFlagPrefix": "FLAG_DAILY_",
+  "easyChat": {
+    "groupFlags": {
+      "trendy_saying": "FLAG_UNLOCKED_TRENDY_SAYINGS",
+      "events": "FLAG_SYS_GAME_CLEAR",
+      "move_1": "FLAG_SYS_GAME_CLEAR",
+      "move_2": "FLAG_SYS_GAME_CLEAR"
+    },
+    "seenGroups": [
+      "pokemon",
+      "pokemon_national"
+    ],
+    "nationalGroup": "pokemon_national",
+    "trendyGroup": "trendy_saying",
+    "profileFlag": "FLAG_SYS_CHAT_USED",
+    "types": {
+      "profile": 0,
+      "trendyPhrase": 9,
+      "questionnaire": 20
+    },
+    "dewford": {
+      "firstChangeFlag": "FLAG_SYS_CHANGED_DEWFORD_TREND",
+      "mixRecordFlag": "FLAG_SYS_MIX_RECORD",
+      "firstGroup": "conditions",
+      "secondGroups": [
+        "lifestyle",
+        "hobbies"
+      ],
+      "randomWordGroups": [
+        "hobbies",
+        "lifestyle"
+      ]
+    }
+  },
+  "region": "REGION_HOENN",
+  "timesOfDay": {
+    "morning": [
+      6,
+      10
+    ],
+    "day": [
+      10,
+      19
+    ],
+    "evening": [
+      19,
+      20
+    ],
+    "night": [
+      20,
+      6
+    ]
+  },
+  "field": {
+    "scripts": {
+      "surf": "EventScript_UseSurf",
+      "waterfall": "EventScript_UseWaterfall",
+      "waterfallBlocked": "EventScript_CannotUseWaterfall",
+      "dive": "EventScript_UseDive",
+      "emerge": "EventScript_UseDiveUnderwater",
+      "cutTree": "EventScript_UseCut",
+      "cutGrass": "EventScript_UseCutGrass",
+      "rockSmash": "EventScript_UseRockSmash",
+      "strength": "EventScript_UseStrength",
+      "flash": "EventScript_UseFlash",
+      "sweetScentFail": "EventScript_FailSweetScent"
+    },
+    "fieldMoveTargets": {
+      "FIELD_MOVE_CUT": "cuttable_tree",
+      "FIELD_MOVE_ROCK_SMASH": "breakable_rock",
+      "FIELD_MOVE_STRENGTH": "pushable_boulder"
+    },
+    "flashSound": "se_m_reflect",
+    "strengthFlag": "FLAG_SYS_USE_STRENGTH",
+    "flashFlag": "FLAG_SYS_USE_FLASH",
+    "clearOnMapChange": {
+      "flags": [
+        "FLAG_SYS_USE_STRENGTH",
+        "FLAG_SYS_ENC_UP_ITEM",
+        "FLAG_SYS_ENC_DOWN_ITEM",
+        "FLAG_SYS_CTRL_OBJ_DELETE",
+        "FLAG_NURSE_UNION_ROOM_REMINDER"
+      ],
+      "prefixes": [
+        "FLAG_TEMP_"
+      ]
+    },
+    "pushableGraphics": [
+      "pushable_boulder"
+    ],
+    "pushSound": "se_m_strength",
+    "surfMusic": "mus_surf",
+    "darkFlashLevel": 8,
+    "flyDestinations": [
+      {
+        "name": "LITTLEROOT TOWN",
+        "visitedFlag": "FLAG_VISITED_LITTLEROOT_TOWN",
+        "healLocation": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE",
+        "femaleHealLocation": "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE"
+      },
+      {
+        "name": "OLDALE TOWN",
+        "visitedFlag": "FLAG_VISITED_OLDALE_TOWN",
+        "healLocation": "HEAL_LOCATION_OLDALE_TOWN"
+      },
+      {
+        "name": "DEWFORD TOWN",
+        "visitedFlag": "FLAG_VISITED_DEWFORD_TOWN",
+        "healLocation": "HEAL_LOCATION_DEWFORD_TOWN"
+      },
+      {
+        "name": "LAVARIDGE TOWN",
+        "visitedFlag": "FLAG_VISITED_LAVARIDGE_TOWN",
+        "healLocation": "HEAL_LOCATION_LAVARIDGE_TOWN"
+      },
+      {
+        "name": "FALLARBOR TOWN",
+        "visitedFlag": "FLAG_VISITED_FALLARBOR_TOWN",
+        "healLocation": "HEAL_LOCATION_FALLARBOR_TOWN"
+      },
+      {
+        "name": "VERDANTURF TOWN",
+        "visitedFlag": "FLAG_VISITED_VERDANTURF_TOWN",
+        "healLocation": "HEAL_LOCATION_VERDANTURF_TOWN"
+      },
+      {
+        "name": "PACIFIDLOG TOWN",
+        "visitedFlag": "FLAG_VISITED_PACIFIDLOG_TOWN",
+        "healLocation": "HEAL_LOCATION_PACIFIDLOG_TOWN"
+      },
+      {
+        "name": "PETALBURG CITY",
+        "visitedFlag": "FLAG_VISITED_PETALBURG_CITY",
+        "healLocation": "HEAL_LOCATION_PETALBURG_CITY"
+      },
+      {
+        "name": "SLATEPORT CITY",
+        "visitedFlag": "FLAG_VISITED_SLATEPORT_CITY",
+        "healLocation": "HEAL_LOCATION_SLATEPORT_CITY"
+      },
+      {
+        "name": "MAUVILLE CITY",
+        "visitedFlag": "FLAG_VISITED_MAUVILLE_CITY",
+        "healLocation": "HEAL_LOCATION_MAUVILLE_CITY"
+      },
+      {
+        "name": "RUSTBORO CITY",
+        "visitedFlag": "FLAG_VISITED_RUSTBORO_CITY",
+        "healLocation": "HEAL_LOCATION_RUSTBORO_CITY"
+      },
+      {
+        "name": "FORTREE CITY",
+        "visitedFlag": "FLAG_VISITED_FORTREE_CITY",
+        "healLocation": "HEAL_LOCATION_FORTREE_CITY"
+      },
+      {
+        "name": "LILYCOVE CITY",
+        "visitedFlag": "FLAG_VISITED_LILYCOVE_CITY",
+        "healLocation": "HEAL_LOCATION_LILYCOVE_CITY"
+      },
+      {
+        "name": "MOSSDEEP CITY",
+        "visitedFlag": "FLAG_VISITED_MOSSDEEP_CITY",
+        "healLocation": "HEAL_LOCATION_MOSSDEEP_CITY"
+      },
+      {
+        "name": "SOOTOPOLIS CITY",
+        "visitedFlag": "FLAG_VISITED_SOOTOPOLIS_CITY",
+        "healLocation": "HEAL_LOCATION_SOOTOPOLIS_CITY"
+      },
+      {
+        "name": "EVER GRANDE CITY",
+        "visitedFlag": "FLAG_VISITED_EVER_GRANDE_CITY",
+        "healLocation": "HEAL_LOCATION_EVER_GRANDE_CITY"
+      }
+    ],
+    "flyMapTypes": [
+      "town",
+      "city",
+      "route",
+      "ocean_route"
+    ],
+    "crackedFloor": {
+      "variable": "VAR_ICE_STEP_COUNT",
+      "holes": {
+        "559": 518
+      },
+      "defaultHole": 567
+    },
+    "bikeMusic": "mus_cycling"
+  },
+  "regionalDexSize": 212,
+  "pokedex": {
+    "regionalName": "HOENN",
+    "regionalSize": 214,
+    "nationalSize": 1025,
+    "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
+  },
+  "specials": {
+    "ignored": [
+      "SetMauvilleOldManObjEventGfx",
+      "InitUnionRoom",
+      "BufferUnionRoomPlayerName",
+      "PlayerFaceTrainerAfterBattle",
+      "SetUnlockedPokedexFlags",
+      "InitBirchState",
+      "DrawWholeMapView",
+      "ResetTVShowState",
+      "IncrementDailyPickedBerries",
+      "IncrementDailyPlantedBerries",
+      "SavePlayerParty",
+      "LoadWallyZigzagoon",
+      "LoadPlayerParty",
+      "InitSecretBaseDecorationSprites"
+    ],
+    "genderedStrings": {
+      "GetRivalSonDaughterString": {
+        "strVar": 0,
+        "male": "daughter",
+        "female": "son"
+      },
+      "GetPlayerBigGuyGirlString": {
+        "strVar": 0,
+        "male": "big guy",
+        "female": "big girl"
+      }
+    },
+    "menus": {
+      "ScriptMenu_CreatePCMultichoice": {
+        "initial": 0,
+        "options": [
+          {
+            "text": "SOMEONE'S PC",
+            "unlessFlag": "FLAG_SYS_PC_LANETTE"
+          },
+          {
+            "text": "LANETTE'S PC",
+            "flag": "FLAG_SYS_PC_LANETTE"
+          },
+          {
+            "text": "{PLAYER}'s PC"
+          },
+          {
+            "text": "HALL OF FAME",
+            "flag": "FLAG_SYS_GAME_CLEAR"
+          },
+          {
+            "text": "LOG OFF"
+          }
+        ]
+      },
+      "ScriptMenu_CreateStartMenuForPokenavTutorial": {
+        "initial": 3,
+        "options": [
+          {
+            "text": "POKéDEX"
+          },
+          {
+            "text": "POKéMON"
+          },
+          {
+            "text": "MOCHILA"
+          },
+          {
+            "text": "POKéNAV"
+          },
+          {
+            "text": "{PLAYER}"
+          },
+          {
+            "text": "GUARDAR"
+          },
+          {
+            "text": "OPCIONES"
+          },
+          {
+            "text": "SALIR"
+          }
+        ]
+      }
+    },
+    "metatileTables": {
+      "PetalburgGymUnlockRoomDoors": {
+        "variable": "VAR_0x8004",
+        "tables": {
+          "1": [
+            {
+              "x": 1,
+              "y": 104,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 105,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 104,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 105,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "2": [
+            {
+              "x": 1,
+              "y": 78,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 79,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 78,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 79,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "3": [
+            {
+              "x": 1,
+              "y": 91,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 92,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 91,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 92,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "4": [
+            {
+              "x": 7,
+              "y": 39,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 40,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "5": [
+            {
+              "x": 1,
+              "y": 52,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 53,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 52,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 53,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "6": [
+            {
+              "x": 1,
+              "y": 65,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 66,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "7": [
+            {
+              "x": 7,
+              "y": 13,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 14,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "8": [
+            {
+              "x": 1,
+              "y": 26,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 27,
+              "metatile": 548,
+              "impassable": true
+            }
+          ]
+        },
+        "sound": null
+      },
+      "PetalburgGymSlideOpenRoomDoors": {
+        "variable": "VAR_0x8004",
+        "tables": {
+          "1": [
+            {
+              "x": 1,
+              "y": 104,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 105,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 104,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 105,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "2": [
+            {
+              "x": 1,
+              "y": 78,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 79,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 78,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 79,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "3": [
+            {
+              "x": 1,
+              "y": 91,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 92,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 91,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 92,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "4": [
+            {
+              "x": 7,
+              "y": 39,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 40,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "5": [
+            {
+              "x": 1,
+              "y": 52,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 53,
+              "metatile": 548,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 52,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 53,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "6": [
+            {
+              "x": 1,
+              "y": 65,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 66,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "7": [
+            {
+              "x": 7,
+              "y": 13,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 7,
+              "y": 14,
+              "metatile": 548,
+              "impassable": true
+            }
+          ],
+          "8": [
+            {
+              "x": 1,
+              "y": 26,
+              "metatile": 540,
+              "impassable": true
+            },
+            {
+              "x": 1,
+              "y": 27,
+              "metatile": 548,
+              "impassable": true
+            }
+          ]
+        },
+        "sound": "se_unlock"
+      }
+    },
+    "metatileRemaps": {
+      "MauvilleGymSetDefaultBarriers": {
+        "area": {
+          "x0": 0,
+          "y0": 5,
+          "x1": 9,
+          "y1": 17
+        },
+        "rules": [
+          {
+            "from": 544,
+            "to": {
+              "metatile": 560,
+              "impassable": false
+            }
+          },
+          {
+            "from": 545,
+            "to": {
+              "metatile": 561,
+              "impassable": false
+            }
+          },
+          {
+            "from": 552,
+            "to": {
+              "metatile": 568,
+              "impassable": false
+            }
+          },
+          {
+            "from": 553,
+            "to": {
+              "metatile": 569,
+              "impassable": false
+            }
+          },
+          {
+            "from": 560,
+            "to": {
+              "metatile": 544,
+              "impassable": false
+            }
+          },
+          {
+            "from": 561,
+            "to": {
+              "metatile": 545,
+              "impassable": false
+            }
+          },
+          {
+            "from": 568,
+            "to": {
+              "metatile": 552,
+              "impassable": true
+            }
+          },
+          {
+            "from": 569,
+            "to": {
+              "metatile": 553,
+              "impassable": true
+            }
+          },
+          {
+            "from": 546,
+            "to": {
+              "metatile": 562,
+              "impassable": false
+            }
+          },
+          {
+            "from": 547,
+            "to": {
+              "metatile": 563,
+              "impassable": false
+            }
+          },
+          {
+            "from": 554,
+            "to": {
+              "metatile": 570,
+              "impassable": false
+            }
+          },
+          {
+            "from": 555,
+            "to": {
+              "metatile": 571,
+              "impassable": false
+            }
+          },
+          {
+            "from": 562,
+            "to": {
+              "metatile": 546,
+              "impassable": false
+            }
+          },
+          {
+            "from": 563,
+            "to": {
+              "metatile": 547,
+              "impassable": false
+            }
+          },
+          {
+            "from": 570,
+            "to": {
+              "metatile": 554,
+              "impassable": true
+            }
+          },
+          {
+            "from": 571,
+            "to": {
+              "metatile": 555,
+              "impassable": true
+            }
+          },
+          {
+            "from": 576,
+            "to": {
+              "metatile": 578,
+              "impassable": true
+            }
+          },
+          {
+            "from": 584,
+            "to": {
+              "metatile": 538,
+              "impassable": false
+            }
+          },
+          {
+            "from": 577,
+            "to": {
+              "metatile": 579,
+              "impassable": true
+            }
+          },
+          {
+            "from": 585,
+            "to": {
+              "metatile": 538,
+              "impassable": false
+            }
+          },
+          {
+            "from": 578,
+            "to": {
+              "metatile": 576,
+              "impassable": true
+            }
+          },
+          {
+            "from": 538,
+            "ifAbove": 576,
+            "to": {
+              "metatile": 584,
+              "impassable": true
+            },
+            "elseTo": {
+              "metatile": 585,
+              "impassable": true
+            }
+          },
+          {
+            "from": 579,
+            "to": {
+              "metatile": 577,
+              "impassable": true
+            }
+          },
+          {
+            "from": 593,
+            "to": {
+              "metatile": 592,
+              "impassable": true
+            }
+          },
+          {
+            "from": 592,
+            "to": {
+              "metatile": 593,
+              "impassable": false
+            }
+          }
+        ]
+      },
+      "MauvilleGymPressSwitch": {
+        "select": {
+          "variable": "VAR_0x8004",
+          "coords": [
+            {
+              "x": 0,
+              "y": 15
+            },
+            {
+              "x": 4,
+              "y": 12
+            },
+            {
+              "x": 3,
+              "y": 9
+            },
+            {
+              "x": 8,
+              "y": 9
+            }
+          ],
+          "selected": 518,
+          "other": 517
+        }
+      },
+      "MauvilleGymDeactivatePuzzle": {
+        "area": {
+          "x0": 0,
+          "y0": 5,
+          "x1": 9,
+          "y1": 17
+        },
+        "rules": [
+          {
+            "from": 544,
+            "to": {
+              "metatile": 560,
+              "impassable": false
+            }
+          },
+          {
+            "from": 545,
+            "to": {
+              "metatile": 561,
+              "impassable": false
+            }
+          },
+          {
+            "from": 552,
+            "to": {
+              "metatile": 568,
+              "impassable": false
+            }
+          },
+          {
+            "from": 553,
+            "to": {
+              "metatile": 569,
+              "impassable": false
+            }
+          },
+          {
+            "from": 546,
+            "to": {
+              "metatile": 562,
+              "impassable": false
+            }
+          },
+          {
+            "from": 547,
+            "to": {
+              "metatile": 563,
+              "impassable": false
+            }
+          },
+          {
+            "from": 554,
+            "to": {
+              "metatile": 570,
+              "impassable": false
+            }
+          },
+          {
+            "from": 555,
+            "to": {
+              "metatile": 571,
+              "impassable": false
+            }
+          },
+          {
+            "from": 576,
+            "to": {
+              "metatile": 578,
+              "impassable": true
+            }
+          },
+          {
+            "from": 577,
+            "to": {
+              "metatile": 579,
+              "impassable": true
+            }
+          },
+          {
+            "from": 584,
+            "to": {
+              "metatile": 538,
+              "impassable": false
+            }
+          },
+          {
+            "from": 585,
+            "to": {
+              "metatile": 538,
+              "impassable": false
+            }
+          },
+          {
+            "from": 592,
+            "to": {
+              "metatile": 593,
+              "impassable": false
+            }
+          }
+        ],
+        "fixed": {
+          "coords": [
+            {
+              "x": 0,
+              "y": 15
+            },
+            {
+              "x": 4,
+              "y": 12
+            },
+            {
+              "x": 3,
+              "y": 9
+            },
+            {
+              "x": 8,
+              "y": 9
+            }
+          ],
+          "set": {
+            "metatile": 518,
+            "impassable": false
+          }
+        }
+      }
+    },
+    "frontMetatile": {
+      "DoPCTurnOnEffect": {
+        "variable": "VAR_0x8004",
+        "metatiles": {
+          "0": 5,
+          "1": 639,
+          "2": 638
+        }
+      },
+      "DoPCTurnOffEffect": {
+        "variable": "VAR_0x8004",
+        "metatiles": {
+          "0": 4,
+          "1": 602,
+          "2": 601
+        }
+      }
+    },
+    "mapLocalIds": {
+      "GetMartEmployeeObjectEventId": {
+        "OldaleTown_Mart": "LOCALID_OLDALE_MART_CLERK",
+        "LavaridgeTown_Mart": "LOCALID_LAVARIDGE_MART_CLERK",
+        "FallarborTown_Mart": "LOCALID_FALLARBOR_MART_CLERK",
+        "VerdanturfTown_Mart": "LOCALID_VERDANTURF_MART_CLERK",
+        "PetalburgCity_Mart": "LOCALID_PETALBURG_MART_CLERK",
+        "SlateportCity_Mart": "LOCALID_SLATEPORT_MART_CLERK",
+        "MauvilleCity_Mart": "LOCALID_MAUVILLE_MART_CLERK",
+        "RustboroCity_Mart": "LOCALID_RUSTBORO_MART_CLERK",
+        "FortreeCity_Mart": "LOCALID_FORTREE_MART_CLERK",
+        "MossdeepCity_Mart": "LOCALID_MOSSDEEP_MART_CLERK",
+        "SootopolisCity_Mart": "LOCALID_SOOTOPOLIS_MART_CLERK",
+        "BattleFrontier_Mart": "LOCALID_FRONTIER_MART_CLERK"
+      }
+    },
+    "constantResults": {
+      "IsWirelessAdapterConnected": 0,
+      "IsEnigmaBerryValid": 0,
+      "ShouldDistributeEonTicket": 0,
+      "IsBadEggInParty": 0,
+      "DoesPartyHaveEnigmaBerry": 0,
+      "PlayerHasMulch": 0
+    },
+    "notAtMap": {
+      "PlayerNotAtTrainerHillEntrance": "TrainerHill_Entrance"
+    },
+    "respawnResets": {
+      "ResetHealLocationFromDewford": {
+        "from": "HEAL_LOCATION_DEWFORD_TOWN",
+        "to": "HEAL_LOCATION_PETALBURG_CITY"
+      }
+    },
+    "conditionals": {
+      "FoundBlackGlasses": {
+        "cases": [
+          {
+            "flag": "FLAG_HIDDEN_ITEM_ROUTE_116_BLACK_GLASSES"
+          }
+        ]
+      },
+      "TryUpdateRusturfTunnelState": {
+        "mapId": "RusturfTunnel",
+        "unlessFlag": "FLAG_RUSTURF_TUNNEL_OPENED",
+        "cases": [
+          {
+            "flag": "FLAG_HIDE_RUSTURF_TUNNEL_ROCK_1",
+            "setVar": {
+              "name": "VAR_RUSTURF_TUNNEL_STATE",
+              "value": 4
+            }
+          },
+          {
+            "flag": "FLAG_HIDE_RUSTURF_TUNNEL_ROCK_2",
+            "setVar": {
+              "name": "VAR_RUSTURF_TUNNEL_STATE",
+              "value": 5
+            }
+          }
+        ]
+      }
+    },
+    "narrations": {
+      "StartWallyTutorialBattle": {
+        "pages": [
+          "¡Un RALTS salvaje apareció!",
+          "WALLY: ¡Adelante, ZIGZAGOON!",
+          "ZIGZAGOON usó PLACAJE.",
+          "WALLY lanzó una POKé BALL…",
+          "¡Ya está! ¡WALLY atrapó a RALTS!"
+        ],
+        "cry": "ralts",
+        "fanfare": "mus_caught"
+      }
+    }
+  }
+}

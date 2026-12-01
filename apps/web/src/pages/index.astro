@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GameConsole from '../components/GameConsole.astro';
+import GamePanel from '../components/GamePanel.astro';
+---
+
+<Layout title="pokejs">
+  <main class="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-start gap-6 px-3 pt-4 pb-24 sm:pt-8 lg:flex-row lg:items-start lg:justify-center lg:gap-8 lg:pb-8">
+    <GameConsole />
+    <GamePanel />
+  </main>
+
+  <button
+    type="button"
+    class="fixed right-4 bottom-4 z-20 rounded-full bg-shell px-5 py-3 text-sm font-semibold shadow-xl shadow-black/50 ring-2 ring-shell-dark lg:hidden"
+    data-panel-open
+  >Menú</button>
+
+  <script>
+    import { bootstrap } from '../game/bootstrap';
+
+    const root = document.querySelector<HTMLElement>('[data-game-root]');
+    if (root) void bootstrap(root, import.meta.env.BASE_URL);
+  </script>
+</Layout>

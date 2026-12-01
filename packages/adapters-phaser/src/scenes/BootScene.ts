@@ -1,0 +1,34 @@
+import Phaser from 'phaser';
+import { SCENE_KEYS } from '../constants';
+
+export interface BootSceneData {
+  /** URL base de los assets generados por el data-pipeline (p. ej. "/assets"). */
+  readonly assetsBaseUrl: string;
+  readonly onReady: () => void;
+}
+
+/** Precarga mínima común; los tilesets y sprites concretos se cargan bajo demanda. */
+export class BootScene extends Phaser.Scene {
+  private data_: BootSceneData | null = null;
+
+  constructor() {
+    super({ key: SCENE_KEYS.boot });
+  }
+
+  init(data: BootSceneData): void {
+    this.data_ = data;
+  }
+
+  preload(): void {
+    if (this.data_) this.load.setBaseURL(this.data_.assetsBaseUrl);
+    const { width, height } = this.scale;
+    const bar = this.add.rectangle(width / 2, height / 2, 0, 6, 0xffffff);
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+      bar.width = (width - 40) * value;
+    });
+  }
+
+  create(): void {
+    this.data_?.onReady();
+  }
+}

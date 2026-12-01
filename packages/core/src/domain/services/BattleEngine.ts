@@ -1,0 +1,40 @@
+import type { Result } from '../../shared/Result';
+import type { BattleAction, BattleFormat, BattleKind, BattleState } from '../battle/BattleTypes';
+import type { WeatherState } from '../battle/Weather';
+import type { DomainEvent } from '../events/DomainEvent';
+import type { PokemonData } from '../pokemon/PokemonInstance';
+import type { Trainer } from '../trainer/Trainer';
+
+export interface BattleSetup {
+  readonly kind: BattleKind;
+  readonly format: BattleFormat;
+  readonly playerParty: readonly PokemonData[];
+  readonly opponentParty: readonly PokemonData[];
+  readonly opponentTrainer: Trainer | null;
+  readonly initialWeather: WeatherState;
+  /** Por defecto true. */
+  readonly canEscape?: boolean;
+}
+
+/** Resultado de cada transición: nuevo estado + eventos en orden de reproducción. */
+export interface BattleTransition {
+  readonly state: BattleState;
+  readonly events: readonly DomainEvent[];
+}
+
+/**
+ * Máquina de estados pura por turnos (implementación en FASE 3).
+ * No guarda estado propio: recibe un BattleState y devuelve el siguiente.
+ */
+export interface BattleEngine {
+  start(setup: BattleSetup): BattleTransition;
+  /** Acciones que puede elegir el combatiente indicado en la fase actual. */
+  legalActions(state: BattleState, actor: BattleAction['actor']): readonly BattleAction[];
+  /**
+   * Registra las acciones del jugador; la IA elige las del rival y,
+   * cuando están todas, se resuelve el turno completo.
+   */
+  submitActions(state: BattleState, actions: readonly BattleAction[]): Result<BattleTransition>;
+  /** Sustituye a un Pokémon debilitado (fase awaiting_replacement). */
+  submitReplacement(state: BattleState, partyIndex: number): Result<BattleTransition>;
+}

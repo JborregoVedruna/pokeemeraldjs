@@ -1,0 +1,1454 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 22,
+  "height": 11,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 39,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "MauvilleCity_GameCorner"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_game_corner"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 22,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1061,
+        1061,
+        1061,
+        1061,
+        1061,
+        1061,
+        1061,
+        1061,
+        1061,
+        1145,
+        1147,
+        1149,
+        1149,
+        1149,
+        1149,
+        1151,
+        1061,
+        1061,
+        1043,
+        1045,
+        1045,
+        1047,
+        1053,
+        1055,
+        1077,
+        1077,
+        1077,
+        1119,
+        1119,
+        1119,
+        1077,
+        1161,
+        1165,
+        1163,
+        1165,
+        1165,
+        1165,
+        1167,
+        1077,
+        1077,
+        1059,
+        1061,
+        1061,
+        1063,
+        1069,
+        1071,
+        1117,
+        1033,
+        1033,
+        1135,
+        1135,
+        1135,
+        1033,
+        1177,
+        1159,
+        1179,
+        1181,
+        1179,
+        1179,
+        1183,
+        1035,
+        1033,
+        1075,
+        1077,
+        1077,
+        1079,
+        1031,
+        1033,
+        1067,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1193,
+        1197,
+        1195,
+        1197,
+        1195,
+        1195,
+        1199,
+        1049,
+        1029,
+        1085,
+        1087,
+        1085,
+        1087,
+        1031,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1209,
+        1211,
+        1213,
+        1213,
+        1213,
+        1211,
+        1215,
+        1049,
+        1029,
+        1065,
+        1033,
+        1033,
+        1133,
+        1031,
+        1029,
+        1097,
+        1099,
+        1029,
+        1029,
+        1029,
+        1097,
+        1099,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1031,
+        1101,
+        1113,
+        1115,
+        1103,
+        1029,
+        1101,
+        1113,
+        1115,
+        1103,
+        1029,
+        1029,
+        1029,
+        1029,
+        1093,
+        1095,
+        1051,
+        1029,
+        1093,
+        1095,
+        1051,
+        1029,
+        1031,
+        1101,
+        1113,
+        1115,
+        1103,
+        1029,
+        1101,
+        1113,
+        1115,
+        1103,
+        1029,
+        1029,
+        1029,
+        1029,
+        1109,
+        1111,
+        1049,
+        1029,
+        1109,
+        1111,
+        1049,
+        1029,
+        1031,
+        1101,
+        1113,
+        1115,
+        1103,
+        1029,
+        1101,
+        1113,
+        1115,
+        1103,
+        1029,
+        1029,
+        1029,
+        1029,
+        1125,
+        1127,
+        1049,
+        1029,
+        1125,
+        1127,
+        1049,
+        1029,
+        1031,
+        1101,
+        1129,
+        1131,
+        1103,
+        1029,
+        1101,
+        1129,
+        1131,
+        1103,
+        1029,
+        1029,
+        1029,
+        1029,
+        1065,
+        1033,
+        1067,
+        1029,
+        1065,
+        1033,
+        1067,
+        1029,
+        1031,
+        1029,
+        1065,
+        1033,
+        1067,
+        1029,
+        1029,
+        1065,
+        1033,
+        1067,
+        1029,
+        1037,
+        1039,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029,
+        1029
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 22,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1054,
+        1056,
+        0,
+        0,
+        0,
+        1120,
+        1120,
+        1120,
+        0,
+        0,
+        1166,
+        1164,
+        1166,
+        1166,
+        1166,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1160,
+        1180,
+        1182,
+        1180,
+        1180,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1098,
+        1100,
+        0,
+        0,
+        0,
+        1098,
+        1100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 176,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "MauvilleCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 192,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "MauvilleCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 192,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_Woman2"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 256,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_Gentleman"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "gentleman"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 176,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_CoinsClerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "beauty"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 224,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_PrizeCornerDolls"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "beauty"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_Girl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 304,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_PokefanM"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pokefan_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 320,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_OldMan"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "old_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_Cook"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "cook"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "npc",
+          "type": "npc",
+          "x": 208,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_PrizeCornerTMs"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "beauty"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_Man"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_Maniac"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 11
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "maniac"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_Woman"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 12
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_5"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "sign",
+          "type": "sign",
+          "x": 32,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine0"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "sign",
+          "type": "sign",
+          "x": 32,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine1"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "sign",
+          "type": "sign",
+          "x": 32,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine2"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine3"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine4"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine5"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine6"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine7"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine8"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "sign",
+          "type": "sign",
+          "x": 128,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine9"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "sign",
+          "type": "sign",
+          "x": 128,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine10"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "sign",
+          "type": "sign",
+          "x": 128,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MauvilleCity_GameCorner_EventScript_SlotMachine11"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "sign",
+          "type": "sign",
+          "x": 224,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table1"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "sign",
+          "type": "sign",
+          "x": 240,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table1"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "sign",
+          "type": "sign",
+          "x": 224,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table1"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "sign",
+          "type": "sign",
+          "x": 240,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table1"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "sign",
+          "type": "sign",
+          "x": 224,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table1"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "sign",
+          "type": "sign",
+          "x": 240,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table1"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "sign",
+          "type": "sign",
+          "x": 288,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table2"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "sign",
+          "type": "sign",
+          "x": 304,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table2"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "sign",
+          "type": "sign",
+          "x": 288,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table2"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "sign",
+          "type": "sign",
+          "x": 304,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table2"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "sign",
+          "type": "sign",
+          "x": 288,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table2"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "sign",
+          "type": "sign",
+          "x": 304,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Roulette_EventScript_Table2"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-mauvillegamecorner",
+      "image": "../tilesets/building-mauvillegamecorner.png",
+      "imagewidth": 512,
+      "imageheight": 608,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1216,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}
