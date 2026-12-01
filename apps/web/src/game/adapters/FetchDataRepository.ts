@@ -3,6 +3,7 @@ import {
   TypeChart,
   WorldMap,
   type Ability,
+  type IntroData,
   type AbilityId,
   type IDataRepositoryPort,
   type Item,
@@ -76,6 +77,9 @@ export class FetchDataRepository implements IDataRepositoryPort {
   }
   getEasyChat(): Promise<EasyChatData> {
     return this.json<EasyChatData>('easy_chat.json');
+  }
+  getIntro(): Promise<IntroData> {
+    return this.json<IntroData>('intro.json');
   }
   getDecorations(): Promise<DecorationData> {
     return this.json<DecorationData>('decorations.json');

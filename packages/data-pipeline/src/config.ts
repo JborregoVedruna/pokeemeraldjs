@@ -50,6 +50,7 @@ export const INITIAL_SCOPE = {
   /** Especies extra fuera del rango (iniciales de Hoenn para la escena del profesor). */
   extraSpecies: ['SPECIES_TREECKO', 'SPECIES_TORCHIC', 'SPECIES_MUDKIP'],
   maps: [
+    'InsideOfTruck',
     'LittlerootTown',
     'Route101',
     'LittlerootTown_BrendansHouse_1F',

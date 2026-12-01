@@ -23,6 +23,12 @@
     "frameHeight": 32,
     "frames": 5
   },
+  "moving_box": {
+    "sprite": "field_props/moving_box.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
   "mudkip_doll": {
     "sprite": "field_props/mudkip_doll.png",
     "frameWidth": 16,

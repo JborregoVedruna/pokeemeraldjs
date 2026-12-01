@@ -1,0 +1,44 @@
+{
+  "id": "se_truck_unload",
+  "voicegroup": "rs_sfx_1",
+  "volume": 127,
+  "priority": 4,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      400000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 27,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        120
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        0,
+        71,
+        28,
+        6
+      ],
+      [
+        6,
+        0,
+        80,
+        28,
+        21
+      ]
+    ]
+  ]
+}

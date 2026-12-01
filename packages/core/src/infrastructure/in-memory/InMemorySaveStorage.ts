@@ -18,6 +18,8 @@ export class InMemorySaveStorage implements ISaveStoragePort {
       playTimeMs: d.player.playTimeMs,
       badges: d.player.badges.length,
       mapId: d.player.location.mapId,
+  gender: d.player.gender,
+  pokedex: d.player.flags.includes('FLAG_SYS_POKEDEX_GET') ? d.player.pokedex.caught.length : null,
     }));
   }
   async delete(slot: string): Promise<void> {

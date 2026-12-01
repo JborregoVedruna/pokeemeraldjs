@@ -4,7 +4,7 @@ import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { Direction } from '../../domain/world/Direction';
 import type { OverworldEngine, WildEncounter } from '../../domain/services/OverworldEngine';
 import type { DomainEvent } from '../../domain/events/DomainEvent';
-import { isObjectVisible, type MapObjectEvent, type WorldMap } from '../../domain/world/WorldMap';
+import { isObjectVisible, type MapId, type MapObjectEvent, type WorldMap } from '../../domain/world/WorldMap';
 import { TilePosition } from '../../domain/world/TilePosition';
 import { Collision } from '../../domain/world/TileBehavior';
 import type { GameSession } from '../session/GameSession';
@@ -102,8 +102,10 @@ export class MovePlayerUseCase {
         await this.renderer.play(blocked);
         return ok({ encounter: null, script: null, enteredMap: null });
       };
+      // MAP_DYNAMIC: el destino lo ha puesto un script (setdynamicwarp).
+      const dynamic = outcome.kind === 'warp' && outcome.destinationMap === ('MAP_DYNAMIC' as MapId) ? player.data.dynamicWarp ?? null : null;
       try {
-        next = await this.data.getMap(outcome.destinationMap);
+        next = await this.data.getMap(dynamic ? (dynamic.mapConstant as MapId) : outcome.destinationMap);
       } catch {
         this.events.publish({ type: 'game.error', code: 'map.unavailable', message: `El mapa ${outcome.destinationMap} todavía no está disponible` });
         return bump();
@@ -125,8 +127,10 @@ export class MovePlayerUseCase {
       this.events.publishAll(result.events);
       await this.renderer.playSequence(result.events);
 
-      const arrived = outcome.kind === 'warp'
-        ? this.overworld.arriveAtWarp(this.session.requirePlayer(), next, outcome.destinationWarpId)
+      const arrived = dynamic && dynamic.x !== null && dynamic.y !== null
+        ? this.session.requirePlayer().moveTo(next.id, TilePosition.of(dynamic.x, dynamic.y), this.session.requirePlayer().facing)
+        : outcome.kind === 'warp'
+        ? this.overworld.arriveAtWarp(this.session.requirePlayer(), next, dynamic?.warpId ?? outcome.destinationWarpId)
         : this.overworld.arriveViaConnection(this.session.requirePlayer(), next, outcome.direction, outcome.offset);
       this.session.player = arrived;
       if (outcome.kind === 'warp') await this.renderer.fadeOut(250);

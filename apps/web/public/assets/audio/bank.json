@@ -23334,6 +23334,1823 @@
         }
       ]
     },
+    "title": {
+      "offset": 0,
+      "voices": [
+        {
+          "type": "drums",
+          "group": "rs_drumset"
+        },
+        {
+          "type": "split",
+          "group": "piano_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 1,
+          "env": {
+            "attack": 1,
+            "decay": 1,
+            "sustain": 6,
+            "release": 2
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            0,
+            1,
+            2,
+            5,
+            8,
+            10,
+            13,
+            14,
+            15,
+            14,
+            12,
+            9,
+            6,
+            3,
+            1,
+            0,
+            0,
+            1,
+            2,
+            5,
+            8,
+            10,
+            13,
+            14,
+            15,
+            14,
+            12,
+            9,
+            6,
+            3,
+            1,
+            0
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            0,
+            4,
+            8,
+            12,
+            12,
+            10,
+            8,
+            6,
+            15,
+            15,
+            14,
+            13,
+            4,
+            3,
+            2,
+            1,
+            0,
+            4,
+            8,
+            12,
+            12,
+            10,
+            8,
+            6,
+            15,
+            15,
+            14,
+            13,
+            4,
+            3,
+            2,
+            1
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "sample",
+          "key": 60,
+          "pan": 0,
+          "sample": "DirectSoundWaveData_sc88pro_glockenspiel",
+          "fixed": false,
+          "reverse": false,
+          "env": {
+            "attack": 255,
+            "decay": 165,
+            "sustain": 51,
+            "release": 242
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "sample",
+          "key": 60,
+          "pan": 0,
+          "sample": "DirectSoundWaveData_sc88pro_tubular_bell",
+          "fixed": false,
+          "reverse": false,
+          "env": {
+            "attack": 255,
+            "decay": 165,
+            "sustain": 90,
+            "release": 216
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "sample",
+          "key": 60,
+          "pan": 0,
+          "sample": "DirectSoundWaveData_sc88pro_harp",
+          "fixed": false,
+          "reverse": false,
+          "env": {
+            "attack": 255,
+            "decay": 242,
+            "sustain": 51,
+            "release": 242
+          }
+        },
+        {
+          "type": "sample",
+          "key": 60,
+          "pan": 0,
+          "sample": "DirectSoundWaveData_sc88pro_timpani",
+          "fixed": false,
+          "reverse": false,
+          "env": {
+            "attack": 255,
+            "decay": 0,
+            "sustain": 180,
+            "release": 239
+          }
+        },
+        {
+          "type": "split",
+          "group": "strings_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "split",
+          "group": "trumpet_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "split",
+          "group": "tuba_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "split",
+          "group": "french_horn_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "sample",
+          "key": 60,
+          "pan": 0,
+          "sample": "DirectSoundWaveData_sc88pro_flute",
+          "fixed": false,
+          "reverse": false,
+          "env": {
+            "attack": 255,
+            "decay": 0,
+            "sustain": 255,
+            "release": 165
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 6,
+            "release": 2
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 6,
+            "release": 0
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            15,
+            13,
+            11,
+            9,
+            7,
+            5,
+            3,
+            1,
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            15,
+            13,
+            11,
+            9,
+            7,
+            5,
+            3,
+            1
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 1,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 4,
+            "release": 1
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 1,
+          "env": {
+            "attack": 1,
+            "decay": 2,
+            "sustain": 4,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            15,
+            15,
+            15,
+            15,
+            15,
+            14,
+            8,
+            6,
+            4,
+            3,
+            0,
+            3,
+            4,
+            6,
+            8,
+            14,
+            15,
+            15,
+            15,
+            15,
+            15,
+            14,
+            8,
+            6,
+            4,
+            3,
+            0,
+            3,
+            4,
+            6,
+            8,
+            14
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 3,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 6,
+            "release": 2
+          }
+        }
+      ]
+    },
     "surf": {
       "offset": 0,
       "voices": [
@@ -30477,6 +32294,1671 @@
             "attack": 0,
             "decay": 1,
             "sustain": 0,
+            "release": 0
+          }
+        }
+      ]
+    },
+    "route122": {
+      "offset": 0,
+      "voices": [
+        {
+          "type": "drums",
+          "group": "rs_drumset"
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 3,
+          "env": {
+            "attack": 0,
+            "decay": 2,
+            "sustain": 0,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 3,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 6,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 3,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 6,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 3,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 6,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "sample",
+          "key": 60,
+          "pan": 0,
+          "sample": "DirectSoundWaveData_sc88pro_timpani",
+          "fixed": false,
+          "reverse": false,
+          "env": {
+            "attack": 255,
+            "decay": 246,
+            "sustain": 0,
+            "release": 226
+          }
+        },
+        {
+          "type": "split",
+          "group": "strings_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "split",
+          "group": "trumpet_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "split",
+          "group": "tuba_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "split",
+          "group": "french_horn_keysplit",
+          "table": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "sample",
+          "key": 60,
+          "pan": 0,
+          "sample": "DirectSoundWaveData_sc88pro_flute",
+          "fixed": false,
+          "reverse": false,
+          "env": {
+            "attack": 255,
+            "decay": 127,
+            "sustain": 231,
+            "release": 127
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 2,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 0,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 7,
+            "release": 0
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            8,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            8,
+            10,
+            10,
+            10,
+            10,
+            10,
+            8,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            8
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 1
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 0,
+          "env": {
+            "attack": 0,
+            "decay": 1,
+            "sustain": 7,
+            "release": 0
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            8,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            8,
+            10,
+            10,
+            10,
+            10,
+            10,
+            8,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            8
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            0,
+            4,
+            8,
+            12,
+            12,
+            10,
+            8,
+            6,
+            15,
+            15,
+            14,
+            13,
+            4,
+            3,
+            2,
+            1,
+            0,
+            4,
+            8,
+            12,
+            12,
+            10,
+            8,
+            6,
+            15,
+            15,
+            14,
+            13,
+            4,
+            3,
+            2,
+            1
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 0
+          }
+        },
+        {
+          "type": "wave",
+          "key": 60,
+          "pan": 0,
+          "wave": [
+            0,
+            4,
+            8,
+            12,
+            12,
+            10,
+            8,
+            6,
+            15,
+            15,
+            14,
+            13,
+            4,
+            3,
+            2,
+            1,
+            0,
+            4,
+            8,
+            12,
+            12,
+            10,
+            8,
+            6,
+            15,
+            15,
+            14,
+            13,
+            4,
+            3,
+            2,
+            1
+          ],
+          "env": {
+            "attack": 0,
+            "decay": 7,
+            "sustain": 15,
+            "release": 1
+          }
+        },
+        {
+          "type": "square",
+          "key": 60,
+          "pan": 0,
+          "duty": 0,
+          "env": {
+            "attack": 0,
+            "decay": 0,
+            "sustain": 7,
             "release": 0
           }
         }
@@ -93637,6 +97119,7 @@
     "mus_route101",
     "mus_route104",
     "mus_route110",
+    "mus_route122",
     "mus_rustboro",
     "mus_sailing",
     "mus_school",
@@ -93644,6 +97127,7 @@
     "mus_slots_jackpot",
     "mus_slots_win",
     "mus_surf",
+    "mus_title",
     "mus_too_bad",
     "mus_trick_house",
     "mus_underwater",
@@ -93658,6 +97142,7 @@
     "mus_vs_wild",
     "se_ball",
     "se_ball_bounce_1",
+    "se_ball_open",
     "se_ball_throw",
     "se_bang",
     "se_boo",
@@ -93686,6 +97171,10 @@
     "se_shop",
     "se_super_effective",
     "se_switch",
+    "se_truck_door",
+    "se_truck_move",
+    "se_truck_stop",
+    "se_truck_unload",
     "se_unlock",
     "se_wall_hit"
   ],

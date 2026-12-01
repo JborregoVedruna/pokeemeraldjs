@@ -150,18 +150,19 @@ export const mapsExtractor: Extractor = {
 
       const resolveMap = (constant: string): string => {
         const n = mapNames.get(constant);
-        if (!n) warnings.push(`${name}: mapa destino desconocido ${constant}`);
+        if (!n && constant !== 'MAP_DYNAMIC') warnings.push(`${name}: mapa destino desconocido ${constant}`);
         return n ?? constant;
       };
       const warps: Warp[] = raw.warp_events.map((w) => ({
         at: { x: w.x, y: w.y },
         destinationMap: resolveMap(w.dest_map) as Warp['destinationMap'],
-        destinationWarpId: Number(w.dest_warp_id),
+        // WARP_ID_DYNAMIC (MAP_DYNAMIC): el destino lo pone setdynamicwarp.
+        destinationWarpId: Number.isFinite(Number(w.dest_warp_id)) ? Number(w.dest_warp_id) : 0,
       }));
       const connections: MapConnection[] = (raw.connections ?? [])
         .filter((c) => ['up', 'down', 'left', 'right'].includes(c.direction))
         .map((c) => ({ direction: c.direction as Direction, mapId: resolveMap(c.map) as MapConnection['mapId'], offset: c.offset }));
-      for (const w of warps) if (!(INITIAL_SCOPE.maps as readonly string[]).includes(w.destinationMap)) warnings.push(`${name}: warp a ${w.destinationMap} (no exportado todavía)`);
+      for (const w of warps) if (w.destinationMap !== 'MAP_DYNAMIC' && !(INITIAL_SCOPE.maps as readonly string[]).includes(w.destinationMap)) warnings.push(`${name}: warp a ${w.destinationMap} (no exportado todavía)`);
 
       // Entrenador de cada script: el primer trainerbattle* tras su etiqueta en scripts.inc.
       const scriptsFile = join(ctx.source.root, SOURCE_PATHS.mapsDir, name, 'scripts.inc');

@@ -78,6 +78,8 @@ export interface PlayerStateData {
   readonly lastDailyUpdate?: number;
   /** El anciano del Centro Pokémon de Mauville. */
   readonly oldMan?: OldManState;
+  /** Destino de los warps MAP_DYNAMIC (setdynamicwarp): mapa (MAP_*) y warp o casilla. */
+  readonly dynamicWarp?: { readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null };
   /** Objeto clave registrado (botón SELECT). */
   readonly registeredItem?: string | null;
   /** Polvo de bayas (del Machaca Bayas) y mejores velocidades por número de jugadores (2..5). */

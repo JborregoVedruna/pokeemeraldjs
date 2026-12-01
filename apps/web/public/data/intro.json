@@ -1,0 +1,125 @@
+{
+  "copyright": "intro/copyright.png",
+  "title": {
+    "rayquaza": "intro/title_rayquaza.png",
+    "markings": "intro/title_markings.png",
+    "clouds": "intro/title_clouds.png",
+    "logo": "intro/title_logo.png",
+    "version": "intro/title_version.png",
+    "pressStart": "intro/title_press_start.png",
+    "copyright": "intro/title_copyright.png",
+    "music": "mus_title"
+  },
+  "mainMenu": {
+    "background": [
+      139,
+      148,
+      255
+    ],
+    "window": [
+      255,
+      255,
+      255
+    ]
+  },
+  "birch": {
+    "background": "intro/birch_bg.png",
+    "platform": "intro/birch_platform.png",
+    "birch": "intro/birch.png",
+    "players": {
+      "male": "intro/brendan.png",
+      "female": "intro/may.png"
+    },
+    "lotad": "SPECIES_LOTAD",
+    "music": "mus_route122",
+    "texts": {
+      "welcome": "Hi! Sorry to keep you waiting!\\pWelcome to the world of POKéMON!\\pMy name is BIRCH.\\pBut everyone calls me the POKéMON\\nPROFESSOR.\\p",
+      "thisIsAPokemon": "This is what we call a “POKéMON.”\\p",
+      "mainSpeech": "This world is widely inhabited by\\ncreatures known as POKéMON.\\pWe humans live alongside POKéMON,\\nat times as friendly playmates, and\\lat times as cooperative workmates.\\pAnd sometimes, we band together\\nand battle others like us.\\pBut despite our closeness, we don't\\nknow everything about POKéMON.\\pIn fact, there are many, many\\nsecrets surrounding POKéMON.\\pTo unravel POKéMON mysteries,\\nI've been undertaking research.\\lThat's what I do.\\p",
+      "andYouAre": "And you are?",
+      "boyOrGirl": "Are you a boy?\\nOr are you a girl?",
+      "whatsYourName": "All right.\\nWhat's your name?",
+      "soItsPlayer": "So it's {PLAYER}{KUN}?",
+      "yourePlayer": "Ah, okay!\\pYou're {PLAYER}{KUN} who's moving to my\\nhometown of LITTLEROOT.\\lI get it now!\\p",
+      "areYouReady": "All right, are you ready?\\pYour very own adventure is about\\nto unfold.\\pTake courage, and leap into the\\nworld of POKéMON where dreams,\\ladventure, and friendships await!\\pWell, I'll be expecting you later.\\nCome see me in my POKéMON LAB.\\p"
+    },
+    "presetNames": {
+      "male": [
+        "STU",
+        "MILTON",
+        "TOM",
+        "KENNY",
+        "REID",
+        "JUDE",
+        "JAXSON",
+        "EASTON",
+        "WALKER",
+        "TERU",
+        "JOHNNY",
+        "BRETT",
+        "SETH",
+        "TERRY",
+        "CASEY",
+        "DARREN",
+        "LANDON",
+        "COLLIN",
+        "STANLEY",
+        "QUINCY"
+      ],
+      "female": [
+        "KIMMY",
+        "TIARA",
+        "BELLA",
+        "JAYLA",
+        "ALLIE",
+        "LIANNA",
+        "SARA",
+        "MONICA",
+        "CAMILA",
+        "AUBREE",
+        "RUTHIE",
+        "HAZEL",
+        "NADINE",
+        "TANJA",
+        "YASMIN",
+        "NICOLA",
+        "LILLIE",
+        "TERRA",
+        "LUCY",
+        "HALIE"
+      ]
+    }
+  },
+  "truck": {
+    "map": "InsideOfTruck",
+    "sounds": {
+      "move": "se_truck_move",
+      "stop": "se_truck_stop",
+      "unload": "se_truck_unload",
+      "door": "se_truck_door"
+    },
+    "boxes": [
+      1,
+      2,
+      3
+    ],
+    "door": {
+      "x": 4,
+      "ys": [
+        1,
+        2,
+        3
+      ],
+      "closed": [
+        525,
+        533,
+        541
+      ],
+      "open": [
+        520,
+        528,
+        536
+      ]
+    }
+  }
+}

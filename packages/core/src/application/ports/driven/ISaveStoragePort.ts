@@ -15,6 +15,9 @@ export interface SaveSlotSummary {
   readonly playTimeMs: number;
   readonly badges: number;
   readonly mapId: string;
+  /** Para el menú principal: color del texto y POKéDEX (capturados; null sin POKéDEX). */
+  readonly gender?: 'male' | 'female';
+  readonly pokedex?: number | null;
 }
 
 /** Driven port de persistencia (LocalStorage / IndexedDB en el navegador, memoria en tests). */

@@ -1,7 +1,6 @@
-import { VirtualPad, createPhaserGame, openMenu, setLastSlot } from '@pokejs/adapters-phaser';
+import { VirtualPad, createPhaserGame, openMenu, playTruckIntro, setLastSlot } from '@pokejs/adapters-phaser';
 import {
   InMemoryEventPublisher,
-  ItemId,
   MapId,
   SystemClock,
   createGameApplication,
@@ -17,53 +16,23 @@ import { openSaveStorage } from './adapters/IndexedDbSaveStorage';
 import { bindTouchControls } from './touchControls';
 
 /**
- * Partida nueva: empieza en Littleroot, delante de casa, justo después de
- * conocer al rival (el camión, el reloj y la visita a la casa de al lado ya han
- * pasado). Desde aquí la historia la llevan los scripts del juego: la gemela
- * pide ir a ayudar a Birch, en la Ruta 101 se le rescata y se elige el primer
- * Pokémon. Con chico la casa propia es la de Brendan y el rival es May; con
- * chica, al revés.
+ * Partida nueva tal como la crea el original (NewGameInitData + WarpToTruck): 3000 de
+ * dinero, mochila vacía y dentro del camión de la mudanza. Desde ahí la historia la
+ * llevan los scripts: al bajar del camión se llega a Villa Raíz (casa de Brendan con
+ * chico, de May con chica) y empieza la escena con mamá.
  */
-const newGameFor = ({ gender, name }: { readonly gender: 'male' | 'female'; readonly name: string }): NewGameInput => {
-  const male = gender === 'male';
-  const own = male ? 'BRENDANS' : 'MAYS';
-  const rival = male ? 'MAYS' : 'BRENDANS';
-  return {
-    playerName: name,
-    gender,
-    mapId: MapId('LittlerootTown'),
-    // Delante de la puerta de casa (5,8 la de Brendan; 14,8 la de May).
-    position: { x: male ? 5 : 14, y: 9 },
-    facing: 'down',
-    starter: null,
-    vars: {
-      VAR_LITTLEROOT_INTRO_STATE: 7,
-      VAR_LITTLEROOT_TOWN_STATE: 1,
-      VAR_LITTLEROOT_RIVAL_STATE: 3,
-      // Ya se ha visitado la casa del rival (la variable lleva el nombre del protagonista).
-      [male ? 'VAR_LITTLEROOT_HOUSES_STATE_BRENDAN' : 'VAR_LITTLEROOT_HOUSES_STATE_MAY']: 2,
-    },
-    extraFlags: [
-      'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK',
-      'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK',
-      'FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1',
-      'FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2',
-      'FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_BEDROOM_MOM',
-      // En casa propia no están la madre ni el hermano del rival…
-      `FLAG_HIDE_LITTLEROOT_TOWN_${own}_HOUSE_RIVAL_MOM`,
-      `FLAG_HIDE_LITTLEROOT_TOWN_${own}_HOUSE_RIVAL_SIBLING`,
-      // …ni en casa del rival la madre del jugador; y la Poké Ball del cuarto del rival ya no está.
-      `FLAG_HIDE_LITTLEROOT_TOWN_${rival}_HOUSE_MOM`,
-      `FLAG_HIDE_LITTLEROOT_TOWN_${rival}_HOUSE_2F_POKE_BALL`,
-      // Huecos de decoración de los dormitorios (vacíos al empezar).
-      ...Array.from({ length: 14 }, (_, i) => `FLAG_DECORATION_${i + 1}`),
-    ],
-    items: [
-      { itemId: ItemId('poke_ball'), quantity: 5 },
-      { itemId: ItemId('potion'), quantity: 3 },
-    ],
-  };
-};
+const newGameFor = ({ gender, name }: { readonly gender: 'male' | 'female'; readonly name: string }): NewGameInput => ({
+  playerName: name,
+  gender,
+  // Como en el original (WarpToTruck): dentro del camión de la mudanza, en el centro del mapa (5×5).
+  mapId: MapId('InsideOfTruck'),
+  position: { x: 2, y: 2 },
+  facing: 'down',
+  starter: null,
+  money: 3000,
+  // Huecos de decoración de los dormitorios (vacíos al empezar).
+  extraFlags: Array.from({ length: 14 }, (_, i) => `FLAG_DECORATION_${i + 1}`),
+});
 
 /**
  * Composition root del navegador: crea los adaptadores concretos, los inyecta en el
@@ -165,6 +134,9 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
   const profile = await openMenu(phaser.game, { kind: 'newgame' });
   const started = await app.commands.dispatch({ type: 'game.new', options: newGameFor(profile) });
   if (!started.ok) console.error('[pokejs] No se pudo empezar la partida:', started.error.message);
+  // El camión arranca, frena y abre la puerta (ExecuteTruckSequence).
+  const intro = await app.queries.intro().catch(() => null);
+  if (started.ok && intro) await playTruckIntro(phaser.game, intro.truck);
 
   return app;
 };

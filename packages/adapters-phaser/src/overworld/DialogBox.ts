@@ -101,7 +101,7 @@ export class DialogBox {
       else if (button === 'b') this.menu.cancel();
       return true;
     }
-    if (!this.isActive) return false;
+    if (!this.isActive || this.passThrough) return false;
     if (button === 'a' || button === 'b') {
       if (this.typing) this.finishTyping();
       else if (this.waitingA) {
@@ -272,6 +272,17 @@ export class DialogBox {
     this.typing = null;
     this.text.setText(typing.full);
     typing.resolve();
+  }
+
+  /** Con el texto a la vista, deja pasar los botones a quien los espere (un menú propio de la pantalla). */
+  private passThrough = false;
+  setPassThrough(on: boolean): void {
+    this.passThrough = on;
+  }
+
+  /** Espera A o B con el texto ya escrito (sin cerrar el cuadro). */
+  waitForButton(): Promise<void> {
+    return this.waitForA();
   }
 
   private waitForA(): Promise<void> {

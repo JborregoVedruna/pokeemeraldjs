@@ -675,6 +675,16 @@ export class ScriptEngine {
             x: cmd.args.length >= 3 ? value(a1) : null,
             y: cmd.args.length >= 3 ? value(a2) : null,
           });
+        case 'setdynamicwarp':
+          player = player.with({
+            dynamicWarp: {
+              mapConstant: String(a0),
+              warpId: cmd.args.length === 2 ? value(a1) : null,
+              x: cmd.args.length >= 3 ? value(cmd.args[cmd.args.length - 2]) : null,
+              y: cmd.args.length >= 3 ? value(cmd.args[cmd.args.length - 1]) : null,
+            },
+          });
+          continue;
         case 'giverandomberry': {
           const berry = (arg: ScriptArg | undefined) => `${String(arg ?? '').replace(/^BERRY_ID_/, '').toLowerCase()}_berry`;
           return finish({ kind: 'random_berry', from: berry(a0), to: berry(a1) });

@@ -632,8 +632,19 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
   pantallas táctiles aparece encima el mando (cruceta, A, B, START, SELECT); en ordenador se juega con el teclado
   (flechas o WASD, ver `input/KeyMap.ts`).
 - Todo lo demás está dentro del canvas, en `MenuScene` y `adapters-phaser/src/menus`, como en Esmeralda:
-  - **Título**: PULSA START, CONTINUAR (con los datos de la partida; con varias ranuras se elige cuál, o se borra),
-    NUEVA PARTIDA (chico o chica y el nombre) y OPCIONES.
+  - **Arranque** (`menus/TitleScreen.ts`, datos de `data/intro.json` y `assets/intro/` del extractor `intro`):
+    pantalla de copyright; pantalla de título como `title_screen.c` (el logo sobre blanco con sus brillos, baja
+    "EMERALD VERSION", sube el logo, Rayquaza con las marcas que laten, las nubes que se desplazan, PRESS START
+    parpadeando, `mus_title`); menú principal como `main_menu.c` (fondo azul, una ventana por opción, lo no elegido
+    oscurecido; CONTINUAR con jugador, tiempo, POKéDEX y medallas; B vuelve al título; con varias ranuras se elige
+    cuál, o se borra).
+  - **Presentación de Birch**: plataforma que se ilumina y se desplaza, Birch, Lotad saliendo de su Poké Ball,
+    `mus_route122`, chico/chica (el sprite cambia al mover el cursor), nombre (por defecto uno de la lista del
+    original), confirmación y el protagonista encogiendo.
+  - **Camión** (`OverworldScene.playTruckIntro`, como `ExecuteTruckSequence`): la partida nueva empieza dentro del
+    camión (`InsideOfTruck`, 3000 de dinero, mochila vacía); puerta cerrada, negro, arranca, la imagen y las cajas
+    botan, frena, descargan y se abre la puerta. Al salir, `setdynamicwarp` + los warps `MAP_DYNAMIC` llevan a Villa
+    Raíz delante de la casa propia, y siguen los scripts originales (mamá, la casa, el reloj, la tele…).
   - **Menú START**: POKéDEX, POKéMON, MOCHILA, POKéNAV (cuando se tienen), la ficha del jugador, GUARDAR, OPCIONES
     y SALIR.
   - **Equipo**: el primero en grande y los demás en filas; DATOS (tres páginas), movimientos de campo y CAMBIAR.
@@ -644,3 +655,15 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
     (mapa y MATCH CALL) y el **sistema de frases**.
 - Cuando se usa algo que pasa en el mundo (un movimiento de campo, la bici, una piedra evolutiva), el menú se aparta
   mientras dura y vuelve después.
+
+## Crianza y guardería (FASE 14) — planificada, sin empezar
+
+Lo previsto para la fase: guardería de la Ruta 117, compatibilidad, huevos (movimientos heredados, naturaleza, IV) y
+eclosión al caminar. Además, en esta misma fase hay que terminar el arranque del juego:
+
+- **Película de introducción** (`intro.c`): las escenas que el original pone entre el copyright y la pantalla de
+  título, con su música; cualquier botón la salta y lleva al título.
+- **Pantalla para poner el reloj en hora** (el reloj de pared del cuarto, al empezar la partida): se muestra y se
+  puede editar como en el original, pero sale ya con la hora del ordenador o del móvil.
+- **Pantalla de nombre del original** (`naming_screen.c`), en lugar del teclado genérico que se usa ahora.
+- **El título vuelve al copyright** cuando acaba su música, como en el original.

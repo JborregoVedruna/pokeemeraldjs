@@ -110968,9 +110968,268 @@
           "args": []
         }
       ]
+    },
+    "InsideOfTruck_EventScript_SetIntroFlags": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_MAP_NAME_POPUP"
+          ]
+        },
+        {
+          "op": "checkplayergender",
+          "args": []
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "MALE",
+            "InsideOfTruck_EventScript_SetIntroFlagsMale"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "FEMALE",
+            "InsideOfTruck_EventScript_SetIntroFlagsFemale"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "InsideOfTruck_EventScript_SetIntroFlagsFemale": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setrespawn",
+          "args": [
+            "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LITTLEROOT_INTRO_STATE",
+            2
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_MOM"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_SIBLING"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_2F_POKE_BALL"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+            1
+          ]
+        },
+        {
+          "op": "setdynamicwarp",
+          "args": [
+            "LittlerootTown",
+            12,
+            10
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "InsideOfTruck_EventScript_SetIntroFlagsMale": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setrespawn",
+          "args": [
+            "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LITTLEROOT_INTRO_STATE",
+            1
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_SIBLING"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F_POKE_BALL"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN",
+            1
+          ]
+        },
+        {
+          "op": "setdynamicwarp",
+          "args": [
+            "LittlerootTown",
+            3,
+            10
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "InsideOfTruck_EventScript_MovingBox": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "InsideOfTruck_Text_BoxPrintedWithMonLogo",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "InsideOfTruck_Text_BoxPrintedWithMonLogo": {
+      "kind": "text",
+      "text": "The box is printed with a POKéMON logo.\\pIt's a POKéMON brand moving and\\ndelivery service."
+    },
+    "InsideOfTruck_OnResume": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setstepcallback",
+          "args": [
+            5
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "InsideOfTruck_OnLoad": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmetatile",
+          "args": [
+            4,
+            1,
+            520,
+            0
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            4,
+            2,
+            528,
+            0
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            4,
+            3,
+            536,
+            0
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
     }
   },
   "mapScripts": {
+    "InsideOfTruck": {
+      "onTransition": null,
+      "onLoad": "InsideOfTruck_OnLoad",
+      "onResume": "InsideOfTruck_OnResume",
+      "onFrame": [],
+      "onWarpInto": []
+    },
     "LittlerootTown": {
       "onTransition": "LittlerootTown_OnTransition",
       "onLoad": null,

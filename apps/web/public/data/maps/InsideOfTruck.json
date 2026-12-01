@@ -1,0 +1,349 @@
+{
+  "id": "InsideOfTruck",
+  "name": "InsideOfTruck",
+  "width": 5,
+  "height": 5,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 4,
+        "y": 1
+      },
+      "destinationMap": "MAP_DYNAMIC",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "destinationMap": "MAP_DYNAMIC",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 4,
+        "y": 3
+      },
+      "destinationMap": "MAP_DYNAMIC",
+      "destinationWarpId": 0
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "localIdName": "LOCALID_TRUCK_BOX_TOP",
+      "at": {
+        "x": 0,
+        "y": 0
+      },
+      "graphicsId": "moving_box",
+      "facing": "down",
+      "scriptId": "InsideOfTruck_EventScript_MovingBox"
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "localIdName": "LOCALID_TRUCK_BOX_BOTTOM_L",
+      "at": {
+        "x": 0,
+        "y": 3
+      },
+      "graphicsId": "moving_box",
+      "facing": "down",
+      "scriptId": "InsideOfTruck_EventScript_MovingBox"
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "localIdName": "LOCALID_TRUCK_BOX_BOTTOM_R",
+      "at": {
+        "x": 2,
+        "y": 3
+      },
+      "graphicsId": "moving_box",
+      "facing": "down",
+      "scriptId": "InsideOfTruck_EventScript_MovingBox"
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 3,
+        "y": 1
+      },
+      "scriptId": "InsideOfTruck_EventScript_SetIntroFlags",
+      "condition": {
+        "variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "value": 0
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 3,
+        "y": 2
+      },
+      "scriptId": "InsideOfTruck_EventScript_SetIntroFlags",
+      "condition": {
+        "variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "value": 0
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 3,
+        "y": 3
+      },
+      "scriptId": "InsideOfTruck_EventScript_SetIntroFlags",
+      "condition": {
+        "variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "value": 0
+      }
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 1,
+        "y": 0
+      },
+      "scriptId": "InsideOfTruck_EventScript_MovingBox",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 3,
+        "y": 4
+      },
+      "scriptId": "InsideOfTruck_EventScript_MovingBox",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 2,
+        "y": 3
+      },
+      "scriptId": "InsideOfTruck_EventScript_MovingBox",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 0,
+        "y": 1
+      },
+      "scriptId": "InsideOfTruck_EventScript_MovingBox",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 0,
+        "y": 2
+      },
+      "scriptId": "InsideOfTruck_EventScript_MovingBox",
+      "facing": "any"
+    }
+  ],
+  "music": "mus_none",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "tall_grass",
+      "above": false
+    },
+    "520": {
+      "behavior": "arrow_warp",
+      "above": false
+    },
+    "528": {
+      "behavior": "arrow_warp",
+      "above": false
+    },
+    "536": {
+      "behavior": "arrow_warp",
+      "above": false
+    },
+    "544": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    513,
+    514,
+    515,
+    516,
+    517,
+    521,
+    522,
+    523,
+    524,
+    520,
+    529,
+    530,
+    531,
+    532,
+    528,
+    537,
+    538,
+    539,
+    540,
+    536,
+    545,
+    546,
+    547,
+    548,
+    544
+  ],
+  "regionName": "INSIDE OF TRUCK",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_INSIDE_OF_TRUCK",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/InsideOfTruck.tmj"
+}

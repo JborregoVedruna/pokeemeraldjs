@@ -155,17 +155,25 @@ export class MenuScene extends Phaser.Scene {
       if (app.session.openMenu) await app.commands.dispatch({ type: 'ui.close_menu', menu: 'start' });
     }
     const done = this.done;
+    // Se avisa cuando la escena ya está parada: así se puede abrir otro menú justo después.
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => done(result), 0));
     this.scene.stop();
-    done(result);
   }
 
+  /** Cargas en serie: si ya hay una en marcha se espera a que acabe antes de añadir más. */
+  private loading: Promise<void> = Promise.resolve();
   private loadOnce(enqueue: () => void): Promise<void> {
-    enqueue();
-    if (this.load.list.size === 0 && !this.load.isLoading()) return Promise.resolve();
-    return new Promise((resolve) => {
-      this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
-      this.load.start();
-    });
+    const run = async (): Promise<void> => {
+      if (this.load.isLoading()) await new Promise<void>((resolve) => this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve()));
+      enqueue();
+      if (this.load.list.size === 0) return;
+      await new Promise<void>((resolve) => {
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.load.start();
+      });
+    };
+    this.loading = this.loading.then(run, run);
+    return this.loading;
   }
 }
 

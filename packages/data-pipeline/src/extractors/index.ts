@@ -15,6 +15,7 @@ import { easyChatExtractor } from './easyChat';
 import { decorationsExtractor } from './decorations';
 import { trainersExtractor } from './trainers';
 import { typeChartExtractor } from './typeChart';
+import { introExtractor } from './intro';
 
 /**
  * Orden relevante: los mapas declaran las especies de sus encuentros,
@@ -30,6 +31,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   typeChartExtractor,
   newGameExtractor,
   gameConfigExtractor,
+  introExtractor,
   itemsExtractor,
   berriesExtractor,
   // Después de los mapas: sprites de los objetos inanimados que aparecen en ellos.

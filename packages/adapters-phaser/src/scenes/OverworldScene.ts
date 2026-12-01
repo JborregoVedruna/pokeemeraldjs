@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { GameCornerView, IntroData, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { MENU_BLOCKING_KEY } from './MenuScene';
 import {
@@ -90,6 +90,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private bikeMode: 'mach_bike' | 'acro_bike' | null = null;
   /** Objetos inanimados con hoja propia (árbol cortable, roca, canto rodado…), por graphicsId. */
   private props: Readonly<Record<string, FieldPropSprite>> | null = null;
+  /** Mapa dibujado ahora mismo. */
+  private shownMap: WorldMap | null = null;
+  /** Escena automática en curso (camión): el jugador no tiene el control. */
+  private cutscene = false;
 
   constructor() {
     super({ key: SCENE_KEYS.overworld });
@@ -123,7 +127,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   /** ¿Hay un menú del juego encima (y no está dejando paso al mundo)? */
   private menuBlocking(): boolean {
-    return this.registry.get(MENU_BLOCKING_KEY) === true;
+    return this.cutscene || this.registry.get(MENU_BLOCKING_KEY) === true;
   }
 
   override update(_time: number, delta: number): void {
@@ -158,6 +162,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
 
     this.clearMap();
+    this.shownMap = map;
     const tilemap = this.make.tilemap({ key: mapKey });
     const tileset = tilemap.addTilesetImage(tilesetInfo.name, imageKey);
     if (!tileset) throw new Error(`No se pudo crear el tileset ${tilesetInfo.name}`);
@@ -620,6 +625,114 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
   }
 
+  /**
+   * Secuencia del camión de la mudanza al empezar partida (ExecuteTruckSequence y
+   * Task_Truck1-3 de field_special_scene.c): puerta cerrada, pantalla en negro, el
+   * camión arranca, la imagen y las cajas botan, frena, descargan y se abre la puerta.
+   */
+  playTruckIntro(truck: IntroData['truck']): Promise<void> {
+    const map = this.shownMap;
+    if (!map) return Promise.resolve();
+    const door = (open: boolean): void =>
+      this.paintMetatiles(truck.door.ys.map((y, i) => {
+        const metatile = (open ? truck.door.open : truck.door.closed)[i] ?? 0;
+        return { x: truck.door.x, y, metatile, impassable: false, above: map.data.metatiles?.[String(metatile)]?.above ?? false };
+      }));
+    // Las tres cajas que se mueven son objetos; su sprite va algo desplazado (BOXn_X/Y_OFFSET).
+    const REST = [[3, 3], [0, -3], [-3, 0]] as const;
+    const boxes = truck.boxes.map((id) => this.mapObjects.get(id) ?? null);
+    const base = boxes.map((b) => (b ? { x: b.x, y: b.y } : null));
+    const placeBoxes = (dx: number, dy: readonly number[]): void =>
+      boxes.forEach((b, i) => {
+        const at = base[i];
+        const rest = REST[i] ?? [0, 0];
+        if (b && at) b.setPosition(at.x + rest[0] - dx, at.y + rest[1] + (dy[i] ?? 0));
+      });
+    const boxY = (t: number): number => ((t + 120) % 180 === 0 ? -1 : 0);
+    const camY = (t: number): number => (t % 120 === 0 ? -1 : t % 10 <= 4 ? 1 : 0);
+    const HORIZONTAL = [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, -1, -1, -1, 0];
+    const cam = this.cameras.main;
+    const sound = (id: string): void => this.audio()?.playSound(id);
+
+    this.cutscene = true;
+    door(false);
+    placeBoxes(0, [0, 0, 0]);
+    cam.fadeOut(1, 0, 0, 0);
+    cam.stopFollow();
+    cam.useBounds = false;
+    const sx = cam.scrollX;
+    const sy = cam.scrollY;
+    const pan = (x: number, y: number): void => void cam.setScroll(sx + x, sy + y);
+
+    return new Promise((resolve) => {
+      let state = 0;
+      let timer = 0;
+      let bobbing = false; // Task_Truck1
+      let t1 = 0;
+      let braking: 0 | 2 | 3 = 0; // Task_Truck2 / Task_Truck3
+      let hTimer = 0;
+      let step = 0;
+      let vTimer = 0;
+      let acc = 0;
+      const finish = (): void => {
+        this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
+        cam.useBounds = true;
+        if (this.player) cam.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+        this.cutscene = false;
+        resolve();
+      };
+      const frame = (): boolean => {
+        switch (state) {
+          case 0:
+            if (++timer === 90) { timer = 0; bobbing = true; state = 1; sound(truck.sounds.move); }
+            break;
+          case 1:
+            if (++timer === 150) { cam.fadeIn(270, 0, 0, 0); timer = 0; state = 2; }
+            break;
+          case 2:
+            if (++timer > 300 && !cam.fadeEffect.isRunning) {
+              timer = 0; bobbing = false; braking = 2; hTimer = 0; step = 0; vTimer = 0; state = 3; sound(truck.sounds.stop);
+            }
+            break;
+          case 3:
+            if (braking === 0) { timer = 0; state = 4; }
+            break;
+          case 4:
+            if (++timer === 90) { sound(truck.sounds.unload); timer = 0; state = 5; }
+            break;
+          case 5:
+            if (++timer === 120) { door(true); sound(truck.sounds.door); placeBoxes(0, [0, 0, 0]); return true; }
+            break;
+        }
+        if (bobbing) {
+          placeBoxes(0, [boxY(t1 + 30) * 4, boxY(t1) * 2, boxY(t1) * 4]);
+          if (++t1 === 30000) t1 = 0;
+          pan(0, camY(t1));
+        } else if (braking) {
+          if (++hTimer > 5) { hTimer = 0; step++; }
+          if (braking === 2) vTimer++;
+          const dx = HORIZONTAL[step];
+          if (dx === undefined) { braking = 0; pan(0, 0); }
+          else {
+            const vertical = braking === 2;
+            if (dx === 2) braking = 3;
+            pan(dx, vertical ? camY(vTimer) : 0);
+            placeBoxes(dx, vertical ? [boxY(vTimer + 30) * 4, boxY(vTimer) * 2, boxY(vTimer) * 4] : [0, 0, 0]);
+          }
+        }
+        return false;
+      };
+      const onUpdate = (_time: number, delta: number): void => {
+        acc += delta;
+        while (acc >= FRAME_MS) {
+          acc -= FRAME_MS;
+          if (frame()) { finish(); return; }
+        }
+      };
+      this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+    });
+  }
+
   private actorOf(target: PresenterTarget): Actor | null {
     return target === 'player' ? this.player : (this.mapObjects.get(target) ?? null);
   }
@@ -923,3 +1036,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
   }
 }
+
+/** Lanza la secuencia del camión en el overworld (partida nueva en InsideOfTruck). */
+export const playTruckIntro = (game: Phaser.Game, truck: IntroData['truck']): Promise<void> =>
+  (game.scene.getScene(SCENE_KEYS.overworld) as OverworldScene).playTruckIntro(truck);

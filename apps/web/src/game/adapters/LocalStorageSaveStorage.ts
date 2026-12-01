@@ -29,6 +29,8 @@ export class LocalStorageSaveStorage implements ISaveStoragePort {
         playTimeMs: data.player.playTimeMs,
         badges: data.player.badges.length,
         mapId: data.player.location.mapId,
+  gender: data.player.gender,
+  pokedex: data.player.flags.includes('FLAG_SYS_POKEDEX_GET') ? data.player.pokedex.caught.length : null,
       });
     }
     return out;

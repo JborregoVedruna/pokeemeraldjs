@@ -22,6 +22,8 @@ const summarize = ({ slot, data }: StoredSave): SaveSlotSummary => ({
   playTimeMs: data.player.playTimeMs,
   badges: data.player.badges.length,
   mapId: data.player.location.mapId,
+  gender: data.player.gender,
+  pokedex: data.player.flags.includes('FLAG_SYS_POKEDEX_GET') ? data.player.pokedex.caught.length : null,
 });
 
 /** ISaveStoragePort sobre IndexedDB: varias ranuras, sin el límite de ~5 MB de LocalStorage. */

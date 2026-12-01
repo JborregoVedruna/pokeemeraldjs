@@ -9,7 +9,7 @@ const VOICEGROUP_DIR = 'sound/voicegroups';
 
 /** Música y efectos que usa el motor fuera de los scripts (combate, menús, overworld). */
 const ENGINE_SONGS = [
-  'mus_vs_wild', 'mus_victory_wild', 'mus_caught', 'mus_level_up', 'mus_heal', 'mus_obtain_item',
+  'mus_vs_wild', 'se_ball_open', 'mus_victory_wild', 'mus_caught', 'mus_level_up', 'mus_heal', 'mus_obtain_item',
   'se_select', 'se_wall_hit', 'se_ledge', 'se_door', 'se_exit', 'se_effective', 'se_super_effective',
   'se_not_effective', 'se_faint', 'se_ball_throw', 'se_ball', 'se_flee', 'se_save', 'se_pin',
   // Movimientos de campo: Corte y Golpe Roca (fldeff_cut.c, fldeff_rocksmash.c).
@@ -60,6 +60,12 @@ export const audioExtractor: Extractor = {
       for (const id of [config.field?.surfMusic, config.field?.pushSound, config.field?.flashSound]) if (id) wanted.add(id);
       for (const t of Object.values(config.specials.metatileTables)) if (t.sound) wanted.add(t.sound);
       for (const n of Object.values(config.specials.narrations)) if (n.fanfare) wanted.add(n.fanfare);
+    }
+    // Música y sonidos del comienzo (título, presentación de Birch, camión).
+    const introFile = join(ctx.dataDir, 'intro.json');
+    if (existsSync(introFile)) {
+      const intro = JSON.parse(readFileSync(introFile, 'utf8')) as { title: { music: string }; birch: { music: string }; truck: { sounds: Record<string, string> } };
+      for (const id of [intro.title.music, intro.birch.music, ...Object.values(intro.truck.sounds)]) if (id) wanted.add(id);
     }
     const trainersFile = join(ctx.dataDir, 'trainers.json');
     if (existsSync(trainersFile)) {

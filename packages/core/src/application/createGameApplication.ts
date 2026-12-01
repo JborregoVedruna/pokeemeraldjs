@@ -1,3 +1,4 @@
+import type { IntroData } from '../domain/config/Intro';
 import { PokenavService } from './pokenav/PokenavService';
 import { EvolutionService } from './pokemon/EvolutionService';
 import { waterScriptFor } from '../domain/world/FieldInteraction';
@@ -63,6 +64,8 @@ export interface GameQueries {
   regionMap(): Promise<RegionMapData | null>;
   /** Habilidad por id (nombre y descripción para la ficha del Pokémon). */
   ability(id: string): Promise<Ability | null>;
+  /** Comienzo del juego (título, presentación del profesor, camión), o null. */
+  intro(): Promise<IntroData | null>;
 }
 
 export interface GameApplication {
@@ -259,6 +262,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     listSaves: () => saves.list(),
     gameConfig: () => scripts.gameConfig(),
     regionMap: () => ports.data.getRegionMap().catch(() => null),
+    intro: () => (ports.data.getIntro ? ports.data.getIntro().catch(() => null) : Promise.resolve(null)),
     ability: (id) => ports.data.getAbility(AbilityId(id)).catch(() => null),
     player: () => session.player?.toJSON() ?? null,
     playTimeMs: () => {
