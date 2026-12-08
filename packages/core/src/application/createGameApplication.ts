@@ -24,10 +24,11 @@ import { ExecuteBattleTurnUseCase } from './use-cases/ExecuteBattleTurnUseCase';
 import { LoadGameUseCase } from './use-cases/LoadGameUseCase';
 import { MovePlayerUseCase } from './use-cases/MovePlayerUseCase';
 import { NewGameUseCase } from './use-cases/NewGameUseCase';
+import { HeldItemUseCase } from './use-cases/HeldItemUseCase';
 import { ReorderPartyUseCase } from './use-cases/ReorderPartyUseCase';
 import { ManageSavesUseCase } from './use-cases/ManageSavesUseCase';
 import { ScriptRunner } from './scripting/ScriptRunner';
-import type { SaveSlotSummary } from './ports/driven/ISaveStoragePort';
+import type { SaveData, SaveSlotSummary } from './ports/driven/ISaveStoragePort';
 import type { PlayerStateData } from '../domain/player/PlayerState';
 import { SaveGameUseCase } from './use-cases/SaveGameUseCase';
 import { UpdateWorldUseCase } from './use-cases/UpdateWorldUseCase';
@@ -54,6 +55,12 @@ export interface DomainServices {
 /** Consultas de solo lectura para la UI (no cambian el estado del juego). */
 export interface GameQueries {
   listSaves(): Promise<readonly SaveSlotSummary[]>;
+  /** La partida de una ranura tal cual (para exportarla a un JSON). */
+  exportSave(slot: string): Promise<SaveData | null>;
+  /** Textos del original por símbolo (strings-en.json), para la interfaz. */
+  strings(): Promise<Readonly<Record<string, string>>>;
+  /** Pantalla de nombre del original (disposición y textos). */
+  namingScreen(): Promise<{ readonly layout: unknown; readonly texts: Readonly<Record<string, string>> } | null>;
   /** Instantánea del jugador actual (o null si no hay partida). */
   player(): PlayerStateData | null;
   /** Tiempo de juego acumulado, incluido el de la sesión actual. */
@@ -93,7 +100,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     session, ports.data, ports.renderer, services.overworld, services.pokemonFactory, ports.random, ports.events,
     async (encounter, options) => (await startWildBattle.execute(encounter, options)).ok,
     ports.audio,
-    async (trainer) => (await startTrainerBattle.execute(trainer)).ok,
+    async (trainer, second) => (await startTrainerBattle.execute(trainer, second ?? null)).ok,
     ports.clock,
   );
   const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer);
@@ -107,6 +114,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events);
   const newGame = new NewGameUseCase(session, ports.data, services.pokemonFactory, ports.random, ports.events, ports.renderer, ports.clock, scripts);
   const reorderParty = new ReorderPartyUseCase(session, ports.events);
+  const heldItems = new HeldItemUseCase(session, ports.data, ports.events);
   const saves = new ManageSavesUseCase(ports.storage, ports.events);
   const loadGame = new LoadGameUseCase(session, ports.storage, ports.data, ports.events, ports.renderer, ports.clock, scripts);
 
@@ -119,6 +127,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (scripts.isRunning || session.suspendedScript) return ok(undefined);
     const bikeSpeed = session.bikeSpeed;
     lastMoveAt = ports.clock.now();
+    const stepsBefore = session.requirePlayer().stat('steps');
     const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false });
     if (!moved.ok) return moved;
     await scripts.afterStep(bikeSpeed);
@@ -133,6 +142,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       if (enteredMap === 'connection' && session.mode === 'overworld' && !session.suspendedScript) await scripts.checkCoordTrigger();
       return ok(undefined);
     }
+    // Pasos de la guardería y de los huevos (TryStartStepCountScript): si eclosiona uno, no hay encuentro.
+    if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.daycareStep())) return ok(undefined);
     // Los entrenadores que te ven tienen prioridad sobre los Pokémon salvajes.
     if (await scripts.checkTrainerSight()) return ok(undefined);
     if (encounter) return done(await startWildBattle.execute(encounter));
@@ -183,7 +194,16 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   });
   bus.register('game.new', async (c) => done(await newGame.execute(c.options)));
   bus.register('party.reorder', async (c) => reorderParty.execute(c.from, c.to));
+  bus.register('party.give_item', async (c) => {
+    const r = await heldItems.give(c.partyIndex, c.itemId);
+    return r.ok ? ok(undefined) : r;
+  });
+  bus.register('party.take_item', async (c) => {
+    const r = await heldItems.take(c.partyIndex);
+    return r.ok ? ok(undefined) : r;
+  });
   bus.register('game.delete_save', async (c) => saves.delete(c.slot));
+  bus.register('game.import_save', async (c) => saves.import(c.slot, c.data));
   bus.register('battle.submit_actions', async (c) => done(await battleTurn.execute({ kind: 'actions', actions: c.actions })));
   bus.register('battle.replace', async (c) => done(await battleTurn.execute({ kind: 'replacement', partyIndex: c.partyIndex })));
   const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
@@ -260,6 +280,9 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
 
   const queries: GameQueries = {
     listSaves: () => saves.list(),
+    exportSave: (slot) => saves.export(slot),
+    strings: () => ports.data.getStrings?.().catch(() => ({})) ?? Promise.resolve({}),
+    namingScreen: () => ports.data.getNamingScreen?.().catch(() => null) ?? Promise.resolve(null),
     gameConfig: () => scripts.gameConfig(),
     regionMap: () => ports.data.getRegionMap().catch(() => null),
     intro: () => (ports.data.getIntro ? ports.data.getIntro().catch(() => null) : Promise.resolve(null)),

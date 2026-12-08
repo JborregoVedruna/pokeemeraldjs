@@ -27,6 +27,28 @@ export interface IntroData {
     readonly texts: Readonly<Record<'welcome' | 'thisIsAPokemon' | 'mainSpeech' | 'andYouAre' | 'boyOrGirl' | 'whatsYourName' | 'soItsPlayer' | 'yourePlayer' | 'areYouReady', string>>;
     readonly presetNames: { readonly male: readonly string[]; readonly female: readonly string[] };
   };
+  /** Película de introducción (intro.c): imágenes (fondos y hojas de una columna), tiempos y destellos. */
+  readonly movie?: {
+    readonly music: { readonly intro: string; readonly battle: string };
+    readonly sounds: { readonly blast: string };
+    readonly images: Readonly<Record<string, string>>;
+    readonly frames: Readonly<Record<string, { readonly width: number; readonly height: number }>>;
+    /** TIMER_* de intro.c (fotogramas desde el comienzo de la escena). */
+    readonly timers: Readonly<Record<string, number>>;
+    readonly sparkleCoords: readonly (readonly [number, number])[];
+  };
+  /** Elección del inicial (la mochila de Birch). Coordenadas en píxeles salvo labelCoords (casillas). */
+  readonly starter?: {
+    readonly background: string;
+    /** 32×128: bola quieta, inclinada a la derecha, a la izquierda y la mano. */
+    readonly balls: string;
+    readonly circle: string;
+    readonly texts: { readonly inTrouble: string; readonly confirm: string };
+    readonly ballCoords: readonly (readonly [number, number])[];
+    readonly cursorCoords: readonly (readonly [number, number])[];
+    readonly labelCoords: readonly (readonly [number, number])[];
+    readonly monPosition: readonly [number, number];
+  };
   readonly truck: {
     readonly map: string;
     readonly sounds: Readonly<Record<'move' | 'stop' | 'unload' | 'door', string>>;

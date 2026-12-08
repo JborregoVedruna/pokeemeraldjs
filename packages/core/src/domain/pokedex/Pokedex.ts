@@ -22,8 +22,10 @@ export interface PokedexSummary {
  */
 export const pokedexSummary = (player: PlayerState, species: Iterable<Species>, ratingMax: number): PokedexSummary => {
   const byId = new Map([...species].map((s) => [s.id as string, s]));
-  const seen = new Set(player.data.pokedex.seen as readonly string[]);
-  const caught = new Set(player.data.pokedex.caught as readonly string[]);
+  // Una forma alternativa cuenta como su especie base.
+  const dexId = (id: string): string => (byId.get(id)?.baseSpecies as string | undefined) ?? id;
+  const seen = new Set((player.data.pokedex.seen as readonly string[]).map(dexId));
+  const caught = new Set((player.data.pokedex.caught as readonly string[]).map(dexId));
   const regional = (ids: Set<string>): number => [...ids].filter((id) => byId.get(id)?.regionalDex !== undefined).length;
   const ratingCaught = [...caught].filter((id) => {
     const s = byId.get(id);

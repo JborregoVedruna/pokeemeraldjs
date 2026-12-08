@@ -1,16 +1,24 @@
+import { text as tr } from '@pokejs/core';
 import Phaser from 'phaser';
-import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
-import { BattleMenu } from '../battle/BattleMenu';
+import { DEPTH, REGISTRY_KEYS } from '../constants';
 import type { InputSource } from '../input/KeyboardInput';
 import type { PadButton } from '../input/VirtualPad';
-import type { ListRequest, QuantityRequest } from '@pokejs/core';
+import type { BattleCatalog, ListRequest, NamingRequest, QuantityRequest } from '@pokejs/core';
+import { DialogMenu } from './DialogMenu';
 import { ListMenu } from './ListMenu';
 import { MoneyBox } from './MoneyBox';
-import { NameEntry } from './NameEntry';
+import { NameEntry, type NamingTarget } from './NameEntry';
 import { QuantityPicker } from './QuantityPicker';
 import { FRAMES_PER_CHAR, getOptions } from '../menus/settings';
+import { measureText, wrapText } from '../gba/GbaFonts';
+import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
 
-const BOX = { x: 4, y: SCREEN_HEIGHT - 46, width: SCREEN_WIDTH - 8, height: 42 } as const;
+/** Ventana del cuadro de diálogo (sStandardTextBox_WindowTemplates: 2,15 de 27×4 casillas). */
+const WINDOW = { left: 2, top: 15, width: 27, height: 4 } as const;
+const BOX = { x: WINDOW.left * 8, y: WINDOW.top * 8, width: WINDOW.width * 8, height: WINDOW.height * 8 } as const;
+/** sDownArrowYCoords: la flecha de "sigue" sube y baja. */
+const ARROW_Y = [0, 1, 2, 1] as const;
 /** Caracteres escritos por cada tic de la máquina de escribir (~60 por segundo). */
 const CHARS_PER_TICK = 1;
 const TICK_MS = 1000 / 60;
@@ -21,10 +29,9 @@ const TICK_MS = 1000 / 60;
  * por `handle` (teclado y mando virtual) o por el puntero.
  */
 export class DialogBox {
-  private readonly box: Phaser.GameObjects.Rectangle;
-  private readonly text: Phaser.GameObjects.Text;
-  private readonly arrow: Phaser.GameObjects.Text;
-  private readonly menu: BattleMenu;
+  private readonly box: GbaWindow;
+  private readonly text: GbaText;
+  private readonly arrow: Phaser.GameObjects.Image;
   private typing: { full: string; shown: number; timer: Phaser.Time.TimerEvent; resolve: () => void } | null = null;
   private waitingA: (() => void) | null = null;
   private nameEntry: NameEntry | null = null;
@@ -39,45 +46,47 @@ export class DialogBox {
   private overlay: { objects: Phaser.GameObjects.GameObject[]; resolve: () => void } | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.box = scene.add
-      .rectangle(BOX.x, BOX.y, BOX.width, BOX.height, 0xffffff)
-      .setOrigin(0)
-      .setStrokeStyle(2, 0x1d1d2b)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.ui)
-      .setVisible(false);
-    this.text = scene.add
-      .text(BOX.x + 8, BOX.y + 5, '', { fontFamily: 'monospace', fontSize: '10px', color: '#1d1d2b', wordWrap: { width: BOX.width - 20 }, lineSpacing: 3 })
+    this.box = new GbaWindow(scene, WINDOW, { frame: 'dialog', depth: DEPTH.ui }).setVisible(false);
+    this.text = new GbaText(scene, BOX.x, BOX.y + 1, '', { font: 'normal', colors: TEXT_COLORS.dark, wrapWidth: BOX.width })
       .setScrollFactor(0)
       .setDepth(DEPTH.ui + 1)
       .setVisible(false);
-    this.arrow = scene.add
-      .text(BOX.x + BOX.width - 12, BOX.y + BOX.height - 13, '▼', { fontFamily: 'monospace', fontSize: '8px', color: '#e76f51' })
-      .setScrollFactor(0)
-      .setDepth(DEPTH.ui + 1)
-      .setVisible(false);
-    scene.tweens.add({ targets: this.arrow, alpha: 0.2, duration: 400, yoyo: true, repeat: -1 });
-    this.menu = new BattleMenu(scene, DEPTH.ui + 10);
+    // La flecha se dibuja donde acaba el texto (TextPrinterDrawDownArrow, en currentX/currentY).
+    this.arrow = scene.add.image(0, 0, 'gba:down_arrow').setOrigin(0).setScrollFactor(0).setDepth(DEPTH.ui + 1).setVisible(false);
+    if (scene.textures.exists('gba:down_arrow')) this.arrow.setCrop(0, 0, 8, 16);
+    let arrowStep = 0;
+    scene.time.addEvent({
+      delay: (8 * 1000) / 60,
+      loop: true,
+      callback: () => {
+        arrowStep = (arrowStep + 1) % ARROW_Y.length;
+        const dy = ARROW_Y[arrowStep] ?? 0;
+        this.arrow.setCrop(0, dy, 8, 16);
+        this.arrow.setDisplayOrigin(0, dy);
+      },
+    });
     this.money = new MoneyBox(scene);
-    this.coins = new MoneyBox(scene, 'FICHAS', '', 34);
-    this.powder = new MoneyBox(scene, 'POLVO', '', 4);
+    this.coins = new MoneyBox(scene, 'coins');
+    this.powder = new MoneyBox(scene, 'powder');
     scene.input.on('pointerdown', () => {
       if (this.overlay) return this.closeOverlay();
-      if (!this.menu.isOpen && !this.nameEntry && !this.list && !this.quantity) this.handle('a');
+      if (!this.dialogMenu && !this.nameEntry && !this.list && !this.quantity) this.handle('a');
     });
   }
 
   /** ¿Está el cuadro (o un menú) en pantalla? Mientras lo esté, se queda con toda la entrada. */
   get isActive(): boolean {
-    return this.box.visible || this.menu.isOpen || this.nameEntry !== null || this.list !== null || this.quantity !== null || this.overlay !== null;
+    return this.box.visible || this.dialogMenu !== null || this.nameEntry !== null || this.list !== null || this.quantity !== null || this.overlay !== null;
   }
 
   /** Recibe una pulsación. Devuelve true si la ha consumido. */
   handle(button: PadButton, source: InputSource = 'pad'): boolean {
     if (this.capture?.(button)) return true;
     if (this.nameEntry) {
-      // El teclado físico escribe directamente (lo atiende la propia pantalla).
-      if (source === 'pad') this.nameEntry.handle(button);
+      // Las letras del teclado físico las escribe la propia pantalla (antes de llegar aquí); el resto de
+      // teclas (cruceta, A, B, START, SELECT) y el mando llegan como botones.
+      void source;
+      this.nameEntry.handle(button);
       return true;
     }
     if (this.overlay) {
@@ -92,13 +101,8 @@ export class DialogBox {
       this.quantity.handle(button);
       return true;
     }
-    if (this.menu.isOpen) {
-      if (button === 'up') this.menu.move(0, -1);
-      else if (button === 'down') this.menu.move(0, 1);
-      else if (button === 'left') this.menu.move(-1, 0);
-      else if (button === 'right') this.menu.move(1, 0);
-      else if (button === 'a') this.menu.confirm();
-      else if (button === 'b') this.menu.cancel();
+    if (this.dialogMenu) {
+      this.dialogMenu.handle(button);
       return true;
     }
     if (!this.isActive || this.passThrough) return false;
@@ -118,35 +122,78 @@ export class DialogBox {
   async show(pages: readonly string[], ask: 'none' | 'yesno', waitForButton = true): Promise<boolean> {
     this.open();
     for (let i = 0; i < pages.length; i++) {
-      await this.type(pages[i] ?? '');
-      const last = i === pages.length - 1;
-      if (last && ask === 'yesno') return this.yesNo();
-      if (last && !waitForButton) return true;
-      await this.waitForA();
+      // En el cuadro caben dos líneas: si la página tiene más (una línea larga que no cabe, o
+      // las que el original desplaza con \l), se avanza de línea en línea esperando A.
+      const lines = this.wrap(pages[i] ?? '');
+      const screens = Math.max(1, lines.length - 1);
+      for (let k = 0; k < screens; k++) {
+        const shown = lines.length <= 2 ? lines.join('\n') : `${lines[k] ?? ''}\n${lines[k + 1] ?? ''}`;
+        await this.type(shown, k === 0 ? 0 : (lines[k] ?? '').length + 1);
+        const last = i === pages.length - 1 && k === screens - 1;
+        if (last && ask === 'yesno') return this.yesNo();
+        if (last && !waitForButton) return true;
+        await this.waitForA();
+      }
     }
     return true;
+  }
+
+  /** Líneas que ocupa un texto en el cuadro (respeta los saltos y parte las que no caben). */
+  private wrap(page: string): string[] {
+    return wrapText('normal', page, BOX.width).split('\n').map((l) => l.replace(/\s+$/, '')).filter((l, i, all) => l.length > 0 || i < all.length - 1);
   }
 
   /**
    * Menú de opciones. Con `prompt` vacío se mantiene el mensaje que ya hay en el cuadro.
    * Devuelve el índice, o -1 si se cancela con B (solo si `cancellable`).
    */
-  async choose(prompt: string, options: readonly string[], settings: { readonly cancellable?: boolean; readonly initial?: number } = {}): Promise<number> {
+  async choose(
+    prompt: string,
+    options: readonly string[],
+    settings: {
+      readonly cancellable?: boolean;
+      readonly initial?: number;
+      readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+      readonly descriptions?: readonly string[];
+    } = {},
+  ): Promise<number> {
     if (prompt || !this.box.visible) {
       this.open();
       await this.type(prompt);
     }
     this.arrow.setVisible(false);
-    const longest = Math.max(...options.map((o) => o.length));
-    const width = Math.min(SCREEN_WIDTH - 8, Math.max(64, longest * 6 + 24));
-    const height = options.length * 14 + 10;
-    const index = await this.menu.open(
-      options.map((label) => ({ label })),
-      { x: SCREEN_WIDTH - width - 4, y: BOX.y - height - 2, width, height, columns: 1, rowHeight: 14 },
-      settings.cancellable ?? false,
-      settings.initial ?? 0,
-    );
-    return index ?? -1;
+    // Multichoice: a la derecha, encima del cuadro de diálogo (su marco empieza en la fila 14).
+    if (settings.window) {
+      const descriptions = settings.descriptions;
+      // La descripción de la opción marcada, en el cuadro (como el menú del PC).
+      const describe = descriptions ? (i: number): void => {
+        this.open();
+        this.text.setText(descriptions[i] ?? '');
+      } : undefined;
+      return this.runMenu(options, settings.window, settings.cancellable ?? false, settings.initial ?? 0, describe);
+    }
+    const width = Math.min(28, DialogMenu.widthFor(options));
+    const height = options.length * 2;
+    const top = Math.max(1, 13 - height);
+    return this.runMenu(options, { left: 29 - width, top, width, height }, settings.cancellable ?? false, settings.initial ?? 0);
+  }
+
+  private dialogMenu: DialogMenu | null = null;
+
+  private async runMenu(items: readonly string[], rect: { left: number; top: number; width: number; height: number }, cancellable: boolean, initial = 0, onChange?: (index: number) => void): Promise<number> {
+    this.dialogMenu?.cancel();
+    const menu = new DialogMenu(this.scene, items, rect, DEPTH.ui + 10, cancellable, initial, () => this.playSelect(), onChange);
+    this.dialogMenu = menu;
+    try {
+      return await menu.done;
+    } finally {
+      if (this.dialogMenu === menu) this.dialogMenu = null;
+    }
+  }
+
+  private playSelect(): void {
+    const audio = this.scene.registry.get(REGISTRY_KEYS.audio) as { playSfx?: (id: string) => void } | undefined;
+    audio?.playSfx?.('select');
   }
 
   /** Lista con desplazamiento (tienda, PC): la descripción de la fila marcada se ve en el cuadro. */
@@ -206,10 +253,13 @@ export class DialogBox {
     this.powder.show(amount);
   }
 
-  /** Pantalla de escribir un nombre. */
-  async askText(prompt: string, initial: string, maxLength: number): Promise<string> {
+  /** Pantalla de nombre del original (naming_screen.c) para el jugador, un Pokémon, una caja… */
+  async askText(prompt: string, initial: string, maxLength: number, naming?: NamingRequest): Promise<string> {
     this.close();
-    const entry = new NameEntry(this.scene, prompt, initial, maxLength);
+    void prompt;
+    if (!(await NameEntry.load(this.scene))) return initial;
+    const target = await this.namingTarget(naming ?? { kind: 'player' });
+    const entry = new NameEntry(this.scene, target, initial, maxLength);
     this.nameEntry = entry;
     try {
       return await entry.result();
@@ -219,11 +269,32 @@ export class DialogBox {
     }
   }
 
+  /** Icono de quien se nombra (sIconFunctions): el sprite del jugador, el icono del Pokémon o el del PC. */
+  private async namingTarget(naming: NamingRequest): Promise<NamingTarget> {
+    const catalog = this.scene.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
+    const icon =
+      naming.kind === 'mon' && naming.speciesId
+        ? { path: catalog?.species.get(naming.speciesId)?.sprites.icon, w: 32, h: 32 }
+        : naming.kind === 'box'
+          ? { path: 'naming_screen/pc_icon_off.png', w: 16, h: 24 }
+          : naming.kind === 'player' || naming.kind === 'rival'
+            ? { path: `characters/${(naming.playerGender ?? 'male') === 'male' ? 'brendan_normal' : 'may_normal'}.png`, w: 16, h: 32 }
+            : null;
+    if (icon?.path && !this.scene.textures.exists(`naming:icon:${icon.path}`)) {
+      this.scene.load.spritesheet(`naming:icon:${icon.path}`, icon.path, { frameWidth: icon.w, frameHeight: icon.h });
+      await new Promise<void>((resolve) => {
+        this.scene.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.scene.load.start();
+      });
+    }
+    return { ...naming, ...(icon?.path ? { iconPath: icon.path } : {}) };
+  }
+
   close(): void {
     this.typing?.timer.remove();
     this.typing = null;
     this.waitingA = null;
-    this.menu.close(null);
+    this.dialogMenu?.cancel();
     this.money.show(null);
     for (const o of [this.box, this.text, this.arrow]) o.setVisible(false);
   }
@@ -235,19 +306,14 @@ export class DialogBox {
     this.text.setVisible(true).setText('');
   }
 
+  /** CreateYesNoMenu de los scripts (yesnobox 20, 8): ventana 21,9 de 5×4; B es NO. */
   private async yesNo(): Promise<boolean> {
-    const index = await this.menu.open(
-      [{ label: 'SÍ' }, { label: 'NO' }],
-      { x: SCREEN_WIDTH - 52, y: BOX.y - 40, width: 48, height: 38, columns: 1, rowHeight: 14 },
-      true,
-    );
-    // B en una pregunta equivale a "NO", como en el original.
-    return index === 0;
+    return (await this.runMenu([tr('gText_Yes'), tr('gText_No')], { left: 21, top: 9, width: 5, height: 4 }, true)) === 0;
   }
 
-  private type(full: string): Promise<void> {
+  private type(full: string, alreadyShown = 0): Promise<void> {
     this.typing?.timer.remove();
-    this.text.setText('');
+    this.text.setText(full.slice(0, alreadyShown));
     this.arrow.setVisible(false);
     return new Promise((resolve) => {
       const timer = this.scene.time.addEvent({
@@ -261,7 +327,7 @@ export class DialogBox {
           if (typing.shown >= typing.full.length) this.finishTyping();
         },
       });
-      this.typing = { full, shown: 0, timer, resolve };
+      this.typing = { full, shown: alreadyShown, timer, resolve };
     });
   }
 
@@ -286,6 +352,10 @@ export class DialogBox {
   }
 
   private waitForA(): Promise<void> {
+    // Al final de la última línea escrita.
+    const lines = this.text.text.split('\n');
+    const last = lines[lines.length - 1] ?? '';
+    this.arrow.setPosition(BOX.x + measureText('normal', last), BOX.y + 1 + (lines.length - 1) * 16);
     this.arrow.setVisible(true);
     return new Promise((resolve) => {
       this.waitingA = resolve;

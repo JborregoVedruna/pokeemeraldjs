@@ -1,30 +1,35 @@
+import { text as tr } from '@pokejs/core';
 import Phaser from 'phaser';
 import type { IAudioPort, ListRequest } from '@pokejs/core';
-import { DEPTH, REGISTRY_KEYS, SCREEN_WIDTH } from '../constants';
+import { DEPTH, REGISTRY_KEYS } from '../constants';
+import { measureText } from '../gba/GbaFonts';
+import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
+import { ScrollArrow } from '../gba/ScrollArrow';
 import type { PadButton } from '../input/VirtualPad';
 
-const FONT = { fontFamily: 'monospace', fontSize: '10px', color: '#1d1d2b' } as const;
-const ROW_HEIGHT = 13;
-const VISIBLE_ROWS = 7;
-const WIDTH = 168;
+/** Filas visibles (16 px cada una) y ancho de la ventana en casillas. */
+const VISIBLE_ROWS = 6;
+const WIDTH = 14;
 
 /**
- * Lista con desplazamiento para tiendas y PC: cursor con la cruceta
- * (izquierda/derecha pasan página), A elige, B cancela; también con el
- * ratón o el dedo. Llama a `onHighlight` con la descripción de la fila
- * marcada para que el cuadro de diálogo la muestre.
+ * Lista con desplazamiento del original (ListMenu de list_menu.c) sobre el mapa, para el PC, las bayas, los
+ * destinos de VUELO…: ventana con marco a la derecha, cursor ▶, una fila de 16 px por opción con su valor
+ * alineado a la derecha y flechas de desplazamiento. Izquierda/derecha pasan página; la última fila es
+ * CANCELAR si se puede cancelar. `onHighlight` recibe la descripción de la fila marcada para el cuadro.
  */
 export class ListMenu {
-  private readonly objects: Phaser.GameObjects.GameObject[] = [];
-  private readonly labels: Phaser.GameObjects.Text[] = [];
-  private readonly values: Phaser.GameObjects.Text[] = [];
-  private readonly upArrow: Phaser.GameObjects.Text;
-  private readonly downArrow: Phaser.GameObjects.Text;
+  private readonly objects: { destroy(): void }[] = [];
+  private rowTexts: { destroy(): void }[] = [];
+  private readonly arrows: { up: ScrollArrow; down: ScrollArrow };
   private index: number;
   private top = 0;
   private resolve: ((index: number) => void) | null = null;
-  /** Fila 0 = SALIR (añadida al final si se puede cancelar), como en el original. */
   private readonly rows: { label: string; value: string; description: string; disabled: boolean; exit: boolean }[];
+  private readonly x: number;
+  private readonly y: number;
+  private readonly visible: number;
+  private readonly depth = DEPTH.ui + 30;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -32,35 +37,26 @@ export class ListMenu {
     private readonly onHighlight: (description: string) => void,
   ) {
     this.rows = request.rows.map((r) => ({ label: r.label, value: r.value ?? '', description: r.description ?? '', disabled: r.disabled ?? false, exit: false }));
-    if (request.cancellable ?? true) this.rows.push({ label: 'SALIR', value: '', description: '', disabled: false, exit: true });
+    if (request.cancellable ?? true) this.rows.push({ label: tr('gText_Cancel2'), value: '', description: '', disabled: false, exit: true });
     this.index = Math.max(0, Math.min(request.initial ?? 0, this.rows.length - 1));
-    const titleHeight = request.title ? ROW_HEIGHT : 0;
-    const visible = Math.min(VISIBLE_ROWS, this.rows.length);
-    const x = SCREEN_WIDTH - WIDTH - 4;
-    const y = 4;
-    const height = titleHeight + visible * ROW_HEIGHT + 10;
-    const add = <T extends Phaser.GameObjects.GameObject & { setScrollFactor(x: number): T; setDepth(d: number): T }>(o: T, depth = 0): T => {
-      o.setScrollFactor(0).setDepth(DEPTH.ui + 30 + depth);
-      this.objects.push(o);
-      return o;
-    };
-    add(scene.add.rectangle(x, y, WIDTH, height, 0xf8f8f0).setOrigin(0).setStrokeStyle(2, 0x5a5a8a).setInteractive());
-    if (request.title) add(scene.add.text(x + 8, y + 5, request.title, { ...FONT, fontStyle: 'bold' }), 1);
-    for (let i = 0; i < visible; i++) {
-      const rowY = y + 5 + titleHeight + i * ROW_HEIGHT;
-      const label = add(scene.add.text(x + 6, rowY, '', FONT).setInteractive({ useHandCursor: true }), 1);
-      const value = add(scene.add.text(x + WIDTH - 8, rowY, '', FONT).setOrigin(1, 0), 1);
-      label.on('pointerdown', () => {
-        this.select(this.top + i);
-        this.confirm();
-      });
-      this.labels.push(label);
-      this.values.push(value);
-    }
-    this.upArrow = add(scene.add.text(x + WIDTH / 2, y - 2, '▲', { ...FONT, fontSize: '8px', color: '#e76f51' }).setOrigin(0.5, 0), 1);
-    this.downArrow = add(scene.add.text(x + WIDTH / 2, y + height - 7, '▼', { ...FONT, fontSize: '8px', color: '#e76f51' }).setOrigin(0.5, 0), 1);
+    this.visible = Math.min(VISIBLE_ROWS, this.rows.length);
+    const titleRows = request.title ? 1 : 0;
+    // Ancho según el texto más largo (sin pasar de la pantalla).
+    const widest = Math.max(0, ...this.rows.map((r) => measureText('normal', r.label) + (r.value ? measureText('normal', r.value) + 8 : 0)), request.title ? measureText('normal', request.title) : 0);
+    const width = Math.min(28, Math.max(WIDTH, Math.ceil((widest + 12) / 8)));
+    const rect = { left: 29 - width, top: 1, width, height: (this.visible + titleRows) * 2 };
+    this.objects.push(new GbaWindow(scene, rect, { depth: this.depth }));
+    this.x = rect.left * 8;
+    this.y = rect.top * 8 + titleRows * 16;
+    if (request.title) this.objects.push(new GbaText(scene, this.x, rect.top * 8 + 1, request.title, { colors: TEXT_COLORS.dark }).setDepth(this.depth + 1).setScrollFactor(0));
+    this.width = width * 8;
+    const cx = this.x + this.width / 2;
+    this.arrows = { up: new ScrollArrow(scene, cx, this.y - 4, 'up', this.depth + 3), down: new ScrollArrow(scene, cx, this.y + this.visible * 16 + 4, 'down', this.depth + 3) };
+    this.objects.push(this.arrows.up, this.arrows.down);
     this.render();
   }
+
+  private readonly width: number;
 
   result(): Promise<number> {
     return new Promise((resolve) => {
@@ -71,28 +67,39 @@ export class ListMenu {
   handle(button: PadButton): void {
     if (button === 'up') this.select(this.index - 1);
     else if (button === 'down') this.select(this.index + 1);
-    else if (button === 'left') this.select(this.index - VISIBLE_ROWS);
-    else if (button === 'right') this.select(this.index + VISIBLE_ROWS);
+    else if (button === 'left') this.select(this.index - this.visible);
+    else if (button === 'right') this.select(this.index + this.visible);
     else if (button === 'a') this.confirm();
-    else if (button === 'b' && (this.request.cancellable ?? true)) this.finish(-1);
+    else if (button === 'b' && (this.request.cancellable ?? true)) {
+      this.sound();
+      this.finish(-1);
+    }
   }
 
   destroy(): void {
-    for (const o of this.objects) o.destroy();
+    for (const o of [...this.rowTexts, ...this.objects]) o.destroy();
     this.objects.length = 0;
+    this.rowTexts = [];
+  }
+
+  private sound(): void {
+    (this.scene.registry.get(REGISTRY_KEYS.audio) as IAudioPort | undefined)?.playSfx('select');
   }
 
   private select(i: number): void {
-    this.index = Math.max(0, Math.min(this.rows.length - 1, i));
+    const next = Math.max(0, Math.min(this.rows.length - 1, i));
+    if (next === this.index) return;
+    this.index = next;
+    this.sound();
     if (this.index < this.top) this.top = this.index;
-    if (this.index >= this.top + this.labels.length) this.top = this.index - this.labels.length + 1;
+    if (this.index >= this.top + this.visible) this.top = this.index - this.visible + 1;
     this.render();
   }
 
   private confirm(): void {
     const row = this.rows[this.index];
     if (!row || row.disabled) return;
-    (this.scene.registry.get(REGISTRY_KEYS.audio) as IAudioPort | undefined)?.playSfx('select');
+    this.sound();
     this.finish(row.exit ? -1 : this.index);
   }
 
@@ -103,14 +110,27 @@ export class ListMenu {
   }
 
   private render(): void {
-    this.labels.forEach((label, i) => {
+    for (const o of this.rowTexts) o.destroy();
+    this.rowTexts = [];
+    const put = (x: number, y: number, value: string, gray: boolean): GbaText => {
+      const t = new GbaText(this.scene, x, y, value, { colors: gray ? TEXT_COLORS.gray : TEXT_COLORS.dark }).setDepth(this.depth + 1).setScrollFactor(0);
+      this.rowTexts.push(t);
+      return t;
+    };
+    for (let i = 0; i < this.visible; i++) {
       const row = this.rows[this.top + i];
-      label.setText(row ? `${this.top + i === this.index ? '▶' : ' '}${row.label}` : '').setColor(row?.disabled ? '#9a9a9a' : FONT.color);
-      this.values[i]?.setText(row?.value ?? '');
-    });
-    this.upArrow.setVisible(this.top > 0);
-    this.downArrow.setVisible(this.top + this.labels.length < this.rows.length);
+      if (!row) continue;
+      const y = this.y + 1 + i * 16;
+      put(this.x + 8, y, row.label, row.disabled);
+      if (row.value) {
+        const v = put(0, y, row.value, row.disabled);
+        v.setX(this.x + this.width - 4 - v.width);
+      }
+    }
+    put(this.x, this.y + 1 + (this.index - this.top) * 16, tr('gText_SelectorArrow3'), false);
+    this.arrows.up.setVisible(this.top > 0);
+    this.arrows.down.setVisible(this.top + this.visible < this.rows.length);
     const row = this.rows[this.index];
-    this.onHighlight(row?.exit ? 'Cerrar.' : (row?.description ?? ''));
+    this.onHighlight(row?.exit ? '' : (row?.description ?? ''));
   }
 }

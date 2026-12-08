@@ -78,4 +78,6 @@ export interface OverworldEngine {
    */
   rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options?: { readonly guaranteed?: boolean }): WildEncounter | null;
   findSpottingTrainer(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting | null;
+  /** Todos los entrenadores que ven al jugador, por su local id (CheckForTrainersWantingBattle). */
+  findSpottingTrainers(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting[];
 }

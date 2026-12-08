@@ -1,8 +1,11 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ItemId, type Item, type ItemEffect, type ItemUsageContext, type Pocket } from '@pokejs/core';
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
-import { writeJson } from '../lib/io';
+import { writeBinary, writeJson } from '../lib/io';
+import { loadPalette, spriteRgba } from '../lib/gbaGraphics';
+import { encodeRgba } from '../lib/png';
 import { exportedMachines, scopeItems } from '../lib/machines';
 import { constToId, isNoneConstant } from '../lib/names';
 
@@ -43,6 +46,33 @@ const EFFECTS: Readonly<Record<string, { effect: ItemEffect; usage: ItemUsageCon
   ITEM_ESCAPE_ROPE: { effect: { kind: 'escape' }, usage: 'field' },
 };
 
+/** Efectos de objeto equipado que usa la crianza (daycare.c): Piedra Eterna, Lazo Destino, Objetos Recios… */
+const BREEDING_HOLD_EFFECTS = new Set(['HOLD_EFFECT_PREVENT_EVOLVE', 'HOLD_EFFECT_DESTINY_KNOT', 'HOLD_EFFECT_POWER_ITEM', 'HOLD_EFFECT_MIRROR_HERB', 'HOLD_EFFECT_LIGHT_BALL']);
+/** Objetos que la crianza mira por su nombre (ITEM_OVAL_CHARM: más probabilidad de huevo). */
+const BREEDING_ITEMS = new Set(['ITEM_OVAL_CHARM']);
+/**
+ * holdEffectParam y secondaryId del objeto al llevarlo: el número (porcentaje, fracción…), el tipo (TYPE_*: los
+ * objetos que potencian un tipo y las bayas que lo resisten) y el sabor (FLAVOR_*: las bayas que confunden).
+ */
+const holdDetails = (param: string | undefined, secondary: string | undefined, number: (v: string) => number): Partial<Item> => {
+  const out: { holdParam?: number; holdType?: string; holdFlavor?: string } = {};
+  for (const raw of [param, secondary]) {
+    const v = raw?.trim();
+    if (!v) continue;
+    if (/^TYPE_[A-Z]+$/.test(v) && v !== 'TYPE_NONE') out.holdType = v.slice(5).toLowerCase();
+    else if (/^FLAVOR_[A-Z]+$/.test(v)) out.holdFlavor = v.slice(7).toLowerCase();
+    else if (raw === param) {
+      const n = number(v);
+      if (Number.isFinite(n) && n !== 0) out.holdParam = n;
+    }
+  }
+  return out as Partial<Item>;
+};
+
+const STATS: Readonly<Record<string, NonNullable<Item['holdStat']>>> = {
+  STAT_HP: 'hp', STAT_ATK: 'attack', STAT_DEF: 'defense', STAT_SPEED: 'speed', STAT_SPATK: 'spAttack', STAT_SPDEF: 'spDefense',
+};
+
 const POCKETS: Readonly<Record<string, Pocket>> = {
   POCKET_ITEMS: 'items',
   POCKET_POKE_BALLS: 'poke_balls',
@@ -61,6 +91,8 @@ const fieldUseEffect = (body: string, source: ExtractContext['source']): { effec
   const use = /\.fieldUseFunc\s*=\s*(\w+)/.exec(body)?.[1];
   const effect = /\.effect\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
   if (use === 'ItemUseOutOfBattle_EvolutionStone') return { effect: { kind: 'evolution' }, usage: 'field' };
+  // Objetos que cambian la forma (Meteorito…); la forma de destino está en Species.formChanges.
+  if (use === 'ItemUseOutOfBattle_FormChange' || use === 'ItemUseOutOfBattle_FormChange_ConsumedOnUse') return { effect: { kind: 'form_change' }, usage: 'field' };
   // Los Caramelos EXP (Gen 8) dan experiencia, no un nivel: no se modelan.
   if (use === 'ItemUseOutOfBattle_RareCandy' && effect === 'gItemEffect_RareCandy') return { effect: { kind: 'level_up' }, usage: 'field' };
   if (use === 'ItemUseOutOfBattle_PPUp') return { effect: { kind: 'pp_up', max: effect === 'gItemEffect_PPMax' }, usage: 'field' };
@@ -79,6 +111,73 @@ const fieldUseEffect = (body: string, source: ExtractContext['source']): { effec
   return undefined;
 };
 
+/** Campos de cada gItemEffect_X de item_effects.h: índice -> expresión. */
+const itemEffectTables = (text: string): Map<string, Map<number, string>> => {
+  const out = new Map<string, Map<number, string>>();
+  for (const m of text.matchAll(/const u8 (gItemEffect_\w+)\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/g)) {
+    const fields = new Map<number, string>();
+    for (const f of (m[2] ?? '').matchAll(/\[(\d+)\]\s*=\s*([^,\n]+?)\s*,?\s*(?:\/\/.*)?$/gm)) fields.set(Number(f[1]), (f[2] ?? '').trim());
+    out.set(m[1] ?? '', fields);
+  }
+  return out;
+};
+
+const STATUS_BITS: Readonly<Record<string, readonly string[]>> = {
+  ITEM3_PARALYSIS: ['paralysis'], ITEM3_FREEZE: ['freeze', 'frostbite'], ITEM3_BURN: ['burn'], ITEM3_POISON: ['poison', 'toxic'], ITEM3_SLEEP: ['sleep'],
+};
+const X_STATS: Readonly<Record<string, string>> = {
+  ITEM1_X_ATTACK: 'attack', ITEM1_X_DEFENSE: 'defense', ITEM1_X_SPEED: 'speed', ITEM1_X_SPATK: 'spAttack', ITEM1_X_SPDEF: 'spDefense', ITEM1_X_ACCURACY: 'accuracy',
+};
+
+/**
+ * Medicinas y objetos de combate a partir de su gItemEffect y su battleUsage: pociones y bebidas (con la amistad
+ * que quitan las hierbas), curas de estado, Restaurar Todo, revivir (y Ceniza Sagrada), Éter/Elixir, objetos X,
+ * Directo, Protección X y Muñeco Poké. Devuelve también dónde se pueden usar.
+ */
+const medicineEffect = (body: string, tables: Map<string, Map<number, string>>, num: (v: string) => number): { effect: ItemEffect; usage: 'field' | 'battle' | 'both' } | undefined => {
+  const battleUsage = /\.battleUsage\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
+  const use = /\.fieldUseFunc\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
+  const field = ['ItemUseOutOfBattle_Medicine', 'ItemUseOutOfBattle_PPRecovery', 'ItemUseOutOfBattle_SacredAsh'].includes(use);
+  const battle = battleUsage !== '' && battleUsage !== 'EFFECT_ITEM_THROW_BALL' && battleUsage !== 'EFFECT_ITEM_USE_POKE_FLUTE';
+  if (!field && !battle) return undefined;
+  const usage = field && battle ? 'both' : field ? 'field' : 'battle';
+  if (battleUsage === 'EFFECT_ITEM_ESCAPE') return { effect: { kind: 'battle_escape' }, usage };
+  const name = /\.effect\s*=\s*(gItemEffect_\w+)/.exec(body)?.[1] ?? '';
+  const t = tables.get(name);
+  if (!t) return undefined;
+  const at = (i: number): string => t.get(i) ?? '';
+  const bits = (i: number): string[] => at(i).split('|').map((x) => x.trim()).filter(Boolean);
+  const x = X_STATS[at(1)];
+  if (x) return { effect: { kind: 'stat_boost', stat: x as never, stages: 2 }, usage };
+  if (at(0).includes('1 << 5') || at(0).includes('DIRE_HIT')) return { effect: { kind: 'dire_hit' }, usage };
+  const i3 = bits(3);
+  if (i3.includes('ITEM3_GUARD_SPEC')) return { effect: { kind: 'guard_spec' }, usage };
+  const i4 = bits(4);
+  const i5 = bits(5);
+  const statuses = i3.includes('ITEM3_STATUS_ALL') ? 'all' : [...new Set(i3.flatMap((b) => STATUS_BITS[b] ?? []))];
+  const hasStatus = statuses === 'all' || statuses.length > 0;
+  const amountIndex = 6;
+  const friendshipStart = i4.some((b) => b === 'ITEM4_HEAL_HP' || b === 'ITEM4_HEAL_PP' || b === 'ITEM4_REVIVE') ? 7 : 6;
+  const friendship = i5.some((b) => b.includes('FRIENDSHIP')) ? ([0, 1, 2].map((k) => num(at(friendshipStart + k) || '0')) as [number, number, number]) : undefined;
+  const extra = friendship ? { friendship } : {};
+  const raw = at(amountIndex);
+  const fraction = raw === 'ITEM6_HEAL_HP_FULL' ? 1 : raw === 'ITEM6_HEAL_HP_HALF' ? 0.5 : raw === 'ITEM6_HEAL_HP_QUARTER' ? 0.25 : null;
+  if (i4.includes('ITEM4_REVIVE')) return { effect: { kind: 'revive', hpFraction: fraction ?? 0.5, ...(at(0).includes('SACRED_ASH') ? { all: true } : {}), ...extra }, usage };
+  if (i4.includes('ITEM4_HEAL_PP')) {
+    const amount = raw === 'ITEM6_HEAL_PP_FULL' ? 'full' : num(raw || '10');
+    return { effect: { kind: 'restore_pp', amount, allMoves: !i4.includes('ITEM4_HEAL_PP_ONE') }, usage };
+  }
+  if (i4.includes('ITEM4_HEAL_HP')) {
+    const amount = fraction === 1 ? 'full' : fraction !== null ? 0 : num(raw || '0');
+    return {
+      effect: { kind: 'heal_hp', amount, ...(fraction !== null && fraction < 1 ? { fraction } : {}), ...(hasStatus ? { cure: statuses } : {}), ...extra } as ItemEffect,
+      usage,
+    };
+  }
+  if (hasStatus) return { effect: { kind: 'cure_status', statuses, ...extra } as ItemEffect, usage };
+  return undefined;
+};
+
 /** gItemsInfo (src/data/items.h) -> items.json */
 export const itemsExtractor: Extractor = {
   name: 'items',
@@ -91,13 +190,54 @@ export const itemsExtractor: Extractor = {
     // MT/MO exportadas: enseñan su movimiento; las MO no se gastan (importance = 1, I_REUSABLE_TMS = FALSE).
     const machines = exportedMachines(source.root);
     const items: Item[] = [];
+    // Los #define del propio items.h (TYPE_BOOST_PARAM, GEM_BOOST_PARAM…) para resolver holdEffectParam.
+    const localDefines = new Map(source.defines);
+    for (const m of source.read('src/data/items.h').matchAll(/^#define\s+(\w+)\s+(.+)$/gm)) localDefines.set(m[1] ?? '', (m[2] ?? '').replace(/\/\/.*$/, '').trim());
+    // Iconos (src/data/graphics/items.h): símbolo -> fichero; cada icono se exporta con su paleta a items/<id>.png.
+    const gfx = source.read('src/data/graphics/items.h');
+    const files = new Map([...gfx.matchAll(/const u(?:32|16)\s+(\w+)\[\]\s*=\s*INCGFX_U(?:32|16)\("([^"]+)"/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const outputs: string[] = [];
+    // MT y MO (GetItemIconPic / GetItemIconPalette): el disco de MT o MO con la paleta del tipo de su movimiento.
+    const moveTypes = new Map<string, string>();
+    try {
+      for (const m of JSON.parse(readFileSync(join(ctx.dataDir, 'moves.json'), 'utf8')) as { id: string; type: string }[]) moveTypes.set(m.id, m.type);
+    } catch {
+      // Sin moves.json todavía: los discos salen con la paleta normal.
+    }
+    const iconOf = (id: string, body: string): string => {
+      const machine = /^(tm|hm)_(.+)$/.exec(id);
+      const pic = machine ? `graphics/items/icons/${machine[1]}.png` : files.get(/\.iconPic\s*=\s*(\w+)/.exec(body)?.[1] ?? '');
+      const pal = machine
+        ? `graphics/items/icon_palettes/${moveTypes.get(machine[2] ?? '') ?? 'normal'}_tm_hm.pal`
+        : files.get(/\.iconPalette\s*=\s*(\w+)/.exec(body)?.[1] ?? '');
+      if (!pic || !pal || !existsSync(join(source.root, pic)) || !existsSync(join(source.root, pal))) return '';
+      const path = `items/${id}.png`;
+      const img = spriteRgba(join(source.root, pic), loadPalette(join(source.root, pal)));
+      const file = join(ctx.assetsDir, path);
+      writeBinary(file, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(file);
+      return path;
+    };
+    // Don Natural (gBerries de berry.c): tipo y potencia según la baya que lleve.
+    const naturalGift = new Map<string, { type: string; power: number }>();
+    const berryC = source.read('src/berry.c');
+    for (const m of berryC.matchAll(/\[BERRY_ID_(\w+)\]\s*=\s*\{([\s\S]*?)\n    \},/g)) {
+      const type = /\.naturalGiftType\s*=\s*TYPE_(\w+)/.exec(m[2] ?? '')?.[1];
+      const power = Number(/\.naturalGiftPower\s*=\s*(\d+)/.exec(m[2] ?? '')?.[1] ?? 0);
+      if (type && power > 0) naturalGift.set(`ITEM_${m[1]}_BERRY`, { type: type.toLowerCase(), power });
+    }
+    const tables = itemEffectTables(source.readPreprocessed('src/data/pokemon/item_effects.h'));
     for (const { key, body } of designatedEntries(text, 'ITEM_[A-Z0-9_]+')) {
       // Todas las bayas: se pueden plantar y recoger aunque no salgan en los mapas exportados.
       const machine = machines.get(key);
       const fieldEffect = fieldUseEffect(body, source);
+      const holdEffect = /\.holdEffect\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
+      const breeding = BREEDING_HOLD_EFFECTS.has(holdEffect) || BREEDING_ITEMS.has(key);
+      // Todos los objetos con efecto al llevarlos: los pueden llevar los Pokémon de los entrenadores y los del jugador.
+      const battleHold = holdEffect !== '' && !isNoneConstant(holdEffect);
       const known = machine
         ? { effect: { kind: 'teach_move' as const, moveId: constToId(machine, 'MOVE_') }, usage: 'field' as const }
-        : EFFECTS[key] ?? fieldEffect ?? (referenced.has(key) || /^ITEM_\w+_BERRY$/.test(key) ? { effect: { kind: 'none' as const }, usage: 'none' as const } : undefined);
+        : (/_BERRY$/.test(key) ? EFFECTS[key] ?? medicineEffect(body, tables, (v) => source.number(v, localDefines)) : medicineEffect(body, tables, (v) => source.number(v, localDefines)) ?? EFFECTS[key]) ?? fieldEffect ?? (referenced.has(key) || breeding || /^ITEM_\w+_BERRY$/.test(key) || battleHold ? { effect: { kind: 'none' as const }, usage: 'none' as const } : undefined);
       if (!known) continue;
       const f = parseFields(body);
       items.push({
@@ -108,14 +248,21 @@ export const itemsExtractor: Extractor = {
         usage: known.usage,
         effect: known.effect,
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
-        icon: '',
+        icon: iconOf(constToId(key, 'ITEM_'), body),
         ...(source.number(f.get('importance') ?? '0') ? { reusable: true } : {}),
         ...(f.get('holdEffect') && !isNoneConstant(f.get('holdEffect') ?? '') ? { holdEffect: constToId(f.get('holdEffect') ?? '', 'HOLD_EFFECT_') } : {}),
+        ...(holdEffect === 'HOLD_EFFECT_POWER_ITEM' && STATS[f.get('secondaryId') ?? ''] ? { holdStat: STATS[f.get('secondaryId') ?? ''] } : {}),
+        ...holdDetails(f.get('holdEffectParam'), f.get('secondaryId'), (v) => source.number(v, localDefines)),
+        // Lanzamiento: potencia al lanzarlo (flingPower).
+        ...(source.number(f.get('flingPower') ?? '0', localDefines) > 0 ? { flingPower: source.number(f.get('flingPower') ?? '0', localDefines) } : {}),
+        ...(naturalGift.has(key) ? { naturalGift: naturalGift.get(key) } : {}),
       });
     }
+    // Flecha de "volver" (ITEM_LIST_END en la mochila).
+    iconOf('return_to_field_arrow', '.iconPic = gItemIcon_ReturnToFieldArrow, .iconPalette = gItemIconPalette_ReturnToFieldArrow');
     const missing = Object.keys(EFFECTS).filter((k) => !items.some((i) => i.id === constToId(k, 'ITEM_')));
     const out = join(ctx.dataDir, 'items.json');
     writeJson(out, items);
-    return { name: 'items', outputs: [out], count: items.length, warnings: missing.map((m) => `Objeto no encontrado: ${m}`) };
+    return { name: 'items', outputs: [out, ...outputs], count: items.length, warnings: missing.map((m) => `Objeto no encontrado: ${m}`) };
   },
 };

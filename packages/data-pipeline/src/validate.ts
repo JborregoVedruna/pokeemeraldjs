@@ -19,7 +19,12 @@ const abilities = new Set(json<Ability[]>('abilities.json').map((a) => a.id as s
 const chart = new TypeChart(json<TypeChartData>('type_chart.json'));
 const speciesIds = new Set(species.map((s) => s.id as string));
 
-check(species.filter((s) => s.nationalDex >= 1 && s.nationalDex <= INITIAL_SCOPE.nationalDexMax).length === INITIAL_SCOPE.nationalDexMax, `Faltan especies del 1 al ${INITIAL_SCOPE.nationalDexMax}`);
+// Todas las especies de la Pokédex nacional (una base por número) y las formas apuntando a su base.
+const gameConfig = json<{ pokedex: { nationalSize: number } }>('game_config.json');
+const baseNumbers = new Set(species.filter((s) => !s.baseSpecies).map((s) => s.nationalDex));
+for (let n = 1; n <= gameConfig.pokedex.nationalSize; n++) check(baseNumbers.has(n), `Falta la especie nº ${n}`);
+for (const s of species) if (s.baseSpecies) check(speciesIds.has(s.baseSpecies), `${s.id}: su base ${s.baseSpecies} no existe`);
+for (const s of species) for (const c of s.formChanges ?? []) check(speciesIds.has(c.into), `${s.id}: cambia a ${c.into}, que no existe`);
 for (const s of species) {
   check(s.levelUpMoves.length > 0, `${s.id}: sin movimientos`);
   for (const m of s.levelUpMoves) check(moves.has(m.moveId), `${s.id}: movimiento ${m.moveId} no exportado`);
@@ -29,7 +34,8 @@ for (const s of species) {
     check(existsSync(join(WEB_PUBLIC_ASSETS, sprite)), `${s.id}: falta ${sprite}`);
   }
   const total = Object.values(s.baseStats).reduce((a, b) => a + b, 0);
-  check(total > 150 && total < 800, `${s.id}: total de stats sospechoso (${total})`);
+  // Eternatus Eternamax (forma de combate) suma 1125 en el original.
+  check(total > 150 && total < (s.formKind ? 1200 : 800), `${s.id}: total de stats sospechoso (${total})`);
 }
 
 for (const name of INITIAL_SCOPE.maps) {
@@ -57,4 +63,4 @@ if (errors.length > 0) {
   process.stderr.write(`${errors.length} errores:\n${errors.map((e) => `  - ${e}`).join('\n')}\n`);
   process.exit(1);
 }
-process.stdout.write(`OK: ${species.length} especies, ${moves.size} movimientos, ${abilities.size} habilidades, ${INITIAL_SCOPE.maps.length} mapas.\n`);
+process.stdout.write(`OK: ${baseNumbers.size} especies y ${species.length - baseNumbers.size} formas, ${moves.size} movimientos, ${abilities.size} habilidades, ${INITIAL_SCOPE.maps.length} mapas.\n`);

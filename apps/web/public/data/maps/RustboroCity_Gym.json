@@ -1455,6 +1455,7 @@
   "showMapName": false,
   "regionMapSection": "MAPSEC_RUSTBORO_CITY",
   "mapType": "indoor",
+  "battleScene": "gym",
   "allowRunning": false,
   "weather": "none",
   "tiledAsset": "maps/RustboroCity_Gym.tmj"

@@ -1,127 +1,340 @@
-import { expForLevel, type PokemonData } from '@pokejs/core';
-import { COLORS, FONT, MENU_DEPTH, SMALL, background, destroyAll, frame, genderMark, lightText, monName, text, textureKey, type MenuContext } from './ui';
+import Phaser from 'phaser';
+import { expForLevel, rawText, text as tr, type PokemonData } from '@pokejs/core';
+import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
+import { GbaText, type TextColors } from '../gba/GbaText';
+import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
-const STATS: readonly [keyof PokemonData['stats'], string][] = [
-  ['hp', 'PS'], ['attack', 'ATAQUE'], ['defense', 'DEFENSA'], ['spAttack', 'AT. ESP.'], ['spDefense', 'DEF. ESP.'], ['speed', 'VELOCID.'],
-];
-const NATURE_ES: Readonly<Record<string, string>> = {
-  hardy: 'FUERTE', lonely: 'HURAÑA', brave: 'AUDAZ', adamant: 'FIRME', naughty: 'PÍCARA', bold: 'OSADA', docile: 'DÓCIL',
-  relaxed: 'PLÁCIDA', impish: 'AGITADA', lax: 'FLOJA', timid: 'MIEDOSA', hasty: 'ACTIVA', serious: 'SERIA', jolly: 'ALEGRE',
-  naive: 'INGENUA', modest: 'MODESTA', mild: 'AFABLE', quiet: 'MANSA', bashful: 'TÍMIDA', rash: 'ALOCADA', calm: 'SERENA',
-  gentle: 'AMABLE', sassy: 'GROSERA', careful: 'CAUTA', quirky: 'RARA',
+/** data/summary_screen.json (colores de sTextColors con las paletas de la pantalla). */
+interface SummaryData {
+  readonly text: readonly TextColors[];
+  readonly dexNumber: { readonly normal: TextColors; readonly shiny: TextColors };
+  readonly pp: readonly TextColors[];
+}
+
+const DATA_KEY = 'summary:data';
+const PAGE_IMAGES = ['page_info', 'page_info_egg', 'page_skills', 'page_battle_moves', 'page_contest_moves'] as const;
+const PAGE_TITLES = ['gText_PkmnInfo', 'gText_PkmnSkills', 'gText_BattleMoves', 'gText_ContestMoves'] as const;
+const STAT_ORDER = ['hp', 'attack', 'defense', 'spAttack', 'spDefense', 'speed'] as const;
+/** Estadística que sube y que baja con cada naturaleza (gNaturesInfo: statUp / statDown). */
+const NATURE_STATS: Readonly<Record<string, readonly [string, string]>> = {
+  lonely: ['attack', 'defense'], brave: ['attack', 'speed'], adamant: ['attack', 'spAttack'], naughty: ['attack', 'spDefense'],
+  bold: ['defense', 'attack'], relaxed: ['defense', 'speed'], impish: ['defense', 'spAttack'], lax: ['defense', 'spDefense'],
+  timid: ['speed', 'attack'], hasty: ['speed', 'defense'], jolly: ['speed', 'spAttack'], naive: ['speed', 'spDefense'],
+  modest: ['spAttack', 'attack'], mild: ['spAttack', 'defense'], quiet: ['spAttack', 'speed'], rash: ['spAttack', 'spDefense'],
+  calm: ['spDefense', 'attack'], gentle: ['spDefense', 'defense'], sassy: ['spDefense', 'speed'], careful: ['spDefense', 'spAttack'],
 };
-const TYPE_COLORS: Readonly<Record<string, number>> = {
-  normal: 0xa8a878, fire: 0xf08030, water: 0x6890f0, grass: 0x78c850, electric: 0xf8d030, ice: 0x98d8d8, fighting: 0xc03028,
-  poison: 0xa040a0, ground: 0xe0c068, flying: 0xa890f0, psychic: 0xf85888, bug: 0xa8b820, rock: 0xb8a038, ghost: 0x705898,
-  dragon: 0x7038f8, dark: 0x705848, steel: 0xb8b8d0, fairy: 0xee99ac,
-};
-const PAGES = ['INFO. POKéMON', 'HABILIDADES', 'MOVIMIENTOS'] as const;
+const STATUS_FRAME: Readonly<Record<string, number>> = { poison: 0, toxic: 0, paralysis: 1, sleep: 2, freeze: 3, burn: 4, fainted: 6, frostbite: 7 };
+const BALL_FILE = (ball: string | null): string => (ball ?? 'poke_ball').replace(/_ball$/, '');
+
+/** Número con el hueco del original a la izquierda (STR_CONV_MODE_RIGHT_ALIGN). */
+const padded = (n: number, digits: number): string => String(n).padStart(digits, String.fromCodePoint(GLYPH_BASE + 0x77));
 
 /**
- * Datos de un Pokémon (pokemon_summary_screen.c): tres páginas (información y nota del
- * entrenador, características, movimientos) con izquierda/derecha; arriba/abajo cambian de
- * Pokémon. Devuelve el índice del último que se ha visto.
+ * Datos de un Pokémon (pokemon_summary_screen.c): el fondo de cada página, la columna izquierda (número, sprite,
+ * mote, especie, nivel, género, Poké Ball), las pestañas de arriba y el texto de cada página en las ventanas del
+ * original. Izquierda/derecha cambian de página, arriba/abajo de Pokémon; en MOVIMIENTOS, A elige uno para ver
+ * su descripción. Devuelve el índice del último que se ha visto.
  */
 export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[], start: number): Promise<number> => {
   const { scene, catalog } = ctx;
   let index = start;
   let page = 0;
-  const abilities = new Map<string, string>();
+  const maxPage = 3;
   let objects: { destroy(): void }[] = [];
+  let timers: Phaser.Time.TimerEvent[] = [];
   let cried = -1;
+  const abilities = new Map<string, { name: string; description: string } | null>();
   const regionMap = await ctx.app.queries.regionMap();
+  await ctx.load(() => {
+    if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/summary_screen.json'));
+    for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
+    for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:tabs_${p}`)) scene.load.image(`summary:tabs_${p}`, ctx.asset(`summary/tabs_${p}.png`));
+    for (const p of ['exp_bar', 'a_button']) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
+    if (!scene.textures.exists('summary:move_select')) scene.load.spritesheet('summary:move_select', ctx.asset('summary/move_select.png'), { frameWidth: 16, frameHeight: 16 });
+    if (!scene.textures.exists('party_menu:status_icons')) scene.load.image('party_menu:status_icons', ctx.asset('party_menu/status_icons.png'));
+  });
+  for (const p of PAGE_IMAGES) {
+    const tabs = scene.textures.get(`summary:tabs_${p}`);
+    if (!tabs.has('t0')) for (let i = 0; i < 24; i++) tabs.add(`t${i}`, 0, (i % 12) * 8, Math.floor(i / 12) * 8, 8, 8);
+  }
+  const exp = scene.textures.get('summary:exp_bar');
+  if (!exp.has('t0')) for (let i = 0; i < 9; i++) exp.add(`t${i}`, 0, i * 8, 0, 8, 8);
+  const status = scene.textures.get('party_menu:status_icons');
+  for (let i = 0; i < 8; i++) if (!status.has(`f${i}`)) status.add(`f${i}`, 0, 0, i * 8, 32, 8);
+  const data = (): SummaryData | null => (scene.cache.json.get(DATA_KEY) as SummaryData | undefined) ?? null;
+  const color = (id: number): TextColors => data()?.text[id] ?? { fg: 0, shadow: 0xd5d5cd };
+  const put = (x: number, y: number, value: string, colorId: number | TextColors, depth = MENU_DEPTH + 3): GbaText => {
+    const t = new GbaText(scene, x, y, value, { colors: typeof colorId === 'number' ? color(colorId) : colorId }).setDepth(depth).setScrollFactor(0);
+    objects.push(t);
+    return t;
+  };
+  const putRight = (right: number, y: number, value: string, colorId: number | TextColors): GbaText => {
+    const t = put(0, y, value, colorId);
+    t.setX(right - t.width);
+    return t;
+  };
+  const image = async (key: string, path: string, frame?: { w: number; h: number }): Promise<boolean> => {
+    if (!scene.textures.exists(key))
+      await ctx.load(() => (frame ? scene.load.spritesheet(key, ctx.asset(path), { frameWidth: frame.w, frameHeight: frame.h }) : scene.load.image(key, ctx.asset(path))));
+    return scene.textures.exists(key);
+  };
+
+  /** DrawPagination: las pestañas de arriba (casillas 0x40.. en 11,0). */
+  const drawTabs = (bg: string): void => {
+    const pick = (i: number): [number, number] => {
+      if (i < page) return [5, 6];
+      if (i === page) return i === maxPage ? [10, 11] : [1, 2];
+      return i === maxPage ? [7, 8] : [3, 4];
+    };
+    for (let i = 0; i <= maxPage; i++) {
+      const [a, b] = pick(i);
+      for (const [k, t] of [a, b].entries()) {
+        objects.push(scene.add.image((11 + i * 2 + k) * 8, 0, `summary:tabs_${bg}`, `t${t}`).setOrigin(0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
+        objects.push(scene.add.image((11 + i * 2 + k) * 8, 8, `summary:tabs_${bg}`, `t${t + 12}`).setOrigin(0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
+      }
+    }
+  };
+
+  /** Texto con varios colores (los {DYNAMIC 0}/{DYNAMIC 1} de la nota del entrenador). */
+  const rich = (x: number, y: number, raw: string, dynamic: Readonly<Record<number, string>>, base: TextColors, highlight: TextColors): void => {
+    const expanded = raw.replace(/\{DYNAMIC (\d)\}/g, (_m, n: string) => (n === '0' ? '\u0001' : n === '1' ? '\u0002' : dynamic[Number(n)] ?? '')).replace(/\\n/g, '\n');
+    expanded.split('\n').forEach((line, row) => {
+      let cx = x;
+      let current = base;
+      for (const part of line.split(/([\u0001\u0002])/)) {
+        if (part === '\u0001') current = highlight;
+        else if (part === '\u0002') current = base;
+        else if (part) {
+          put(cx, y + row * 16, part, current);
+          cx += measureText('normal', part);
+        }
+      }
+    });
+  };
+
   const draw = async (): Promise<void> => {
     destroyAll(objects);
+    for (const t of timers) t.remove();
     objects = [];
+    timers = [];
     const mon = party[index];
     if (!mon) return;
     const species = catalog.species.get(mon.speciesId);
-    const front = species ? (mon.shiny ? species.sprites.frontShiny : species.sprites.front) : null;
-    if (front) await ctx.load(() => {
-      if (!scene.textures.exists(textureKey(front))) scene.load.spritesheet(textureKey(front), ctx.asset(front), { frameWidth: 64, frameHeight: 64 });
-    });
-    if (!abilities.has(mon.abilityId)) {
-      const a = await ctx.app.queries.ability(mon.abilityId);
-      abilities.set(mon.abilityId, a ? `${a.name.toUpperCase()}\n${a.description}` : String(mon.abilityId));
+    const egg = !!mon.isEgg;
+    const bg = egg && page === 0 ? 'page_info_egg' : (['page_info', 'page_skills', 'page_battle_moves', 'page_contest_moves'] as const)[page] ?? 'page_info';
+    objects.push(scene.add.image(0, 0, `summary:${bg}`).setOrigin(0).setDepth(MENU_DEPTH).setScrollFactor(0));
+    drawTabs(bg);
+    // Título de la página (0,0 de 11×2; x=2) y la indicación de arriba a la derecha (22,0).
+    put(2, 1, tr(PAGE_TITLES[page] ?? ''), 1);
+    if (page === 0 || page >= 2) {
+      const prompt = tr(page === 0 ? 'gText_Cancel' : 'gText_Info');
+      const t = put(0, 1, prompt, 0);
+      t.setX(22 * 8 + 62 - t.width);
+      if (scene.textures.exists('summary:a_button')) objects.push(scene.add.image(t.x - 16, 0, 'summary:a_button').setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
     }
-    const o = objects;
-    o.push(background(scene, 0x7098c8, 0x88b0d8));
-    // Cabecera: página y flechas.
-    const head = scene.add.graphics().setDepth(MENU_DEPTH).setScrollFactor(0);
-    head.fillStyle(0x305080).fillRect(0, 0, 240, 16);
-    o.push(head, lightText(scene, 6, 3, PAGES[page] ?? ''), lightText(scene, 236, 3, `${page > 0 ? '◀' : ' '}${page + 1}/3${page < 2 ? '▶' : ' '}`, 9).setOrigin(1, 0));
-    // Columna izquierda: sprite, nombre y nivel.
-    o.push(frame(scene, 4, 20, 84, 84));
-    if (front && scene.textures.exists(textureKey(front))) o.push(scene.add.image(46, 60, textureKey(front), 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
-    o.push(frame(scene, 4, 106, 84, 50));
-    o.push(text(scene, 10, 111, `${monName(catalog, mon)}${genderMark(mon)}`, FONT, MENU_DEPTH + 2));
-    o.push(text(scene, 10, 124, `Nv${mon.level}`, FONT, MENU_DEPTH + 2));
-    o.push(text(scene, 10, 137, species ? `/${species.name.toUpperCase()}` : '', SMALL, MENU_DEPTH + 2));
-    // Página.
-    o.push(frame(scene, 92, 20, 144, 136));
-    const x = 100;
-    const row = (y: number, label: string, value: string) => {
-      o.push(text(scene, x, y, label, SMALL, MENU_DEPTH + 2), text(scene, 228, y, value, SMALL, MENU_DEPTH + 2).setOrigin(1, 0));
-    };
-    if (page === 0) {
-      const types = species?.types ?? [];
-      row(26, 'Nº', String(species?.nationalDex ?? '?').padStart(3, '0'));
-      row(37, 'NOMBRE', species?.name.toUpperCase() ?? '');
-      o.push(text(scene, x, 48, 'TIPO', SMALL, MENU_DEPTH + 2));
-      types.forEach((t, i) => {
-        const g = scene.add.graphics().setDepth(MENU_DEPTH + 2).setScrollFactor(0);
-        g.fillStyle(TYPE_COLORS[t] ?? 0x888888).fillRoundedRect(150 + i * 40, 47, 38, 10, 2);
-        o.push(g, lightText(scene, 169 + i * 40, 48, t.toUpperCase().slice(0, 7), 7, MENU_DEPTH + 3).setOrigin(0.5, 0));
-      });
-      row(59, 'E.O.', mon.originalTrainer?.name ?? '—');
-      row(70, 'ID Nº', mon.originalTrainer ? String(mon.originalTrainer.id % 65536).padStart(5, '0') : '—');
-      row(81, 'OBJETO', mon.heldItemId ? catalog.items.get(mon.heldItemId)?.name.toUpperCase() ?? String(mon.heldItemId) : 'NINGUNO');
-      const place = mon.met?.mapSection ? regionMap?.sections[regionMap.aliases[mon.met.mapSection] ?? mon.met.mapSection]?.name ?? mon.met.mapSection : null;
-      const memo = [`Naturaleza ${NATURE_ES[mon.nature] ?? mon.nature.toUpperCase()}.`, mon.met ? `Conocido al Nv${mon.met.level}${place ? ` en ${place}` : ''}.` : ''].filter(Boolean).join('\n');
-      o.push(text(scene, x, 96, 'NOTAS DEL ENTRENADOR', { ...SMALL, color: '#506898' }, MENU_DEPTH + 2));
-      o.push(text(scene, x, 107, memo, { ...SMALL, wordWrap: { width: 128 } }, MENU_DEPTH + 2));
-    } else if (page === 1) {
-      STATS.forEach(([k, label], i) => row(26 + i * 11, label, k === 'hp' ? `${mon.currentHp}/${mon.stats.hp}` : String(mon.stats[k])));
-      const rate = species?.growthRate;
-      const next = rate && mon.level < 100 ? Math.max(0, expForLevel(rate, mon.level + 1) - mon.experience) : 0;
-      row(94, 'PTOS. EXP.', String(mon.experience));
-      row(105, 'SIG. NIVEL', String(next));
-      o.push(text(scene, x, 118, abilities.get(mon.abilityId) ?? '', { ...SMALL, wordWrap: { width: 128 } }, MENU_DEPTH + 2));
-    } else {
-      mon.moves.forEach((slot, i) => {
-        const move = catalog.moves.get(slot.moveId);
-        const y = 26 + i * 30;
-        const g = scene.add.graphics().setDepth(MENU_DEPTH + 2).setScrollFactor(0);
-        g.fillStyle(TYPE_COLORS[move?.type ?? ''] ?? 0x888888).fillRoundedRect(x, y, 34, 10, 2);
-        o.push(g, lightText(scene, x + 17, y + 1, (move?.type ?? '').toUpperCase().slice(0, 7), 7, MENU_DEPTH + 3).setOrigin(0.5, 0));
-        o.push(text(scene, x + 38, y, (move?.name ?? String(slot.moveId)).toUpperCase(), FONT, MENU_DEPTH + 2));
-        const max = move ? Math.floor((move.pp * (5 + slot.ppUps)) / 5) : slot.pp;
-        o.push(text(scene, 228, y + 12, `PP ${slot.pp}/${max}`, SMALL, MENU_DEPTH + 2).setOrigin(1, 0));
-        o.push(text(scene, x + 38, y + 12, move ? `POT ${move.power || '---'} PRE ${move.accuracy || '---'}` : '', { ...SMALL, color: COLORS.dim }, MENU_DEPTH + 2));
-      });
+    // Columna izquierda.
+    const look = lookSpecies(catalog, mon) ?? species;
+    const front = look ? (mon.shiny && !egg ? look.sprites.frontShiny : look.sprites.front) : null;
+    if (front && (await image(textureKey(front), front, { w: 64, h: 64 }))) {
+      objects.push(scene.add.image(40, 64, textureKey(front), 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
     }
-    if (cried !== index) {
+    put(8, 12 * 8 + 1, monName(catalog, mon), 1);
+    if (!egg) {
+      const dex = species?.nationalDex;
+      if (dex) put(8, 2 * 8 + 1, `{NO}${String(dex).padStart(3, '0')}`, mon.shiny ? (data()?.dexNumber.shiny ?? color(7)) : (data()?.dexNumber.normal ?? color(1)));
+      put(8, 14 * 8 + 1, '/', 1);
+      put(8 + 6, 14 * 8 + 1, species?.name ?? '', 1);
+      put(8 + 24, 14 * 8 + 17, `{LV_2}${mon.level}`, 1);
+      if ((mon.gender === 'male' || mon.gender === 'female') && !/^nidoran/.test(String(mon.speciesId))) put(8 + 57, 14 * 8 + 17, mon.gender === 'male' ? '♂' : '♀', mon.gender === 'male' ? 3 : 4);
+      const ball = `balls/${BALL_FILE(mon.caughtBall)}.png`;
+      if (await image(`asset:${ball}`, ball, { w: 16, h: 16 })) objects.push(scene.add.image(16, 136, `asset:${ball}`, 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
+      const ailment = mon.currentHp <= 0 ? 'fainted' : mon.status.kind !== 'none' ? mon.status.kind : null;
+      if (ailment && STATUS_FRAME[ailment] !== undefined && page === 1) objects.push(scene.add.image(64, 152, 'party_menu:status_icons', `f${STATUS_FRAME[ailment]}`).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
+    }
+    if (page === 0) await drawInfo(mon);
+    else if (page === 1) drawSkills(mon);
+    else await drawMoves(mon, page === 3, null);
+    if (cried !== index && !egg) {
       cried = index;
       void ctx.audio?.playCry(String(mon.speciesId));
     }
   };
+
+  const drawInfo = async (mon: PokemonData): Promise<void> => {
+    const species = catalog.species.get(mon.speciesId);
+    const player = ctx.app.queries.player();
+    if (mon.isEgg) {
+      // PrintEggState / PrintEggMemo.
+      const state = mon.friendship <= 5 ? 'gText_EggAboutToHatch' : mon.friendship <= 10 ? 'gText_EggWillHatchSoon' : mon.friendship <= 40 ? 'gText_EggWillTakeSomeTime' : 'gText_EggWillTakeALongTime';
+      const memo = mon.originalTrainer && mon.originalTrainer.id !== player?.trainerId ? 'gText_PeculiarEggTrade' : 'gText_OddEggFoundByCouple';
+      put(11 * 8, 9 * 8 + 1, tr(state), 0);
+      put(11 * 8, 14 * 8 + 1, tr(memo), 0);
+      return;
+    }
+    // OT/nombre (colores 5 u 6 según el sexo del entrenador original) e IDNo.
+    const ot = mon.originalTrainer;
+    put(11 * 8, 4 * 8 + 1, tr('gText_OTSlash'), 1);
+    put(11 * 8 + measureText('normal', tr('gText_OTSlash')), 4 * 8 + 1, ot?.name ?? player?.name ?? '', player?.gender === 'female' && !ot ? 6 : 5);
+    putRight(22 * 8 + 56, 4 * 8 + 1, `{ID}{NO}${String((ot?.id ?? player?.trainerId ?? 0) % 65536).padStart(5, '0')}`, 1);
+    put(11 * 8, 6 * 8 + 1, tr('gText_TypeSlash'), 0);
+    const types = species?.types ?? [];
+    for (const [i, type] of types.entries()) {
+      const path = `ui/types/${type}.png`;
+      if (await image(`asset:${path}`, path)) objects.push(scene.add.image(120 + i * 40, 48, `asset:${path}`).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
+    }
+    if (!abilities.has(mon.abilityId)) abilities.set(mon.abilityId, await ctx.app.queries.ability(mon.abilityId));
+    const ability = abilities.get(mon.abilityId);
+    put(11 * 8, 9 * 8 + 1, ability?.name ?? String(mon.abilityId), 1);
+    put(11 * 8, 9 * 8 + 17, ability?.description ?? '', 0).setWordWrapWidth(18 * 8);
+    // Nota del entrenador (BufferMonTrainerMemo): la naturaleza y dónde se conoció, en rojo lo variable.
+    const section = mon.met?.mapSection ? regionMap?.sections[regionMap.aliases[mon.met.mapSection] ?? mon.met.mapSection]?.name ?? null : null;
+    const traded = !!ot && ot.id !== player?.trainerId;
+    const key = traded ? 'gText_XNatureObtainedInTrade' : mon.met ? (section ? 'gText_XNatureMetAtYZ' : 'gText_XNatureMetSomewhereAt') : 'gText_XNatureProbablyMetAt';
+    rich(11 * 8, 14 * 8 + 1, rawText(key) ?? '', { 2: tr(`nature.${mon.nature}`), 3: String(mon.met?.level ?? mon.level), 4: section ?? '', 5: '' }, color(0), color(2));
+  };
+
+  const drawSkills = (mon: PokemonData): void => {
+    if (mon.isEgg) return;
+    const species = catalog.species.get(mon.speciesId);
+    const held = mon.heldItemId ? catalog.items.get(mon.heldItemId)?.name ?? String(mon.heldItemId) : tr('gText_None');
+    const itemText = put(0, 4 * 8 + 1, held, 0);
+    itemText.setX(10 * 8 + 6 + Math.floor((72 - itemText.width) / 2));
+    const ribbons = put(0, 4 * 8 + 1, tr('gText_None'), 0);
+    ribbons.setX(20 * 8 + 6 + Math.floor((70 - ribbons.width) / 2));
+    // Etiquetas centradas (en 42 px + 6 a la izquierda, en 36 px + 2 a la derecha).
+    const labels: [string, number, number, number][] = [
+      ['gText_HP4', 10, 1, 42], ['gText_Attack3', 10, 17, 42], ['gText_Defense3', 10, 33, 42],
+      ['gText_SpAtk4', 22, 1, 36], ['gText_SpDef4', 22, 17, 36], ['gText_Speed2', 22, 33, 36],
+    ];
+    for (const [k, left, y, w] of labels) {
+      const t = put(0, 7 * 8 + y, tr(k), 1);
+      t.setX(left * 8 + (w === 42 ? 6 : 2) + Math.floor((w - t.width) / 2));
+    }
+    // Valores, con el color de la naturaleza (sube en rojo, baja en azul).
+    const [up, down] = NATURE_STATS[mon.nature] ?? ['', ''];
+    const statColor = (stat: string): TextColors => (stat === up ? { fg: color(2).fg, shadow: color(0).shadow } : stat === down ? { fg: color(3).shadow, shadow: color(0).shadow } : color(0));
+    putRight(16 * 8 + 46, 7 * 8 + 1, `${mon.currentHp}/${mon.stats.hp}`, 0);
+    putRight(16 * 8 + 46, 7 * 8 + 17, String(mon.stats.attack), statColor('attack'));
+    putRight(16 * 8 + 46, 7 * 8 + 33, String(mon.stats.defense), statColor('defense'));
+    putRight(27 * 8 + 20, 7 * 8 + 1, String(mon.stats.spAttack), statColor('spAttack'));
+    putRight(27 * 8 + 20, 7 * 8 + 17, String(mon.stats.spDefense), statColor('spDefense'));
+    putRight(27 * 8 + 20, 7 * 8 + 33, String(mon.stats.speed), statColor('speed'));
+    void STAT_ORDER;
+    put(10 * 8 + 6, 14 * 8 + 1, tr('gText_ExpPoints'), 1);
+    put(10 * 8 + 6, 14 * 8 + 17, tr('gText_NextLv'), 1);
+    const rate = species?.growthRate;
+    const next = rate && mon.level < 100 ? Math.max(0, expForLevel(rate, mon.level + 1) - mon.experience) : 0;
+    putRight(24 * 8 + 44, 14 * 8 + 1, String(mon.experience), 0);
+    putRight(24 * 8 + 44, 14 * 8 + 17, String(next), 0);
+    // Barra de EXP (8 casillas de 8 marcas en 21,18).
+    let ticks = 0;
+    if (rate && mon.level < 100) {
+      const base = expForLevel(rate, mon.level);
+      const span = expForLevel(rate, mon.level + 1) - base;
+      ticks = Math.floor(((mon.experience - base) * 64) / Math.max(1, span));
+      if (ticks === 0 && mon.experience > base) ticks = 1;
+    }
+    for (let i = 0; i < 8; i++) {
+      const tile = ticks > 7 ? 8 : ticks % 8;
+      objects.push(scene.add.image((21 + i) * 8, 18 * 8, 'summary:exp_bar', `t${tile}`).setOrigin(0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
+      ticks = Math.max(0, ticks - 8);
+    }
+    if (mon.status.kind !== 'none' || mon.currentHp <= 0) put(2, 18 * 8 + 1, tr('gText_Status'), 1);
+  };
+
+  /** Movimientos (PrintMoveNameAndPP): nombre, icono de tipo (85, 32+16i) y PP con su color. */
+  const drawMoves = async (mon: PokemonData, contest: boolean, selected: number | null): Promise<void> => {
+    if (mon.isEgg) return;
+    for (let i = 0; i < 4; i++) {
+      const slot = mon.moves[i];
+      const y = 4 * 8 + 1 + i * 16;
+      if (!slot) {
+        put(15 * 8, y, tr('gText_OneDash'), 1);
+        const t = put(0, y, tr('gText_TwoDashes'), data()?.pp[3] ?? color(0));
+        t.setX(24 * 8 + Math.floor((44 - t.width) / 2));
+        continue;
+      }
+      const move = catalog.moves.get(slot.moveId);
+      put(15 * 8, y, move?.name ?? String(slot.moveId), 1);
+      const max = move ? Math.floor((move.pp * (5 + slot.ppUps)) / 5) : slot.pp;
+      const state = slot.pp === max ? 3 : max <= 2 ? (slot.pp > 1 ? 3 : 2 - slot.pp) : max <= 7 ? (slot.pp > 2 ? 3 : 2 - slot.pp) : slot.pp === 0 ? 2 : slot.pp <= Math.floor(max / 4) ? 1 : slot.pp > Math.floor(max / 2) ? 3 : 0;
+      putRight(24 * 8 + 44, y, `{PP}${padded(slot.pp, 2)}/${padded(max, 2)}`, data()?.pp[state] ?? color(0));
+      const icon = contest ? null : move?.type;
+      if (icon) {
+        const path = `ui/types/${icon}.png`;
+        if (await image(`asset:${path}`, path)) objects.push(scene.add.image(85, 32 + i * 16, `asset:${path}`).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
+      }
+    }
+    if (selected === null) return;
+    // Selector (CreateMoveSelectorSprites: 10 piezas de 16 px desde x=81, y=32+16·i) que parpadea.
+    const pieces: Phaser.GameObjects.Image[] = [];
+    for (let k = 0; k < 10; k++) {
+      const piece = scene.add.image(81 + k * 16, 32 + selected * 16, 'summary:move_select', k === 0 || k === 9 ? 4 : 5).setOrigin(0).setFlipX(k === 9).setDepth(MENU_DEPTH + 4).setScrollFactor(0);
+      pieces.push(piece);
+      objects.push(piece);
+    }
+    let counter = 0;
+    timers.push(scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: () => {
+      counter = (counter + 1) & 0x1f;
+      for (const p of pieces) p.setVisible(counter <= 24);
+    } }));
+    // POWER / ACCURACY (1,15) y la descripción (10,15).
+    const slot = mon.moves[selected];
+    const move = slot ? catalog.moves.get(slot.moveId) : null;
+    if (move) {
+      put(8, 15 * 8 + 1, tr('gText_Power'), 1);
+      put(8, 15 * 8 + 17, tr('gText_Accuracy2'), 1);
+      put(8 + 53, 15 * 8 + 1, move.power < 2 ? tr('gText_ThreeDashes') : padded(move.power, 3), 0);
+      put(8 + 53, 15 * 8 + 17, move.accuracy ? padded(move.accuracy, 3) : tr('gText_ThreeDashes'), 0);
+      put(10 * 8 + 6, 15 * 8 + 1, move.description ?? '', 0).setWordWrapWidth(20 * 8 - 6);
+    }
+  };
+
   await draw();
   try {
     for (;;) {
       const button = await ctx.input.next();
-      if (button === 'b' || button === 'a') {
+      const mon = party[index];
+      if (button === 'b') {
         ctx.sound('cancel');
         return index;
       }
-      if (button === 'left' && page > 0) page--;
-      else if (button === 'right' && page < PAGES.length - 1) page++;
+      if (button === 'a') {
+        if (page === 0) {
+          ctx.sound('cancel');
+          return index;
+        }
+        if (page >= 2 && mon && !mon.isEgg && mon.moves.length > 0) {
+          ctx.sound('select');
+          let selected = 0;
+          for (;;) {
+            destroyAll(objects);
+            objects = [];
+            await draw();
+            await drawMoves(mon, page === 3, selected);
+            const b = await ctx.input.next();
+            if (b === 'up' && selected > 0) selected--;
+            else if (b === 'down' && selected < mon.moves.length - 1) selected++;
+            else if (b === 'b' || b === 'a') break;
+            else continue;
+            ctx.sound('select');
+          }
+          ctx.sound('select');
+          await draw();
+        }
+        continue;
+      }
+      if (button === 'left' && page > 0 && !mon?.isEgg) page--;
+      else if (button === 'right' && page < maxPage && !mon?.isEgg) page++;
       else if (button === 'up' && index > 0) index--;
       else if (button === 'down' && index < party.length - 1) index++;
       else continue;
+      if (party[index]?.isEgg) page = 0;
       ctx.sound('select');
       await draw();
     }
   } finally {
     destroyAll(objects);
+    for (const t of timers) t.remove();
   }
 };

@@ -1,0 +1,32 @@
+{
+  "colors": {
+    "male": {
+      "normal": {
+        "fg": 0,
+        "shadow": 14013901
+      },
+      "pocketName": {
+        "fg": 0,
+        "shadow": 12426330
+      },
+      "grayCursor": {
+        "fg": 14013901,
+        "shadow": 11842740
+      }
+    },
+    "female": {
+      "normal": {
+        "fg": 0,
+        "shadow": 14013901
+      },
+      "pocketName": {
+        "fg": 0,
+        "shadow": 12426330
+      },
+      "grayCursor": {
+        "fg": 14013901,
+        "shadow": 11842740
+      }
+    }
+  }
+}

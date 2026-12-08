@@ -92,6 +92,29 @@ export class PhaserAudio implements IAudioPort {
     });
   }
 
+  waitMusicEnd(): Promise<void> {
+    const current = this.music;
+    return new Promise((resolve) => {
+      const attach = (): void => {
+        if (this.music !== current) return;
+        if (!current?.player) {
+          setTimeout(attach, 100);
+          return;
+        }
+        current.player.onEnd(() => {
+          if (this.music === current) resolve();
+        });
+        // Sin audio activo (el navegador aún no lo ha permitido) la canción no avanza: se cuenta su duración.
+        if (this.synth?.context.state !== 'running') {
+          setTimeout(() => {
+            if (this.music === current) resolve();
+          }, current.player.lengthSeconds * 1000);
+        }
+      };
+      attach();
+    });
+  }
+
   stopMusic(fadeMs = 0): void {
     this.musicRequest++;
     this.music?.player?.stop(fadeMs);

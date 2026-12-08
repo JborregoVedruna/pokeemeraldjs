@@ -20,10 +20,16 @@ import type { GameConfig } from '../../../domain/config/GameConfig';
  */
 export interface IDataRepositoryPort {
   getSpecies(id: SpeciesId): Promise<Species>;
+  /** Textos del original por símbolo (strings-en.json: gText_*, gDaycareText_*…). */
+  getStrings?(): Promise<Readonly<Record<string, string>>>;
+  /** Pantalla de nombre: su disposición (naming_screen.json) y sus textos (naming_screen-en.json). */
+  getNamingScreen?(): Promise<{ readonly layout: unknown; readonly texts: Readonly<Record<string, string>> }>;
   getAllSpecies(): Promise<ReadonlyMap<SpeciesId, Species>>;
   getMove(id: MoveId): Promise<Move>;
   getAllMoves(): Promise<ReadonlyMap<MoveId, Move>>;
   getAbility(id: AbilityId): Promise<Ability>;
+  /** Todas las habilidades (para los textos de combate con {B_*_ABILITY}). */
+  getAllAbilities?(): Promise<ReadonlyMap<AbilityId, Ability>>;
   getItem(id: ItemId): Promise<Item>;
   getAllItems(): Promise<ReadonlyMap<ItemId, Item>>;
   getTrainer(id: TrainerId): Promise<Trainer>;

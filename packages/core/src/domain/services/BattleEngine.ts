@@ -11,9 +11,14 @@ export interface BattleSetup {
   readonly playerParty: readonly PokemonData[];
   readonly opponentParty: readonly PokemonData[];
   readonly opponentTrainer: Trainer | null;
+  /** Dos entrenadores rivales a la vez (BATTLE_TYPE_TWO_OPPONENTS): el segundo y de quién es cada Pokémon. */
+  readonly opponentTrainerB?: Trainer | null;
+  readonly opponentOwners?: readonly number[];
   readonly initialWeather: WeatherState;
   /** Por defecto true. */
   readonly canEscape?: boolean;
+  /** Id de entrenador del jugador (los Pokémon de otro entrenador ganan ×1,5 de experiencia). */
+  readonly playerTrainerId?: number;
 }
 
 /** Resultado de cada transición: nuevo estado + eventos en orden de reproducción. */

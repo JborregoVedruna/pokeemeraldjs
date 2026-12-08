@@ -1,8 +1,21 @@
+import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
 import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
 import type { RouletteGame } from '../../../domain/gamecorner/Roulette';
 
 /** Lo que la escena del Casino necesita además de la partida. */
+/**
+ * Pantalla de nombre del original (naming_screen.c): para quién es (sus plantillas: jugador, caja del PC,
+ * Pokémon, frase de Walda, código, rival) y, si es un Pokémon, su especie y sexo (icono, título y símbolo).
+ */
+export interface NamingRequest {
+  readonly kind: 'player' | 'box' | 'mon' | 'walda' | 'code' | 'rival';
+  readonly speciesId?: string;
+  readonly speciesName?: string;
+  readonly gender?: 'male' | 'female' | 'genderless';
+  readonly playerGender?: 'male' | 'female';
+}
+
 export interface GameCornerView {
   /** Sonidos y fanfarrias (ids de audio). */
   readonly sounds: Readonly<Record<string, string>>;
@@ -48,11 +61,106 @@ export interface QuantityRequest {
   readonly unitPrice?: number;
 }
 
+/** Fila de la lista de compra (shop.c): nombre, precio ya formateado (o AGOTADO), descripción e icono. */
+export interface MartBuyRow {
+  readonly itemId: string;
+  readonly label: string;
+  readonly price: string;
+  readonly description: string;
+  readonly icon?: string;
+}
+
+/** Lo que pide la pantalla al elegir algo: un mensaje y cuántos se pueden comprar o vender (0 = solo el mensaje). */
+export interface MartAsk {
+  readonly message: string;
+  readonly max: number;
+  readonly unitPrice: number;
+  /** Comprar directamente uno, sin preguntar cuántos (objetos importantes). */
+  readonly single?: boolean;
+}
+
+/**
+ * Pantalla de compra del original (BuyMenu de shop.c). La dibuja el presentador; las reglas (precios, dinero,
+ * espacio, Premier Balls) y los textos los pone el núcleo.
+ */
+export interface MartBuyController {
+  readonly rows: readonly MartBuyRow[];
+  money(): number;
+  inBag(itemId: string): number;
+  ask(index: number): MartAsk;
+  confirmText(index: number, quantity: number): string;
+  /** Hace la compra y devuelve los mensajes (gracias, Premier Ball…); `ok` false si no se pudo. */
+  buy(index: number, quantity: number): Promise<{ readonly ok: boolean; readonly messages: readonly string[] }>;
+}
+
+/** Vender desde la mochila (ITEMMENULOCATION_SHOP de item_menu.c). */
+export interface MartSellController {
+  money(): number;
+  ask(itemId: string, owned: number): MartAsk;
+  confirmText(itemId: string, quantity: number): string;
+  sell(itemId: string, quantity: number): Promise<{ readonly ok: boolean; readonly messages: readonly string[] }>;
+}
+
+/** Lo que se hace en el PC de Pokémon (OPTION_* de pokemon_storage_system.c). */
+/** 'select' = chooseboxmon (OPTION_SELECT_MON): elegir un Pokémon del equipo o del PC para un script. */
+export type StorageMode = 'withdraw' | 'deposit' | 'move' | 'items' | 'select';
+
+/** Un sitio del PC: un hueco del equipo o de una caja. */
+export type StorageSpot = { readonly area: 'party'; readonly index: number } | { readonly area: 'box'; readonly box: number; readonly index: number };
+
+/** Resultado de una acción del PC: si se hizo y los mensajes que hay que enseñar. */
+export interface StorageResult {
+  readonly ok: boolean;
+  readonly messages: readonly string[];
+}
+
+/**
+ * La pantalla del PC de Pokémon del original. La dibuja el presentador; las reglas (último Pokémon, cajas
+ * llenas, curar al guardar…) y los textos los pone el núcleo.
+ */
+export interface StorageController {
+  readonly mode: StorageMode;
+  readonly boxCount: number;
+  current(): number;
+  setCurrent(box: number): void;
+  boxName(box: number): string;
+  /** Fondo de la caja (WALLPAPER_*; 16 = el de los amigos de Walda). */
+  wallpaper(box: number): number;
+  /** Los 30 huecos de la caja (null = vacío). */
+  boxMons(box: number): readonly (PokemonData | null)[];
+  party(): readonly PokemonData[];
+  /** El Pokémon que lleva la mano (MOVER). */
+  holding(): PokemonData | null;
+  withdraw(box: number, index: number): Promise<StorageResult>;
+  store(partyIndex: number, box: number): Promise<StorageResult>;
+  pickUp(spot: StorageSpot): Promise<StorageResult>;
+  place(spot: StorageSpot): Promise<StorageResult>;
+  release(spot: StorageSpot): Promise<StorageResult>;
+  takeItem(spot: StorageSpot): Promise<StorageResult>;
+  giveItem(spot: StorageSpot, itemId: string): Promise<StorageResult>;
+  /** Temas de fondos (nombres) y sus fondos; el último puede ser el de los amigos. */
+  wallpaperThemes(): readonly { readonly name: string; readonly wallpapers: readonly { readonly id: number; readonly name: string }[] }[];
+  setWallpaper(box: number, id: number): void;
+  rename(box: number, name: string): void;
+  /** Modo 'select': el Pokémon no vale para lo que pide el script (se dibuja translúcido; IsBoxMonExcluded). */
+  excluded?(mon: PokemonData): boolean;
+  /** Modo 'select': si sale la opción ELEGIR (CanBoxMonBeSelected: en los modos estrictos, solo los válidos). */
+  selectable?(mon: PokemonData): boolean;
+  /** Modo 'select': el jugador eligió este Pokémon; la pantalla se cierra después. */
+  select?(spot: StorageSpot): void;
+}
+
 /** Lo necesario para dibujar el mapa de la región con el jugador. */
 export interface RegionMapView {
   readonly data: RegionMapData;
   readonly position: RegionMapPosition | null;
   readonly gender: 'male' | 'female';
+}
+
+/** Mapa de Vuelo: el mapa con el jugador y cada destino (sección, nombre y si ya se ha visitado). */
+export interface FlyMapRequest {
+  readonly view: RegionMapView;
+  readonly destinations: readonly { readonly name: string; readonly section: string; readonly visited: boolean }[];
 }
 
 /** El jugador o un objeto del mapa por su local id. */
@@ -63,6 +171,13 @@ export type PresenterTarget = 'player' | number;
  * el renderer: cada promesa se resuelve cuando termina la animación o el
  * jugador responde.
  */
+/** Un Pokémon de la elección del inicial: especie, nombre y categoría de la Pokédex. */
+export interface StarterOption {
+  readonly speciesId: string;
+  readonly name: string;
+  readonly category: string;
+}
+
 export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
@@ -73,13 +188,36 @@ export interface IScriptPresenterPort {
    * Menú de opciones. Con `prompt` vacío se mantiene el mensaje que ya está en pantalla.
    * Devuelve el índice elegido, o -1 si se cancela (solo si `cancellable`).
    */
-  choose(prompt: string, options: readonly string[], settings?: { readonly cancellable?: boolean; readonly initial?: number }): Promise<number>;
+  choose(
+    prompt: string,
+    options: readonly string[],
+    settings?: {
+      readonly cancellable?: boolean;
+      readonly initial?: number;
+      readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+      /** Texto de cada opción en el cuadro de diálogo mientras está marcada. */
+      readonly descriptions?: readonly string[];
+    },
+  ): Promise<number>;
+  /**
+   * Pantalla de elección del inicial (la mochila del profesor): devuelve el índice elegido.
+   * Opcional: sin ella se elige con un menú de opciones.
+   */
+  chooseStarter?(starters: readonly StarterOption[]): Promise<number>;
   /** Lista con desplazamiento. Devuelve el índice elegido o -1 si se cancela. */
   chooseFromList(request: ListRequest): Promise<number>;
   /** Elegir una cantidad entre 1 y `max`. Devuelve 0 si se cancela. */
   chooseQuantity(request: QuantityRequest): Promise<number>;
+  /** Pantalla de compra del original (opcional: sin ella, lista y cantidad en el cuadro de diálogo). */
+  runMartBuy?(controller: MartBuyController): Promise<void>;
+  /** Pantalla del PC de Pokémon del original (opcional: sin ella, listas en el cuadro de diálogo). */
+  runPokemonStorage?(controller: StorageController): Promise<void>;
+  /** Mochila en modo venta (opcional). */
+  runMartSell?(controller: MartSellController): Promise<void>;
   /** Redibuja un árbol de bayas (null = solo tierra). */
   updateBerryTree(target: number, tree: { readonly item: string; readonly stage: number } | null): Promise<void>;
+  /** Mapa de Vuelo del original (opcional): índice del destino elegido o -1. */
+  chooseFlyDestination?(request: FlyMapRequest): Promise<number>;
   /** Mapa de la región a pantalla completa hasta pulsar A o B. */
   showRegionMap(view: RegionMapView): Promise<void>;
   /** Abre el POKéNAV y espera a que el jugador lo cierre. */
@@ -94,7 +232,7 @@ export interface IScriptPresenterPort {
    * Pantalla para escribir un nombre (motes). Resuelve con el texto escrito
    * (vacío si se deja en blanco o se cancela).
    */
-  askText(prompt: string, options: { readonly initial: string; readonly maxLength: number }): Promise<string>;
+  askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string>;
   moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void>;
   /** Muestra/oculta un objeto; para mostrar uno que no existía hace falta su evento. */
   setObjectVisible(target: number, visible: boolean, event: MapObjectEvent | null): Promise<void>;
@@ -110,6 +248,8 @@ export interface IScriptPresenterPort {
   playEvolution(fromSpeciesId: string, toSpeciesId: string, canStop: boolean): Promise<boolean>;
   /** Escena de un intercambio: se va un Pokémon y llega el otro. */
   playTrade(sentSpeciesId: string, receivedSpeciesId: string): Promise<void>;
+  /** Escena de eclosión (egg_hatch.c): el huevo se mueve, se agrieta, estalla y aparece el Pokémon. */
+  playEggHatch?(speciesId: string, shiny: boolean, personality: number): Promise<void>;
   /**
    * Pantalla del sistema de frases: el jugador elige palabras de los grupos para cada
    * hueco. Devuelve la frase (EC_EMPTY_WORD en los huecos vacíos) o null si cancela.

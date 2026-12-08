@@ -14,6 +14,8 @@ export interface PipelineState {
   readonly speciesAreas: Map<string, Set<string>>;
   /** Nombre de cada especie (SPECIES_* de su forma base), para el sistema de frases. */
   readonly speciesNames: Map<string, string>;
+  /** Grito de cada especie exportada (id -> nombre del CRY_* en minúsculas): las formas comparten el de su base. */
+  readonly speciesCries: Map<string, string>;
   /** Tamaños de la Pokédex (los calcula species, los usa gameConfig). */
   pokedex: { regionalSize: number; nationalSize: number; ratingMax: number } | null;
 }
@@ -26,6 +28,7 @@ export const createState = (): PipelineState => ({
   exportedSpecies: new Set(),
   speciesAreas: new Map(),
   speciesNames: new Map(),
+  speciesCries: new Map(),
   pokedex: null,
 });
 

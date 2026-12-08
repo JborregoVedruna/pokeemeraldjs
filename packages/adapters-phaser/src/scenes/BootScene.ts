@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../constants';
+import { installGbaUi, preloadGbaUi } from '../gba/GbaFonts';
 
 export interface BootSceneData {
   /** URL base de los assets generados por el data-pipeline (p. ej. "/assets"). */
@@ -21,6 +22,8 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     if (this.data_) this.load.setBaseURL(this.data_.assetsBaseUrl);
+    // Fuentes, marcos y colores de las ventanas del original.
+    preloadGbaUi(this.load);
     const { width, height } = this.scale;
     const bar = this.add.rectangle(width / 2, height / 2, 0, 6, 0xffffff);
     this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
@@ -29,6 +32,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    installGbaUi(this.game);
     this.data_?.onReady();
   }
 }

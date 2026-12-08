@@ -1,6 +1,7 @@
 import { trainerStars } from '../player/TrainerCard';
 import type { PokedexSummary } from '../pokedex/Pokedex';
 import type { PlayerState } from '../player/PlayerState';
+import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { Direction } from '../world/Direction';
 import { parseMovementStep, type MovementStep } from './Movement';
 import type { ScriptArg, ScriptCommand, ScriptData } from './ScriptData';
@@ -36,6 +37,8 @@ export type TrainerBattleAfter =
 export type AudioAction = 'music' | 'default_music' | 'sound' | 'fanfare' | 'wait_fanfare' | 'cry' | 'wait_cry';
 
 export type ScriptEffect =
+  /** Guardería y crianza (daycare.c): special que necesita los catálogos; `resultVar` = la variable del specialvar. */
+  | { readonly kind: 'daycare'; readonly special: string; readonly resultVar: string | null }
   | {
       readonly kind: 'message';
       readonly pages: readonly string[];
@@ -53,7 +56,7 @@ export type ScriptEffect =
   /** Audio: música (playbgm), música del mapa (fadedefaultbgm), sonido (playse), fanfarria y gritos. */
   | { readonly kind: 'audio'; readonly action: AudioAction; readonly id: string | null }
   /** special ChangePokemonNickname: poner mote al Pokémon del equipo indicado (null = el último recibido en la caja). */
-  | { readonly kind: 'nickname'; readonly partyIndex: number | null }
+  | { readonly kind: 'nickname'; readonly mon: ChosenMon | null }
   /** trainerbattle_*: combate contra un entrenador (ya comprobado que no estaba derrotado). */
   | {
       readonly kind: 'trainer_battle';
@@ -63,6 +66,8 @@ export type ScriptEffect =
       readonly after: TrainerBattleAfter;
       /** El entrenador se gira hacia el jugador antes de hablar. */
       readonly facePlayer: boolean;
+      /** trainerbattle_double: combate doble (también si el entrenador es de combate doble). */
+      readonly double?: boolean;
     }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
@@ -108,16 +113,16 @@ export type ScriptEffect =
   /** Casillas que cambian según su metatile actual (specials.metatileRemaps); `selected` = VAR del interruptor. */
   | { readonly kind: 'metatile_remap'; readonly special: string; readonly selected: number }
   /** Elegir un Pokémon del equipo (chooseboxmon / ChoosePartyMon): VAR_0x8004 = posición o 255. */
-  | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor'; readonly move: string | null }
+  | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare'; readonly move: string | null }
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
   | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null }
   /** CreateInGameTradePokemon: cambia el Pokémon elegido por el del intercambio; DoInGameTradeScene: la escena. */
-  | { readonly kind: 'ingame_trade'; readonly trade: number; readonly partyIndex: number }
+  | { readonly kind: 'ingame_trade'; readonly trade: number; readonly mon: ChosenMon | null }
   | { readonly kind: 'trade_scene' }
   /** TryPutNameRaterShowOnTheAir: el mote anterior (STR_VAR_3) y el Pokémon (VAR_0x8004). */
-  | { readonly kind: 'name_rater_show'; readonly previous: string; readonly partyIndex: number }
+  | { readonly kind: 'name_rater_show'; readonly previous: string; readonly mon: ChosenMon | null }
   /** Reto del Camino Bici: empezar, terminar (resultado en VAR_RESULT) o leer el récord. */
   | { readonly kind: 'cycling_road'; readonly action: 'begin' | 'finish' | 'record' | 'update' }
   /** Specials del anciano de Mauville (los resuelve la aplicación con su estado). */
@@ -161,6 +166,8 @@ export interface ScriptRun {
   readonly done: boolean;
   /** Objeto elegido en la mochila (gSpecialVar_ItemId), p. ej. la baya a plantar. */
   readonly selectedItem?: string | null;
+  /** Hacia dónde miraba el jugador al empezar el script (gSpecialVar_Facing: no cambia al girarse). */
+  readonly facing?: Direction;
   /** Pokémon salvaje preparado con setwildbattle. */
   readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null } | null;
 }
@@ -199,10 +206,26 @@ const TV_SPECIALS: ReadonlySet<string> = new Set([
   'DoTVShow', 'DoPokeNews', 'DoTVShowInSearchOfTrainers', 'IsGabbyAndTyShowOnTheAir',
 ]);
 
+/** OBJ_EVENT_MON y OBJ_EVENT_MON_SHINY (include/constants/event_objects.h): gráfico de mapa de un Pokémon. */
+export const OBJ_EVENT_MON = 1 << 14;
+export const OBJ_EVENT_MON_SHINY = 1 << 13;
+
+/** Specials de la guardería y la crianza (daycare.c, egg_hatch.c) que resuelve el ScriptRunner. */
+export const DAYCARE_SPECIALS: ReadonlySet<string> = new Set([
+  'GetDaycareMonNicknames', 'GetDaycareState', 'RejectEggFromDayCare', 'GiveEggFromDaycare', 'StoreSelectedPokemonInDaycare',
+  'GetDaycareCostAndPrepareString', 'GetNumLevelsGainedFromDaycare', 'TakePokemonFromDaycare', 'ShowDaycareLevelMenu',
+  'SetDaycareCompatibilityString', 'EggHatch', 'CheckDaycareMonReceivedMail', 'GetSelectedMonNicknameAndSpecies',
+]);
+
 /** specialvar que se resuelven como consulta en el propio specialvar. */
 const SPECIALVAR_QUERIES: ReadonlySet<string> = new Set([
   'ScriptGetPokedexInfo', 'CountPlayerTrainerStars', 'HasAllHoennMons', 'GetPlayerFacingDirection', 'IsStarterInParty',
   'IsPokerusInParty', 'PlayerHasBerries', 'CanWaterBerryPlot', 'GetInGameTradeSpeciesInfo', 'GetTradeSpecies',
+]);
+
+/** specialvar de cuentas del equipo y del dinero (se resuelven en el propio specialvar). */
+const PARTY_COUNTS: ReadonlySet<string> = new Set([
+  'CalculatePlayerPartyCount', 'CountPartyNonEggMons', 'CountPartyAliveNonEggMons', 'CountPartyAliveNonEggMons_IgnoreVar0x8004Slot', 'IsEnoughForCostInVar0x8005',
 ]);
 
 const EASY_CHAT_SPECIALS: ReadonlySet<string> = new Set([
@@ -243,8 +266,8 @@ const SYMBOLS: Readonly<Record<string, number>> = {
   FALSE: 0, TRUE: 1, NO: 0, YES: 1, MALE: 0, FEMALE: 1,
   DIR_NONE: 0, DIR_SOUTH: 1, DIR_NORTH: 2, DIR_WEST: 3, DIR_EAST: 4,
   LOCALID_PLAYER: 255, OBJ_EVENT_ID_PLAYER: 255,
-  // VAR_0x8004 = PC_MON_CHOSEN: el Pokémon recién enviado a la caja.
-  PC_MON_CHOSEN: 255,
+  // VAR_0x8004 = PC_MON_CHOSEN (0xFE): el Pokémon está en el PC, en VAR_MON_BOX_ID / VAR_MON_BOX_POS.
+  PC_MON_CHOSEN: 0xfe,
   PARTY_SIZE: 6,
   // Ningún Pokémon elegido (party_menu.h).
   PARTY_NOTHING_CHOSEN: 255,
@@ -257,7 +280,13 @@ const DIRECTION_OF: Readonly<Record<string, Direction>> = {
 /** ITEM_POTION -> potion */
 const itemIdOf = (arg: ScriptArg | undefined): ItemId => ItemId(String(arg ?? '').replace(/^ITEM_/, '').toLowerCase());
 /** Variables temporales: no se guardan en la partida. */
-const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|SPECIAL_\w+)$/.test(name);
+const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
+
+/** PC_MON_CHOSEN (party_menu.h): VAR_0x8004 cuando el Pokémon elegido está en el PC. */
+export const PC_MON_CHOSEN = 0xfe;
+
+/** El Pokémon elegido por un script: un hueco del equipo o uno del PC (VAR_MON_BOX_ID / VAR_MON_BOX_POS). */
+export type ChosenMon = { readonly area: 'party'; readonly index: number } | { readonly area: 'box'; readonly box: number; readonly index: number };
 
 const MAX_INSTRUCTIONS = 10_000;
 
@@ -337,10 +366,11 @@ export class ScriptEngine {
     const temps: Record<string, number> = { ...run.temps };
     const strVars = [...run.strVars];
     let player = env.player;
+    const facing = run.facing ?? env.player.facing;
     let scriptedWild: { species: string; level: number; item: string | null } | null = run.scriptedWild ?? null;
     const finish = (effect: ScriptEffect | null, done = false): ScriptStep => ({
       run: {
-        stack, temps, strVars, triggeredBy: run.triggeredBy, done,
+        stack, temps, strVars, triggeredBy: run.triggeredBy, done, facing,
         ...(run.selectedItem !== undefined ? { selectedItem: run.selectedItem } : {}),
         ...(scriptedWild ? { scriptedWild } : {}),
       },
@@ -352,7 +382,7 @@ export class ScriptEngine {
       if (arg === undefined) return 0;
       if (typeof arg === 'number') return arg;
       // Variables especiales de solo lectura (gSpecialVar_Facing, gSpecialVar_LastTalked).
-      if (arg === 'VAR_FACING') return DIR_VALUE[player.facing];
+      if (arg === 'VAR_FACING') return DIR_VALUE[facing];
       if (arg === 'VAR_LAST_TALKED') return run.triggeredBy ?? 0;
       if (arg.startsWith('VAR_')) return isTempVar(arg) ? (temps[arg] ?? 0) : player.getVar(arg);
       if (arg in SYMBOLS) return SYMBOLS[arg] as number;
@@ -368,6 +398,12 @@ export class ScriptEngine {
       else player = player.setVar(name, Number.isNaN(v) ? 0 : v);
     };
     const flag = (arg: ScriptArg | undefined): boolean => typeof arg === 'string' && player.hasFlag(arg);
+    // VAR_0x8004: posición en el equipo o PC_MON_CHOSEN (caja y hueco en VAR_MON_BOX_ID / VAR_MON_BOX_POS).
+    const chosenLoc = (): ChosenMon | null => {
+      const slot = value('VAR_0x8004');
+      if (slot === PC_MON_CHOSEN) return { area: 'box', box: value('VAR_MON_BOX_ID'), index: value('VAR_MON_BOX_POS') };
+      return slot >= 0 && slot < 6 ? { area: 'party', index: slot } : null;
+    };
     const target = (arg: ScriptArg | undefined): ObjectRef => {
       if (arg === 255 || arg === 'LOCALID_PLAYER' || arg === 'OBJ_EVENT_ID_PLAYER') return 'player';
       // removeobject VAR_LAST_TALKED…: el objeto es el valor de la variable.
@@ -420,7 +456,7 @@ export class ScriptEngine {
       // specialvar VAR_RESULT, X: como special X (que deja su resultado en VAR_RESULT), salvo los
       // que solo se resuelven aquí como consulta.
       const sv = cmd?.op === 'specialvar' ? cmd.args[1] : undefined;
-      if (cmd && typeof sv === 'string' && cmd.args[0] === 'VAR_RESULT' && !SPECIALVAR_QUERIES.has(sv) && !this.config.specials.conditionals[sv] && !TV_SPECIALS.has(sv) && !this.config.specials.mapLocalIds[sv]) {
+      if (cmd && typeof sv === 'string' && cmd.args[0] === 'VAR_RESULT' && !SPECIALVAR_QUERIES.has(sv) && !PARTY_COUNTS.has(sv) && !this.config.specials.conditionals[sv] && !TV_SPECIALS.has(sv) && !this.config.specials.mapLocalIds[sv]) {
         temps['VAR_RESULT'] = 0;
         cmd = { op: 'special', args: [sv] };
       }
@@ -495,6 +531,24 @@ export class ScriptEngine {
             continue;
           }
           if (typeof a1 === 'string' && TV_SPECIALS.has(a1) && typeof a0 === 'string') return finish({ kind: 'tv', special: a1, resultVar: a0 });
+          if (typeof a1 === 'string' && DAYCARE_SPECIALS.has(a1) && typeof a0 === 'string') return finish({ kind: 'daycare', special: a1, resultVar: a0 });
+          // Cuentas del equipo (party_menu.c / field_specials.c): los huevos no cuentan como luchadores.
+          {
+            const party = player.data.party;
+            const alive = (m: PokemonData): boolean => !m.isEgg && m.currentHp > 0;
+            const counts: Record<string, () => number> = {
+              CalculatePlayerPartyCount: () => party.length,
+              CountPartyNonEggMons: () => party.filter((m) => !m.isEgg).length,
+              CountPartyAliveNonEggMons: () => party.filter(alive).length,
+              CountPartyAliveNonEggMons_IgnoreVar0x8004Slot: () => party.filter((m, i) => alive(m) && i !== value('VAR_0x8004')).length,
+              IsEnoughForCostInVar0x8005: () => (player.data.money >= value('VAR_0x8005') ? 1 : 0),
+            };
+            const count = typeof a1 === 'string' ? counts[a1] : undefined;
+            if (count) {
+              setVar(a0, count());
+              continue;
+            }
+          }
           // Pokédex (birch_pc.c, pokedex.c): 0x8004 = 0 regional, 1 nacional; devuelve si la nacional está activa.
           if (a1 === 'ScriptGetPokedexInfo') {
             const dex = env.pokedex?.();
@@ -534,7 +588,8 @@ export class ScriptEngine {
             continue;
           }
           if (a1 === 'GetTradeSpecies') {
-            const mon = player.data.party[value('VAR_0x8004')];
+            const loc = chosenLoc();
+            const mon = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
             setVar(a0, mon ? env.speciesNumber?.(mon.speciesId) ?? 0 : 0);
             continue;
           }
@@ -590,7 +645,8 @@ export class ScriptEngine {
         }
         case 'bufferleadmonspeciesname': {
           const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
-          const lead = player.data.party[0];
+          // GetLeadMonIndex: el primero que no es huevo.
+          const lead = player.data.party.find((m) => !m.isEgg) ?? player.data.party[0];
           strVars[n] = lead ? env.speciesName(lead.speciesId) : '';
           continue;
         }
@@ -695,9 +751,25 @@ export class ScriptEngine {
         case 'dowildbattle':
           if (!scriptedWild) continue;
           return finish({ kind: 'scripted_wild', ...scriptedWild });
+        // getdaycaregfx (GetDaycareGraphics): el gráfico de mapa de los de la guardería en las VAR_OBJ_GFX_ID_n
+        // (OBJ_EVENT_MON + especie, con el bit de variocolor) y en VAR_RESULT cuántos hay.
+        case 'getdaycaregfx': {
+          const slots = player.data.daycare?.slots ?? [];
+          let count = 0;
+          for (let i = 0; i < 2; i++) {
+            const mon = slots[i]?.mon;
+            if (!mon) break;
+            setVar(i === 0 ? a0 : a1, OBJ_EVENT_MON + (env.speciesNumber?.(mon.speciesId) ?? 0) + (mon.shiny ? OBJ_EVENT_MON_SHINY : 0));
+            setVar(i === 0 ? a2 : cmd.args[3], 0);
+            count++;
+          }
+          temps['VAR_RESULT'] = count;
+          continue;
+        }
         case 'chooseboxmon': {
           // SELECT_PC_MON_*: 1 intercambio, 3 tutor de movimientos (el movimiento está en VAR_0x8005).
-          const mode = value(a0) === 3 ? 'move_tutor' : value(a0) === 1 ? 'trade' : 'normal';
+          // SELECT_PC_MON_DAYCARE (2): no se pueden elegir huevos.
+          const mode = value(a0) === 3 ? 'move_tutor' : value(a0) === 1 ? 'trade' : value(a0) === 2 ? 'daycare' : 'normal';
           return finish({ kind: 'choose_party_mon', mode, move: mode === 'move_tutor' ? this.constantName('MOVE_', value('VAR_0x8005')) ?? null : null });
         }
         case 'setstepcallback':
@@ -763,6 +835,12 @@ export class ScriptEngine {
           const respawn = this.config.specials.respawnResets[a0];
           if (respawn) {
             if (player.data.respawn === respawn.from) player = player.with({ respawn: respawn.to });
+            continue;
+          }
+          if (DAYCARE_SPECIALS.has(a0)) return finish({ kind: 'daycare', special: a0, resultVar: null });
+          // SubtractMoneyFromVar0x8005: paga lo que dice VAR_0x8005 (la guardería).
+          if (a0 === 'SubtractMoneyFromVar0x8005') {
+            player = player.with({ money: Math.max(0, player.data.money - value('VAR_0x8005')) });
             continue;
           }
           if (a0 === 'Special_ViewWallClock' || a0 === 'StartWallClock') return finish({ kind: 'wall_clock', set: a0 === 'StartWallClock' });
@@ -841,9 +919,10 @@ export class ScriptEngine {
           if (a0 === 'ShowFieldMessageStringVar4') {
             return finish({ kind: 'message', pages: formatScriptText(strVars[3] ?? '', { playerName: player.data.name, rivalName: genderedValue(this.config.rivalName, player.data.gender), strVars }), style: 'default', ask: 'none', waitForButton: false });
           }
-          // ---- el Pokémon elegido (GetSelectedBoxMonFromPcOrParty: el del equipo en VAR_0x8004)
+          // ---- el Pokémon elegido (GetSelectedBoxMonFromPcOrParty: del equipo o, con PC_MON_CHOSEN, del PC)
           {
-            const chosen = player.data.party[value('VAR_0x8004')];
+            const loc = chosenLoc();
+            const chosen = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
             if (a0 === 'ScriptGetPartyMonSpecies') {
               temps['VAR_RESULT'] = chosen ? env.speciesNumber?.(chosen.speciesId) ?? 0 : 0;
               continue;
@@ -860,14 +939,14 @@ export class ScriptEngine {
               temps['VAR_RESULT'] = chosen && (chosen.originalTrainer?.name ?? player.data.name) !== player.data.name ? 1 : 0;
               continue;
             }
-            if (a0 === 'TryPutNameRaterShowOnTheAir') return finish({ kind: 'name_rater_show', previous: strVars[2] ?? '', partyIndex: value('VAR_0x8004') });
+            if (a0 === 'TryPutNameRaterShowOnTheAir') return finish({ kind: 'name_rater_show', previous: strVars[2] ?? '', mon: chosenLoc() });
             if (a0 === 'ChoosePartyMon') return finish({ kind: 'choose_party_mon', mode: 'normal', move: null });
-            if (a0 === 'CreateInGameTradePokemon') return finish({ kind: 'ingame_trade', trade: value('VAR_0x8005'), partyIndex: value('VAR_0x8004') });
+            if (a0 === 'CreateInGameTradePokemon') return finish({ kind: 'ingame_trade', trade: value('VAR_0x8005'), mon: chosenLoc() });
             if (a0 === 'DoInGameTradeScene') return finish({ kind: 'trade_scene' });
           }
           // ---- el primer Pokémon que no es huevo (GetLeadMonIndex)
           {
-            const lead = player.data.party[0];
+            const lead = player.data.party.find((m) => !m.isEgg) ?? player.data.party[0];
             const constant = this.config.specials.constantResults?.[a0];
             if (constant !== undefined) {
               temps['VAR_RESULT'] = constant;
@@ -931,8 +1010,7 @@ export class ScriptEngine {
             }
           }
           if (a0 === 'ChangePokemonNickname') {
-            const slot = value('VAR_0x8004');
-            return finish({ kind: 'nickname', partyIndex: slot >= 0 && slot < 6 ? slot : null });
+            return finish({ kind: 'nickname', mon: chosenLoc() });
           }
           return finish({ kind: 'unsupported', op: 'special', detail: String(a0) });
         case 'delay':
@@ -951,6 +1029,13 @@ export class ScriptEngine {
           const checksFlag = op === 'trainerbattle_single' || op === 'trainerbattle_double';
           if (checksFlag && player.hasFlag(trainerFlag(trainer))) continue;
           const args = cmd.args;
+          const double = op === 'trainerbattle_double' || op === 'trainerbattle_rematch_double';
+          // EventScript_TryDoDoubleTrainerBattle: con menos de dos Pokémon que puedan luchar, el entrenador lo dice y no hay combate.
+          if (double && player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length < 2) {
+            const notEnough = typeof args[3] === 'string' && args[3] !== 'NULL' ? args[3] : null;
+            stack.length = 0;
+            return finish(notEnough ? { kind: 'message', pages: text(notEnough), style: 'default', ask: 'none' } : { kind: 'close_message' }, true);
+          }
           const label = (arg: ScriptArg | undefined): string | null => (typeof arg === 'string' && arg !== 'NULL' && arg !== '0' ? arg : null);
           const intro = op === 'trainerbattle_no_intro' || op === 'trainerbattle_earlyrival' || op === 'trainerbattle_two_trainers' ? null : label(args[1]);
           const defeat =
@@ -968,6 +1053,7 @@ export class ScriptEngine {
             defeat: defeat ? text(defeat) : null,
             after,
             facePlayer: checksFlag || op.startsWith('trainerbattle_rematch'),
+            ...(double ? { double } : {}),
           });
         }
         case 'goto_if_defeated':

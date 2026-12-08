@@ -22,6 +22,11 @@ export type SoundEffect =
 export interface IAudioPort {
   playMusic(trackId: string, options?: { readonly loop?: boolean; readonly fadeMs?: number }): void;
   stopMusic(fadeMs?: number): void;
+  /**
+   * Resuelve cuando termina la música que suena (una que no se repite), como mirar gMPlayInfo_BGM.status;
+   * si cambia o se para antes, no resuelve.
+   */
+  waitMusicEnd?(): Promise<void>;
   playSfx(effect: SoundEffect): void;
   /** Efecto de sonido por su id del juego (se_pin, se_door…), p. ej. desde un script. */
   playSound(soundId: string): void;

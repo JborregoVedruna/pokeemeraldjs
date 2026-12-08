@@ -3,6 +3,7 @@ import type { GameCornerView, IntroData, RouletteGame, SlotMachineGame } from '@
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { MENU_BLOCKING_KEY } from './MenuScene';
 import {
+  text as tr,
   FRAMES_PER_TILE,
   isObjectVisible,
   type Direction,
@@ -21,15 +22,23 @@ import {
   type ListRequest,
   type QuantityRequest,
   type RegionMapView,
+  type FlyMapRequest,
   type FieldPropSprite,
   type EasyChatRequest,
   type FishingPlan,
   type FishingResult,
+  type NamingRequest,
+  type BattleCatalog,
+  appearanceSpeciesId,
+  OBJ_EVENT_MON,
+  OBJ_EVENT_MON_SHINY,
 } from '@pokejs/core';
 import { DEPTH, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, TURN_MS, WALK_STEP_MS } from '../constants';
 import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCharacterTexture, ensureItemTexture, ensureSurfBlobTexture, ensureBikeTexture } from '../graphics/CharacterSprites';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { DialogBox } from '../overworld/DialogBox';
+import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
 import { WeatherLayer } from '../overworld/WeatherLayer';
 import type { VirtualPad } from '../input/VirtualPad';
 import type { EventPlayable } from './EventPlayable';
@@ -38,6 +47,14 @@ const PLAYER_TEXTURE = 'pokejs.player';
 const ITEM_TEXTURE = 'pokejs.item';
 const SURF_TEXTURE = 'pokejs.surf_blob';
 const BIKE_TEXTURES = { mach_bike: 'pokejs.bike_mach', acro_bike: 'pokejs.bike_acro' } as const;
+/** Hojas de personas y Pokémon de los mapas (assets/characters, extractor characters). */
+const charTexture = (id: string): string => `char:${id}`;
+interface CharacterIndex {
+  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number }>>;
+  /** OBJ_EVENT_GFX_* por valor (lo que guardan las VAR_OBJ_GFX_ID_n). */
+  readonly gfx: readonly string[];
+  readonly player: Readonly<Record<'male' | 'female', Readonly<Record<string, string>>>>;
+}
 /** Pasos en bici: la Acrobática como correr; la Carrera, más rápida. */
 const BIKE_STEP_MS = { mach_bike: 90, acro_bike: RUN_STEP_MS } as const;
 const propTexture = (graphicsId: string): string => `prop:${graphicsId}`;
@@ -92,6 +109,14 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private props: Readonly<Record<string, FieldPropSprite>> | null = null;
   /** Mapa dibujado ahora mismo. */
   private shownMap: WorldMap | null = null;
+  /** Índice de hojas de personajes (null hasta cargarlo). */
+  private chars: CharacterIndex | null = null;
+  /** Mapas conectados dibujados alrededor del actual (como el original, que los muestra). */
+  private neighbors: Phaser.Tilemaps.Tilemap[] = [];
+  /** Zona por la que puede moverse la cámara: el mapa y sus conexiones. */
+  private viewBounds = { x: 0, y: 0, width: 0, height: 0 };
+  private gender: 'male' | 'female' = 'male';
+  private surfing = false;
   /** Escena automática en curso (camión): el jugador no tiene el control. */
   private cutscene = false;
 
@@ -109,6 +134,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
     this.cameras.main.setBackgroundColor('#000000');
     this.cameras.main.roundPixels = true;
+    if (this.registry.get(HOLD_BLACK_KEY) === true) this.cameras.main.setAlpha(0);
     this.player = this.add.sprite(0, 0, PLAYER_TEXTURE, characterFrame('down')).setOrigin(0.5, 1);
     this.surfBlob = this.add.image(0, 0, SURF_TEXTURE).setOrigin(0.5, 1).setVisible(false);
     ensureBikeTexture(this, BIKE_TEXTURES.mach_bike, 0xe63946);
@@ -136,6 +162,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (this.bike?.visible && this.player) this.bike.setPosition(this.player.x, this.player.y + 1).setDepth(this.player.depth - 1);
     if (this.surfBlob?.visible && this.player) {
       this.surfBlob.setPosition(this.player.x, this.player.y + 2).setDepth(this.player.depth - 1);
+      if (this.surfBlob.texture.key === charTexture('surf_blob')) this.surfBlob.setFrame(characterFrame((this.player.getData('facing') as Direction | undefined) ?? 'down'));
     }
     this.weather?.update(delta);
     this.sinceTick += delta;
@@ -181,17 +208,22 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
     // Objetos inanimados con hoja de sprites propia (índice que exporta el pipeline).
     await this.loadProps(map);
+    // Personas y Pokémon del mapa, y el avatar del jugador (andar, correr, bicis, surf).
+    this.gender = state.data.gender;
+    const avatar = Object.values((await this.characterIndex()).player[this.gender] ?? {});
+    await this.loadCharacters([...avatar, 'surf_blob', ...map.data.events.flatMap((e) => ('graphicsId' in e && e.graphicsId ? [this.resolveGfx(e.graphicsId, state)] : []))]);
     for (const event of map.data.events) {
       if (isObjectVisible(event, state)) this.addMapObject(event);
     }
     this.setSurfing(state.data.movementMode === 'surf');
     this.setBike(state.data.movementMode === 'mach_bike' || state.data.movementMode === 'acro_bike' ? state.data.movementMode : null);
     this.placePlayer(state.position.toJSON(), state.facing);
+    await this.drawNeighbors(map);
     this.setupCamera(map.data.width * TILE_SIZE, map.data.height * TILE_SIZE);
     this.applyFlash(map.data.flashLevel ?? 0, false);
     this.weather?.set(map.data.weather ?? 'none');
     const region = map.data.regionName ?? null;
-    if (map.data.showMapName && region && region !== this.lastRegion) this.showRegionName(region);
+    if (map.data.showMapName && region && region !== this.lastRegion) void this.showRegionName(region, map.data.regionMapSection, map.data.weather ?? undefined);
     if (map.data.showMapName || !region) this.lastRegion = region;
   }
 
@@ -204,8 +236,15 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       case 'player.turned':
         this.setFacing(event.facing, 0);
         return this.wait(TURN_MS);
-      case 'player.moved':
-        return this.walkTo(event.to, event.facing, this.bikeMode ? BIKE_STEP_MS[this.bikeMode] : event.running ? RUN_STEP_MS : WALK_STEP_MS);
+      case 'player.moved': {
+        this.playerLook(event.running && !this.bikeMode && !this.surfing);
+        const step = this.walkTo(event.to, event.facing, this.bikeMode ? BIKE_STEP_MS[this.bikeMode] : event.running ? RUN_STEP_MS : WALK_STEP_MS);
+        // Al dejar de correr vuelve la hoja de andar (si no empieza otro paso enseguida).
+        void step.then(() => this.time.delayedCall(FRAME_MS * 3, () => {
+          if (this.player && !this.tweens.isTweening(this.player)) this.playerLook(false);
+        }));
+        return step;
+      }
       case 'player.slid':
         // Resbalar por el barro: sin animar los pasos, mirando adonde iba.
         return this.walkTo(event.to, event.facing, RUN_STEP_MS * Math.max(1, Math.abs(event.to.y - event.from.y)));
@@ -249,6 +288,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   // ------------------------------------------------------------------ mapa
 
   private clearMap(): void {
+    for (const n of this.neighbors) n.destroy();
+    this.neighbors = [];
     this.tilemap?.destroy();
     this.layers = { below: null, above: null };
     this.tilemap = null;
@@ -266,9 +307,18 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         ? this.berryTreeSprite(x, y, event.berryTree ?? null)
         : this.props?.[event.graphicsId] && this.textures.exists(propTexture(event.graphicsId))
         ? this.add.sprite(x, y, propTexture(event.graphicsId), 0).setData('prop', event.graphicsId)
+        : this.textures.exists(charTexture(this.resolveGfx(event.graphicsId)))
+        ? this.add.sprite(x, y, charTexture(this.resolveGfx(event.graphicsId)), characterFrame(event.facing))
         : event.kind === 'item_ball' || isPropGraphic(event.graphicsId)
         ? this.add.image(x, y, ITEM_TEXTURE)
         : this.add.sprite(x, y, npcTexture(event.localId), characterFrame(event.facing));
+    // Gráfico que aún no estaba cargado (p. ej. el rival que pone un script): se carga y se cambia.
+    const gfx = this.resolveGfx(event.graphicsId);
+    if (actor instanceof Phaser.GameObjects.Sprite && !this.textures.exists(charTexture(gfx)) && (this.chars?.sprites[gfx] || this.monSheet(gfx))) {
+      void this.loadCharacters([gfx]).then(() => {
+        if (actor.active && this.textures.exists(charTexture(gfx))) actor.setTexture(charTexture(gfx), characterFrame((actor.getData('facing') as Direction | undefined) ?? event.facing));
+      });
+    }
     actor.setOrigin(0.5, 1).setDepth(DEPTH.actors + y);
     actor.setData('facing', event.facing).setData('originalFacing', event.facing);
     this.mapObjects.set(event.localId, actor);
@@ -316,6 +366,28 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (actor instanceof Phaser.GameObjects.Sprite) this.applyBerryTree(actor, tree);
   }
 
+  /**
+   * Vista del mapa del menú de compra (BuyMenuDrawMapBg de shop.c): la casilla de delante del jugador queda en
+   * (64, 64) de la pantalla. Devuelve la función que deja la cámara como estaba.
+   */
+  shopView(): () => void {
+    const cam = this.cameras.main;
+    const player = this.player;
+    if (!player) return () => undefined;
+    const facing = (player.getData('facing') as Direction | undefined) ?? 'down';
+    const tx = Math.floor(player.x / TILE_SIZE) + (facing === 'left' ? -1 : facing === 'right' ? 1 : 0);
+    const ty = Math.floor((player.y - 1) / TILE_SIZE) + (facing === 'up' ? -1 : facing === 'down' ? 1 : 0);
+    const bounds = new Phaser.Geom.Rectangle(cam.getBounds().x, cam.getBounds().y, cam.getBounds().width, cam.getBounds().height);
+    const hadBounds = cam.useBounds;
+    cam.stopFollow();
+    cam.removeBounds();
+    cam.setScroll(tx * TILE_SIZE - 64, ty * TILE_SIZE - 64);
+    return () => {
+      if (hadBounds) cam.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
+      cam.startFollow(player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+    };
+  }
+
   private placePlayer(tile: TilePositionData, facing: Direction): void {
     const player = this.player;
     if (!player) return;
@@ -323,14 +395,77 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.tweens.killTweensOf(player);
     player.setPosition(x, y).setFrame(characterFrame(facing)).setDepth(DEPTH.actors + y);
     player.setData('facing', facing);
+    this.playerLook(false);
     this.cameras.main.startFollow(player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
   }
 
-  /** Mapas más pequeños que la pantalla (interiores) se centran. */
+  /**
+   * Mapas más pequeños que la pantalla (interiores) se centran. Con mapas conectados, la
+   * cámara puede pasar al otro mapa (que se ve dibujado), así que el jugador sigue centrado
+   * junto a ese borde, como en el original.
+   */
   private setupCamera(width: number, height: number): void {
-    const bx = width < SCREEN_WIDTH ? -(SCREEN_WIDTH - width) / 2 : 0;
-    const by = height < SCREEN_HEIGHT ? -(SCREEN_HEIGHT - height) / 2 : 0;
-    this.cameras.main.setBounds(bx, by, Math.max(width, SCREEN_WIDTH), Math.max(height, SCREEN_HEIGHT));
+    const v = this.viewBounds;
+    const x0 = Math.min(0, v.x);
+    const y0 = Math.min(0, v.y);
+    const x1 = Math.max(width, v.x + v.width);
+    const y1 = Math.max(height, v.y + v.height);
+    const w = x1 - x0;
+    const h = y1 - y0;
+    const bx = w < SCREEN_WIDTH ? x0 - (SCREEN_WIDTH - w) / 2 : x0;
+    const by = h < SCREEN_HEIGHT ? y0 - (SCREEN_HEIGHT - h) / 2 : y0;
+    this.cameras.main.setBounds(bx, by, Math.max(w, SCREEN_WIDTH), Math.max(h, SCREEN_HEIGHT));
+  }
+
+  /** Dibuja los mapas conectados (MapConnection) pegados a cada borde del actual. */
+  private async drawNeighbors(map: WorldMap): Promise<void> {
+    const width = map.data.width * TILE_SIZE;
+    const height = map.data.height * TILE_SIZE;
+    this.viewBounds = { x: 0, y: 0, width, height };
+    for (const c of map.data.connections ?? []) {
+      const key = `map:${c.mapId}`;
+      const asset = `maps/${c.mapId}.tmj`;
+      try {
+        await this.loadOnce(() => {
+          if (!this.cache.tilemap.exists(key)) this.load.tilemapTiledJSON(key, asset);
+        });
+        const tiled = this.cache.tilemap.get(key) as { data: { width: number; height: number; tilesets: TiledTileset[] } } | undefined;
+        const info = tiled?.data.tilesets[0];
+        if (!tiled || !info) continue;
+        const imageKey = `tileset:${info.name}`;
+        const imagePath = new URL(info.image, `https://x/${asset}`).pathname.slice(1);
+        await this.loadOnce(() => {
+          if (!this.textures.exists(imageKey)) this.load.image(imageKey, imagePath);
+        });
+        const nw = tiled.data.width * TILE_SIZE;
+        const nh = tiled.data.height * TILE_SIZE;
+        const off = c.offset * TILE_SIZE;
+        const at =
+          c.direction === 'up' ? { x: off, y: -nh }
+          : c.direction === 'down' ? { x: off, y: height }
+          : c.direction === 'left' ? { x: -nw, y: off }
+          : { x: width, y: off };
+        const tm = this.make.tilemap({ key });
+        const ts = tm.addTilesetImage(info.name, imageKey);
+        if (!ts) continue;
+        tm.createLayer('below', ts, at.x, at.y)?.setDepth(DEPTH.ground);
+        tm.createLayer('above', ts, at.x, at.y)?.setDepth(DEPTH.overhead);
+        this.neighbors.push(tm);
+        // La cámara puede asomarse al mapa vecino (lo justo para seguir centrada en el jugador).
+        const v = this.viewBounds;
+        const x1 = v.x + v.width;
+        const y1 = v.y + v.height;
+        const mx = SCREEN_WIDTH / 2 + TILE_SIZE;
+        const my = SCREEN_HEIGHT / 2 + TILE_SIZE;
+        const nx0 = c.direction === 'left' ? Math.min(v.x, -mx) : v.x;
+        const ny0 = c.direction === 'up' ? Math.min(v.y, -my) : v.y;
+        const nx1 = c.direction === 'right' ? Math.max(x1, width + mx) : x1;
+        const ny1 = c.direction === 'down' ? Math.max(y1, height + my) : y1;
+        this.viewBounds = { x: nx0, y: ny0, width: nx1 - nx0, height: ny1 - ny0 };
+      } catch {
+        /* mapa vecino aún no exportado: ese borde se queda como estaba */
+      }
+    }
   }
 
   // ----------------------------------------------------------- animaciones
@@ -419,22 +554,41 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
   }
 
-  /** Cartel con el nombre de la zona que baja desde arriba y se va (como al entrar en una ruta). */
-  private showRegionName(name: string): void {
+  /**
+   * Cartel con el nombre del lugar (map_name_popup.c): el tema de la zona (madera, mármol, piedra, ladrillo…)
+   * en la esquina, que baja 2 px por fotograma desde 40 px más arriba, se queda 2 s y vuelve a subir.
+   * El nombre va centrado en sus 80 px (FONT_NORMAL, o la estrecha si no cabe) en y = 3.
+   */
+  private async showRegionName(name: string, section: string | undefined, weather: string | undefined): Promise<void> {
+    await this.loadOnce(() => {
+      if (!this.cache.json.exists('map_popup')) this.load.json('map_popup', '../data/map_popup.json');
+    });
+    const data = this.cache.json.get('map_popup') as { default: string; sections: Record<string, string>; text: Record<string, TextColors> } | undefined;
+    let theme = (section && data?.sections[section]) || data?.default || 'wood';
+    if (theme === 'underwater' && weather === 'underwater_bubbles') theme = 'underwater_bubbles';
+    const key = `map_popup:${theme}`;
+    await this.loadOnce(() => {
+      if (!this.textures.exists(key)) this.load.image(key, `map_popup/${theme}.png`);
+    });
     this.regionPopup?.destroy();
-    const label = name.replace(/\b(\w)(\w*)/g, (_m, a: string, b: string) => a + b.toLowerCase());
-    const text = this.add.text(8, 5, label, { fontFamily: 'monospace', fontSize: '10px', color: '#1d1d2b' });
-    const width = Math.max(80, text.width + 16);
-    const bg = this.add.rectangle(0, 0, width, 22, 0xf8f0d8).setOrigin(0).setStrokeStyle(2, 0x8a6a3a);
-    const popup = this.add.container(4, -26, [bg, text]).setScrollFactor(0).setDepth(DEPTH.ui - 1);
+    const colors = data?.text[theme] ?? TEXT_COLORS.dark;
+    let label = new GbaText(this, 0, 8 + 3, name, { colors });
+    if (label.width > 80) {
+      label.destroy();
+      label = new GbaText(this, 0, 8 + 3, name, { colors, font: 'narrow' });
+    }
+    label.setX(8 + Math.floor((80 - label.width) / 2));
+    const parts: Phaser.GameObjects.GameObject[] = [label];
+    if (this.textures.exists(key)) parts.unshift(this.add.image(0, 0, key).setOrigin(0));
+    const popup = this.add.container(0, -40, parts).setScrollFactor(0).setDepth(DEPTH.ui - 1);
     this.regionPopup = popup;
+    const frames = (n: number): number => (n * 1000) / 60;
     this.tweens.add({
       targets: popup,
-      y: 4,
-      duration: 250,
-      ease: 'Quad.easeOut',
+      y: 0,
+      duration: frames(20),
       onComplete: () => {
-        this.tweens.add({ targets: popup, y: -26, delay: 1600, duration: 250, ease: 'Quad.easeIn', onComplete: () => popup.destroy() });
+        this.tweens.add({ targets: popup, y: -40, delay: frames(120), duration: frames(20), onComplete: () => popup.destroy() });
       },
     });
   }
@@ -449,7 +603,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.dialog?.close();
   }
 
-  async choose(prompt: string, options: readonly string[], settings?: { readonly cancellable?: boolean; readonly initial?: number }): Promise<number> {
+  async choose(prompt: string, options: readonly string[], settings?: Parameters<DialogBox['choose']>[2]): Promise<number> {
     const index = this.dialog ? await this.dialog.choose(prompt, options, settings) : 0;
     // Con pregunta propia (elegir inicial…) el cuadro se cierra; si era un menú sobre un mensaje, lo cierra el script.
     if (prompt) this.dialog?.close();
@@ -464,32 +618,116 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     return this.dialog ? this.dialog.chooseQuantity(request) : Promise.resolve(0);
   }
 
-  /** Mapa de Hoenn (mapas de pared): fondo, icono del jugador parpadeando y nombre de la zona. */
+  /** Mapa de Hoenn (mapas de pared, field_region_map.c). */
   async showRegionMap(view: RegionMapView): Promise<void> {
+    await this.runRegionMap(view, null);
+  }
+
+  /** Mapa de Vuelo (CB2_OpenFlyMap de region_map.c): índice del destino elegido o -1. */
+  async chooseFlyDestination(request: FlyMapRequest): Promise<number> {
+    return this.runRegionMap(request.view, request.destinations);
+  }
+
+  /**
+   * Mapa de la región del original: el mapa, el icono del jugador que parpadea, el cursor pequeño (que se mueve
+   * casilla a casilla por la rejilla de 28×15 y cuyo nombre de zona sale en la ventana 17,17 de 12×2) y:
+   * - en el de pared, el título HOENN (22,1 de 7×2); A o B cierran;
+   * - en el de Vuelo, los destinos (verde si se ha estado, gris si no; el del cursor parpadea) y "¿Adónde volar?"
+   *   (1,18 de 14×2); A sobre un destino visitado lo elige y B cancela.
+   */
+  private async runRegionMap(view: RegionMapView, fly: FlyMapRequest['destinations'] | null): Promise<number> {
     const { data, position, gender } = view;
     const mapKey = 'ui:region_map';
     const iconKey = `ui:region_map_${gender}`;
     await this.loadOnce(() => {
       if (!this.textures.exists(mapKey)) this.load.image(mapKey, data.image);
       if (!this.textures.exists(iconKey)) this.load.image(iconKey, data.playerIcons[gender]);
+      if (!this.textures.exists('fly_map:cursor')) this.load.spritesheet('fly_map:cursor', 'fly_map/cursor_small.png', { frameWidth: 16, frameHeight: 16 });
+      for (const k of ['can_8x8', 'can_16x8', 'can_8x16', 'cant_8x8', 'cant_16x8', 'cant_8x16'])
+        if (fly && !this.textures.exists(`fly_map:${k}`)) this.load.image(`fly_map:${k}`, `fly_map/${k}.png`);
     });
     this.dialog?.close();
     const depth = DEPTH.ui + 40;
-    const objects: Phaser.GameObjects.GameObject[] = [this.add.image(0, 0, mapKey).setOrigin(0).setScrollFactor(0).setDepth(depth)];
+    const cell = data.cellSize;
+    const objects: { destroy(): void }[] = [this.add.image(0, 0, mapKey).setOrigin(0).setScrollFactor(0).setDepth(depth)];
+    const sections = Object.values(data.sections);
+    const sectionAt = (x: number, y: number): RegionMapView['data']['sections'][string] | undefined =>
+      sections.find((sec) => x >= sec.x && x < sec.x + sec.width && y >= sec.y && y < sec.y + sec.height);
+    // Destinos de Vuelo (CreateFlyDestIcons): forma según el tamaño de la zona.
+    const flyIcons: { sprite: Phaser.GameObjects.Image; section: string }[] = [];
+    if (fly) {
+      for (const d of fly) {
+        const sec = data.sections[d.section];
+        if (!sec) continue;
+        const shape = sec.width === 2 ? '16x8' : sec.height === 2 ? '8x16' : '8x8';
+        const img = this.add.image((data.origin.x + sec.x) * cell, (data.origin.y + sec.y) * cell, `fly_map:${d.visited ? 'can' : 'cant'}_${shape}`).setOrigin(0).setScrollFactor(0).setDepth(depth + 1);
+        objects.push(img);
+        if (d.visited) flyIcons.push({ sprite: img, section: d.section });
+      }
+    }
     if (position) {
       const icon = this.add
-        .image((data.origin.x + position.cellX) * data.cellSize - 4, (data.origin.y + position.cellY) * data.cellSize - 4, iconKey)
+        .image((data.origin.x + position.cellX) * cell - 4, (data.origin.y + position.cellY) * cell - 4, iconKey)
         .setOrigin(0)
         .setScrollFactor(0)
-        .setDepth(depth + 1);
+        .setDepth(depth + 2);
       this.tweens.add({ targets: icon, alpha: 0.2, duration: 300, yoyo: true, repeat: -1 });
-      const label = this.add
-        .text(4, SCREEN_HEIGHT - 14, position.section.name, { fontFamily: 'monospace', fontSize: '10px', color: '#ffffff', backgroundColor: '#1d1d2bcc', padding: { x: 4, y: 1 } })
-        .setScrollFactor(0)
-        .setDepth(depth + 1);
-      objects.push(icon, label);
+      objects.push(icon);
     }
-    await this.dialog?.holdOverlay(objects);
+    let cx = position?.cellX ?? 0;
+    let cy = position?.cellY ?? 0;
+    const cursor = this.add.sprite(0, 0, 'fly_map:cursor', 0).setScrollFactor(0).setDepth(depth + 3);
+    objects.push(cursor);
+    let blink = 0;
+    const blinker = this.time.addEvent({
+      delay: 1000 / 60,
+      loop: true,
+      callback: () => {
+        blink = (blink + 1) % 40;
+        cursor.setFrame(blink < 20 ? 0 : 1);
+        const here = sectionAt(cx, cy)?.id;
+        for (const f of flyIcons) f.sprite.setVisible(f.section !== here || blink % 34 < 17);
+      },
+    });
+    objects.push({ destroy: () => blinker.remove(false) });
+    objects.push(new GbaWindow(this, { left: 17, top: 17, width: 12, height: 2 }, { depth: depth + 4 }));
+    if (fly) {
+      objects.push(new GbaWindow(this, { left: 1, top: 18, width: 14, height: 2 }, { depth: depth + 4 }));
+      objects.push(new GbaText(this, 8, 18 * 8 + 1, tr('gText_FlyToWhere'), { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5));
+    } else {
+      const title = new GbaText(this, 0, 8 + 1, tr('gText_Hoenn'), { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
+      title.setX(22 * 8 + Math.floor((0x38 - title.width) / 2));
+      objects.push(new GbaWindow(this, { left: 22, top: 1, width: 7, height: 2 }, { depth: depth + 4 }), title);
+    }
+    let nameText: GbaText | null = null;
+    objects.push({ destroy: () => nameText?.destroy() });
+    const place = (): void => {
+      cursor.setPosition((data.origin.x + cx) * cell + 4, (data.origin.y + cy) * cell + 4);
+      nameText?.destroy();
+      nameText = new GbaText(this, 17 * 8, 17 * 8 + 1, sectionAt(cx, cy)?.name ?? '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
+    };
+    place();
+    const result = await new Promise<number>((resolve) => {
+      if (!this.dialog) return resolve(-1);
+      this.dialog.capture = (button) => {
+        if (button === 'up' && cy > 0) cy--;
+        else if (button === 'down' && cy < 14) cy++;
+        else if (button === 'left' && cx > 0) cx--;
+        else if (button === 'right' && cx < 27) cx++;
+        else if (button === 'b' || (button === 'a' && !fly)) resolve(-1);
+        else if (button === 'a' && fly) {
+          const here = sectionAt(cx, cy)?.id;
+          const index = fly.findIndex((d) => d.section === here && d.visited);
+          if (index >= 0) resolve(index);
+          return true;
+        } else return true;
+        place();
+        return true;
+      };
+    });
+    if (this.dialog) this.dialog.capture = null;
+    for (const o of objects) o.destroy();
+    return result;
   }
 
   /** El POKéNAV lo muestra la UI externa (panel web). */
@@ -507,8 +745,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.dialog?.showMoney(amount);
   }
 
-  askText(prompt: string, options: { readonly initial: string; readonly maxLength: number }): Promise<string> {
-    return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength) : Promise.resolve(options.initial);
+  askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {
+    return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength, options.naming) : Promise.resolve(options.initial);
   }
 
   async moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void> {
@@ -630,9 +868,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
    * Task_Truck1-3 de field_special_scene.c): puerta cerrada, pantalla en negro, el
    * camión arranca, la imagen y las cajas botan, frena, descargan y se abre la puerta.
    */
-  playTruckIntro(truck: IntroData['truck']): Promise<void> {
+  playTruckIntro(truck: IntroData['truck'] | null): Promise<void> {
     const map = this.shownMap;
-    if (!map) return Promise.resolve();
+    if (!map || !truck) {
+      this.registry.set(HOLD_BLACK_KEY, false);
+      this.cameras.main.setAlpha(1);
+      return Promise.resolve();
+    }
     const door = (open: boolean): void =>
       this.paintMetatiles(truck.door.ys.map((y, i) => {
         const metatile = (open ? truck.door.open : truck.door.closed)[i] ?? 0;
@@ -658,6 +900,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     door(false);
     placeBoxes(0, [0, 0, 0]);
     cam.fadeOut(1, 0, 0, 0);
+    // fadeOut empieza en alfa ~0: se fuerza el negro ya para que no se vea ni un fotograma.
+    (cam.fadeEffect as unknown as { alpha: number }).alpha = 1;
+    this.registry.set(HOLD_BLACK_KEY, false);
+    cam.setAlpha(1);
     cam.stopFollow();
     cam.useBounds = false;
     const sx = cam.scrollX;
@@ -731,6 +977,74 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       };
       this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
     });
+  }
+
+  /** Índice de las hojas de personajes (se carga una vez). */
+  private async characterIndex(): Promise<CharacterIndex> {
+    if (this.chars) return this.chars;
+    await this.loadOnce(() => {
+      if (!this.cache.json.exists('characters')) this.load.json('characters', 'characters/index.json');
+    }).catch(() => undefined);
+    this.chars = (this.cache.json.get('characters') as CharacterIndex | undefined) ?? { sprites: {}, gfx: [], player: { male: {}, female: {} } };
+    return this.chars;
+  }
+
+  /**
+   * Hoja de un Pokémon en el mapa (`mon:<especie>[:shiny]`, de OBJ_EVENT_MON): su sprite de seguidor, con el
+   * mismo formato que las de personajes.
+   */
+  private monSheet(id: string): { sheet: string; frameWidth: number; frameHeight: number } | null {
+    const m = /^mon:([^:]+)(:shiny)?$/.exec(id);
+    if (!m) return null;
+    const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
+    const species = catalog?.species.get(m[1] ?? '');
+    const path = m[2] ? species?.sprites.overworldShiny : species?.sprites.overworld;
+    const size = species?.sprites.overworldSize ?? 32;
+    return path ? { sheet: path, frameWidth: size, frameHeight: size } : null;
+  }
+
+  /** Carga las hojas que falten de estos gráficos. */
+  private async loadCharacters(ids: readonly string[]): Promise<void> {
+    const index = await this.characterIndex();
+    const missing = [...new Set(ids)].flatMap((id) => {
+      const s = index.sprites[id] ?? this.monSheet(id);
+      return s && !this.textures.exists(charTexture(id)) ? [[id, s] as const] : [];
+    });
+    if (missing.length === 0) return;
+    await this.loadOnce(() => {
+      for (const [id, s] of missing) this.load.spritesheet(charTexture(id), s.sheet, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
+    }).catch(() => undefined);
+  }
+
+  /** var_N (OBJ_EVENT_GFX_VAR_N): el gráfico lo dice VAR_OBJ_GFX_ID_N (el rival, por ejemplo). */
+  private resolveGfx(graphicsId: string, state?: PlayerState): string {
+    const m = /^var_([0-9a-f])$/.exec(graphicsId);
+    if (!m) return graphicsId;
+    const player = state ?? (this.registry.get(REGISTRY_KEYS.app) as { session?: { player?: PlayerState | null } } | undefined)?.session?.player ?? null;
+    const value = player?.getVar(`VAR_OBJ_GFX_ID_${(m[1] ?? '0').toUpperCase()}`) ?? 0;
+    // OBJ_EVENT_MON + especie (getdaycaregfx): el Pokémon con su sprite de mapa.
+    if (value & OBJ_EVENT_MON) {
+      const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
+      const number = value & (OBJ_EVENT_MON_SHINY - 1);
+      const species = catalog ? [...catalog.species.values()].find((sp) => sp.nationalDex === number && !sp.baseSpecies) : undefined;
+      if (species) return `mon:${species.id}${value & OBJ_EVENT_MON_SHINY ? ':shiny' : ''}`;
+    }
+    return this.chars?.gfx[value] ?? graphicsId;
+  }
+
+
+  /**
+   * Hoja del jugador según lo que hace (andar, correr, bici, surf), como los avatares del
+   * original. Devuelve false si no hay hojas del original (se queda la generada).
+   */
+  private playerLook(running: boolean): boolean {
+    const set = this.chars?.player[this.gender];
+    if (!set || !this.player) return false;
+    const id = this.surfing ? set['surfing'] : this.bikeMode ? set[this.bikeMode] : running ? set['running'] : set['normal'];
+    if (!id || !this.textures.exists(charTexture(id))) return false;
+    const key = charTexture(id);
+    if (this.player.texture.key !== key) this.player.setTexture(key, Number(this.player.frame.name) || 0);
+    return true;
   }
 
   private actorOf(target: PresenterTarget): Actor | null {
@@ -820,6 +1134,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   private setBike(mode: 'mach_bike' | 'acro_bike' | null): void {
     this.bikeMode = mode;
+    // Con las hojas del original, la bici va dibujada con el jugador.
+    if (this.playerLook(false)) {
+      this.bike?.setVisible(false);
+      return;
+    }
     if (!this.bike) return;
     if (mode) this.bike.setTexture(BIKE_TEXTURES[mode]);
     this.bike.setVisible(mode !== null);
@@ -827,6 +1146,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   private setSurfing(surfing: boolean): void {
+    this.surfing = surfing;
+    this.playerLook(false);
+    if (this.surfBlob && this.textures.exists(charTexture('surf_blob')) && this.surfBlob.texture.key !== charTexture('surf_blob')) this.surfBlob.setTexture(charTexture('surf_blob'), 0);
     if (!this.surfBlob || !this.player) return;
     this.surfBlob.setVisible(surfing).setPosition(this.player.x, this.player.y + 2).setDepth(this.player.depth - 1);
   }
@@ -841,60 +1163,76 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   /**
-   * Minijuego de la pesca: una caña (línea y flotador dibujados aquí) hacia el agua,
-   * puntos que aparecen cada 20 fotogramas (A antes de tiempo la recoge) y, al picar,
-   * hay que pulsar A antes de `reelFrames`. Cada ronda extra repite los puntos.
+   * Pesca del original (Fishing_* de field_player_avatar.c): el jugador saca la caña (sAnimTable_Fishing,
+   * oeste 0-3, norte 4-7, sur 8-11 y el este en espejo), los puntos salen en el cuadro de diálogo cada 20
+   * fotogramas (A antes de tiempo la recoge) y, al picar, "¡Ha picado!" en la segunda línea y hay que pulsar A
+   * antes de `reelFrames`. Cada ronda extra repite los puntos. Al acabar, guarda la caña.
    */
   async playFishing(plan: FishingPlan, texts: { readonly bite: string }): Promise<FishingResult> {
     const player = this.player;
     const facing = (player?.getData('facing') as Direction | undefined) ?? 'down';
-    const delta = ({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const)[facing];
-    const px = player?.x ?? 0;
-    const py = (player?.y ?? 0) - CHARACTER_FRAME.height / 2;
-    const tip = { x: px + delta[0] * TILE_SIZE * 0.8, y: py + delta[1] * TILE_SIZE * 0.8 };
-    const rod = this.add.graphics().setDepth(DEPTH.actors + (player?.y ?? 0) + 1);
-    rod.lineStyle(1, 0x6b4f2a).lineBetween(px, py, tip.x, tip.y);
-    const bobber = this.add.circle(px + delta[0] * TILE_SIZE * 1.2, py + delta[1] * TILE_SIZE * 1.2 + 6, 2, 0xe63946).setDepth(rod.depth);
-    const box = this.add.rectangle(4, SCREEN_HEIGHT - 46, SCREEN_WIDTH - 8, 42, 0xffffff).setOrigin(0).setStrokeStyle(2, 0x1d1d2b).setScrollFactor(0).setDepth(DEPTH.ui);
-    const text = this.add.text(12, SCREEN_HEIGHT - 41, '', { fontFamily: 'monospace', fontSize: '10px', color: '#1d1d2b' }).setScrollFactor(0).setDepth(DEPTH.ui + 1);
+    const set = this.chars?.player[this.gender];
+    const fishKey = set?.['fishing'] ? charTexture(set['fishing']) : null;
+    const base = facing === 'up' ? 4 : facing === 'down' ? 8 : 0;
+    const previous = player ? { key: player.texture.key, frame: player.frame.name, flip: player.flipX } : null;
+    const frames = (n: number) => this.wait(Math.round((n * 1000) / 60));
+    const rodFrame = (k: number): void => {
+      if (player && fishKey && this.textures.exists(fishKey)) player.setTexture(fishKey, base + k).setFlipX(facing === 'right');
+    };
+    // Cuadro de diálogo (2,15 de 27×4) para los puntos y "¡Ha picado!".
+    const box = new GbaWindow(this, { left: 2, top: 15, width: 27, height: 4 }, { frame: 'dialog', depth: DEPTH.ui });
+    const text = new GbaText(this, 16, 15 * 8 + 1, '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(DEPTH.ui + 1);
+    box.setVisible(false);
     let pressed = false;
     if (this.dialog) this.dialog.capture = (button) => {
       if (button === 'a') pressed = true;
       return true;
     };
-    const frames = (n: number) => this.wait(Math.round((n * 1000) / 60));
+    let dots = '';
     try {
-      await frames(60);
+      // sAnim_TakeOutRod*: 4 fotogramas de 4.
+      for (let k = 0; k < 4; k++) {
+        rodFrame(k);
+        await frames(4);
+      }
+      await frames(44);
+      box.setVisible(true);
       for (let round = 0; round < plan.dots.length; round++) {
+        dots = '';
         text.setText('');
         pressed = false;
         for (let dot = 0; dot < (plan.dots[round] ?? 1); dot++) {
           await frames(20);
           if (pressed) return round === 0 ? 'no_nibble' : 'got_away';
-          text.setText(text.text + '· ');
+          dots += '· ';
+          text.setText(dots);
         }
         await frames(20);
         if (pressed) return round === 0 ? 'no_nibble' : 'got_away';
         if (round === 0 && !plan.bite) return 'no_nibble';
-        // ¡Ha picado!: el flotador se hunde y hay que pulsar A a tiempo.
-        text.setText(`${text.text}\n${texts.bite}`);
-        bobber.setY(bobber.y + 2);
+        // ¡Ha picado!: sAnim_HookedPokemon* y hay que pulsar A a tiempo.
+        text.setText(`${dots}\n${texts.bite}`);
         pressed = false;
         let waited = 0;
         while (!pressed && waited < plan.reelFrames) {
+          rodFrame(waited % 12 < 6 ? 2 : 3);
           await frames(1);
           waited++;
         }
-        bobber.setY(bobber.y - 2);
+        rodFrame(3);
         if (!pressed) return 'got_away';
       }
       return 'hooked';
     } finally {
       if (this.dialog) this.dialog.capture = null;
-      rod.destroy();
-      bobber.destroy();
       box.destroy();
       text.destroy();
+      // sAnim_PutAwayRod*: 3, 2, 1, 0.
+      for (const [k, n] of [[3, 4], [2, 6], [1, 6], [0, 6]] as const) {
+        rodFrame(k);
+        await frames(n);
+      }
+      if (player && previous) player.setTexture(previous.key, previous.frame).setFlipX(previous.flip);
     }
   }
 
@@ -989,6 +1327,88 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
   }
 
+  /**
+   * Escena de eclosión (egg_hatch.c): el huevo tiembla tres veces y se agrieta (con trozos de cáscara), espera,
+   * la pantalla se funde a blanco con una lluvia de trozos y el estallido, y aparece el Pokémon. Los tiempos son
+   * los de SpriteCB_Egg_Shake1..3, WaitHatch, Hatch y Reveal (en fotogramas de 60 Hz).
+   */
+  async playEggHatch(speciesId: string, shiny: boolean, personality: number): Promise<void> {
+    const frames = (n: number): number => Math.round((n * 1000) / 60);
+    const eggKey = 'egg:hatch';
+    const shardKey = 'egg:shard';
+    const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
+    const look = appearanceSpeciesId(catalog?.species.get(speciesId), speciesId, personality);
+    const lookSpecies = catalog?.species.get(look);
+    const frontPath = lookSpecies ? (shiny ? lookSpecies.sprites.frontShiny : lookSpecies.sprites.front) : `pokemon/${look}/front.png`;
+    const monKey = `hatchmon:${frontPath}`;
+    await this.loadOnce(() => {
+      if (!this.textures.exists(eggKey)) this.load.spritesheet(eggKey, 'pokemon/egg/hatch.png', { frameWidth: 32, frameHeight: 32 });
+      if (!this.textures.exists(shardKey)) this.load.spritesheet(shardKey, 'pokemon/egg/shard.png', { frameWidth: 8, frameHeight: 8 });
+      if (!this.textures.exists(monKey)) this.load.spritesheet(monKey, frontPath, { frameWidth: 64, frameHeight: 64 });
+    }).catch(() => undefined);
+    const cx = SCREEN_WIDTH / 2;
+    const cy = SCREEN_HEIGHT / 2 - 16;
+    const bg = this.add.rectangle(cx, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0x101828);
+    const egg = this.textures.exists(eggKey) ? this.add.sprite(cx, cy + 16, eggKey, 0) : null;
+    const mon = this.textures.exists(monKey) ? this.add.image(cx, cy + 9, monKey, 0).setVisible(false) : null;
+    const white = this.add.rectangle(cx, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0xffffff).setAlpha(0);
+    const container = this.add.container(0, 0, [bg, ...(egg ? [egg] : []), ...(mon ? [mon] : []), white]).setScrollFactor(0).setDepth(DEPTH.ui - 1);
+    const audio = this.audio();
+    const mapMusic = this.shownMap?.data.music ?? null;
+    audio?.playMusic('mus_evolution');
+    // CreateRandomEggShardSprite: un trozo sale hacia arriba con velocidad al azar y cae.
+    const shard = (): void => {
+      if (!egg || !this.textures.exists(shardKey)) return;
+      const piece = this.add.image(egg.x, egg.y - 8, shardKey, Math.floor(Math.random() * 4));
+      container.addAt(piece, container.list.length - 1);
+      const vx = (Math.random() * 2 - 1) * 40;
+      const up = 30 + Math.random() * 30;
+      this.tweens.add({ targets: piece, x: piece.x + vx, duration: 700, ease: 'Linear' });
+      this.tweens.add({ targets: piece, y: piece.y - up, duration: 300, ease: 'Quad.easeOut', yoyo: true, onComplete: () => this.tweens.add({ targets: piece, y: piece.y + 120, duration: 500, ease: 'Quad.easeIn', onComplete: () => piece.destroy() }) });
+    };
+    // Una sacudida: `length` fotogramas con x2 = Sin(idx, amp), y la grieta en el fotograma 15.
+    const shake = async (length: number, amplitude: number, crack: number, shards: number): Promise<void> => {
+      let idx = 0;
+      for (let t = 1; t <= length; t++) {
+        idx = (idx + 20) & 0xff;
+        if (egg) egg.x = cx + Math.round(Math.sin((idx / 256) * Math.PI * 2) * amplitude);
+        if (t === 15) {
+          audio?.playSound('se_ball');
+          egg?.setFrame(crack);
+          for (let i = 0; i < shards; i++) shard();
+        }
+        await this.wait(frames(1));
+      }
+      if (egg) egg.x = cx;
+    };
+    try {
+      await this.wait(frames(60));
+      await shake(20, 1, 1, 1);
+      await this.wait(frames(30));
+      await shake(20, 2, 2, 0);
+      await this.wait(frames(30));
+      await shake(38, 2, 3, 2);
+      await this.wait(frames(50));
+      // Fundido a blanco con la lluvia de 16 trozos y el estallido.
+      for (let i = 0; i < 16; i++) shard();
+      await new Promise<void>((resolve) => this.tweens.add({ targets: white, alpha: 1, duration: frames(32), onComplete: () => resolve() }));
+      audio?.playSound('se_egg_hatch');
+      egg?.setVisible(false);
+      // Aparece el Pokémon (BATTLER_AFFINE_EMERGE) y sube 9 píxeles mientras vuelve el color.
+      if (mon) {
+        mon.setVisible(true).setScale(0.3);
+        this.tweens.add({ targets: mon, scale: 1, y: cy, duration: frames(10) });
+      }
+      await this.wait(frames(8));
+      await new Promise<void>((resolve) => this.tweens.add({ targets: white, alpha: 0, duration: frames(32), onComplete: () => resolve() }));
+      void audio?.playCry(speciesId);
+      await this.wait(frames(40));
+    } finally {
+      container.destroy();
+      if (mapMusic) audio?.playMusic(mapMusic);
+    }
+  }
+
   /** El Pokémon que usa el movimiento de campo aparece en una franja (FLDEFF_FIELD_MOVE_SHOW_MON). */
   async showFieldMoveMon(speciesId: string): Promise<void> {
     const key = `fieldmon:${speciesId}`;
@@ -1007,15 +1427,30 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   /** Bocadillo sobre la cabeza ("!", "?" o corazón). */
+  /**
+   * Bocadillo del original (FldEff_ExclamationMarkIcon de trainer_see.c): 16 px por encima del centro del
+   * personaje, que salta (velocidad -5 que va frenando) y se queda hasta que acaba su animación (60 fotogramas).
+   */
   private async emote(actor: Actor, kind: 'exclamation' | 'question' | 'heart'): Promise<void> {
-    const symbol = kind === 'exclamation' ? '!' : kind === 'question' ? '?' : '♥';
-    const bubble = this.add
-      .text(actor.x, actor.y - CHARACTER_FRAME.height - 2, symbol, {
-        fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: '#d62828', backgroundColor: '#ffffff', padding: { x: 2, y: 0 },
-      })
-      .setOrigin(0.5, 1)
-      .setDepth(DEPTH.overhead + 1);
-    await this.wait(600);
+    const key = `field_effects:emotion_${kind}`;
+    await this.loadOnce(() => {
+      if (!this.textures.exists(key)) this.load.image(key, `field_effects/emotion_${kind}.png`);
+    });
+    const y0 = actor.y - CHARACTER_FRAME.height / 2 - 16;
+    const bubble = this.add.image(actor.x, y0, key).setDepth(DEPTH.overhead + 1);
+    let offset = 0;
+    let velocity = -5;
+    const timer = this.time.addEvent({
+      delay: 1000 / 60,
+      repeat: 59,
+      callback: () => {
+        offset += velocity;
+        velocity = Math.min(0, velocity + 1);
+        bubble.setPosition(actor.x, actor.y - CHARACTER_FRAME.height / 2 - 16 + offset);
+      },
+    });
+    await this.wait(1000);
+    timer.remove(false);
     bubble.destroy();
   }
 
@@ -1038,5 +1473,22 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 }
 
 /** Lanza la secuencia del camión en el overworld (partida nueva en InsideOfTruck). */
-export const playTruckIntro = (game: Phaser.Game, truck: IntroData['truck']): Promise<void> =>
-  (game.scene.getScene(SCENE_KEYS.overworld) as OverworldScene).playTruckIntro(truck);
+/** Mientras está activo, el overworld no se ve (cámara transparente) aunque se dibuje un mapa. */
+const HOLD_BLACK_KEY = 'pokejs.overworld.holdBlack';
+
+/**
+ * Deja el overworld en negro hasta que empiece la secuencia del camión: así, al acabar la
+ * presentación de Birch, no se ve el mapa del camión mientras carga.
+ */
+export const holdOverworldBlack = (game: Phaser.Game): void => {
+  game.registry.set(HOLD_BLACK_KEY, true);
+  const scene = game.scene.getScene(SCENE_KEYS.overworld) as OverworldScene | null;
+  scene?.cameras?.main?.setAlpha(0);
+};
+
+export const playTruckIntro = (game: Phaser.Game, truck: IntroData['truck'] | null): Promise<void> => {
+  const scene = game.scene.getScene(SCENE_KEYS.overworld) as OverworldScene | null;
+  if (scene) return scene.playTruckIntro(truck);
+  game.registry.set(HOLD_BLACK_KEY, false);
+  return Promise.resolve();
+};

@@ -86,7 +86,7 @@ export class MauvilleOldManService {
       case 'HasBardSongBeenChanged':
         return result(!!man.songChanged);
       case 'PlayBardSong': {
-        // VAR_0x8004: 0 su canción, 1 la que se acaba de escribir. La voz del bardo es de la FASE 24.
+        // VAR_0x8004: 0 su canción, 1 la que se acaba de escribir. La voz del bardo es de la FASE 25.
         const words = (temps['VAR_0x8004'] ? man.newLyrics : man.lyrics) ?? config.mauvilleMan.bardLyrics;
         await this.presenter.showMessage(bardSongPages(words.map((w) => wordText(easyChat, w))), { ask: 'none' });
         await this.presenter.closeMessage();

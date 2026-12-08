@@ -226,6 +226,8 @@ describe('Movimientos de campo: aplicación', () => {
     get: (_target, prop) => {
       if (prop === 'showMessage') return async () => true;
       if (prop === 'choose' || prop === 'chooseFromList') return async () => 0;
+      // Mapa de Vuelo: el primer destino (PUEBLO).
+      if (prop === 'chooseFlyDestination') return async () => 0;
       return async () => undefined;
     },
   });
@@ -268,7 +270,7 @@ describe('Movimientos de campo: aplicación', () => {
     getMap: async (id) => maps.get(id) ?? Promise.reject(new DataNotFoundError('map', id)),
     getNewGameFlags: async () => [],
     getHealLocations: async () => [{ id: 'HEAL_TOWN', mapId: 'Town', x: 1, y: 1, fly: { mapId: 'Town', x: 2, y: 1 } }],
-    getRegionMap: async () => Promise.reject(new DataNotFoundError('region_map', '')),
+    getRegionMap: async () => ({ image: '', origin: { x: 0, y: 0 }, cellSize: 8, sections: {}, aliases: {}, playerIcons: { male: '', female: '' } }),
     getGameConfig: async () => ({ ...CONFIG, unforgettableMoves: ['surf'] }),
     getMatchCall: async () => Promise.reject(new DataNotFoundError('match_call', '')),
     getEasyChat: async () => ({ maskBits: 9, groups: [], screens: {}, mysteryGiftPhrase: [] }),

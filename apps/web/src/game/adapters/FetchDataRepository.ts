@@ -46,7 +46,10 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.indexed<MoveId, Move>('moves.json');
   }
   async getAbility(id: AbilityId): Promise<Ability> {
-    return this.pick('ability', await this.indexed<AbilityId, Ability>('abilities.json'), id);
+    return this.pick('ability', await this.getAllAbilities(), id);
+  }
+  async getAllAbilities(): Promise<ReadonlyMap<AbilityId, Ability>> {
+    return this.indexed<AbilityId, Ability>('abilities.json');
   }
   async getItem(id: ItemId): Promise<Item> {
     return this.pick('item', await this.getAllItems(), id);
@@ -71,6 +74,14 @@ export class FetchDataRepository implements IDataRepositoryPort {
   }
   getGameConfig(): Promise<GameConfig> {
     return this.json<GameConfig>('game_config.json');
+  }
+  /** Textos del original en el idioma del juego (strings-en.json; strings-sp.json cuando exista). */
+  getStrings(): Promise<Readonly<Record<string, string>>> {
+    return this.json<Record<string, string>>('strings-en.json');
+  }
+  async getNamingScreen(): Promise<{ readonly layout: unknown; readonly texts: Readonly<Record<string, string>> }> {
+    const [layout, texts] = await Promise.all([this.json<unknown>('naming_screen.json'), this.json<Record<string, string>>('naming_screen-en.json')]);
+    return { layout, texts };
   }
   getBerries(): Promise<BerryData> {
     return this.json<BerryData>('berries.json');

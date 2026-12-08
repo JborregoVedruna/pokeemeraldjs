@@ -1,0 +1,103 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { writeBinary, writeJson } from '../lib/io';
+import { loadPalette, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
+import { decodeIndexed, encodeRgba } from '../lib/png';
+
+/** Fuentes latinas del original (src/fonts.c, gFontInfos de text.c): fichero, tabla de anchos y alto de línea. */
+const FONTS = [
+  { id: 'normal', file: 'latin_normal', widths: 'gFontNormalLatinGlyphWidths', height: 16 },
+  { id: 'short', file: 'latin_short', widths: 'gFontShortLatinGlyphWidths', height: 14 },
+  { id: 'small', file: 'latin_small', widths: 'gFontSmallLatinGlyphWidths', height: 12 },
+  { id: 'narrow', file: 'latin_narrow', widths: 'gFontNarrowLatinGlyphWidths', height: 16 },
+  { id: 'small_narrow', file: 'latin_small_narrow', widths: 'gFontSmallNarrowLatinGlyphWidths', height: 12 },
+  { id: 'short_narrow', file: 'latin_short_narrow', widths: 'gFontShortNarrowLatinGlyphWidths', height: 14 },
+] as const;
+
+/**
+ * Interfaz común del original: las fuentes, los marcos de ventana y la paleta de texto.
+ *  - Fuentes (graphics/fonts/latin_*.png, 512 glifos de 16×16): dos máscaras por fuente, `<id>_fg.png` (color 1,
+ *    la letra) y `<id>_shadow.png` (color 2, la sombra); la interfaz las tiñe con los colores de cada ventana.
+ *  - charmap.txt: qué glifo es cada carácter; los glifos extra (`F9 xx`) son el 0x100 + xx.
+ *  - Marcos (graphics/text_window): los 20 de OPCIONES (`frame_<n>.png`, 3×3 casillas) y el del cuadro de
+ *    diálogo (`message_box.png`), con su paleta.
+ *  - std_menu.pal: los colores de texto de las ventanas (blanco, gris oscuro, gris claro, rojo, verde, azul…).
+ */
+export const uiExtractor: Extractor = {
+  name: 'ui',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const { source } = ctx;
+    const root = source.root;
+    const warnings: string[] = [];
+    const outputs: string[] = [];
+    const save = (name: string, img: RgbaImage): void => {
+      const file = join(ctx.assetsDir, 'ui', name);
+      writeBinary(file, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(file);
+    };
+
+    // Charmap: carácter -> glifo.
+    const charmap: Record<string, number> = {};
+    for (const line of source.read('charmap.txt').split('\n')) {
+      const m = /^'(.+)'\s*=\s*([0-9A-F]{2})(?:\s+([0-9A-F]{2}))?\s*(?:@.*)?$/.exec(line.trim());
+      if (!m) continue;
+      const ch = (m[1] ?? '').replace(/^\\'$/, "'").replace(/^\\\\$/, '\\');
+      if ([...ch].length !== 1 || ch in charmap) continue;
+      const a = parseInt(m[2] ?? '0', 16);
+      const b = m[3] ? parseInt(m[3], 16) : null;
+      if (b === null) charmap[ch] = a;
+      else if (a === 0xf9) charmap[ch] = 0x100 + b;
+    }
+    // Códigos con nombre (glifos especiales): {LV}, {PK}, {MN}, {ID}, {NO}, flechas…
+    const named: Record<string, number[]> = {};
+    for (const line of source.read('charmap.txt').split('\n')) {
+      const m = /^([A-Z_0-9]+)\s*=\s*((?:[0-9A-F]{2}\s*)+)$/.exec(line.trim());
+      if (!m) continue;
+      const bytes = (m[2] ?? '').trim().split(/\s+/).map((h) => parseInt(h, 16));
+      if (bytes.every((b) => b < 0xf7)) named[m[1] ?? ''] = bytes;
+      else if (bytes.length === 2 && bytes[0] === 0xf9) named[m[1] ?? ''] = [0x100 + (bytes[1] ?? 0)];
+    }
+
+    // Fuentes.
+    const fontsC = source.read('src/fonts.c');
+    const fonts: Record<string, { height: number; widths: number[] }> = {};
+    for (const font of FONTS) {
+      const file = join(root, 'graphics/fonts', `${font.file}.png`);
+      if (!existsSync(file)) {
+        warnings.push(`Sin fuente ${font.file}`);
+        continue;
+      }
+      const body = new RegExp(`${font.widths}\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(fontsC)?.[1] ?? '';
+      const widths = body.split(',').map((s) => Number(s.trim())).filter((n) => !Number.isNaN(n));
+      const { header, pixels } = decodeIndexed(readFileSync(file));
+      for (const [suffix, index] of [['fg', 1], ['shadow', 2]] as const) {
+        const rgba = new Uint8Array(header.width * header.height * 4);
+        for (let i = 0; i < pixels.length; i++) if (pixels[i] === index) rgba.set([255, 255, 255, 255], i * 4);
+        save(`fonts/${font.id}_${suffix}.png`, { width: header.width, height: header.height, rgba });
+      }
+      fonts[font.id] = { height: font.height, widths };
+    }
+
+    // Marcos de ventana.
+    const frames: number[] = [];
+    for (let n = 1; n <= 20; n++) {
+      const file = join(root, 'graphics/text_window', `${n}.png`);
+      if (!existsSync(file)) continue;
+      save(`frame_${n}.png`, spriteRgba(file));
+      frames.push(n);
+    }
+    const messageBox = join(root, 'graphics/text_window/message_box.png');
+    if (existsSync(messageBox)) save('message_box.png', spriteRgba(messageBox));
+    // Flecha de "sigue" de los textos (sDownArrowTiles), con sus colores de std_menu.pal.
+    const arrow = join(root, 'graphics/fonts/down_arrow.png');
+    if (existsSync(arrow)) save('down_arrow.png', spriteRgba(arrow));
+
+    const std = loadPalette(join(root, 'graphics/interface/std_menu.pal')).map(([r, g, b]) => (r << 16) | (g << 8) | b);
+    const data = { charmap, named, fonts, frames, stdPalette: std };
+    const out = join(ctx.dataDir, 'ui.json');
+    writeJson(out, data);
+    outputs.push(out);
+    return { name: 'ui', outputs, count: Object.keys(fonts).length, warnings };
+  },
+};

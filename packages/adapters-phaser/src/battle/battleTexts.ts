@@ -1,81 +1,79 @@
-import type { BattleStat, MajorStatusKind, PokemonType, Weather } from '@pokejs/core';
+import { text as tr, type BattleStat, type MajorStatusKind, type PokemonType, type Weather } from '@pokejs/core';
 
-/** Textos de combate en español. Las claves coinciden con battle.message del BattleEngine. */
+/**
+ * Textos de combate (CLAUDE.md, sección 6): están en text/battle-en.json por clave (`battle.<clave>` coincide con
+ * battle.message del BattleEngine), con la redacción del original (battle_message.c de pokeemerald-expansion).
+ * Aquí solo se elige la clave y se rellenan los nombres: `{Pokemon}` es el nombre con su prefijo a principio de
+ * frase ("The wild POOCHYENA") y `{pokemon}` en mitad de frase ("the wild POOCHYENA").
+ */
 type Params = Readonly<Record<string, string | number>>;
 
-const STAT_NAMES: Readonly<Record<BattleStat, string>> = {
-  attack: 'el Ataque',
-  defense: 'la Defensa',
-  speed: 'la Velocidad',
-  spAttack: 'el Ataque Especial',
-  spDefense: 'la Defensa Especial',
-  accuracy: 'la Precisión',
-  evasion: 'la Evasión',
+/** Tipo de combate, para el prefijo del Pokémon rival ("The wild" o "The opposing"). */
+export type BattleKindForText = 'wild' | 'trainer';
+
+export const statName = (stat: BattleStat): string => tr(`battle.stat.${stat}`);
+
+/** Nombre con su prefijo: el del jugador va tal cual; el rival, "The wild X" / "The opposing X". */
+export const prefixedName = (name: string, side: string, kind: BattleKindForText, midSentence: boolean): string => {
+  if (side === 'player') return name;
+  const key = kind === 'wild' ? 'battle.prefix_wild' : 'battle.prefix_opposing';
+  return tr(midSentence ? `${key}_lower` : key, { name });
 };
 
-export const statName = (stat: BattleStat): string => STAT_NAMES[stat];
-
-const MESSAGES: Readonly<Record<string, (p: Params) => string>> = {
-  wild_appeared: (p) => `¡Un ${p['pokemon']} salvaje!`,
-  trainer_challenge: (p) => `¡${[p['trainerClass'], p['trainer']].filter(Boolean).join(' ')} te desafía!`,
-  trainer_defeated: (p) => `¡Has vencido a ${[p['trainerClass'], p['trainer']].filter(Boolean).join(' ')}!`,
-  trainer_defeat_text: (p) => String(p['text'] ?? ''),
-  money_won: (p) => `¡${p['player']} ha ganado ${p['amount']} ₽ por la victoria!`,
-  whited_out: (p) => `¡A ${p['player']} no le quedan Pokémon que puedan luchar! ${p['player']} ha perdido ${p['amount']} ₽ y se ha desmayado…`,
-  trainer_sent_out: (p) => `¡${p['trainer']} sacó a ${p['pokemon']}!`,
-  critical_hit: () => '¡Un golpe crítico!',
-  super_effective: () => '¡Es súper eficaz!',
-  not_very_effective: () => 'No es muy eficaz...',
-  doesnt_affect: (p) => `No afecta a ${p['pokemon']}...`,
-  one_hit_ko: () => '¡Fulminado de un golpe!',
-  fainted: (p) => `¡${p['pokemon']} se debilitó!`,
-  fast_asleep: (p) => `${p['pokemon']} está dormido como un tronco.`,
-  woke_up: (p) => `¡${p['pokemon']} se despertó!`,
-  frozen_solid: (p) => `¡${p['pokemon']} está congelado!`,
-  thawed: (p) => `¡${p['pokemon']} se descongeló!`,
-  fully_paralyzed: (p) => `¡${p['pokemon']} está paralizado! ¡No se puede mover!`,
-  flinched: (p) => `¡${p['pokemon']} retrocedió!`,
-  must_recharge: (p) => `${p['pokemon']} necesita recuperarse.`,
-  protected: (p) => `¡${p['pokemon']} se ha protegido!`,
-  protected_itself: (p) => `¡${p['pokemon']} se está protegiendo!`,
-  no_target: () => 'Pero no había objetivo...',
-  but_it_failed: () => '¡Pero falló!',
-  already_has_status: (p) => `¡${p['pokemon']} ya tiene un problema de estado!`,
-  hp_full: (p) => `¡Los PS de ${p['pokemon']} están al máximo!`,
-  getting_pumped: (p) => `¡${p['pokemon']} se está preparando!`,
-  hit_with_recoil: (p) => `¡${p['pokemon']} también se ha hecho daño!`,
-  drained: (p) => `¡Ha absorbido la energía de ${p['pokemon']}!`,
-  kept_going_and_crashed: (p) => `¡${p['pokemon']} siguió de largo y se estrelló!`,
-  stat_wont_go_higher: (p) => `¡${capitalize(statName(p['stat'] as BattleStat))} de ${p['pokemon']} no puede subir más!`,
-  stat_wont_go_lower: (p) => `¡${capitalize(statName(p['stat'] as BattleStat))} de ${p['pokemon']} no puede bajar más!`,
-  stats_protected: (p) => `¡Las características de ${p['pokemon']} no bajan!`,
-  buffeted_by_sandstorm: (p) => `¡La tormenta de arena zarandea a ${p['pokemon']}!`,
-  pelted_by_hail: (p) => `¡El granizo golpea a ${p['pokemon']}!`,
-  hurt_by_burn: (p) => `¡${p['pokemon']} se resiente de las quemaduras!`,
-  hurt_by_frostbite: (p) => `¡${p['pokemon']} se resiente de la congelación!`,
-  hurt_by_poison: (p) => `¡El veneno resta PS a ${p['pokemon']}!`,
-  got_away_safely: () => '¡Escapaste sin problemas!',
-  cant_escape: () => '¡No has podido escapar!',
-  gotcha: (p) => `¡Ya está! ¡${p['pokemon']} atrapado!`,
-  broke_free: () => '¡Oh, no! ¡El Pokémon se ha escapado!',
-  almost_had_it: () => '¡Vaya! ¡Parecía que lo habías atrapado!',
-  learned_move: (p) => `¡${p['pokemon']} aprendió ${p['move']}!`,
-  item_no_effect: () => 'No tendría ningún efecto.',
-  move_not_implemented: () => '(Este movimiento todavía no tiene efecto en pokejs.)',
+const nameVars = (params: Params, kind: BattleKindForText): Record<string, string | number> => {
+  const name = String(params['pokemon'] ?? '');
+  const side = String(params['side'] ?? 'player');
+  const vars: Record<string, string | number> = { ...params };
+  vars['Pokemon'] = params['side'] !== undefined ? prefixedName(name, side, kind, false) : name;
+  vars['pokemon'] = params['side'] !== undefined ? prefixedName(name, side, kind, true) : name;
+  if (params['stat'] !== undefined) vars['stat'] = statName(params['stat'] as BattleStat);
+  vars['trainerFull'] = [params['trainerClass'], params['trainer']].filter(Boolean).join(' ');
+  vars['trainerFull2'] = [params['trainerClass2'], params['trainer2']].filter(Boolean).join(' ');
+  return vars;
 };
 
-export const battleMessage = (key: string, params: Params): string => MESSAGES[key]?.(params) ?? key;
-
-export const STATUS_LABEL: Readonly<Record<MajorStatusKind, string>> = {
-  none: '',
-  sleep: 'DOR',
-  poison: 'ENV',
-  toxic: 'ENV',
-  burn: 'QUE',
-  freeze: 'CON',
-  frostbite: 'HEL',
-  paralysis: 'PAR',
+/**
+ * Variables de los textos del original (STRINGID_*): el Pokémon de cada papel con su prefijo ("The opposing X" a
+ * principio de frase, "the opposing X" en medio con el 2 final), el objeto, los búferes y el movimiento. Si el motor
+ * solo da `scr`, vale para todos los papeles.
+ */
+const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, string | number> => {
+  const vars: Record<string, string | number> = {};
+  for (const role of ['atk', 'def', 'scr', 'eff'] as const) {
+    const name = String(params[role] ?? params['scr'] ?? '');
+    const side = String(params[`${role}Side`] ?? params['scrSide'] ?? 'player');
+    const upper = role.toUpperCase();
+    vars[`B_${upper}_NAME_WITH_PREFIX`] = prefixedName(name, side, kind, false);
+    vars[`B_${upper}_NAME_WITH_PREFIX2`] = prefixedName(name, side, kind, true);
+    // Bando de cada papel (B_TXT_ATK_TEAM1…): "Your"/"The opposing" a principio de frase y "your"/"the opposing" en medio.
+    const mine = side === 'player';
+    vars[`B_${upper}_TEAM1`] = tr(mine ? 'battle_message.sText_Your1' : 'battle_message.sText_Opposing1');
+    vars[`B_${upper}_TEAM2`] = tr(mine ? 'battle_message.sText_Your2' : 'battle_message.sText_Opposing2');
+    vars[`B_${upper}_ABILITY`] = String(params[`${role}Ability`] ?? '');
+  }
+  vars['B_LAST_ITEM'] = String(params['item'] ?? '');
+  vars['B_BUFF1'] = String(params['buff1'] ?? '');
+  vars['B_BUFF2'] = String(params['buff2'] ?? '');
+  vars['B_CURRENT_MOVE'] = String(params['move'] ?? '');
+  // Entrenador del atacante ("Youngster Calvin"), para STRINGID_TRAINER1USEDITEM y similares.
+  vars['B_ATK_TRAINER_NAME_WITH_CLASS'] = String(params['atkTrainer'] ?? '');
+  vars['B_ATK_TRAINER_NAME'] = String(params['atkTrainer'] ?? '');
+  return vars;
 };
+
+export const battleMessage = (key: string, params: Params, kind: BattleKindForText = 'wild'): string => {
+  if (key === 'trainer_defeat_text') return String(params['text'] ?? '');
+  if (key.startsWith('STRINGID_')) return tr(key, stringIdVars(params, kind));
+  return tr(`battle.${key}`, nameVars(params, kind));
+};
+
+/** "The Kee Berry boosted Ludicolo's Defense!" (STRINGID_USINGITEMSTATOFPKMNROSE). */
+export const itemStatRoseText = (item: string, name: string, side: string, stat: BattleStat, kind: BattleKindForText): string =>
+  tr('STRINGID_USINGITEMSTATOFPKMNROSE', { ...stringIdVars({ scr: name, scrSide: side, item }, kind), B_BUFF1: statName(stat) });
+
+export const STATUS_LABEL: Readonly<Record<MajorStatusKind, string>> = new Proxy({} as Record<MajorStatusKind, string>, {
+  get: (_t, kind: string) => (kind === 'none' ? '' : tr(`battle.status_label.${kind}`)),
+});
 
 export const STATUS_COLOR: Readonly<Record<MajorStatusKind, number>> = {
   none: 0x000000,
@@ -88,36 +86,18 @@ export const STATUS_COLOR: Readonly<Record<MajorStatusKind, number>> = {
   paralysis: 0xd0b020,
 };
 
-const STATUS_APPLIED: Readonly<Record<MajorStatusKind, string>> = {
-  none: '',
-  sleep: 'se ha dormido',
-  poison: 'ha sido envenenado',
-  toxic: 'ha sido gravemente envenenado',
-  burn: 'se ha quemado',
-  freeze: 'ha sido congelado',
-  frostbite: 'tiene congelación',
-  paralysis: 'está paralizado; quizá no pueda moverse',
-};
+/** "¡X fell asleep!"… (nombre ya con prefijo). */
+export const statusAppliedText = (name: string, status: MajorStatusKind): string => tr(`battle.status_applied.${status}`, { Pokemon: name });
 
-export const statusAppliedText = (name: string, status: MajorStatusKind): string => `¡${name} ${STATUS_APPLIED[status]}!`;
-
+/** "X's Attack rose!" / "…sharply rose" / "…harshly fell"… (nombre ya con prefijo). */
 export const statChangeText = (name: string, stat: BattleStat, delta: number): string => {
-  const amount = Math.abs(delta) >= 3 ? ' muchísimo' : Math.abs(delta) === 2 ? ' mucho' : '';
-  return `¡${capitalize(statName(stat))} de ${name} ${delta > 0 ? 'subió' : 'bajó'}${amount}!`;
+  const size = Math.abs(delta) >= 3 ? 3 : Math.abs(delta);
+  return tr(`battle.stat_${delta > 0 ? 'rose' : 'fell'}_${size}`, { Pokemon: name, stat: statName(stat) });
 };
 
-export const WEATHER_TEXT: Readonly<Record<Weather, string>> = {
-  none: 'El tiempo ha vuelto a la normalidad.',
-  rain: '¡Ha empezado a llover!',
-  sun: '¡El sol pega con fuerza!',
-  sandstorm: '¡Se ha levantado una tormenta de arena!',
-  hail: '¡Ha empezado a granizar!',
-  snow: '¡Ha empezado a nevar!',
-  fog: 'La niebla es densa...',
-  heavy_rain: '¡Ha empezado a diluviar!',
-  harsh_sun: '¡El sol abrasa!',
-  strong_winds: '¡Sopla un viento misterioso!',
-};
+export const WEATHER_TEXT: Readonly<Record<Weather, string>> = new Proxy({} as Record<Weather, string>, {
+  get: (_t, weather: string) => tr(`battle.weather.${weather}`),
+});
 
 export const TYPE_COLOR: Readonly<Record<PokemonType, number>> = {
   normal: 0xa8a878, fighting: 0xc03028, flying: 0xa890f0, poison: 0xa040a0, ground: 0xe0c068, rock: 0xb8a038,
@@ -126,11 +106,6 @@ export const TYPE_COLOR: Readonly<Record<PokemonType, number>> = {
   stellar: 0x40b5a5, mystery: 0x68a090,
 };
 
-export const TYPE_LABEL: Readonly<Record<PokemonType, string>> = {
-  normal: 'NORMAL', fighting: 'LUCHA', flying: 'VOLADOR', poison: 'VENENO', ground: 'TIERRA', rock: 'ROCA',
-  bug: 'BICHO', ghost: 'FANTASMA', steel: 'ACERO', fire: 'FUEGO', water: 'AGUA', grass: 'PLANTA',
-  electric: 'ELÉCTRICO', psychic: 'PSÍQUICO', ice: 'HIELO', dragon: 'DRAGÓN', dark: 'SINIESTRO', fairy: 'HADA',
-  stellar: 'ASTRAL', mystery: '???',
-};
-
-const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+export const TYPE_LABEL: Readonly<Record<PokemonType, string>> = new Proxy({} as Record<PokemonType, string>, {
+  get: (_t, type: string) => tr(`type.${type}`),
+});

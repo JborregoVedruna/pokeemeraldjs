@@ -10,7 +10,7 @@
       "catchMultiplier": 1
     },
     "description": "A tool used for catching wild Pokémon.",
-    "icon": ""
+    "icon": "items/poke_ball.png"
   },
   {
     "id": "great_ball",
@@ -23,7 +23,7 @@
       "catchMultiplier": 1.5
     },
     "description": "A good Ball with a higher catch rate than a Poké Ball.",
-    "icon": ""
+    "icon": "items/great_ball.png"
   },
   {
     "id": "ultra_ball",
@@ -36,7 +36,7 @@
       "catchMultiplier": 2
     },
     "description": "A better Ball with a higher catch rate than a Great Ball.",
-    "icon": ""
+    "icon": "items/ultra_ball.png"
   },
   {
     "id": "master_ball",
@@ -49,7 +49,7 @@
       "catchMultiplier": 255
     },
     "description": "The best Ball that catches a Pokémon without fail.",
-    "icon": ""
+    "icon": "items/master_ball.png"
   },
   {
     "id": "premier_ball",
@@ -62,7 +62,7 @@
       "catchMultiplier": 1
     },
     "description": "A rare Ball made in commemoration of some event.",
-    "icon": ""
+    "icon": "items/premier_ball.png"
   },
   {
     "id": "nest_ball",
@@ -74,7 +74,7 @@
       "kind": "none"
     },
     "description": "A Ball that works better on weaker Pokémon.",
-    "icon": ""
+    "icon": "items/nest_ball.png"
   },
   {
     "id": "timer_ball",
@@ -86,7 +86,7 @@
       "kind": "none"
     },
     "description": "A Ball that gains power in battles taking many turns.",
-    "icon": ""
+    "icon": "items/timer_ball.png"
   },
   {
     "id": "repeat_ball",
@@ -98,7 +98,7 @@
       "kind": "none"
     },
     "description": "A Ball that works better on Pokémon caught before.",
-    "icon": ""
+    "icon": "items/repeat_ball.png"
   },
   {
     "id": "potion",
@@ -111,7 +111,9 @@
       "amount": 20
     },
     "description": "Restores the HP of a Pokémon by 20 points.",
-    "icon": ""
+    "icon": "items/potion.png",
+    "holdParam": 20,
+    "flingPower": 30
   },
   {
     "id": "super_potion",
@@ -124,7 +126,9 @@
       "amount": 60
     },
     "description": "Restores the HP of a Pokémon by 60 points.",
-    "icon": ""
+    "icon": "items/super_potion.png",
+    "holdParam": 60,
+    "flingPower": 30
   },
   {
     "id": "hyper_potion",
@@ -137,7 +141,9 @@
       "amount": 120
     },
     "description": "Restores the HP of a Pokémon by 120 points.",
-    "icon": ""
+    "icon": "items/hyper_potion.png",
+    "holdParam": 120,
+    "flingPower": 30
   },
   {
     "id": "max_potion",
@@ -150,7 +156,25 @@
       "amount": "full"
     },
     "description": "Fully restores the HP of a Pokémon.",
-    "icon": ""
+    "icon": "items/max_potion.png",
+    "holdParam": 255,
+    "flingPower": 30
+  },
+  {
+    "id": "full_restore",
+    "name": "Full Restore",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": "full",
+      "cure": "all"
+    },
+    "description": "Fully restores the HP and status of a Pokémon.",
+    "icon": "items/full_restore.png",
+    "holdParam": 255,
+    "flingPower": 30
   },
   {
     "id": "revive",
@@ -163,7 +187,8 @@
       "hpFraction": 0.5
     },
     "description": "Revives a fainted Pokémon with half its HP.",
-    "icon": ""
+    "icon": "items/revive.png",
+    "flingPower": 30
   },
   {
     "id": "max_revive",
@@ -176,67 +201,144 @@
       "hpFraction": 1
     },
     "description": "Revives a fainted Pokémon with all its HP.",
-    "icon": ""
+    "icon": "items/max_revive.png",
+    "flingPower": 30
+  },
+  {
+    "id": "fresh_water",
+    "name": "Fresh Water",
+    "pocket": "items",
+    "price": 200,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 30
+    },
+    "description": "A mineral water that restores HP by 30 points.",
+    "icon": "items/fresh_water.png",
+    "holdParam": 30,
+    "flingPower": 30
   },
   {
     "id": "soda_pop",
     "name": "Soda Pop",
     "pocket": "items",
     "price": 300,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "heal_hp",
+      "amount": 50
     },
     "description": "A fizzy soda drink that restores HP by 50 points.",
-    "icon": ""
+    "icon": "items/soda_pop.png",
+    "holdParam": 50,
+    "flingPower": 30
+  },
+  {
+    "id": "lemonade",
+    "name": "Lemonade",
+    "pocket": "items",
+    "price": 400,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 70
+    },
+    "description": "A very sweet drink that restores HP by 70 points.",
+    "icon": "items/lemonade.png",
+    "holdParam": 70,
+    "flingPower": 30
+  },
+  {
+    "id": "moomoo_milk",
+    "name": "Moomoo Milk",
+    "pocket": "items",
+    "price": 600,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 100
+    },
+    "description": "A nutritious milk that restores HP by 100 points.",
+    "icon": "items/moomoo_milk.png",
+    "holdParam": 100,
+    "flingPower": 30
   },
   {
     "id": "energy_powder",
     "name": "Energy Powder",
     "pocket": "items",
     "price": 500,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "heal_hp",
+      "amount": 60,
+      "friendship": [
+        -5,
+        -5,
+        -10
+      ]
     },
     "description": "A bitter powder that restores HP by 60 points.",
-    "icon": ""
+    "icon": "items/energy_powder.png",
+    "flingPower": 30
   },
   {
     "id": "energy_root",
     "name": "Energy Root",
     "pocket": "items",
     "price": 1200,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "heal_hp",
+      "amount": 120,
+      "friendship": [
+        -10,
+        -10,
+        -15
+      ]
     },
     "description": "A bitter root that restores HP by 120 points.",
-    "icon": ""
+    "icon": "items/energy_root.png",
+    "flingPower": 30
   },
   {
     "id": "heal_powder",
     "name": "Heal Powder",
     "pocket": "items",
     "price": 300,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "cure_status",
+      "statuses": "all",
+      "friendship": [
+        -5,
+        -5,
+        -10
+      ]
     },
     "description": "A bitter powder that heals all status problems.",
-    "icon": ""
+    "icon": "items/heal_powder.png",
+    "flingPower": 30
   },
   {
     "id": "revival_herb",
     "name": "Revival Herb",
     "pocket": "items",
     "price": 2800,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "revive",
+      "hpFraction": 1,
+      "friendship": [
+        -15,
+        -15,
+        -20
+      ]
     },
     "description": "A very bitter herb that revives a fainted Pokémon.",
-    "icon": ""
+    "icon": "items/revival_herb.png",
+    "flingPower": 30
   },
   {
     "id": "antidote",
@@ -252,7 +354,8 @@
       ]
     },
     "description": "Heals a poisoned Pokémon.",
-    "icon": ""
+    "icon": "items/antidote.png",
+    "flingPower": 30
   },
   {
     "id": "paralyze_heal",
@@ -267,7 +370,8 @@
       ]
     },
     "description": "Heals a paralyzed Pokémon.",
-    "icon": ""
+    "icon": "items/paralyze_heal.png",
+    "flingPower": 30
   },
   {
     "id": "burn_heal",
@@ -282,7 +386,8 @@
       ]
     },
     "description": "Heals Pokémon of a burn.",
-    "icon": ""
+    "icon": "items/burn_heal.png",
+    "flingPower": 30
   },
   {
     "id": "ice_heal",
@@ -298,7 +403,8 @@
       ]
     },
     "description": "Defrosts a frozen Pokémon.",
-    "icon": ""
+    "icon": "items/ice_heal.png",
+    "flingPower": 30
   },
   {
     "id": "awakening",
@@ -313,7 +419,8 @@
       ]
     },
     "description": "Awakens a sleeping Pokémon.",
-    "icon": ""
+    "icon": "items/awakening.png",
+    "flingPower": 30
   },
   {
     "id": "full_heal",
@@ -326,7 +433,244 @@
       "statuses": "all"
     },
     "description": "Heals all the status problems of one Pokémon.",
-    "icon": ""
+    "icon": "items/full_heal.png",
+    "flingPower": 30
+  },
+  {
+    "id": "ether",
+    "name": "Ether",
+    "pocket": "items",
+    "price": 1200,
+    "usage": "both",
+    "effect": {
+      "kind": "restore_pp",
+      "amount": 10,
+      "allMoves": false
+    },
+    "description": "Restores the PP of a selected move by 10.",
+    "icon": "items/ether.png",
+    "holdParam": 10,
+    "flingPower": 30
+  },
+  {
+    "id": "max_ether",
+    "name": "Max Ether",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "both",
+    "effect": {
+      "kind": "restore_pp",
+      "amount": "full",
+      "allMoves": false
+    },
+    "description": "Fully restores the PP of a selected move.",
+    "icon": "items/max_ether.png",
+    "holdParam": 255,
+    "flingPower": 30
+  },
+  {
+    "id": "elixir",
+    "name": "Elixir",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "both",
+    "effect": {
+      "kind": "restore_pp",
+      "amount": 10,
+      "allMoves": true
+    },
+    "description": "Restores the PP of all moves by 10.",
+    "icon": "items/elixir.png",
+    "holdParam": 10,
+    "flingPower": 30
+  },
+  {
+    "id": "max_elixir",
+    "name": "Max Elixir",
+    "pocket": "items",
+    "price": 4500,
+    "usage": "both",
+    "effect": {
+      "kind": "restore_pp",
+      "amount": "full",
+      "allMoves": true
+    },
+    "description": "Fully restores the PP of a Pokémon's moves.",
+    "icon": "items/max_elixir.png",
+    "holdParam": 255,
+    "flingPower": 30
+  },
+  {
+    "id": "berry_juice",
+    "name": "Berry Juice",
+    "pocket": "items",
+    "price": 100,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 20
+    },
+    "description": "A 100% pure juice that restores HP by 20 points.",
+    "icon": "items/berry_juice.png",
+    "holdEffect": "restore_hp",
+    "holdParam": 20,
+    "flingPower": 30
+  },
+  {
+    "id": "sacred_ash",
+    "name": "Sacred Ash",
+    "pocket": "items",
+    "price": 50000,
+    "usage": "field",
+    "effect": {
+      "kind": "revive",
+      "hpFraction": 1,
+      "all": true
+    },
+    "description": "Fully revives and restores all fainted Pokémon.",
+    "icon": "items/sacred_ash.png",
+    "flingPower": 30
+  },
+  {
+    "id": "sweet_heart",
+    "name": "Sweet Heart",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 20
+    },
+    "description": "A sweet chocolate that restores HP by 20 points.",
+    "icon": "items/sweet_heart.png",
+    "holdParam": 20,
+    "flingPower": 30
+  },
+  {
+    "id": "max_honey",
+    "name": "Max Honey",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "both",
+    "effect": {
+      "kind": "revive",
+      "hpFraction": 1
+    },
+    "description": "Revives a fainted Pokémon with all its HP.",
+    "icon": "items/max_honey.png",
+    "flingPower": 30
+  },
+  {
+    "id": "pewter_crunchies",
+    "name": "Pewter Crunchies",
+    "pocket": "items",
+    "price": 250,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/pewter_crunchies.png",
+    "flingPower": 30
+  },
+  {
+    "id": "rage_candy_bar",
+    "name": "Rage Candy Bar",
+    "pocket": "items",
+    "price": 350,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/rage_candy_bar.png",
+    "flingPower": 30
+  },
+  {
+    "id": "lava_cookie",
+    "name": "Lava Cookie",
+    "pocket": "items",
+    "price": 350,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/lava_cookie.png",
+    "flingPower": 30
+  },
+  {
+    "id": "old_gateau",
+    "name": "Old Gateau",
+    "pocket": "items",
+    "price": 350,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/old_gateau.png",
+    "flingPower": 30
+  },
+  {
+    "id": "casteliacone",
+    "name": "Casteliacone",
+    "pocket": "items",
+    "price": 350,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/casteliacone.png",
+    "flingPower": 30
+  },
+  {
+    "id": "lumiose_galette",
+    "name": "Lumiose Galette",
+    "pocket": "items",
+    "price": 350,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/lumiose_galette.png",
+    "flingPower": 30
+  },
+  {
+    "id": "shalour_sable",
+    "name": "Shalour Sable",
+    "pocket": "items",
+    "price": 350,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/shalour_sable.png",
+    "flingPower": 30
+  },
+  {
+    "id": "big_malasada",
+    "name": "Big Malasada",
+    "pocket": "items",
+    "price": 350,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/big_malasada.png",
+    "flingPower": 30
   },
   {
     "id": "hp_up",
@@ -341,7 +685,8 @@
       "limit": 252
     },
     "description": "Raises the base HP of one Pokémon.",
-    "icon": ""
+    "icon": "items/hp_up.png",
+    "flingPower": 30
   },
   {
     "id": "protein",
@@ -356,7 +701,8 @@
       "limit": 252
     },
     "description": "Raises the base Attack stat of one Pokémon.",
-    "icon": ""
+    "icon": "items/protein.png",
+    "flingPower": 30
   },
   {
     "id": "iron",
@@ -371,7 +717,8 @@
       "limit": 252
     },
     "description": "Raises the base Defense stat of one Pokémon.",
-    "icon": ""
+    "icon": "items/iron.png",
+    "flingPower": 30
   },
   {
     "id": "calcium",
@@ -386,7 +733,8 @@
       "limit": 252
     },
     "description": "Raises the base Sp. Atk stat of one Pokémon.",
-    "icon": ""
+    "icon": "items/calcium.png",
+    "flingPower": 30
   },
   {
     "id": "zinc",
@@ -401,7 +749,8 @@
       "limit": 252
     },
     "description": "Raises the base Sp. Def stat of one Pokémon.",
-    "icon": ""
+    "icon": "items/zinc.png",
+    "flingPower": 30
   },
   {
     "id": "carbos",
@@ -416,7 +765,8 @@
       "limit": 252
     },
     "description": "Raises the base Speed stat of one Pokémon.",
-    "icon": ""
+    "icon": "items/carbos.png",
+    "flingPower": 30
   },
   {
     "id": "pp_up",
@@ -429,7 +779,8 @@
       "max": false
     },
     "description": "Raises the maximum PP of a selected move.",
-    "icon": ""
+    "icon": "items/pp_up.png",
+    "flingPower": 30
   },
   {
     "id": "pp_max",
@@ -442,7 +793,8 @@
       "max": true
     },
     "description": "Raises the PP of a move to its maximum points.",
-    "icon": ""
+    "icon": "items/pp_max.png",
+    "flingPower": 30
   },
   {
     "id": "rare_candy",
@@ -454,7 +806,8 @@
       "kind": "level_up"
     },
     "description": "Raises the level of a Pokémon by one.",
-    "icon": ""
+    "icon": "items/rare_candy.png",
+    "flingPower": 30
   },
   {
     "id": "exp_candy_xs",
@@ -466,7 +819,8 @@
       "kind": "level_up"
     },
     "description": "Grants a very small amount of Exp. to a single Pokémon.",
-    "icon": ""
+    "icon": "items/exp_candy_xs.png",
+    "flingPower": 30
   },
   {
     "id": "exp_candy_s",
@@ -478,7 +832,8 @@
       "kind": "level_up"
     },
     "description": "Grants a small amount of Exp. to a single Pokémon.",
-    "icon": ""
+    "icon": "items/exp_candy_s.png",
+    "flingPower": 30
   },
   {
     "id": "exp_candy_m",
@@ -490,7 +845,8 @@
       "kind": "level_up"
     },
     "description": "Grants a moderate amount of Exp. to a single Pokémon.",
-    "icon": ""
+    "icon": "items/exp_candy_m.png",
+    "flingPower": 30
   },
   {
     "id": "exp_candy_l",
@@ -502,7 +858,8 @@
       "kind": "level_up"
     },
     "description": "Grants a large amount of Exp. to a single Pokémon.",
-    "icon": ""
+    "icon": "items/exp_candy_l.png",
+    "flingPower": 30
   },
   {
     "id": "exp_candy_xl",
@@ -514,7 +871,24 @@
       "kind": "level_up"
     },
     "description": "Grants a very large amount of Exp. to a single Pokémon.",
-    "icon": ""
+    "icon": "items/exp_candy_xl.png",
+    "flingPower": 30
+  },
+  {
+    "id": "blue_flute",
+    "name": "Blue Flute",
+    "pocket": "items",
+    "price": 20,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": [
+        "sleep"
+      ]
+    },
+    "description": "A glass flute that awakens sleeping Pokémon.",
+    "icon": "items/blue_flute.png",
+    "flingPower": 30
   },
   {
     "id": "repel",
@@ -527,7 +901,9 @@
       "steps": 100
     },
     "description": "Repels weak wild Pokémon for 100 steps.",
-    "icon": ""
+    "icon": "items/repel.png",
+    "holdParam": 100,
+    "flingPower": 30
   },
   {
     "id": "super_repel",
@@ -540,7 +916,9 @@
       "steps": 200
     },
     "description": "Repels weak wild Pokémon for 200 steps.",
-    "icon": ""
+    "icon": "items/super_repel.png",
+    "holdParam": 200,
+    "flingPower": 30
   },
   {
     "id": "max_repel",
@@ -553,7 +931,9 @@
       "steps": 250
     },
     "description": "Repels weak wild Pokémon for 250 steps.",
-    "icon": ""
+    "icon": "items/max_repel.png",
+    "holdParam": 250,
+    "flingPower": 30
   },
   {
     "id": "escape_rope",
@@ -565,104 +945,170 @@
       "kind": "escape"
     },
     "description": "Use to escape instantly from a cave or a dungeon.",
-    "icon": "",
-    "reusable": true
+    "icon": "items/escape_rope.png",
+    "reusable": true,
+    "flingPower": 30
   },
   {
     "id": "x_attack",
     "name": "X Attack",
     "pocket": "items",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "stat_boost",
+      "stat": "attack",
+      "stages": 2
     },
     "description": "Sharply raises the Attack stat during one battle.",
-    "icon": ""
+    "icon": "items/x_attack.png",
+    "holdParam": 2,
+    "flingPower": 30
   },
   {
     "id": "x_defense",
     "name": "X Defense",
     "pocket": "items",
     "price": 2000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "stat_boost",
+      "stat": "defense",
+      "stages": 2
     },
     "description": "Sharply raises the Defense stat during one battle.",
-    "icon": ""
+    "icon": "items/x_defense.png",
+    "holdParam": 2,
+    "flingPower": 30
   },
   {
     "id": "x_sp_atk",
     "name": "X Sp. Atk",
     "pocket": "items",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "stat_boost",
+      "stat": "spAttack",
+      "stages": 2
     },
     "description": "Sharply raises the Sp. Atk stat during one battle.",
-    "icon": ""
+    "icon": "items/x_sp_atk.png",
+    "holdParam": 2,
+    "flingPower": 30
+  },
+  {
+    "id": "x_sp_def",
+    "name": "X Sp. Def",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "battle",
+    "effect": {
+      "kind": "stat_boost",
+      "stat": "spDefense",
+      "stages": 2
+    },
+    "description": "Sharply raises the Sp. Def stat during one battle.",
+    "icon": "items/x_sp_def.png",
+    "holdParam": 2,
+    "flingPower": 30
   },
   {
     "id": "x_speed",
     "name": "X Speed",
     "pocket": "items",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "stat_boost",
+      "stat": "speed",
+      "stages": 2
     },
     "description": "Sharply raises the Speed stat during one battle.",
-    "icon": ""
+    "icon": "items/x_speed.png",
+    "holdParam": 2,
+    "flingPower": 30
   },
   {
     "id": "x_accuracy",
     "name": "X Accuracy",
     "pocket": "items",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "stat_boost",
+      "stat": "accuracy",
+      "stages": 2
     },
     "description": "Sharply raises accuracy during one battle.",
-    "icon": ""
+    "icon": "items/x_accuracy.png",
+    "holdParam": 2,
+    "flingPower": 30
   },
   {
     "id": "dire_hit",
     "name": "Dire Hit",
     "pocket": "items",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "dire_hit"
     },
     "description": "Raises the critical-hit ratio during one battle.",
-    "icon": ""
+    "icon": "items/dire_hit.png",
+    "flingPower": 30
   },
   {
     "id": "guard_spec",
     "name": "Guard Spec.",
     "pocket": "items",
     "price": 1500,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "guard_spec"
     },
     "description": "Prevents stat lowering when used in battle.",
-    "icon": ""
+    "icon": "items/guard_spec.png",
+    "flingPower": 30
+  },
+  {
+    "id": "poke_doll",
+    "name": "Poké Doll",
+    "pocket": "items",
+    "price": 300,
+    "usage": "battle",
+    "effect": {
+      "kind": "battle_escape"
+    },
+    "description": "Use to flee from any battle with a wild Pokémon.",
+    "icon": "items/poke_doll.png",
+    "flingPower": 30
   },
   {
     "id": "fluffy_tail",
     "name": "Fluffy Tail",
     "pocket": "items",
     "price": 100,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "battle_escape"
     },
     "description": "Use to flee from any battle with a wild Pokémon.",
-    "icon": ""
+    "icon": "items/fluffy_tail.png",
+    "flingPower": 30
+  },
+  {
+    "id": "poke_toy",
+    "name": "Poké Toy",
+    "pocket": "items",
+    "price": 100,
+    "usage": "battle",
+    "effect": {
+      "kind": "battle_escape"
+    },
+    "description": "Use to flee from any battle with a wild Pokémon.",
+    "icon": "items/poke_toy.png",
+    "flingPower": 30
   },
   {
     "id": "root_fossil",
@@ -674,7 +1120,8 @@
       "kind": "none"
     },
     "description": "A fossil of an ancient, seafloor- dwelling Pokémon.",
-    "icon": ""
+    "icon": "items/root_fossil.png",
+    "flingPower": 100
   },
   {
     "id": "claw_fossil",
@@ -686,7 +1133,8 @@
       "kind": "none"
     },
     "description": "A fossil of an ancient, seafloor- dwelling Pokémon.",
-    "icon": ""
+    "icon": "items/claw_fossil.png",
+    "flingPower": 100
   },
   {
     "id": "orange_mail",
@@ -698,7 +1146,7 @@
       "kind": "none"
     },
     "description": "A Zigzagoon-print Mail to be held by a Pokémon.",
-    "icon": ""
+    "icon": "items/orange_mail.png"
   },
   {
     "id": "harbor_mail",
@@ -710,7 +1158,7 @@
       "kind": "none"
     },
     "description": "A Wingull-print Mail to be held by a Pokémon.",
-    "icon": ""
+    "icon": "items/harbor_mail.png"
   },
   {
     "id": "fire_stone",
@@ -722,7 +1170,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/fire_stone.png",
+    "flingPower": 30
   },
   {
     "id": "water_stone",
@@ -734,7 +1183,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/water_stone.png",
+    "flingPower": 30
   },
   {
     "id": "thunder_stone",
@@ -746,7 +1196,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/thunder_stone.png",
+    "flingPower": 30
   },
   {
     "id": "leaf_stone",
@@ -758,7 +1209,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/leaf_stone.png",
+    "flingPower": 30
   },
   {
     "id": "ice_stone",
@@ -770,7 +1222,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/ice_stone.png",
+    "flingPower": 30
   },
   {
     "id": "sun_stone",
@@ -782,7 +1235,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/sun_stone.png",
+    "flingPower": 30
   },
   {
     "id": "moon_stone",
@@ -794,7 +1248,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/moon_stone.png",
+    "flingPower": 30
   },
   {
     "id": "shiny_stone",
@@ -806,7 +1261,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/shiny_stone.png",
+    "flingPower": 30
   },
   {
     "id": "dusk_stone",
@@ -818,7 +1274,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/dusk_stone.png",
+    "flingPower": 80
   },
   {
     "id": "dawn_stone",
@@ -830,7 +1287,8 @@
       "kind": "evolution"
     },
     "description": "Makes certain species of Pokémon evolve.",
-    "icon": ""
+    "icon": "items/dawn_stone.png",
+    "flingPower": 80
   },
   {
     "id": "sweet_apple",
@@ -842,7 +1300,8 @@
       "kind": "evolution"
     },
     "description": "A peculiar apple that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/sweet_apple.png",
+    "flingPower": 30
   },
   {
     "id": "tart_apple",
@@ -854,7 +1313,8 @@
       "kind": "evolution"
     },
     "description": "A peculiar apple that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/tart_apple.png",
+    "flingPower": 30
   },
   {
     "id": "cracked_pot",
@@ -866,7 +1326,8 @@
       "kind": "evolution"
     },
     "description": "A peculiar teapot that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/cracked_pot.png",
+    "flingPower": 80
   },
   {
     "id": "chipped_pot",
@@ -878,7 +1339,8 @@
       "kind": "evolution"
     },
     "description": "A peculiar teapot that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/chipped_pot.png",
+    "flingPower": 80
   },
   {
     "id": "galarica_cuff",
@@ -890,7 +1352,8 @@
       "kind": "evolution"
     },
     "description": "A cuff that makes Galarian Slowpoke happy.",
-    "icon": ""
+    "icon": "items/galarica_cuff.png",
+    "flingPower": 30
   },
   {
     "id": "galarica_wreath",
@@ -902,7 +1365,2802 @@
       "kind": "evolution"
     },
     "description": "A wreath that makes Galarian Slowpoke happy.",
-    "icon": ""
+    "icon": "items/galarica_wreath.png",
+    "flingPower": 30
+  },
+  {
+    "id": "everstone",
+    "name": "Everstone",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A wondrous hold item that prevents evolution.",
+    "icon": "items/everstone.png",
+    "holdEffect": "prevent_evolve",
+    "flingPower": 30
+  },
+  {
+    "id": "red_nectar",
+    "name": "Red Nectar",
+    "pocket": "items",
+    "price": 300,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "Flower nectar that changes the form of certain Pokémon.",
+    "icon": "items/red_nectar.png",
+    "flingPower": 10
+  },
+  {
+    "id": "yellow_nectar",
+    "name": "Yellow Nectar",
+    "pocket": "items",
+    "price": 300,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "Flower nectar that changes the form of certain Pokémon.",
+    "icon": "items/yellow_nectar.png",
+    "flingPower": 10
+  },
+  {
+    "id": "pink_nectar",
+    "name": "Pink Nectar",
+    "pocket": "items",
+    "price": 300,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "Flower nectar that changes the form of certain Pokémon.",
+    "icon": "items/pink_nectar.png",
+    "flingPower": 10
+  },
+  {
+    "id": "purple_nectar",
+    "name": "Purple Nectar",
+    "pocket": "items",
+    "price": 300,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "Flower nectar that changes the form of certain Pokémon.",
+    "icon": "items/purple_nectar.png",
+    "flingPower": 10
+  },
+  {
+    "id": "flame_plate",
+    "name": "Flame Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Fire-type moves.",
+    "icon": "items/flame_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "fire",
+    "flingPower": 90
+  },
+  {
+    "id": "splash_plate",
+    "name": "Splash Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Water-type moves.",
+    "icon": "items/splash_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "water",
+    "flingPower": 90
+  },
+  {
+    "id": "zap_plate",
+    "name": "Zap Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Electric- type moves.",
+    "icon": "items/zap_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "electric",
+    "flingPower": 90
+  },
+  {
+    "id": "meadow_plate",
+    "name": "Meadow Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Grass-type moves.",
+    "icon": "items/meadow_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "grass",
+    "flingPower": 90
+  },
+  {
+    "id": "icicle_plate",
+    "name": "Icicle Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Ice-type moves.",
+    "icon": "items/icicle_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "ice",
+    "flingPower": 90
+  },
+  {
+    "id": "fist_plate",
+    "name": "Fist Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Fighting- type moves.",
+    "icon": "items/fist_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "fighting",
+    "flingPower": 90
+  },
+  {
+    "id": "toxic_plate",
+    "name": "Toxic Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Poison-type moves.",
+    "icon": "items/toxic_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "poison",
+    "flingPower": 90
+  },
+  {
+    "id": "earth_plate",
+    "name": "Earth Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Ground-type moves.",
+    "icon": "items/earth_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "ground",
+    "flingPower": 90
+  },
+  {
+    "id": "sky_plate",
+    "name": "Sky Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Flying-type moves.",
+    "icon": "items/sky_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "flying",
+    "flingPower": 90
+  },
+  {
+    "id": "mind_plate",
+    "name": "Mind Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Psychic- type moves.",
+    "icon": "items/mind_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "psychic",
+    "flingPower": 90
+  },
+  {
+    "id": "insect_plate",
+    "name": "Insect Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Bug-type moves.",
+    "icon": "items/insect_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "bug",
+    "flingPower": 90
+  },
+  {
+    "id": "stone_plate",
+    "name": "Stone Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Rock-type moves.",
+    "icon": "items/stone_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "rock",
+    "flingPower": 90
+  },
+  {
+    "id": "spooky_plate",
+    "name": "Spooky Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Ghost-type moves.",
+    "icon": "items/spooky_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "ghost",
+    "flingPower": 90
+  },
+  {
+    "id": "draco_plate",
+    "name": "Draco Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Dragon-type moves.",
+    "icon": "items/draco_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "dragon",
+    "flingPower": 90
+  },
+  {
+    "id": "dread_plate",
+    "name": "Dread Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Dark-type moves.",
+    "icon": "items/dread_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "dark",
+    "flingPower": 90
+  },
+  {
+    "id": "iron_plate",
+    "name": "Iron Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Steel-type moves.",
+    "icon": "items/iron_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "steel",
+    "flingPower": 90
+  },
+  {
+    "id": "pixie_plate",
+    "name": "Pixie Plate",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Fairy-type moves.",
+    "icon": "items/pixie_plate.png",
+    "holdEffect": "plate",
+    "holdParam": 20,
+    "holdType": "fairy",
+    "flingPower": 90
+  },
+  {
+    "id": "douse_drive",
+    "name": "Douse Drive",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Changes Techno Blast to a Water-type move.",
+    "icon": "items/douse_drive.png",
+    "holdEffect": "drive",
+    "holdType": "water",
+    "flingPower": 70
+  },
+  {
+    "id": "shock_drive",
+    "name": "Shock Drive",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Changes Techno Blast to an Electric move.",
+    "icon": "items/shock_drive.png",
+    "holdEffect": "drive",
+    "holdType": "electric",
+    "flingPower": 70
+  },
+  {
+    "id": "burn_drive",
+    "name": "Burn Drive",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Changes Techno Blast to a Fire-type move.",
+    "icon": "items/burn_drive.png",
+    "holdEffect": "drive",
+    "holdType": "fire",
+    "flingPower": 70
+  },
+  {
+    "id": "chill_drive",
+    "name": "Chill Drive",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Changes Techno Blast to an Ice-type move.",
+    "icon": "items/chill_drive.png",
+    "holdEffect": "drive",
+    "holdType": "ice",
+    "flingPower": 70
+  },
+  {
+    "id": "fire_memory",
+    "name": "Fire Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Fire- type data. Changes Silvally's type.",
+    "icon": "items/fire_memory.png",
+    "holdEffect": "memory",
+    "holdType": "fire",
+    "flingPower": 50
+  },
+  {
+    "id": "water_memory",
+    "name": "Water Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Water- type data. Changes Silvally's type.",
+    "icon": "items/water_memory.png",
+    "holdEffect": "memory",
+    "holdType": "water",
+    "flingPower": 50
+  },
+  {
+    "id": "electric_memory",
+    "name": "Electric Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Electric- type data. Changes Silvally's type.",
+    "icon": "items/electric_memory.png",
+    "holdEffect": "memory",
+    "holdType": "electric",
+    "flingPower": 50
+  },
+  {
+    "id": "grass_memory",
+    "name": "Grass Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Grass- type data. Changes Silvally's type.",
+    "icon": "items/grass_memory.png",
+    "holdEffect": "memory",
+    "holdType": "grass",
+    "flingPower": 50
+  },
+  {
+    "id": "ice_memory",
+    "name": "Ice Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Ice- type data. Changes Silvally's type.",
+    "icon": "items/ice_memory.png",
+    "holdEffect": "memory",
+    "holdType": "ice",
+    "flingPower": 50
+  },
+  {
+    "id": "fighting_memory",
+    "name": "Fighting Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Fighting- type data. Changes Silvally's type.",
+    "icon": "items/fighting_memory.png",
+    "holdEffect": "memory",
+    "holdType": "fighting",
+    "flingPower": 50
+  },
+  {
+    "id": "poison_memory",
+    "name": "Poison Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Poison- type data. Changes Silvally's type.",
+    "icon": "items/poison_memory.png",
+    "holdEffect": "memory",
+    "holdType": "poison",
+    "flingPower": 50
+  },
+  {
+    "id": "ground_memory",
+    "name": "Ground Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Ground- type data. Changes Silvally's type.",
+    "icon": "items/ground_memory.png",
+    "holdEffect": "memory",
+    "holdType": "ground",
+    "flingPower": 50
+  },
+  {
+    "id": "flying_memory",
+    "name": "Flying Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Flying- type data. Changes Silvally's type.",
+    "icon": "items/flying_memory.png",
+    "holdEffect": "memory",
+    "holdType": "flying",
+    "flingPower": 50
+  },
+  {
+    "id": "psychic_memory",
+    "name": "Psychic Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Psychic- type data. Changes Silvally's type.",
+    "icon": "items/psychic_memory.png",
+    "holdEffect": "memory",
+    "holdType": "psychic",
+    "flingPower": 50
+  },
+  {
+    "id": "bug_memory",
+    "name": "Bug Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Bug- type data. Changes Silvally's type.",
+    "icon": "items/bug_memory.png",
+    "holdEffect": "memory",
+    "holdType": "bug",
+    "flingPower": 50
+  },
+  {
+    "id": "rock_memory",
+    "name": "Rock Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Rock- type data. Changes Silvally's type.",
+    "icon": "items/rock_memory.png",
+    "holdEffect": "memory",
+    "holdType": "rock",
+    "flingPower": 50
+  },
+  {
+    "id": "ghost_memory",
+    "name": "Ghost Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Ghost- type data. Changes Silvally's type.",
+    "icon": "items/ghost_memory.png",
+    "holdEffect": "memory",
+    "holdType": "ghost",
+    "flingPower": 50
+  },
+  {
+    "id": "dragon_memory",
+    "name": "Dragon Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Dragon- type data. Changes Silvally's type.",
+    "icon": "items/dragon_memory.png",
+    "holdEffect": "memory",
+    "holdType": "dragon",
+    "flingPower": 50
+  },
+  {
+    "id": "dark_memory",
+    "name": "Dark Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Dark- type data. Changes Silvally's type.",
+    "icon": "items/dark_memory.png",
+    "holdEffect": "memory",
+    "holdType": "dark",
+    "flingPower": 50
+  },
+  {
+    "id": "steel_memory",
+    "name": "Steel Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Steel- type data. Changes Silvally's type.",
+    "icon": "items/steel_memory.png",
+    "holdEffect": "memory",
+    "holdType": "steel",
+    "flingPower": 50
+  },
+  {
+    "id": "fairy_memory",
+    "name": "Fairy Memory",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Contains Fairy- type data. Changes Silvally's type.",
+    "icon": "items/fairy_memory.png",
+    "holdEffect": "memory",
+    "holdType": "fairy",
+    "flingPower": 50
+  },
+  {
+    "id": "red_orb",
+    "name": "Red Orb",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A red, glowing orb said to contain an ancient power.",
+    "icon": "items/red_orb.png",
+    "holdEffect": "primal_orb"
+  },
+  {
+    "id": "blue_orb",
+    "name": "Blue Orb",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A blue, glowing orb said to contain an ancient power.",
+    "icon": "items/blue_orb.png",
+    "holdEffect": "primal_orb"
+  },
+  {
+    "id": "venusaurite",
+    "name": "Venusaurite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Venusaur to Mega Evolve in battle.",
+    "icon": "items/venusaurite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "charizardite_x",
+    "name": "Charizardite X",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Charizard to Mega Evolve in battle.",
+    "icon": "items/charizardite_x.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "charizardite_y",
+    "name": "Charizardite Y",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Charizard to Mega Evolve in battle.",
+    "icon": "items/charizardite_y.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "blastoisinite",
+    "name": "Blastoisinite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Blastoise to Mega Evolve in battle.",
+    "icon": "items/blastoisinite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "beedrillite",
+    "name": "Beedrillite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Beedrill to Mega Evolve in battle.",
+    "icon": "items/beedrillite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "pidgeotite",
+    "name": "Pidgeotite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Pidgeot to Mega Evolve in battle.",
+    "icon": "items/pidgeotite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "alakazite",
+    "name": "Alakazite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Alakazam to Mega Evolve in battle.",
+    "icon": "items/alakazite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "slowbronite",
+    "name": "Slowbronite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Slowbro to Mega Evolve in battle.",
+    "icon": "items/slowbronite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "gengarite",
+    "name": "Gengarite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Gengar to Mega Evolve in battle.",
+    "icon": "items/gengarite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "kangaskhanite",
+    "name": "Kangaskhanite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Kangaskhan to Mega Evolve in battle.",
+    "icon": "items/kangaskhanite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "pinsirite",
+    "name": "Pinsirite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Pinsir to Mega Evolve in battle.",
+    "icon": "items/pinsirite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "gyaradosite",
+    "name": "Gyaradosite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Gyarados to Mega Evolve in battle.",
+    "icon": "items/gyaradosite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "aerodactylite",
+    "name": "Aerodactylite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Aerodactyl to Mega Evolve in battle.",
+    "icon": "items/aerodactylite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "mewtwonite_x",
+    "name": "Mewtwonite X",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Mewtwo to Mega Evolve in battle.",
+    "icon": "items/mewtwonite_x.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "mewtwonite_y",
+    "name": "Mewtwonite Y",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Mewtwo to Mega Evolve in battle.",
+    "icon": "items/mewtwonite_y.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "ampharosite",
+    "name": "Ampharosite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Ampharos to Mega Evolve in battle.",
+    "icon": "items/ampharosite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "steelixite",
+    "name": "Steelixite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Steelix to Mega Evolve in battle.",
+    "icon": "items/steelixite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "scizorite",
+    "name": "Scizorite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Scizor to Mega Evolve in battle.",
+    "icon": "items/scizorite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "heracronite",
+    "name": "Heracronite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Heracross to Mega Evolve in battle.",
+    "icon": "items/heracronite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "houndoominite",
+    "name": "Houndoominite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Houndoom to Mega Evolve in battle.",
+    "icon": "items/houndoominite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "tyranitarite",
+    "name": "Tyranitarite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Tyranitar to Mega Evolve in battle.",
+    "icon": "items/tyranitarite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "sceptilite",
+    "name": "Sceptilite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Sceptile to Mega Evolve in battle.",
+    "icon": "items/sceptilite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "blazikenite",
+    "name": "Blazikenite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Blaziken to Mega Evolve in battle.",
+    "icon": "items/blazikenite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "swampertite",
+    "name": "Swampertite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Swampert to Mega Evolve in battle.",
+    "icon": "items/swampertite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "gardevoirite",
+    "name": "Gardevoirite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Gardevoir to Mega Evolve in battle.",
+    "icon": "items/gardevoirite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "sablenite",
+    "name": "Sablenite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Sableye to Mega Evolve in battle.",
+    "icon": "items/sablenite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "mawilite",
+    "name": "Mawilite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Mawile to Mega Evolve in battle.",
+    "icon": "items/mawilite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "aggronite",
+    "name": "Aggronite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Aggron to Mega Evolve in battle.",
+    "icon": "items/aggronite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "medichamite",
+    "name": "Medichamite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Medicham to Mega Evolve in battle.",
+    "icon": "items/medichamite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "manectite",
+    "name": "Manectite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Manectric to Mega Evolve in battle.",
+    "icon": "items/manectite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "sharpedonite",
+    "name": "Sharpedonite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Sharpedo to Mega Evolve in battle.",
+    "icon": "items/sharpedonite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "cameruptite",
+    "name": "Cameruptite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Camerupt to Mega Evolve in battle.",
+    "icon": "items/cameruptite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "altarianite",
+    "name": "Altarianite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Altaria to Mega Evolve in battle.",
+    "icon": "items/altarianite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "banettite",
+    "name": "Banettite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Banette to Mega Evolve in battle.",
+    "icon": "items/banettite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "absolite",
+    "name": "Absolite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Absol to Mega Evolve in battle.",
+    "icon": "items/absolite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "glalitite",
+    "name": "Glalitite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Glalie to Mega Evolve in battle.",
+    "icon": "items/glalitite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "salamencite",
+    "name": "Salamencite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Salamence to Mega Evolve in battle.",
+    "icon": "items/salamencite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "metagrossite",
+    "name": "Metagrossite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Metagross to Mega Evolve in battle.",
+    "icon": "items/metagrossite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "latiasite",
+    "name": "Latiasite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Latias to Mega Evolve in battle.",
+    "icon": "items/latiasite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "latiosite",
+    "name": "Latiosite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Latios to Mega Evolve in battle.",
+    "icon": "items/latiosite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "lopunnite",
+    "name": "Lopunnite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Lopunny to Mega Evolve in battle.",
+    "icon": "items/lopunnite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "garchompite",
+    "name": "Garchompite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Garchomp to Mega Evolve in battle.",
+    "icon": "items/garchompite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "lucarionite",
+    "name": "Lucarionite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Lucario to Mega Evolve in battle.",
+    "icon": "items/lucarionite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "abomasite",
+    "name": "Abomasite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Abomasnow to Mega Evolve in battle.",
+    "icon": "items/abomasite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "galladite",
+    "name": "Galladite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Gallade to Mega Evolve in battle.",
+    "icon": "items/galladite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "audinite",
+    "name": "Audinite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Audino to Mega Evolve in battle.",
+    "icon": "items/audinite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "diancite",
+    "name": "Diancite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Diancie to Mega Evolve in battle.",
+    "icon": "items/diancite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "clefablite",
+    "name": "Clefablite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Clefable to Mega Evolve in battle.",
+    "icon": "items/clefablite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "victreebelite",
+    "name": "Victreebelite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Victreebel to Mega Evolve in battle.",
+    "icon": "items/victreebelite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "starminite",
+    "name": "Starminite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Starmie to Mega Evolve in battle.",
+    "icon": "items/starminite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "dragoninite",
+    "name": "Dragoninite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Dragonite to Mega Evolve in battle.",
+    "icon": "items/dragoninite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "meganiumite",
+    "name": "Meganiumite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Meganium to Mega Evolve in battle.",
+    "icon": "items/meganiumite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "feraligite",
+    "name": "Feraligite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Feraligatr to Mega Evolve in battle.",
+    "icon": "items/feraligite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "skarmorite",
+    "name": "Skarmorite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Skarmory to Mega Evolve in battle.",
+    "icon": "items/skarmorite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "froslassite",
+    "name": "Froslassite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Froslass to Mega Evolve in battle.",
+    "icon": "items/froslassite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "emboarite",
+    "name": "Emboarite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Emboar to Mega Evolve in battle.",
+    "icon": "items/emboarite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "excadrite",
+    "name": "Excadrite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Excadrill to Mega Evolve in battle.",
+    "icon": "items/excadrite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "scolipite",
+    "name": "Scolipite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Scolipede to Mega Evolve in battle.",
+    "icon": "items/scolipite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "scraftinite",
+    "name": "Scraftinite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Scrafty to Mega Evolve in battle.",
+    "icon": "items/scraftinite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "eelektrossite",
+    "name": "Eelektrossite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Eelektross to Mega Evolve in battle.",
+    "icon": "items/eelektrossite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "chandelurite",
+    "name": "Chandelurite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Chandelure to Mega Evolve in battle.",
+    "icon": "items/chandelurite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "chesnaughtite",
+    "name": "Chesnaughtite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Chesnaught to Mega Evolve in battle.",
+    "icon": "items/chesnaughtite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "delphoxite",
+    "name": "Delphoxite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Delphox to Mega Evolve in battle.",
+    "icon": "items/delphoxite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "greninjite",
+    "name": "Greninjite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Greninja to Mega Evolve in battle.",
+    "icon": "items/greninjite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "pyroarite",
+    "name": "Pyroarite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Pyroar to Mega Evolve in battle.",
+    "icon": "items/pyroarite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "floettite",
+    "name": "Floettite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Floette to Mega Evolve in battle.",
+    "icon": "items/floettite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "malamarite",
+    "name": "Malamarite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Malamar to Mega Evolve in battle.",
+    "icon": "items/malamarite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "barbaracite",
+    "name": "Barbaracite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Barbaracle to Mega Evolve in battle.",
+    "icon": "items/barbaracite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "dragalgite",
+    "name": "Dragalgite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Dragalge to Mega Evolve in battle.",
+    "icon": "items/dragalgite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "hawluchanite",
+    "name": "Hawluchanite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Hawlucha to Mega Evolve in battle.",
+    "icon": "items/hawluchanite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "zygardite",
+    "name": "Zygardite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Zygarde to Mega Evolve in battle.",
+    "icon": "items/zygardite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "drampanite",
+    "name": "Drampanite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Drampa to Mega Evolve in battle.",
+    "icon": "items/drampanite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "falinksite",
+    "name": "Falinksite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Falinks to Mega Evolve in battle.",
+    "icon": "items/falinksite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "heatranite",
+    "name": "Heatranite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Heatran to Mega Evolve in battle.",
+    "icon": "items/heatranite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "darkranite",
+    "name": "Darkranite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Darkrai to Mega Evolve in battle.",
+    "icon": "items/darkranite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "zeraorite",
+    "name": "Zeraorite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Zeraora to Mega Evolve in battle.",
+    "icon": "items/zeraorite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "raichunite_x",
+    "name": "Raichunite X",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Raichu to Mega Evolve in battle.",
+    "icon": "items/raichunite_x.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "raichunite_y",
+    "name": "Raichunite Y",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Raichu to Mega Evolve in battle.",
+    "icon": "items/raichunite_y.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "chimechite",
+    "name": "Chimechite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Chimecho to Mega Evolve in battle.",
+    "icon": "items/chimechite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "absolite_z",
+    "name": "Absolite Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Absol to Mega Evolve in battle.",
+    "icon": "items/absolite_z.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "staraptite",
+    "name": "Staraptite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Staraptor to Mega Evolve in battle.",
+    "icon": "items/staraptite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "garchompite_z",
+    "name": "Garchompite Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Garchomp to Mega Evolve in battle.",
+    "icon": "items/garchompite_z.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "lucarionite_z",
+    "name": "Lucarionite Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Lucario to Mega Evolve in battle.",
+    "icon": "items/lucarionite_z.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "golurkite",
+    "name": "Golurkite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Golurk to Mega Evolve in battle.",
+    "icon": "items/golurkite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "meowsticite",
+    "name": "Meowsticite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Meowstic to Mega Evolve in battle.",
+    "icon": "items/meowsticite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "crabominite",
+    "name": "Crabominite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Crabominable to Mega in battle.",
+    "icon": "items/crabominite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "golisopite",
+    "name": "Golisopite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Golisopod to Mega Evolve in battle.",
+    "icon": "items/golisopite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "magearnite",
+    "name": "Magearnite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Magearna to Mega Evolve in battle.",
+    "icon": "items/magearnite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "scovillainite",
+    "name": "Scovillainite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Scovillain to Mega Evolve in battle.",
+    "icon": "items/scovillainite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "baxcalibrite",
+    "name": "Baxcalibrite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Baxcalibur to Mega Evolve in battle.",
+    "icon": "items/baxcalibrite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "tatsugirinite",
+    "name": "Tatsugirinite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Tatsugiri to Mega Evolve in battle.",
+    "icon": "items/tatsugirinite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "glimmoranite",
+    "name": "Glimmoranite",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This stone enables Glimmora to Mega Evolve in battle.",
+    "icon": "items/glimmoranite.png",
+    "holdEffect": "mega_stone",
+    "flingPower": 80
+  },
+  {
+    "id": "normal_gem",
+    "name": "Normal Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Normal- type move once.",
+    "icon": "items/normal_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "normal"
+  },
+  {
+    "id": "fire_gem",
+    "name": "Fire Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Fire- type move once.",
+    "icon": "items/fire_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "fire"
+  },
+  {
+    "id": "water_gem",
+    "name": "Water Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Water- type move once.",
+    "icon": "items/water_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "water"
+  },
+  {
+    "id": "electric_gem",
+    "name": "Electric Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of an Electric- type move once.",
+    "icon": "items/electric_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "electric"
+  },
+  {
+    "id": "grass_gem",
+    "name": "Grass Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Grass- type move once.",
+    "icon": "items/grass_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "grass"
+  },
+  {
+    "id": "ice_gem",
+    "name": "Ice Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of an Ice- type move once.",
+    "icon": "items/ice_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "ice"
+  },
+  {
+    "id": "fighting_gem",
+    "name": "Fighting Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Fighting- type move once.",
+    "icon": "items/fighting_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "fighting"
+  },
+  {
+    "id": "poison_gem",
+    "name": "Poison Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Poison- type move once.",
+    "icon": "items/poison_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "poison"
+  },
+  {
+    "id": "ground_gem",
+    "name": "Ground Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Ground- type move once.",
+    "icon": "items/ground_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "ground"
+  },
+  {
+    "id": "flying_gem",
+    "name": "Flying Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Flying- type move once.",
+    "icon": "items/flying_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "flying"
+  },
+  {
+    "id": "psychic_gem",
+    "name": "Psychic Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Psychic- type move once.",
+    "icon": "items/psychic_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "psychic"
+  },
+  {
+    "id": "bug_gem",
+    "name": "Bug Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Bug- type move once.",
+    "icon": "items/bug_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "bug"
+  },
+  {
+    "id": "rock_gem",
+    "name": "Rock Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Rock- type move once.",
+    "icon": "items/rock_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "rock"
+  },
+  {
+    "id": "ghost_gem",
+    "name": "Ghost Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Ghost- type move once.",
+    "icon": "items/ghost_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "ghost"
+  },
+  {
+    "id": "dragon_gem",
+    "name": "Dragon Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Dragon- type move once.",
+    "icon": "items/dragon_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "dragon"
+  },
+  {
+    "id": "dark_gem",
+    "name": "Dark Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Dark- type move once.",
+    "icon": "items/dark_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "dark"
+  },
+  {
+    "id": "steel_gem",
+    "name": "Steel Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Steel- type move once.",
+    "icon": "items/steel_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "steel"
+  },
+  {
+    "id": "fairy_gem",
+    "name": "Fairy Gem",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a Fairy- type move once.",
+    "icon": "items/fairy_gem.png",
+    "holdEffect": "gems",
+    "holdParam": 30,
+    "holdType": "fairy"
+  },
+  {
+    "id": "normalium_z",
+    "name": "Normalium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Normal- type moves to Z-Moves.",
+    "icon": "items/normalium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "normal"
+  },
+  {
+    "id": "firium_z",
+    "name": "Firium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Fire- type moves to Z-Moves.",
+    "icon": "items/firium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "fire"
+  },
+  {
+    "id": "waterium_z",
+    "name": "Waterium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Water- type moves to Z-Moves.",
+    "icon": "items/waterium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "water"
+  },
+  {
+    "id": "electrium_z",
+    "name": "Electrium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Electric- type moves to Z-Moves.",
+    "icon": "items/electrium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "electric"
+  },
+  {
+    "id": "grassium_z",
+    "name": "Grassium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Grass- type moves to Z-Moves.",
+    "icon": "items/grassium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "grass"
+  },
+  {
+    "id": "icium_z",
+    "name": "Icium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Ice- type moves to Z-Moves.",
+    "icon": "items/icium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "ice"
+  },
+  {
+    "id": "fightinium_z",
+    "name": "Fightinium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Fighting- type moves to Z-Moves.",
+    "icon": "items/fightinium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "fighting"
+  },
+  {
+    "id": "poisonium_z",
+    "name": "Poisonium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Poison- type moves to Z-Moves.",
+    "icon": "items/poisonium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "poison"
+  },
+  {
+    "id": "groundium_z",
+    "name": "Groundium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Ground- type moves to Z-Moves.",
+    "icon": "items/groundium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "ground"
+  },
+  {
+    "id": "flyinium_z",
+    "name": "Flyinium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Flying- type moves to Z-Moves.",
+    "icon": "items/flyinium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "flying"
+  },
+  {
+    "id": "psychium_z",
+    "name": "Psychium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Psychic- type moves to Z-Moves.",
+    "icon": "items/psychium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "psychic"
+  },
+  {
+    "id": "buginium_z",
+    "name": "Buginium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Bug- type moves to Z-Moves.",
+    "icon": "items/buginium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "bug"
+  },
+  {
+    "id": "rockium_z",
+    "name": "Rockium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Rock- type moves to Z-Moves.",
+    "icon": "items/rockium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "rock"
+  },
+  {
+    "id": "ghostium_z",
+    "name": "Ghostium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Ghost- type moves to Z-Moves.",
+    "icon": "items/ghostium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "ghost"
+  },
+  {
+    "id": "dragonium_z",
+    "name": "Dragonium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Dragon- type moves to Z-Moves.",
+    "icon": "items/dragonium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "dragon"
+  },
+  {
+    "id": "darkinium_z",
+    "name": "Darkinium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Dark- type moves to Z-Moves.",
+    "icon": "items/darkinium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "dark"
+  },
+  {
+    "id": "steelium_z",
+    "name": "Steelium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Steel- type moves to Z-Moves.",
+    "icon": "items/steelium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "steel"
+  },
+  {
+    "id": "fairium_z",
+    "name": "Fairium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Fairy- type moves to Z-Moves.",
+    "icon": "items/fairium_z.png",
+    "holdEffect": "z_crystal",
+    "holdType": "fairy"
+  },
+  {
+    "id": "pikanium_z",
+    "name": "Pikanium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Pikachu's Volt Tackle to a Z-Move.",
+    "icon": "items/pikanium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "eevium_z",
+    "name": "Eevium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Eevee's Last Resort to a Z-Move.",
+    "icon": "items/eevium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "snorlium_z",
+    "name": "Snorlium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Snorlax's Giga Impact to a Z-Move.",
+    "icon": "items/snorlium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "mewnium_z",
+    "name": "Mewnium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Mew's Psychic to a Z-Move.",
+    "icon": "items/mewnium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "decidium_z",
+    "name": "Decidium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Decidueye Spirit Shackle to a Z-Move.",
+    "icon": "items/decidium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "incinium_z",
+    "name": "Incinium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade Incineroar Darkest Lariat to a Z-Move.",
+    "icon": "items/incinium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "primarium_z",
+    "name": "Primarium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade Primarina's Sparkling Aria to a Z-Move.",
+    "icon": "items/primarium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "lycanium_z",
+    "name": "Lycanium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade Lycanroc's Stone Edge to a Z-Move.",
+    "icon": "items/lycanium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "mimikium_z",
+    "name": "Mimikium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Mimikyu's Play Rough to a Z-Move.",
+    "icon": "items/mimikium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "kommonium_z",
+    "name": "Kommonium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Kommo-o's Clanging Scales to a Z-Move.",
+    "icon": "items/kommonium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "tapunium_z",
+    "name": "Tapunium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade the tapu's Nature's Madness to a Z-Move.",
+    "icon": "items/tapunium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "solganium_z",
+    "name": "Solganium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade Solgaleo's Sunsteel Strike to a Z-Move.",
+    "icon": "items/solganium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "lunalium_z",
+    "name": "Lunalium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Lunala's Moongeist Beam to a Z-Move.",
+    "icon": "items/lunalium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "marshadium_z",
+    "name": "Marshadium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade Marshadow Spectral Thief to a Z-Move.",
+    "icon": "items/marshadium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "aloraichium_z",
+    "name": "Aloraichium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrades Alolan Raichu Thunderbolt to a Z-Move.",
+    "icon": "items/aloraichium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "pikashunium_z",
+    "name": "Pikashunium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade Pikachu in a cap's Thunderbolt to a Z-Move.",
+    "icon": "items/pikashunium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "ultranecrozium_z",
+    "name": "Ultranecrozium Z",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Upgrade Necrozma's Photon Geyser to a Z-Move.",
+    "icon": "items/ultranecrozium_z.png",
+    "holdEffect": "z_crystal"
+  },
+  {
+    "id": "light_ball",
+    "name": "Light Ball",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts the Atk and Sp. Atk of Pikachu.",
+    "icon": "items/light_ball.png",
+    "holdEffect": "light_ball",
+    "flingPower": 30
+  },
+  {
+    "id": "leek",
+    "name": "Leek",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Raises Farfetch'd or Sirfetch'd's critical-hit ratio.",
+    "icon": "items/leek.png",
+    "holdEffect": "leek",
+    "flingPower": 60
+  },
+  {
+    "id": "thick_club",
+    "name": "Thick Club",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that  boosts Cubone or Marowak's Attack.",
+    "icon": "items/thick_club.png",
+    "holdEffect": "thick_club",
+    "flingPower": 90
+  },
+  {
+    "id": "lucky_punch",
+    "name": "Lucky Punch",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises Chansey's critical-hit rate.",
+    "icon": "items/lucky_punch.png",
+    "holdEffect": "lucky_punch",
+    "flingPower": 40
+  },
+  {
+    "id": "metal_powder",
+    "name": "Metal Powder",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Ditto's Defense.",
+    "icon": "items/metal_powder.png",
+    "holdEffect": "metal_powder",
+    "flingPower": 10
+  },
+  {
+    "id": "quick_powder",
+    "name": "Quick Powder",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Ditto's Speed.",
+    "icon": "items/quick_powder.png",
+    "holdEffect": "quick_powder",
+    "flingPower": 10
   },
   {
     "id": "deep_sea_scale",
@@ -914,8 +4172,9 @@
       "kind": "none"
     },
     "description": "A held item that boosts the Sp. Def of Clamperl.",
-    "icon": "",
-    "holdEffect": "deep_sea_scale"
+    "icon": "items/deep_sea_scale.png",
+    "holdEffect": "deep_sea_scale",
+    "flingPower": 30
   },
   {
     "id": "deep_sea_tooth",
@@ -927,8 +4186,207 @@
       "kind": "none"
     },
     "description": "A held item that boosts the Sp. Atk of Clamperl.",
-    "icon": "",
-    "holdEffect": "deep_sea_tooth"
+    "icon": "items/deep_sea_tooth.png",
+    "holdEffect": "deep_sea_tooth",
+    "flingPower": 90
+  },
+  {
+    "id": "soul_dew",
+    "name": "Soul Dew",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Latios or Latias' Psychic- & Dragon-type moves.",
+    "icon": "items/soul_dew.png",
+    "holdEffect": "soul_dew",
+    "holdParam": 20,
+    "flingPower": 30
+  },
+  {
+    "id": "adamant_orb",
+    "name": "Adamant Orb",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Dialga's Dragon- and Steel- type moves.",
+    "icon": "items/adamant_orb.png",
+    "holdEffect": "adamant_orb",
+    "holdParam": 20,
+    "flingPower": 60
+  },
+  {
+    "id": "lustrous_orb",
+    "name": "Lustrous Orb",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Palkia's Dragon- and Water- type moves.",
+    "icon": "items/lustrous_orb.png",
+    "holdEffect": "lustrous_orb",
+    "holdParam": 20,
+    "flingPower": 60
+  },
+  {
+    "id": "griseous_orb",
+    "name": "Griseous Orb",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Giratina's Dragon- and Ghost- type moves.",
+    "icon": "items/griseous_orb.png",
+    "holdEffect": "griseous_orb",
+    "holdParam": 20,
+    "flingPower": 60
+  },
+  {
+    "id": "sea_incense",
+    "name": "Sea Incense",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Water-type moves.",
+    "icon": "items/sea_incense.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "water",
+    "flingPower": 10
+  },
+  {
+    "id": "lax_incense",
+    "name": "Lax Incense",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that cuts the foe's accuracy.",
+    "icon": "items/lax_incense.png",
+    "holdEffect": "evasion_up",
+    "holdParam": 10,
+    "flingPower": 10
+  },
+  {
+    "id": "odd_incense",
+    "name": "Odd Incense",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Psychic- type moves.",
+    "icon": "items/odd_incense.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "psychic",
+    "flingPower": 10
+  },
+  {
+    "id": "rock_incense",
+    "name": "Rock Incense",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Rock-type moves.",
+    "icon": "items/rock_incense.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "rock",
+    "flingPower": 10
+  },
+  {
+    "id": "full_incense",
+    "name": "Full Incense",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "An item that makes the holder move slower than usual.",
+    "icon": "items/full_incense.png",
+    "holdEffect": "lagging_tail",
+    "holdParam": 5,
+    "flingPower": 10
+  },
+  {
+    "id": "wave_incense",
+    "name": "Wave Incense",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Water-type moves.",
+    "icon": "items/wave_incense.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "water",
+    "flingPower": 10
+  },
+  {
+    "id": "rose_incense",
+    "name": "Rose Incense",
+    "pocket": "items",
+    "price": 2000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Grass-type moves.",
+    "icon": "items/rose_incense.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "grass",
+    "flingPower": 10
+  },
+  {
+    "id": "luck_incense",
+    "name": "Luck Incense",
+    "pocket": "items",
+    "price": 11000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Doubles money in battle if the holder takes part.",
+    "icon": "items/luck_incense.png",
+    "holdEffect": "double_prize",
+    "flingPower": 10
+  },
+  {
+    "id": "pure_incense",
+    "name": "Pure Incense",
+    "pocket": "items",
+    "price": 6000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that helps repel wild Pokémon.",
+    "icon": "items/pure_incense.png",
+    "holdEffect": "repel",
+    "flingPower": 10
   },
   {
     "id": "red_scarf",
@@ -940,7 +4398,8 @@
       "kind": "none"
     },
     "description": "A held item that raises Cool in Contests.",
-    "icon": ""
+    "icon": "items/red_scarf.png",
+    "flingPower": 10
   },
   {
     "id": "blue_scarf",
@@ -952,7 +4411,8 @@
       "kind": "none"
     },
     "description": "A held item that raises Beauty in Contests.",
-    "icon": ""
+    "icon": "items/blue_scarf.png",
+    "flingPower": 10
   },
   {
     "id": "pink_scarf",
@@ -964,7 +4424,8 @@
       "kind": "none"
     },
     "description": "A held item that raises Cute in Contests.",
-    "icon": ""
+    "icon": "items/pink_scarf.png",
+    "flingPower": 10
   },
   {
     "id": "green_scarf",
@@ -976,7 +4437,8 @@
       "kind": "none"
     },
     "description": "A held item that raises Smart in Contests.",
-    "icon": ""
+    "icon": "items/green_scarf.png",
+    "flingPower": 10
   },
   {
     "id": "yellow_scarf",
@@ -988,7 +4450,118 @@
       "kind": "none"
     },
     "description": "A held item that raises Tough in Contests.",
-    "icon": ""
+    "icon": "items/yellow_scarf.png",
+    "flingPower": 10
+  },
+  {
+    "id": "macho_brace",
+    "name": "Macho Brace",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Promotes growth, but reduces Speed in battle.",
+    "icon": "items/macho_brace.png",
+    "holdEffect": "macho_brace",
+    "flingPower": 60
+  },
+  {
+    "id": "power_weight",
+    "name": "Power Weight",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Promotes HP gain, but cuts Speed in battle.",
+    "icon": "items/power_weight.png",
+    "holdEffect": "power_item",
+    "holdStat": "hp",
+    "holdParam": 8,
+    "flingPower": 70
+  },
+  {
+    "id": "power_bracer",
+    "name": "Power Bracer",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Promotes Attack gain, but cuts Speed in battle.",
+    "icon": "items/power_bracer.png",
+    "holdEffect": "power_item",
+    "holdStat": "attack",
+    "holdParam": 8,
+    "flingPower": 70
+  },
+  {
+    "id": "power_belt",
+    "name": "Power Belt",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Promotes Defense gain, but cuts Speed in battle.",
+    "icon": "items/power_belt.png",
+    "holdEffect": "power_item",
+    "holdStat": "defense",
+    "holdParam": 8,
+    "flingPower": 70
+  },
+  {
+    "id": "power_lens",
+    "name": "Power Lens",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Promotes Sp. Atk gain, but cuts Speed in battle.",
+    "icon": "items/power_lens.png",
+    "holdEffect": "power_item",
+    "holdStat": "spAttack",
+    "holdParam": 8,
+    "flingPower": 70
+  },
+  {
+    "id": "power_band",
+    "name": "Power Band",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Promotes Sp. Def gain, but cuts Speed in battle.",
+    "icon": "items/power_band.png",
+    "holdEffect": "power_item",
+    "holdStat": "spDefense",
+    "holdParam": 8,
+    "flingPower": 70
+  },
+  {
+    "id": "power_anklet",
+    "name": "Power Anklet",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Promotes Speed gain, but cuts Speed in battle.",
+    "icon": "items/power_anklet.png",
+    "holdEffect": "power_item",
+    "holdStat": "speed",
+    "holdParam": 8,
+    "flingPower": 70
   },
   {
     "id": "silk_scarf",
@@ -1000,8 +4573,43 @@
       "kind": "none"
     },
     "description": "A held item that raises the power of Normal-type moves.",
-    "icon": "",
-    "holdEffect": "type_power"
+    "icon": "items/silk_scarf.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "normal",
+    "flingPower": 10
+  },
+  {
+    "id": "charcoal",
+    "name": "Charcoal",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Fire-type moves.",
+    "icon": "items/charcoal.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "fire",
+    "flingPower": 30
+  },
+  {
+    "id": "mystic_water",
+    "name": "Mystic Water",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Water-type moves.",
+    "icon": "items/mystic_water.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "water",
+    "flingPower": 30
   },
   {
     "id": "magnet",
@@ -1013,8 +4621,11 @@
       "kind": "none"
     },
     "description": "A held item that boosts Electric- type moves.",
-    "icon": "",
-    "holdEffect": "type_power"
+    "icon": "items/magnet.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "electric",
+    "flingPower": 30
   },
   {
     "id": "miracle_seed",
@@ -1026,8 +4637,59 @@
       "kind": "none"
     },
     "description": "A held item that raises the power of Grass-type moves.",
-    "icon": "",
-    "holdEffect": "type_power"
+    "icon": "items/miracle_seed.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "grass",
+    "flingPower": 30
+  },
+  {
+    "id": "never_melt_ice",
+    "name": "Never-Melt Ice",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Ice-type moves.",
+    "icon": "items/never_melt_ice.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "ice",
+    "flingPower": 30
+  },
+  {
+    "id": "black_belt",
+    "name": "Black Belt",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Fighting- type moves.",
+    "icon": "items/black_belt.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "fighting",
+    "flingPower": 30
+  },
+  {
+    "id": "poison_barb",
+    "name": "Poison Barb",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Poison-type moves.",
+    "icon": "items/poison_barb.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "poison",
+    "flingPower": 70
   },
   {
     "id": "soft_sand",
@@ -1039,8 +4701,59 @@
       "kind": "none"
     },
     "description": "A held item that raises the power of Ground-type moves.",
-    "icon": "",
-    "holdEffect": "type_power"
+    "icon": "items/soft_sand.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "ground",
+    "flingPower": 10
+  },
+  {
+    "id": "sharp_beak",
+    "name": "Sharp Beak",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Flying-type moves.",
+    "icon": "items/sharp_beak.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "flying",
+    "flingPower": 50
+  },
+  {
+    "id": "twisted_spoon",
+    "name": "Twisted Spoon",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Psychic- type moves.",
+    "icon": "items/twisted_spoon.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "psychic",
+    "flingPower": 30
+  },
+  {
+    "id": "silver_powder",
+    "name": "Silver Powder",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Bug-type moves.",
+    "icon": "items/silver_powder.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "bug",
+    "flingPower": 10
   },
   {
     "id": "hard_stone",
@@ -1052,8 +4765,43 @@
       "kind": "none"
     },
     "description": "A held item that raises the power of Rock-type moves.",
-    "icon": "",
-    "holdEffect": "type_power"
+    "icon": "items/hard_stone.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "rock",
+    "flingPower": 100
+  },
+  {
+    "id": "spell_tag",
+    "name": "Spell Tag",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Ghost-type moves.",
+    "icon": "items/spell_tag.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "ghost",
+    "flingPower": 30
+  },
+  {
+    "id": "dragon_fang",
+    "name": "Dragon Fang",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Dragon-type moves.",
+    "icon": "items/dragon_fang.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "dragon",
+    "flingPower": 70
   },
   {
     "id": "black_glasses",
@@ -1065,8 +4813,280 @@
       "kind": "none"
     },
     "description": "A held item that raises the power of Dark-type moves.",
-    "icon": "",
-    "holdEffect": "type_power"
+    "icon": "items/black_glasses.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "dark",
+    "flingPower": 30
+  },
+  {
+    "id": "metal_coat",
+    "name": "Metal Coat",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Steel-type moves.",
+    "icon": "items/metal_coat.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "steel",
+    "flingPower": 30
+  },
+  {
+    "id": "choice_band",
+    "name": "Choice Band",
+    "pocket": "items",
+    "price": 100000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Attack, but permits only one move.",
+    "icon": "items/choice_band.png",
+    "holdEffect": "choice_band",
+    "flingPower": 10
+  },
+  {
+    "id": "choice_specs",
+    "name": "Choice Specs",
+    "pocket": "items",
+    "price": 100000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Sp. Atk, but permits only one move.",
+    "icon": "items/choice_specs.png",
+    "holdEffect": "choice_specs",
+    "flingPower": 10
+  },
+  {
+    "id": "choice_scarf",
+    "name": "Choice Scarf",
+    "pocket": "items",
+    "price": 100000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Speed, but permits only one move.",
+    "icon": "items/choice_scarf.png",
+    "holdEffect": "choice_scarf",
+    "flingPower": 10
+  },
+  {
+    "id": "flame_orb",
+    "name": "Flame Orb",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A bizarre orb that burns the holder in battle.",
+    "icon": "items/flame_orb.png",
+    "holdEffect": "flame_orb",
+    "flingPower": 30
+  },
+  {
+    "id": "toxic_orb",
+    "name": "Toxic Orb",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A bizarre orb that badly poisons the holder in battle.",
+    "icon": "items/toxic_orb.png",
+    "holdEffect": "toxic_orb",
+    "flingPower": 30
+  },
+  {
+    "id": "damp_rock",
+    "name": "Damp Rock",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Extends rain when the holder summons it.",
+    "icon": "items/damp_rock.png",
+    "holdEffect": "damp_rock",
+    "flingPower": 60
+  },
+  {
+    "id": "heat_rock",
+    "name": "Heat Rock",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Extends harsh sunlight when the holder summons it.",
+    "icon": "items/heat_rock.png",
+    "holdEffect": "heat_rock",
+    "flingPower": 60
+  },
+  {
+    "id": "smooth_rock",
+    "name": "Smooth Rock",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Extends a sandstorm when the holder summons it.",
+    "icon": "items/smooth_rock.png",
+    "holdEffect": "smooth_rock",
+    "flingPower": 10
+  },
+  {
+    "id": "icy_rock",
+    "name": "Icy Rock",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Extends hail or snow when the holder summons it.",
+    "icon": "items/icy_rock.png",
+    "holdEffect": "icy_rock",
+    "flingPower": 40
+  },
+  {
+    "id": "electric_seed",
+    "name": "Electric Seed",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Raises Defense on Electric Terrain, but only once.",
+    "icon": "items/electric_seed.png",
+    "holdEffect": "terrain_seed",
+    "flingPower": 10
+  },
+  {
+    "id": "psychic_seed",
+    "name": "Psychic Seed",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Raises Sp. Def on Psychic Terrain, but only once.",
+    "icon": "items/psychic_seed.png",
+    "holdEffect": "terrain_seed",
+    "flingPower": 10
+  },
+  {
+    "id": "misty_seed",
+    "name": "Misty Seed",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Raises Sp. Def on Misty Terrain, but only once.",
+    "icon": "items/misty_seed.png",
+    "holdEffect": "terrain_seed",
+    "flingPower": 10
+  },
+  {
+    "id": "grassy_seed",
+    "name": "Grassy Seed",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Raises Defense on Grassy Terrain, but only once.",
+    "icon": "items/grassy_seed.png",
+    "holdEffect": "terrain_seed",
+    "flingPower": 10
+  },
+  {
+    "id": "absorb_bulb",
+    "name": "Absorb Bulb",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Ups Sp. Atk if the holder is hurt by a Water-type move.",
+    "icon": "items/absorb_bulb.png",
+    "holdEffect": "absorb_bulb",
+    "flingPower": 30
+  },
+  {
+    "id": "cell_battery",
+    "name": "Cell Battery",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Ups Attack if the holder is hurt by an Electric move.",
+    "icon": "items/cell_battery.png",
+    "holdEffect": "cell_battery",
+    "flingPower": 30
+  },
+  {
+    "id": "luminous_moss",
+    "name": "Luminous Moss",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Ups Sp. Def if the holder is hurt by a Water-type move.",
+    "icon": "items/luminous_moss.png",
+    "holdEffect": "luminous_moss",
+    "flingPower": 30
+  },
+  {
+    "id": "snowball",
+    "name": "Snowball",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Ups Attack if the holder is hurt by an Ice-type move.",
+    "icon": "items/snowball.png",
+    "holdEffect": "snowball",
+    "flingPower": 30
+  },
+  {
+    "id": "bright_powder",
+    "name": "Bright Powder",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that casts a glare to reduce accuracy.",
+    "icon": "items/bright_powder.png",
+    "holdEffect": "evasion_up",
+    "holdParam": 10,
+    "flingPower": 10
   },
   {
     "id": "white_herb",
@@ -1078,8 +5098,9 @@
       "kind": "none"
     },
     "description": "A held item that restores any lowered stat once.",
-    "icon": "",
-    "holdEffect": "white_herb"
+    "icon": "items/white_herb.png",
+    "holdEffect": "white_herb",
+    "flingPower": 10
   },
   {
     "id": "exp_share",
@@ -1091,8 +5112,9 @@
       "kind": "none"
     },
     "description": "A held item that gets Exp. Points from battles.",
-    "icon": "",
-    "holdEffect": "exp_share"
+    "icon": "items/exp_share.png",
+    "holdEffect": "exp_share",
+    "flingPower": 30
   },
   {
     "id": "quick_claw",
@@ -1104,8 +5126,10 @@
       "kind": "none"
     },
     "description": "A held item that occasionally allows the first strike.",
-    "icon": "",
-    "holdEffect": "quick_claw"
+    "icon": "items/quick_claw.png",
+    "holdEffect": "quick_claw",
+    "holdParam": 20,
+    "flingPower": 80
   },
   {
     "id": "soothe_bell",
@@ -1117,8 +5141,66 @@
       "kind": "none"
     },
     "description": "A held item that calms spirits and fosters friendship.",
-    "icon": "",
-    "holdEffect": "friendship_up"
+    "icon": "items/soothe_bell.png",
+    "holdEffect": "friendship_up",
+    "flingPower": 10
+  },
+  {
+    "id": "mental_herb",
+    "name": "Mental Herb",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Snaps Pokémon out of move-binding effects once.",
+    "icon": "items/mental_herb.png",
+    "holdEffect": "mental_herb",
+    "flingPower": 10
+  },
+  {
+    "id": "kings_rock",
+    "name": "King's Rock",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that may cause flinching when the foe is hit.",
+    "icon": "items/kings_rock.png",
+    "holdEffect": "flinch",
+    "holdParam": 10,
+    "flingPower": 30
+  },
+  {
+    "id": "amulet_coin",
+    "name": "Amulet Coin",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Doubles money in battle if the holder takes part.",
+    "icon": "items/amulet_coin.png",
+    "holdEffect": "double_prize",
+    "flingPower": 30
+  },
+  {
+    "id": "cleanse_tag",
+    "name": "Cleanse Tag",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that helps repel wild Pokémon.",
+    "icon": "items/cleanse_tag.png",
+    "holdEffect": "repel",
+    "flingPower": 30
   },
   {
     "id": "smoke_ball",
@@ -1130,8 +5212,652 @@
       "kind": "none"
     },
     "description": "A held item that assures fleeing from wild Pokémon.",
-    "icon": "",
-    "holdEffect": "can_always_run"
+    "icon": "items/smoke_ball.png",
+    "holdEffect": "can_always_run",
+    "flingPower": 30
+  },
+  {
+    "id": "focus_band",
+    "name": "Focus Band",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that occasionally prevents fainting.",
+    "icon": "items/focus_band.png",
+    "holdEffect": "focus_band",
+    "holdParam": 10,
+    "flingPower": 10
+  },
+  {
+    "id": "lucky_egg",
+    "name": "Lucky Egg",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that boosts Exp. Points earned in battle.",
+    "icon": "items/lucky_egg.png",
+    "holdEffect": "lucky_egg",
+    "flingPower": 30
+  },
+  {
+    "id": "scope_lens",
+    "name": "Scope Lens",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that improves the critical-hit rate.",
+    "icon": "items/scope_lens.png",
+    "holdEffect": "scope_lens",
+    "flingPower": 30
+  },
+  {
+    "id": "leftovers",
+    "name": "Leftovers",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that gradually restores HP in battle.",
+    "icon": "items/leftovers.png",
+    "holdEffect": "leftovers",
+    "holdParam": 10,
+    "flingPower": 10
+  },
+  {
+    "id": "shell_bell",
+    "name": "Shell Bell",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that restores HP upon striking the foe.",
+    "icon": "items/shell_bell.png",
+    "holdEffect": "shell_bell",
+    "holdParam": 8,
+    "flingPower": 30
+  },
+  {
+    "id": "wide_lens",
+    "name": "Wide Lens",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A magnifying lens that boosts the accuracy of moves.",
+    "icon": "items/wide_lens.png",
+    "holdEffect": "wide_lens",
+    "holdParam": 10,
+    "flingPower": 10
+  },
+  {
+    "id": "muscle_band",
+    "name": "Muscle Band",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A headband that slightly boosts physical moves.",
+    "icon": "items/muscle_band.png",
+    "holdEffect": "muscle_band",
+    "holdParam": 10,
+    "flingPower": 10
+  },
+  {
+    "id": "wise_glasses",
+    "name": "Wise Glasses",
+    "pocket": "items",
+    "price": 8000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Thick glasses that slightly boost special moves.",
+    "icon": "items/wise_glasses.png",
+    "holdEffect": "wise_glasses",
+    "holdParam": 10,
+    "flingPower": 10
+  },
+  {
+    "id": "expert_belt",
+    "name": "Expert Belt",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A well-worn belt that boosts super effective moves.",
+    "icon": "items/expert_belt.png",
+    "holdEffect": "expert_belt",
+    "holdParam": 20,
+    "flingPower": 10
+  },
+  {
+    "id": "light_clay",
+    "name": "Light Clay",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Barrier moves like Light Screen last longer.",
+    "icon": "items/light_clay.png",
+    "holdEffect": "light_clay",
+    "flingPower": 30
+  },
+  {
+    "id": "life_orb",
+    "name": "Life Orb",
+    "pocket": "items",
+    "price": 50000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts moves, but cuts HP when the holder lands hits.",
+    "icon": "items/life_orb.png",
+    "holdEffect": "life_orb",
+    "flingPower": 30
+  },
+  {
+    "id": "power_herb",
+    "name": "Power Herb",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Allows immediate use of a move that requires charging.",
+    "icon": "items/power_herb.png",
+    "holdEffect": "power_herb",
+    "flingPower": 10
+  },
+  {
+    "id": "focus_sash",
+    "name": "Focus Sash",
+    "pocket": "items",
+    "price": 50000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If the holder has full HP, it endures one KO with 1 HP.",
+    "icon": "items/focus_sash.png",
+    "holdEffect": "focus_sash",
+    "flingPower": 10
+  },
+  {
+    "id": "zoom_lens",
+    "name": "Zoom Lens",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts accuracy if the holder moves after the foe.",
+    "icon": "items/zoom_lens.png",
+    "holdEffect": "zoom_lens",
+    "holdParam": 20,
+    "flingPower": 10
+  },
+  {
+    "id": "metronome",
+    "name": "Metronome",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of a move that is used repeatedly.",
+    "icon": "items/metronome.png",
+    "holdEffect": "metronome",
+    "holdParam": 20,
+    "flingPower": 30
+  },
+  {
+    "id": "iron_ball",
+    "name": "Iron Ball",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Cuts Speed and makes Ground moves hit the holder.",
+    "icon": "items/iron_ball.png",
+    "holdEffect": "iron_ball",
+    "flingPower": 130
+  },
+  {
+    "id": "lagging_tail",
+    "name": "Lagging Tail",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "An item that makes the holder move slower than usual.",
+    "icon": "items/lagging_tail.png",
+    "holdEffect": "lagging_tail",
+    "flingPower": 10
+  },
+  {
+    "id": "destiny_knot",
+    "name": "Destiny Knot",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If the holder falls in love, the foe does too.",
+    "icon": "items/destiny_knot.png",
+    "holdEffect": "destiny_knot",
+    "flingPower": 10
+  },
+  {
+    "id": "black_sludge",
+    "name": "Black Sludge",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Gradually restores Poison-types' HP. Damages all others.",
+    "icon": "items/black_sludge.png",
+    "holdEffect": "black_sludge",
+    "flingPower": 30
+  },
+  {
+    "id": "grip_claw",
+    "name": "Grip Claw",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Multi-turn moves like Bind and Wrap last longer.",
+    "icon": "items/grip_claw.png",
+    "holdEffect": "grip_claw",
+    "flingPower": 90
+  },
+  {
+    "id": "sticky_barb",
+    "name": "Sticky Barb",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Damages the holder each turn. Latches on from contact.",
+    "icon": "items/sticky_barb.png",
+    "holdEffect": "sticky_barb",
+    "flingPower": 80
+  },
+  {
+    "id": "shed_shell",
+    "name": "Shed Shell",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Enables the holder to switch out without fail.",
+    "icon": "items/shed_shell.png",
+    "holdEffect": "shed_shell",
+    "flingPower": 10
+  },
+  {
+    "id": "big_root",
+    "name": "Big Root",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the amount of HP restored from HP-stealing moves.",
+    "icon": "items/big_root.png",
+    "holdEffect": "big_root",
+    "holdParam": 30,
+    "flingPower": 10
+  },
+  {
+    "id": "razor_claw",
+    "name": "Razor Claw",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that improves the critical-hit rate.",
+    "icon": "items/razor_claw.png",
+    "holdEffect": "scope_lens",
+    "flingPower": 80
+  },
+  {
+    "id": "razor_fang",
+    "name": "Razor Fang",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that may cause flinching when the foe is hit.",
+    "icon": "items/razor_fang.png",
+    "holdEffect": "flinch",
+    "holdParam": 10,
+    "flingPower": 30
+  },
+  {
+    "id": "eviolite",
+    "name": "Eviolite",
+    "pocket": "items",
+    "price": 50000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Ups the defensive stats of Pokémon that can evolve.",
+    "icon": "items/eviolite.png",
+    "holdEffect": "eviolite",
+    "holdParam": 50,
+    "flingPower": 40
+  },
+  {
+    "id": "float_stone",
+    "name": "Float Stone",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A light stone that reduces the weight of the holder.",
+    "icon": "items/float_stone.png",
+    "holdEffect": "float_stone",
+    "flingPower": 30
+  },
+  {
+    "id": "rocky_helmet",
+    "name": "Rocky Helmet",
+    "pocket": "items",
+    "price": 50000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Damages foes that make contact with the holder.",
+    "icon": "items/rocky_helmet.png",
+    "holdEffect": "rocky_helmet",
+    "flingPower": 60
+  },
+  {
+    "id": "air_balloon",
+    "name": "Air Balloon",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Makes the holder float, but bursts if hit by an attack.",
+    "icon": "items/air_balloon.png",
+    "holdEffect": "air_balloon",
+    "flingPower": 10
+  },
+  {
+    "id": "red_card",
+    "name": "Red Card",
+    "pocket": "items",
+    "price": 3000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Foes that hit the holder are removed from the battle.",
+    "icon": "items/red_card.png",
+    "holdEffect": "red_card",
+    "flingPower": 10
+  },
+  {
+    "id": "ring_target",
+    "name": "Ring Target",
+    "pocket": "items",
+    "price": 10000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Moves that have no effect due to type will hit the holder.",
+    "icon": "items/ring_target.png",
+    "holdEffect": "ring_target",
+    "flingPower": 10
+  },
+  {
+    "id": "binding_band",
+    "name": "Binding Band",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts the power of the holder's binding moves.",
+    "icon": "items/binding_band.png",
+    "holdEffect": "binding_band",
+    "flingPower": 30
+  },
+  {
+    "id": "eject_button",
+    "name": "Eject Button",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If the holder is hit, it will be switched out.",
+    "icon": "items/eject_button.png",
+    "holdEffect": "eject_button",
+    "flingPower": 30
+  },
+  {
+    "id": "weakness_policy",
+    "name": "Weakness Policy",
+    "pocket": "items",
+    "price": 50000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If hit super effectively, ups offenses sharply.",
+    "icon": "items/weakness_policy.png",
+    "holdEffect": "weakness_policy",
+    "flingPower": 80
+  },
+  {
+    "id": "assault_vest",
+    "name": "Assault Vest",
+    "pocket": "items",
+    "price": 50000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts Sp. Def, but prevents the use of status moves.",
+    "icon": "items/assault_vest.png",
+    "holdEffect": "assault_vest",
+    "holdParam": 50,
+    "flingPower": 80
+  },
+  {
+    "id": "safety_goggles",
+    "name": "Safety Goggles",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Protects from weather damage, powder and spores.",
+    "icon": "items/safety_goggles.png",
+    "holdEffect": "safety_goggles",
+    "flingPower": 80
+  },
+  {
+    "id": "adrenaline_orb",
+    "name": "Adrenaline Orb",
+    "pocket": "items",
+    "price": 5000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "This orb raises Speed if the holder is intimidated.",
+    "icon": "items/adrenaline_orb.png",
+    "holdEffect": "adrenaline_orb",
+    "flingPower": 30
+  },
+  {
+    "id": "terrain_extender",
+    "name": "Terrain Extender",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Extends terrain duration when the holder summons it.",
+    "icon": "items/terrain_extender.png",
+    "holdEffect": "terrain_extender",
+    "flingPower": 60
+  },
+  {
+    "id": "protective_pads",
+    "name": "Protective Pads",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Protects from effects triggered by making contact.",
+    "icon": "items/protective_pads.png",
+    "holdEffect": "protective_pads",
+    "flingPower": 30
+  },
+  {
+    "id": "throat_spray",
+    "name": "Throat Spray",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Raises Sp. Atk if the holder uses a sound-based move.",
+    "icon": "items/throat_spray.png",
+    "holdEffect": "throat_spray",
+    "flingPower": 30
+  },
+  {
+    "id": "eject_pack",
+    "name": "Eject Pack",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "If the holder's stats are lowered, it'll be switched.",
+    "icon": "items/eject_pack.png",
+    "holdEffect": "eject_pack",
+    "flingPower": 50
+  },
+  {
+    "id": "heavy_duty_boots",
+    "name": "Heavy-Duty Boots",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Protects from the effects of traps set on the field.",
+    "icon": "items/heavy_duty_boots.png",
+    "holdEffect": "heavy_duty_boots",
+    "flingPower": 80
+  },
+  {
+    "id": "blunder_policy",
+    "name": "Blunder Policy",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Sharply ups speed if a move misses due to accuracy.",
+    "icon": "items/blunder_policy.png",
+    "holdEffect": "blunder_policy",
+    "flingPower": 80
+  },
+  {
+    "id": "room_service",
+    "name": "Room Service",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Lowers the holder's Speed when Trick Room takes effect.",
+    "icon": "items/room_service.png",
+    "holdEffect": "room_service",
+    "flingPower": 100
+  },
+  {
+    "id": "utility_umbrella",
+    "name": "Utility Umbrella",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Protects from the effects of rain and harsh sunlight.",
+    "icon": "items/utility_umbrella.png",
+    "holdEffect": "utility_umbrella",
+    "flingPower": 60
   },
   {
     "id": "cheri_berry",
@@ -1146,8 +5872,13 @@
       ]
     },
     "description": "A held item that heals paralysis in battle.",
-    "icon": "",
-    "holdEffect": "cure_par"
+    "icon": "items/cheri_berry.png",
+    "holdEffect": "cure_par",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fire",
+      "power": 80
+    }
   },
   {
     "id": "chesto_berry",
@@ -1162,8 +5893,13 @@
       ]
     },
     "description": "A held item that awakens Pokémon in battle.",
-    "icon": "",
-    "holdEffect": "cure_slp"
+    "icon": "items/chesto_berry.png",
+    "holdEffect": "cure_slp",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "water",
+      "power": 80
+    }
   },
   {
     "id": "pecha_berry",
@@ -1179,8 +5915,13 @@
       ]
     },
     "description": "A held item that heals poisoning in battle.",
-    "icon": "",
-    "holdEffect": "cure_psn"
+    "icon": "items/pecha_berry.png",
+    "holdEffect": "cure_psn",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "electric",
+      "power": 80
+    }
   },
   {
     "id": "rawst_berry",
@@ -1195,8 +5936,13 @@
       ]
     },
     "description": "A held item that heals a burn in battle.",
-    "icon": "",
-    "holdEffect": "cure_brn"
+    "icon": "items/rawst_berry.png",
+    "holdEffect": "cure_brn",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "grass",
+      "power": 80
+    }
   },
   {
     "id": "aspear_berry",
@@ -1212,21 +5958,34 @@
       ]
     },
     "description": "A held item that defrosts Pokémon in battle.",
-    "icon": "",
-    "holdEffect": "cure_frz"
+    "icon": "items/aspear_berry.png",
+    "holdEffect": "cure_frz",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ice",
+      "power": 80
+    }
   },
   {
     "id": "leppa_berry",
     "name": "Leppa Berry",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "restore_pp",
+      "amount": 10,
+      "allMoves": false
     },
     "description": "A held item that restores 10 PP in battle.",
-    "icon": "",
-    "holdEffect": "restore_pp"
+    "icon": "items/leppa_berry.png",
+    "holdEffect": "restore_pp",
+    "holdParam": 10,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fighting",
+      "power": 80
+    }
   },
   {
     "id": "oran_berry",
@@ -1239,8 +5998,14 @@
       "amount": 10
     },
     "description": "A held item that restores 10 HP in battle.",
-    "icon": "",
-    "holdEffect": "restore_hp"
+    "icon": "items/oran_berry.png",
+    "holdEffect": "restore_hp",
+    "holdParam": 10,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "poison",
+      "power": 80
+    }
   },
   {
     "id": "persim_berry",
@@ -1252,8 +6017,13 @@
       "kind": "none"
     },
     "description": "A held item that heals confusion in battle.",
-    "icon": "",
-    "holdEffect": "cure_confusion"
+    "icon": "items/persim_berry.png",
+    "holdEffect": "cure_confusion",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ground",
+      "power": 80
+    }
   },
   {
     "id": "lum_berry",
@@ -1266,21 +6036,34 @@
       "statuses": "all"
     },
     "description": "A held item that heals any status problem in battle.",
-    "icon": "",
-    "holdEffect": "cure_status"
+    "icon": "items/lum_berry.png",
+    "holdEffect": "cure_status",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "flying",
+      "power": 80
+    }
   },
   {
     "id": "sitrus_berry",
     "name": "Sitrus Berry",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "heal_hp",
+      "amount": 0,
+      "fraction": 0.25
     },
     "description": "A held item that restores a little HP in battle.",
-    "icon": "",
-    "holdEffect": "restore_pct_hp"
+    "icon": "items/sitrus_berry.png",
+    "holdEffect": "restore_pct_hp",
+    "holdParam": 25,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "psychic",
+      "power": 80
+    }
   },
   {
     "id": "figy_berry",
@@ -1292,8 +6075,14 @@
       "kind": "none"
     },
     "description": "Restores HP, but confuses if the flavor is hated.",
-    "icon": "",
-    "holdEffect": "confuse_flavor"
+    "icon": "items/figy_berry.png",
+    "holdEffect": "confuse_flavor",
+    "holdFlavor": "spicy",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "bug",
+      "power": 80
+    }
   },
   {
     "id": "wiki_berry",
@@ -1305,8 +6094,14 @@
       "kind": "none"
     },
     "description": "Restores HP, but confuses if the flavor is hated.",
-    "icon": "",
-    "holdEffect": "confuse_flavor"
+    "icon": "items/wiki_berry.png",
+    "holdEffect": "confuse_flavor",
+    "holdFlavor": "dry",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "rock",
+      "power": 80
+    }
   },
   {
     "id": "mago_berry",
@@ -1318,8 +6113,14 @@
       "kind": "none"
     },
     "description": "Restores HP, but confuses if the flavor is hated.",
-    "icon": "",
-    "holdEffect": "confuse_flavor"
+    "icon": "items/mago_berry.png",
+    "holdEffect": "confuse_flavor",
+    "holdFlavor": "sweet",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ghost",
+      "power": 80
+    }
   },
   {
     "id": "aguav_berry",
@@ -1331,8 +6132,14 @@
       "kind": "none"
     },
     "description": "Restores HP, but confuses if the flavor is hated.",
-    "icon": "",
-    "holdEffect": "confuse_flavor"
+    "icon": "items/aguav_berry.png",
+    "holdEffect": "confuse_flavor",
+    "holdFlavor": "bitter",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dragon",
+      "power": 80
+    }
   },
   {
     "id": "iapapa_berry",
@@ -1344,8 +6151,14 @@
       "kind": "none"
     },
     "description": "Restores HP, but confuses if the flavor is hated.",
-    "icon": "",
-    "holdEffect": "confuse_flavor"
+    "icon": "items/iapapa_berry.png",
+    "holdEffect": "confuse_flavor",
+    "holdFlavor": "sour",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dark",
+      "power": 80
+    }
   },
   {
     "id": "razz_berry",
@@ -1357,7 +6170,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Razz.",
-    "icon": ""
+    "icon": "items/razz_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "steel",
+      "power": 80
+    }
   },
   {
     "id": "bluk_berry",
@@ -1369,7 +6187,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Bluk.",
-    "icon": ""
+    "icon": "items/bluk_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fire",
+      "power": 90
+    }
   },
   {
     "id": "nanab_berry",
@@ -1381,7 +6204,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Nanab.",
-    "icon": ""
+    "icon": "items/nanab_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "water",
+      "power": 90
+    }
   },
   {
     "id": "wepear_berry",
@@ -1393,7 +6221,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Wepear.",
-    "icon": ""
+    "icon": "items/wepear_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "electric",
+      "power": 90
+    }
   },
   {
     "id": "pinap_berry",
@@ -1405,7 +6238,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Pinap.",
-    "icon": ""
+    "icon": "items/pinap_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "grass",
+      "power": 90
+    }
   },
   {
     "id": "pomeg_berry",
@@ -1417,7 +6255,12 @@
       "kind": "none"
     },
     "description": "Makes a Pokémon friendly but lowers base HP.",
-    "icon": ""
+    "icon": "items/pomeg_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ice",
+      "power": 90
+    }
   },
   {
     "id": "kelpsy_berry",
@@ -1429,7 +6272,12 @@
       "kind": "none"
     },
     "description": "Makes a Pokémon friendly but lowers base Attack.",
-    "icon": ""
+    "icon": "items/kelpsy_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fighting",
+      "power": 90
+    }
   },
   {
     "id": "qualot_berry",
@@ -1441,7 +6289,12 @@
       "kind": "none"
     },
     "description": "Makes a Pokémon friendly but lowers base Defense.",
-    "icon": ""
+    "icon": "items/qualot_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "poison",
+      "power": 90
+    }
   },
   {
     "id": "hondew_berry",
@@ -1453,7 +6306,12 @@
       "kind": "none"
     },
     "description": "Makes a Pokémon friendly but lowers base Sp. Atk.",
-    "icon": ""
+    "icon": "items/hondew_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ground",
+      "power": 90
+    }
   },
   {
     "id": "grepa_berry",
@@ -1465,7 +6323,12 @@
       "kind": "none"
     },
     "description": "Makes a Pokémon friendly but lowers base Sp. Def.",
-    "icon": ""
+    "icon": "items/grepa_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "flying",
+      "power": 90
+    }
   },
   {
     "id": "tamato_berry",
@@ -1477,7 +6340,12 @@
       "kind": "none"
     },
     "description": "Makes a Pokémon friendly but lowers base Speed.",
-    "icon": ""
+    "icon": "items/tamato_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "psychic",
+      "power": 90
+    }
   },
   {
     "id": "cornn_berry",
@@ -1489,7 +6357,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Cornn.",
-    "icon": ""
+    "icon": "items/cornn_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "bug",
+      "power": 90
+    }
   },
   {
     "id": "magost_berry",
@@ -1501,7 +6374,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Magost.",
-    "icon": ""
+    "icon": "items/magost_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "rock",
+      "power": 90
+    }
   },
   {
     "id": "rabuta_berry",
@@ -1513,7 +6391,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Rabuta.",
-    "icon": ""
+    "icon": "items/rabuta_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ghost",
+      "power": 90
+    }
   },
   {
     "id": "nomel_berry",
@@ -1525,7 +6408,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Nomel.",
-    "icon": ""
+    "icon": "items/nomel_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dragon",
+      "power": 90
+    }
   },
   {
     "id": "spelon_berry",
@@ -1537,7 +6425,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Spelon.",
-    "icon": ""
+    "icon": "items/spelon_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dark",
+      "power": 90
+    }
   },
   {
     "id": "pamtre_berry",
@@ -1549,7 +6442,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Pamtre.",
-    "icon": ""
+    "icon": "items/pamtre_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "steel",
+      "power": 90
+    }
   },
   {
     "id": "watmel_berry",
@@ -1561,7 +6459,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Watmel.",
-    "icon": ""
+    "icon": "items/watmel_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fire",
+      "power": 100
+    }
   },
   {
     "id": "durin_berry",
@@ -1573,7 +6476,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Durin.",
-    "icon": ""
+    "icon": "items/durin_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "water",
+      "power": 100
+    }
   },
   {
     "id": "belue_berry",
@@ -1585,7 +6493,12 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow Belue.",
-    "icon": ""
+    "icon": "items/belue_berry.png",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "electric",
+      "power": 100
+    }
   },
   {
     "id": "chilan_berry",
@@ -1597,8 +6510,14 @@
       "kind": "none"
     },
     "description": "A held item that weakens one Normal-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/chilan_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "normal",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "normal",
+      "power": 80
+    }
   },
   {
     "id": "occa_berry",
@@ -1610,8 +6529,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Fire-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/occa_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "fire",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fire",
+      "power": 80
+    }
   },
   {
     "id": "passho_berry",
@@ -1623,8 +6548,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Water-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/passho_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "water",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "water",
+      "power": 80
+    }
   },
   {
     "id": "wacan_berry",
@@ -1636,8 +6567,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Electric move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/wacan_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "electric",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "electric",
+      "power": 80
+    }
   },
   {
     "id": "rindo_berry",
@@ -1649,8 +6586,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Grass-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/rindo_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "grass",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "grass",
+      "power": 80
+    }
   },
   {
     "id": "yache_berry",
@@ -1662,8 +6605,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Ice-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/yache_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "ice",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ice",
+      "power": 80
+    }
   },
   {
     "id": "chople_berry",
@@ -1675,8 +6624,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Fighting move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/chople_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "fighting",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fighting",
+      "power": 80
+    }
   },
   {
     "id": "kebia_berry",
@@ -1688,8 +6643,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Poison-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/kebia_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "poison",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "poison",
+      "power": 80
+    }
   },
   {
     "id": "shuca_berry",
@@ -1701,8 +6662,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Ground-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/shuca_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "ground",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ground",
+      "power": 80
+    }
   },
   {
     "id": "coba_berry",
@@ -1714,8 +6681,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Flying-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/coba_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "flying",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "flying",
+      "power": 80
+    }
   },
   {
     "id": "payapa_berry",
@@ -1727,8 +6700,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Psychic-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/payapa_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "psychic",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "psychic",
+      "power": 80
+    }
   },
   {
     "id": "tanga_berry",
@@ -1740,8 +6719,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Bug-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/tanga_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "bug",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "bug",
+      "power": 80
+    }
   },
   {
     "id": "charti_berry",
@@ -1753,8 +6738,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Rock-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/charti_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "rock",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "rock",
+      "power": 80
+    }
   },
   {
     "id": "kasib_berry",
@@ -1766,8 +6757,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Ghost-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/kasib_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "ghost",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ghost",
+      "power": 80
+    }
   },
   {
     "id": "haban_berry",
@@ -1779,8 +6776,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Dragon-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/haban_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "dragon",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dragon",
+      "power": 80
+    }
   },
   {
     "id": "colbur_berry",
@@ -1792,8 +6795,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Dark-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/colbur_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "dark",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dark",
+      "power": 80
+    }
   },
   {
     "id": "babiri_berry",
@@ -1805,8 +6814,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Steel-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/babiri_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "steel",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "steel",
+      "power": 80
+    }
   },
   {
     "id": "roseli_berry",
@@ -1818,8 +6833,14 @@
       "kind": "none"
     },
     "description": "Weakens one supereffective Fairy-type move.",
-    "icon": "",
-    "holdEffect": "resist_berry"
+    "icon": "items/roseli_berry.png",
+    "holdEffect": "resist_berry",
+    "holdType": "fairy",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fairy",
+      "power": 80
+    }
   },
   {
     "id": "liechi_berry",
@@ -1831,8 +6852,14 @@
       "kind": "none"
     },
     "description": "A held item that raises Attack in a pinch.",
-    "icon": "",
-    "holdEffect": "attack_up"
+    "icon": "items/liechi_berry.png",
+    "holdEffect": "attack_up",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "grass",
+      "power": 100
+    }
   },
   {
     "id": "ganlon_berry",
@@ -1844,8 +6871,14 @@
       "kind": "none"
     },
     "description": "A held item that raises Defense in a pinch.",
-    "icon": "",
-    "holdEffect": "defense_up"
+    "icon": "items/ganlon_berry.png",
+    "holdEffect": "defense_up",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ice",
+      "power": 100
+    }
   },
   {
     "id": "salac_berry",
@@ -1857,8 +6890,14 @@
       "kind": "none"
     },
     "description": "A held item that raises Speed in a pinch.",
-    "icon": "",
-    "holdEffect": "speed_up"
+    "icon": "items/salac_berry.png",
+    "holdEffect": "speed_up",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fighting",
+      "power": 100
+    }
   },
   {
     "id": "petaya_berry",
@@ -1870,8 +6909,14 @@
       "kind": "none"
     },
     "description": "A held item that raises Sp. Atk in a pinch.",
-    "icon": "",
-    "holdEffect": "sp_attack_up"
+    "icon": "items/petaya_berry.png",
+    "holdEffect": "sp_attack_up",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "poison",
+      "power": 100
+    }
   },
   {
     "id": "apicot_berry",
@@ -1883,8 +6928,14 @@
       "kind": "none"
     },
     "description": "A held item that raises Sp. Def in a pinch.",
-    "icon": "",
-    "holdEffect": "sp_defense_up"
+    "icon": "items/apicot_berry.png",
+    "holdEffect": "sp_defense_up",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ground",
+      "power": 100
+    }
   },
   {
     "id": "lansat_berry",
@@ -1896,8 +6947,14 @@
       "kind": "none"
     },
     "description": "A held item that ups the critical- hit rate in a pinch.",
-    "icon": "",
-    "holdEffect": "critical_up"
+    "icon": "items/lansat_berry.png",
+    "holdEffect": "critical_up",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "flying",
+      "power": 100
+    }
   },
   {
     "id": "starf_berry",
@@ -1909,8 +6966,14 @@
       "kind": "none"
     },
     "description": "A held item that sharply raises a stat in a pinch.",
-    "icon": "",
-    "holdEffect": "random_stat_up"
+    "icon": "items/starf_berry.png",
+    "holdEffect": "random_stat_up",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "psychic",
+      "power": 100
+    }
   },
   {
     "id": "enigma_berry",
@@ -1922,8 +6985,13 @@
       "kind": "none"
     },
     "description": "Restores HP when hit by a super effective move.",
-    "icon": "",
-    "holdEffect": "enigma_berry"
+    "icon": "items/enigma_berry.png",
+    "holdEffect": "enigma_berry",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "bug",
+      "power": 100
+    }
   },
   {
     "id": "micle_berry",
@@ -1935,8 +7003,14 @@
       "kind": "none"
     },
     "description": "A held item that boosts accuracy in a pinch.",
-    "icon": "",
-    "holdEffect": "micle_berry"
+    "icon": "items/micle_berry.png",
+    "holdEffect": "micle_berry",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "rock",
+      "power": 100
+    }
   },
   {
     "id": "custap_berry",
@@ -1948,8 +7022,14 @@
       "kind": "none"
     },
     "description": "The holder gets to move first just once in a pinch.",
-    "icon": "",
-    "holdEffect": "custap_berry"
+    "icon": "items/custap_berry.png",
+    "holdEffect": "custap_berry",
+    "holdParam": 4,
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "ghost",
+      "power": 100
+    }
   },
   {
     "id": "jaboca_berry",
@@ -1961,8 +7041,13 @@
       "kind": "none"
     },
     "description": "If hit by a physical move, the foe will also take damage.",
-    "icon": "",
-    "holdEffect": "jaboca_berry"
+    "icon": "items/jaboca_berry.png",
+    "holdEffect": "jaboca_berry",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dragon",
+      "power": 100
+    }
   },
   {
     "id": "rowap_berry",
@@ -1974,8 +7059,13 @@
       "kind": "none"
     },
     "description": "If hit by a special move, the foe will also take damage.",
-    "icon": "",
-    "holdEffect": "rowap_berry"
+    "icon": "items/rowap_berry.png",
+    "holdEffect": "rowap_berry",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dark",
+      "power": 100
+    }
   },
   {
     "id": "kee_berry",
@@ -1987,8 +7077,13 @@
       "kind": "none"
     },
     "description": "If hit by a physical move, it raises the holder's Defense.",
-    "icon": "",
-    "holdEffect": "kee_berry"
+    "icon": "items/kee_berry.png",
+    "holdEffect": "kee_berry",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "fairy",
+      "power": 100
+    }
   },
   {
     "id": "maranga_berry",
@@ -2000,8 +7095,13 @@
       "kind": "none"
     },
     "description": "If hit by a special move, it raises the holder's Sp. Def.",
-    "icon": "",
-    "holdEffect": "maranga_berry"
+    "icon": "items/maranga_berry.png",
+    "holdEffect": "maranga_berry",
+    "flingPower": 10,
+    "naturalGift": {
+      "type": "dark",
+      "power": 100
+    }
   },
   {
     "id": "enigma_berry_e_reader",
@@ -2013,7 +7113,8 @@
       "kind": "none"
     },
     "description": "{POKEBLOCK} ingredient. Plant in loamy soil to grow a mystery.",
-    "icon": ""
+    "icon": "items/enigma_berry_e_reader.png",
+    "flingPower": 10
   },
   {
     "id": "tm_bulk_up",
@@ -2026,7 +7127,7 @@
       "moveId": "bulk_up"
     },
     "description": "Bulks up the body to raise both Attack & Defense.",
-    "icon": ""
+    "icon": "items/tm_bulk_up.png"
   },
   {
     "id": "tm_bullet_seed",
@@ -2039,7 +7140,7 @@
       "moveId": "bullet_seed"
     },
     "description": "Shoots 2 to 5 seeds in a row to strike the foe.",
-    "icon": ""
+    "icon": "items/tm_bullet_seed.png"
   },
   {
     "id": "tm_hidden_power",
@@ -2052,7 +7153,7 @@
       "moveId": "hidden_power"
     },
     "description": "The type varies among different Pokémon.",
-    "icon": ""
+    "icon": "items/tm_hidden_power.png"
   },
   {
     "id": "tm_taunt",
@@ -2065,7 +7166,7 @@
       "moveId": "taunt"
     },
     "description": "The foe can only use attack moves for 3 turns.",
-    "icon": ""
+    "icon": "items/tm_taunt.png"
   },
   {
     "id": "tm_ice_beam",
@@ -2078,7 +7179,7 @@
       "moveId": "ice_beam"
     },
     "description": "Fires an icy cold beam that may freeze the foe.",
-    "icon": ""
+    "icon": "items/tm_ice_beam.png"
   },
   {
     "id": "tm_thunderbolt",
@@ -2091,7 +7192,7 @@
       "moveId": "thunderbolt"
     },
     "description": "A powerful electric attack that may cause paralysis.",
-    "icon": ""
+    "icon": "items/tm_thunderbolt.png"
   },
   {
     "id": "tm_psychic",
@@ -2104,7 +7205,7 @@
       "moveId": "psychic"
     },
     "description": "A powerful psychic attack that may lower Sp. Def.",
-    "icon": ""
+    "icon": "items/tm_psychic.png"
   },
   {
     "id": "tm_double_team",
@@ -2117,7 +7218,7 @@
       "moveId": "double_team"
     },
     "description": "Creates illusory copies to raise evasiveness.",
-    "icon": ""
+    "icon": "items/tm_double_team.png"
   },
   {
     "id": "tm_shock_wave",
@@ -2130,7 +7231,7 @@
       "moveId": "shock_wave"
     },
     "description": "Zaps the foe with a jolt of electricity that never misses.",
-    "icon": ""
+    "icon": "items/tm_shock_wave.png"
   },
   {
     "id": "tm_flamethrower",
@@ -2143,7 +7244,7 @@
       "moveId": "flamethrower"
     },
     "description": "Looses a stream of fire that may burn the foe.",
-    "icon": ""
+    "icon": "items/tm_flamethrower.png"
   },
   {
     "id": "tm_sludge_bomb",
@@ -2156,7 +7257,7 @@
       "moveId": "sludge_bomb"
     },
     "description": "Hurls sludge at the foe. It may poison the foe.",
-    "icon": ""
+    "icon": "items/tm_sludge_bomb.png"
   },
   {
     "id": "tm_rock_tomb",
@@ -2169,7 +7270,7 @@
       "moveId": "rock_tomb"
     },
     "description": "Stops the foe from moving with rocks. May lower Speed.",
-    "icon": ""
+    "icon": "items/tm_rock_tomb.png"
   },
   {
     "id": "tm_facade",
@@ -2182,7 +7283,7 @@
       "moveId": "facade"
     },
     "description": "Boosts power when poisoned, burned, or paralyzed.",
-    "icon": ""
+    "icon": "items/tm_facade.png"
   },
   {
     "id": "tm_secret_power",
@@ -2195,7 +7296,7 @@
       "moveId": "secret_power"
     },
     "description": "Adds an effect to attack depending on the location.",
-    "icon": ""
+    "icon": "items/tm_secret_power.png"
   },
   {
     "id": "tm_thief",
@@ -2208,7 +7309,7 @@
       "moveId": "thief"
     },
     "description": "While attacking, it steals the foe's held item.",
-    "icon": ""
+    "icon": "items/tm_thief.png"
   },
   {
     "id": "tm_steel_wing",
@@ -2221,7 +7322,7 @@
       "moveId": "steel_wing"
     },
     "description": "Slams into the foe. This may raise Defense.",
-    "icon": ""
+    "icon": "items/tm_steel_wing.png"
   },
   {
     "id": "hm_cut",
@@ -2234,7 +7335,7 @@
       "moveId": "cut"
     },
     "description": "Attacks the foe with sharp blades or claws.",
-    "icon": "",
+    "icon": "items/hm_cut.png",
     "reusable": true
   },
   {
@@ -2248,7 +7349,7 @@
       "moveId": "fly"
     },
     "description": "Flies up on the first turn, then attacks next turn.",
-    "icon": "",
+    "icon": "items/hm_fly.png",
     "reusable": true
   },
   {
@@ -2262,7 +7363,7 @@
       "moveId": "surf"
     },
     "description": "Creates a huge wave, then crashes it on all others.",
-    "icon": "",
+    "icon": "items/hm_surf.png",
     "reusable": true
   },
   {
@@ -2276,7 +7377,7 @@
       "moveId": "strength"
     },
     "description": "Builds enormous power, then slams the foe.",
-    "icon": "",
+    "icon": "items/hm_strength.png",
     "reusable": true
   },
   {
@@ -2290,7 +7391,7 @@
       "moveId": "flash"
     },
     "description": "Looses a powerful blast of light that lowers accuracy.",
-    "icon": "",
+    "icon": "items/hm_flash.png",
     "reusable": true
   },
   {
@@ -2304,7 +7405,7 @@
       "moveId": "rock_smash"
     },
     "description": "A rock-crushingly tough attack that may lower Defense.",
-    "icon": "",
+    "icon": "items/hm_rock_smash.png",
     "reusable": true
   },
   {
@@ -2318,7 +7419,7 @@
       "moveId": "waterfall"
     },
     "description": "Attacks with power to climb waterfalls. May flinch.",
-    "icon": "",
+    "icon": "items/hm_waterfall.png",
     "reusable": true
   },
   {
@@ -2332,7 +7433,59 @@
       "moveId": "dive"
     },
     "description": "Dives underwater the 1st turn, then attacks next turn.",
-    "icon": "",
+    "icon": "items/hm_dive.png",
+    "reusable": true
+  },
+  {
+    "id": "oval_charm",
+    "name": "Oval Charm",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Increases the chance of finding Pokémon Eggs.",
+    "icon": "items/oval_charm.png",
+    "reusable": true
+  },
+  {
+    "id": "gracidea",
+    "name": "Gracidea",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "A flower given as an expression of gratitude.",
+    "icon": "items/gracidea.png",
+    "reusable": true
+  },
+  {
+    "id": "reveal_glass",
+    "name": "Reveal Glass",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "Returns a Pokémon back to its original shape.",
+    "icon": "items/reveal_glass.png",
+    "reusable": true
+  },
+  {
+    "id": "prison_bottle",
+    "name": "Prison Bottle",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "A bottle used to seal a certain Pokémon long ago.",
+    "icon": "items/prison_bottle.png",
     "reusable": true
   },
   {
@@ -2346,7 +7499,7 @@
       "bike": "mach"
     },
     "description": "A folding bicycle that doubles your speed or better.",
-    "icon": "",
+    "icon": "items/mach_bike.png",
     "reusable": true
   },
   {
@@ -2360,7 +7513,7 @@
       "bike": "acro"
     },
     "description": "A folding bicycle capable of jumps and wheelies.",
-    "icon": "",
+    "icon": "items/acro_bike.png",
     "reusable": true
   },
   {
@@ -2374,7 +7527,7 @@
       "rod": "old"
     },
     "description": "Use by any body of water to fish for wild Pokémon.",
-    "icon": "",
+    "icon": "items/old_rod.png",
     "reusable": true
   },
   {
@@ -2388,7 +7541,7 @@
       "rod": "good"
     },
     "description": "A decent fishing rod for catching wild Pokémon.",
-    "icon": "",
+    "icon": "items/good_rod.png",
     "reusable": true
   },
   {
@@ -2402,7 +7555,7 @@
       "rod": "super"
     },
     "description": "The best fishing rod for catching wild Pokémon.",
-    "icon": "",
+    "icon": "items/super_rod.png",
     "reusable": true
   },
   {
@@ -2415,7 +7568,7 @@
       "kind": "none"
     },
     "description": "A device that signals an invisible item by sound.",
-    "icon": "",
+    "icon": "items/dowsing_machine.png",
     "reusable": true
   },
   {
@@ -2428,7 +7581,7 @@
       "kind": "none"
     },
     "description": "A case that holds up to 9,999 Coins.",
-    "icon": "",
+    "icon": "items/coin_case.png",
     "reusable": true
   },
   {
@@ -2441,7 +7594,7 @@
       "kind": "none"
     },
     "description": "Stores Berry Powder made using a Berry Crusher.",
-    "icon": "",
+    "icon": "items/powder_jar.png",
     "reusable": true
   },
   {
@@ -2454,7 +7607,7 @@
       "kind": "none"
     },
     "description": "A tool used for watering Berries and plants.",
-    "icon": "",
+    "icon": "items/wailmer_pail.png",
     "reusable": true
   },
   {
@@ -2467,7 +7620,7 @@
       "kind": "none"
     },
     "description": "A letter to Steven from the President of the Devon Corp.",
-    "icon": "",
+    "icon": "items/letter.png",
     "reusable": true
   },
   {
@@ -2480,7 +7633,7 @@
       "kind": "none"
     },
     "description": "A package that contains Devon's machine parts.",
-    "icon": "",
+    "icon": "items/devon_parts.png",
     "reusable": true
   },
   {
@@ -2493,7 +7646,7 @@
       "kind": "none"
     },
     "description": "The key for New Mauville beneath Mauville City.",
-    "icon": "",
+    "icon": "items/basement_key.png",
     "reusable": true
   },
   {
@@ -2506,7 +7659,7 @@
       "kind": "none"
     },
     "description": "A device found inside the Abandoned Ship.",
-    "icon": "",
+    "icon": "items/scanner.png",
     "reusable": true
   },
   {
@@ -2519,7 +7672,7 @@
       "kind": "none"
     },
     "description": "The key to the storage inside the Abandoned Ship.",
-    "icon": "",
+    "icon": "items/storage_key.png",
     "reusable": true
   },
   {
@@ -2532,7 +7685,7 @@
       "kind": "none"
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
-    "icon": "",
+    "icon": "items/key_to_room_1.png",
     "reusable": true
   },
   {
@@ -2545,7 +7698,7 @@
       "kind": "none"
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
-    "icon": "",
+    "icon": "items/key_to_room_2.png",
     "reusable": true
   },
   {
@@ -2558,7 +7711,7 @@
       "kind": "none"
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
-    "icon": "",
+    "icon": "items/key_to_room_4.png",
     "reusable": true
   },
   {
@@ -2571,8 +7724,91 @@
       "kind": "none"
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
-    "icon": "",
+    "icon": "items/key_to_room_6.png",
     "reusable": true
+  },
+  {
+    "id": "meteorite",
+    "name": "Meteorite",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "form_change"
+    },
+    "description": "A rock that allows a certain Pokémon to change Formes.",
+    "icon": "items/meteorite.png",
+    "reusable": true
+  },
+  {
+    "id": "ability_shield",
+    "name": "Ability Shield",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Guards the holder from having its Ability changed.",
+    "icon": "items/ability_shield.png",
+    "holdEffect": "ability_shield",
+    "flingPower": 30
+  },
+  {
+    "id": "clear_amulet",
+    "name": "Clear Amulet",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Protects the holder from stat-lowering.",
+    "icon": "items/clear_amulet.png",
+    "holdEffect": "clear_amulet",
+    "flingPower": 30
+  },
+  {
+    "id": "punching_glove",
+    "name": "Punching Glove",
+    "pocket": "items",
+    "price": 15000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Boosts punching moves and prevents contact with foes.",
+    "icon": "items/punching_glove.png",
+    "holdEffect": "punching_glove",
+    "flingPower": 30
+  },
+  {
+    "id": "covert_cloak",
+    "name": "Covert Cloak",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Conceals the holder from additional effects.",
+    "icon": "items/covert_cloak.png",
+    "holdEffect": "covert_cloak",
+    "flingPower": 30
+  },
+  {
+    "id": "loaded_dice",
+    "name": "Loaded Dice",
+    "pocket": "items",
+    "price": 20000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "The holder's multistrike moves hit more times.",
+    "icon": "items/loaded_dice.png",
+    "holdEffect": "loaded_dice",
+    "flingPower": 30
   },
   {
     "id": "auspicious_armor",
@@ -2584,7 +7820,22 @@
       "kind": "evolution"
     },
     "description": "A set of armor that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/auspicious_armor.png",
+    "flingPower": 30
+  },
+  {
+    "id": "booster_energy",
+    "name": "Booster Energy",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Ups the strength of Pokémon with certain Abilities.",
+    "icon": "items/booster_energy.png",
+    "holdEffect": "booster_energy",
+    "flingPower": 30
   },
   {
     "id": "malicious_armor",
@@ -2596,7 +7847,22 @@
       "kind": "evolution"
     },
     "description": "A set of armor that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/malicious_armor.png",
+    "flingPower": 30
+  },
+  {
+    "id": "mirror_herb",
+    "name": "Mirror Herb",
+    "pocket": "items",
+    "price": 30000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Mirrors a foe's stat increases, but only once.",
+    "icon": "items/mirror_herb.png",
+    "holdEffect": "mirror_herb",
+    "flingPower": 30
   },
   {
     "id": "scroll_of_darkness",
@@ -2608,7 +7874,7 @@
       "kind": "evolution"
     },
     "description": "A peculiar scroll that makes certain Pokémon evolve.",
-    "icon": "",
+    "icon": "items/scroll_of_darkness.png",
     "reusable": true
   },
   {
@@ -2621,8 +7887,53 @@
       "kind": "evolution"
     },
     "description": "A peculiar scroll that makes certain Pokémon evolve.",
-    "icon": "",
+    "icon": "items/scroll_of_waters.png",
     "reusable": true
+  },
+  {
+    "id": "adamant_crystal",
+    "name": "Adamant Crystal",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A glowing gem that allows Dialga to change form.",
+    "icon": "items/adamant_crystal.png",
+    "holdEffect": "adamant_orb",
+    "holdParam": 20,
+    "flingPower": 60
+  },
+  {
+    "id": "griseous_core",
+    "name": "Griseous Core",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A glowing gem that allows Giratina to change form.",
+    "icon": "items/griseous_core.png",
+    "holdEffect": "griseous_orb",
+    "holdParam": 20,
+    "flingPower": 60
+  },
+  {
+    "id": "lustrous_globe",
+    "name": "Lustrous Globe",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A glowing gem that allows Palkia to change form.",
+    "icon": "items/lustrous_globe.png",
+    "holdEffect": "lustrous_orb",
+    "holdParam": 20,
+    "flingPower": 60
   },
   {
     "id": "black_augurite",
@@ -2634,7 +7945,8 @@
       "kind": "evolution"
     },
     "description": "A black stone. It is loved by a certain Pokémon.",
-    "icon": ""
+    "icon": "items/black_augurite.png",
+    "flingPower": 30
   },
   {
     "id": "linking_cord",
@@ -2646,7 +7958,8 @@
       "kind": "evolution"
     },
     "description": "A string exuding energy loved by certain Pokémon.",
-    "icon": ""
+    "icon": "items/linking_cord.png",
+    "flingPower": 30
   },
   {
     "id": "peat_block",
@@ -2658,7 +7971,38 @@
       "kind": "evolution"
     },
     "description": "A block of material. It is loved by a certain Pokémon.",
-    "icon": ""
+    "icon": "items/peat_block.png",
+    "flingPower": 30
+  },
+  {
+    "id": "berserk_gene",
+    "name": "Berserk Gene",
+    "pocket": "items",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Sharply raises Attack, but causes lasting confusion.",
+    "icon": "items/berserk_gene.png",
+    "holdEffect": "berserk_gene",
+    "flingPower": 10
+  },
+  {
+    "id": "fairy_feather",
+    "name": "Fairy Feather",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A held item that raises the power of Fairy-type moves.",
+    "icon": "items/fairy_feather.png",
+    "holdEffect": "type_power",
+    "holdParam": 20,
+    "holdType": "fairy",
+    "flingPower": 10
   },
   {
     "id": "syrupy_apple",
@@ -2670,7 +8014,8 @@
       "kind": "evolution"
     },
     "description": "A peculiar apple that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/syrupy_apple.png",
+    "flingPower": 30
   },
   {
     "id": "unremarkable_teacup",
@@ -2682,7 +8027,8 @@
       "kind": "evolution"
     },
     "description": "A peculiar teacup that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/unremarkable_teacup.png",
+    "flingPower": 80
   },
   {
     "id": "masterpiece_teacup",
@@ -2694,7 +8040,50 @@
       "kind": "evolution"
     },
     "description": "A peculiar teacup that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/masterpiece_teacup.png",
+    "flingPower": 80
+  },
+  {
+    "id": "cornerstone_mask",
+    "name": "Cornerstone Mask",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Allows Ogerpon to wield the Rock type in battle.",
+    "icon": "items/cornerstone_mask.png",
+    "holdEffect": "ogerpon_mask",
+    "holdParam": 20
+  },
+  {
+    "id": "wellspring_mask",
+    "name": "Wellspring Mask",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Allows Ogerpon to wield the Water type in battle.",
+    "icon": "items/wellspring_mask.png",
+    "holdEffect": "ogerpon_mask",
+    "holdParam": 20
+  },
+  {
+    "id": "hearthflame_mask",
+    "name": "Hearthflame Mask",
+    "pocket": "items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Allows Ogerpon to wield the Fire type in battle.",
+    "icon": "items/hearthflame_mask.png",
+    "holdEffect": "ogerpon_mask",
+    "holdParam": 20
   },
   {
     "id": "metal_alloy",
@@ -2706,6 +8095,77 @@
       "kind": "evolution"
     },
     "description": "A peculiar metal that makes certain Pokémon evolve.",
-    "icon": ""
+    "icon": "items/metal_alloy.png"
+  },
+  {
+    "id": "jubilife_muffin",
+    "name": "Jubilife Muffin",
+    "pocket": "items",
+    "price": 250,
+    "usage": "both",
+    "effect": {
+      "kind": "cure_status",
+      "statuses": "all"
+    },
+    "description": "A local specialty that heals all status problems.",
+    "icon": "items/jubilife_muffin.png",
+    "flingPower": 30
+  },
+  {
+    "id": "remedy",
+    "name": "Remedy",
+    "pocket": "items",
+    "price": 150,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 20,
+      "friendship": [
+        -5,
+        -5,
+        -10
+      ]
+    },
+    "description": "A bitter powder that restores HP by 20 points.",
+    "icon": "items/remedy.png",
+    "flingPower": 30
+  },
+  {
+    "id": "fine_remedy",
+    "name": "Fine Remedy",
+    "pocket": "items",
+    "price": 150,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 60,
+      "friendship": [
+        -10,
+        -10,
+        -15
+      ]
+    },
+    "description": "A bitter powder that restores HP by 60 points.",
+    "icon": "items/fine_remedy.png",
+    "flingPower": 30
+  },
+  {
+    "id": "superb_remedy",
+    "name": "Superb Remedy",
+    "pocket": "items",
+    "price": 750,
+    "usage": "both",
+    "effect": {
+      "kind": "heal_hp",
+      "amount": 120,
+      "friendship": [
+        -15,
+        -15,
+        -20
+      ]
+    },
+    "description": "A bitter powder that restores HP by 120 points.",
+    "icon": "items/superb_remedy.png",
+    "flingPower": 30
   }
 ]

@@ -1,0 +1,134 @@
+{
+  "pages": [
+    "upper",
+    "lower",
+    "symbols"
+  ],
+  "keyboard": {
+    "symbols": {
+      "rows": [
+        "01234   ",
+        "56789   ",
+        "!?♂♀/-  ",
+        "…“”‘'   "
+      ],
+      "columns": 6,
+      "columnX": [
+        0,
+        22,
+        44,
+        66,
+        88,
+        110
+      ]
+    },
+    "upper": {
+      "rows": [
+        "ABCDEF .",
+        "GHIJKL ,",
+        "MNOPQRS ",
+        "TUVWXYZ "
+      ],
+      "columns": 8,
+      "columnX": [
+        0,
+        12,
+        24,
+        56,
+        68,
+        80,
+        92,
+        123
+      ]
+    },
+    "lower": {
+      "rows": [
+        "abcdef .",
+        "ghijkl ,",
+        "mnopqrs ",
+        "tuvwxyz "
+      ],
+      "columns": 8,
+      "columnX": [
+        0,
+        12,
+        24,
+        56,
+        68,
+        80,
+        92,
+        123
+      ]
+    }
+  },
+  "templates": {
+    "player": {
+      "maxChars": 7,
+      "icon": "player",
+      "genderIcon": false,
+      "title": "title_player"
+    },
+    "box": {
+      "maxChars": 8,
+      "icon": "box",
+      "genderIcon": false,
+      "title": "title_box"
+    },
+    "mon": {
+      "maxChars": 12,
+      "icon": "mon",
+      "genderIcon": true,
+      "title": "title_mon"
+    },
+    "walda": {
+      "maxChars": 15,
+      "icon": "walda",
+      "genderIcon": false,
+      "title": "title_walda"
+    },
+    "code": {
+      "maxChars": 11,
+      "icon": "code",
+      "genderIcon": false,
+      "title": "title_code"
+    },
+    "rival": {
+      "maxChars": 7,
+      "icon": "rival",
+      "genderIcon": false,
+      "title": "title_rival"
+    }
+  },
+  "sprites": {
+    "pageSwapFrame": {
+      "x": 204,
+      "y": 88
+    },
+    "pageSwapLabel": {
+      "x": 204,
+      "y": 84
+    },
+    "pageSwapButton": {
+      "x": 204,
+      "y": 83
+    },
+    "backButton": {
+      "x": 204,
+      "y": 116
+    },
+    "okButton": {
+      "x": 204,
+      "y": 140
+    },
+    "cursor": {
+      "x": 38,
+      "y": 88
+    },
+    "inputArrowY": 56,
+    "underscoreY": 60,
+    "icon": {
+      "x": 56,
+      "y": 41
+    }
+  }
+}

@@ -25,12 +25,17 @@ export type GameCommand =
   | { readonly type: 'item.use_registered' }
   | { readonly type: 'item.use'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly forgetMoveIndex?: number | null; readonly moveIndex?: number | null }
   | { readonly type: 'party.reorder'; readonly from: number; readonly to: number }
+  /** OBJETO > DAR / QUITAR desde el equipo. */
+  | { readonly type: 'party.give_item'; readonly partyIndex: number; readonly itemId: string }
+  | { readonly type: 'party.take_item'; readonly partyIndex: number }
   /** Movimiento de campo desde el menú del equipo (FIELD_MOVE_*); `targetIndex` para Ovoescudo/Batido. */
   | { readonly type: 'party.field_move'; readonly partyIndex: number; readonly fieldMove: string; readonly targetIndex?: number | null }
   | { readonly type: 'game.new'; readonly options: NewGameInput }
   | { readonly type: 'game.save'; readonly slot: string }
   | { readonly type: 'game.load'; readonly slot: string }
-  | { readonly type: 'game.delete_save'; readonly slot: string };
+  | { readonly type: 'game.delete_save'; readonly slot: string }
+  /** Partida exportada (JSON ya leído) que se guarda en una ranura. */
+  | { readonly type: 'game.import_save'; readonly slot: string; readonly data: unknown };
 
 export type GameCommandType = GameCommand['type'];
 export type GameCommandOf<T extends GameCommandType> = Extract<GameCommand, { type: T }>;

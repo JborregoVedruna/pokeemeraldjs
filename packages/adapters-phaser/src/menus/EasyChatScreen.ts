@@ -1,4 +1,5 @@
-import type Phaser from 'phaser';
+import type { GbaText } from '../gba/GbaText';
+import { text as tr } from '@pokejs/core';
 import { EC_EMPTY_WORD, type EasyChatRequest } from '@pokejs/core';
 import { FONT, MENU_DEPTH, SMALL, background, cursor, destroyAll, frame, lightText, text, type MenuContext } from './ui';
 
@@ -9,7 +10,7 @@ const pickGrid = async (ctx: MenuContext, items: readonly string[], columns: num
   const rowHeight = 14;
   const o: { destroy(): void }[] = [frame(scene, area.x, area.y, area.w, area.rows * rowHeight + 24, MENU_DEPTH + 20)];
   o.push(text(scene, area.x + 8, area.y + 5, title, SMALL, MENU_DEPTH + 21));
-  const cells: Phaser.GameObjects.Text[] = [];
+  const cells: GbaText[] = [];
   for (let r = 0; r < area.rows; r++) for (let c = 0; c < columns; c++) cells.push(text(scene, area.x + 16 + c * colWidth, area.y + 18 + r * rowHeight, '', FONT, MENU_DEPTH + 21));
   o.push(...cells);
   const arrow = cursor(scene, MENU_DEPTH + 22);
@@ -61,12 +62,12 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
   const columns = Math.max(1, request.columns);
   const slotRows = Math.ceil(words.length / columns);
   const slotWidth = Math.floor(216 / columns);
-  const buttons = ['BORRAR', 'ACEPTAR', 'SALIR'];
+  const buttons = [tr('easy_chat.del'), tr('easy_chat.ok'), tr('easy_chat.cancel')];
   let index = Math.max(0, words.indexOf(EC_EMPTY_WORD));
   let objects: { destroy(): void }[] = [];
   const draw = (): void => {
     destroyAll(objects);
-    const o: { destroy(): void }[] = [background(scene, 0x88b0e0, 0x98c0e8), lightText(scene, 8, 6, request.title || 'FRASE')];
+    const o: { destroy(): void }[] = [background(scene, 0x88b0e0, 0x98c0e8), lightText(scene, 8, 6, request.title || tr('easy_chat.title'))];
     o.push(frame(scene, 4, 22, 232, slotRows * 18 + 14));
     words.forEach((w, i) => {
       const x = 14 + (i % columns) * slotWidth;
@@ -88,7 +89,7 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
       const b = await ctx.input.next();
       const total = words.length + buttons.length;
       if (b === 'b') {
-        if (await ctx.say('¿Dejar la frase sin terminar?', true)) return null;
+        if (await ctx.say(tr('easy_chat.quit_confirm'), true)) return null;
         draw();
         continue;
       }
@@ -106,9 +107,9 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
           if (words.every((w) => w === EC_EMPTY_WORD)) ctx.sound('error');
           else return words;
         } else if (index === words.length + 2) {
-          if (await ctx.say('¿Dejar la frase sin terminar?', true)) return null;
+          if (await ctx.say(tr('easy_chat.quit_confirm'), true)) return null;
         } else {
-          const group = await pickGrid(ctx, request.groups.map((g) => g.name), 3, { x: 4, y: 24, w: 232, rows: 6 }, 'GRUPO');
+          const group = await pickGrid(ctx, request.groups.map((g) => g.name), 3, { x: 4, y: 24, w: 232, rows: 6 }, tr('easy_chat.group'));
           const chosen = request.groups[group];
           if (chosen) {
             const list = [...chosen.words].sort((a, c) => a.text.localeCompare(c.text));

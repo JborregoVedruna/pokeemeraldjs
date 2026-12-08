@@ -83,7 +83,9 @@ export const composeTilemap = (opts: TilemapOptions): RgbaImage => {
       const sy = Math.floor(tile / tilesPerRow) * 8;
       for (let y = 0; y < 8; y++) {
         for (let x = 0; x < 8; x++) {
-          const px = pixels[(sy + (vflip ? 7 - y : y)) * header.width + sx + (hflip ? 7 - x : x)] ?? 0;
+          const raw = pixels[(sy + (vflip ? 7 - y : y)) * header.width + sx + (hflip ? 7 - x : x)] ?? 0;
+          // En 4bpp el tile solo guarda 4 bits (el PNG puede traer varias paletas seguidas).
+          const px = opts.bpp8 || opts.affine ? raw : raw & 0xf;
           if (px === 0 && opts.transparentZero) continue;
           const color = opts.palette.colors[opts.bpp8 || opts.affine ? px : pal * 16 + px] ?? [0, 0, 0];
           const o = ((ty * 8 + y) * width + tx * 8 + x) * 4;

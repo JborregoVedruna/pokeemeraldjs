@@ -142,6 +142,8 @@ export interface WorldMapData {
   readonly regionMapSection?: string;
   /** Tipo de mapa: town, city, route, ocean_route, underground, indoor, underwater, secret_base… */
   readonly mapType?: string;
+  /** Escena de combate del mapa (MAP_BATTLE_SCENE_*: gym, magma, sidney…); sin ella, la normal. */
+  readonly battleScene?: string;
   /** Mapa al que se baja buceando (conexión "dive") y al que se sube al emerger ("emerge"). */
   readonly diveMap?: MapId;
   readonly emergeMap?: MapId;

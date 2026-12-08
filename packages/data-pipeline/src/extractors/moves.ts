@@ -57,7 +57,7 @@ export const movesExtractor: Extractor = {
         effect: {
           kind: constToId(get('effect', 'EFFECT_HIT'), 'EFFECT_'),
           chance: null,
-          ...(f.has('argument') ? { params: argumentParams(f.get('argument') ?? '0', (e) => source.resolve(e), (e) => source.number(e)) } : {}),
+          ...(argumentOf(f) ? { params: argumentParams(argumentOf(f) ?? '0', (e) => source.resolve(e), (e) => source.number(e)) } : {}),
         },
         secondaryEffects: parseAdditionalEffects(f.get('additionalEffects') ?? '', (e) => source.resolve(e), (e) => source.number(e)),
         flags: {
@@ -70,6 +70,17 @@ export const movesExtractor: Extractor = {
           highCritRatio: criticalHitStage > 0,
         },
         description: stringLiterals(get('description', '""')).replace(/\n/g, ' '),
+        // Golpes seguidos: fijos (strikeCount) o de 2 a 5 (multiHit).
+        ...(num('strikeCount') > 1 ? { strikeCount: num('strikeCount') } : {}),
+        ...(flag(f, 'multiHit') ? { multiHit: true } : {}),
+        // El resto de las marcas del movimiento que valen TRUE (ignoresSubstitute, minimizeDoubleDamage, thawsUser…).
+        traits: traitsOf(f, (v) => {
+          try {
+            return source.number(v);
+          } catch {
+            return 0;
+          }
+        }),
       });
     }
 
@@ -83,12 +94,36 @@ export const movesExtractor: Extractor = {
   },
 };
 
+/** Campos de gMovesInfo que no son marcas (se exportan aparte o no hacen falta). */
+const NOT_TRAITS = new Set([
+  'name', 'description', 'effect', 'power', 'type', 'accuracy', 'pp', 'target', 'priority', 'category', 'criticalHitStage',
+  'additionalEffects', 'argument', 'battleAnimScript', 'strikeCount', 'multiHit', 'zMove', 'contestEffect', 'contestCategory',
+  'contestComboStarterId', 'contestComboMoves', 'validApprenticeMove', 'makesContact', 'soundMove', 'punchingMove', 'bitingMove',
+  'ignoresProtect', 'mirrorMoveBanned', 'recoil',
+]);
+
+/** Las marcas booleanas del movimiento que valen TRUE (con su configuración ya resuelta). */
+const traitsOf = (f: Map<string, string>, evaluate: (v: string) => number): string[] =>
+  [...f.entries()].filter(([k, v]) => !NOT_TRAITS.has(k) && !k.startsWith('argument') && !k.startsWith('contest') && evaluate(v) !== 0).map(([k]) => k).sort();
+
+/**
+ * El argumento del movimiento: `.argument = X`, `.argument = { … }` o `.argument.twoTurnAttack = { … }` (en este caso,
+ * sus campos).
+ */
+const argumentOf = (f: Map<string, string>): string | null => {
+  if (f.has('argument')) return f.get('argument') ?? null;
+  const nested = [...f.entries()].find(([k]) => k.startsWith('argument.'));
+  return nested ? nested[1] : null;
+};
+
 /** Prefijos de constantes que se simplifican en los parámetros (MOVE_EFFECT_PARALYSIS -> "paralysis"). */
-const CONSTANT_PREFIXES = /^(MOVE_EFFECT_|BATTLE_WEATHER_|B_WEATHER_|STATUS1_|TYPE_|STAT_|MOVE_|ITEM_|FIELD_|TERRAIN_|STATUS_FIELD_)/;
+const CONSTANT_PREFIXES = /^(MOVE_EFFECT_|BATTLE_WEATHER_|B_WEATHER_|STATUS1_|TYPE_|STAT_|MOVE_|ITEM_|FIELD_|TERRAIN_|STATUS_FIELD_|B_TERRAIN_|ABILITY_|PROTECT_|HOLD_EFFECT_|SPECIES_|GROUND_CHECK_)/;
 
 const paramValue = (raw: string, resolve: (e: string) => string, evaluate: (e: string) => number): number | string | boolean => {
   const r = resolve(raw);
   if (r === 'TRUE' || r === 'FALSE') return r === 'TRUE';
+  // Textos (STRINGID_*) y estados de los semiinvulnerables (STATE_ON_AIR…): tal cual.
+  if (/^(STRINGID_|STATE_)[A-Z0-9_]+$/.test(r)) return r;
   if (/^[A-Z][A-Z0-9_]*$/.test(r) && CONSTANT_PREFIXES.test(r)) return r.replace(CONSTANT_PREFIXES, '').toLowerCase();
   try {
     return evaluate(r);

@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import type { GbaText } from '../gba/GbaText';
 import { COLORS, FONT, MENU_DEPTH, cursor, destroyAll, frame, text, type MenuContext } from './ui';
 
 export interface CursorListOptions {
@@ -38,8 +38,8 @@ export const pickFromList = async (ctx: MenuContext, labels: readonly string[], 
   const height = visible * rowHeight + 10;
   const objects: { destroy(): void }[] = [];
   if (!options.bare) objects.push(frame(scene, options.x, options.y, options.width, height, depth));
-  const rows: Phaser.GameObjects.Text[] = [];
-  const values: Phaser.GameObjects.Text[] = [];
+  const rows: GbaText[] = [];
+  const values: GbaText[] = [];
   for (let i = 0; i < visible; i++) {
     const y = options.y + 5 + i * rowHeight;
     rows.push(text(scene, options.x + 14, y, '', FONT, depth + 1));

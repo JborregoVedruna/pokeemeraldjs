@@ -1,25 +1,38 @@
 import Phaser from 'phaser';
-import type { QuantityRequest } from '@pokejs/core';
-import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
+import { text as tr, type QuantityRequest } from '@pokejs/core';
+import { DEPTH } from '../constants';
+import { measureText } from '../gba/GbaFonts';
+import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
+import { moneyString } from '../gba/MoneyText';
 import type { PadButton } from '../input/VirtualPad';
 
-const FONT = { fontFamily: 'monospace', fontSize: '10px', color: '#1d1d2b' } as const;
+/** MAX_ITEM_DIGITS de pokeemerald-expansion (MAX_BAG_ITEM_CAPACITY 999). */
+const DIGITS = 3;
 
-/** Selector de cantidad: arriba/abajo ±1, derecha/izquierda ±10; A acepta, B cancela (0). */
+/**
+ * Selector de cantidad del original (AdjustQuantityAccordingToDPadInput): arriba/abajo ±1 dando la vuelta,
+ * derecha/izquierda ±10; A acepta, B cancela (0). Con precio, la ventana 18,11 de 10×2 ("×001" y el total,
+ * WIN_QUANTITY_PRICE / ITEMWIN_QUANTITY_WIDE); sin él, la 24,17 de 5×2 (ITEMWIN_QUANTITY).
+ */
 export class QuantityPicker {
-  private readonly objects: Phaser.GameObjects.GameObject[] = [];
-  private readonly text: Phaser.GameObjects.Text;
+  private readonly objects: { destroy(): void }[] = [];
+  private readonly count: GbaText;
+  private readonly total: GbaText | null;
+  private readonly x0: number;
   private value = 1;
   private resolve: ((value: number) => void) | null = null;
 
-  constructor(scene: Phaser.Scene, private readonly request: QuantityRequest) {
-    const width = request.unitPrice !== undefined ? 112 : 48;
-    const x = SCREEN_WIDTH - width - 4;
-    const y = SCREEN_HEIGHT - 46 - 24;
-    const bg = scene.add.rectangle(x, y, width, 22, 0xf8f8f0).setOrigin(0).setStrokeStyle(2, 0x5a5a8a).setScrollFactor(0).setDepth(DEPTH.ui + 30);
-    bg.setInteractive().on('pointerdown', () => this.finish(this.value));
-    this.text = scene.add.text(x + 8, y + 6, '', FONT).setScrollFactor(0).setDepth(DEPTH.ui + 31);
-    this.objects.push(bg, this.text);
+  constructor(scene: Phaser.Scene, private readonly request: QuantityRequest, depth: number = DEPTH.ui + 30) {
+    const priced = request.unitPrice !== undefined;
+    const rect = priced ? { left: 18, top: 11, width: 10, height: 2 } : { left: 24, top: 17, width: 5, height: 2 };
+    this.objects.push(new GbaWindow(scene, rect, { depth }));
+    this.x0 = rect.left * 8;
+    const y = rect.top * 8 + 1;
+    this.count = new GbaText(scene, this.x0, y, '', { colors: TEXT_COLORS.dark }).setDepth(depth + 1).setScrollFactor(0);
+    this.objects.push(this.count);
+    this.total = priced ? new GbaText(scene, this.x0, y, '', { colors: TEXT_COLORS.dark }).setDepth(depth + 1).setScrollFactor(0) : null;
+    if (this.total) this.objects.push(this.total);
     this.render();
   }
 
@@ -31,13 +44,13 @@ export class QuantityPicker {
 
   handle(button: PadButton): void {
     const max = Math.max(1, this.request.max);
-    // Como en el original, el contador da la vuelta al pasar de los extremos con ±1.
     if (button === 'up') this.value = this.value >= max ? 1 : this.value + 1;
     else if (button === 'down') this.value = this.value <= 1 ? max : this.value - 1;
     else if (button === 'right') this.value = Math.min(max, this.value + 10);
     else if (button === 'left') this.value = Math.max(1, this.value - 10);
     else if (button === 'a') return this.finish(this.value);
     else if (button === 'b') return this.finish(0);
+    else return;
     this.render();
   }
 
@@ -53,9 +66,14 @@ export class QuantityPicker {
   }
 
   private render(): void {
-    const digits = String(Math.max(1, this.request.max)).length;
-    const count = `×${String(this.value).padStart(digits, '0')}`;
-    const total = this.request.unitPrice !== undefined ? `  ${(this.request.unitPrice * this.value).toLocaleString('es-ES')}₽` : '';
-    this.text.setText(`${count}${total}`);
+    const count = tr('gText_xVar1', { STR_VAR_1: String(this.value).padStart(DIGITS, '0') });
+    this.count.setText(count);
+    if (this.total) {
+      const m = moneyString((this.request.unitPrice ?? 0) * this.value);
+      this.total.setText(m.text).setX(this.x0 + m.x);
+    } else {
+      // PrintItemQuantity: alineado a la derecha en 8 + 24 px.
+      this.count.setX(this.x0 + 8 + Math.max(0, 24 - measureText('normal', count)));
+    }
   }
 }

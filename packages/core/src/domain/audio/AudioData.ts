@@ -80,4 +80,6 @@ export interface AudioBank {
   readonly samples: Readonly<Record<string, SampleData>>;
   readonly songs: readonly string[];
   readonly cries: readonly string[];
+  /** Especies que usan el grito de otra (formas alternativas, CRY_* compartidos): especie -> fichero. */
+  readonly cryAliases?: Readonly<Record<string, string>>;
 }

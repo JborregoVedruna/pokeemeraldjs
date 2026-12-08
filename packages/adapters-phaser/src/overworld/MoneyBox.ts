@@ -1,22 +1,58 @@
+import { text as tr } from '@pokejs/core';
 import Phaser from 'phaser';
 import { DEPTH } from '../constants';
+import { measureText } from '../gba/GbaFonts';
+import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
+import { moneyString, rightAligned } from '../gba/MoneyText';
 
-const FONT = { fontFamily: 'monospace', fontSize: '10px', color: '#1d1d2b' } as const;
+export type MoneyBoxKind = 'money' | 'coins' | 'powder';
 
-/** Ventana de dinero (arriba a la izquierda), como en las tiendas del original. */
+/**
+ * Las ventanas de cantidades del original sobre el mapa:
+ * - dinero (DrawMoneyBox de money.c): ventana 1,1 de 10×2, etiqueta MONEY (sprite) y "¥cantidad" en x=26;
+ * - fichas (ShowCoinsWindow de coins.c): ventana 2,7 de 8×2, "cantidad COINS" alineado a la derecha en 64;
+ * - polvo de bayas (DisplayBerryPowderVendorMenu): ventana 1,1 de 7×4, POWDER y la cantidad en 26,17.
+ */
 export class MoneyBox {
-  private readonly bg: Phaser.GameObjects.Rectangle;
-  private readonly text: Phaser.GameObjects.Text;
+  private objects: { destroy(): void }[] = [];
 
-  /** `label` y `unit`: DINERO/₽ o, para las fichas del Casino, FICHAS sin unidad; `y` por si van las dos. */
-  constructor(scene: Phaser.Scene, private readonly label = 'DINERO', private readonly unit = '₽', y = 4) {
-    this.bg = scene.add.rectangle(4, y, 64, 28, 0xf8f8f0).setOrigin(0).setStrokeStyle(2, 0x5a5a8a).setScrollFactor(0).setDepth(DEPTH.ui + 25).setVisible(false);
-    this.text = scene.add.text(10, y + 4, '', { ...FONT, lineSpacing: 2 }).setScrollFactor(0).setDepth(DEPTH.ui + 26).setVisible(false);
-  }
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly kind: MoneyBoxKind = 'money',
+    private readonly depth: number = DEPTH.ui + 25,
+    private readonly origin: { left: number; top: number } = kind === 'coins' ? { left: 2, top: 7 } : { left: 1, top: 1 },
+  ) {}
 
   show(amount: number | null): void {
-    const visible = amount !== null;
-    this.bg.setVisible(visible);
-    this.text.setVisible(visible).setText(visible ? `${this.label}\n${amount.toLocaleString('es-ES')}${this.unit}` : '');
+    for (const o of this.objects) o.destroy();
+    this.objects = [];
+    if (amount === null) return;
+    const { scene, depth } = this;
+    const { left, top } = this.origin;
+    const add = <T extends { destroy(): void }>(o: T): T => {
+      this.objects.push(o);
+      return o;
+    };
+    const put = (x: number, y: number, value: string): GbaText => add(new GbaText(scene, x, y, value, { colors: TEXT_COLORS.dark }).setDepth(depth + 1).setScrollFactor(0));
+    if (this.kind === 'money') {
+      add(new GbaWindow(scene, { left, top, width: 10, height: 2 }, { depth }));
+      // AddMoneyLabelObject((8 * x) + 19, (8 * y) + 11) con x, y = la esquina del marco.
+      if (scene.textures.exists('gba:money_label')) add(scene.add.image((left - 1) * 8 + 19, (top - 1) * 8 + 11, 'gba:money_label').setDepth(depth + 2).setScrollFactor(0));
+      const m = moneyString(amount);
+      put(left * 8 + m.x, top * 8 + 1, m.text);
+    } else if (this.kind === 'coins') {
+      add(new GbaWindow(scene, { left, top, width: 8, height: 2 }, { depth }));
+      const value = tr('gText_Coins', { STR_VAR_1: rightAligned(amount, 4) });
+      put(left * 8 + 64 - measureText('normal', value), top * 8 + 1, value);
+    } else {
+      add(new GbaWindow(scene, { left, top, width: 7, height: 4 }, { depth }));
+      put(left * 8, top * 8 + 1, tr('gText_Powder'));
+      put(left * 8 + 26, top * 8 + 17, rightAligned(amount, 5));
+    }
+  }
+
+  destroy(): void {
+    this.show(null);
   }
 }

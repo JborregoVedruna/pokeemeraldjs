@@ -5,9 +5,19 @@
     "description": "Powers up same-type moves."
   },
   {
+    "id": "aerilate",
+    "name": "Aerilate",
+    "description": "Normal moves become Flying."
+  },
+  {
     "id": "aftermath",
     "name": "Aftermath",
     "description": "Fainting damages the foe."
+  },
+  {
+    "id": "air_lock",
+    "name": "Air Lock",
+    "description": "Negates weather effects."
   },
   {
     "id": "analytic",
@@ -20,6 +30,11 @@
     "description": "Maxes Attack when crit."
   },
   {
+    "id": "anger_shell",
+    "name": "Anger Shell",
+    "description": "Changes stats at half HP."
+  },
+  {
     "id": "anticipation",
     "name": "Anticipation",
     "description": "Senses dangerous moves."
@@ -30,9 +45,74 @@
     "description": "Prevents foes from fleeing."
   },
   {
+    "id": "armor_tail",
+    "name": "Armor Tail",
+    "description": "Allies block priority moves."
+  },
+  {
+    "id": "aroma_veil",
+    "name": "Aroma Veil",
+    "description": "Allies can't be move-bound."
+  },
+  {
+    "id": "as_one_ice_rider",
+    "name": "As One",
+    "description": "Unnerve and Chilling Neigh."
+  },
+  {
+    "id": "as_one_shadow_rider",
+    "name": "As One",
+    "description": "Unnerve and Grim Neigh."
+  },
+  {
+    "id": "aura_break",
+    "name": "Aura Break",
+    "description": "Reverses Aura Abilities."
+  },
+  {
+    "id": "aura_guard",
+    "name": "Aura Guard",
+    "description": "Unimplemented."
+  },
+  {
+    "id": "bad_dreams",
+    "name": "Bad Dreams",
+    "description": "Damages sleeping foes."
+  },
+  {
+    "id": "ball_fetch",
+    "name": "Ball Fetch",
+    "description": "Fetches first failed Ball."
+  },
+  {
+    "id": "battery",
+    "name": "Battery",
+    "description": "Boosts ally's Sp. Atk."
+  },
+  {
     "id": "battle_armor",
     "name": "Battle Armor",
     "description": "Blocks critical hits."
+  },
+  {
+    "id": "battle_bond",
+    "name": "Battle Bond",
+    "description": "Changes form after a KO."
+  },
+  {
+    "id": "beads_of_ruin",
+    "name": "Beads of Ruin",
+    "description": "Reduces others' Sp. Def."
+  },
+  {
+    "id": "beast_boost",
+    "name": "Beast Boost",
+    "description": "Raises best stat after KOs."
+  },
+  {
+    "id": "berserk",
+    "name": "Berserk",
+    "description": "Boosts Sp. Atk at half HP."
   },
   {
     "id": "big_pecks",
@@ -43,6 +123,21 @@
     "id": "blaze",
     "name": "Blaze",
     "description": "Ups Fire moves at low HP."
+  },
+  {
+    "id": "bulletproof",
+    "name": "Bulletproof",
+    "description": "Blocks ball and bomb moves."
+  },
+  {
+    "id": "cheek_pouch",
+    "name": "Cheek Pouch",
+    "description": "Eating a Berry restores HP."
+  },
+  {
+    "id": "chilling_neigh",
+    "name": "Chilling Neigh",
+    "description": "Raises Attack after KOs."
   },
   {
     "id": "chlorophyll",
@@ -60,6 +155,21 @@
     "description": "Negates weather effects."
   },
   {
+    "id": "color_change",
+    "name": "Color Change",
+    "description": "Changes type to foe's move."
+  },
+  {
+    "id": "comatose",
+    "name": "Comatose",
+    "description": "Always drowsing."
+  },
+  {
+    "id": "commander",
+    "name": "Commander",
+    "description": "Commands from ally Dondozo."
+  },
+  {
     "id": "competitive",
     "name": "Competitive",
     "description": "Stat-lowering ups Sp. Atk."
@@ -73,6 +183,31 @@
     "id": "contrary",
     "name": "Contrary",
     "description": "Reverses stat changes."
+  },
+  {
+    "id": "corrosion",
+    "name": "Corrosion",
+    "description": "Can poison Steel & Poison."
+  },
+  {
+    "id": "costar",
+    "name": "Costar",
+    "description": "Copies ally's stat changes."
+  },
+  {
+    "id": "cotton_down",
+    "name": "Cotton Down",
+    "description": "Lowers others' Speed if hit."
+  },
+  {
+    "id": "cud_chew",
+    "name": "Cud Chew",
+    "description": "Eats Berry again next turn."
+  },
+  {
+    "id": "curious_medicine",
+    "name": "Curious Medicine",
+    "description": "Removes ally stat changes."
   },
   {
     "id": "cursed_body",
@@ -90,14 +225,64 @@
     "description": "Prevents self-destruction."
   },
   {
+    "id": "dancer",
+    "name": "Dancer",
+    "description": "Dances along with others."
+  },
+  {
+    "id": "dark_aura",
+    "name": "Dark Aura",
+    "description": "Ups all Dark-type moves."
+  },
+  {
+    "id": "dauntless_shield",
+    "name": "Dauntless Shield",
+    "description": "Ups Defense on entry once."
+  },
+  {
+    "id": "dazzling",
+    "name": "Dazzling",
+    "description": "Allies block priority moves."
+  },
+  {
+    "id": "defeatist",
+    "name": "Defeatist",
+    "description": "Halves offenses at half HP."
+  },
+  {
     "id": "defiant",
     "name": "Defiant",
     "description": "Stat-lowering ups Attack."
   },
   {
+    "id": "delta_stream",
+    "name": "Delta Stream",
+    "description": "Summons strong winds."
+  },
+  {
+    "id": "desolate_land",
+    "name": "Desolate Land",
+    "description": "Summons extreme sunlight."
+  },
+  {
+    "id": "disguise",
+    "name": "Disguise",
+    "description": "Shroud protects once."
+  },
+  {
     "id": "download",
     "name": "Download",
     "description": "Ups offense based on foe."
+  },
+  {
+    "id": "dragonize",
+    "name": "Dragonize",
+    "description": "Normal moves turn Dragon."
+  },
+  {
+    "id": "dragons_maw",
+    "name": "Dragon's Maw",
+    "description": "Ups Dragon-type moves."
   },
   {
     "id": "drizzle",
@@ -120,9 +305,59 @@
     "description": "Awakens twice as fast."
   },
   {
+    "id": "earth_eater",
+    "name": "Earth Eater",
+    "description": "Restores if hit by Ground."
+  },
+  {
+    "id": "eelevate",
+    "name": "Eelevate",
+    "description": "Levitate and Beast Boost."
+  },
+  {
     "id": "effect_spore",
     "name": "Effect Spore",
     "description": "Contact may psn/slp/par."
+  },
+  {
+    "id": "electric_surge",
+    "name": "Electric Surge",
+    "description": "Makes the field electrified."
+  },
+  {
+    "id": "electromorphosis",
+    "name": "Electromorphosis",
+    "description": "Becomes charged when hit."
+  },
+  {
+    "id": "embody_aspect_cornerstone_mask",
+    "name": "Embody Aspect",
+    "description": "Terastal raises Defense."
+  },
+  {
+    "id": "embody_aspect_hearthflame_mask",
+    "name": "Embody Aspect",
+    "description": "Terastal raises Attack."
+  },
+  {
+    "id": "embody_aspect_teal_mask",
+    "name": "Embody Aspect",
+    "description": "Terastal raises Speed."
+  },
+  {
+    "id": "embody_aspect_wellspring_mask",
+    "name": "Embody Aspect",
+    "description": "Terastal raises Sp. Def."
+  },
+  {
+    "id": "emergency_exit",
+    "name": "Emergency Exit",
+    "description": "Switches out at half HP."
+  },
+  {
+    "id": "fairy_aura",
+    "name": "Fairy Aura",
+    "description": "Ups all Fairy-type moves."
   },
   {
     "id": "filter",
@@ -130,14 +365,44 @@
     "description": "Weakens “supereffective”."
   },
   {
+    "id": "fire_mane",
+    "name": "Fire Mane",
+    "description": "Ups Fire-type moves."
+  },
+  {
     "id": "flame_body",
     "name": "Flame Body",
     "description": "May burn foe on contact."
   },
   {
+    "id": "flare_boost",
+    "name": "Flare Boost",
+    "description": "Boosts Sp. Atk if burned."
+  },
+  {
     "id": "flash_fire",
     "name": "Flash Fire",
     "description": "Powers up Fire if hit by it."
+  },
+  {
+    "id": "flower_gift",
+    "name": "Flower Gift",
+    "description": "Sun ups allies' Atk & Sp.Def."
+  },
+  {
+    "id": "flower_veil",
+    "name": "Flower Veil",
+    "description": "Mist for Grass-type allies."
+  },
+  {
+    "id": "fluffy",
+    "name": "Fluffy",
+    "description": "Halves contact, heat hurts."
+  },
+  {
+    "id": "forecast",
+    "name": "Forecast",
+    "description": "Changes with the weather."
   },
   {
     "id": "forewarn",
@@ -155,14 +420,79 @@
     "description": "Checks a foe's held item."
   },
   {
+    "id": "full_metal_body",
+    "name": "Full Metal Body",
+    "description": "Stats can't be lowered."
+  },
+  {
+    "id": "fur_coat",
+    "name": "Fur Coat",
+    "description": "Halves physical damage."
+  },
+  {
+    "id": "gale_wings",
+    "name": "Gale Wings",
+    "description": "Flying moves have priority."
+  },
+  {
+    "id": "galvanize",
+    "name": "Galvanize",
+    "description": "Normal moves turn Electric."
+  },
+  {
     "id": "gluttony",
     "name": "Gluttony",
     "description": "Eats Berries at half HP."
   },
   {
+    "id": "good_as_gold",
+    "name": "Good as Gold",
+    "description": "Immunity to status moves."
+  },
+  {
+    "id": "gooey",
+    "name": "Gooey",
+    "description": "Contact lowers foe's Speed."
+  },
+  {
+    "id": "gorilla_tactics",
+    "name": "Gorilla Tactics",
+    "description": "Ups Attack and locks move."
+  },
+  {
+    "id": "grass_pelt",
+    "name": "Grass Pelt",
+    "description": "Grassy Terrain ups Defense."
+  },
+  {
+    "id": "grassy_surge",
+    "name": "Grassy Surge",
+    "description": "Makes the field grassy."
+  },
+  {
+    "id": "grim_neigh",
+    "name": "Grim Neigh",
+    "description": "Raises Sp. Atk after KOs."
+  },
+  {
+    "id": "guard_dog",
+    "name": "Guard Dog",
+    "description": "Raises Atk if intimidated."
+  },
+  {
+    "id": "gulp_missile",
+    "name": "Gulp Missile",
+    "description": "Spits when hit after Dive."
+  },
+  {
     "id": "guts",
     "name": "Guts",
     "description": "Boosts Attack if statused."
+  },
+  {
+    "id": "hadron_engine",
+    "name": "Hadron Engine",
+    "description": "Electr. Surge & ups Sp. Atk."
   },
   {
     "id": "harvest",
@@ -175,14 +505,34 @@
     "description": "May cure ally's status."
   },
   {
+    "id": "heatproof",
+    "name": "Heatproof",
+    "description": "Halves Fire-type damage."
+  },
+  {
     "id": "heavy_metal",
     "name": "Heavy Metal",
     "description": "Doubles weight."
   },
   {
+    "id": "honey_gather",
+    "name": "Honey Gather",
+    "description": "May gather Honey."
+  },
+  {
+    "id": "hospitality",
+    "name": "Hospitality",
+    "description": "Restores ally's HP on entry."
+  },
+  {
     "id": "huge_power",
     "name": "Huge Power",
     "description": "Doubles Attack."
+  },
+  {
+    "id": "hunger_switch",
+    "name": "Hunger Switch",
+    "description": "Changes form every turn."
   },
   {
     "id": "hustle",
@@ -205,9 +555,24 @@
     "description": "HP recovery in hail or snow."
   },
   {
+    "id": "ice_face",
+    "name": "Ice Face",
+    "description": "Hail & snow renew free hit."
+  },
+  {
+    "id": "ice_scales",
+    "name": "Ice Scales",
+    "description": "Halves special damage."
+  },
+  {
     "id": "illuminate",
     "name": "Illuminate",
     "description": "Accuracy can't be lowered."
+  },
+  {
+    "id": "illusion",
+    "name": "Illusion",
+    "description": "Disguises as a partner."
   },
   {
     "id": "immunity",
@@ -225,6 +590,11 @@
     "description": "Passes through barriers."
   },
   {
+    "id": "innards_out",
+    "name": "Innards Out",
+    "description": "Damages the foe if KO'd."
+  },
+  {
     "id": "inner_focus",
     "name": "Inner Focus",
     "description": "Prevents flinching."
@@ -238,6 +608,16 @@
     "id": "intimidate",
     "name": "Intimidate",
     "description": "Lowers foes' Atk on entry."
+  },
+  {
+    "id": "intrepid_sword",
+    "name": "Intrepid Sword",
+    "description": "Ups Attack on entry once."
+  },
+  {
+    "id": "iron_barbs",
+    "name": "Iron Barbs",
+    "description": "Damages foe on contact."
   },
   {
     "id": "iron_fist",
@@ -255,6 +635,11 @@
     "description": "Accuracy can't be lowered."
   },
   {
+    "id": "klutz",
+    "name": "Klutz",
+    "description": "Can't use held items."
+  },
+  {
     "id": "leaf_guard",
     "name": "Leaf Guard",
     "description": "Blocks status in sunlight."
@@ -263,6 +648,11 @@
     "id": "levitate",
     "name": "Levitate",
     "description": "Not hit by Ground attacks."
+  },
+  {
+    "id": "libero",
+    "name": "Libero",
+    "description": "Changes type to used move."
   },
   {
     "id": "light_metal",
@@ -280,9 +670,24 @@
     "description": "Prevents paralysis."
   },
   {
+    "id": "lingering_aroma",
+    "name": "Lingering Aroma",
+    "description": "Ability spreads on contact."
+  },
+  {
     "id": "liquid_ooze",
     "name": "Liquid Ooze",
     "description": "Damages HP-draining foes."
+  },
+  {
+    "id": "liquid_voice",
+    "name": "Liquid Voice",
+    "description": "Sound moves become Water."
+  },
+  {
+    "id": "long_reach",
+    "name": "Long Reach",
+    "description": "Moves don't make contact."
   },
   {
     "id": "magic_bounce",
@@ -293,6 +698,11 @@
     "id": "magic_guard",
     "name": "Magic Guard",
     "description": "Only damaged by attacks."
+  },
+  {
+    "id": "magician",
+    "name": "Magician",
+    "description": "Steals the foe's held item."
   },
   {
     "id": "magma_armor",
@@ -310,14 +720,54 @@
     "description": "Ups Defense if statused."
   },
   {
+    "id": "mega_launcher",
+    "name": "Mega Launcher",
+    "description": "Powers up pulse moves."
+  },
+  {
+    "id": "mega_sol",
+    "name": "Mega Sol",
+    "description": "Acts like under sun."
+  },
+  {
+    "id": "merciless",
+    "name": "Merciless",
+    "description": "Critical hits poisoned foes."
+  },
+  {
+    "id": "mimicry",
+    "name": "Mimicry",
+    "description": "Changes type on terrain."
+  },
+  {
+    "id": "minds_eye",
+    "name": "Mind's Eye",
+    "description": "Grants Foresight."
+  },
+  {
     "id": "minus",
     "name": "Minus",
     "description": "Ups Sp. Atk with Plus."
   },
   {
+    "id": "mirror_armor",
+    "name": "Mirror Armor",
+    "description": "Bounces stat-lowering."
+  },
+  {
+    "id": "misty_surge",
+    "name": "Misty Surge",
+    "description": "Makes the field misty."
+  },
+  {
     "id": "mold_breaker",
     "name": "Mold Breaker",
     "description": "Moves ignore Abilities."
+  },
+  {
+    "id": "moody",
+    "name": "Moody",
+    "description": "Stats change every turn."
   },
   {
     "id": "motor_drive",
@@ -335,9 +785,29 @@
     "description": "Reduces damage at full HP."
   },
   {
+    "id": "multitype",
+    "name": "Multitype",
+    "description": "Matches Plate or Z-Crystal."
+  },
+  {
+    "id": "mummy",
+    "name": "Mummy",
+    "description": "Ability spreads on contact."
+  },
+  {
+    "id": "mycelium_might",
+    "name": "Mycelium Might",
+    "description": "Status moves can't fail."
+  },
+  {
     "id": "natural_cure",
     "name": "Natural Cure",
     "description": "Heals status upon switch."
+  },
+  {
+    "id": "neuroforce",
+    "name": "Neuroforce",
+    "description": "Ups “supereffective” hits."
   },
   {
     "id": "neutralizing_gas",
@@ -360,6 +830,16 @@
     "description": "Blocks Attract and Taunt."
   },
   {
+    "id": "opportunist",
+    "name": "Opportunist",
+    "description": "Copies a foe's stat boost."
+  },
+  {
+    "id": "orichalcum_pulse",
+    "name": "Orichalcum Pulse",
+    "description": "Summons sun and ups Atk."
+  },
+  {
     "id": "overcoat",
     "name": "Overcoat",
     "description": "Blocks weather and powder."
@@ -375,6 +855,21 @@
     "description": "Prevents confusion."
   },
   {
+    "id": "parental_bond",
+    "name": "Parental Bond",
+    "description": "Parent & child each attack."
+  },
+  {
+    "id": "pastel_veil",
+    "name": "Pastel Veil",
+    "description": "Allies can't be poisoned."
+  },
+  {
+    "id": "perish_body",
+    "name": "Perish Body",
+    "description": "Foe faints in 3 turns if hit."
+  },
+  {
     "id": "pickpocket",
     "name": "Pickpocket",
     "description": "Steals foe's item if hit."
@@ -383,6 +878,11 @@
     "id": "pickup",
     "name": "Pickup",
     "description": "May pick up items."
+  },
+  {
+    "id": "piercing_drill",
+    "name": "Piercing Drill",
+    "description": "Contact evades protection."
   },
   {
     "id": "pixilate",
@@ -405,9 +905,29 @@
     "description": "May poison foe on contact."
   },
   {
+    "id": "poison_puppeteer",
+    "name": "Poison Puppeteer",
+    "description": "Poisoning also confuses."
+  },
+  {
     "id": "poison_touch",
     "name": "Poison Touch",
     "description": "Contact moves may poison."
+  },
+  {
+    "id": "power_construct",
+    "name": "Power Construct",
+    "description": "Changes Forme at half HP."
+  },
+  {
+    "id": "power_of_alchemy",
+    "name": "Power Of Alchemy",
+    "description": "Copies fainted ally Ability."
+  },
+  {
+    "id": "power_spot",
+    "name": "Power Spot",
+    "description": "Powers up ally's moves."
   },
   {
     "id": "prankster",
@@ -420,9 +940,64 @@
     "description": "Raises foe's PP usage."
   },
   {
+    "id": "primordial_sea",
+    "name": "Primordial Sea",
+    "description": "Summons heavy rain."
+  },
+  {
+    "id": "prism_armor",
+    "name": "Prism Armor",
+    "description": "Weakens “supereffective”."
+  },
+  {
+    "id": "propeller_tail",
+    "name": "Propeller Tail",
+    "description": "Ignores foes' move-drawing."
+  },
+  {
+    "id": "protean",
+    "name": "Protean",
+    "description": "Changes type to used move."
+  },
+  {
+    "id": "protosynthesis",
+    "name": "Protosynthesis",
+    "description": "Sunlight boosts best stat."
+  },
+  {
+    "id": "psychic_surge",
+    "name": "Psychic Surge",
+    "description": "Makes the field weird."
+  },
+  {
+    "id": "punk_rock",
+    "name": "Punk Rock",
+    "description": "Boosts and resists sound."
+  },
+  {
     "id": "pure_power",
     "name": "Pure Power",
     "description": "Doubles Attack."
+  },
+  {
+    "id": "purifying_salt",
+    "name": "Purifying Salt",
+    "description": "Guards from status & Ghost."
+  },
+  {
+    "id": "quark_drive",
+    "name": "Quark Drive",
+    "description": "Electr. field ups best stat."
+  },
+  {
+    "id": "queenly_majesty",
+    "name": "Queenly Majesty",
+    "description": "Allies block priority moves."
+  },
+  {
+    "id": "quick_draw",
+    "name": "Quick Draw",
+    "description": "Occasionally moves first."
   },
   {
     "id": "quick_feet",
@@ -440,9 +1015,19 @@
     "description": "Raises Speed when scared."
   },
   {
+    "id": "receiver",
+    "name": "Receiver",
+    "description": "Copies fainted ally Ability."
+  },
+  {
     "id": "reckless",
     "name": "Reckless",
     "description": "Powers up recoil moves."
+  },
+  {
+    "id": "refrigerate",
+    "name": "Refrigerate",
+    "description": "Normal moves become Ice."
   },
   {
     "id": "regenerator",
@@ -450,14 +1035,29 @@
     "description": "Restores HP upon switch."
   },
   {
+    "id": "ripen",
+    "name": "Ripen",
+    "description": "Doubles Berry effects."
+  },
+  {
     "id": "rivalry",
     "name": "Rivalry",
     "description": "Strong vs. opposite gender."
   },
   {
+    "id": "rks_system",
+    "name": "RKS System",
+    "description": "Matches held memory's type."
+  },
+  {
     "id": "rock_head",
     "name": "Rock Head",
     "description": "Prevents recoil damage."
+  },
+  {
+    "id": "rocky_payload",
+    "name": "Rocky Payload",
+    "description": "Powers up Rock-type moves."
   },
   {
     "id": "rough_skin",
@@ -480,6 +1080,16 @@
     "description": "Ups Speed in a sandstorm."
   },
   {
+    "id": "sand_spit",
+    "name": "Sand Spit",
+    "description": "Summons a sandstorm if hit."
+  },
+  {
+    "id": "sand_stream",
+    "name": "Sand Stream",
+    "description": "Summons a sandstorm."
+  },
+  {
     "id": "sand_veil",
     "name": "Sand Veil",
     "description": "Ups evasion in a sandstorm."
@@ -490,14 +1100,39 @@
     "description": "Ups Attack if hit by Grass."
   },
   {
+    "id": "schooling",
+    "name": "Schooling",
+    "description": "Forms a school at high HP."
+  },
+  {
     "id": "scrappy",
     "name": "Scrappy",
     "description": "Normal & Fight. hit Ghosts."
   },
   {
+    "id": "screen_cleaner",
+    "name": "Screen Cleaner",
+    "description": "Nullifies barriers on entry."
+  },
+  {
+    "id": "seed_sower",
+    "name": "Seed Sower",
+    "description": "Makes field grassy if hit."
+  },
+  {
     "id": "serene_grace",
     "name": "Serene Grace",
     "description": "Promotes added effects."
+  },
+  {
+    "id": "shadow_shield",
+    "name": "Shadow Shield",
+    "description": "Reduces damage at full HP."
+  },
+  {
+    "id": "shadow_tag",
+    "name": "Shadow Tag",
+    "description": "Prevents the foes' escape."
   },
   {
     "id": "sharpness",
@@ -525,9 +1160,29 @@
     "description": "Blocks foes' added effects."
   },
   {
+    "id": "shields_down",
+    "name": "Shields Down",
+    "description": "Shell breaks at half HP."
+  },
+  {
+    "id": "simple",
+    "name": "Simple",
+    "description": "Doubles stat changes."
+  },
+  {
     "id": "skill_link",
     "name": "Skill Link",
     "description": "Maxes multistrike hits."
+  },
+  {
+    "id": "slow_start",
+    "name": "Slow Start",
+    "description": "Takes 5 turns to get going."
+  },
+  {
+    "id": "slush_rush",
+    "name": "Slush Rush",
+    "description": "Ups Speed in hail or snow."
   },
   {
     "id": "sniper",
@@ -540,6 +1195,11 @@
     "description": "Ups evasion in hail or snow."
   },
   {
+    "id": "snow_warning",
+    "name": "Snow Warning",
+    "description": "Summons snow in battle."
+  },
+  {
     "id": "solar_power",
     "name": "Solar Power",
     "description": "Sunlight boosts, but hurts."
@@ -548,6 +1208,11 @@
     "id": "solid_rock",
     "name": "Solid Rock",
     "description": "Weakens “supereffective”."
+  },
+  {
+    "id": "soul_heart",
+    "name": "Soul-Heart",
+    "description": "Others fainting ups Sp. Atk."
   },
   {
     "id": "soundproof",
@@ -560,9 +1225,34 @@
     "description": "Speed raises every turn."
   },
   {
+    "id": "spicy_spray",
+    "name": "Spicy Spray",
+    "description": "Burns the foe when damaged."
+  },
+  {
+    "id": "stakeout",
+    "name": "Stakeout",
+    "description": "Stronger on foe's switch in."
+  },
+  {
     "id": "stall",
     "name": "Stall",
     "description": "Always last to use moves."
+  },
+  {
+    "id": "stalwart",
+    "name": "Stalwart",
+    "description": "Ignores foes' move-drawing."
+  },
+  {
+    "id": "stamina",
+    "name": "Stamina",
+    "description": "Raises Defense when hit."
+  },
+  {
+    "id": "stance_change",
+    "name": "Stance Change",
+    "description": "Swaps Forme as it battles."
   },
   {
     "id": "static",
@@ -575,6 +1265,21 @@
     "description": "Flinching raises Speed."
   },
   {
+    "id": "steam_engine",
+    "name": "Steam Engine",
+    "description": "Fire & Water hits up Speed."
+  },
+  {
+    "id": "steelworker",
+    "name": "Steelworker",
+    "description": "Ups Steel-type moves."
+  },
+  {
+    "id": "steely_spirit",
+    "name": "Steely Spirit",
+    "description": "Ups allies' Steel moves."
+  },
+  {
     "id": "stench",
     "name": "Stench",
     "description": "Moves may cause flinching."
@@ -585,9 +1290,44 @@
     "description": "Held item can't be removed."
   },
   {
+    "id": "storm_drain",
+    "name": "Storm Drain",
+    "description": "Draws Water to up Sp. Atk."
+  },
+  {
+    "id": "strong_jaw",
+    "name": "Strong Jaw",
+    "description": "Boosts biting moves."
+  },
+  {
     "id": "sturdy",
     "name": "Sturdy",
     "description": "Negates 1-hit KO attacks."
+  },
+  {
+    "id": "suction_cups",
+    "name": "Suction Cups",
+    "description": "Can't be forced to switch."
+  },
+  {
+    "id": "super_luck",
+    "name": "Super Luck",
+    "description": "Raises critical-hit ratio."
+  },
+  {
+    "id": "supersweet_syrup",
+    "name": "Supersweet Syrup",
+    "description": "Lowers foes' evasion once."
+  },
+  {
+    "id": "supreme_overlord",
+    "name": "Supreme Overlord",
+    "description": "Fainted partners up power."
+  },
+  {
+    "id": "surge_surfer",
+    "name": "Surge Surfer",
+    "description": "Electric Terrain ups Speed."
   },
   {
     "id": "swarm",
@@ -595,9 +1335,24 @@
     "description": "Ups Bug moves at low HP."
   },
   {
+    "id": "sweet_veil",
+    "name": "Sweet Veil",
+    "description": "Protects allies from sleep."
+  },
+  {
     "id": "swift_swim",
     "name": "Swift Swim",
     "description": "Boosts Speed in rain."
+  },
+  {
+    "id": "sword_of_ruin",
+    "name": "Sword of Ruin",
+    "description": "Reduces others' Defense."
+  },
+  {
+    "id": "symbiosis",
+    "name": "Symbiosis",
+    "description": "Passes held item to ally."
   },
   {
     "id": "synchronize",
@@ -605,9 +1360,19 @@
     "description": "Passes on brn/par/psn."
   },
   {
+    "id": "tablets_of_ruin",
+    "name": "Tablets of Ruin",
+    "description": "Reduces others' Attack."
+  },
+  {
     "id": "tangled_feet",
     "name": "Tangled Feet",
     "description": "Boosts evasion if confused."
+  },
+  {
+    "id": "tangling_hair",
+    "name": "Tangling Hair",
+    "description": "Contact lowers foe's Speed."
   },
   {
     "id": "technician",
@@ -618,6 +1383,31 @@
     "id": "telepathy",
     "name": "Telepathy",
     "description": "Dodges ally's attacks."
+  },
+  {
+    "id": "tera_shell",
+    "name": "Tera Shell",
+    "description": "Resists all types at full HP."
+  },
+  {
+    "id": "tera_shift",
+    "name": "Tera Shift",
+    "description": "Changes form on entry."
+  },
+  {
+    "id": "teraform_zero",
+    "name": "Teraform Zero",
+    "description": "Zeroes weather and terrain."
+  },
+  {
+    "id": "teravolt",
+    "name": "Teravolt",
+    "description": "Moves ignore Abilities."
+  },
+  {
+    "id": "thermal_exchange",
+    "name": "Thermal Exchange",
+    "description": "Ups Attack if hit by Fire."
   },
   {
     "id": "thick_fat",
@@ -635,9 +1425,24 @@
     "description": "Ups Water moves at low HP."
   },
   {
+    "id": "tough_claws",
+    "name": "Tough Claws",
+    "description": "Powers up contact moves."
+  },
+  {
     "id": "toxic_boost",
     "name": "Toxic Boost",
     "description": "Boosts Attack if poisoned."
+  },
+  {
+    "id": "toxic_chain",
+    "name": "Toxic Chain",
+    "description": "Attacks may badly poison."
+  },
+  {
+    "id": "toxic_debris",
+    "name": "Toxic Debris",
+    "description": "Lays poison spikes if hit."
   },
   {
     "id": "trace",
@@ -645,9 +1450,24 @@
     "description": "Copies a foe's Ability."
   },
   {
+    "id": "transistor",
+    "name": "Transistor",
+    "description": "Ups Electric-type moves."
+  },
+  {
+    "id": "triage",
+    "name": "Triage",
+    "description": "Healing moves have priority."
+  },
+  {
     "id": "truant",
     "name": "Truant",
     "description": "Moves only every two turns."
+  },
+  {
+    "id": "turboblaze",
+    "name": "Turboblaze",
+    "description": "Moves ignore Abilities."
   },
   {
     "id": "unaware",
@@ -665,6 +1485,21 @@
     "description": "Foes can't eat Berries."
   },
   {
+    "id": "unseen_fist",
+    "name": "Unseen Fist",
+    "description": "Contact evades protection."
+  },
+  {
+    "id": "vessel_of_ruin",
+    "name": "Vessel of Ruin",
+    "description": "Reduces others' Sp. Atk."
+  },
+  {
+    "id": "victory_star",
+    "name": "Victory Star",
+    "description": "Boosts allies' accuracy."
+  },
+  {
     "id": "vital_spirit",
     "name": "Vital Spirit",
     "description": "Prevents sleep."
@@ -675,9 +1510,24 @@
     "description": "Restores if hit by Electric."
   },
   {
+    "id": "wandering_spirit",
+    "name": "Wandering Spirit",
+    "description": "Swaps Abilities on contact."
+  },
+  {
     "id": "water_absorb",
     "name": "Water Absorb",
     "description": "Restores HP if hit by Water."
+  },
+  {
+    "id": "water_bubble",
+    "name": "Water Bubble",
+    "description": "Guards from Fire and burns."
+  },
+  {
+    "id": "water_compaction",
+    "name": "Water Compaction",
+    "description": "Ups Defense if hit by Water."
   },
   {
     "id": "water_veil",
@@ -690,9 +1540,24 @@
     "description": "Hits change Def and Speed."
   },
   {
+    "id": "well_baked_body",
+    "name": "Well-Baked Body",
+    "description": "Ups Defense if hit by Fire."
+  },
+  {
     "id": "white_smoke",
     "name": "White Smoke",
     "description": "Stats can't be lowered."
+  },
+  {
+    "id": "wimp_out",
+    "name": "Wimp Out",
+    "description": "Switches out at half HP."
+  },
+  {
+    "id": "wind_power",
+    "name": "Wind Power",
+    "description": "Gets charged if hit by wind."
   },
   {
     "id": "wind_rider",
@@ -708,5 +1573,15 @@
     "id": "wonder_skin",
     "name": "Wonder Skin",
     "description": "May avoid status moves."
+  },
+  {
+    "id": "zen_mode",
+    "name": "Zen Mode",
+    "description": "Changes shape at half HP."
+  },
+  {
+    "id": "zero_to_hero",
+    "name": "Zero to Hero",
+    "description": "Changes form upon switch."
   }
 ]

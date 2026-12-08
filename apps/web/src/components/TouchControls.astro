@@ -20,10 +20,12 @@ const round = 'flex items-center justify-center rounded-full bg-white/15 text-wh
     ))}
     <div class="col-start-2 row-start-2 bg-white/15" aria-hidden="true"></div>
   </div>
-  <div class="pointer-events-auto absolute right-[max(1rem,env(safe-area-inset-right))] bottom-[max(2rem,env(safe-area-inset-bottom))] flex -rotate-[20deg] items-center gap-4 opacity-80">
+  <div class="pointer-events-auto absolute right-[max(1rem,env(safe-area-inset-right))] bottom-[max(2rem,env(safe-area-inset-bottom))] flex items-center gap-4 opacity-80">
     <button type="button" class:list={[round, 'size-14 translate-y-4 text-lg font-bold']} data-pad="b" aria-label="B">B</button>
     <button type="button" class:list={[round, 'size-14 -translate-y-2 text-lg font-bold']} data-pad="a" aria-label="A">A</button>
   </div>
+  <button type="button" class:list={[round, 'pointer-events-auto absolute top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] rounded-md px-6 py-1.5 text-sm font-bold opacity-80']} data-pad="l" aria-label="L">L</button>
+  <button type="button" class:list={[round, 'pointer-events-auto absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] rounded-md px-6 py-1.5 text-sm font-bold opacity-80']} data-pad="r" aria-label="R">R</button>
   <div class="pointer-events-auto absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 gap-4 text-[10px] uppercase tracking-widest opacity-80">
     <button type="button" class:list={[round, 'px-4 py-1.5']} data-pad="select">Select</button>
     <button type="button" class:list={[round, 'px-4 py-1.5']} data-pad="start">Start</button>

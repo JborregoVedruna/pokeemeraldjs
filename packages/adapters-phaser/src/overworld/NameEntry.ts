@@ -1,82 +1,171 @@
 import Phaser from 'phaser';
-import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
+import type { GameApplication } from '@pokejs/core';
+import { DEPTH, REGISTRY_KEYS, SCREEN_WIDTH } from '../constants';
 import type { PadButton } from '../input/VirtualPad';
+import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 
-const ROWS = ['ABCDEFGHIJ', 'KLMNOPQRST', 'UVWXYZ.,-!', 'abcdefghij', 'klmnopqrst', "uvwxyz?' ", '0123456789'] as const;
-const COLS = 10;
-const CELL = { w: 14, h: 12 } as const;
-const GRID = { x: (SCREEN_WIDTH - COLS * CELL.w) / 2, y: 40 } as const;
-/** Fila de botones bajo la rejilla: BORRAR y OK. */
-const ACTIONS = ['BORRAR', 'OK'] as const;
-const FONT = { fontFamily: 'monospace', fontSize: '10px', color: '#1d1d2b' } as const;
+/** Para quién es la pantalla (las plantillas de naming_screen.c). */
+export type NamingKind = 'player' | 'box' | 'mon' | 'walda' | 'code' | 'rival';
+
+/** Qué se nombra: el icono de la pantalla y el título. */
+export interface NamingTarget {
+  readonly kind: NamingKind;
+  /** Pokémon: la especie (su icono y su nombre en el título). */
+  readonly speciesId?: string;
+  readonly speciesName?: string;
+  readonly gender?: 'male' | 'female' | 'genderless';
+  /** Jugador: su sexo (el sprite que aparece). */
+  readonly playerGender?: 'male' | 'female';
+  /** Rutas (relativas a /assets) del icono a mostrar, si lo hay. */
+  readonly iconPath?: string;
+}
+
+/** naming_screen.json (layout) y naming_screen-en.json (textos) del pipeline. */
+interface NamingData {
+  readonly pages: readonly ('upper' | 'lower' | 'symbols')[];
+  readonly keyboard: Readonly<Record<string, { readonly rows: readonly string[]; readonly columns: number; readonly columnX: readonly number[] }>>;
+  readonly templates: Readonly<Record<string, { readonly maxChars: number; readonly icon: string; readonly genderIcon: boolean; readonly title: string }>>;
+  readonly sprites: {
+    readonly pageSwapFrame: { x: number; y: number };
+    readonly pageSwapLabel: { x: number; y: number };
+    readonly pageSwapButton: { x: number; y: number };
+    readonly backButton: { x: number; y: number };
+    readonly okButton: { x: number; y: number };
+    readonly cursor: { x: number; y: number };
+    readonly inputArrowY: number;
+    readonly underscoreY: number;
+    readonly icon: { x: number; y: number };
+  };
+}
+
+const KEY = (name: string): string => `naming:${name}`;
+const DATA_KEY = 'naming:data';
+const TEXT_KEY = 'naming:text';
+const IMAGES = [
+  'background', 'keyboard_upper', 'keyboard_lower', 'keyboard_symbols', 'page_swap_frame', 'back_button', 'ok_button', 'cursor',
+  'input_arrow', 'underscore', 'page_swap_button_upper', 'page_swap_button_lower', 'page_swap_button_others',
+  'page_swap_upper', 'page_swap_lower', 'page_swap_others',
+] as const;
+/** Etiqueta del botón de página: la de la página a la que se pasa (sPageToNextGfxId). */
+const NEXT_LABEL: Readonly<Record<string, string>> = { upper: 'lower', lower: 'others', symbols: 'upper' };
+/** sKeyRowToButtonRow: en la columna de botones, filas 0 → PÁGINA, 1-2 → ATRÁS, 3 → OK. */
+const BUTTON_ROW = [0, 1, 1, 2] as const;
+/** Colores de los textos (naming_screen.c): teclas blancas con sombra gris oscura, entrada y título en gris. */
+const KEY_COLORS: TextColors = { fg: 0xffffff, shadow: 0x626262 };
+/** Glifos de los textos de control ({A_BUTTON}…). */
+const GLYPHS: Readonly<Record<string, string>> = { DPAD_NONE: '✚', A_BUTTON: 'Ⓐ', B_BUTTON: 'Ⓑ', START_BUTTON: 'START', SELECT_BUTTON: 'SELECT' };
 
 /**
- * Pantalla de escribir nombre (motes): rejilla de letras manejable con la
- * cruceta y A (añadir) / B (borrar) / Start (aceptar), o escribiendo
- * directamente con el teclado físico (Intro acepta, Retroceso borra).
+ * Pantalla de nombre del original (naming_screen.c): el fondo y los tres teclados (MAYÚSCULAS, minúsculas,
+ * otros), el marco del botón de página, ATRÁS y OK, el cursor, la flecha y los guiones de la entrada, el icono
+ * de quien se nombra y el título. Cruceta mueve, A escribe (o pulsa el botón), B borra, SELECT cambia de
+ * página y START lleva el cursor a OK. Con el teclado físico también se escriben letras, números y signos.
  */
 export class NameEntry {
+  /** Carga (una vez) los datos y los gráficos de la pantalla. Devuelve false si no están. */
+  static async load(scene: Phaser.Scene): Promise<boolean> {
+    if (scene.cache.json.exists(DATA_KEY) && IMAGES.every((i) => scene.textures.exists(KEY(i)))) return true;
+    if (!scene.cache.json.exists(DATA_KEY)) {
+      const app = scene.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined;
+      const naming = await app?.queries.namingScreen();
+      if (!naming) return false;
+      scene.cache.json.add(DATA_KEY, naming.layout);
+      scene.cache.json.add(TEXT_KEY, naming.texts);
+    }
+    for (const i of IMAGES) if (!scene.textures.exists(KEY(i))) scene.load.image(KEY(i), `naming_screen/${i}.png`);
+    await new Promise<void>((resolve) => {
+      scene.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+      scene.load.start();
+    });
+    return scene.cache.json.exists(DATA_KEY) && scene.textures.exists(KEY('background'));
+  }
+
   private readonly objects: Phaser.GameObjects.GameObject[] = [];
-  private readonly cells: Phaser.GameObjects.Text[] = [];
-  private readonly field: Phaser.GameObjects.Text;
-  private readonly cursor: Phaser.GameObjects.Rectangle;
-  private row = 0;
-  private col = 0;
+  private readonly data: NamingData;
+  private readonly texts: Readonly<Record<string, string>>;
+  private readonly maxLength: number;
+  private page: 'upper' | 'lower' | 'symbols' = 'upper';
+  private x = 0;
+  private y = 0;
   private value: string;
   private resolve: ((value: string) => void) | null = null;
   private readonly onKey: (e: KeyboardEvent) => void;
+  private keyboardImage!: Phaser.GameObjects.Image;
+  private readonly keyLabels: GbaText[] = [];
+  private pageButton!: Phaser.GameObjects.Image;
+  private pageLabel!: Phaser.GameObjects.Image;
+  private readonly buttons: Phaser.GameObjects.Image[] = [];
+  private cursor!: Phaser.GameObjects.Image;
+  private readonly entry: GbaText[] = [];
+  private readonly underscores: Phaser.GameObjects.Image[] = [];
+  private arrow!: Phaser.GameObjects.Image;
+  private flash = 0;
+  private readonly timer: Phaser.Time.TimerEvent;
+  private readonly baseX: number;
 
-  constructor(private readonly scene: Phaser.Scene, prompt: string, initial: string, private readonly maxLength: number) {
-    this.value = initial.slice(0, maxLength);
+  constructor(private readonly scene: Phaser.Scene, target: NamingTarget, initial: string, maxLength: number) {
+    this.data = scene.cache.json.get(DATA_KEY) as NamingData;
+    this.texts = (scene.cache.json.get(TEXT_KEY) as Record<string, string> | undefined) ?? {};
+    const template = this.data.templates[target.kind] ?? this.data.templates['player'];
+    this.maxLength = Math.min(maxLength, template?.maxChars ?? maxLength);
+    // copyExistingString solo en la frase de Walda; el resto empieza vacío salvo que se pase un nombre.
+    this.value = initial.slice(0, this.maxLength);
+    // inputCharBaseXPos = (DISPLAY_WIDTH - maxChars * 8) / 2 + 6
+    this.baseX = (SCREEN_WIDTH - this.maxLength * 8) / 2 + 6;
+    const depth = DEPTH.ui + 20;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
       this.objects.push(o);
       return o;
     };
-    add(scene.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0xf8f8f0).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.ui + 20).setInteractive());
-    add(scene.add.text(8, 6, prompt, { ...FONT, fontStyle: 'bold' }).setScrollFactor(0).setDepth(DEPTH.ui + 21));
-    this.field = add(scene.add.text(8, 22, '', { ...FONT, fontSize: '11px' }).setScrollFactor(0).setDepth(DEPTH.ui + 21));
-    this.cursor = add(scene.add.rectangle(0, 0, CELL.w, CELL.h).setOrigin(0).setStrokeStyle(1, 0xe76f51).setScrollFactor(0).setDepth(DEPTH.ui + 21));
-    ROWS.forEach((chars, r) => {
-      [...chars.padEnd(COLS, ' ')].forEach((ch, c) => {
-        const cell = add(
-          scene.add
-            .text(GRID.x + c * CELL.w + 4, GRID.y + r * CELL.h + 1, ch, FONT)
-            .setScrollFactor(0)
-            .setDepth(DEPTH.ui + 21)
-            .setInteractive({ useHandCursor: true }),
-        );
-        cell.on('pointerdown', () => {
-          this.moveTo(r, c);
-          this.press();
-        });
-        this.cells.push(cell);
-      });
-    });
-    ACTIONS.forEach((label, i) => {
-      const button = add(
-        scene.add
-          .text(GRID.x + i * 76, GRID.y + ROWS.length * CELL.h + 6, label, { ...FONT, backgroundColor: '#e6e0c8', padding: { x: 6, y: 2 } })
-          .setScrollFactor(0)
-          .setDepth(DEPTH.ui + 21)
-          .setInteractive({ useHandCursor: true }),
-      );
-      button.on('pointerdown', () => {
-        this.moveTo(ROWS.length, i);
-        this.press();
-      });
+    const img = (name: string, x: number, y: number, d = depth + 1) => add(this.scene.add.image(x, y, KEY(name)).setScrollFactor(0).setDepth(d));
+    add(scene.add.image(0, 0, KEY('background')).setOrigin(0).setScrollFactor(0).setDepth(depth).setInteractive());
+    this.keyboardImage = add(scene.add.image(0, 0, KEY('keyboard_upper')).setOrigin(0).setScrollFactor(0).setDepth(depth + 1));
+    const s = this.data.sprites;
+    // Marco y botón de página, ATRÁS y OK (sSubsprites_*: el origen es el centro del sprite).
+    img('page_swap_frame', s.pageSwapFrame.x, s.pageSwapFrame.y);
+    this.pageButton = img('page_swap_button_lower', s.pageSwapButton.x, s.pageSwapButton.y, depth + 2);
+    this.pageLabel = add(scene.add.image(s.pageSwapLabel.x - 12, s.pageSwapLabel.y - 4, KEY('page_swap_lower')).setOrigin(0).setCrop(0, 0, 24, 8).setScrollFactor(0).setDepth(depth + 3));
+    this.buttons.push(this.pageButton, img('back_button', s.backButton.x, s.backButton.y), img('ok_button', s.okButton.x, s.okButton.y));
+    this.cursor = add(scene.add.image(0, 0, KEY('cursor')).setCrop(0, 0, 16, 16).setScrollFactor(0).setDepth(depth + 4));
+    // Título (WIN_TEXT_ENTRY_BOX en la casilla 8,4) y controles (WIN_BANNER).
+    const title = (this.texts[template?.title ?? ''] ?? '').replace(/\{STR_VAR_1\}/g, target.speciesName ?? '');
+    add(new GbaText(scene, 64 + 8, 32 + 1, title, { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 2));
+    const controls = (this.texts['controls'] ?? '').replace(/\{(\w+)\}/g, (_m, code: string) => GLYPHS[code] ?? '');
+    // WIN_BANNER: FONT_SMALL en blanco con sombra gris oscura, alineado a la derecha.
+    const banner = add(new GbaText(scene, 0, 2, controls, { font: 'small', colors: KEY_COLORS }).setScrollFactor(0).setDepth(depth + 2));
+    banner.setX(SCREEN_WIDTH - 4 - banner.width);
+    // Icono de quien se nombra (sIconFunctions) y, si es un Pokémon, su sexo al final de la entrada.
+    if (target.iconPath && scene.textures.exists(`naming:icon:${target.iconPath}`)) {
+      add(scene.add.sprite(s.icon.x, s.icon.y, `naming:icon:${target.iconPath}`, 0).setScrollFactor(0).setDepth(depth + 2));
+    }
+    if (template?.genderIcon && target.gender && target.gender !== 'genderless') {
+      const symbol = target.gender === 'male' ? '♂' : '♀';
+      add(new GbaText(scene, this.baseX + this.maxLength * 8 + 2, 48, symbol, { colors: target.gender === 'male' ? TEXT_COLORS.blue : TEXT_COLORS.red }).setScrollFactor(0).setDepth(depth + 2));
+    }
+    // La entrada: una letra por casilla de 8 px, con su guion debajo y la flecha en la siguiente.
+    for (let i = 0; i < this.maxLength; i++) {
+      this.entry.push(add(new GbaText(scene, this.baseX + i * 8, 48, '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 2)));
+      this.underscores.push(img('underscore', this.baseX + i * 8 + 3 + 4, s.underscoreY + 4));
+    }
+    this.arrow = img('input_arrow', this.baseX + 4, s.inputArrowY + 4);
+    this.drawKeyboard();
+    // El cursor parpadea (SpriteCB_Cursor) y el botón elegido destella.
+    this.timer = scene.time.addEvent({
+      delay: 1000 / 30,
+      loop: true,
+      callback: () => {
+        this.flash = (this.flash + 1) % 32;
+        this.render();
+      },
     });
     this.onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') this.finish();
-      else if (e.key === 'Backspace') this.erase();
-      else if (e.key === 'ArrowUp') this.move(0, -1);
-      else if (e.key === 'ArrowDown') this.move(0, 1);
-      else if (e.key === 'ArrowLeft') this.move(-1, 0);
-      else if (e.key === 'ArrowRight') this.move(1, 0);
-      else if (e.key.length === 1) this.type(e.key);
+      // Solo las teclas que escriben; Intro, Retroceso y las demás siguen siendo sus botones (START, SELECT…).
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && /[\p{L}\p{N}.,!?'/\-♂♀…“”‘]/u.test(e.key)) this.type(e.key);
       else return;
       e.preventDefault();
+      e.stopImmediatePropagation();
     };
-    scene.input.keyboard?.on('keydown', this.onKey);
+    window.addEventListener('keydown', this.onKey, true);
     this.render();
   }
 
@@ -87,50 +176,82 @@ export class NameEntry {
     });
   }
 
-  /** Botones del mando (o teclas mapeadas que no son del teclado físico). */
+  /** Botones del mando. */
   handle(button: PadButton): void {
-    if (button === 'up') this.move(0, -1);
-    else if (button === 'down') this.move(0, 1);
-    else if (button === 'left') this.move(-1, 0);
-    else if (button === 'right') this.move(1, 0);
+    const columns = this.layout().columns;
+    if (button === 'up') this.y = (this.y + 3) % 4;
+    else if (button === 'down') this.y = (this.y + 1) % 4;
+    else if (button === 'left') this.x = this.x === 0 ? columns : this.x - 1;
+    else if (button === 'right') this.x = this.x >= columns ? 0 : this.x + 1;
     else if (button === 'a') this.press();
     else if (button === 'b') this.erase();
-    else if (button === 'start') this.finish();
+    else if (button === 'select') this.swapPage();
+    else if (button === 'start') this.x = columns;
+    if (button === 'start') this.y = 3;
+    this.render();
   }
 
   destroy(): void {
-    this.scene.input.keyboard?.off('keydown', this.onKey);
+    window.removeEventListener('keydown', this.onKey, true);
+    this.timer.remove();
     for (const o of this.objects) o.destroy();
     this.objects.length = 0;
   }
 
-  private move(dx: number, dy: number): void {
-    const rows = ROWS.length + 1;
-    const row = (this.row + dy + rows) % rows;
-    const cols = row === ROWS.length ? ACTIONS.length : COLS;
-    const col = dy !== 0 ? Math.min(this.col, cols - 1) : (this.col + dx + cols) % cols;
-    this.moveTo(row, col);
+  private layout() {
+    return this.data.keyboard[this.page] ?? { rows: [], columns: 8, columnX: [] };
   }
 
-  private moveTo(row: number, col: number): void {
-    this.row = row;
-    this.col = col;
-    this.render();
+  /** Las teclas de la página actual (sNamingScreenKeyboardText): cada una centrada en su columna. */
+  private drawKeyboard(): void {
+    for (const t of this.keyLabels) t.destroy();
+    this.keyLabels.length = 0;
+    this.keyboardImage.setTexture(KEY(`keyboard_${this.page}`));
+    const { rows, columnX, columns } = this.layout();
+    const s = this.data.sprites;
+    rows.forEach((row, r) => {
+      [...row].slice(0, columns).forEach((ch, c) => {
+        if (ch === ' ') return;
+        const t = new GbaText(this.scene, 0, s.cursor.y + r * 16 - 7, ch, { colors: KEY_COLORS }).setScrollFactor(0).setDepth(DEPTH.ui + 22);
+        t.setX((columnX[c] ?? 0) + s.cursor.x - Math.floor(t.width / 2));
+        this.keyLabels.push(t);
+        this.objects.push(t);
+      });
+    });
+    const next = NEXT_LABEL[this.page] ?? 'lower';
+    this.pageButton.setTexture(KEY(`page_swap_button_${next}`));
+    this.pageLabel.setTexture(KEY(`page_swap_${next}`)).setCrop(0, 0, 24, 8);
+  }
+
+  /** SELECT o el botón de página: mayúsculas → minúsculas → otros → mayúsculas (KBPAGE_*). */
+  private swapPage(): void {
+    const order = ['upper', 'lower', 'symbols'] as const;
+    this.page = order[(order.indexOf(this.page) + 1) % order.length] ?? 'upper';
+    this.x = Math.min(this.x, this.layout().columns);
+    this.drawKeyboard();
   }
 
   private press(): void {
-    if (this.row === ROWS.length) {
-      if (this.col === 0) this.erase();
+    const { rows, columns } = this.layout();
+    if (this.x === columns) {
+      const button = BUTTON_ROW[this.y] ?? 0;
+      if (button === 0) this.swapPage();
+      else if (button === 1) this.erase();
       else this.finish();
       return;
     }
-    const ch = ROWS[this.row]?.[this.col];
-    if (ch) this.type(ch);
+    const ch = rows[this.y]?.[this.x];
+    if (ch !== undefined) this.type(ch);
   }
 
   private type(ch: string): void {
     if (this.value.length >= this.maxLength) return;
     this.value += ch;
+    // Lleno: el cursor salta a OK (MainState_MoveToOKButton).
+    if (this.value.length >= this.maxLength) {
+      this.x = this.layout().columns;
+      this.y = 3;
+    }
     this.render();
   }
 
@@ -142,16 +263,24 @@ export class NameEntry {
   private finish(): void {
     const resolve = this.resolve;
     this.resolve = null;
-    resolve?.(this.value);
+    resolve?.(this.value.trimEnd());
   }
 
   private render(): void {
-    const blanks = '_'.repeat(Math.max(0, this.maxLength - this.value.length));
-    this.field.setText(`${this.value}${blanks}`);
-    if (this.row === ROWS.length) {
-      this.cursor.setPosition(GRID.x + this.col * 76 - 1, GRID.y + ROWS.length * CELL.h + 5).setSize(52, 16);
-    } else {
-      this.cursor.setPosition(GRID.x + this.col * CELL.w, GRID.y + this.row * CELL.h).setSize(CELL.w, CELL.h);
-    }
+    const { columns, columnX } = this.layout();
+    const s = this.data.sprites;
+    [...this.value.padEnd(this.maxLength, ' ')].forEach((ch, i) => this.entry[i]?.setText(ch === ' ' ? '' : ch));
+    const next = Math.min(this.value.length, this.maxLength - 1);
+    this.arrow.setX(this.baseX + next * 8 + 4).setVisible(this.value.length < this.maxLength);
+    // En la columna de botones el cursor se esconde y el botón destella.
+    const onButtons = this.x === columns;
+    this.cursor.setVisible(!onButtons);
+    if (!onButtons) this.cursor.setPosition((columnX[this.x] ?? 0) + s.cursor.x, s.cursor.y + this.y * 16).setAlpha(this.flash < 16 ? 1 : 0.6);
+    this.buttons.forEach((b, i) => {
+      const selected = onButtons && (BUTTON_ROW[this.y] ?? 0) === i;
+      // Task_UpdateButtonFlash: el botón elegido se aclara y oscurece.
+      if (selected && this.flash < 16) b.setTint(0xfff8b0);
+      else b.clearTint();
+    });
   }
 }

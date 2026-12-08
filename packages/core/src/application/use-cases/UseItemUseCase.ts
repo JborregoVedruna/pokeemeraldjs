@@ -1,8 +1,9 @@
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { ItemId, Pocket } from '../../domain/items/Item';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
-import { adjustFriendship } from '../../domain/pokemon/Friendship';
+import { itemFriendship, adjustFriendship } from '../../domain/pokemon/Friendship';
 import { calculateStats } from '../../domain/mechanics/StatCalculator';
+import { itemUseForm, withForm } from '../../domain/pokemon/FormChanges';
 import type { EvolutionService } from '../pokemon/EvolutionService';
 import { canLearnByMachine, teachMove } from '../../domain/pokemon/TeachMove';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
@@ -58,6 +59,8 @@ export class UseItemUseCase {
     const party = player.party;
     const index = party.findIndex((p) => p.uid === input.targetUid);
     const target = party[index];
+    // Con un huevo no se puede usar nada.
+    if (target?.data.isEgg) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
 
     // MT/MO: enseñar el movimiento (las MO y las MT reutilizables no se gastan).
     if (item.effect.kind === 'teach_move') {
@@ -99,6 +102,23 @@ export class UseItemUseCase {
       if (!used) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
       return this.consume(item.pocket, item.id, input.targetUid);
     }
+    // Meteorito y demás objetos de cambio de forma (FORM_CHANGE_ITEM_USE); los de importancia no se gastan.
+    if (effect.kind === 'form_change') {
+      if (!target) return err(domainError('item.no_target', 'Elige un POKéMON'));
+      const species = await this.data.getSpecies(target.data.speciesId);
+      const into = itemUseForm(species, item.id);
+      if (!into) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
+      const changed = PokemonInstance.create(withForm(target.data, species, await this.data.getSpecies(into)));
+      const withParty = player.withParty(party.map((p, i) => (i === index ? changed : p)));
+      if (!withParty.ok) return withParty;
+      this.session.player = withParty.value;
+      if (!item.reusable) return this.consume(item.pocket, item.id, input.targetUid);
+      this.events.publishAll([
+        { type: 'item.used', itemId: item.id, targetUid: input.targetUid, context: 'field' },
+        { type: 'party.changed', party: this.session.player.data.party },
+      ]);
+      return ok(undefined);
+    }
     switch (effect.kind) {
       case 'ev_boost': {
         if (!target) break;
@@ -123,20 +143,54 @@ export class UseItemUseCase {
         updated = target.with({ moves: target.data.moves.map((m, i) => (i === input.moveIndex ? { ...m, ppUps, pp: m.pp + gained } : m)) });
         break;
       }
-      case 'heal_hp':
-        if (!target || target.isFainted || target.currentHp === target.maxHp) break;
-        updated = target.restoreHp(effect.amount === 'full' ? target.maxHp : effect.amount);
+      case 'heal_hp': {
+        // Pociones, bebidas, Restaurar Todo (cura también el estado) y las hierbas (bajan la amistad).
+        if (!target || target.isFainted) break;
+        const kind = target.data.status.kind;
+        const cures = effect.cure !== undefined && kind !== 'none' && (effect.cure === 'all' || effect.cure.includes(kind));
+        if (target.currentHp === target.maxHp && !cures) break;
+        let next = target.restoreHp(effect.amount === 'full' ? target.maxHp : effect.fraction ? Math.floor(target.maxHp * effect.fraction) : effect.amount);
+        if (cures) next = next.cureStatus();
+        updated = effect.friendship ? PokemonInstance.create(itemFriendship(next.data, effect.friendship)) : next;
         break;
+      }
       case 'cure_status': {
         const kind = target?.data.status.kind;
         if (!target || kind === undefined || kind === 'none') break;
         if (effect.statuses === 'all' || effect.statuses.includes(kind)) updated = target.cureStatus();
+        if (updated && effect.friendship) updated = PokemonInstance.create(itemFriendship(updated.data, effect.friendship));
         break;
       }
-      case 'revive':
+      case 'revive': {
+        // Ceniza Sagrada: revive a todo el equipo.
+        if (effect.all) {
+          const revived = party.map((p) => (p.isFainted && !p.data.isEgg ? p.restoreHp(p.maxHp) : p));
+          if (revived.every((p, i) => p === party[i])) break;
+          const withAll = player.withParty(revived);
+          if (!withAll.ok) return withAll;
+          this.session.player = withAll.value;
+          return this.consume(item.pocket, item.id, input.targetUid);
+        }
         if (!target || !target.isFainted) break;
         updated = target.restoreHp(Math.max(1, Math.floor(target.maxHp * effect.hpFraction)));
+        if (effect.friendship) updated = PokemonInstance.create(itemFriendship(updated.data, effect.friendship));
         break;
+      }
+      case 'restore_pp': {
+        // Éter / Elixir (y Baya Zanama): a un movimiento o a todos.
+        if (!target) break;
+        const moves = await Promise.all(target.data.moves.map((m) => this.data.getMove(m.moveId)));
+        const restore = (i: number, m: (typeof target.data.moves)[number]) => {
+          const max = maxPp(moves[i]!, m.ppUps);
+          return { ...m, pp: effect.amount === 'full' ? max : Math.min(max, m.pp + effect.amount) };
+        };
+        const slots = effect.allMoves ? target.data.moves.map((_m, i) => i) : [input.moveIndex ?? -1];
+        if (!effect.allMoves && !target.data.moves[slots[0]!]) return err(domainError('item.choose_move', 'Elige un movimiento'));
+        const next = target.data.moves.map((m, i) => (slots.includes(i) ? restore(i, m) : m));
+        if (next.every((m, i) => m.pp === target.data.moves[i]!.pp)) break;
+        updated = target.with({ moves: next });
+        break;
+      }
       default:
         return err(domainError('item.not_implemented', `Efecto ${effect.kind} pendiente de implementar`));
     }

@@ -1,3 +1,4 @@
+import type { BattleEnvironment } from '../../../domain/battle/BattleEnvironment';
 import type { BattleState } from '../../../domain/battle/BattleTypes';
 import type { DomainEvent } from '../../../domain/events/DomainEvent';
 import type { PlayerState } from '../../../domain/player/PlayerState';
@@ -7,6 +8,8 @@ import type { InventoryData } from '../../../domain/items/Inventory';
 /** Datos del jugador que la escena de combate necesita para sus menús. */
 export interface BattleViewContext {
   readonly inventory: InventoryData;
+  /** Fondo del combate (BATTLE_ENVIRONMENT_*); solo al empezar. */
+  readonly environment?: BattleEnvironment;
 }
 
 export type RenderMode = 'boot' | 'overworld' | 'battle' | 'menu';

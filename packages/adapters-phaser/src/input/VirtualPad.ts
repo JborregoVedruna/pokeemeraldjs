@@ -1,5 +1,5 @@
 /** Botones de la consola. */
-export const PAD_BUTTONS = ['up', 'down', 'left', 'right', 'a', 'b', 'start', 'select'] as const;
+export const PAD_BUTTONS = ['up', 'down', 'left', 'right', 'a', 'b', 'l', 'r', 'start', 'select'] as const;
 export type PadButton = (typeof PAD_BUTTONS)[number];
 
 type Listener = (button: PadButton) => void;

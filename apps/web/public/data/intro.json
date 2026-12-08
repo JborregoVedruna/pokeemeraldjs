@@ -90,6 +90,235 @@
       ]
     }
   },
+  "movie": {
+    "music": {
+      "intro": "mus_intro",
+      "battle": "mus_intro_battle"
+    },
+    "sounds": {
+      "blast": "se_intro_blast"
+    },
+    "images": {
+      "s1_bg0": "intro/movie/s1_bg0.png",
+      "s1_bg1": "intro/movie/s1_bg1.png",
+      "s1_bg2": "intro/movie/s1_bg2.png",
+      "s1_bg3": "intro/movie/s1_bg3.png",
+      "s1_drop": "intro/movie/s1_drop.png",
+      "s1_ripple": "intro/movie/s1_ripple.png",
+      "s1_letters": "intro/movie/s1_letters.png",
+      "s1_logo": "intro/movie/s1_logo.png",
+      "s1_flygon": "intro/movie/s1_flygon.png",
+      "s1_sparkle": "intro/movie/s1_sparkle.png",
+      "s2_bg3": "intro/movie/s2_bg3.png",
+      "s2_bg2": "intro/movie/s2_bg2.png",
+      "s2_bg1": "intro/movie/s2_bg1.png",
+      "s2_tree_big": "intro/movie/s2_tree_big.png",
+      "s2_tree_mid": "intro/movie/s2_tree_mid.png",
+      "s2_tree_small": "intro/movie/s2_tree_small.png",
+      "s2_brendan": "intro/movie/s2_brendan.png",
+      "s2_may": "intro/movie/s2_may.png",
+      "s2_bicycle": "intro/movie/s2_bicycle.png",
+      "s2_flygon": "intro/movie/s2_flygon.png",
+      "s2_manectric": "intro/movie/s2_manectric.png",
+      "s2_torchic": "intro/movie/s2_torchic.png",
+      "s2_volbeat": "intro/movie/s2_volbeat.png",
+      "s3_pokeball": "intro/movie/s3_pokeball.png",
+      "s3_groudon": "intro/movie/s3_groudon.png",
+      "s3_groudon_bg": "intro/movie/s3_groudon_bg.png",
+      "s3_kyogre": "intro/movie/s3_kyogre.png",
+      "s3_kyogre_bg": "intro/movie/s3_kyogre_bg.png",
+      "s3_clouds_left": "intro/movie/s3_clouds_left.png",
+      "s3_clouds_right": "intro/movie/s3_clouds_right.png",
+      "s3_clouds_sun": "intro/movie/s3_clouds_sun.png",
+      "s3_rayquaza": "intro/movie/s3_rayquaza.png",
+      "s3_rayquaza_clouds": "intro/movie/s3_rayquaza_clouds.png",
+      "s3_lightning": "intro/movie/s3_lightning.png",
+      "s3_bubbles": "intro/movie/s3_bubbles.png",
+      "s3_rocks": "intro/movie/s3_rocks.png",
+      "s3_orb": "intro/movie/s3_orb.png"
+    },
+    "frames": {
+      "s1_drop": {
+        "width": 32,
+        "height": 32
+      },
+      "s1_letters": {
+        "width": 16,
+        "height": 16
+      },
+      "s1_sparkle": {
+        "width": 16,
+        "height": 16
+      },
+      "s2_brendan": {
+        "width": 64,
+        "height": 64
+      },
+      "s2_may": {
+        "width": 64,
+        "height": 64
+      },
+      "s2_bicycle": {
+        "width": 64,
+        "height": 32
+      },
+      "s2_manectric": {
+        "width": 64,
+        "height": 64
+      },
+      "s2_torchic": {
+        "width": 32,
+        "height": 32
+      },
+      "s2_volbeat": {
+        "width": 32,
+        "height": 32
+      },
+      "s3_lightning": {
+        "width": 32,
+        "height": 32
+      },
+      "s3_bubbles": {
+        "width": 16,
+        "height": 32
+      },
+      "s3_rocks": {
+        "width": 32,
+        "height": 32
+      }
+    },
+    "timers": {
+      "BIG_DROP_START": 76,
+      "LOGO_APPEAR": 128,
+      "LOGO_LETTERS_COLOR": 144,
+      "BIG_DROP_FALLS": 251,
+      "LOGO_BLEND_OUT": 256,
+      "LOGO_DISAPPEAR": 272,
+      "SMALL_DROP_1": 368,
+      "SMALL_DROP_2": 384,
+      "SPARKLES": 560,
+      "FLYGON_SILHOUETTE_APPEAR": 832,
+      "END_PAN_UP": 904,
+      "END_SCENE_1": 1007,
+      "START_SCENE_2": 1026,
+      "MANECTRIC_ENTER": 1088,
+      "PLAYER_DRIFT_BACK": 1109,
+      "MANECTRIC_RUN_CIRCULAR": 1168,
+      "PLAYER_MOVE_FORWARD": 1214,
+      "TORCHIC_ENTER": 1224,
+      "FLYGON_ENTER": 1394,
+      "PLAYER_MOVE_BACKWARD": 1398,
+      "PLAYER_HOLD_POSITION": 1576,
+      "PLAYER_EXIT": 1727,
+      "TORCHIC_SPEED_UP": 1735,
+      "TORCHIC_EXIT": 1856,
+      "END_SCENE_2": 1946,
+      "START_SCENE_3": 2068,
+      "POKEBALL_FADE": 28,
+      "START_LEGENDARIES": 43
+    },
+    "sparkleCoords": [
+      [
+        124,
+        40
+      ],
+      [
+        102,
+        30
+      ],
+      [
+        77,
+        30
+      ],
+      [
+        54,
+        15
+      ],
+      [
+        148,
+        9
+      ],
+      [
+        63,
+        28
+      ],
+      [
+        93,
+        40
+      ],
+      [
+        148,
+        32
+      ],
+      [
+        173,
+        41
+      ],
+      [
+        94,
+        20
+      ],
+      [
+        208,
+        38
+      ]
+    ]
+  },
+  "starter": {
+    "background": "intro/starter_bag.png",
+    "balls": "intro/starter_balls.png",
+    "circle": "intro/starter_circle.png",
+    "texts": {
+      "inTrouble": "PROF. BIRCH is in trouble!\\nRelease a POKéMON and rescue him!",
+      "confirm": "Do you choose this POKéMON?"
+    },
+    "ballCoords": [
+      [
+        60,
+        64
+      ],
+      [
+        120,
+        88
+      ],
+      [
+        180,
+        64
+      ]
+    ],
+    "cursorCoords": [
+      [
+        60,
+        32
+      ],
+      [
+        120,
+        56
+      ],
+      [
+        180,
+        32
+      ]
+    ],
+    "labelCoords": [
+      [
+        0,
+        9
+      ],
+      [
+        16,
+        10
+      ],
+      [
+        8,
+        4
+      ]
+    ],
+    "monPosition": [
+      120,
+      64
+    ]
+  },
   "truck": {
     "map": "InsideOfTruck",
     "sounds": {

@@ -26,6 +26,11 @@ export interface ActiveBattler {
   readonly volatiles: readonly VolatileStatus[];
   readonly turnsOnField: number;
   readonly lastMoveId: string | null;
+  /**
+   * Contadores y datos de los estados que se pierden al salir del campo (confusión, Atadura, Drenadoras, Sustituto,
+   * Otra Vez, Mofa…): clave -> número o texto.
+   */
+  readonly vol?: Readonly<Record<string, number | string>>;
 }
 
 export interface SideConditions {
@@ -37,6 +42,9 @@ export interface SideConditions {
   readonly spikesLayers: number;
   readonly toxicSpikesLayers: number;
   readonly stealthRock: boolean;
+  /** Velo Aurora y Red Viscosa (expansion). */
+  readonly auroraVeilTurns?: number;
+  readonly stickyWeb?: boolean;
 }
 
 export interface BattleSide {
@@ -45,13 +53,20 @@ export interface BattleSide {
   readonly active: readonly (ActiveBattler | null)[];
   readonly conditions: SideConditions;
   readonly trainer: Trainer | null;
+  /** Segundo entrenador del lado (BATTLE_TYPE_TWO_OPPONENTS) o compañero del jugador (BATTLE_TYPE_INGAME_PARTNER). */
+  readonly trainerB?: Trainer | null;
+  /**
+   * De quién es cada Pokémon del equipo (0 el primer entrenador, 1 el segundo), cuando el lado tiene dos: cada uno
+   * saca a los suyos en su hueco (0 el primero, 1 el segundo).
+   */
+  readonly owners?: readonly number[];
 }
 
 /** Acción elegida para un combatiente en la fase de selección. */
 export type BattleAction =
   | { readonly kind: 'fight'; readonly actor: BattlerRef; readonly moveSlot: number; readonly target: BattlerRef }
   | { readonly kind: 'switch'; readonly actor: BattlerRef; readonly partyIndex: number }
-  | { readonly kind: 'item'; readonly actor: BattlerRef; readonly itemId: ItemId; readonly targetPartyIndex: number | null }
+  | { readonly kind: 'item'; readonly actor: BattlerRef; readonly itemId: ItemId; readonly targetPartyIndex: number | null; /** Éter: el movimiento. */ readonly moveIndex?: number }
   | { readonly kind: 'run'; readonly actor: BattlerRef };
 
 /** Fases de la máquina de estados del combate. */
@@ -60,6 +75,8 @@ export type BattlePhase =
   | 'awaiting_actions'
   | 'resolving_turn'
   | 'awaiting_replacement'
+  /** Ida y Vuelta, Relevo…: el jugador elige quién entra a mitad de turno (BattleState.pending). */
+  | 'awaiting_switch'
   | 'awaiting_move_learn'
   | 'finished';
 
@@ -85,4 +102,15 @@ export interface BattleState {
   /** Combatientes que han participado contra cada rival (para repartir experiencia). */
   readonly participants: Readonly<Record<string, readonly PokemonUid[]>>;
   readonly outcome: BattleOutcome | null;
+  /** Id de entrenador del jugador (experiencia de los intercambiados). */
+  readonly playerTrainerId?: number;
+  /** Datos del campo que duran entre turnos (Deseo, Premonición, Día de Pago, Copión…): clave -> valor. */
+  readonly field?: Readonly<Record<string, number | string>>;
+  /** Turno a medias mientras el jugador elige quién entra (fase awaiting_switch): las acciones que faltan. */
+  readonly pending?: {
+    readonly actor: BattlerRef;
+    readonly batonPass: boolean;
+    readonly shedTail: boolean;
+    readonly remaining: readonly BattleAction[];
+  };
 }

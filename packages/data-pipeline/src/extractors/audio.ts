@@ -18,6 +18,8 @@ const ENGINE_SONGS = [
   'se_unlock',
   // Tiendas y PC (src/shop.c, src/player_pc.c, pokemon_storage_system.c).
   'se_shop', 'se_pc_on', 'se_pc_login', 'se_pc_off',
+  // Eclosión (egg_hatch.c): la música de la evolución, el crujido y el estallido del huevo, y la fanfarria.
+  'mus_evolution_intro', 'mus_evolution', 'se_egg_hatch', 'mus_evolved',
 ] as const;
 
 /**
@@ -64,8 +66,11 @@ export const audioExtractor: Extractor = {
     // Música y sonidos del comienzo (título, presentación de Birch, camión).
     const introFile = join(ctx.dataDir, 'intro.json');
     if (existsSync(introFile)) {
-      const intro = JSON.parse(readFileSync(introFile, 'utf8')) as { title: { music: string }; birch: { music: string }; truck: { sounds: Record<string, string> } };
-      for (const id of [intro.title.music, intro.birch.music, ...Object.values(intro.truck.sounds)]) if (id) wanted.add(id);
+      const intro = JSON.parse(readFileSync(introFile, 'utf8')) as {
+        title: { music: string }; birch: { music: string }; truck: { sounds: Record<string, string> };
+        movie?: { music: Record<string, string>; sounds: Record<string, string> };
+      };
+      for (const id of [intro.title.music, intro.birch.music, ...Object.values(intro.truck.sounds), ...Object.values(intro.movie?.music ?? {}), ...Object.values(intro.movie?.sounds ?? {})]) if (id) wanted.add(id);
     }
     const trainersFile = join(ctx.dataDir, 'trainers.json');
     if (existsSync(trainersFile)) {
@@ -133,20 +138,29 @@ export const audioExtractor: Extractor = {
       writeBinary(out, bytes);
     }
 
-    // 3) Gritos de las especies exportadas.
+    // 3) Gritos de las especies exportadas (por su cryId: las formas suelen usar el de su base).
     const cries: string[] = [];
+    const cryAliases: Record<string, string> = {};
     for (const species of [...ctx.state.exportedSpecies].sort()) {
-      const wav = `sound/direct_sound_samples/cries/${species}.wav`;
-      if (!existsSync(join(root, wav))) continue;
-      writeBinary(join(outDir, 'cries', `${species}.wav`), readBinary(root, wav));
-      cries.push(species);
+      const candidates = [ctx.state.speciesCries.get(species), species].filter((c): c is string => !!c);
+      const cry = candidates.find((c) => existsSync(join(root, `sound/direct_sound_samples/cries/${c}.wav`)));
+      if (!cry) {
+        warnings.push(`${species}: sin grito`);
+        continue;
+      }
+      if (!cries.includes(cry)) {
+        writeBinary(join(outDir, 'cries', `${cry}.wav`), readBinary(root, `sound/direct_sound_samples/cries/${cry}.wav`));
+        cries.push(cry);
+      }
+      if (cry !== species) cryAliases[species] = cry;
     }
+    cries.sort();
 
     for (const song of songs) {
       const out = join(outDir, 'songs', `${song.id}.json`);
       writeJson(out, song);
     }
-    const bank: AudioBank = { voicegroups, samples, songs: songs.map((s) => s.id), cries };
+    const bank: AudioBank = { voicegroups, samples, songs: songs.map((s) => s.id), cries, cryAliases };
     const bankFile = join(outDir, 'bank.json');
     writeJson(bankFile, bank);
     outputs.push(bankFile);

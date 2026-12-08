@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { encodeRgba } from '../lib/png';
+import { introMovieAssets } from '../lib/introMovie';
 import { PaletteRam, composeTilemap, crop, hstack, loadPalette, paletteMask, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
 
 /** Texto de una etiqueta `.string` de un .inc (varias líneas unidas, sin el `$`). */
@@ -82,6 +83,30 @@ export const introExtractor: Extractor = {
     };
     for (const [k, v] of Object.entries(texts)) if (!v) warnings.push(`Falta el texto de Birch ${k}`);
 
+    // ---- Elección del inicial (starter_choose.c): la mochila de Birch sobre la hierba (BG2 sobre BG3),
+    // las Poké Balls y la mano (pokeball_selection.png: bola, bola inclinada a un lado y al otro, mano)
+    // y el círculo blanco que hay detrás del Pokémon elegido.
+    const sc = (p: string): string => g(`starter_choose/${p}`);
+    const starterRam = new PaletteRam().load(loadPalette(sc('tiles.png')), 0);
+    const grass = composeTilemap({ tiles: sc('tiles.png'), map: sc('birch_grass.bin'), palette: starterRam, widthTiles: 30, heightTiles: 20 });
+    const bag = composeTilemap({ tiles: sc('tiles.png'), map: sc('birch_bag.bin'), palette: starterRam, widthTiles: 30, heightTiles: 20, transparentZero: true });
+    for (let i = 0; i < bag.rgba.length; i += 4) if ((bag.rgba[i + 3] ?? 0) > 0) grass.rgba.set(bag.rgba.subarray(i, i + 4), i);
+    const starterBg = save('starter_bag.png', grass);
+    const starterBalls = save('starter_balls.png', spriteRgba(sc('pokeball_selection.png')));
+    const starterCircle = save('starter_circle.png', spriteRgba(sc('starter_circle.png')));
+    const strings = source.read('src/strings.c');
+    const cString = (name: string): string => new RegExp(`${name}\\[\\]\\s*=\\s*_\\("([^"]*)"\\)`).exec(strings)?.[1] ?? '';
+
+    // ---- Película de introducción (intro.c): imágenes, tiempos (TIMER_*) y posiciones de los destellos.
+    const movie = introMovieAssets(source.root);
+    const movieImages: Record<string, string> = {};
+    for (const [name, img] of Object.entries(movie.images)) movieImages[name] = save(`movie/${name}.png`, img);
+    const introC = source.read('src/intro.c');
+    const timers: Record<string, number> = {};
+    for (const m of introC.matchAll(/#define\s+TIMER_(\w+)\s+(\d+)/g)) timers[m[1] ?? ''] = Number(m[2]);
+    const sparkleCoords = [...(/sSparkleCoords\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(introC)?.[1] ?? '').matchAll(/\{\s*(\d+)\s*,\s*(\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+    if (Object.keys(timers).length === 0) warnings.push('Sin tiempos de la película de introducción');
+
     const labels = source.read('include/constants/metatile_labels.h');
     const metatile = (name: string): number => Number(new RegExp(`METATILE_InsideOfTruck_${name}\\s+(0x[0-9A-Fa-f]+)`).exec(labels)?.[1] ?? 0);
     const data = {
@@ -97,6 +122,25 @@ export const introExtractor: Extractor = {
         music: 'mus_route122',
         texts,
         presetNames: { male: names('sMalePresetNames'), female: names('sFemalePresetNames') },
+      },
+      movie: {
+        music: { intro: 'mus_intro', battle: 'mus_intro_battle' },
+        sounds: { blast: 'se_intro_blast' },
+        images: movieImages,
+        frames: movie.frames,
+        timers,
+        sparkleCoords,
+      },
+      // Elección del inicial (starter_choose.c): posiciones de las bolas, la mano y las etiquetas.
+      starter: {
+        background: starterBg,
+        balls: starterBalls,
+        circle: starterCircle,
+        texts: { inTrouble: cString('gText_BirchInTrouble'), confirm: cString('gText_ConfirmStarterChoice') },
+        ballCoords: [[60, 64], [120, 88], [180, 64]],
+        cursorCoords: [[60, 32], [120, 56], [180, 32]],
+        labelCoords: [[0, 9], [16, 10], [8, 4]],
+        monPosition: [120, 64],
       },
       // Camión de la mudanza (field_special_scene.c): sonidos y casillas de la puerta.
       truck: {

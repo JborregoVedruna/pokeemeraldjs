@@ -1,9 +1,11 @@
-import { VirtualPad, createPhaserGame, openMenu, playTruckIntro, setLastSlot } from '@pokejs/adapters-phaser';
+/// <reference types="vite/client" />
+import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, playTruckIntro, setLastSlot } from '@pokejs/adapters-phaser';
 import {
   InMemoryEventPublisher,
   MapId,
   SystemClock,
   createGameApplication,
+  registerTexts,
   type GameApplication,
   type IAudioPort,
   type IRendererPort,
@@ -60,6 +62,10 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     choose: (prompt, options, settings) => renderer?.choose(prompt, options, settings) ?? Promise.resolve(0),
     chooseFromList: (r) => renderer?.chooseFromList(r) ?? Promise.resolve(-1),
     chooseQuantity: (r) => renderer?.chooseQuantity(r) ?? Promise.resolve(0),
+    runMartBuy: (c) => renderer?.runMartBuy?.(c) ?? Promise.resolve(),
+    runMartSell: (c) => renderer?.runMartSell?.(c) ?? Promise.resolve(),
+    runPokemonStorage: (c) => renderer?.runPokemonStorage?.(c) ?? Promise.resolve(),
+    chooseFlyDestination: (r) => renderer?.chooseFlyDestination?.(r) ?? Promise.resolve(-1),
     showMoney: (a) => renderer?.showMoney(a) ?? Promise.resolve(),
     showCoins: (a) => renderer?.showCoins(a) ?? Promise.resolve(),
     showBerryPowder: (a) => renderer?.showBerryPowder(a) ?? Promise.resolve(),
@@ -71,6 +77,8 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     playRoulette: (g, v) => renderer?.playRoulette(g, v) ?? Promise.resolve(),
     playFishing: (p, t) => renderer?.playFishing(p, t) ?? Promise.resolve(p.bite ? 'hooked' : 'no_nibble'),
     composeEasyChat: (r) => renderer?.composeEasyChat(r) ?? Promise.resolve(null),
+    chooseStarter: (s) => renderer?.chooseStarter?.(s) ?? Promise.resolve(0),
+    playEggHatch: (s, shiny, p) => renderer?.playEggHatch?.(s, shiny, p) ?? Promise.resolve(),
     moveObject: (t, steps) => renderer?.moveObject(t, steps) ?? Promise.resolve(),
     setObjectVisible: (t, v, e) => renderer?.setObjectVisible(t, v, e) ?? Promise.resolve(),
     setObjectPosition: (t, p, f) => renderer?.setObjectPosition(t, p, f) ?? Promise.resolve(),
@@ -87,7 +95,13 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
 
   const data = new FetchDataRepository(`${baseUrl}data/`);
   const random = createBrowserRandom();
-  const [{ services, catalog }, storage] = await Promise.all([loadDomainServices(data, random), openSaveStorage()]);
+  const [{ services, catalog }, storage, strings] = await Promise.all([
+    loadDomainServices(data, random),
+    openSaveStorage(),
+    data.getStrings().catch(() => ({})),
+  ]);
+  // Textos del original (strings-en.json) para todo el juego; los del motor ya vienen en core-en.json y ui-en.json.
+  registerTexts('en', strings);
   const app = createGameApplication(
     {
       renderer: lazyRenderer,
@@ -121,6 +135,21 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
   audioProxy.current = phaser.audio;
   bindTouchControls(document, pad);
 
+  // Desarrollo: ?save=<nombre> carga una de las partidas de packages/adapters-phaser/saves y se salta el título.
+  if (import.meta.env.DEV) {
+    const devSave = new URLSearchParams(location.search).get('save');
+    const files = import.meta.glob('../../../../packages/adapters-phaser/saves/*.json', { import: 'default' });
+    Object.assign(window, { pokejsSaves: Object.keys(files).map((f) => f.replace(/^.*\/(.*)\.json$/, '$1')) });
+    const loader = devSave ? Object.entries(files).find(([f]) => f.endsWith(`/${devSave}.json`))?.[1] : undefined;
+    if (devSave && !loader) console.error(`[pokejs] No existe la partida de pruebas "${devSave}". Hay: ${Object.keys(files).join(', ')}`);
+    if (loader) {
+      const imported = await app.commands.dispatch({ type: 'game.import_save', slot: 'pruebas', data: await loader() });
+      const loaded = imported.ok ? await app.commands.dispatch({ type: 'game.load', slot: 'pruebas' }) : imported;
+      if (loaded.ok) return app;
+      console.error('[pokejs] No se pudo cargar la partida de pruebas:', loaded.error.message);
+    }
+  }
+
   // Pantalla de título (dentro del canvas): continuar o partida nueva con la presentación.
   const choice = await openMenu(phaser.game, { kind: 'title' });
   if (choice.kind === 'continue') {
@@ -132,11 +161,13 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     console.error('[pokejs] No se pudo cargar la partida:', loaded.error.message);
   }
   const profile = await openMenu(phaser.game, { kind: 'newgame' });
+  // El mapa del camión no debe verse hasta que empiece su secuencia (negro desde el final de la presentación).
+  holdOverworldBlack(phaser.game);
   const started = await app.commands.dispatch({ type: 'game.new', options: newGameFor(profile) });
   if (!started.ok) console.error('[pokejs] No se pudo empezar la partida:', started.error.message);
   // El camión arranca, frena y abre la puerta (ExecuteTruckSequence).
   const intro = await app.queries.intro().catch(() => null);
-  if (started.ok && intro) await playTruckIntro(phaser.game, intro.truck);
+  await playTruckIntro(phaser.game, intro?.truck ?? null);
 
   return app;
 };

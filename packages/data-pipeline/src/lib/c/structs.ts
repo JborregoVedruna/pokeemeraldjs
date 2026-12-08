@@ -83,14 +83,15 @@ export const parseFields = (body: string): Map<string, string> => {
   for (const part of splitTopLevel(body)) {
     let start = -1;
     scan(part, (ch, i, depth) => {
-      if (depth === 0 && ch === '.' && /^\.\s*[A-Za-z_]\w*\s*=/.test(part.slice(i))) {
+      // Campos con nombre (.x = …) y anidados (.argument.twoTurnAttack = …, con la clave "argument.twoTurnAttack").
+      if (depth === 0 && ch === '.' && /^\.\s*[A-Za-z_][\w.]*\s*=/.test(part.slice(i))) {
         start = i;
         return true;
       }
       return undefined;
     });
     if (start < 0) continue;
-    const m = /^\.\s*([A-Za-z_]\w*)\s*=\s*([\s\S]*)$/.exec(part.slice(start));
+    const m = /^\.\s*([A-Za-z_][\w.]*)\s*=\s*([\s\S]*)$/.exec(part.slice(start));
     if (m?.[1]) fields.set(m[1], (m[2] ?? '').trim());
   }
   return fields;

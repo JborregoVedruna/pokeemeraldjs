@@ -8,9 +8,21 @@ export const ItemId = (value: string): ItemId => value as ItemId;
 export type Pocket = 'items' | 'poke_balls' | 'tm_hm' | 'berries' | 'key_items';
 
 export type ItemEffect =
-  | { readonly kind: 'heal_hp'; readonly amount: number | 'full' }
-  | { readonly kind: 'cure_status'; readonly statuses: readonly MajorStatusKind[] | 'all' }
-  | { readonly kind: 'revive'; readonly hpFraction: number }
+  /**
+   * Cura PS: una cantidad, todos ('full') o una fracción (`fraction`, con amount 0). Restaurar Todo cura además el
+   * estado (`cure`); las hierbas y polvos medicinales bajan la amistad (`friendship`: baja, media, alta).
+   */
+  | { readonly kind: 'heal_hp'; readonly amount: number | 'full'; readonly fraction?: number; readonly cure?: readonly MajorStatusKind[] | 'all'; readonly friendship?: readonly [number, number, number] }
+  | { readonly kind: 'cure_status'; readonly statuses: readonly MajorStatusKind[] | 'all'; readonly friendship?: readonly [number, number, number] }
+  /** Revivir; Ceniza Sagrada (`all`) revive a todo el equipo. */
+  | { readonly kind: 'revive'; readonly hpFraction: number; readonly all?: boolean; readonly friendship?: readonly [number, number, number] }
+  /** Objetos X: +2 a una estadística en combate (B_X_ITEMS_BUFF Gen 7+). */
+  | { readonly kind: 'stat_boost'; readonly stat: 'attack' | 'defense' | 'speed' | 'spAttack' | 'spDefense' | 'accuracy'; readonly stages: number }
+  /** Directo (como Foco Energía) y Protección X (como Neblina). */
+  | { readonly kind: 'dire_hit' }
+  | { readonly kind: 'guard_spec' }
+  /** Muñeco Poké, Cola Skitty, Juguete Poké: huir de un salvaje. */
+  | { readonly kind: 'battle_escape' }
   | { readonly kind: 'restore_pp'; readonly amount: number | 'full'; readonly allMoves: boolean }
   | { readonly kind: 'poke_ball'; readonly catchMultiplier: number }
   | { readonly kind: 'escape' }
@@ -28,6 +40,8 @@ export type ItemEffect =
   | { readonly kind: 'fishing'; readonly rod: 'old' | 'good' | 'super' }
   /** Bicis: subir o bajar (ItemUseOutOfBattle_Bike). */
   | { readonly kind: 'bike'; readonly bike: 'mach' | 'acro' }
+  /** Cambia la forma de quien lo usa (ItemUseOutOfBattle_FormChange: el Meteorito con Deoxys). */
+  | { readonly kind: 'form_change' }
   | { readonly kind: 'none' };
 
 export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';
@@ -45,4 +59,16 @@ export interface Item {
   readonly reusable?: boolean;
   /** Efecto al llevarlo equipado (HOLD_EFFECT_* sin prefijo, p. ej. "prevent_evolve"). */
   readonly holdEffect?: string;
+  /** Objetos Recios (HOLD_EFFECT_POWER_ITEM): la estadística que pasan a la cría (secondaryId STAT_*). */
+  readonly holdStat?: 'hp' | 'attack' | 'defense' | 'speed' | 'spAttack' | 'spDefense';
+  /** holdEffectParam: porcentaje, fracción o cantidad del efecto (Baya Zidra 25, Restos…). */
+  readonly holdParam?: number;
+  /** Tipo del objeto (TYPE_*): el que potencia (Carbón) o el que resiste (Baya Caoca), las gemas y las tablas. */
+  readonly holdType?: string;
+  /** Sabor de las bayas que confunden a quien no le gusta (FLAVOR_*). */
+  readonly holdFlavor?: string;
+  /** Potencia de Lanzamiento con este objeto (flingPower). */
+  readonly flingPower?: number;
+  /** Don Natural con esta baya: tipo y potencia (gBerries). */
+  readonly naturalGift?: { readonly type: string; readonly power: number };
 }

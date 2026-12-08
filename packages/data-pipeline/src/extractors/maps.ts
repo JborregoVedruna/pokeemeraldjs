@@ -11,7 +11,7 @@ import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 
 // ---- formatos JSON de pokeemerald (data/maps/*/map.json, layouts.json, wild_encounters.json) ----
 interface RawMap {
-  id: string; name: string; layout: string; music: string; weather: string; region_map_section?: string; show_map_name?: boolean; map_type?: string; requires_flash?: boolean; allow_escaping?: boolean; allow_cycling?: boolean; allow_running?: boolean;
+  id: string; name: string; layout: string; music: string; weather: string; region_map_section?: string; show_map_name?: boolean; map_type?: string; battle_scene?: string; requires_flash?: boolean; allow_escaping?: boolean; allow_cycling?: boolean; allow_running?: boolean;
   connections: { map: string; offset: number; direction: string }[] | null;
   object_events: { local_id?: string; graphics_id: string; x: number; y: number; movement_type: string; trainer_type: string; trainer_sight_or_berry_tree_id: string; script: string; flag?: string; movement_range_x?: number; movement_range_y?: number }[];
   warp_events: { x: number; y: number; dest_map: string; dest_warp_id: string }[];
@@ -248,6 +248,8 @@ export const mapsExtractor: Extractor = {
         showMapName: raw.show_map_name ?? false,
         ...(raw.region_map_section ? { regionMapSection: raw.region_map_section } : {}),
         ...(raw.map_type ? { mapType: constToId(raw.map_type, 'MAP_TYPE_') } : {}),
+        // Escena de combate del mapa (gimnasio, Alto Mando…) para el fondo del combate.
+        ...(raw.battle_scene && raw.battle_scene !== 'MAP_BATTLE_SCENE_NORMAL' ? { battleScene: constToId(raw.battle_scene, 'MAP_BATTLE_SCENE_') } : {}),
         // Buceo: conexiones "dive" (bajar) y "emerge" (subir) a la misma casilla de otro mapa.
         ...diveLinks(raw, resolveMap),
         ...(raw.requires_flash ? { requiresFlash: true } : {}),

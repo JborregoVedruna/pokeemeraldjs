@@ -91,6 +91,11 @@ describe('Pokédex', () => {
     expect(dex.ratingCaught).toBe(1);
     expect(dex.regionalComplete).toBe(false);
     expect(pokedexSummary(markCaught(player, 'wurmple'), CATALOG_SPECIES, 2).regionalComplete).toBe(true);
+    // Una forma alternativa (p. ej. Zigzagoon de Galar) cuenta como su especie base.
+    const withForm = [...CATALOG_SPECIES, species('zigzagoon', { id: SpeciesId('zigzagoon_galar'), baseSpecies: SpeciesId('zigzagoon'), formKind: 'galar' })];
+    const galar = pokedexSummary(markCaught(makePlayer({ x: 0, y: 0 }, 'down'), 'zigzagoon_galar'), withForm, 2);
+    expect(galar.national).toEqual({ seen: 1, caught: 1 });
+    expect(galar.regional).toEqual({ seen: 1, caught: 1 });
     expect(pokedexRatingIndex(0, 200, 21)).toBe(0);
     expect(pokedexRatingIndex(105, 200, 21)).toBe(10);
     expect(pokedexRatingIndex(200, 200, 21)).toBe(20);

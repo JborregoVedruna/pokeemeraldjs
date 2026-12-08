@@ -1,0 +1,200 @@
+import Phaser from 'phaser';
+import { rawText, text as tr } from '@pokejs/core';
+import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { rightAligned } from '../gba/MoneyText';
+import type { PadButton } from '../input/VirtualPad';
+import { BATTLE_UI_KEY, type BattleInterfaceData } from './BattleHud';
+
+/** Un movimiento en la ventana de movimientos. */
+export interface MoveSlotView {
+  readonly name: string;
+  readonly pp: number;
+  readonly maxPp: number;
+  readonly type: string;
+  /** Símbolo de eficacia contra el objetivo tras "PP" (B_SHOW_EFFECTIVENESS), p. ej. "{CIRCLE_DOT}"; vacío si no. */
+  readonly effectiveness?: string;
+}
+
+/** GetCurrentPPToMaxPPState (battle_message.c): 0 amarillo, 1 naranja, 2 rojo, 3 normal. */
+export const ppState = (pp: number, max: number): number => {
+  if (max === pp) return 3;
+  if (max <= 2) return pp > 1 ? 3 : 2 - pp;
+  if (max <= 7) return pp > 2 ? 3 : 2 - pp;
+  if (pp === 0) return 2;
+  if (pp <= Math.floor(max / 4)) return 1;
+  if (pp > Math.floor(max / 2)) return 3;
+  return 0;
+};
+
+type Pending = { readonly kind: 'action' | 'move'; readonly resolve: (index: number) => void; readonly cancellable: boolean; readonly count: number };
+
+/**
+ * El cuadro de texto del combate (gBattleTextboxTilemap y sStandardBattleWindowTemplates de battle_bg.c):
+ * - mensaje: ventana 2,15 de 26×4 (blanco con sombra sobre el cuadro);
+ * - acción: "¿Qué hará X?" en 1,15 y LUCHA/MOCHILA/POKéMON/HUIR en 17,15 con el cursor en 16+7·col, 15+2·fila;
+ * - movimientos: los cuatro en 2/11,15/17 (fuente estrecha), el cursor en 1+9·col, PP en 21,15, los que
+ *   quedan en 25,15 (color según lo que queda) y TIPO/ en 21,17.
+ */
+export class BattleWindows {
+  private readonly box: Phaser.GameObjects.Image;
+  private readonly message: GbaText;
+  private objects: { destroy(): void }[] = [];
+  private cursorImg: Phaser.GameObjects.Image | null = null;
+  private pending: Pending | null = null;
+  private index = 0;
+  private moves: readonly MoveSlotView[] = [];
+  private detail: { destroy(): void }[] = [];
+  private readonly data: BattleInterfaceData | undefined;
+
+  constructor(private readonly scene: Phaser.Scene, private readonly depth: number) {
+    this.data = scene.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
+    this.box = scene.add.image(0, 0, 'battle:textbox_msg').setOrigin(0).setDepth(depth);
+    this.message = new GbaText(scene, 16, 15 * 8 + 1, '', { colors: this.colors('message'), wrapWidth: 26 * 8 }).setDepth(depth + 1);
+  }
+
+  private colors(kind: 'message' | 'menu'): TextColors {
+    return this.data?.[kind] ?? (kind === 'message' ? TEXT_COLORS.white : TEXT_COLORS.dark);
+  }
+
+  get isChoosing(): boolean {
+    return this.pending !== null;
+  }
+
+  /** Cuadro de mensaje (BG0_Y = 0) con el texto dado. */
+  setMessage(text: string): void {
+    this.clearMenu();
+    this.box.setTexture('battle:textbox_msg');
+    this.message.setVisible(true).setText(text);
+  }
+
+  /** Acción (BG0_Y = 160): devuelve 0 LUCHA, 1 MOCHILA, 2 POKéMON, 3 HUIR. */
+  chooseAction(prompt: string, initial: number, cancellable = false): Promise<number> {
+    this.clearMenu();
+    this.box.setTexture('battle:textbox_action');
+    this.message.setVisible(false);
+    const put = (x: number, y: number, value: string, colors: TextColors): void => {
+      this.objects.push(new GbaText(this.scene, x, y, value, { colors }).setDepth(this.depth + 1));
+    };
+    put(8 + 1, 15 * 8 + 1, prompt, this.colors('message'));
+    // gText_BattleMenu: "Battle{CLEAR_TO 56}Bag\nPokémon{CLEAR_TO 56}Run".
+    const [l1 = '', l2 = ''] = (rawText('gText_BattleMenu') ?? '').split('\n');
+    const split = (line: string): [string, string] => {
+      const m = /^(.*?)\{CLEAR_TO 56\}(.*)$/.exec(line);
+      return m ? [m[1] ?? '', m[2] ?? ''] : [line, ''];
+    };
+    const [a, b] = split(l1);
+    const [c, d] = split(l2);
+    const x0 = 17 * 8;
+    put(x0, 15 * 8 + 1, a, this.colors('menu'));
+    put(x0 + 56, 15 * 8 + 1, b, this.colors('menu'));
+    put(x0, 17 * 8 + 1, c, this.colors('menu'));
+    put(x0 + 56, 17 * 8 + 1, d, this.colors('menu'));
+    this.index = initial;
+    this.placeCursor();
+    return new Promise((resolve) => {
+      this.pending = { kind: 'action', resolve, cancellable, count: 4 };
+    });
+  }
+
+  /** Movimientos (BG0_Y = 320): índice del elegido o -1 con B. */
+  chooseMove(moves: readonly MoveSlotView[], initial: number): Promise<number> {
+    this.clearMenu();
+    this.box.setTexture('battle:textbox_move');
+    this.message.setVisible(false);
+    this.moves = moves;
+    const spots = [[16, 15], [88, 15], [16, 17], [88, 17]] as const;
+    spots.forEach(([x, row], i) => {
+      const m = moves[i];
+      this.objects.push(new GbaText(this.scene, x, row * 8 + 1, m ? m.name : '-', { font: 'narrow', colors: this.colors('menu') }).setDepth(this.depth + 1));
+    });
+    this.index = Math.min(initial, moves.length - 1);
+    this.placeCursor();
+    this.drawDetail();
+    return new Promise((resolve) => {
+      this.pending = { kind: 'move', resolve, cancellable: true, count: moves.length };
+    });
+  }
+
+  /** Botones mientras hay un menú abierto; devuelve si se han usado. */
+  handle(button: PadButton): boolean {
+    const p = this.pending;
+    if (!p) return false;
+    let next = this.index;
+    if (button === 'left' && this.index & 1) next = this.index - 1;
+    else if (button === 'right' && !(this.index & 1)) next = this.index + 1;
+    else if (button === 'up' && this.index & 2) next = this.index - 2;
+    else if (button === 'down' && !(this.index & 2)) next = this.index + 2;
+    else if (button === 'a') {
+      this.finish(this.index);
+      return true;
+    } else if (button === 'b') {
+      if (p.cancellable) this.finish(-1);
+      return true;
+    }
+    if (next !== this.index && next < p.count) {
+      this.index = next;
+      this.sound();
+      this.placeCursor();
+      if (p.kind === 'move') this.drawDetail();
+    }
+    return true;
+  }
+
+  /** Cierra el menú abierto sin elegir (por ejemplo, si el combate cambia). */
+  cancel(): void {
+    this.finish(-1);
+  }
+
+  private finish(value: number): void {
+    const p = this.pending;
+    this.pending = null;
+    if (value >= 0) this.sound();
+    p?.resolve(value);
+  }
+
+  private sound(): void {
+    const audio = this.scene.registry.get('pokejs.audio') as { playSfx?: (id: string) => void } | undefined;
+    audio?.playSfx?.('select');
+  }
+
+  private placeCursor(): void {
+    this.cursorImg?.destroy();
+    const p = this.pending?.kind ?? (this.box.texture.key === 'battle:textbox_move' ? 'move' : 'action');
+    const col = this.index & 1;
+    const row = this.index & 2 ? 1 : 0;
+    // ActionSelectionCreateCursorAt / MoveSelectionCreateCursorAt: casillas 1 y 2 del cuadro.
+    const x = p === 'move' ? (9 * col + 1) * 8 : (7 * col + 16) * 8;
+    const y = (15 + row * 2) * 8;
+    this.cursorImg = this.scene.add.image(x, y, 'battle:cursor').setOrigin(0).setDepth(this.depth + 2);
+  }
+
+  /** Vuelve a dibujar el detalle del movimiento marcado (al cambiar de objetivo cambia la eficacia). */
+  showMoveDetail(view: MoveSlotView): void {
+    this.moves = this.moves.map((m, i) => (i === this.index ? view : m));
+    this.drawDetail();
+  }
+
+  /** PP y TIPO del movimiento marcado. */
+  private drawDetail(): void {
+    for (const o of this.detail) o.destroy();
+    this.detail = [];
+    const m = this.moves[this.index];
+    if (!m) return;
+    const menu = this.colors('menu');
+    const pp = this.data?.pp[ppState(m.pp, m.maxPp)] ?? menu;
+    const put = (x: number, y: number, value: string, colors: TextColors, font: 'normal' | 'narrow'): void => {
+      this.detail.push(new GbaText(this.scene, x, y, value, { colors, font }).setDepth(this.depth + 1));
+    };
+    put(21 * 8, 15 * 8 + 1, `${tr('gText_MoveInterfacePP')}${m.effectiveness ?? ''}`, menu, 'narrow');
+    put(25 * 8 + 2, 15 * 8 + 1, `${rightAligned(m.pp, 2)}/${rightAligned(m.maxPp, 2)}`, pp, 'normal');
+    put(21 * 8, 17 * 8 + 1, `${tr('gText_MoveInterfaceType')}${m.type}`, menu, 'narrow');
+  }
+
+  private clearMenu(): void {
+    for (const o of [...this.objects, ...this.detail]) o.destroy();
+    this.objects = [];
+    this.detail = [];
+    this.cursorImg?.destroy();
+    this.cursorImg = null;
+  }
+}

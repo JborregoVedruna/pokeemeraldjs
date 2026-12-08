@@ -15,7 +15,7 @@ import { POKE_BALL, POTION, SPECIES, makePlayer, makePokemon } from './helpers';
 const party = (n: number) => Array.from({ length: n }, (_, i) => makePokemon('zigzagoon', 5 + i));
 
 describe('Storage (PC de almacenamiento)', () => {
-  it('dejar cura al Pokémon; no se puede dejar el último que puede luchar', () => {
+  it('dejar no cura (OW_PC_HEAL Gen 8+); no se puede dejar el último que puede luchar', () => {
     const hurt = { ...makePokemon('zigzagoon', 5), currentHp: 1, status: { kind: 'poison' } as const };
     const fainted = { ...makePokemon('poochyena', 5), currentHp: 0 };
     const player = makePlayer({ x: 0, y: 0 }, 'down', [hurt, fainted]);
@@ -24,7 +24,7 @@ describe('Storage (PC de almacenamiento)', () => {
     expect(ok.ok).toBe(true);
     if (!ok.ok) return;
     const boxed = Storage.boxContents(ok.value, 2)[0];
-    expect(boxed?.currentHp).toBe(boxed?.stats.hp);
+    expect(boxed?.currentHp).toBe(0);
     expect(ok.value.data.party).toHaveLength(1);
     expect(Storage.currentBox(ok.value)).toBe(2);
   });
@@ -39,6 +39,45 @@ describe('Storage (PC de almacenamiento)', () => {
     expect(moved.ok && Storage.boxContents(moved.value, 5).length).toBe(1);
     const released = Storage.release(player, 0, 0);
     expect(released.ok && Storage.boxContents(released.value, 0).length).toBe(0);
+  });
+
+  it('mover con la mano: coger, dejar en un hueco vacío y cambiar con otro', () => {
+    const player = makePlayer({ x: 0, y: 0 }, 'down', party(2));
+    const taken = Storage.takeMon(player, { area: 'party', index: 1 });
+    expect(taken.ok).toBe(true);
+    if (!taken.ok) return;
+    expect(taken.value.player.data.party).toHaveLength(1);
+    // El último del equipo no se puede coger.
+    expect(Storage.takeMon(taken.value.player, { area: 'party', index: 0 }).ok).toBe(false);
+    const placed = Storage.putMon(taken.value.player, taken.value.mon, { area: 'box', box: 3, index: 7 });
+    expect(placed.ok).toBe(true);
+    if (!placed.ok) return;
+    expect(placed.value.swapped).toBeNull();
+    expect(Storage.boxContents(placed.value.player, 3)).toHaveLength(1);
+    // Se queda en el hueco donde se deja, no al principio.
+    expect(Storage.monAtSlot(placed.value.player, 3, 7)?.uid).toBe(taken.value.mon.uid);
+    expect(Storage.monAtSlot(placed.value.player, 3, 0)).toBeNull();
+    // Dejar otro encima: se cambian y el de la caja pasa a la mano.
+    const other = makePokemon('poochyena', 9);
+    const swapped = Storage.putMon(placed.value.player, other, { area: 'box', box: 3, index: 7 });
+    expect(swapped.ok).toBe(true);
+    if (!swapped.ok) return;
+    expect(swapped.value.swapped?.uid).toBe(taken.value.mon.uid);
+    expect(Storage.monAtSlot(swapped.value.player, 3, 7)?.uid).toBe(other.uid);
+  });
+
+  it('las cajas tienen huecos: sacar deja el hueco libre y dejar ocupa el primero libre', () => {
+    const three = [makePokemon('zigzagoon', 2), makePokemon('poochyena', 3), makePokemon('wurmple', 4)];
+    const player = makePlayer({ x: 0, y: 0 }, 'down', party(2), { boxes: [three] });
+    const out = Storage.withdraw(player, 0, 1);
+    expect(out.ok).toBe(true);
+    if (!out.ok) return;
+    expect(Storage.boxSlots(out.value, 0).slice(0, 3).map((m) => m?.uid ?? null)).toEqual([three[0]?.uid, null, three[2]?.uid]);
+    const back = Storage.deposit(out.value, 0, 0);
+    expect(back.ok && Storage.monAtSlot(back.value, 0, 1)?.uid).toBe(out.value.data.party[0]?.uid);
+    // Una captura con el equipo lleno también va al primer hueco libre.
+    const stored = Storage.storeMon(out.value, makePokemon('poochyena', 7));
+    expect(stored.ok && stored.value.index).toBe(1);
   });
 
   it('una caja llena hace que las capturas vayan a la siguiente', () => {

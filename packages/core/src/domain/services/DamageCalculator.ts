@@ -32,6 +32,42 @@ export interface DamageContext {
   readonly fixedRoll?: number;
   /** Etapas extra de crítico (Foco Energía +2, objetos...). */
   readonly extraCritStages?: number;
+  /** Objetos equipados del atacante y del defensor (HOLD_EFFECT_*), con sus parámetros. */
+  readonly items?: {
+    readonly attacker: { readonly effect: string; readonly param: number; readonly type: string | null } | null;
+    readonly defender: { readonly effect: string; readonly param: number; readonly type: string | null } | null;
+  };
+  /** El defensor puede evolucionar todavía (Mineral Evolutivo). */
+  readonly defenderCanEvolve?: boolean;
+  /** Habilidades del entorno: aliados (Batería, Fuerza Aura, Compañerismo, Acero Templado…) y las "de ruina". */
+  readonly abilityContext?: {
+    readonly attackerAlly?: string;
+    readonly defenderAlly?: string;
+    /** Habilidades de ruina activas de otros combatientes (respecto al atacante y al defensor). */
+    readonly ruinAgainstAttacker?: readonly string[];
+    readonly ruinAgainstDefender?: readonly string[];
+    /** Aura Feérica / Aura Oscura / Rompeaura en el campo. */
+    readonly auras?: readonly string[];
+    /** Último en moverse este turno (Cálculo Final). */
+    readonly attackerMovesLast?: boolean;
+    /** El defensor acaba de entrar este turno (Vigilante). */
+    readonly defenderJustEntered?: boolean;
+    /** Aliados debilitados (General Supremo). */
+    readonly faintedAllies?: number;
+    /** Absorbe Fuego activado. */
+    readonly flashFire?: boolean;
+    /** Estadística potenciada por Paleosíntesis / Carga Cuark. */
+    readonly attackerParadox?: string;
+    readonly defenderParadox?: string;
+    /** Inicio Lento activo. */
+    readonly slowStart?: boolean;
+    /** Campo activo (Pelaje Hierba, Motor Hadrón). */
+    readonly terrain?: string | null;
+    /** Potencia Bruta aplica (el movimiento tenía efectos secundarios). */
+    readonly sheerForce?: boolean;
+    /** El movimiento se golpea con contacto (Garra Dura, Peluche). */
+    readonly contact?: boolean;
+  };
 }
 
 export interface DamageResult {
@@ -42,6 +78,10 @@ export interface DamageResult {
   /** Multiplicador aleatorio aplicado (85-100) / 100. */
   readonly randomFactor: number;
   readonly immune: boolean;
+  /** La gema del atacante se ha gastado (+30 %). */
+  readonly gemUsed?: boolean;
+  /** La baya del defensor ha reducido el daño a la mitad (y se ha gastado). */
+  readonly resistBerryUsed?: boolean;
 }
 
 /**

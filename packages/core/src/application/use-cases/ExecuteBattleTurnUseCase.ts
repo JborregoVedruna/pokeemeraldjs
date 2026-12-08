@@ -1,3 +1,4 @@
+import { textPages } from '../../shared/Texts';
 import type { RandomSource } from '../../domain/services/RandomSource';
 import { pokerusAfterBattle } from '../../domain/pokemon/Pokerus';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
@@ -16,6 +17,7 @@ import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
+import { pokedexId, pokedexIds } from '../pokemon/pokedexIds';
 
 export type BattleTurnInput =
   | { readonly kind: 'actions'; readonly actions: readonly BattleAction[] }
@@ -40,7 +42,21 @@ export class ExecuteBattleTurnUseCase {
     private readonly random: RandomSource = { nextInt: (n) => n - 1, range: (_min, max) => max, chance: () => false, nextUint32: () => 0xffffffff },
   ) {}
 
+  /** Objetos que doblan el premio y bayas (se cargan al empezar a jugar el turno). */
+  private doublePrize = new Set<string>();
+  private berries = new Set<string>();
+
+  private async loadItemSets(): Promise<void> {
+    if (this.berries.size > 0) return;
+    const items = typeof this.data.getAllItems === 'function' ? await this.data.getAllItems().catch(() => new Map()) : new Map();
+    for (const item of items.values()) {
+      if (item.holdEffect === 'double_prize') this.doublePrize.add(String(item.id));
+      if (item.pocket === 'berries') this.berries.add(String(item.id));
+    }
+  }
+
   async execute(input: BattleTurnInput): Promise<Result<BattleState>> {
+    await this.loadItemSets();
     if (this.session.mode !== 'battle') {
       return err(domainError('battle.not_active', 'No hay combate en curso'));
     }
@@ -56,11 +72,11 @@ export class ExecuteBattleTurnUseCase {
 
     const { state: next } = result.value;
     // Al terminar: texto de derrota del entrenador, dinero ganado o perdido.
-    const events = next.phase === 'finished' ? [...result.value.events, ...this.endingEvents(next)] : result.value.events;
+    const events = next.phase === 'finished' ? [...result.value.events, ...this.endingEvents(next), ...this.payDayEvents(next)] : result.value.events;
     this.session.battle = next;
     // Los eventos se publican antes de esperar al renderer para que la UI externa se sincronice.
     const sentOut = opponentsSentOut(events);
-    if (sentOut.length > 0) this.session.player = markSeen(this.session.requirePlayer(), sentOut);
+    if (sentOut.length > 0) this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, sentOut));
     this.events.publishAll(events);
     // Al ganar suena la música de victoria mientras se reparte la experiencia.
     if (next.phase === 'finished') {
@@ -77,6 +93,15 @@ export class ExecuteBattleTurnUseCase {
     return ok(next);
   }
 
+  /** Día de Pago: al ganar se recoge el dinero esparcido (BattleScript_PayDayMoneyAndPickUpItems). */
+  private payDayEvents(state: BattleState): DomainEvent[] {
+    const amount = Number(state.field?.['payDay'] ?? 0);
+    if (amount <= 0 || state.outcome?.kind !== 'win') return [];
+    const player = this.session.requirePlayer();
+    this.session.player = player.with({ money: Math.min(MAX_MONEY, player.data.money + amount) });
+    return [{ type: 'battle.message', battleId: state.id, key: 'STRINGID_PLAYERPICKEDUPMONEY', params: { buff1: amount } }];
+  }
+
   /**
    * Fin de combate como en el original: contra un entrenador, su frase de
    * derrota y el premio (4 × nivel del último Pokémon × dinero de la clase);
@@ -87,11 +112,18 @@ export class ExecuteBattleTurnUseCase {
     const trainer = state.sides.opponent.trainer;
     const message = (key: string, params: Record<string, string | number>): DomainEvent => ({ type: 'battle.message', battleId: state.id, key, params });
     if (state.outcome?.kind === 'win' && state.kind === 'trainer' && trainer) {
-      const last = trainer.party[trainer.party.length - 1];
-      const reward = 4 * (last?.level ?? 1) * trainer.baseReward;
+      // GetTrainerMoneyToGive: 4 × nivel del último × dinero de la clase; ×2 en un combate doble de un solo
+      // entrenador; con dos entrenadores, la suma de los dos.
+      const second = state.sides.opponent.trainerB ?? null;
+      const trainers = second ? [trainer, second] : [trainer];
+      const doubled = !second && state.format === 'double' ? 2 : 1;
+      // Moneda Amuleto / Incienso Duplo (HOLD_EFFECT_DOUBLE_PRIZE) en uno que haya salido: el doble (moneyMultiplier).
+      const fought = new Set(Object.values(state.participants).flat().map(String));
+      const amulet = state.sides.player.party.some((p) => fought.has(String(p.uid)) && p.heldItemId && this.doublePrize.has(String(p.heldItemId))) ? 2 : 1;
+      const reward = trainers.reduce((sum, t) => sum + 4 * (t.party[t.party.length - 1]?.level ?? 1) * t.baseReward * doubled * amulet, 0);
       this.session.player = player.with({ money: Math.min(MAX_MONEY, player.data.money + reward) });
       const out: DomainEvent[] = [];
-      if (trainer.defeatText) out.push(message('trainer_defeat_text', { trainer: trainer.name, text: trainer.defeatText }));
+      for (const t of trainers) if (t.defeatText) out.push(message('trainer_defeat_text', { trainer: t.name, text: t.defeatText }));
       out.push(message('money_won', { player: player.data.name, amount: reward, trainer: trainer.name }));
       return out;
     }
@@ -124,6 +156,8 @@ export class ExecuteBattleTurnUseCase {
     const withFriendship = state.sides.player.party.map((p) => {
       const old = before.get(p.uid);
       let mon: PokemonData = p;
+      // B_RESTORE_HELD_BATTLE_ITEMS Gen 9: los objetos gastados en el combate vuelven, salvo las bayas.
+      if (old?.heldItemId && !p.heldItemId && !this.berries.has(String(old.heldItemId))) mon = { ...mon, heldItemId: old.heldItemId };
       if (old && p.level > old.level) {
         leveled.push(p.uid);
         for (let l = old.level; l < p.level; l++) mon = adjustFriendship(mon, 'grow_level', { mapSection });
@@ -155,7 +189,7 @@ export class ExecuteBattleTurnUseCase {
       let next = updated.value;
       // Pokédex: la especie capturada queda registrada.
       const caughtMon = outcome?.kind === 'caught' ? state.sides.opponent.party.find((p) => p.uid === outcome.pokemonUid) : undefined;
-      if (caughtMon) next = markCaught(next, caughtMon.speciesId).incrementStat('pokemon_captures');
+      if (caughtMon) next = markCaught(next, await pokedexId(this.data, caughtMon.speciesId)).incrementStat('pokemon_captures');
       // Con el equipo lleno, la captura va a la caja actual del PC (SendMonToPC).
       if (caughtToBox) {
         const stored = Storage.storeMon(next, caughtToBox);
@@ -176,7 +210,7 @@ export class ExecuteBattleTurnUseCase {
     if (sentToPc) {
       const player = this.session.requirePlayer();
       const pc = storageName(await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG), (f) => player.hasFlag(f));
-      await this.renderer.showMessage([`${sentToPc.name} se ha enviado al ${pc}.\nEstá en la ${sentToPc.box}.`], { ask: 'none' });
+      await this.renderer.showMessage(textPages('battle.sent_to_pc', { name: sentToPc.name, pc, box: sentToPc.box }), { ask: 'none' });
       await this.renderer.closeMessage();
     }
     // Evoluciones de los que subieron de nivel (no tras perder: se vuelve a casa).

@@ -231,9 +231,10 @@ export class GridOverworldEngine implements OverworldEngine {
     const warp = map.warpById(warpId) ?? map.data.warps[0];
     if (!warp) throw new Error(`El mapa ${map.id} no tiene warps (pedido ${warpId})`);
     const at = TilePosition.fromJSON(warp.at);
-    // Al salir por una puerta sólida se aparece una casilla por delante, mirando hacia fuera.
+    // Al llegar por una puerta (animada o no: escaleras, entradas de cueva…) se sale una casilla
+    // hacia abajo, mirando hacia fuera (Task_ExitDoor / Task_ExitNonAnimDoor de field_screen_effect.c).
     const tile = map.tileAt(at);
-    if (tile.behavior === 'door' && tile.collision !== Collision.Passable) {
+    if (tile.behavior === 'door') {
       const front = at.step('down');
       if (map.tileAt(front).collision === Collision.Passable) return player.moveTo(map.id, front, 'down');
     }
@@ -254,6 +255,11 @@ export class GridOverworldEngine implements OverworldEngine {
   // ---------------------------------------------------------------------------
 
   findSpottingTrainer(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting | null {
+    return this.findSpottingTrainers(player, map, isDefeated)[0] ?? null;
+  }
+
+  findSpottingTrainers(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting[] {
+    const found: TrainerSighting[] = [];
     const objects = map.data.events.filter((e) => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && isObjectVisible(e, player));
     const occupied = (x: number, y: number): boolean => objects.some((o) => o.at.x === x && o.at.y === y);
     const target = player.position;
@@ -273,9 +279,9 @@ export class GridOverworldEngine implements OverworldEngine {
         const pos = TilePosition.of(x, y);
         clear = map.contains(pos) && map.tileAt(pos).collision === Collision.Passable && !occupied(x, y);
       }
-      if (clear) return { trainer: { ...event, trainerId: event.trainerId }, distance, direction: event.facing };
+      if (clear) found.push({ trainer: { ...event, trainerId: event.trainerId }, distance, direction: event.facing });
     }
-    return null;
+    return found.sort((a, b) => a.trainer.localId - b.trainer.localId);
   }
 
   private blocked(player: PlayerState, at: TilePosition, facing: Direction): StepResult {

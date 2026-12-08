@@ -1,4 +1,35 @@
 {
+  "breeding": {
+    "pendingEggFlag": "FLAG_PENDING_DAYCARE_EGG",
+    "eggCycleLength": 128,
+    "hatchLevel": 1,
+    "incubatorAbilities": [
+      "magma_armor",
+      "flame_body",
+      "steam_engine"
+    ],
+    "scatterbugForm": "scatterbug_fancy",
+    "ovalCharm": "oval_charm",
+    "hatchScript": "EventScript_EggHatch",
+    "specialMoveItems": [
+      {
+        "offspring": "pichu",
+        "item": "light_ball",
+        "move": "volt_tackle"
+      }
+    ],
+    "texts": {
+      "compatibility": [
+        "gDaycareText_GetAlongVeryWell",
+        "gDaycareText_GetAlong",
+        "gDaycareText_DontLikeOther",
+        "gDaycareText_PlayOther"
+      ],
+      "hatched": "gText_HatchedFromEgg",
+      "nicknamePrompt": "gText_NicknameHatchPrompt",
+      "eggName": "gText_EggNickname"
+    }
+  },
   "unforgettableMoves": [
     "cut",
     "fly",
@@ -1754,82 +1785,98 @@
     "flyDestinations": [
       {
         "name": "LITTLEROOT TOWN",
+        "section": "MAPSEC_LITTLEROOT_TOWN",
         "visitedFlag": "FLAG_VISITED_LITTLEROOT_TOWN",
         "healLocation": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE",
         "femaleHealLocation": "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE"
       },
       {
         "name": "OLDALE TOWN",
+        "section": "MAPSEC_OLDALE_TOWN",
         "visitedFlag": "FLAG_VISITED_OLDALE_TOWN",
         "healLocation": "HEAL_LOCATION_OLDALE_TOWN"
       },
       {
         "name": "DEWFORD TOWN",
+        "section": "MAPSEC_DEWFORD_TOWN",
         "visitedFlag": "FLAG_VISITED_DEWFORD_TOWN",
         "healLocation": "HEAL_LOCATION_DEWFORD_TOWN"
       },
       {
         "name": "LAVARIDGE TOWN",
+        "section": "MAPSEC_LAVARIDGE_TOWN",
         "visitedFlag": "FLAG_VISITED_LAVARIDGE_TOWN",
         "healLocation": "HEAL_LOCATION_LAVARIDGE_TOWN"
       },
       {
         "name": "FALLARBOR TOWN",
+        "section": "MAPSEC_FALLARBOR_TOWN",
         "visitedFlag": "FLAG_VISITED_FALLARBOR_TOWN",
         "healLocation": "HEAL_LOCATION_FALLARBOR_TOWN"
       },
       {
         "name": "VERDANTURF TOWN",
+        "section": "MAPSEC_VERDANTURF_TOWN",
         "visitedFlag": "FLAG_VISITED_VERDANTURF_TOWN",
         "healLocation": "HEAL_LOCATION_VERDANTURF_TOWN"
       },
       {
         "name": "PACIFIDLOG TOWN",
+        "section": "MAPSEC_PACIFIDLOG_TOWN",
         "visitedFlag": "FLAG_VISITED_PACIFIDLOG_TOWN",
         "healLocation": "HEAL_LOCATION_PACIFIDLOG_TOWN"
       },
       {
         "name": "PETALBURG CITY",
+        "section": "MAPSEC_PETALBURG_CITY",
         "visitedFlag": "FLAG_VISITED_PETALBURG_CITY",
         "healLocation": "HEAL_LOCATION_PETALBURG_CITY"
       },
       {
         "name": "SLATEPORT CITY",
+        "section": "MAPSEC_SLATEPORT_CITY",
         "visitedFlag": "FLAG_VISITED_SLATEPORT_CITY",
         "healLocation": "HEAL_LOCATION_SLATEPORT_CITY"
       },
       {
         "name": "MAUVILLE CITY",
+        "section": "MAPSEC_MAUVILLE_CITY",
         "visitedFlag": "FLAG_VISITED_MAUVILLE_CITY",
         "healLocation": "HEAL_LOCATION_MAUVILLE_CITY"
       },
       {
         "name": "RUSTBORO CITY",
+        "section": "MAPSEC_RUSTBORO_CITY",
         "visitedFlag": "FLAG_VISITED_RUSTBORO_CITY",
         "healLocation": "HEAL_LOCATION_RUSTBORO_CITY"
       },
       {
         "name": "FORTREE CITY",
+        "section": "MAPSEC_FORTREE_CITY",
         "visitedFlag": "FLAG_VISITED_FORTREE_CITY",
         "healLocation": "HEAL_LOCATION_FORTREE_CITY"
       },
       {
         "name": "LILYCOVE CITY",
+        "section": "MAPSEC_LILYCOVE_CITY",
         "visitedFlag": "FLAG_VISITED_LILYCOVE_CITY",
         "healLocation": "HEAL_LOCATION_LILYCOVE_CITY"
       },
       {
         "name": "MOSSDEEP CITY",
+        "section": "MAPSEC_MOSSDEEP_CITY",
         "visitedFlag": "FLAG_VISITED_MOSSDEEP_CITY",
         "healLocation": "HEAL_LOCATION_MOSSDEEP_CITY"
       },
       {
         "name": "SOOTOPOLIS CITY",
+        "section": "MAPSEC_SOOTOPOLIS_CITY",
         "visitedFlag": "FLAG_VISITED_SOOTOPOLIS_CITY",
         "healLocation": "HEAL_LOCATION_SOOTOPOLIS_CITY"
       },
       {
         "name": "EVER GRANDE CITY",
+        "section": "MAPSEC_EVER_GRANDE_CITY",
         "visitedFlag": "FLAG_VISITED_EVER_GRANDE_CITY",
         "healLocation": "HEAL_LOCATION_EVER_GRANDE_CITY"
       }

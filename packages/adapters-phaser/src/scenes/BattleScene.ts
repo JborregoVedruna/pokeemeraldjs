@@ -1,7 +1,14 @@
 import Phaser from 'phaser';
 import {
   type IAudioPort,
+  appearanceSpeciesId,
+  errorText,
+  text as tr,
   expForLevel,
+  forcedMoveSlot,
+  isTrappedIn,
+  moveBlockReason,
+  maxPp,
   type BattleAction,
   type BattleCatalog,
   type BattlerRef,
@@ -9,46 +16,95 @@ import {
   type BattleViewContext,
   type DomainEvent,
   type IGameCommandBus,
-  type Item,
   type PokemonData,
   type SideId,
 } from '@pokejs/core';
-import { BattleHud } from '../battle/BattleHud';
+import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
+import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { BattleWindows, type MoveSlotView } from '../battle/BattleWindows';
+import { MENU_BLOCKING_KEY, openMenu } from './MenuScene';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { bindKeys } from '../input/KeyMap';
-import { BattleMenu, type MenuOption } from '../battle/BattleMenu';
-import { battleMessage, statChangeText, statusAppliedText, TYPE_LABEL, WEATHER_TEXT } from '../battle/battleTexts';
-import { DEPTH, REGISTRY_KEYS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
+import { battleMessage, itemStatRoseText, prefixedName, statChangeText, statusAppliedText, TYPE_LABEL, WEATHER_TEXT } from '../battle/battleTexts';
+import { DEPTH, REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import type { EventPlayable } from './EventPlayable';
 
-const PLAYER: BattlerRef = { side: 'player', slot: 0 };
 const OPPONENT: BattlerRef = { side: 'opponent', slot: 0 };
-const TEXT_Y = SCREEN_HEIGHT - 44;
-/** Posición de los pies de cada sprite (origen 0.5, 1). */
-const SPOT: Readonly<Record<SideId, { x: number; y: number }>> = { opponent: { x: 176, y: 78 }, player: { x: 62, y: TEXT_Y + 2 } };
+/** Parte de arriba del cuadro de texto. */
+const TEXT_Y = 112;
+/**
+ * sBattlerCoords: centro del sprite de cada combatiente (antes de su desplazamiento). En dobles, B_POSITION_*_LEFT
+ * es el hueco 0 y *_RIGHT el 1 (el "izquierdo" del rival se ve a la derecha de la pantalla).
+ */
+const SINGLES_SPOT: Readonly<Record<string, { x: number; y: number }>> = { 'player:0': { x: 72, y: 80 }, 'opponent:0': { x: 176, y: 40 } };
+const DOUBLES_SPOT: Readonly<Record<string, { x: number; y: number }>> = {
+  'player:0': { x: 32, y: 80 },
+  'player:1': { x: 90, y: 84 },
+  'opponent:0': { x: 200, y: 40 },
+  'opponent:1': { x: 152, y: 32 },
+};
+/** Donde se coloca el entrenador rival (su foto va en el sitio del rival en individuales). */
+const TRAINER_SPOT = { x: 176, y: 40 };
+/** OpponentHandleDrawTrainerPic con dos rivales (BATTLE_TYPE_TWO_OPPONENTS): el primero en 200, el segundo en 152. */
+const TWO_TRAINER_X = [200, 152] as const;
+/** HandleInputChooseTarget: orden en que se recorren los combatientes (jugador izq., der., rival der., izq.). */
+const TARGET_ORDER: readonly string[] = ['player:0', 'player:1', 'opponent:1', 'opponent:0'];
 const BALL_TEXTURE = 'pokejs.battle.ball';
+
+const keyOf = (ref: BattlerRef): string => `${ref.side}:${ref.slot}`;
+const refOf = (key: string): BattlerRef => {
+  const [side, slot] = key.split(':');
+  return { side: side === 'opponent' ? 'opponent' : 'player', slot: Number(slot) || 0 };
+};
+
+/**
+ * MoveSelectionDisplayMoveEffectiveness (B_SHOW_EFFECTIVENESS): el símbolo que acompaña a "PP" según la eficacia
+ * del movimiento contra el objetivo (los de estado, ninguno).
+ */
+const effectivenessIcon = (multiplier: number): string => {
+  if (multiplier === 0) return '{BIG_MULT_X}';
+  if (multiplier >= 4) return '{STAR}';
+  if (multiplier > 1) return '{CIRCLE_DOT}';
+  if (multiplier <= 0.25) return '{TRIANGLE_UPSIDE_DOWN}';
+  if (multiplier < 1) return '{TRIANGLE}';
+  return '{CIRCLE_HOLLOW}';
+};
+
+type ChosenAction = BattleAction | 'back' | null;
 
 /**
  * Escena de combate. Solo reacciona a eventos del BattleEngine (animaciones y textos)
  * y, cuando el motor espera una decisión, muestra los menús y envía comandos al bus.
+ * Los combatientes se identifican por lado y hueco ("player:0", "opponent:1"…), uno por lado en individuales
+ * y dos en dobles.
  */
 export class BattleScene extends Phaser.Scene implements EventPlayable {
   private bus: IGameCommandBus | null = null;
   private catalog: BattleCatalog | null = null;
   private state: BattleState | null = null;
   private context: BattleViewContext | null = null;
-  private readonly sprites: Partial<Record<SideId, Phaser.GameObjects.Sprite>> = {};
-  /** Sprite del entrenador rival: visible al empezar y al final, fuera mientras combate su Pokémon. */
-  private trainerSprite: Phaser.GameObjects.Image | null = null;
+  private readonly sprites = new Map<string, Phaser.GameObjects.Sprite>();
+  /** Fotos de los entrenadores rivales: visibles al empezar y al final, fuera mientras combaten sus Pokémon. */
+  private trainerSprites: Phaser.GameObjects.Image[] = [];
   /** Bolas del equipo rival que se ven al principio de un combate de entrenador. */
   private partyBalls: Phaser.GameObjects.GameObject[] = [];
-  private readonly huds: Partial<Record<SideId, BattleHud>> = {};
+  private readonly huds = new Map<string, BattleHud>();
   /** Pokémon en el campo según los eventos ya reproducidos (para nombres y PS). */
-  private readonly onField: Partial<Record<SideId, PokemonData>> = {};
-  private text: Phaser.GameObjects.Text | null = null;
-  private menu: BattleMenu | null = null;
+  private readonly onField = new Map<string, PokemonData>();
+  /** Salidas ya contadas junto con su pareja ("¡Adelante, X e Y!"). */
+  private readonly alreadySentOut = new Set<string>();
+  private windows: BattleWindows | null = null;
+  private bg: Phaser.GameObjects.Image | null = null;
+  private ready: Promise<void> = Promise.resolve();
+  /** Recuerdo de los cursores de acción y de movimiento de cada combatiente (gActionSelectionCursor…). */
+  private readonly actionCursor = new Map<number, number>();
+  private readonly moveCursor = new Map<number, number>();
   private advance: (() => void) | null = null;
+  /** Mientras se elige objetivo: los botones van aquí. */
+  private buttonHook: ((button: PadButton) => void) | null = null;
   private menuToken = 0;
+  /** START en dobles: los PS del jugador en números en vez de barra (SwapHpBarsWithHpText). */
+  private hpNumbers = false;
 
   constructor() {
     super({ key: SCENE_KEYS.battle });
@@ -61,57 +117,115 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (base) this.load.setBaseURL(base);
     this.ensureBallTexture();
 
-    // Fondo original: cielo, suelo y dos plataformas.
-    const g = this.add.graphics();
-    g.fillGradientStyle(0xbfe3f0, 0xbfe3f0, 0xeaf6e0, 0xeaf6e0, 1).fillRect(0, 0, SCREEN_WIDTH, TEXT_Y);
-    g.fillStyle(0xcfe8b0, 1).fillRect(0, 70, SCREEN_WIDTH, TEXT_Y - 70);
-    g.fillStyle(0xa8d088, 1).fillEllipse(SPOT.opponent.x, SPOT.opponent.y - 4, 104, 22);
-    g.fillStyle(0xa8d088, 1).fillEllipse(SPOT.player.x + 4, SPOT.player.y - 6, 120, 24);
-
-    this.huds.opponent = new BattleHud(this, 8, 10, false);
-    this.huds.player = new BattleHud(this, SCREEN_WIDTH - 112, TEXT_Y - 44, true);
-    this.add.rectangle(0, TEXT_Y, SCREEN_WIDTH, 44, 0x283048).setOrigin(0).setDepth(DEPTH.ui);
-    this.add.rectangle(3, TEXT_Y + 3, SCREEN_WIDTH - 6, 38, 0x384868).setOrigin(0).setStrokeStyle(1, 0xd0a040).setDepth(DEPTH.ui);
-    this.text = this.add
-      .text(10, TEXT_Y + 7, '', { fontFamily: 'monospace', fontSize: '10px', color: '#ffffff', wordWrap: { width: SCREEN_WIDTH - 20 }, lineSpacing: 3 })
-      .setDepth(DEPTH.ui + 1);
-    this.menu = new BattleMenu(this, DEPTH.ui + 10);
+    this.ready = this.loadUi();
 
     // Teclado (flechas o WASD, A, B…; ver KeyMap.ts) y mando táctil, con el mismo reparto.
     const onButton = (button: PadButton): void => {
-      if (button === 'up') this.menu?.move(0, -1);
-      else if (button === 'down') this.menu?.move(0, 1);
-      else if (button === 'left') this.menu?.move(-1, 0);
-      else if (button === 'right') this.menu?.move(1, 0);
-      else if (button === 'a') this.confirm();
-      else if (button === 'b') this.menu?.cancel();
+      // Con el equipo o la mochila abiertos, los botones son suyos.
+      if (this.registry.get(MENU_BLOCKING_KEY) === true) return;
+      if (this.buttonHook) return this.buttonHook(button);
+      if (button === 'start' && this.windows?.isChoosing && this.state?.format === 'double') return this.swapHpBarsWithText();
+      if (this.windows?.handle(button)) return;
+      if (button === 'a' || button === 'b') this.advance?.();
     };
     bindKeys(this, onButton);
     const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
     const stopPad = pad?.onPress(onButton);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => stopPad?.());
     this.input.on('pointerdown', () => {
-      if (!this.menu?.isOpen) this.confirm();
+      if (!this.windows?.isChoosing && !this.buttonHook) this.advance?.();
     });
+  }
+
+  /** Gráficos de la interfaz (battle/*.png y battle_interface.json), el cuadro de texto y los recuadros. */
+  private async loadUi(): Promise<void> {
+    let pending = 0;
+    if (!this.cache.json.exists(BATTLE_UI_KEY)) {
+      this.load.json(BATTLE_UI_KEY, '../data/battle_interface.json');
+      pending++;
+    }
+    for (const name of BATTLE_IMAGES)
+      if (!this.textures.exists(`battle:${name}`)) {
+        this.load.image(`battle:${name}`, `battle/${name}.png`);
+        pending++;
+      }
+    if (pending > 0)
+      await new Promise<void>((resolve) => {
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.load.start();
+      });
+    this.bg = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(-10).setVisible(false);
+    this.windows = new BattleWindows(this, DEPTH.ui);
+  }
+
+  /** Recuadros de PS: uno por lado en individuales, dos por lado en dobles. */
+  private createHuds(double: boolean): void {
+    for (const hud of this.huds.values()) hud.destroy();
+    this.huds.clear();
+    for (const side of ['opponent', 'player'] as const) {
+      for (const slot of double ? [0, 1] : [0]) {
+        this.huds.set(keyOf({ side, slot }), new BattleHud(this, side === 'player', DEPTH.ui - 2, double ? slot : null));
+      }
+    }
+  }
+
+  /** Fondo del entorno (gBattleEnvironmentInfo): se carga al empezar el combate. */
+  private async setEnvironment(environment: string): Promise<void> {
+    const key = `battle:env_${environment}`;
+    if (!this.textures.exists(key)) {
+      this.load.image(key, `battle/env_${environment}.png`);
+      await new Promise<void>((resolve) => {
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.load.start();
+      });
+    }
+    if (this.textures.exists(key)) this.bg?.setTexture(key).setVisible(true);
   }
 
   // ------------------------------------------------------------ API renderer
 
   async showBattle(state: BattleState, context: BattleViewContext): Promise<void> {
+    await this.ready;
     this.state = state;
     this.context = context;
-    this.huds.player?.hide();
-    this.huds.opponent?.hide();
+    this.hpNumbers = false;
+    this.alreadySentOut.clear();
+    this.onField.clear();
+    for (const s of this.sprites.values()) s.destroy();
+    this.sprites.clear();
+    this.actionCursor.clear();
+    this.moveCursor.clear();
+    this.createHuds(state.format === 'double');
+    await this.setEnvironment(context.environment ?? 'plain');
+    this.windows?.setMessage('');
     this.clearTrainer();
     await this.loadSprites(state);
-    const trainer = state.sides.opponent.trainer;
-    if (state.kind === 'trainer' && trainer) {
-      const key = this.trainerKey(trainer.sprite);
-      const spot = SPOT.opponent;
-      this.trainerSprite = this.add.image(spot.x - 140, spot.y, this.textures.exists(key) ? key : '__MISSING').setOrigin(0.5, 1);
-      void this.tween({ targets: this.trainerSprite, x: spot.x, duration: 500, ease: 'Quad.easeOut' });
+    if (state.kind === 'trainer' && state.sides.opponent.trainer) {
+      this.trainerSprites = this.trainerPics(state).map(({ key, x }) => {
+        const image = this.add.image(x - 140, TRAINER_SPOT.y, this.textures.exists(key) ? key : '__MISSING');
+        void this.tween({ targets: image, x, duration: 500, ease: 'Quad.easeOut' });
+        return image;
+      });
       this.showPartyBalls(state);
     }
+  }
+
+  /** Foto y sitio de cada entrenador rival (uno, o dos si son dos entrenadores). */
+  private trainerPics(state: BattleState): { key: string; x: number }[] {
+    const { trainer, trainerB } = state.sides.opponent;
+    if (!trainer) return [];
+    if (!trainerB) return [{ key: this.trainerKey(trainer.sprite), x: TRAINER_SPOT.x }];
+    return [trainer, trainerB].map((t, i) => ({ key: this.trainerKey(t.sprite), x: TWO_TRAINER_X[i] ?? TRAINER_SPOT.x }));
+  }
+
+  /** "LÍDER PETRA": clase y nombre del entrenador (B_TRAINER1_NAME_WITH_CLASS). */
+  private trainerFullParams(): Record<string, string> {
+    const { trainer, trainerB } = this.state?.sides.opponent ?? {};
+    return {
+      trainer: trainer?.name ?? '',
+      trainerClass: trainer?.trainerClass ?? '',
+      ...(trainerB ? { trainer2: trainerB.name, trainerClass2: trainerB.trainerClass } : {}),
+    };
   }
 
   private trainerKey(path: string): string {
@@ -131,31 +245,29 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   private clearTrainer(): void {
-    this.trainerSprite?.destroy();
-    this.trainerSprite = null;
+    for (const t of this.trainerSprites) t.destroy();
+    this.trainerSprites = [];
     for (const b of this.partyBalls) b.destroy();
     this.partyBalls = [];
   }
 
   /** El entrenador vuelve a escena (al perder, para su frase de derrota). */
   private async trainerComesBack(): Promise<void> {
-    const trainer = this.state?.sides.opponent.trainer;
-    if (!trainer || this.trainerSprite) return;
-    const spot = SPOT.opponent;
-    const key = this.trainerKey(trainer.sprite);
-    this.trainerSprite = this.add.image(spot.x + 120, spot.y, this.textures.exists(key) ? key : '__MISSING').setOrigin(0.5, 1);
-    await this.tween({ targets: this.trainerSprite, x: spot.x, duration: 450, ease: 'Quad.easeOut' });
+    const state = this.state;
+    if (!state || this.trainerSprites.length > 0) return;
+    this.trainerSprites = this.trainerPics(state).map(({ key, x }) => this.add.image(x + 120, TRAINER_SPOT.y, this.textures.exists(key) ? key : '__MISSING'));
+    await Promise.all(this.trainerSprites.map((image, i) => this.tween({ targets: image, x: this.trainerPics(state)[i]?.x ?? TRAINER_SPOT.x, duration: 450, ease: 'Quad.easeOut' })));
   }
 
   updateBattle(state: BattleState, context: BattleViewContext): void {
     this.state = state;
     this.context = context;
-    for (const side of ['player', 'opponent'] as const) {
-      const mon = this.activeOf(state, side);
-      if (mon) this.onField[side] = mon;
+    for (const ref of this.activeRefs(state)) {
+      const mon = this.activeOf(state, ref);
+      if (mon) this.onField.set(keyOf(ref), mon);
     }
-    if (state.phase === 'awaiting_actions') void this.chooseAction();
-    else if (state.phase === 'awaiting_replacement') void this.chooseReplacement();
+    if (state.phase === 'awaiting_actions') void this.chooseActions();
+    else if (state.phase === 'awaiting_replacement' || state.phase === 'awaiting_switch') void this.chooseReplacement();
   }
 
   private audio(): IAudioPort | null {
@@ -165,45 +277,72 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   async playEvent(event: DomainEvent): Promise<void> {
     switch (event.type) {
       case 'battle.pokemon_sent_out':
-        void this.audio()?.playCry(event.pokemon.speciesId);
-        return this.sendOut(event.at.side, event.pokemon);
-      case 'battle.pokemon_withdrawn':
-        await this.say(`¡${this.nameOf('player')}, vuelve!`);
-        await this.recall(event.at.side);
+        return this.sendOut(event.at, event.pokemon);
+      case 'battle.pokemon_withdrawn': {
+        // sText_Trainer1WithdrewPkmn: el rival entrenador retira al suyo; el jugador, "¡X, vuelve!".
+        const opp = this.state?.sides.opponent;
+        const trainer = event.at.side === 'opponent' && this.state?.kind === 'trainer' ? (opp?.owners && event.at.slot === 1 ? opp.trainerB : opp?.trainer) : null;
+        if (trainer) await this.say(tr('battle.trainer_withdrew', { trainerFull: [trainer.trainerClass, trainer.name].filter(Boolean).join(' '), pokemon: this.nameOf(event.at) }));
+        else await this.say(tr('battle.come_back', { pokemon: this.nameOf(event.at) }));
+        await this.recall(event.at);
         return;
+      }
       case 'battle.move_used': {
         const move = this.catalog?.moves.get(event.moveId);
-        await this.say(`¡${this.who(event.user.side)} usó ${move?.name ?? event.moveId}!`);
-        return this.lunge(event.user.side);
+        await this.say(tr('battle.used_move', { Pokemon: this.who(event.user), move: move?.name ?? event.moveId }));
+        return this.lunge(event.user);
       }
       case 'battle.move_missed':
-        return this.say(`¡El ataque de ${this.who(event.user.side)} falló!`);
+        return this.say(tr('battle.attack_missed', { Pokemon: this.who(event.user) }));
       case 'battle.damage_dealt':
         if (event.effectiveness > 0) {
           this.audio()?.playSfx(event.effectiveness > 1 ? 'hit_super_effective' : event.effectiveness < 1 ? 'hit_not_very_effective' : 'hit_normal');
         }
-        await this.blink(event.target.side);
-        this.updateHp(event.target.side, event.hpAfter);
-        return this.huds[event.target.side]?.animateHp(event.hpAfter, event.maxHp);
+        await this.blink(event.target);
+        this.updateHp(event.target, event.hpAfter);
+        return this.hud(event.target)?.animateHp(event.hpAfter, event.maxHp);
       case 'battle.healed':
-        this.updateHp(event.target.side, event.hpAfter);
-        await this.huds[event.target.side]?.animateHp(event.hpAfter, event.maxHp);
-        return this.say(`¡${this.who(event.target.side)} recuperó PS!`);
+        this.updateHp(event.target, event.hpAfter);
+        await this.hud(event.target)?.animateHp(event.hpAfter, event.maxHp);
+        return event.announce ? this.say(tr('battle.hp_restored', { Pokemon: this.who(event.target) })) : undefined;
       case 'battle.stat_changed':
-        return this.say(statChangeText(this.who(event.target.side), event.stat, event.delta));
+        if (event.item) return this.say(itemStatRoseText(event.item, this.nameOf(event.target), event.target.side, event.stat, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
+        return this.say(statChangeText(this.who(event.target), event.stat, event.delta));
       case 'battle.status_applied':
-        this.huds[event.target.side]?.setStatus(event.status);
-        return this.say(statusAppliedText(this.who(event.target.side), event.status));
+        this.hud(event.target)?.setStatus(event.status);
+        return this.say(statusAppliedText(this.who(event.target), event.status));
       case 'battle.status_cured':
-        this.huds[event.target.side]?.setStatus('none');
+        this.hud(event.target)?.setStatus('none');
         return;
       case 'battle.weather_changed':
         return this.say(WEATHER_TEXT[event.weather]);
+      case 'battle.form_changed':
+        return this.changeForm(event.at, event.pokemon, event.silent === true);
+      case 'battle.ally_switched':
+        return this.swapAllies(event.side);
+      case 'battle.ability_popup':
+        return this.showAbilityPopUp(event.at, event.pokemon, event.ability);
+      case 'battle.terrain_changed':
+        // El campo no tiene gráfico propio en la escena; sus textos llegan como battle.message.
+        return;
+      case 'battle.semi_invulnerable':
+        // Vuelo, Excavar, Buceo…: desaparece hasta que ataca.
+        this.sprites.get(keyOf(event.at))?.setVisible(!event.hidden);
+        return;
+      case 'battle.substitute': {
+        // Sustituto: el muñeco ocupa el sitio del Pokémon (substitute_front/back del original).
+        const sprite = this.sprites.get(keyOf(event.at));
+        const mon = this.onField.get(keyOf(event.at));
+        if (!sprite || !mon) return;
+        const texture = event.active ? `battle:substitute_${event.at.side === 'opponent' ? 'front' : 'back'}` : this.spriteKey(mon, event.at.side);
+        if (this.textures.exists(texture)) sprite.setTexture(texture, 0);
+        return;
+      }
       case 'battle.pokemon_fainted': {
-        const fainted = this.onField[event.at.side];
+        const fainted = this.onField.get(keyOf(event.at));
         if (fainted) await this.audio()?.playCry(fainted.speciesId);
         this.audio()?.playSfx('faint');
-        return this.faint(event.at.side);
+        return this.faint(event.at);
       }
       case 'battle.escape_attempted':
         if (event.success) this.audio()?.playSfx('flee');
@@ -212,29 +351,31 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return this.gainExp(event.pokemonUid, event.amount, event.expBefore, event.expAfter);
       case 'battle.level_up': {
         const mon = this.playerMon(event.pokemonUid);
-        if (this.onField.player?.uid === event.pokemonUid) this.huds.player?.setLevel(event.newLevel);
+        const key = this.fieldKeyOf('player', event.pokemonUid);
+        if (key) this.huds.get(key)?.setLevel(event.newLevel);
         this.audio()?.playSfx('level_up');
-        return this.say(`¡${mon ? this.nameOfMon(mon) : 'Tu Pokémon'} subió al nivel ${event.newLevel}!`);
+        return this.say(tr('STRINGID_PKMNGREWTOLV', { B_BUFF1: mon ? this.nameOfMon(mon) : '', B_BUFF2: event.newLevel }));
       }
       case 'battle.move_learn_prompt': {
         const mon = this.playerMon(event.pokemonUid);
         const move = this.catalog?.moves.get(event.moveId);
-        return this.say(`${mon ? this.nameOfMon(mon) : 'Tu Pokémon'} quiere aprender ${move?.name ?? event.moveId}, pero ya conoce cuatro movimientos.`);
+        return this.say(tr('battle.wants_to_learn', { pokemon: mon ? this.nameOfMon(mon) : '', move: move?.name ?? event.moveId }));
       }
       case 'battle.capture_attempted':
         return this.throwBall(event.shakes, event.success);
       case 'item.used': {
         const item = this.catalog?.items.get(event.itemId);
         if (item?.effect.kind === 'poke_ball') return;
-        return this.say(`¡Has usado ${item?.name ?? event.itemId}!`);
+        return this.say(tr('STRINGID_PLAYERUSEDITEM', { B_LAST_ITEM: item?.name ?? event.itemId }));
       }
       case 'battle.message':
-        return this.say(battleMessage(event.key, event.params));
+        return this.say(battleMessage(event.key, event.params, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
       case 'battle.ended': {
         const trainer = this.state?.sides.opponent.trainer;
         if (event.outcome.kind === 'win' && this.state?.kind === 'trainer' && trainer) {
           await this.trainerComesBack();
-          return this.say(battleMessage('trainer_defeated', { trainer: trainer.name, trainerClass: trainer.trainerClass }));
+          // sText_TwoInGameTrainersDefeated con dos entrenadores.
+          return this.say(battleMessage(this.state.sides.opponent.trainerB ? 'two_trainers_defeated' : 'trainer_defeated', this.trainerFullParams(), 'trainer'));
         }
         return this.wait(300);
       }
@@ -245,114 +386,311 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   // ------------------------------------------------------------------ menús
 
-  private async chooseAction(): Promise<void> {
+  /**
+   * Elección del turno: una acción por cada Pokémon del jugador en pie (dos en dobles). En el segundo, B vuelve al
+   * primero y anula lo que eligió (B_ACTION_CANCEL_PARTNER).
+   */
+  private async chooseActions(): Promise<void> {
     const token = ++this.menuToken;
+    await this.ready;
     const state = this.state;
-    const menu = this.menu;
-    if (!state || !menu) return;
-    const mine = this.activeOf(state, 'player');
-    const prompt = `¿Qué debería hacer ${mine ? this.nameOfMon(mine) : 'tu Pokémon'}?`;
-    this.text?.setWordWrapWidth(104);
-    this.setText(prompt);
-    for (;;) {
-      const choice = await menu.open(
-        [{ label: 'LUCHAR' }, { label: 'MOCHILA' }, { label: 'POKéMON' }, { label: 'HUIR', disabled: state.kind !== 'wild' || !state.canEscape }],
-        { x: 120, y: TEXT_Y, width: 120, height: 44, columns: 2, rowHeight: 18, fontSize: 9 },
-        false,
-      );
-      if (token !== this.menuToken) return;
-      this.text?.setWordWrapWidth(SCREEN_WIDTH - 20);
-      let action: BattleAction | null = null;
-      if (choice === 0) action = await this.chooseMove();
-      else if (choice === 1) action = await this.chooseItem();
-      else if (choice === 2) action = await this.chooseSwitch();
-      else if (choice === 3) action = { kind: 'run', actor: PLAYER };
-      if (token !== this.menuToken) return;
-      if (action) {
-        await this.submit({ type: 'battle.submit_actions', actions: [action] });
-        return;
+    if (!state) return;
+    const refs = this.activeRefs(state).filter((r) => r.side === 'player' && (this.activeOf(state, r)?.currentHp ?? 0) > 0);
+    const chosen: BattleAction[] = [];
+    let i = 0;
+    while (i < refs.length) {
+      const ref = refs[i]!;
+      // Golpe, Rodar, el segundo turno de Vuelo, Otra Vez o la recarga: no se elige nada.
+      const forced = forcedMoveSlot(state, ref);
+      if (forced !== null) {
+        chosen.push({ kind: 'fight', actor: ref, moveSlot: forced, target: this.defaultTarget(state) });
+        i++;
+        continue;
       }
-      this.text?.setWordWrapWidth(104);
-      this.setText(prompt);
+      const action = await this.chooseActionFor(ref, chosen, i > 0);
+      if (token !== this.menuToken) return;
+      if (action === null) continue;
+      if (action === 'back') {
+        chosen.pop();
+        i = Math.max(0, i - 1);
+        continue;
+      }
+      chosen.push(action);
+      i++;
+      if (action.kind === 'run') break;
+    }
+    if (token !== this.menuToken) return;
+    this.windows?.setMessage('');
+    await this.submit({ type: 'battle.submit_actions', actions: chosen });
+  }
+
+  /** HandleInputChooseAction: LUCHA / MOCHILA / POKéMON / HUIR para un combatiente, con su cursor. */
+  private async chooseActionFor(ref: BattlerRef, chosen: readonly BattleAction[], canGoBack: boolean): Promise<ChosenAction> {
+    const state = this.state;
+    const windows = this.windows;
+    if (!state || !windows) return null;
+    const mine = this.activeOf(state, ref);
+    const prompt = tr('gText_WhatWillPkmnDo', { B_BUFF1: mine ? this.nameOfMon(mine) : '' });
+    const stop = this.startSelectionBounce(ref);
+    try {
+      for (;;) {
+        const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack);
+        if (choice < 0) return canGoBack ? 'back' : null;
+        this.actionCursor.set(ref.slot, choice);
+        let action: BattleAction | null = null;
+        if (choice === 0) action = await this.chooseMove(ref);
+        else if (choice === 1) action = await this.chooseItem(ref);
+        else if (choice === 2) action = await this.chooseSwitch(ref, chosen);
+        else if (choice === 3) {
+          // En combates de entrenador: "¡No se puede huir de un combate contra un entrenador!".
+          if (state.kind !== 'wild' || !state.canEscape || (this.catalog && isTrappedIn(state, ref, this.catalog) && this.heldEffect(mine) !== 'can_always_run')) {
+            await this.say(state.kind !== 'wild' ? tr('STRINGID_NORUNNINGFROMTRAINERS') : tr('STRINGID_CANTESCAPE'));
+            continue;
+          }
+          action = { kind: 'run', actor: ref };
+        }
+        if (action) return action;
+      }
+    } finally {
+      stop();
     }
   }
 
-  private async chooseMove(): Promise<BattleAction | null> {
-    const mon = this.state ? this.activeOf(this.state, 'player') : null;
-    if (!mon || !this.menu) return null;
-    if (mon.moves.every((m) => m.pp === 0)) {
-      await this.say(`¡A ${this.nameOfMon(mon)} no le quedan movimientos!`);
-      return { kind: 'fight', actor: PLAYER, moveSlot: -1, target: OPPONENT };
+  /** DoBounceEffect del recuadro y del Pokémon que está eligiendo (EndBounceEffect al terminar). */
+  private startSelectionBounce(ref: BattlerRef): () => void {
+    const key = keyOf(ref);
+    const hud = this.huds.get(key);
+    hud?.bounce(true, 7);
+    const sprite = this.sprites.get(key);
+    const baseY = sprite?.y ?? 0;
+    const stopMon = sprite ? startBounce(this, (dy) => sprite.setY(baseY + dy), 192, 7, 1) : () => {};
+    return () => {
+      hud?.bounce(false);
+      stopMon();
+      if (sprite?.active) sprite.setY(baseY);
+    };
+  }
+
+  /** HandleInputChooseMove: los cuatro movimientos con su PP, su tipo y la eficacia contra el objetivo. */
+  private async chooseMove(ref: BattlerRef): Promise<BattleAction | null> {
+    const state = this.state;
+    const mon = state ? this.activeOf(state, ref) : null;
+    if (!state || !mon || !this.windows) return null;
+    const defaultTarget = this.defaultTarget(state);
+    const locked = this.choiceLock(state, ref, mon);
+    const blocked = (i: number): string | null => (this.catalog ? moveBlockReason(state, ref, i, this.catalog, locked) : null);
+    if (mon.moves.every((_m, i) => blocked(i) !== null)) {
+      await this.say(tr('battle.no_moves_left', { pokemon: this.nameOfMon(mon) }));
+      return { kind: 'fight', actor: ref, moveSlot: -1, target: defaultTarget };
     }
-    const options: MenuOption[] = mon.moves.map((slot) => {
+    const views: MoveSlotView[] = mon.moves.map((slot) => {
       const move = this.catalog?.moves.get(slot.moveId);
-      const max = move ? move.pp : slot.pp;
-      return {
-        label: (move?.name ?? slot.moveId).slice(0, 12),
-        disabled: slot.pp === 0,
-        detail: `PP ${slot.pp}/${max}\n${move ? TYPE_LABEL[move.type] : ''}`,
+      const max = move ? maxPp(move, slot.ppUps ?? 0) : slot.pp;
+      return { name: move?.name ?? String(slot.moveId), pp: slot.pp, maxPp: max, type: move ? TYPE_LABEL[move.type] : '', effectiveness: this.effectivenessAgainst(slot.moveId, defaultTarget) };
+    });
+    for (;;) {
+      const current = Math.min(this.moveCursor.get(ref.slot) ?? 0, views.length - 1);
+      const index = await this.windows.chooseMove(views, current);
+      if (index < 0) return null;
+      this.moveCursor.set(ref.slot, index);
+      // Sin PP, anulado, con Mofa, con Tormento o bloqueado por un objeto de elección.
+      const reason = blocked(index);
+      if (reason) {
+        const item = mon.heldItemId ? (this.catalog?.items.get(mon.heldItemId)?.name ?? '') : '';
+        const moveName = this.catalog?.moves.get((reason === 'STRINGID_ITEMALLOWSONLYYMOVE' ? locked : mon.moves[index]?.moveId) ?? '')?.name ?? '';
+        await this.say(battleMessage(reason, { atk: this.nameOfMon(mon), atkSide: 'player', move: moveName, item }, state.kind));
+        continue;
+      }
+      const target = state.format === 'double' ? await this.chooseTarget(ref, mon.moves[index]?.moveId ?? '', views, index) : defaultTarget;
+      if (!target) continue;
+      return { kind: 'fight', actor: ref, moveSlot: index, target };
+    }
+  }
+
+  /** Objetivo por defecto: el rival izquierdo (B_POSITION_OPPONENT_LEFT) o, si no está, el derecho. */
+  private defaultTarget(state: BattleState): BattlerRef {
+    const alive = this.activeRefs(state).filter((r) => r.side === 'opponent' && (this.activeOf(state, r)?.currentHp ?? 0) > 0);
+    return alive.find((r) => r.slot === 0) ?? alive[0] ?? OPPONENT;
+  }
+
+  /** Eficacia del movimiento contra el objetivo (vacío si es de estado). */
+  private effectivenessAgainst(moveId: string, target: BattlerRef): string {
+    const move = this.catalog?.moves.get(moveId);
+    const mon = this.state ? this.activeOf(this.state, target) : null;
+    if (!move || !mon || move.category === 'status' || !this.catalog) return '';
+    const types = this.catalog.species.get(mon.speciesId)?.types ?? [];
+    return effectivenessIcon(this.catalog.typeChart.effectiveness(move.type, types));
+  }
+
+  /**
+   * En dobles (HandleInputChooseTarget / HandleInputShowTargets, B_SHOW_TARGETS): los movimientos con objetivo
+   * elegido dejan mover el cursor entre los combatientes (el elegido parpadea y su recuadro bota); los de área
+   * enseñan a quiénes darán y esperan A; B vuelve a los movimientos.
+   */
+  private async chooseTarget(user: BattlerRef, moveId: string, views: MoveSlotView[], index: number): Promise<BattlerRef | null> {
+    const state = this.state;
+    const move = this.catalog?.moves.get(moveId);
+    if (!state || !move || !this.windows) return null;
+    const alive = (r: BattlerRef): boolean => (this.activeOf(state, r)?.currentHp ?? 0) > 0;
+    const allyRef: BattlerRef = { side: 'player', slot: 1 - user.slot };
+    const foes = this.activeRefs(state).filter((r) => r.side === 'opponent' && alive(r));
+    const fallback = this.defaultTarget(state);
+    switch (move.target) {
+      case 'selected':
+      case 'user_or_ally':
+        break;
+      case 'all_opponents':
+      case 'opponents_field':
+        return (await this.showTargets(foes)) ? fallback : null;
+      case 'all_others':
+        return (await this.showTargets([...foes, ...(alive(allyRef) ? [allyRef] : [])])) ? fallback : null;
+      case 'user_and_ally':
+        return (await this.showTargets([user, ...(alive(allyRef) ? [allyRef] : [])])) ? user : null;
+      case 'field':
+        return (await this.showTargets(this.activeRefs(state).filter(alive))) ? user : null;
+      default:
+        // Usuario, aliado, al azar o "depende": no se elige.
+        return move.target === 'user' || move.target === 'ally' ? user : fallback;
+    }
+    // TARGET_USER_OR_ALLY: solo el propio o el aliado.
+    const candidates = move.target === 'user_or_ally'
+      ? [user, ...(alive(allyRef) ? [allyRef] : [])]
+      : TARGET_ORDER.map(refOf).filter((r) => alive(r) && !(r.side === user.side && r.slot === user.slot));
+    if (candidates.length === 0) return fallback;
+    let cursor = move.target === 'user_or_ally' ? 0 : Math.max(0, candidates.findIndex((r) => keyOf(r) === keyOf(fallback)));
+    const refresh = (): void => {
+      const target = candidates[cursor]!;
+      views[index] = { ...views[index]!, effectiveness: this.effectivenessAgainst(moveId, target) };
+      this.windows?.showMoveDetail(views[index]!);
+    };
+    refresh();
+    let stop = this.showAsTarget([candidates[cursor]!], 15);
+    const result = await new Promise<BattlerRef | null>((resolve) => {
+      this.buttonHook = (button) => {
+        if (button === 'a' || button === 'b') {
+          this.selectSound();
+          this.buttonHook = null;
+          resolve(button === 'a' ? candidates[cursor]! : null);
+          return;
+        }
+        if (button === 'start' || button === 'select') return;
+        const forward = button === 'right' || button === 'down';
+        cursor = (cursor + (forward ? 1 : candidates.length - 1)) % candidates.length;
+        this.selectSound();
+        stop();
+        stop = this.showAsTarget([candidates[cursor]!], 15);
+        refresh();
       };
     });
-    this.setText('');
-    const index = await this.menu.open(options, {
-      x: 0, y: TEXT_Y, width: SCREEN_WIDTH, height: 44, columns: 2, rowHeight: 18,
-      detail: { x: 172, y: TEXT_Y + 7, width: 64 },
-    });
-    return index === null ? null : { kind: 'fight', actor: PLAYER, moveSlot: index, target: OPPONENT };
+    stop();
+    return result;
   }
 
-  private async chooseItem(): Promise<BattleAction | null> {
-    const menu = this.menu;
-    const inventory = this.context?.inventory;
-    if (!menu || !inventory || !this.catalog) return null;
-    const usable = [...inventory.poke_balls, ...inventory.items]
-      .map((stack) => ({ stack, item: this.catalog?.items.get(stack.itemId) }))
-      .filter((x): x is { stack: typeof x.stack; item: Item } => !!x.item && (x.item.usage === 'battle' || x.item.usage === 'both'));
-    if (usable.length === 0) {
-      await this.say('No tienes objetos que usar en combate.');
-      return null;
-    }
-    const index = await menu.open(
-      [...usable.map(({ item, stack }) => ({ label: `${item.name.slice(0, 13)} x${stack.quantity}`, detail: item.description })), { label: 'Salir' }],
-      { x: 8, y: 8, width: SCREEN_WIDTH - 16, height: TEXT_Y - 4, columns: 1, rowHeight: 14, detail: { x: 136, y: 14, width: 92 } },
-    );
-    const chosen = index === null ? undefined : usable[index];
-    if (!chosen) return null;
-    if (chosen.item.effect.kind === 'poke_ball') {
+  /** HandleInputShowTargets: los objetivos parpadean hasta pulsar A (sí) o B (volver). */
+  private async showTargets(targets: readonly BattlerRef[]): Promise<boolean> {
+    const stop = this.showAsTarget(targets, 15);
+    const ok = await new Promise<boolean>((resolve) => {
+      this.buttonHook = (button) => {
+        if (button !== 'a' && button !== 'b') return;
+        this.selectSound();
+        this.buttonHook = null;
+        resolve(button === 'a');
+      };
+    });
+    stop();
+    return ok;
+  }
+
+  /** SpriteCB_ShowAsMoveTarget: el sprite se enciende y apaga cada 8 fotogramas y su recuadro bota. */
+  private showAsTarget(targets: readonly BattlerRef[], delta: number): () => void {
+    const stops = targets.map((ref) => {
+      const key = keyOf(ref);
+      const sprite = this.sprites.get(key);
+      const hud = this.huds.get(key);
+      hud?.bounce(true, delta);
+      const timer = sprite ? this.time.addEvent({ delay: (8 * 1000) / 60, loop: true, callback: () => sprite.setVisible(!sprite.visible) }) : null;
+      return () => {
+        timer?.remove(false);
+        if (sprite?.active) sprite.setVisible(true);
+        hud?.bounce(false);
+      };
+    });
+    return () => stops.forEach((s) => s());
+  }
+
+  /** La mochila del original en modo combate (ITEMMENULOCATION_BATTLE). */
+  private async chooseItem(ref: BattlerRef): Promise<BattleAction | null> {
+    const itemId = await openMenu(this.game, { kind: 'battleBag' });
+    const item = itemId ? this.catalog?.items.get(itemId as never) : undefined;
+    if (!item) return null;
+    if (item.effect.kind === 'poke_ball') {
       if (this.state?.kind !== 'wild') {
-        await this.say('¡No puedes capturar el Pokémon de otro entrenador!');
+        await this.say(tr('battle.trainer_blocked_ball'));
         return null;
       }
-      return { kind: 'item', actor: PLAYER, itemId: chosen.item.id, targetPartyIndex: null };
+      return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: null };
     }
-    const target = await this.choosePartyMember(`¿En quién usar ${chosen.item.name}?`, () => true);
-    return target === null ? null : { kind: 'item', actor: PLAYER, itemId: chosen.item.id, targetPartyIndex: target };
+    // Objetos X, Directo, Protección X y Muñeco Poké: sobre el que está luchando, sin elegir.
+    if (['stat_boost', 'dire_hit', 'guard_spec', 'battle_escape'].includes(item.effect.kind)) return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: null };
+    const target = await this.choosePartyMember(false, true);
+    if (target === null) return null;
+    // Éter (y Baya Zanama): a qué movimiento.
+    if (item.effect.kind === 'restore_pp' && !item.effect.allMoves && this.windows) {
+      const mon = this.state?.sides.player.party[target];
+      if (!mon) return null;
+      const views: MoveSlotView[] = mon.moves.map((slot) => {
+        const move = this.catalog?.moves.get(slot.moveId);
+        return { name: move?.name ?? String(slot.moveId), pp: slot.pp, maxPp: move ? maxPp(move, slot.ppUps ?? 0) : slot.pp, type: move ? TYPE_LABEL[move.type] : '', effectiveness: '' };
+      });
+      const moveIndex = await this.windows.chooseMove(views, 0);
+      if (moveIndex < 0) return null;
+      return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: target, moveIndex };
+    }
+    return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: target };
   }
 
-  private async chooseSwitch(): Promise<BattleAction | null> {
-    const activeUid = this.state?.sides.player.active[0]?.pokemonUid;
-    const index = await this.choosePartyMember('¿A quién quieres sacar?', (p) => p.currentHp > 0 && p.uid !== activeUid);
-    return index === null ? null : { kind: 'switch', actor: PLAYER, partyIndex: index };
+  /** Cambio: no vale el que ya eligió el compañero ("ya está elegido"). */
+  /** Objeto de elección: el movimiento al que obliga (el último que usó), o null. */
+  private choiceLock(state: BattleState, ref: BattlerRef, mon: PokemonData): string | null {
+    const last = state.sides[ref.side].active[ref.slot]?.lastMoveId ?? null;
+    const effect = this.heldEffect(mon);
+    if (!last || !effect?.startsWith('choice_')) return null;
+    return mon.moves.some((m) => m.moveId === last) ? last : null;
+  }
+
+  private heldEffect(mon: PokemonData | null): string | null {
+    return mon?.heldItemId ? (this.catalog?.items.get(mon.heldItemId)?.holdEffect ?? null) : null;
+  }
+
+  private async chooseSwitch(ref: BattlerRef, chosen: readonly BattleAction[]): Promise<BattleAction | null> {
+    // Atrapado (Atadura, Mal de Ojo, Arraigo…): gText_PkmnCantSwitchOut.
+    const state = this.state;
+    if (state && this.catalog && isTrappedIn(state, ref, this.catalog)) {
+      const mon = this.activeOf(state, ref);
+      await this.say(tr('gText_PkmnCantSwitchOut', { STR_VAR_1: mon ? this.nameOfMon(mon) : '' }));
+      return null;
+    }
+    const taken = chosen.flatMap((a) => (a.kind === 'switch' ? [a.partyIndex] : []));
+    const index = await this.choosePartyMember(false, false, taken);
+    return index === null ? null : { kind: 'switch', actor: ref, partyIndex: index };
   }
 
   private async chooseReplacement(): Promise<void> {
     const token = ++this.menuToken;
-    const index = await this.choosePartyMember('¡Elige otro Pokémon!', (p) => p.currentHp > 0, false);
+    const index = await this.choosePartyMember(true);
     if (token !== this.menuToken || index === null) return;
     await this.submit({ type: 'battle.replace', partyIndex: index });
   }
 
-  private async choosePartyMember(prompt: string, allowed: (p: PokemonData) => boolean, cancellable = true): Promise<number | null> {
+  /** El equipo del original en combate, con los PS y estados del combate. */
+  private async choosePartyMember(mustChoose: boolean, forItem = false, taken: readonly number[] = []): Promise<number | null> {
     const party = this.state?.sides.player.party ?? [];
-    if (!this.menu) return null;
-    this.setText(prompt);
-    const options: MenuOption[] = party.map((p) => ({
-      label: `${this.nameOfMon(p).slice(0, 10).padEnd(10)} Nv${String(p.level).padEnd(3)} ${p.currentHp}/${p.stats.hp}`,
-      disabled: !allowed(p),
-    }));
-    if (cancellable) options.push({ label: 'Salir' });
-    const index = await this.menu.open(options, { x: 8, y: 8, width: SCREEN_WIDTH - 16, height: TEXT_Y - 4, columns: 1, rowHeight: 14 }, cancellable);
-    return index === null || index >= party.length ? null : index;
+    const activeUids = (this.state?.sides.player.active ?? []).flatMap((b) => (b ? [String(b.pokemonUid)] : []));
+    const index = await openMenu(this.game, {
+      kind: 'battleParty',
+      request: { party, activeUid: activeUids[0] ?? null, activeUids, selected: taken.map((i) => String(party[i]?.uid ?? '')), mustChoose, forItem, double: this.state?.format === 'double' },
+    });
+    return index < 0 || index >= party.length ? null : index;
   }
 
   private async submit(command: Parameters<IGameCommandBus['dispatch']>[0]): Promise<void> {
@@ -360,27 +698,39 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (!bus) return;
     const result = await bus.dispatch(command);
     if (!result.ok) {
-      await this.say(result.error.message);
+      await this.say(errorText(result.error));
       if (this.state) this.updateBattle(this.state, this.context ?? { inventory: { items: [], poke_balls: [], tm_hm: [], berries: [], key_items: [] } });
     }
   }
 
-  private confirm(): void {
-    if (this.menu?.isOpen) this.menu.confirm();
-    else this.advance?.();
+  /** SwapHpBarsWithHpText (START en dobles): los PS del jugador en números o en barra. */
+  private swapHpBarsWithText(): void {
+    this.hpNumbers = !this.hpNumbers;
+    for (const [key, hud] of this.huds) if (key.startsWith('player')) hud.showHpNumbers(this.hpNumbers);
   }
 
   // ------------------------------------------------------------- animaciones
 
+  /** Especie con la que se dibuja (Unown según su letra; el resto, la suya). */
+  private looksLike(p: PokemonData): string {
+    return appearanceSpeciesId(this.catalog?.species.get(p.speciesId), p.speciesId, p.personality);
+  }
+
+  /** Hoja del sprite de frente (rival) o de espalda (jugador), o null si no hay datos. */
+  private spritePath(p: PokemonData, side: SideId): string | null {
+    const s = this.catalog?.species.get(this.looksLike(p) as never);
+    if (!s) return null;
+    if (side === 'opponent') return p.shiny ? s.sprites.frontShiny : s.sprites.front;
+    return p.shiny ? s.sprites.backShiny : s.sprites.back;
+  }
+
   private async loadSprites(state: BattleState): Promise<void> {
     const wanted = new Map<string, string>();
-    for (const p of state.sides.opponent.party) {
-      const s = this.catalog?.species.get(p.speciesId);
-      if (s) wanted.set(this.spriteKey(p, 'opponent'), p.shiny ? s.sprites.frontShiny : s.sprites.front);
-    }
-    for (const p of state.sides.player.party) {
-      const s = this.catalog?.species.get(p.speciesId);
-      if (s) wanted.set(this.spriteKey(p, 'player'), p.shiny ? s.sprites.backShiny : s.sprites.back);
+    for (const side of ['opponent', 'player'] as const) {
+      for (const p of state.sides[side].party) {
+        const path = this.spritePath(p, side);
+        if (path) wanted.set(this.spriteKey(p, side), path);
+      }
     }
     let pending = 0;
     for (const [key, path] of wanted) {
@@ -388,10 +738,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       this.load.spritesheet(key, path, { frameWidth: 64, frameHeight: 64 });
       pending++;
     }
-    const trainer = state.kind === 'trainer' ? state.sides.opponent.trainer : null;
-    if (trainer?.sprite && !this.textures.exists(this.trainerKey(trainer.sprite))) {
-      this.load.image(this.trainerKey(trainer.sprite), trainer.sprite);
-      pending++;
+    const trainers = state.kind === 'trainer' ? [state.sides.opponent.trainer, state.sides.opponent.trainerB] : [];
+    for (const trainer of trainers) {
+      if (trainer?.sprite && !this.textures.exists(this.trainerKey(trainer.sprite))) {
+        this.load.image(this.trainerKey(trainer.sprite), trainer.sprite);
+        pending++;
+      }
     }
     if (pending === 0) return;
     await new Promise<void>((resolve) => {
@@ -401,70 +753,185 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   private spriteKey(p: PokemonData, side: SideId): string {
-    return `pkmn:${p.speciesId}:${side === 'opponent' ? 'front' : 'back'}${p.shiny ? ':shiny' : ''}`;
+    return `pkmn:${this.looksLike(p)}:${side === 'opponent' ? 'front' : 'back'}${p.shiny ? ':shiny' : ''}`;
   }
 
-  private async sendOut(side: SideId, mon: PokemonData): Promise<void> {
-    this.onField[side] = mon;
-    this.sprites[side]?.destroy();
-    const spot = SPOT[side];
-    const key = this.spriteKey(mon, side);
-    const sprite = this.add.sprite(spot.x, spot.y, this.textures.exists(key) ? key : '__MISSING', 0).setOrigin(0.5, 1);
-    this.sprites[side] = sprite;
-    if (side === 'player') {
-      await this.say(`¡Adelante, ${this.nameOfMon(mon)}!`);
-      sprite.setScale(0).setAlpha(0);
-      await this.tween({ targets: sprite, scale: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
+  /** Cambio de forma en combate (Predicción…): carga la hoja de la forma nueva y la pone. */
+  private async changeForm(ref: BattlerRef, mon: PokemonData, silent = false): Promise<void> {
+    // Transformación (silent): cambia de aspecto pero conserva su nombre.
+    const previous = this.onField.get(keyOf(ref));
+    this.onField.set(keyOf(ref), silent && previous ? { ...mon, nickname: this.nameOfMon(previous) } : mon);
+    const key = this.spriteKey(mon, ref.side);
+    const path = this.spritePath(mon, ref.side);
+    if (path && !this.textures.exists(key)) {
+      this.load.spritesheet(key, path, { frameWidth: 64, frameHeight: 64 });
+      await new Promise<void>((resolve) => {
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.load.start();
+      });
+    }
+    if (this.textures.exists(key)) this.sprites.get(keyOf(ref))?.setTexture(key, 0);
+    // gText_PkmnTransformed (Transformación trae su propio texto).
+    if (!silent) await this.say(tr('battle.transformed', { Pokemon: this.who(ref) }));
+  }
+
+  /**
+   * Recuadro de habilidad (CreateAbilityPopUp de battle_interface.c): entra deslizándose desde el borde (4 px por
+   * fotograma), se queda ABILITY_POP_UP_WAIT_FRAMES y se va; "<Pokémon>'s" arriba y la habilidad abajo.
+   */
+  private async showAbilityPopUp(ref: BattlerRef, pokemon: string, ability: string): Promise<void> {
+    if (!this.textures.exists('battle:ability_pop_up')) return;
+    const double = this.state?.format === 'double';
+    // sAbilityPopUpCoordsSingles / Doubles: centro del primer sprite de 64×32.
+    const coords = double
+      ? (ref.side === 'player' ? (ref.slot === 0 ? [24, 80] : [24, 97]) : ref.slot === 0 ? [178, 19] : [178, 36])
+      : ref.side === 'player' ? [24, 97] : [178, 57];
+    const x = coords[0]! - 32;
+    const y = coords[1]! - 16;
+    const slide = ref.side === 'player' ? -128 : 128;
+    const data = this.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
+    const tx = ref.side === 'player' ? 16 : 8;
+    const owner = pokemon.endsWith('s') || pokemon.endsWith('S') ? `${pokemon}'` : `${pokemon}'s`;
+    const box = this.add.container(x + slide, y).setDepth(DEPTH.ui - 5);
+    box.add(this.add.image(0, 0, 'battle:ability_pop_up').setOrigin(0));
+    box.add(new GbaText(this, tx, 0, owner, { font: 'small', colors: data?.abilityPopUp?.name ?? TEXT_COLORS.white }));
+    box.add(new GbaText(this, tx, 12, ability, { font: 'small', colors: data?.abilityPopUp?.ability ?? TEXT_COLORS.dark }));
+    await this.tween({ targets: box, x, duration: (128 / 4) * (1000 / 60) });
+    await this.wait(48 * (1000 / 60));
+    // Se va mientras siguen los textos de su efecto.
+    void this.tween({ targets: box, x: x + slide, duration: (128 / 4) * (1000 / 60) }).then(() => box.destroy());
+  }
+
+  /** Cambio Banda: los dos Pokémon del lado (y sus recuadros) se cambian de sitio. */
+  private async swapAllies(side: SideId): Promise<void> {
+    const a = keyOf({ side, slot: 0 });
+    const b = keyOf({ side, slot: 1 });
+    const sa = this.sprites.get(a);
+    const sb = this.sprites.get(b);
+    const ma = this.onField.get(a);
+    const mb = this.onField.get(b);
+    if (sa && sb) {
+      const pa = { x: sa.x, y: sa.y };
+      await Promise.all([
+        this.tween({ targets: sa, x: sb.x, y: sb.y, duration: 250 }),
+        this.tween({ targets: sb, x: pa.x, y: pa.y, duration: 250 }),
+      ]);
+      const da = sa.depth;
+      sa.setDepth(sb.depth);
+      sb.setDepth(da);
+    }
+    if (sa) this.sprites.set(b, sa); else this.sprites.delete(b);
+    if (sb) this.sprites.set(a, sb); else this.sprites.delete(a);
+    if (ma) this.onField.set(b, ma); else this.onField.delete(b);
+    if (mb) this.onField.set(a, mb); else this.onField.delete(a);
+    if (mb) this.showHud({ side, slot: 0 }, mb);
+    if (ma) this.showHud({ side, slot: 1 }, ma);
+  }
+
+  /**
+   * Salida al campo. Al empezar un doble, los dos de un lado salen juntos con un solo mensaje
+   * (sText_GoTwoPkmn / sText_Trainer1SentOutTwoPkmn).
+   */
+  private async sendOut(ref: BattlerRef, mon: PokemonData): Promise<void> {
+    const key = keyOf(ref);
+    if (this.alreadySentOut.delete(key)) return;
+    const state = this.state;
+    const partnerRef: BattlerRef = { side: ref.side, slot: 1 };
+    const partner = state?.format === 'double' && ref.slot === 0 && !this.onField.has(keyOf(partnerRef)) && !this.onField.has(key)
+      ? this.activeOf(state, partnerRef)
+      : null;
+    const pair: [BattlerRef, PokemonData][] = [[ref, mon], ...(partner ? [[partnerRef, partner] as [BattlerRef, PokemonData]] : [])];
+    if (partner) this.alreadySentOut.add(keyOf(partnerRef));
+
+    for (const [, m] of pair) void this.audio()?.playCry(m.speciesId);
+    if (ref.side === 'player') {
+      await this.say(partner ? tr('battle.go_two_pokemon', { pokemon1: this.nameOfMon(mon), pokemon2: this.nameOfMon(partner) }) : tr('battle.go_pokemon', { pokemon: this.nameOfMon(mon) }));
+      await Promise.all(pair.map(([r, m]) => this.appear(r, m)));
     } else {
       // Primer Pokémon de un entrenador: "¡X sacó a Y!" y el entrenador sale de escena.
-      const trainer = this.state?.kind === 'trainer' ? this.state.sides.opponent.trainer : null;
-      if (trainer && this.trainerSprite) {
-        sprite.setVisible(false);
-        await this.say(`¡${trainer.name} sacó a ${this.nameOfMon(mon)}!`);
+      const trainer = state?.kind === 'trainer' ? state.sides.opponent.trainer : null;
+      const sprites = pair.map(([r, m]) => this.placeSprite(r, m));
+      if (trainer && this.trainerSprites.length > 0) {
+        for (const s of sprites) s.setVisible(false);
+        const names = { ...this.trainerFullParams(), pokemon: this.nameOfMon(mon), pokemon1: this.nameOfMon(mon), pokemon2: partner ? this.nameOfMon(partner) : '' };
+        // Dos entrenadores: cada uno saca el suyo (sText_TwoTrainersSentPkmn); uno: "X sacó a A y B".
+        await this.say(battleMessage(partner ? (state?.sides.opponent.trainerB ? 'two_trainers_sent_out' : 'trainer_sent_out_two') : 'trainer_sent_out', names, 'trainer'));
         for (const b of this.partyBalls) b.destroy();
         this.partyBalls = [];
-        await this.tween({ targets: this.trainerSprite, x: spot.x + 140, duration: 350, ease: 'Quad.easeIn' });
-        this.trainerSprite.destroy();
-        this.trainerSprite = null;
-        sprite.setVisible(true);
+        await Promise.all(this.trainerSprites.map((image) => this.tween({ targets: image, x: image.x + 140, duration: 350, ease: 'Quad.easeIn' })));
+        this.clearTrainer();
+        for (const s of sprites) s.setVisible(true);
       }
-      sprite.setX(spot.x + 120);
-      await this.tween({ targets: sprite, x: spot.x, duration: 450, ease: 'Quad.easeOut' });
-      // Pequeña animación de entrada usando los frames de la hoja frontal, si los hay.
-      if (sprite.texture.frameTotal > 2) {
-        sprite.setFrame(1);
-        await this.wait(180);
-        sprite.setFrame(0);
-      }
+      await Promise.all(pair.map(async ([r, m], i) => {
+        const sprite = sprites[i]!;
+        const spot = this.spotOf(r, m);
+        sprite.setX(spot.x + 120);
+        await this.tween({ targets: sprite, x: spot.x, duration: 450, ease: 'Quad.easeOut' });
+        // Pequeña animación de entrada usando los frames de la hoja frontal, si los hay.
+        if (sprite.texture.frameTotal > 2) {
+          sprite.setFrame(1);
+          await this.wait(180);
+          sprite.setFrame(0);
+        }
+      }));
     }
-    this.huds[side]?.set({
+    for (const [r, m] of pair) this.showHud(r, m);
+  }
+
+  /** Pone el sprite del Pokémon en su sitio (sin animar). */
+  private placeSprite(ref: BattlerRef, mon: PokemonData): Phaser.GameObjects.Sprite {
+    const key = keyOf(ref);
+    this.onField.set(key, mon);
+    this.sprites.get(key)?.destroy();
+    const spot = this.spotOf(ref, mon);
+    const texture = this.spriteKey(mon, ref.side);
+    // Los de detrás (huecos derechos del jugador, izquierdo del rival) quedan por debajo.
+    const sprite = this.add.sprite(spot.x, spot.y, this.textures.exists(texture) ? texture : '__MISSING', 0).setDepth(ref.side === 'player' ? 2 + ref.slot : 1 - ref.slot);
+    this.sprites.set(key, sprite);
+    return sprite;
+  }
+
+  /** El Pokémon del jugador sale de la Poké Ball. */
+  private async appear(ref: BattlerRef, mon: PokemonData): Promise<void> {
+    const sprite = this.placeSprite(ref, mon);
+    sprite.setScale(0).setAlpha(0);
+    await this.tween({ targets: sprite, scale: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
+  }
+
+  private showHud(ref: BattlerRef, mon: PokemonData): void {
+    const hud = this.hud(ref);
+    hud?.set({
       name: this.nameOfMon(mon),
+      gender: mon.gender,
       level: mon.level,
       hp: mon.currentHp,
       maxHp: mon.stats.hp,
       status: mon.status.kind,
-      ...(side === 'player' ? { expRatio: this.expRatio(mon) } : {}),
+      ...(ref.side === 'player' ? { expRatio: this.expRatio(mon) } : {}),
     });
+    if (ref.side === 'player') hud?.showHpNumbers(this.hpNumbers);
   }
 
-  private async recall(side: SideId): Promise<void> {
-    const sprite = this.sprites[side];
+  private async recall(ref: BattlerRef): Promise<void> {
+    const key = keyOf(ref);
+    const sprite = this.sprites.get(key);
+    this.onField.delete(key);
     if (!sprite) return;
     await this.tween({ targets: sprite, scale: 0, alpha: 0, duration: 250 });
     sprite.destroy();
-    delete this.sprites[side];
-    this.huds[side]?.hide();
+    this.sprites.delete(key);
+    this.hud(ref)?.hide();
   }
 
-  private async lunge(side: SideId): Promise<void> {
-    const sprite = this.sprites[side];
+  private async lunge(ref: BattlerRef): Promise<void> {
+    const sprite = this.sprites.get(keyOf(ref));
     if (!sprite) return;
-    const dx = side === 'player' ? 10 : -10;
+    const dx = ref.side === 'player' ? 10 : -10;
     await this.tween({ targets: sprite, x: sprite.x + dx, duration: 90, yoyo: true });
   }
 
-  private async blink(side: SideId): Promise<void> {
-    const sprite = this.sprites[side];
+  private async blink(ref: BattlerRef): Promise<void> {
+    const sprite = this.sprites.get(keyOf(ref));
     if (!sprite) return;
     for (let i = 0; i < 3; i++) {
       sprite.setVisible(false);
@@ -474,37 +941,40 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
   }
 
-  private async faint(side: SideId): Promise<void> {
-    const sprite = this.sprites[side];
+  private async faint(ref: BattlerRef): Promise<void> {
+    const key = keyOf(ref);
+    const sprite = this.sprites.get(key);
     if (sprite) {
       await this.tween({ targets: sprite, y: sprite.y + 48, alpha: 0, duration: 400, ease: 'Quad.easeIn' });
       sprite.destroy();
-      delete this.sprites[side];
+      this.sprites.delete(key);
     }
-    this.huds[side]?.hide();
+    this.onField.delete(key);
+    this.hud(ref)?.hide();
   }
 
   private async gainExp(uid: string, amount: number, before: number, after: number): Promise<void> {
     const mon = this.playerMon(uid);
-    await this.say(`¡${mon ? this.nameOfMon(mon) : 'Tu Pokémon'} ganó ${amount} puntos de experiencia!`);
-    if (!mon || this.onField.player?.uid !== uid) return;
+    await this.say(tr('battle.gained_exp', { pokemon: mon ? this.nameOfMon(mon) : '', amount }));
+    const key = this.fieldKeyOf('player', uid);
+    if (!mon || !key) return;
     const species = this.catalog?.species.get(mon.speciesId);
     if (!species) return;
     const base = expForLevel(species.growthRate, mon.level);
     const next = expForLevel(species.growthRate, mon.level + 1);
     const ratio = (exp: number) => (next > base ? (exp - base) / (next - base) : 1);
-    await this.huds.player?.animateExp(Math.max(0, ratio(before)), ratio(after));
+    await this.huds.get(key)?.animateExp(Math.max(0, ratio(before)), ratio(after));
   }
 
   private async throwBall(shakes: number, success: boolean): Promise<void> {
-    const target = this.sprites.opponent;
-    const spot = SPOT.opponent;
+    const target = this.sprites.get(keyOf(OPPONENT));
+    const spot = (this.state?.format === 'double' ? DOUBLES_SPOT : SINGLES_SPOT)[keyOf(OPPONENT)] ?? TRAINER_SPOT;
     const ball = this.add.image(20, TEXT_Y - 10, BALL_TEXTURE).setDepth(DEPTH.ui - 1);
     this.audio()?.playSfx('ball_throw');
-    await this.say('¡Has lanzado una Ball!');
-    await this.tween({ targets: ball, x: spot.x, y: spot.y - 40, duration: 450, ease: 'Quad.easeOut' });
+    await this.say(tr('battle.threw_ball'));
+    await this.tween({ targets: ball, x: spot.x, y: spot.y - 16, duration: 450, ease: 'Quad.easeOut' });
     if (target) await this.tween({ targets: target, scale: 0, alpha: 0, duration: 250 });
-    await this.tween({ targets: ball, y: spot.y - 8, duration: 250, ease: 'Bounce.easeOut' });
+    await this.tween({ targets: ball, y: spot.y + 24, duration: 250, ease: 'Bounce.easeOut' });
     for (let i = 0; i < Math.min(3, shakes); i++) {
       await this.wait(250);
       this.audio()?.playSfx('ball_shake');
@@ -521,25 +991,29 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   // --------------------------------------------------------------- texto
 
-  /** Escribe el texto letra a letra; Z/Intro o un toque lo completan y avanzan. */
+  /** Escribe el texto letra a letra en el cuadro de mensaje; A/B o un toque lo completan y avanzan. */
   private say(raw: string): Promise<void> {
-    // Mayúscula al inicio de frase ("¡el Poochyena…" -> "¡El Poochyena…").
-    const message = raw.replace(/^(¡|¿)?(\p{Ll})/u, (_m, open: string | undefined, first: string) => `${open ?? ''}${first.toUpperCase()}`);
-    const text = this.text;
-    if (!text) return Promise.resolve();
+    const pages = raw.split('\n\n').filter((p) => p.length > 0);
+    return pages.reduce<Promise<void>>((chain, page) => chain.then(() => this.sayPage(page)), Promise.resolve());
+  }
+
+  private sayPage(message: string): Promise<void> {
+    const windows = this.windows;
+    if (!windows) return Promise.resolve();
     return new Promise((resolve) => {
       let shown = 0;
       let done = false;
+      windows.setMessage('');
       const timer = this.time.addEvent({
-        delay: 18,
-        repeat: message.length - 1,
+        delay: 1000 / 60 * 2,
+        repeat: Math.max(0, message.length - 1),
         callback: () => {
           shown++;
-          text.setText(message.slice(0, shown));
+          windows.setMessage(message.slice(0, shown));
           if (shown >= message.length) finishTyping();
         },
       });
-      const finish = () => {
+      const finish = (): void => {
         if (done) return;
         done = true;
         this.advance = null;
@@ -547,11 +1021,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         resolve();
       };
       let hold = this.time.delayedCall(10_000, finish);
-      const finishTyping = () => {
+      const finishTyping = (): void => {
         timer.remove(false);
-        text.setText(message);
+        windows.setMessage(message);
         hold.remove(false);
-        hold = this.time.delayedCall(900, finish);
+        // Los mensajes del combate siguen solos tras una pausa (B_WAIT_TIME_LONG), o al pulsar A.
+        hold = this.time.delayedCall(1000, finish);
         this.advance = finish;
       };
       this.advance = finishTyping;
@@ -559,40 +1034,65 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
   }
 
-  private setText(message: string): void {
-    this.text?.setText(message);
-  }
-
   // ------------------------------------------------------------ utilidades
 
-  private activeOf(state: BattleState, side: SideId): PokemonData | null {
-    const uid = state.sides[side].active[0]?.pokemonUid;
-    return state.sides[side].party.find((p) => p.uid === uid) ?? null;
+  private selectSound(): void {
+    this.audio()?.playSfx('select');
+  }
+
+  private hud(ref: BattlerRef): BattleHud | undefined {
+    return this.huds.get(keyOf(ref));
+  }
+
+  /**
+   * Centro del sprite (GetBattlerSpriteCoord): sBattlerCoords más backPicYOffset (jugador) o
+   * frontPicYOffset menos la altura a la que flota (rival).
+   */
+  private spotOf(ref: BattlerRef, mon: PokemonData): { x: number; y: number } {
+    const pic = this.catalog?.species.get(this.looksLike(mon) as never)?.battlePic;
+    const base = (this.state?.format === 'double' ? DOUBLES_SPOT : SINGLES_SPOT)[keyOf(ref)] ?? TRAINER_SPOT;
+    if (!pic) return base;
+    return ref.side === 'player' ? { x: base.x, y: base.y + pic.backY } : { x: base.x, y: base.y + pic.frontY - pic.elevation };
+  }
+
+  private activeRefs(state: BattleState): BattlerRef[] {
+    return (['player', 'opponent'] as const).flatMap((side) => state.sides[side].active.map((b, slot) => (b ? [{ side, slot }] : [])).flat());
+  }
+
+  private activeOf(state: BattleState, ref: BattlerRef): PokemonData | null {
+    const uid = state.sides[ref.side].active[ref.slot]?.pokemonUid;
+    return uid ? state.sides[ref.side].party.find((p) => p.uid === uid) ?? null : null;
+  }
+
+  /** Hueco del campo en el que está el Pokémon con ese uid. */
+  private fieldKeyOf(side: SideId, uid: string): string | null {
+    for (const [key, mon] of this.onField) if (key.startsWith(side) && mon.uid === uid) return key;
+    return null;
   }
 
   private playerMon(uid: string): PokemonData | undefined {
-    return this.state?.sides.player.party.find((p) => p.uid === uid) ?? (this.onField.player?.uid === uid ? this.onField.player : undefined);
+    const key = this.fieldKeyOf('player', uid);
+    return this.state?.sides.player.party.find((p) => p.uid === uid) ?? (key ? this.onField.get(key) : undefined);
   }
 
-  private updateHp(side: SideId, hp: number): void {
-    const mon = this.onField[side];
-    if (mon) this.onField[side] = { ...mon, currentHp: hp };
+  private updateHp(ref: BattlerRef, hp: number): void {
+    const key = keyOf(ref);
+    const mon = this.onField.get(key);
+    if (mon) this.onField.set(key, { ...mon, currentHp: hp });
   }
 
   private nameOfMon(mon: PokemonData): string {
     return mon.nickname ?? this.catalog?.species.get(mon.speciesId)?.name ?? mon.speciesId;
   }
 
-  private nameOf(side: SideId): string {
-    const mon = this.onField[side];
+  private nameOf(ref: BattlerRef): string {
+    const mon = this.onField.get(keyOf(ref));
     return mon ? this.nameOfMon(mon) : '';
   }
 
-  /** "Torchic" / "el Poochyena salvaje" / "el Poochyena enemigo". */
-  private who(side: SideId): string {
-    const name = this.nameOf(side);
-    if (side === 'player') return name;
-    return this.state?.kind === 'wild' ? `el ${name} salvaje` : `el ${name} enemigo`;
+  /** "TORCHIC" / "The wild POOCHYENA" / "The opposing POOCHYENA" (a principio de frase). */
+  private who(ref: BattlerRef): string {
+    return prefixedName(this.nameOf(ref), ref.side, this.state?.kind === 'wild' ? 'wild' : 'trainer', false);
   }
 
   private expRatio(mon: PokemonData): number {

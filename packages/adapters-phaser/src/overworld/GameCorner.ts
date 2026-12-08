@@ -1,3 +1,4 @@
+import { text as tr } from '@pokejs/core';
 import Phaser from 'phaser';
 import type { GameCornerView, IAudioPort, RouletteGame, RouletteSelection, SlotMachineGame } from '@pokejs/core';
 import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
@@ -123,13 +124,13 @@ export const playSlotMachine = async (host: GameCornerHost, game: SlotMachineGam
   const boltText = scene.add.text(SCREEN_WIDTH - 8, 6, '', { ...TEXT_STYLE, color: '#ffe066' }).setOrigin(1, 0);
   const reelTimeText = scene.add.text(SCREEN_WIDTH - 8, 18, '', { ...TEXT_STYLE, color: '#ff9f43' }).setOrigin(1, 0);
   const info = scene.add.text(SCREEN_WIDTH / 2, TOP + CELL * 3 + 14, '', { ...TEXT_STYLE, align: 'center' }).setOrigin(0.5, 0);
-  const help = scene.add.text(SCREEN_WIDTH / 2, SCREEN_HEIGHT - 18, '↓ ficha  ↑ máx.  A tirar/STOP  B salir', { ...TEXT_STYLE, fontSize: '8px', color: '#9a9ac0' }).setOrigin(0.5, 0);
+  const help = scene.add.text(SCREEN_WIDTH / 2, SCREEN_HEIGHT - 18, tr('slots.help'), { ...TEXT_STYLE, fontSize: '8px', color: '#9a9ac0' }).setOrigin(0.5, 0);
   root.add([coinsText, betText, boltText, reelTimeText, info, help]);
   const refresh = (): void => {
-    coinsText.setText(`FICHAS ${String(game.coins).padStart(4, '0')}`);
-    betText.setText(`APUESTA ${'●'.repeat(game.bet)}${'○'.repeat(rules.maxBet - game.bet)}`);
+    coinsText.setText(`${tr('ui.coins')} ${String(game.coins).padStart(4, '0')}`);
+    betText.setText(`${tr('slots.bet')} ${'●'.repeat(game.bet)}${'○'.repeat(rules.maxBet - game.bet)}`);
     boltText.setText(game.powerBolts > 0 ? `⚡×${game.powerBolts}` : '');
-    reelTimeText.setText(game.reelTimeLeft > 0 ? `REEL TIME ${game.reelTimeLeft}` : '');
+    reelTimeText.setText(game.reelTimeLeft > 0 ? `${tr('slots.reel_time_label')} ${game.reelTimeLeft}` : '');
     drawLines(Math.max(1, game.bet));
   };
   refresh();
@@ -144,7 +145,7 @@ export const playSlotMachine = async (host: GameCornerHost, game: SlotMachineGam
           await host.closeMessage();
           break;
         }
-        info.setText(game.reelTimeLeft > 0 ? 'REEL TIME: ¡apunta bien!' : '¡Mete fichas!');
+        info.setText(game.reelTimeLeft > 0 ? tr('slots.reel_time_aim') : tr('slots.insert_coins'));
         let quit = false;
         while (game.bet === 0 || game.bet < rules.maxBet) {
           const button = await nextButton(host, ['down', 'up', 'a', 'b']);
@@ -174,22 +175,22 @@ export const playSlotMachine = async (host: GameCornerHost, game: SlotMachineGam
       // ---- Tirada
       const start = game.startSpin();
       if (start.reelTime) {
-        info.setText('¡REEL TIME!');
+        info.setText(tr('slots.reel_time'));
         await fanfare('reelTime').catch(() => undefined);
         if (start.reelTime.spins > 0) {
-          info.setText(`¡${start.reelTime.spins} tirada${start.reelTime.spins > 1 ? 's' : ''} de REEL TIME!`);
+          info.setText(tr('slots.reel_time_spins', { spins: start.reelTime.spins }));
           await fanfare('win').catch(() => undefined);
         } else {
           if (start.reelTime.explodes) {
             sound('explosion');
             scene.cameras.main.shake(300, 0.01);
           }
-          info.setText('Nada…');
+          info.setText(tr('slots.nothing'));
           await fanfare('tooBad').catch(() => undefined);
         }
         refresh();
       }
-      info.setText('A: STOP');
+      info.setText(tr('slots.press_stop'));
       let speed = start.speed;
       let pressed = false;
       host.setCapture((button) => {
@@ -233,18 +234,18 @@ export const playSlotMachine = async (host: GameCornerHost, game: SlotMachineGam
       const result = game.settle();
       drawLines(Math.max(1, game.bet || 1), result.lines.map((l) => l.rows));
       if (result.matches.length > 0) {
-        info.setText(result.bonus === 'big' ? '¡BIG BONUS!' : result.bonus === 'reg' ? '¡REG BONUS!' : result.payout > 0 ? `¡${result.payout} fichas!` : '¡REPLAY!');
+        info.setText(result.bonus === 'big' ? tr('slots.big_bonus') : result.bonus === 'reg' ? tr('slots.reg_bonus') : result.payout > 0 ? tr('slots.payout', { coins: result.payout }) : tr('slots.replay'));
         await fanfare(result.bonus ? 'jackpot' : 'win').catch(() => undefined);
         // Las fichas suben de una en una (en el modelo ya están sumadas).
         const shown = { coins: game.coins - result.payout };
         for (let i = 0; i < result.payout; i++) {
           shown.coins++;
-          coinsText.setText(`FICHAS ${String(Math.min(shown.coins, game.coins)).padStart(4, '0')}`);
+          coinsText.setText(`${tr('ui.coins')} ${String(Math.min(shown.coins, game.coins)).padStart(4, '0')}`);
           if (i % 2 === 0) sound('coin');
           await host.wait(result.payout > 30 ? FRAME_MS : FRAME_MS * 4);
         }
       } else {
-        info.setText('Nada…');
+        info.setText(tr('slots.nothing'));
         await host.wait(64 * FRAME_MS);
       }
       speed = rules.speeds.normal;
@@ -378,8 +379,8 @@ export const playRoulette = async (host: GameCornerHost, game: RouletteGame, vie
     const sel = selectionAt(cursor.r, cursor.c);
     const m = sel ? game.multiplier(sel) : 0;
     multText.setText(`×${m}`);
-    coinsText.setText(`FICHAS ${String(game.coins).padStart(4, '0')}`);
-    ballsText.setText(`BOLAS ${'●'.repeat(rules.ballsPerRound - game.ballNum)}`);
+    coinsText.setText(`${tr('ui.coins')} ${String(game.coins).padStart(4, '0')}`);
+    ballsText.setText(`${tr('roulette.balls')} ${'●'.repeat(rules.ballsPerRound - game.ballNum)}`);
   };
   let spinning = true;
   const spinTimer = scene.time.addEvent({

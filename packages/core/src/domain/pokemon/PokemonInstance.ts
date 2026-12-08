@@ -45,7 +45,12 @@ export interface PokemonData {
   readonly ribbons?: readonly string[];
   /** Condición de concursos (Carisma, Belleza, Dulzura, Ingenio, Dureza; 0-255) y brillo. */
   readonly condition?: { readonly cool: number; readonly beauty: number; readonly cute: number; readonly smart: number; readonly tough: number; readonly sheen: number };
+  /** Es un huevo (MON_DATA_IS_EGG). Mientras lo es, `friendship` cuenta los ciclos que le faltan para eclosionar. */
+  readonly isEgg?: boolean;
 }
+
+/** Puede combatir: no es un huevo y le quedan PS. */
+export const canBattle = (mon: PokemonData): boolean => !mon.isEgg && mon.currentHp > 0;
 
 /**
  * Entidad Pokémon. Inmutable: cada operación devuelve una nueva instancia,

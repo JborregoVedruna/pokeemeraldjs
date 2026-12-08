@@ -1,14 +1,35 @@
 import Phaser from 'phaser';
 import type { MajorStatusKind } from '@pokejs/core';
-import { STATUS_COLOR, STATUS_LABEL } from './battleTexts';
+import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { rightAligned } from '../gba/MoneyText';
 
-const FONT = { fontFamily: 'monospace', color: '#1d1d2b' } as const;
-const BAR_WIDTH = 48;
+/** Datos de battle_interface.json (los extrae el data-pipeline). */
+export interface BattleInterfaceData {
+  readonly message: TextColors & { fill: number };
+  readonly menu: TextColors & { fill: number };
+  readonly pp: readonly TextColors[];
+  readonly healthbox: TextColors & { fill: number };
+  readonly environments: readonly string[];
+  /** Recuadro de habilidad: colores del nombre y de la habilidad. */
+  readonly abilityPopUp?: { readonly name: TextColors; readonly ability: TextColors };
+}
+export const BATTLE_UI_KEY = 'battle:interface';
 
-const hpColor = (ratio: number): number => (ratio > 0.5 ? 0x48c048 : ratio > 0.2 ? 0xe8b828 : 0xe04038);
+/** Texturas de la interfaz de combate (battle/*.png del data-pipeline). */
+export const BATTLE_IMAGES = [
+  'textbox_msg', 'textbox_action', 'textbox_move', 'cursor', 'healthbox_player', 'healthbox_opponent',
+  'healthbox_doubles_player', 'healthbox_doubles_opponent',
+  'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'exp_empty', 'exp_full',
+  'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
+  'substitute_front', 'substitute_back', 'ability_pop_up',
+] as const;
+
+const HP_WIDTH = 48;
+const EXP_WIDTH = 64;
 
 export interface HudData {
   readonly name: string;
+  readonly gender: 'male' | 'female' | 'genderless';
   readonly level: number;
   readonly hp: number;
   readonly maxHp: number;
@@ -17,76 +38,190 @@ export interface HudData {
   readonly expRatio?: number;
 }
 
-/** Recuadro de estado de un combatiente: nombre, nivel, barra de PS (y de EXP en el jugador). */
+/**
+ * SpriteCB_BounceEffect: cada fotograma y2 = Sin(índice, amplitud) + amplitud, con el índice avanzando `delta`
+ * (de 0 a 255). Sin() es gSineTable (256·seno) por la amplitud >> 8. Devuelve la función que lo para.
+ */
+export const startBounce = (scene: Phaser.Scene, apply: (dy: number) => void, startIndex: number, delta: number, amplitude: number): (() => void) => {
+  let index = startIndex;
+  const step = (): void => {
+    const sine = Math.trunc(Math.sin((index / 256) * Math.PI * 2) * 256);
+    apply(((sine * amplitude) >> 8) + amplitude);
+    index = (index + delta) & 0xff;
+  };
+  step();
+  const timer = scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: step });
+  return () => {
+    timer.remove(false);
+    apply(0);
+  };
+};
+
+/** CalcBarFilledPixels: píxeles llenos (al menos 1 si quedan PS). */
+const filled = (value: number, max: number, width: number): number => {
+  if (value <= 0 || max <= 0) return 0;
+  return Math.max(1, Math.min(width, Math.floor((value * width) / max)));
+};
+
+/** GetHPBarLevel: verde por encima de la mitad, amarillo hasta 10/48, rojo por debajo. */
+const hpColor = (pixels: number): 'green' | 'yellow' | 'red' => (pixels > 24 ? 'green' : pixels > 9 ? 'yellow' : 'red');
+
+/**
+ * Recuadro de PS del original (CreateBattlerHealthboxSprites de battle_interface.c), en individuales:
+ * - el del jugador centrado en (158, 88) con el sprite de 64×64 (y el de la derecha 64 px después);
+ * - el del rival en (44, 30) con el de 64×32.
+ * Dentro, como lo escribe el original: el mote con su sexo (FONT_SMALL en 16,3 o 8,3), el nivel alineado a la
+ * derecha (32 o 24 del sprite derecho), la barra de PS (sprite aparte: "HP" + 48 px), los PS del jugador
+ * ("actual/máx" alineado a la derecha en 96, y=21), la barra de EXP (64 px en 32,32) y el estado.
+ */
 export class BattleHud {
   private readonly container: Phaser.GameObjects.Container;
-  private readonly name: Phaser.GameObjects.Text;
-  private readonly level: Phaser.GameObjects.Text;
-  private readonly hpFill: Phaser.GameObjects.Rectangle;
-  private readonly hpText: Phaser.GameObjects.Text | null;
-  private readonly expFill: Phaser.GameObjects.Rectangle | null;
-  private readonly statusTag: Phaser.GameObjects.Text;
+  private readonly name: GbaText;
+  private readonly level: GbaText;
+  private readonly hpText: GbaText | null;
+  private readonly hpFill: Phaser.GameObjects.TileSprite;
+  private readonly expFill: Phaser.GameObjects.TileSprite | null;
+  private readonly label: Phaser.GameObjects.Image;
+  private readonly labelEnd: Phaser.GameObjects.Image | null;
+  private status: Phaser.GameObjects.Image | null = null;
   private hp = 0;
   private maxHp = 1;
+  private readonly colors: TextColors;
+  private readonly barX: number;
+  private readonly hpEmpty: Phaser.GameObjects.TileSprite;
+  private readonly doublesHpText: GbaText | null;
+  private numbersShown = false;
 
+  /**
+   * `slot` (solo en dobles): 0 izquierda, 1 derecha. En dobles (sBattlerHealthboxCoords[BATTLE_COORDS_DOUBLES]) los
+   * recuadros son de 64×32 (healthbox_doubles_*), sin los PS en números ni la barra de EXP del jugador.
+   */
   constructor(
     private readonly scene: Phaser.Scene,
-    x: number,
-    y: number,
-    isPlayer: boolean,
+    private readonly isPlayer: boolean,
+    depth: number,
+    slot: number | null = null,
   ) {
-    const height = isPlayer ? 38 : 28;
-    const width = 104;
-    const bg = scene.add.rectangle(0, 0, width, height, 0xf8f8e8).setOrigin(0).setStrokeStyle(2, 0x1d1d2b);
-    this.name = scene.add.text(5, 3, '', { ...FONT, fontSize: '9px' });
-    this.level = scene.add.text(width - 5, 3, '', { ...FONT, fontSize: '8px' }).setOrigin(1, 0);
-    const label = scene.add.text(5, 16, 'PS', { ...FONT, fontSize: '7px', color: '#e07020' });
-    const barBg = scene.add.rectangle(20, 17, BAR_WIDTH + 2, 6, 0x1d1d2b).setOrigin(0);
-    this.hpFill = scene.add.rectangle(21, 18, BAR_WIDTH, 4, 0x48c048).setOrigin(0);
-    this.statusTag = scene.add.text(width - 5, 15, '', { fontFamily: 'monospace', fontSize: '7px', color: '#ffffff', padding: { x: 2, y: 0 } }).setOrigin(1, 0);
-    const parts: Phaser.GameObjects.GameObject[] = [bg, this.name, this.level, label, barBg, this.hpFill, this.statusTag];
-    if (isPlayer) {
-      this.hpText = scene.add.text(width - 5, 24, '', { ...FONT, fontSize: '8px' }).setOrigin(1, 0);
-      const expBg = scene.add.rectangle(20, 33, BAR_WIDTH + 30, 3, 0x1d1d2b).setOrigin(0);
-      this.expFill = scene.add.rectangle(21, 34, 0, 1, 0x40a0f8).setOrigin(0);
-      parts.push(this.hpText, expBg, this.expFill);
+    const data = scene.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
+    this.colors = data?.healthbox ?? TEXT_COLORS.dark;
+    const doubles = slot !== null;
+    const DOUBLES_CENTER = isPlayer ? [[159, 76], [171, 101]] : [[44, 19], [32, 44]];
+    const center = doubles ? (DOUBLES_CENTER[slot] ?? DOUBLES_CENTER[0]!) : isPlayer ? [158, 88] : [44, 30];
+    // Esquina del sprite izquierdo (centro menos centerToCornerVec de un 64×32).
+    const x = (center[0] ?? 0) - 32;
+    const y = (center[1] ?? 0) - 16;
+    const image = doubles ? (isPlayer ? 'battle:healthbox_doubles_player' : 'battle:healthbox_doubles_opponent') : isPlayer ? 'battle:healthbox_player' : 'battle:healthbox_opponent';
+    const parts: Phaser.GameObjects.GameObject[] = [scene.add.image(0, 0, image).setOrigin(0)];
+    // Barra de PS: el jugador en 32,16 ("HP" y 48 px); el rival en 24,16.
+    const labelX = isPlayer ? 32 : 24;
+    this.barX = labelX + 16;
+    this.label = scene.add.image(labelX, 16, 'battle:hp_label').setOrigin(0);
+    this.labelEnd = isPlayer ? null : scene.add.image(labelX + 8, 16, 'battle:hp_frame_end').setOrigin(0).setVisible(false);
+    const empty = scene.add.tileSprite(this.barX, 16, HP_WIDTH, 8, 'battle:hp_empty').setOrigin(0);
+    this.hpEmpty = empty;
+    this.hpFill = scene.add.tileSprite(this.barX, 16, HP_WIDTH, 8, 'battle:hp_green').setOrigin(0);
+    parts.push(this.label, empty, this.hpFill);
+    if (this.labelEnd) parts.push(this.labelEnd);
+    const text = (tx: number, ty: number): GbaText => new GbaText(scene, tx, ty, '', { font: 'small', colors: this.colors });
+    this.name = text(isPlayer ? 16 : 8, 3);
+    this.level = text(0, 3);
+    parts.push(this.name, this.level);
+    this.doublesHpText = isPlayer && doubles ? text(0, 13).setVisible(false) : null;
+    if (this.doublesHpText) parts.push(this.doublesHpText);
+    if (isPlayer && !doubles) {
+      this.hpText = text(0, 21);
+      parts.push(this.hpText, scene.add.tileSprite(32, 32, EXP_WIDTH, 8, 'battle:exp_empty').setOrigin(0));
+      this.expFill = scene.add.tileSprite(32, 32, EXP_WIDTH, 8, 'battle:exp_full').setOrigin(0).setVisible(false);
+      parts.push(this.expFill);
     } else {
       this.hpText = null;
       this.expFill = null;
     }
-    this.container = scene.add.container(x, y, parts).setVisible(false);
+    this.container = scene.add.container(x, y, parts).setDepth(depth).setVisible(false);
+    this.homeY = y;
+  }
+
+  private readonly homeY: number;
+  private stopBounce: (() => void) | null = null;
+
+  /** DoBounceEffect(BOUNCE_HEALTHBOX, delta, 1) mientras se elige; false (EndBounceEffect) lo para. */
+  bounce(on: boolean, delta = 7): void {
+    this.stopBounce?.();
+    this.stopBounce = null;
+    this.container.setY(this.homeY);
+    if (on) this.stopBounce = startBounce(this.scene, (dy) => this.container.setY(this.homeY + dy), 128, delta, 1);
+  }
+
+  destroy(): void {
+    this.stopBounce?.();
+    this.container.destroy();
+  }
+
+  /**
+   * Dobles: con START los PS del jugador se ven en números (PrintHpOnHealthbox con yOffset 8) en vez de la barra.
+   */
+  showHpNumbers(on: boolean): void {
+    if (!this.doublesHpText) return;
+    this.numbersShown = on;
+    this.doublesHpText.setVisible(on);
+    this.label.setVisible(!on);
+    this.hpEmpty.setVisible(!on);
+    this.drawHp(this.hp);
   }
 
   set(data: HudData): void {
+    const symbol = data.gender === 'male' ? '♂' : data.gender === 'female' ? '♀' : '';
     this.name.setText(data.name);
-    this.level.setText(`Nv${data.level}`);
+    this.gender?.destroy();
+    this.gender = null;
+    if (symbol) {
+      this.gender = new GbaText(this.scene, this.name.x + this.name.width, 3, symbol, { font: 'small', colors: data.gender === 'male' ? TEXT_COLORS.blue : TEXT_COLORS.red });
+      this.container.add(this.gender);
+    }
+    this.setLevel(data.level);
     this.hp = data.hp;
     this.maxHp = Math.max(1, data.maxHp);
     this.drawHp(data.hp);
     this.setStatus(data.status);
-    if (data.expRatio !== undefined) this.expFill?.setSize(Math.round((BAR_WIDTH + 28) * Math.min(1, data.expRatio)), 1);
+    if (data.expRatio !== undefined) this.setExp(data.expRatio);
     this.container.setVisible(true);
   }
 
+  private gender: GbaText | null = null;
+
   setStatus(status: MajorStatusKind): void {
-    const label = STATUS_LABEL[status];
-    this.statusTag.setText(label).setBackgroundColor(label ? `#${STATUS_COLOR[status].toString(16).padStart(6, '0')}` : 'rgba(0,0,0,0)');
+    this.status?.destroy();
+    this.status = null;
+    const key = `battle:status_${status === 'toxic' ? 'poison' : status}`;
+    const shown = status !== 'none' && this.scene.textures.exists(key);
+    if (shown) {
+      // UpdateStatusIconInHealthbox: jugador en 16,24 (0x1A); rival en 8,16 (0x11), que tapa el "HP" con negro y el final.
+      this.status = this.scene.add.image(this.isPlayer ? 16 : 8, this.isPlayer ? 24 : 16, key).setOrigin(0);
+      this.container.add(this.status);
+    }
+    if (!this.isPlayer) {
+      this.label.setTexture(shown ? 'battle:hp_black' : 'battle:hp_label');
+      this.labelEnd?.setVisible(shown);
+    }
   }
 
   setLevel(level: number): void {
-    this.level.setText(`Nv${level}`);
+    // UpdateLvlInHealthbox: "{LV_2}nivel" alineado a la derecha del sprite derecho (32 jugador, 24 rival).
+    this.level.setText(`{LV_2}${level}`);
+    this.level.setX((this.isPlayer ? 96 : 88) - this.level.width);
   }
 
   hide(): void {
     this.container.setVisible(false);
   }
 
-  /** Anima la barra de PS hasta `to` (más lento cuanto más cambia, como en el original). */
+  /** Anima la barra de PS hasta `to` (un píxel por fotograma, como MoveBattleBar). */
   animateHp(to: number, maxHp = this.maxHp): Promise<void> {
     this.maxHp = Math.max(1, maxHp);
     const from = this.hp;
     this.hp = to;
-    const duration = Math.min(900, 250 + Math.abs(to - from) * 12);
+    const steps = Math.abs(filled(to, this.maxHp, HP_WIDTH) - filled(from, this.maxHp, HP_WIDTH));
+    const duration = Math.max(200, Math.min(1200, steps * 1000 / 60 * 2));
     return new Promise((resolve) => {
       this.scene.tweens.addCounter({
         from,
@@ -101,25 +236,38 @@ export class BattleHud {
     });
   }
 
-  /** Anima la barra de experiencia; si `wraps`, la llena y vuelve a cero (subida de nivel). */
+  /** Anima la barra de experiencia. */
   animateExp(fromRatio: number, toRatio: number): Promise<void> {
-    const fill = this.expFill;
-    if (!fill) return Promise.resolve();
-    const width = BAR_WIDTH + 28;
+    if (!this.expFill) return Promise.resolve();
     return new Promise((resolve) => {
       this.scene.tweens.addCounter({
-        from: fromRatio,
+        from: Math.max(0, fromRatio),
         to: Math.min(1, toRatio),
-        duration: 500,
-        onUpdate: (t) => fill.setSize(Math.round(width * (t.getValue() ?? toRatio)), 1),
+        duration: 600,
+        onUpdate: (t) => this.setExp(t.getValue() ?? toRatio),
         onComplete: () => resolve(),
       });
     });
   }
 
+  /** Barra de EXP: 64 px llenos según el progreso (las piezas de expbar.png). */
+  private setExp(ratio: number): void {
+    const px = Math.round(EXP_WIDTH * Math.min(1, Math.max(0, ratio)));
+    this.expFill?.setVisible(px > 0);
+    if (px > 0) this.expFill?.setSize(px, 8);
+  }
+
   private drawHp(hp: number): void {
-    const ratio = Math.max(0, Math.min(1, hp / this.maxHp));
-    this.hpFill.setSize(Math.max(0, Math.round(BAR_WIDTH * ratio)), 4).setFillStyle(hpColor(ratio));
-    this.hpText?.setText(`${Math.max(0, hp)}/${this.maxHp}`);
+    const px = filled(hp, this.maxHp, HP_WIDTH);
+    this.hpFill.setVisible(px > 0 && !this.numbersShown);
+    if (this.doublesHpText) {
+      this.doublesHpText.setText(`${rightAligned(Math.max(0, hp), 4)}/${this.maxHp}`);
+      this.doublesHpText.setX(96 - this.doublesHpText.width);
+    }
+    if (px > 0) this.hpFill.setTexture(`battle:hp_${hpColor(px)}`).setSize(px, 8);
+    if (this.hpText) {
+      this.hpText.setText(`${rightAligned(Math.max(0, hp), 4)}/${this.maxHp}`);
+      this.hpText.setX(96 - this.hpText.width);
+    }
   }
 }

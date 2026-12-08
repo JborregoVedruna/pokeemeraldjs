@@ -55,6 +55,25 @@ export interface Evolution {
   readonly conditions?: readonly EvolutionCondition[];
 }
 
+/**
+ * Tipo de forma alternativa (flags de gSpeciesInfo): regionales, Megas, regresión primigenia,
+ * Gigamax, Ultraexplosión, Teracristal, dominantes (totem) y el resto (formas propias de la especie).
+ */
+export type SpeciesFormKind =
+  | 'alola' | 'galar' | 'hisui' | 'paldea'
+  | 'mega' | 'primal' | 'gigantamax' | 'ultra_burst' | 'tera' | 'totem' | 'other';
+
+/**
+ * Cambio de forma (src/data/pokemon/form_change_tables.h): `method` es FORM_CHANGE_* sin el prefijo
+ * y en minúsculas (`battle_mega_evolution_item`, `overworld_weather`…); `args`, los parámetros tal cual
+ * (objeto, clima, movimiento…).
+ */
+export interface FormChange {
+  readonly method: string;
+  readonly into: SpeciesId;
+  readonly args?: readonly string[];
+}
+
 /** Datos de especie extraídos de src/data/pokemon/species_info/*.h (gSpeciesInfo). */
 export interface Species {
   readonly id: SpeciesId;
@@ -72,6 +91,8 @@ export interface Species {
   readonly baseFriendship: number;
   readonly growthRate: GrowthRate;
   readonly heightDm: number;
+  /** Posición en combate (frontPicYOffset, backPicYOffset, enemyMonElevation). */
+  readonly battlePic?: { readonly frontY: number; readonly backY: number; readonly elevation: number };
   readonly weightHg: number;
   /** Número en la Pokédex regional (ausente si no está en ella). */
   readonly regionalDex?: number;
@@ -87,7 +108,22 @@ export interface Species {
   readonly teachableMoves?: readonly MoveId[];
   readonly evolutions: readonly Evolution[];
   readonly sprites: SpeciesSprites;
+  /** Grupos huevo (EGG_GROUP_* sin el prefijo, en minúsculas): `monster`, `water_1`, `ditto`, `no_eggs_discovered`… */
+  readonly eggGroups?: readonly string[];
+  /** Movimientos huevo (eggMoveLearnset): los que puede heredar de sus padres al criar. */
+  readonly eggMoves?: readonly MoveId[];
+  /** Solo en las formas alternativas: la especie base (la que cuenta en la Pokédex). */
+  readonly baseSpecies?: SpeciesId;
+  /** Solo en las formas alternativas: de qué tipo de forma se trata. */
+  readonly formKind?: SpeciesFormKind;
+  /** Solo en la especie base: sus formas alternativas, en el orden del original. */
+  readonly forms?: readonly SpeciesId[];
+  /** Cómo cambia de forma (Mega, Gigamax, clima, objetos…), si puede. */
+  readonly formChanges?: readonly FormChange[];
 }
+
+/** Especie que cuenta en la Pokédex: la base para las formas alternativas. */
+export const pokedexSpeciesId = (species: Pick<Species, 'id' | 'baseSpecies'>): SpeciesId => species.baseSpecies ?? species.id;
 
 /** Rutas relativas a /assets generadas por el data-pipeline. */
 export interface SpeciesSprites {
@@ -99,4 +135,8 @@ export interface SpeciesSprites {
   readonly backShiny: string;
   /** Icono de menú: 32x32 por frame, 2 frames. */
   readonly icon: string;
+  /** Sprite en el mapa (hoja de 3×4 como las de personajes), normal y variocolor, y su tamaño de fotograma. */
+  readonly overworld?: string;
+  readonly overworldShiny?: string;
+  readonly overworldSize?: number;
 }

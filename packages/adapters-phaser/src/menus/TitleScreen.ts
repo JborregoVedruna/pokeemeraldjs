@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
-import { formatScriptText, type IntroData, type SaveSlotSummary } from '@pokejs/core';
+import { formatScriptText, text as tr, type IntroData, type SaveSlotSummary } from '@pokejs/core';
+import { GbaText } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
 import type { PadButton } from '../input/VirtualPad';
 import { pickFromList, pickOption } from './CursorList';
+import { runIntroMovie } from './IntroMovie';
 import { runOptions } from './OptionsScreen';
-import { slotLabel } from './SaveScreen';
+import { slotLabel, slotName } from './SaveScreen';
 import { SAVE_SLOTS, getLastSlot } from './settings';
-import { MENU_DEPTH, FONT, destroyAll, formatPlayTime, frame, text, textureKey, type MenuContext } from './ui';
+import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
 
 export type TitleChoice = { readonly kind: 'continue'; readonly slot: string } | { readonly kind: 'new' };
 
@@ -102,14 +105,15 @@ const introData = async (ctx: MenuContext): Promise<IntroData | null> => (await 
 // ------------------------------------------------------------------ copyright
 
 /** Pantalla de copyright (CB2_InitCopyrightScreen): aparece, se mantiene y se va. */
-const runCopyright = async (ctx: MenuContext, intro: IntroData, fade: ScreenFade): Promise<void> => {
+const runCopyright = async (ctx: MenuContext, intro: IntroData, fade: ScreenFade): Promise<boolean> => {
   await loadImages(ctx, [intro.copyright]);
   const img = image(ctx, intro.copyright, 0, 0, MENU_DEPTH);
   try {
     fade.set(BLACK, 1);
     await fade.to(BLACK, 0);
-    await waitOrPress(ctx, 140, ['a', 'start', 'select']);
+    const pressed = await waitOrPress(ctx, 140, ['a', 'start', 'select']);
     await fade.to(BLACK, 1);
+    return pressed;
   } finally {
     img.destroy();
   }
@@ -122,7 +126,7 @@ const runCopyright = async (ctx: MenuContext, intro: IntroData, fade: ScreenFade
  * rótulo "EMERALD VERSION", el logo sube, y salen Rayquaza, las nubes que se desplazan,
  * las marcas que laten, PRESS START parpadeando y el copyright. A o START: menú principal.
  */
-const runTitleScreen = async (ctx: MenuContext, intro: IntroData, fade: ScreenFade): Promise<void> => {
+const runTitleScreen = async (ctx: MenuContext, intro: IntroData, fade: ScreenFade): Promise<'pressed' | 'music_end'> => {
   const { scene } = ctx;
   const t = intro.title;
   await loadImages(ctx, [t.rayquaza, t.markings, t.clouds, t.logo, t.version, t.pressStart, t.copyright]);
@@ -209,10 +213,15 @@ const runTitleScreen = async (ctx: MenuContext, intro: IntroData, fade: ScreenFa
         markings.setTint((((r * 255) / 31) << 16) | (((g * 255) / 31) << 8) | Math.round((12 * 255) / 31));
       }
     });
-    await ctx.input.next(['a', 'start']);
+    // Task_TitleScreenPhase3: si la música del título termina sin pulsar nada, se vuelve al copyright
+    // (CB2_GoToCopyrightScreen) con un fundido a blanco.
+    const ended = ctx.audio?.waitMusicEnd?.().then(() => 'music_end' as const) ?? new Promise<never>(() => undefined);
+    const result = await Promise.race([ctx.input.next(['a', 'start']).then(() => 'pressed' as const), ended]);
+    if (result === 'music_end') ctx.input.cancel();
     phase3.stop();
-    ctx.audio?.stopMusic(267);
+    if (result === 'pressed') ctx.audio?.stopMusic(267);
     await fade.to(WHITE, 1);
+    return result;
   } finally {
     destroyAll(objects);
   }
@@ -236,42 +245,54 @@ const runMainMenu = async (ctx: MenuContext, intro: IntroData, fade: ScreenFade,
   };
   add(scene.add.rectangle(0, 0, 240, 160, rgb(intro.mainMenu.background)).setOrigin(0).setScrollFactor(0).setDepth(MENU_DEPTH - 1));
   const entries: MainMenuEntry[] = latest ? ['continue', 'new', 'options'] : ['new', 'options'];
-  // Ventanas (en tiles): x=2, ancho 26; CONTINUAR alto 6, el resto alto 2.
+  // sWindowTemplates_MainMenu: x=2, ancho 26; CONTINUAR alto 6 (tops 1, 9, 13), sin partida tops 1 y 5.
   const rows = latest ? [{ top: 1, h: 6 }, { top: 9, h: 2 }, { top: 13, h: 2 }] : [{ top: 1, h: 2 }, { top: 5, h: 2 }];
-  const label = { continue: 'CONTINUAR', new: 'NUEVA PARTIDA', options: 'OPCIONES' } as const;
-  // Colores del texto (main_menu_text.pal): títulos en gris; datos en azul (chico) o rojo (chica).
-  const info = latest?.gender === 'female' ? { color: '#e60808', shadow: '#ffbd73' } : { color: '#3152cd', shadow: '#a4c5f6' };
-  const header = { ...FONT, color: '#626262', shadow: { offsetX: 1, offsetY: 1, color: '#d5d5cd', fill: true } };
-  const data = { ...FONT, color: info.color, shadow: { offsetX: 1, offsetY: 1, color: info.shadow, fill: true } };
+  const label = { continue: 'main_menu.gText_MainMenuContinue', new: 'main_menu.gText_MainMenuNewGame', options: 'main_menu.gText_MainMenuOption' } as const;
+  // Colores dinámicos (main_menu.c): títulos RGB(12,12,12) con sombra RGB(26,26,25); los datos usan el color 1,
+  // azul RGB(4,16,31) para él o magenta RGB(31,3,21) para ella.
+  const header = { fg: 0x636363, shadow: 0xd6d6ce };
+  const info = { fg: latest?.gender === 'female' ? 0xff18ad : 0x2184ff, shadow: 0xd6d6ce };
+  const put = (x: number, y: number, value: string, colors: { fg: number; shadow: number }, rightAlignTo?: number): void => {
+    const t = add(new GbaText(scene, x, y, value, { colors }).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
+    if (rightAlignTo !== undefined) t.setX(rightAlignTo - t.width);
+  };
+  const windows: GbaWindow[] = [];
   entries.forEach((entry, i) => {
     const r = rows[i];
     if (!r) return;
-    add(frame(scene, 8, (r.top - 1) * 8, 224, (r.h + 2) * 8, MENU_DEPTH, 0xffffff));
-    add(text(scene, 16, r.top * 8 + 2, label[entry], header));
+    windows.push(add(new GbaWindow(scene, { left: 2, top: r.top, width: 26, height: r.h }, { depth: MENU_DEPTH + 1 })));
+    const x = 16;
+    const y = r.top * 8;
+    put(x, y + 1, tr(label[entry]), header);
     if (entry === 'continue' && latest) {
-      const y1 = r.top * 8 + 18;
-      const y2 = r.top * 8 + 34;
-      add(text(scene, 16, y1, 'JUGADOR', data));
-      add(text(scene, 70, y1, latest.playerName, data));
-      add(text(scene, 124, y1, 'TIEMPO', data));
-      add(text(scene, 178, y1, formatPlayTime(latest.playTimeMs), data));
+      put(x, y + 17, tr('main_menu.gText_ContinueMenuPlayer'), info);
+      put(x, y + 17, latest.playerName, info, x + 100);
+      put(x + 0x6c, y + 17, tr('main_menu.gText_ContinueMenuTime'), info);
+      const minutes = Math.floor(latest.playTimeMs / 60000);
+      put(x, y + 17, `${Math.min(999, Math.floor(minutes / 60))}:${String(minutes % 60).padStart(2, '0')}`, info, x + 0xd0);
       if (latest.pokedex !== null && latest.pokedex !== undefined) {
-        add(text(scene, 16, y2, 'POKéDEX', data));
-        add(text(scene, 70, y2, String(latest.pokedex), data));
+        put(x, y + 33, tr('main_menu.gText_ContinueMenuPokedex'), info);
+        put(x, y + 33, String(latest.pokedex), info, x + 100);
       }
-      add(text(scene, 124, y2, 'MEDALLAS', data));
-      add(text(scene, 178, y2, String(latest.badges), data));
+      put(x + 0x6c, y + 33, tr('main_menu.gText_ContinueMenuBadges'), info);
+      put(x, y + 33, String(latest.badges), info, x + 0xd0);
     }
   });
-  // Oscurecido fuera de la ventana elegida (WIN0 + BLDCNT_EFFECT_DARKEN, BLDY 7).
+  // Oscurecido de BG0 (ventanas y marcos) fuera de WIN0, que rodea la ventana elegida (BLDCNT_EFFECT_DARKEN, BLDY 7);
+  // el color de fondo no se oscurece.
   const dark = add(scene.add.graphics().setScrollFactor(0).setDepth(MENU_DEPTH + 50));
   const highlight = (i: number): void => {
-    const r = rows[i];
-    if (!r) return;
-    const y0 = (r.top - 1) * 8 + 1;
-    const y1 = (r.top + r.h + 1) * 8 - 1;
     dark.clear().fillStyle(BLACK, 7 / 16);
-    dark.fillRect(0, 0, 240, y0).fillRect(0, y1, 240, 160 - y1).fillRect(0, y0, 9, y1 - y0).fillRect(231, y0, 9, y1 - y0);
+    rows.forEach((r, k) => {
+      if (k === i || k >= entries.length) return;
+      dark.fillRect(8, (r.top - 1) * 8, 224, (r.h + 2) * 8);
+    });
+    // Las 1 px de "sombra" (MENU_SHADOW_PADDING) del borde de la elegida también quedan fuera de WIN0.
+    const r = rows[i];
+    if (r) {
+      const x0 = 8, y0 = (r.top - 1) * 8, w = 224, h = (r.h + 2) * 8;
+      dark.fillRect(x0, y0, w, 1).fillRect(x0, y0 + h - 1, w, 1).fillRect(x0, y0 + 1, 1, h - 2).fillRect(x0 + w - 1, y0 + 1, 1, h - 2);
+    }
   };
   let cursor = 0;
   highlight(cursor);
@@ -309,9 +330,9 @@ const pickSlot = async (ctx: MenuContext, saves: readonly SaveSlotSummary[], lat
       });
       const slot = typeof slotIndex === 'number' ? SAVE_SLOTS[slotIndex] : undefined;
       if (!slot) return null;
-      const action = await pickOption(ctx, ['CARGAR', 'BORRAR', 'CANCELAR'], 150, 96);
+      const action = await pickOption(ctx, [tr('title.load'), tr('title.delete'), tr('gText_Cancel')], 150, 96);
       if (action === 0) return slot;
-      if (action === 1 && (await ctx.say(`¿Borrar la partida de ${slot.replace('ranura-', 'la ranura ')}? No se puede deshacer.`, true))) {
+      if (action === 1 && (await ctx.say(tr('title.delete_confirm', { slot: slotName(slot) }), true))) {
         await ctx.app.commands.dispatch({ type: 'game.delete_save', slot });
         return null;
       }
@@ -329,9 +350,28 @@ export const runTitle = async (ctx: MenuContext): Promise<TitleChoice> => {
   const intro = await introData(ctx);
   const fade = new ScreenFade(ctx.scene, BLACK, 1);
   try {
-    if (intro) await runCopyright(ctx, intro, fade);
     for (;;) {
-      if (intro) await runTitleScreen(ctx, intro, fade);
+      // Copyright y la película de introducción (cualquier botón la corta y pasa al título).
+      if (intro && !(await runCopyright(ctx, intro, fade)) && intro.movie) {
+        fade.set(BLACK, 0);
+        await runIntroMovie(ctx, intro.movie);
+        fade.set(WHITE, 1);
+      }
+      const choice = await runTitleAndMenu(ctx, intro, fade);
+      // Sin pulsar nada hasta que acaba la música del título: vuelta a empezar desde el copyright.
+      if (choice) return choice;
+      fade.set(BLACK, 1);
+    }
+  } finally {
+    fade.destroy();
+  }
+};
+
+/** Título y menú principal; null si la música del título terminó sin pulsar nada. */
+const runTitleAndMenu = async (ctx: MenuContext, intro: IntroData | null, fade: ScreenFade): Promise<TitleChoice | null> => {
+  {
+    for (;;) {
+      if (intro && (await runTitleScreen(ctx, intro, fade)) === 'music_end') return null;
       for (;;) {
         const saves = await ctx.app.queries.listSaves();
         const last = getLastSlot();
@@ -352,8 +392,6 @@ export const runTitle = async (ctx: MenuContext): Promise<TitleChoice> => {
         if (slot) return { kind: 'continue', slot };
       }
     }
-  } finally {
-    fade.destroy();
   }
 };
 
@@ -445,9 +483,10 @@ export const runNewGameProfile = async (ctx: MenuContext): Promise<NewGameProfil
       await ctx.dialog.waitForButton();
       ctx.dialog.close();
       await fade.to(BLACK, 1);
-      const presets = b.presetNames[gender];
-      const fallback = presets[Math.floor(Math.random() * presets.length)] ?? (gender === 'male' ? 'BRENDAN' : 'MAY');
-      const typed = (await ctx.dialog.askText('¿Tu nombre?', fallback, PLAYER_NAME_LENGTH)).trim().slice(0, PLAYER_NAME_LENGTH);
+      // Nombre propuesto: el del protagonista (BRENDAN o MAY).
+      const fallback = gender === 'male' ? 'BRENDAN' : 'MAY';
+      // sPlayerNamingScreenTemplate: empieza vacía; si se deja vacía, el nombre por defecto.
+      const typed = (await ctx.dialog.askText('', '', PLAYER_NAME_LENGTH, { kind: 'player', playerGender: gender })).trim().slice(0, PLAYER_NAME_LENGTH);
       name = typed || fallback;
       await fade.to(BLACK, 0);
       ctx.sound('select');
@@ -493,20 +532,25 @@ export const runNewGameProfile = async (ctx: MenuContext): Promise<NewGameProfil
 const chooseGender = async (ctx: MenuContext, initial: 'male' | 'female', onChange: (g: 'male' | 'female') => Promise<void>): Promise<'male' | 'female'> => {
   const { scene } = ctx;
   const depth = MENU_DEPTH + 300;
-  const objects: Disposable[] = [frame(scene, 16, 32, 64, 48, depth, 0xffffff), text(scene, 32, 42, 'CHICO', FONT, depth + 1), text(scene, 32, 58, 'CHICA', FONT, depth + 1)];
-  const arrow = text(scene, 22, 42, '▶', { ...FONT, fontSize: '9px' }, depth + 2);
+  // sNewGameBirchSpeechTextWindows[1]: ventana 3,5 de 6×4 casillas con CHICO/CHICA (sMenuActions_Gender).
+  const objects: Disposable[] = [
+    new GbaWindow(scene, { left: 3, top: 5, width: 6, height: 4 }, { depth }),
+    new GbaText(scene, 32, 41, tr('gText_Boy')).setDepth(depth + 1).setScrollFactor(0),
+    new GbaText(scene, 32, 57, tr('gText_Girl')).setDepth(depth + 1).setScrollFactor(0),
+  ];
+  const arrow = new GbaText(scene, 24, 41, tr('gText_SelectorArrow3')).setDepth(depth + 2).setScrollFactor(0);
   objects.push(arrow);
   let g = initial;
   ctx.dialog.setPassThrough(true);
   try {
     for (;;) {
-      arrow.setY(g === 'male' ? 42 : 58);
+      arrow.setY(g === 'male' ? 41 : 57);
       const button = await ctx.input.next(['up', 'down', 'a']);
       if (button === 'a') return g;
       const next = button === 'up' ? 'male' : 'female';
       if (next !== g) {
         g = next;
-        arrow.setY(g === 'male' ? 42 : 58);
+        arrow.setY(g === 'male' ? 41 : 57);
         await onChange(g);
       }
     }

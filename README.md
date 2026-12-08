@@ -102,8 +102,9 @@ Por qué es un proyecto aparte y se ejecuta antes, no en el navegador:
 - **Respeta la configuración del original.** Las cabeceras de expansion están llenas de `#if`,
   `GEN_*` y macros. El pipeline incluye un pequeño preprocesador de C que resuelve todo eso igual que
   el compilador, en lugar de copiar valores a mano.
-- **El navegador recibe solo lo necesario.** Los datos se recortan al alcance actual (mapas exportados,
-  especies que aparecen, movimientos que aprenden…), así que se descarga poco.
+- **El navegador recibe solo lo necesario.** Los mapas se recortan al alcance actual y los movimientos a los
+  que se pueden aprender. Las especies van todas (las 1025 de la Pokédex nacional y sus 546 formas); sus
+  sprites y gritos se descargan solo cuando aparecen.
 - **El repositorio original no se publica.** La web no necesita `pokeemerald-expansion` para funcionar
   ni para desplegarse: solo los ficheros generados, que están en el repo.
 - **No se traduce C a TypeScript línea a línea.** Se extraen *datos*; las *reglas* se reimplementan
@@ -282,7 +283,7 @@ extractor afectado. Para detectarlo pronto:
 Además hay dos límites a tener en cuenta:
 
 - **Alcance**: solo se exportan los mapas de `INITIAL_SCOPE` (`packages/data-pipeline/src/config.ts`) y los
-  datos que necesitan. Una actualización que afecte a otras zonas no aparece hasta ampliar el alcance.
+  datos que necesitan (las especies van todas). Una actualización que afecte a otras zonas no aparece hasta ampliar el alcance.
 - **Comportamiento**: el pipeline extrae *datos*, no *lógica*. Si expansion cambia una regla (una fórmula de
   combate, el efecto de una habilidad, un `special` usado por un script), eso hay que reimplementarlo a mano
   en `core`.
@@ -334,7 +335,7 @@ Lo que falta para que sea un motor general:
   medalla. El resto de la historia y de los sistemas de Esmeralda están planificados por fases en `CLAUDE.md`:
   tiendas, PC, bayas y PokéNav (FASE 10, hecha), movimientos de campo (FASE 11, hecha), Pokédex, ficha de entrenador,
   frases y televisión (FASE 12), crianza y guardería (FASE 14), combates dobles, objetos equipados y revanchas
-  (FASE 15), bases secretas (FASE 17), Zona Safari (FASE 19), concursos (FASE 20) y Frente Batalla (FASE 23),
+  (FASE 15), bases secretas (FASE 17), Zona Safari (FASE 19), concursos (FASE 20), Frente Batalla (FASE 23) y las mecánicas de formas de expansion (FASE 24),
   intercalados con los tramos de historia.
 - **Partes específicas de Esmeralda en el código.** Algunos `special` de los scripts (elegir inicial, el
   tutorial de Wally, las puertas del gimnasio de Petalburg…) y los nombres del rival están implementados para
@@ -368,7 +369,7 @@ npm run data:extract     # pipeline (FASE 2); --verify comprueba rutas del repo 
 
 | Salida | Origen |
 |---|---|
-| `data/species.json` | `species_info/*_families.h` + `level_up_learnsets/gen_N.h` (Pokédex 1-151 + especies de los encuentros) |
+| `data/species.json` | `species_info/*_families.h` + `level_up_learnsets/gen_N.h` + `form_species_tables.h` + `form_change_tables.h` (las 1025 especies y sus 546 formas) |
 | `data/moves.json` | `moves_info.h` (solo los movimientos que aprenden esas especies) |
 | `data/abilities.json` | `abilities.h` |
 | `data/type_chart.json` | `types_info.h` (`gTypeEffectivenessTable`, solo celdas ≠ x1) |
@@ -409,7 +410,7 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
 
 - `BattleScene` reproduce los eventos del `BattleEngine`: entrada de Pokémon, ataques, parpadeo al recibir daño,
   barras de PS y EXP animadas, estados, cambios de características, clima, debilitados, subidas de nivel y captura.
-- Menús con teclado (flechas, Z/Intro aceptar, X/Esc atrás) o ratón/dedo: LUCHAR, MOCHILA, POKéMON, HUIR,
+- Menús con teclado (los botones del mando, ver «Teclado y opciones») o ratón/dedo: LUCHAR, MOCHILA, POKéMON, HUIR,
   movimientos con PP y tipo, objetos de la mochila y cambio de Pokémon (también el obligatorio al debilitarse).
 - Textos de combate en español (`battle/battleTexts.ts`); los nombres de Pokémon, movimientos y objetos salen de los datos.
 - Los sprites de Pokémon salen de tu copia de pokeemerald (vía pipeline); fondo, recuadros y la Ball son originales.
@@ -595,7 +596,7 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
 - **Televisión** (`application/tv/TvService.ts`): pantallas encendidas o apagadas, noticias de casa, el mensaje de
   "a mamá/papá le gustaría este programa" y el registro de programas (cada fase añade los suyos).
 - **Sucesos diarios**: flags `FLAG_DAILY_*`, frases de moda, Pokérus y televisión avanzan con los días reales
-  (`dotimebasedevents`); el reloj de pared pone el reloj en hora.
+  (`dotimebasedevents`); el reloj de pared muestra la hora del dispositivo (la del juego es siempre esa: no se puede cambiar).
 - **Pesca** (`domain/world/Fishing.ts`): las cañas se usan mirando al agua; el dominio decide las rondas de puntos y si
   pican (probabilidades de `include/config/fishing.h`, Ventosas/Viscosidad), la vista juega el minijuego (A antes de
   tiempo la recoge; al picar hay que pulsar A a tiempo) y se lucha con un Pokémon del grupo de esa caña.
@@ -630,7 +631,7 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
 
 - La página (`apps/web`) muestra solo la pantalla del juego, escalada a toda la ventana con píxeles nítidos. En
   pantallas táctiles aparece encima el mando (cruceta, A, B, START, SELECT); en ordenador se juega con el teclado
-  (flechas o WASD, ver `input/KeyMap.ts`).
+  (ver «Teclado y opciones» más abajo y `input/KeyMap.ts`).
 - Todo lo demás está dentro del canvas, en `MenuScene` y `adapters-phaser/src/menus`, como en Esmeralda:
   - **Arranque** (`menus/TitleScreen.ts`, datos de `data/intro.json` y `assets/intro/` del extractor `intro`):
     pantalla de copyright; pantalla de título como `title_screen.c` (el logo sobre blanco con sus brillos, baja
@@ -651,19 +652,226 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
   - **Mochila**: bolsillos con izquierda/derecha; USAR (eligiendo Pokémon, MT con APTO/NO APTO y olvidar un
     movimiento), REGISTRAR para SELECT y TIRAR (comando `item.toss`).
   - **Pokédex** (lista, ficha con grito y área), **ficha de entrenador** (anverso y reverso), **guardar** (en una de
-    tres ranuras), **opciones** (velocidad del texto, música y efectos, guardadas en el navegador), **POKéNAV**
+    tres ranuras), **opciones** (velocidad del texto, música, efectos, avance rápido, teclas y exportar/importar partida, ver
+    abajo), **POKéNAV**
     (mapa y MATCH CALL) y el **sistema de frases**.
 - Cuando se usa algo que pasa en el mundo (un movimiento de campo, la bici, una piedra evolutiva), el menú se aparta
   mientras dura y vuelve después.
 
-## Crianza y guardería (FASE 14) — planificada, sin empezar
+## Antes de la FASE 14: personajes, inicial, mando y película de introducción
 
-Lo previsto para la fase: guardería de la Ruta 117, compatibilidad, huevos (movimientos heredados, naturaleza, IV) y
-eclosión al caminar. Además, en esta misma fase hay que terminar el arranque del juego:
+- **Personajes del original**: el extractor `characters` saca de `graphics/object_events/pics` una hoja por cada
+  persona o Pokémon que aparece en los mapas (y los que ponen los scripts en `VAR_OBJ_GFX_ID_n`, como el rival),
+  más los avatares del jugador (andar, correr, bici de carrera y acrobática, surf) y la tabla de surf. Todas con el
+  mismo formato (3 columnas: quieto y los dos pasos; 4 filas: abajo, arriba, izquierda y derecha en espejo) en
+  `assets/characters/` con su `index.json`. El overworld las usa en lugar de los muñecos generados por código, y
+  los Pokémon que andan por el mapa (Zigzagoon, Wingull…) ya salen como tales.
+- **Elección del inicial** (`menus/StarterScreen.ts`, como `starter_choose.c`): la mochila de Birch sobre la
+  hierba con las tres Poké Balls, la mano que flota, la bola elegida que se mueve, la etiqueta con categoría y
+  nombre, y al elegir el Pokémon sale en su círculo blanco, suena su grito y se confirma. Llega por el puerto
+  `chooseStarter` del presentador de scripts (sin él, se elige con un menú).
+- **Mando táctil**: los botones A y B ya no están girados, y hay botones L y R.
+- **Película de introducción** (`menus/IntroMovie.ts`, como `intro.c`): entre el copyright y el título. Escena 1
+  (gotas sobre las hojas, el logo de GAME FREAK, destellos y la silueta de Flygon), escena 2 (el protagonista en
+  bici con Manectric, Torchic, Volbeat y Flygon) y escena 3 (la Poké Ball, Groudon con sus rocas, Kyogre con sus
+  burbujas, la tormenta, los rayos y Rayquaza). Sigue los tiempos `TIMER_*` del original (se leen de `intro.c`);
+  cualquier botón la corta. Los gráficos los compone el extractor `intro` en `assets/intro/movie/`.
 
-- **Película de introducción** (`intro.c`): las escenas que el original pone entre el copyright y la pantalla de
-  título, con su música; cualquier botón la salta y lleva al título.
-- **Pantalla para poner el reloj en hora** (el reloj de pared del cuarto, al empezar la partida): se muestra y se
-  puede editar como en el original, pero sale ya con la hora del ordenador o del móvil.
-- **Pantalla de nombre del original** (`naming_screen.c`), en lugar del teclado genérico que se usa ahora.
-- **El título vuelve al copyright** cuando acaba su música, como en el original.
+- **Correcciones de la historia**:
+  - Diálogos: cada página se parte en líneas que caben en el recuadro y avanza de dos en dos, como el original.
+  - Llegar por una puerta o escalera da un paso hacia abajo (`Task_ExitDoor`), así el jugador queda delante de la
+    tele y no encima.
+  - `VAR_FACING` se fija al empezar el script (`gSpecialVar_Facing`): la escena de May en su casa ocurre una sola vez
+    y ella vuelve a su sitio; en el laboratorio el jugador mira a Birch de frente.
+  - Los warps hechos por scripts ejecutan `ON_WARP_INTO_MAP_TABLE` del mapa de destino, y sus giros se ven en la
+    escena (al volver al laboratorio tras salvar a Birch el jugador mira al frente).
+  - La cámara siempre centra al jugador y dibuja los mapas conectados alrededor (Birch y el Zigzagoon ya no se ven
+    sobre la valla de la Ruta 101 antes de tiempo).
+  - Antes de elegir inicial ya no se ve un fogonazo del mapa con el jugador en otro sitio.
+  - Al acabar la presentación de Birch el mapa del camión no se ve hasta que empieza su secuencia
+    (`holdOverworldBlack`).
+  - Nombres por defecto: BRENDAN (chico) y MAY (chica).
+  - La hora del juego es siempre la del ordenador o del móvil (no se puede cambiar).
+
+### Todas las especies y sus formas
+
+- El extractor `species` exporta las **1025 especies** de la Pokédex nacional y sus **546 formas alternativas**
+  (1571 entradas, todas las de `gSpeciesInfo`), cada una con sus tipos, estadísticas, habilidades, movimientos,
+  evoluciones, sprites (normal y variocolor, frente, espalda e icono) y grito.
+- Cada forma lleva `baseSpecies` (su especie base) y `formKind`: `alola`, `galar`, `hisui`, `paldea`, `mega`,
+  `primal`, `gigantamax`, `ultra_burst`, `tera`, `totem` u `other` (Unown, Vivillon, Alcremie, Deoxys…). La base
+  lleva `forms` (en el orden de `form_species_tables.h`) y, si puede cambiar de forma, `formChanges` con el método
+  del original (`battle_mega_evolution_item`, `battle_weather`, `item_use`…), la forma de destino y sus parámetros.
+- Las entradas escritas con macros del propio fichero (`[SPECIES_UNOWN_B] = UNOWN_MISC_INFO(B, …)`,
+  `[SPECIES_MOTHIM_SANDY] = MOTHIM_SPECIES_INFO`) se expanden como haría el preprocesador (`lib/c/macros.ts`).
+- **Pokédex**: cuenta una vez por especie; ver o capturar una forma (Rattata de Alola, una Mega…) la apunta como
+  su especie base, igual que en el original.
+- **Gritos**: las formas usan el de su `cryId` (normalmente el de su base); `bank.json` lleva `cryAliases`.
+- **Regenerar por tandas**: con `PIPELINE_RESUME=1` el extractor no reescribe los sprites que ya existen y, con
+  `PIPELINE_BUDGET_MS`, deja para la siguiente pasada los que no le dé tiempo a escribir.
+
+### Cambios de forma de Hoenn
+
+Las reglas salen de las tablas del original (`formChanges`), en `core/src/domain/pokemon/FormChanges.ts`:
+
+- **Castform (Predicción)**: en combate toma la forma del clima (Soleado, Lluvia, Nieve) al salir y cada vez que
+  cambia el clima, con el texto "¡X se ha transformado!", y vuelve a su forma normal al retirarse, al debilitarse o
+  al acabar el combate (`battle/FormRules.ts`). La misma regla sirve para Cherrim (Don Floral).
+- **Deoxys (Meteorito)**: desde la MOCHILA cambia de forma en ciclo (Normal → Ataque → Defensa → Velocidad), con las
+  estadísticas de la forma nueva. El Meteorito no se gasta. Con la misma regla funcionan los néctares de Oricorio y el
+  Espejo Veraz (Tornadus, Thundurus, Landorus y Enamorus).
+- **Unown**: sigue siendo Unown, pero se dibuja con su letra (A-Z, ! y ?), que sale de su personalidad igual que en
+  el original (`GET_UNOWN_LETTER`): en combate, en el equipo y en sus datos.
+- El resto de mecánicas de formas (Megas, Dinamax, Teracristal, etc.) están planificadas en la **FASE 24**.
+
+### Teclado y opciones
+
+- Teclas por defecto (`input/KeyMap.ts`, por código físico de tecla):
+
+  | Botón | Tecla |
+  |---|---|
+  | Cruceta | WASD y flechas |
+  | A | Espacio |
+  | B (mantener para correr) | C |
+  | L / R | Q / E |
+  | START / SELECT | Intro / Retroceso |
+  | Avance rápido (mientras se mantiene) | Mayúsculas izquierda |
+
+  Las teclas se pueden cambiar en OPCIONES. Si se asigna Control a un botón, Ctrl+W cerraría la pestaña al moverse
+  con WASD y el navegador no deja bloquearlo: en ese caso pide confirmación antes de cerrar.
+- **OPCIONES** (`menus/OptionsScreen.ts`, guardadas en el navegador):
+  - VEL. TEXTO, MÚSICA y EFECTOS.
+  - **AVANCE RÁP.**: x1 (desactivado), x2, x4, x10 o x20 (por defecto x20). Los pasos de más no se dibujan, así que x20 no
+    multiplica el coste de pintar.
+  - **TECLAS DEL PC**: elegir un botón y pulsar la tecla nueva; RESTABLECER vuelve a las de fábrica.
+  - **EXPORTAR PARTIDA**: se elige la ranura y se descarga un `.json` (`pokejs-ranura-N-nombre.json`).
+  - **IMPORTAR PARTIDA**: se elige la ranura (pide confirmación si tiene partida) y se escoge un `.json`; se
+    comprueba que sea una partida válida (comando `game.import_save`).
+
+## Crianza y guardería (FASE 14) — hecha
+
+- **Guardería de la Ruta 117** (`application/breeding/DaycareService.ts`, como `daycare.c`): dejar y recoger Pokémon
+  (un punto de experiencia por paso; cuesta 100 + 100 por nivel ganado), compatibilidad
+  (`GetDaycareCompatibilityScore`), el huevo cada 256 pasos, y `getdaycaregfx` para los Pokémon del jardín.
+- **Huevos** (`_GiveEggFromDaycare`): primera especie de la línea de la madre, movimientos heredados, Piedra Eterna
+  (naturaleza), Lazo Destino (5 IV), Placaje Eléctrico de Pichu con Bola Luminosa; los ciclos bajan cada 128 pasos (dos
+  con Cuerpo Llama) y al acabar se ve la eclosión del original.
+- **Cajas con huecos** (como el original): cada caja tiene sus 30 huecos; un Pokémon se queda en el hueco donde se
+  deja y al sacarlo queda el hueco libre. Dejar, capturar o recibir con el equipo lleno ocupa el primer hueco libre.
+  Las partidas antiguas (cajas guardadas sin huecos) se cargan igual.
+- **Elegir del equipo o del PC** (`chooseboxmon`, con `OW_CHOOSE_FROM_PC_AND_PARTY` de expansion): se abren las cajas en
+  modo ELEGIR (ELEGIR / DATOS / CANCELAR); los que no valen salen translúcidos y, en la guardería, no se pueden elegir
+  (los huevos). Si el elegido está en una caja, `VAR_0x8004 = PC_MON_CHOSEN` (0xFE) con la caja y el hueco en
+  `VAR_MON_BOX_ID` / `VAR_MON_BOX_POS`; lo entienden la guardería, el tutor de movimientos, los intercambios con
+  personajes, el Evaluanombres y la pantalla de mote (también el mote de un regalo que va al PC).
+- **Pantalla de nombre del original** (`naming_screen.c`) y el **título que vuelve al copyright** cuando acaba su música.
+- **Textos fuera del código**: todo el texto que ve el jugador está en ficheros `-en.json` (núcleo, menús y combate),
+  preparados para su versión en español.
+- **Menús como el original**: menú principal, START, equipo, ficha, mochila, Pokédex, tienda (comprar con la ventana del
+  dinero y el bono de Superball; vender desde la mochila), cuadro de diálogo, menús del combate (caja de acciones,
+  movimientos con PP y tipo, equipo y mochila en combate, barras de PS y EXP del original y el fondo según el terreno o el
+  líder), el PC de Pokémon (cajas, mover, sacar, dejar, mover objetos, fondos y nombres), opciones (la pantalla del
+  original y los extras con SELECT), el cartel con el nombre del mapa, el mapa de la región y el de Vuelo, las
+  burbujas de emoción y la animación de pesca.
+
+Pendiente en fases posteriores:
+
+- Las opciones ESTILO DE COMBATE y ESCENA DE COMBATE se guardan pero aún no hacen nada (no hay animaciones de movimientos
+  ni la pregunta de cambiar de Pokémon): llegan con la FASE 15.
+- Los concursos de tamaño (`CompareSeedotSize`/`CompareLotadSize`) son de la casa de Arrecípolis: llegan con la FASE 21.
+
+## Combate avanzado (FASE 15) — en curso
+
+Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
+
+- **Motor de combates dobles**: dos Pokémon por lado (o uno si no hay más), una acción por cada uno del jugador, la IA
+  elige movimiento y objetivo para cada rival, objetivos según el movimiento (el elegido, si ya no está otro rival;
+  ambos rivales; todos menos el usuario, como Terremoto; uno al azar; el aliado), daño reducido en los de área, no se
+  puede cambiar por uno que ya está en el campo ni dos veces por el mismo, y sustitutos hueco a hueco.
+- **`trainerbattle_double`** y los entrenadores de combate doble de `trainers.party`; con menos de dos Pokémon que
+  puedan luchar, el entrenador dice su frase de "no tienes bastantes" y no hay combate.
+- **Escena 2 contra 2** como el original: posiciones de `sBattlerCoords` para dobles, recuadros de PS de dobles
+  (`healthbox_doubles_*`), "¡Adelante, X e Y!" y "¡Z sacó a X e Y!", "¿Qué hará X?" para cada uno (B en el segundo
+  vuelve al primero), elección de objetivo (el elegido parpadea y su recuadro bota; izquierda/derecha lo cambian), los
+  de área enseñan a quién darán antes de confirmar, START cambia los PS del jugador de barra a números, y el equipo
+  en combate con la disposición de dobles (dos cajas grandes a la izquierda; "ya está elegido").
+- En individuales y dobles: el recuadro y el Pokémon que está eligiendo botan (`DoBounceEffect`), y junto a "PP" sale
+  el símbolo de eficacia contra el objetivo (`B_SHOW_EFFECTIVENESS`).
+- **Dos entrenadores a la vez**: si te ven dos entrenadores normales a la vez y tienes dos Pokémon que puedan luchar,
+  se acercan y hablan uno detrás de otro y el combate es doble contra los dos (BATTLE_TYPE_TWO_OPPONENTS): sus dos
+  fotos (en 200 y 152), "X sacó a A" / "Y sacó a B", cada uno saca a los suyos en su hueco, "¡Has vencido a X e
+  Y!", sus dos frases de derrota y la suma de sus premios. El premio de un entrenador de combate doble es el doble
+  (GetTrainerMoneyToGive) y "sacó a" lleva la clase del entrenador, como en el original.
+- **Objetos equipados en combate** (tanda 2): `items.json` trae ahora todos los objetos con efecto al llevarlos, con su
+  parámetro, tipo y sabor (`holdParam`, `holdType`, `holdFlavor`). En combate: potenciadores de tipo, tablas, gemas,
+  Cinta Fuerte, Gafas Especiales, orbes de Dialga/Palkia/Giratina y Rocío Bondad; Cinta/Gafas/Pañuelo Elegido (y
+  obligan a repetir movimiento); Hueso Grueso, Diente/Escama Marina, Bolaluminosa, Polvo Metálico, Mineral Evolutivo
+  y Chaleco Asalto; Cinta Experto, Vidasfera y las bayas que reducen un golpe supereficaz; Periscopio, Puño Suerte y
+  Puerro; Lupa, Telescopio y Polvo Brillo; Garra Rápida y Cola Plúmbea; Bola Férrea, Brazal Firme y los Recios;
+  Cinta y Banda Focus; Roca del Rey; Concha Campana; Restos, Lodo Negro, Toxiestrella, Llamasorbe y Toxiorbe; las
+  bayas de PS (Aranja, Zidra, las que confunden según el sabor), las de estado, Zanama, las de pellizco, Zonlan y
+  Arabol, Jaboca/Magost, Biglia/Maranga y Enigma; Casco Dentado, Seguro Debilidad, Tubérculo, Pila, Musgo Brillante
+  y Bola de Nieve; Hierba Blanca; Bola Humo para huir; Huevo Suerte y Repartir Exp.; Moneda Amuleto. Los textos son
+  los del original (STRINGID_*). Al acabar el combate vuelven los objetos gastados que no son bayas (Gen 9).
+- Experiencia como en expansion: ×1,5 a los intercambiados, ×4915/4096 a los que pasan del nivel de evolución, y sin
+  el ×1,5 de los combates de entrenador (B_TRAINER_EXP_MULTIPLIER Gen 8+).
+- **Efectos de movimientos** (tanda 3): el orden de comprobaciones antes de atacar (recarga, sueño —Ronquido y
+  Sonámbulo sí—, congelación —los que descongelan—, retroceso, Anulación, Mofa, confusión de 2-5 turnos con 1/3 de
+  autogolpe, parálisis, enamoramiento); varios golpes (2-5 con 35/35/15/15 %, Doble Patada, Triple Patada) con "¡Golpeó
+  N veces!"; dos turnos (Rayo Solar —al instante con sol, mitad de potencia con otro clima—, Cabezazo, Ataque Aéreo…) y
+  semiinvulnerables (Vuelo, Bote, Excavar, Buceo, Golpe Fantasma: desaparece el sprite y solo les dan Trueno/Tornado,
+  Terremoto/Magnitud o Surf, algunos al doble) con Hierba Única; Golpe/Enfado (2-3 turnos y luego confusión), Alboroto
+  (nadie duerme), Rodar/Bola Hielo (×2 por golpe, ×2 con Rizo Defensa), Venganza (Bide); Protección/Detección/Aguante
+  con 1/3ⁿ seguidos y Amago que la rompe; Sustituto (1/4 de PS, recibe los golpes, bloquea estados; el muñeco
+  `substitute_front/back` en la escena); Drenadoras, Atadura y compañía (4-5 turnos, 1/8, Garra Garfio/Banda Atadura),
+  Mal de Ojo/Bloqueo, Arraigo, Acua Aro, Maldición, Pesadilla, Canto Mortal, Bostezo, Deseo, Premonición/Deseo Oculto,
+  Mismo Destino; Reflejo, Pantalla de Luz, Velo Aurora (Refleluz 8 turnos), Velo Sagrado, Neblina, Viento Afín (×2
+  Velocidad); Púas, Púas Tóxicas, Trampa Rocas y Red Viscosa al entrar (y Giro Rápido las quita); rocas de clima;
+  potencia variable (Imagen, Infortunio, Salmuera, Vendetta, Desquite, Buena Baza, Poder Reserva, Acróbata, Bola
+  Clima, Magnitud, Presente, Corte Furia, Azote/Inversión, Estallido, Estrujón, Patada Baja, Golpe Calor, Bola Giro,
+  Bola Voltio, Castigo, As Oculto, Poder Oculto, Desarme, Persecución…); daño fijo (Bomba Sónica, Furia Dragón,
+  Movimiento Sísmico, Tinieblas, Superdiente, Psicoonda, Esfuerzo, Sacrificio, fulminantes); Contraataque, Manto
+  Espejo y Repr. Metal; Golpe Bajo, Sorpresa, Puño Certero ("se concentra"); Explosión; Ladrón, Antojo, Truco,
+  Desarme, Picadura, Calcinación; Rugido/Remolino y Cola Dragón (en salvajes acaba el combate); Metrónomo,
+  Sonámbulo, Espejo, Copión, Naturaleza (Triataque); y los de estado (Descanso, Niebla, Tambor, Contoneo, Camelo,
+  Rizo Defensa, Reducción, Desarrollo, Carga, Reserva/Escupir/Tragar, Atracción, Otra Vez, Anulación, Tormento,
+  Rencor, Divide Dolor, Legado, Campana Cura, Alivio, Profecía, Fijar Blanco, Más Psique, Conversión, Camuflaje,
+  Refuerzo, Señuelo, Mimético, Pulso Cura…). Fin de turno en el orden de `ENDTURN_*` con sus textos. La escena no deja
+  elegir lo que no se puede (sin PP, anulado, Mofa, Tormento, objeto de elección: con el texto del original), salta el
+  menú cuando el movimiento es obligado y no deja cambiar ni huir si está atrapado. Día de Pago se cobra al ganar.
+- Partidas de prueba `04d-route104-twins` (las gemelas de la Ruta 104), `05b-gym-roxanne-pair` (Tommy y Marc en el
+  gimnasio de Férrica) y `15c-route117-grass` (hierba de la Ruta 117 con Vuelo, Sustituto, Drenadoras, Golpe…).
+- **Tanda 3b**: cambios a mitad de turno (Ida y Vuelta, Voltiocambio, Viraje, Relevo —pasa subidas, confusión,
+  sustituto, Drenadoras…—, Última Palabra, Fría Acogida, Autotomía de cola, Teletransporte): el turno se para, eliges
+  quién entra en el equipo y sigue; el rival entrenador saca al siguiente ("X retiró a Y"). Campos (Eléctrico, Hierba,
+  Niebla, Psíquico: potencia, curación, estados y prioridad; Extensor de Campo), Espacio Raro, Zona Extraña, Zona
+  Mágica, Gravedad, Chapoteo Lodo, Hidrochorro, Cerrojo Feérico, Conjuro; protecciones especiales (Barrera Espinosa,
+  Escudo Real, Búnker, Obstrucción, Telatrampa, Muralla Ardiente, Vasta Guardia, Anticipo, Truco Defensa);
+  Transformación (con su sprite; vuelve a ser él al retirarse) y Mimético temporal, Esquema; Capa Mágica, Robo, Cede
+  Paso, Último Lugar, Mandato, Cambio Banda, Yo Primero, Ayuda; habilidades cambiadas (Imitación, Danza Amiga,
+  Intercambio, Bilis, Onda Simple, Abatidoras, Núcleo Castigo, Garabato); estadísticas cambiadas (Truco Fuerza,
+  Isoguardia, Isofuerza, Cambiavelocidad, Cambia Defensa/Fuerza/Almas, Voltereta); tipos (Anegar, Polvo Mágico,
+  Halloween, Condena Silvana, Clonatipo, Conversión 2, Llama Final, Electrocañón); Plancha Corporal, Juego Sucio,
+  Psicocarga, Liofilización, Plancha Voladora, Géiser Fotónico, Moluscañón, Sentencia/Tecno Shock/Multiataque,
+  Lanzamiento y Don Natural (con `flingPower` y los datos de baya de `items.json`), Homenaje Póstumo, Ira Puño,
+  Represalia, Canon, Llama/Rayo Fusión, Eco Voz, Rayo Veleta, Pico Cañón, Trampa Coraza, Polinización, Sincrorruido,
+  Asalto Espadón, Salazón, Bomba Caramelo, Pulpoceración, Presa Maxilar, Golpe Garganta, Anticura, Sellar, Rencor,
+  Deseo Cura, Danza Lunar, Plegaria Vital, Absorbefuerza, Atiborramiento, Hora del Té, Eructo… Las bayas que
+  confunden y Ziuela/Zanama ya cuentan la confusión del motor. Los movimientos de estado que fallaban con "(This move
+  has no effect…)" ya tienen todos su efecto.
+- **Tanda 4 (habilidades)**: `Abilities.ts` reúne las habilidades de combate con su recuadro (`battle.ability_popup`,
+  `ability_pop_up.png` deslizándose como `B_ABILITY_POP_UP`). Al salir (Intimidación, Llovizna/Sequía/Chorro Arena/
+  Nevada, Electrogénesis y demás campos, Rastro, Descarga, Impostor, Cacheo, Anticipación, Alerta, Gas Reactivo,
+  Paleosíntesis/Carga Cuark con Energía Potenciadora, Espada/Escudo Indómito…), al recibir golpes (Elec. Estática,
+  Cuerpo Llama, Piel Tosca, Momia, Cuerpo Maldito, Armadura Frágil, Justiciero, Huida/Retirada…), al debilitar (Autoestima,
+  Ultraimpulso…), al final del turno (Impulso, Veleta, Mudar, Hidratación, Cura Lluvia, Recogida, Cosecha…), absorciones e
+  inmunidades (Absorbe Elec/Agua, Pararrayos, Colector, Herbívoro, Levitación, Insonorizar, Antibalas, Funda…),
+  prioridad (Bromista, Alas Vendaval, Primer Auxilio), velocidad (Nado Rápido, Clorofila…), daño (Experto, Fuerza Bruta,
+  Adaptable, Garra Dura, Filtro, Multiescamas, Paleosíntesis, habilidades de ruina, auras…), Rompemoldes y sus
+  variantes, Robustez, Muro Mágico, Sombratrampa, Insomnio y demás inmunidades a estados, Sincronía, Simple/Respondón…
+  Objetos que dependían de habilidades o mecánicas: Globo Helio, Tarjeta Roja, Botón Escape, Hierba Mental/Blanca/Copia,
+  Gafas Protectoras, Parasol Multiusos, Botas Gruesas, Seguro Debilidad, Mochila Escape, Escudo Habilidad, Bayas Lagro y
+  Chiri, Gen Berserker… La IA de los entrenadores usa los objetos de su mochila (pociones, Restaurar Todo, curas de
+  estado, objetos X, Directo, Protección X) y elige a quién sacar por tipos; se retira si no puede hacer nada. Desde la
+  mochila del jugador se usan también Restaurar Todo, Éter/Elixir (eligiendo movimiento), Ceniza Sagrada, objetos X,
+  Muñeco Poké… Las habilidades que cambian de forma (Modo Daruma, Banco, Disfraz…) son de la FASE 24.

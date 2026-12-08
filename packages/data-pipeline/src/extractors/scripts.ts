@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BEHAVIOR_SCRIPTS, type MapScriptTableEntry, type MapScripts, type ScriptArg, type ScriptCommand, type ScriptData, type ScriptLabel } from '@pokejs/core';
 import { collectDefines, evalExpr, type Defines } from '../lib/c/preprocessor';
+import { objectEventGfxIds } from '../lib/objectEvents';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
@@ -92,8 +93,9 @@ export const scriptsExtractor: Extractor = {
     // Scripts del agua que lanza el motor según game_config.json (Surf, Cascada, Buceo…).
     const configFile = join(ctx.dataDir, 'game_config.json');
     if (existsSync(configFile)) {
-      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { field?: { scripts?: Record<string, string> } };
+      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { field?: { scripts?: Record<string, string> }; breeding?: { hatchScript?: string } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
+      if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
     }
 
     // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c).
@@ -169,11 +171,13 @@ export const scriptsExtractor: Extractor = {
         if (n !== undefined && !known.has(`ITEM_${kind}_${move}`)) known.set(`ITEM_${kind}_${move}`, n);
       });
     }
+    // Gráficos de los objetos (OBJ_EVENT_GFX_*, enum sin valores): para VAR_OBJ_GFX_ID_n (rival…).
+    objectEventGfxIds(source.read('include/constants/event_objects.h')).forEach((name, i) => known.set(name, i));
     for (const label of Object.values(labels)) {
       if (label.kind !== 'script') continue;
       for (const c of label.commands) {
         for (const a of c.args) {
-          if (typeof a !== 'string' || !/^(ITEM|SPECIES|MOVE|DECOR)_[A-Z0-9_]+$/.test(a) || a in constants) continue;
+          if (typeof a !== 'string' || !/^(ITEM|SPECIES|MOVE|DECOR|OBJ_EVENT_GFX)_[A-Z0-9_]+$/.test(a) || a in constants) continue;
           const n = known.get(a);
           if (n !== undefined) constants[a] = n;
         }

@@ -51,3 +51,10 @@ export const adjustFriendship = (mon: PokemonData, event: FriendshipEvent, ctx: 
   const friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, mon.friendship + bonus));
   return friendship === mon.friendship ? mon : { ...mon, friendship };
 };
+
+/** Cambio de amistad de un objeto (hierbas y polvos medicinales: [baja, media, alta] según la amistad actual). */
+export const itemFriendship = (mon: PokemonData, change: readonly [number, number, number]): PokemonData => {
+  const level = mon.friendship > 199 ? 2 : mon.friendship > 99 ? 1 : 0;
+  const friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, mon.friendship + (change[level] ?? 0)));
+  return friendship === mon.friendship ? mon : { ...mon, friendship };
+};

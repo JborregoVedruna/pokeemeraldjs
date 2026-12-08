@@ -1,4 +1,5 @@
-import { pickFromList } from './CursorList';
+import { text as tr } from '@pokejs/core';
+import { runGbaMenu } from './GbaMenu';
 import { runBag } from './BagScreen';
 import { runOptions } from './OptionsScreen';
 import { runParty } from './PartyScreen';
@@ -6,7 +7,7 @@ import { runPokedex } from './PokedexScreen';
 import { runPokenav } from './PokenavScreen';
 import { runSave } from './SaveScreen';
 import { runTrainerCard } from './TrainerCardScreen';
-import { SCREEN_WIDTH, type MenuContext } from './ui';
+import { MENU_DEPTH, type MenuContext } from './ui';
 
 type Entry = 'pokedex' | 'pokemon' | 'bag' | 'pokenav' | 'player' | 'save' | 'options' | 'exit';
 
@@ -28,11 +29,16 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     if (has(config.flags.pokenav)) entries.push('pokenav');
     entries.push('player', 'save', 'options', 'exit');
     const labels = entries.map((e) =>
-      ({ pokedex: 'POKéDEX', pokemon: 'POKéMON', bag: 'MOCHILA', pokenav: 'POKéNAV', player: player.name, save: 'GUARDAR', options: 'OPCIONES', exit: 'SALIR' })[e],
+      e === 'player'
+        ? player.name
+        : tr({ pokedex: 'gText_MenuPokedex', pokemon: 'gText_MenuPokemon', bag: 'gText_MenuBag', pokenav: 'gText_MenuPokenav', save: 'gText_MenuSave', options: 'gText_MenuOption', exit: 'gText_MenuExit' }[e]),
     );
-    const width = 76;
-    const picked = await pickFromList(ctx, labels, { x: SCREEN_WIDTH - width - 2, y: 2, width, rowHeight: 15, initial: Math.min(remembered.index, labels.length - 1) });
-    if (typeof picked !== 'number' || picked < 0) return;
+    // AddStartMenuWindow: ventana 22,1 de 7 casillas y 2·n+2 de alto; filas de 16 px desde y=9 (InitMenuNormal).
+    const picked = await runGbaMenu(ctx, labels, {
+      left: 22, top: 1, width: 7, height: entries.length * 2 + 2, textTop: 9, wrap: true, startCloses: true,
+      initial: Math.min(remembered.index, labels.length - 1), depth: MENU_DEPTH + 10,
+    });
+    if (picked < 0) return;
     remembered.index = picked;
     const entry = entries[picked];
     if (entry === 'exit' || !entry) return;

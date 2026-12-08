@@ -1,0 +1,1722 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-07T09:04:19.208Z",
+  "player": {
+    "name": "Leo",
+    "gender": "male",
+    "trainerId": 3310570426,
+    "location": {
+      "mapId": "Route117",
+      "position": {
+        "x": 9,
+        "y": 2
+      },
+      "facing": "right"
+    },
+    "movementMode": "walk",
+    "party": [
+      {
+        "uid": "starmie-ada22e6e-dfc41cef",
+        "speciesId": "starmie",
+        "nickname": null,
+        "level": 100,
+        "experience": 1250000,
+        "personality": 2913087086,
+        "nature": "hasty",
+        "gender": "genderless",
+        "shiny": false,
+        "abilityId": "intimidate",
+        "ivs": {
+          "hp": 7,
+          "attack": 13,
+          "defense": 10,
+          "speed": 18,
+          "spAttack": 4,
+          "spDefense": 27
+        },
+        "evs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "speed": 0,
+          "spAttack": 0,
+          "spDefense": 0
+        },
+        "stats": {
+          "hp": 237,
+          "attack": 168,
+          "defense": 166,
+          "speed": 278,
+          "spAttack": 209,
+          "spDefense": 202
+        },
+        "currentHp": 237,
+        "status": {
+          "kind": "none"
+        },
+        "moves": [
+          {
+            "moveId": "fly",
+            "pp": 10,
+            "ppUps": 0
+          },
+          {
+            "moveId": "substitute",
+            "pp": 10,
+            "ppUps": 0
+          },
+          {
+            "moveId": "leech_seed",
+            "pp": 10,
+            "ppUps": 0
+          },
+          {
+            "moveId": "protect",
+            "pp": 10,
+            "ppUps": 0
+          }
+        ],
+        "heldItemId": null,
+        "friendship": 50,
+        "originalTrainer": {
+          "name": "Leo",
+          "id": 3310570426
+        },
+        "caughtBall": "poke_ball",
+        "met": {
+          "level": 100,
+          "mapSection": null
+        }
+      },
+      {
+        "uid": "swampert-8212d5de-670b21f",
+        "speciesId": "swampert",
+        "nickname": null,
+        "level": 100,
+        "experience": 1059860,
+        "personality": 2182272478,
+        "nature": "adamant",
+        "gender": "male",
+        "shiny": false,
+        "abilityId": "drizzle",
+        "ivs": {
+          "hp": 3,
+          "attack": 27,
+          "defense": 23,
+          "speed": 30,
+          "spAttack": 3,
+          "spDefense": 21
+        },
+        "evs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "speed": 0,
+          "spAttack": 0,
+          "spDefense": 0
+        },
+        "stats": {
+          "hp": 313,
+          "attack": 277,
+          "defense": 208,
+          "speed": 155,
+          "spAttack": 160,
+          "spDefense": 206
+        },
+        "currentHp": 313,
+        "status": {
+          "kind": "none"
+        },
+        "moves": [
+          {
+            "moveId": "thrash",
+            "pp": 10,
+            "ppUps": 0
+          },
+          {
+            "moveId": "hyper_beam",
+            "pp": 10,
+            "ppUps": 0
+          },
+          {
+            "moveId": "rest",
+            "pp": 10,
+            "ppUps": 0
+          },
+          {
+            "moveId": "counter",
+            "pp": 10,
+            "ppUps": 0
+          }
+        ],
+        "heldItemId": null,
+        "friendship": 50,
+        "originalTrainer": {
+          "name": "Leo",
+          "id": 3310570426
+        },
+        "caughtBall": "poke_ball",
+        "met": {
+          "level": 100,
+          "mapSection": null
+        }
+      },
+      {
+        "uid": "golem-b73ba9a6-3d4ead07",
+        "speciesId": "golem",
+        "nickname": null,
+        "level": 100,
+        "experience": 1059860,
+        "personality": 3074140582,
+        "nature": "relaxed",
+        "gender": "male",
+        "shiny": false,
+        "abilityId": "rock_head",
+        "ivs": {
+          "hp": 28,
+          "attack": 16,
+          "defense": 4,
+          "speed": 20,
+          "spAttack": 22,
+          "spDefense": 4
+        },
+        "evs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "speed": 0,
+          "spAttack": 0,
+          "spDefense": 0
+        },
+        "stats": {
+          "hp": 298,
+          "attack": 261,
+          "defense": 295,
+          "speed": 103,
+          "spAttack": 137,
+          "spDefense": 139
+        },
+        "currentHp": 298,
+        "status": {
+          "kind": "none"
+        },
+        "moves": [
+          {
+            "moveId": "earthquake",
+            "pp": 10,
+            "ppUps": 0
+          },
+          {
+            "moveId": "explosion",
+            "pp": 5,
+            "ppUps": 0
+          },
+          {
+            "moveId": "double_edge",
+            "pp": 15,
+            "ppUps": 0
+          },
+          {
+            "moveId": "stone_edge",
+            "pp": 5,
+            "ppUps": 0
+          }
+        ],
+        "heldItemId": null,
+        "friendship": 50,
+        "originalTrainer": {
+          "name": "Leo",
+          "id": 3310570426
+        },
+        "caughtBall": "poke_ball",
+        "met": {
+          "level": 100,
+          "mapSection": null
+        }
+      }
+    ],
+    "boxes": [
+      [
+        {
+          "uid": "mudkip-54496c14-9f63232d",
+          "speciesId": "marshtomp",
+          "nickname": null,
+          "level": 34,
+          "experience": 35982,
+          "personality": 1414097940,
+          "nature": "modest",
+          "gender": "female",
+          "shiny": false,
+          "abilityId": "torrent",
+          "ivs": {
+            "hp": 9,
+            "attack": 7,
+            "defense": 29,
+            "speed": 6,
+            "spAttack": 26,
+            "spDefense": 1
+          },
+          "evs": {
+            "hp": 8,
+            "attack": 5,
+            "defense": 4,
+            "speed": 21,
+            "spAttack": 9,
+            "spDefense": 6
+          },
+          "stats": {
+            "hp": 95,
+            "attack": 58,
+            "defense": 62,
+            "speed": 42,
+            "spAttack": 59,
+            "spDefense": 52
+          },
+          "currentHp": 95,
+          "status": {
+            "kind": "none"
+          },
+          "moves": [
+            {
+              "moveId": "rock_slide",
+              "pp": 8,
+              "ppUps": 0
+            },
+            {
+              "moveId": "mud_shot",
+              "pp": 7,
+              "ppUps": 0
+            },
+            {
+              "moveId": "amnesia",
+              "pp": 20,
+              "ppUps": 0
+            },
+            {
+              "moveId": "surf",
+              "pp": 11,
+              "ppUps": 0
+            }
+          ],
+          "heldItemId": null,
+          "friendship": 67,
+          "originalTrainer": {
+            "name": "Leo",
+            "id": 1
+          },
+          "caughtBall": null
+        },
+        {
+          "uid": "zigzagoon-1dac3981-1d7c7d4e",
+          "speciesId": "zigzagoon",
+          "nickname": null,
+          "level": 30,
+          "experience": 27512,
+          "personality": 497826177,
+          "nature": "brave",
+          "gender": "male",
+          "shiny": false,
+          "abilityId": "gluttony",
+          "ivs": {
+            "hp": 0,
+            "attack": 27,
+            "defense": 13,
+            "speed": 13,
+            "spAttack": 25,
+            "spDefense": 23
+          },
+          "evs": {
+            "hp": 0,
+            "attack": 0,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 1,
+            "spDefense": 2
+          },
+          "stats": {
+            "hp": 62,
+            "attack": 34,
+            "defense": 33,
+            "speed": 39,
+            "spAttack": 30,
+            "spDefense": 36
+          },
+          "currentHp": 62,
+          "status": {
+            "kind": "none"
+          },
+          "moves": [
+            {
+              "moveId": "cut",
+              "pp": 30,
+              "ppUps": 0
+            },
+            {
+              "moveId": "rock_smash",
+              "pp": 15,
+              "ppUps": 0
+            },
+            {
+              "moveId": "surf",
+              "pp": 15,
+              "ppUps": 0
+            },
+            {
+              "moveId": "fly",
+              "pp": 15,
+              "ppUps": 0
+            }
+          ],
+          "heldItemId": null,
+          "friendship": 58,
+          "originalTrainer": {
+            "name": "Leo",
+            "id": 1
+          },
+          "caughtBall": null
+        },
+        {
+          "uid": "torchic-31664aa5-2c217f02",
+          "speciesId": "torchic",
+          "nickname": "Chispa",
+          "level": 14,
+          "experience": 1708,
+          "personality": 828787365,
+          "nature": "modest",
+          "gender": "male",
+          "shiny": false,
+          "abilityId": "blaze",
+          "ivs": {
+            "hp": 10,
+            "attack": 4,
+            "defense": 6,
+            "speed": 1,
+            "spAttack": 5,
+            "spDefense": 21
+          },
+          "evs": {
+            "hp": 10,
+            "attack": 4,
+            "defense": 5,
+            "speed": 9,
+            "spAttack": 0,
+            "spDefense": 2
+          },
+          "stats": {
+            "hp": 38,
+            "attack": 19,
+            "defense": 17,
+            "speed": 18,
+            "spAttack": 27,
+            "spDefense": 21
+          },
+          "currentHp": 38,
+          "status": {
+            "kind": "none"
+          },
+          "moves": [
+            {
+              "moveId": "scratch",
+              "pp": 35,
+              "ppUps": 0
+            },
+            {
+              "moveId": "detect",
+              "pp": 5,
+              "ppUps": 0
+            },
+            {
+              "moveId": "ember",
+              "pp": 25,
+              "ppUps": 0
+            },
+            {
+              "moveId": "quick_attack",
+              "pp": 30,
+              "ppUps": 0
+            }
+          ],
+          "heldItemId": null,
+          "friendship": 102,
+          "originalTrainer": {
+            "name": "Leo",
+            "id": 3310570426
+          },
+          "caughtBall": "poke_ball",
+          "met": {
+            "level": 5,
+            "mapSection": "MAPSEC_ROUTE_101"
+          }
+        }
+      ]
+    ],
+    "pcItems": [
+      {
+        "itemId": "potion",
+        "quantity": 1
+      }
+    ],
+    "berryTrees": {
+      "1": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "4": {
+        "item": "oran_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "5": {
+        "item": "cheri_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "6": {
+        "item": "leppa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 956,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "7": {
+        "item": "cheri_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "8": {
+        "item": "cheri_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "10": {
+        "item": "leppa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 956,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "11": {
+        "item": "oran_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "13": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "14": {
+        "item": "qualot_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "15": {
+        "item": "pomeg_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "16": {
+        "item": "nanab_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "17": {
+        "item": "nanab_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "18": {
+        "item": "nanab_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "19": {
+        "item": "razz_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "20": {
+        "item": "razz_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "21": {
+        "item": "rawst_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "22": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "23": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "24": {
+        "item": "rawst_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "25": {
+        "item": "pinap_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 236,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "26": {
+        "item": "chesto_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "27": {
+        "item": "wepear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "28": {
+        "item": "wepear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "29": {
+        "item": "wepear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "30": {
+        "item": "pomeg_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "31": {
+        "item": "sitrus_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 1440,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "33": {
+        "item": "sitrus_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 1440,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "34": {
+        "item": "pomeg_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "35": {
+        "item": "pomeg_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "36": {
+        "item": "pomeg_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "37": {
+        "item": "aspear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "38": {
+        "item": "aspear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "39": {
+        "item": "aspear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "40": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "41": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "42": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "43": {
+        "item": "razz_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "44": {
+        "item": "nanab_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "45": {
+        "item": "pinap_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "46": {
+        "item": "wepear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "47": {
+        "item": "persim_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "48": {
+        "item": "aspear_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "49": {
+        "item": "rawst_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "50": {
+        "item": "chesto_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "52": {
+        "item": "nanab_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "53": {
+        "item": "nanab_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "55": {
+        "item": "bluk_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "56": {
+        "item": "bluk_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 240,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "58": {
+        "item": "pomeg_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "59": {
+        "item": "pomeg_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "60": {
+        "item": "grepa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "61": {
+        "item": "grepa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "62": {
+        "item": "leppa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 960,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "64": {
+        "item": "leppa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 960,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "65": {
+        "item": "grepa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "66": {
+        "item": "chesto_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "67": {
+        "item": "pinap_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 236,
+        "berryYield": 3,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "68": {
+        "item": "persim_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "69": {
+        "item": "kelpsy_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "70": {
+        "item": "kelpsy_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "71": {
+        "item": "kelpsy_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "72": {
+        "item": "grepa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "73": {
+        "item": "qualot_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "74": {
+        "item": "qualot_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "76": {
+        "item": "cheri_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 716,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": false
+      },
+      "77": {
+        "item": "persim_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "78": {
+        "item": "persim_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "79": {
+        "item": "qualot_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "80": {
+        "item": "oran_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "81": {
+        "item": "oran_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "82": {
+        "item": "liechi_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 5760,
+        "berryYield": 1,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "83": {
+        "item": "hondew_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "84": {
+        "item": "hondew_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "85": {
+        "item": "sitrus_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 1440,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "86": {
+        "item": "leppa_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 960,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "87": {
+        "item": "pecha_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "88": {
+        "item": "sitrus_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 1440,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      },
+      "89": {
+        "item": "rawst_berry",
+        "stage": 5,
+        "minutesUntilNextStage": 720,
+        "berryYield": 2,
+        "watered": 0,
+        "regrowthCount": 0,
+        "stopGrowth": true
+      }
+    },
+    "berryClockMs": 1796634026088,
+    "inventory": {
+      "items": [],
+      "poke_balls": [
+        {
+          "itemId": "poke_ball",
+          "quantity": 20
+        },
+        {
+          "itemId": "premier_ball",
+          "quantity": 1
+        },
+        {
+          "itemId": "great_ball",
+          "quantity": 2
+        }
+      ],
+      "tm_hm": [
+        {
+          "itemId": "tm_rock_tomb",
+          "quantity": 1
+        },
+        {
+          "itemId": "tm_bulk_up",
+          "quantity": 1
+        },
+        {
+          "itemId": "hm_cut",
+          "quantity": 1
+        },
+        {
+          "itemId": "hm_rock_smash",
+          "quantity": 2
+        },
+        {
+          "itemId": "hm_surf",
+          "quantity": 1
+        },
+        {
+          "itemId": "hm_strength",
+          "quantity": 1
+        },
+        {
+          "itemId": "tm_steel_wing",
+          "quantity": 1
+        },
+        {
+          "itemId": "tm_shock_wave",
+          "quantity": 1
+        }
+      ],
+      "berries": [
+        {
+          "itemId": "oran_berry",
+          "quantity": 2
+        }
+      ],
+      "key_items": [
+        {
+          "itemId": "old_rod",
+          "quantity": 1
+        },
+        {
+          "itemId": "dowsing_machine",
+          "quantity": 1
+        },
+        {
+          "itemId": "mach_bike",
+          "quantity": 1
+        }
+      ]
+    },
+    "money": 20574,
+    "flags": [
+      "FLAG_HIDE_CONTEST_POKE_BALL",
+      "FLAG_HIDE_ROUTE_111_VICTORIA_WINSTRATE",
+      "FLAG_HIDE_ROUTE_111_VIVI_WINSTRATE",
+      "FLAG_HIDE_ROUTE_111_VICKY_WINSTRATE",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CYNDAQUIL",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_TOTODILE",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CHIKORITA",
+      "FLAG_UNKNOWN_0x363",
+      "FLAG_HIDE_RUSTBORO_CITY_AQUA_GRUNT",
+      "FLAG_HIDE_RUSTBORO_CITY_SCIENTIST",
+      "FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN",
+      "FLAG_HIDE_ROUTE_104_WHITE_HERB_FLORIST",
+      "FLAG_HIDE_ROUTE_110_BIRCH",
+      "FLAG_HIDE_LILYCOVE_CONTEST_HALL_CONTEST_ATTENDANT_1",
+      "FLAG_HIDE_LILYCOVE_CONTEST_HALL_CONTEST_ATTENDANT_2",
+      "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_1",
+      "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_2",
+      "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_3",
+      "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_4",
+      "FLAG_HIDE_LILYCOVE_MUSEUM_TOURISTS",
+      "FLAG_HIDE_PETALBURG_GYM_GREETER",
+      "FLAG_HIDE_PETALBURG_GYM_WALLYS_DAD",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN",
+      "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MAY",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM",
+      "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM",
+      "FLAG_HIDE_PLAYERS_HOUSE_DAD",
+      "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_2F_PICHU_DOLL",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F_SWABLU_DOLL",
+      "FLAG_HIDE_FANCLUB_OLD_LADY",
+      "FLAG_HIDE_FANCLUB_BOY",
+      "FLAG_HIDE_FANCLUB_LITTLE_BOY",
+      "FLAG_HIDE_FANCLUB_LADY",
+      "FLAG_HIDE_LILYCOVE_FAN_CLUB_INTERVIEWER",
+      "FLAG_HIDE_ROUTE_118_GABBY_AND_TY_1",
+      "FLAG_HIDE_ROUTE_120_GABBY_AND_TY_1",
+      "FLAG_HIDE_ROUTE_111_GABBY_AND_TY_2",
+      "FLAG_HIDE_ROUTE_118_GABBY_AND_TY_2",
+      "FLAG_HIDE_ROUTE_120_GABBY_AND_TY_2",
+      "FLAG_HIDE_ROUTE_111_GABBY_AND_TY_3",
+      "FLAG_HIDE_ROUTE_118_GABBY_AND_TY_3",
+      "FLAG_HIDE_SLATEPORT_CITY_CONTEST_REPORTER",
+      "FLAG_HIDE_LILYCOVE_CONTEST_HALL_REPORTER",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_DAD",
+      "FLAG_HIDE_SLATEPORT_CITY_STERNS_SHIPYARD_MR_BRINEY",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE",
+      "FLAG_HIDE_MAGMA_HIDEOUT_4F_GROUDON",
+      "FLAG_HIDE_SLATEPORT_CITY_HARBOR_CAPTAIN_STERN",
+      "FLAG_HIDE_SLATEPORT_CITY_HARBOR_AQUA_GRUNT",
+      "FLAG_HIDE_SLATEPORT_CITY_HARBOR_ARCHIE",
+      "FLAG_HIDE_SLATEPORT_CITY_HARBOR_SS_TIDAL",
+      "FLAG_HIDE_LILYCOVE_HARBOR_SSTIDAL",
+      "FLAG_HIDE_SLATEPORT_CITY_GABBY_AND_TY",
+      "FLAG_HIDE_SLATEPORT_CITY_CAPTAIN_STERN",
+      "FLAG_HIDE_SLATEPORT_CITY_HARBOR_SUBMARINE_SHADOW",
+      "FLAG_HIDE_ROUTE_119_RIVAL",
+      "FLAG_HIDE_ROUTE_119_SCOTT",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_STEVEN",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_WALLACE",
+      "FLAG_HIDE_LANETTES_HOUSE_LANETTE",
+      "FLAG_HIDE_TRICK_HOUSE_ENTRANCE_MAN",
+      "FLAG_HIDE_MT_CHIMNEY_TRAINERS",
+      "FLAG_HIDE_MT_CHIMNEY_LAVA_COOKIE_LADY",
+      "FLAG_HIDE_RUSTURF_TUNNEL_BRINEY",
+      "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_ARCHIE",
+      "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_AQUA_GRUNT_1",
+      "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_AQUA_GRUNT_2",
+      "FLAG_HIDE_BATTLE_TOWER_OPPONENT",
+      "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_BEDROOM_MOM",
+      "FLAG_HIDE_LITTLEROOT_TOWN_RIVAL",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BIRCH",
+      "FLAG_HIDE_WEATHER_INSTITUTE_1F_WORKERS",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_UNKNOWN_0x380",
+      "FLAG_HIDE_ROUTE_101_BIRCH",
+      "FLAG_HIDE_ROUTE_103_BIRCH",
+      "FLAG_HIDE_LILYCOVE_HARBOR_FERRY_SAILOR",
+      "FLAG_HIDE_LILYCOVE_HARBOR_EVENT_TICKET_TAKER",
+      "FLAG_HIDE_SOUTHERN_ISLAND_EON_STONE",
+      "FLAG_HIDE_SOUTHERN_ISLAND_UNCHOSEN_EON_DUO_MON",
+      "FLAG_UNKNOWN_0x393",
+      "FLAG_HIDE_MT_PYRE_SUMMIT_MAXIE",
+      "FLAG_HIDE_MAUVILLE_CITY_WATTSON",
+      "FLAG_HIDE_MAUVILLE_CITY_SCOTT",
+      "FLAG_HIDE_CHAMPIONS_ROOM_RIVAL",
+      "FLAG_HIDE_CHAMPIONS_ROOM_BIRCH",
+      "FLAG_HIDE_ROUTE_110_RIVAL_ON_BIKE",
+      "FLAG_HIDE_ROUTE_119_RIVAL_ON_BIKE",
+      "FLAG_HIDE_ROUTE_104_RIVAL",
+      "FLAG_HIDE_LILYCOVE_MOTEL_GAME_DESIGNERS",
+      "FLAG_HIDE_LAVARIDGE_TOWN_RIVAL",
+      "FLAG_HIDE_LAVARIDGE_TOWN_RIVAL_ON_BIKE",
+      "FLAG_HIDE_MOSSDEEP_CITY_HOUSE_2_WINGULL",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
+      "FLAG_HIDE_DEWFORD_HALL_SLUDGE_BOMB_MAN",
+      "FLAG_HIDE_FALLARBOR_HOUSE_PROF_COZMO",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_HIDE_ROUTE_128_STEVEN",
+      "FLAG_HIDE_ROUTE_128_ARCHIE",
+      "FLAG_HIDE_ROUTE_128_MAXIE",
+      "FLAG_HIDE_SLATEPORT_CITY_TM_SALESMAN",
+      "FLAG_HIDE_SLATEPORT_CITY_SCOTT",
+      "FLAG_HIDE_VICTORY_ROAD_ENTRANCE_WALLY",
+      "FLAG_HIDE_VICTORY_ROAD_EXIT_WALLY",
+      "FLAG_HIDE_SS_TIDAL_CORRIDOR_MR_BRINEY",
+      "FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_STEVEN",
+      "FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_BELDUM_POKEBALL",
+      "FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_INVISIBLE_NINJA_BOY",
+      "FLAG_HIDE_PETALBURG_CITY_SCOTT",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_RAYQUAZA",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_KYOGRE",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_GROUDON",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_RESIDENTS",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_ARCHIE",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_MAXIE",
+      "FLAG_HIDE_ROUTE_111_DESERT_FOSSIL",
+      "FLAG_HIDE_ROUTE_111_PLAYER_DESCENT",
+      "FLAG_HIDE_DESERT_UNDERPASS_FOSSIL",
+      "FLAG_HIDE_MOSSDEEP_CITY_TEAM_MAGMA",
+      "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA",
+      "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
+      "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN",
+      "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
+      "FLAG_HIDE_DEOXYS",
+      "FLAG_HIDE_SAFARI_ZONE_SOUTH_EAST_EXPANSION",
+      "FLAG_HIDE_FALLARBOR_TOWN_BATTLE_TENT_SCOTT",
+      "FLAG_HIDE_EVER_GRANDE_POKEMON_CENTER_1F_SCOTT",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK",
+      "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK",
+      "FLAG_SYS_TV_WATCH",
+      "FLAG_VISITED_LITTLEROOT_TOWN",
+      "FLAG_RIVAL_LEFT_FOR_ROUTE103",
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_HIDE_ROUTE_101_ZIGZAGOON",
+      "FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE",
+      "FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG",
+      "FLAG_VISITED_OLDALE_TOWN",
+      "FLAG_DEFEATED_TRAINER_MAY_ROUTE_103_TORCHIC",
+      "FLAG_HIDE_ROUTE_103_RIVAL",
+      "FLAG_DEFEATED_RIVAL_ROUTE103",
+      "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_RUNNING_SHOES",
+      "FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE",
+      "FLAG_SYS_B_DASH",
+      "FLAG_DEFEATED_TRAINER_CALVIN_1",
+      "FLAG_DEFEATED_TRAINER_RICK",
+      "FLAG_DEFEATED_TRAINER_ALLEN",
+      "FLAG_VISITED_PETALBURG_CITY",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL",
+      "FLAG_HIDE_PETALBURG_GYM_WALLY",
+      "FLAG_HIDE_PETALBURG_CITY_WALLY",
+      "FLAG_DEFEATED_TRAINER_LYLE",
+      "FLAG_DEFEATED_TRAINER_GRUNT_PETALBURG_WOODS",
+      "FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT",
+      "FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE",
+      "FLAG_DEFEATED_TRAINER_JAMES_1",
+      "FLAG_DEFEATED_TRAINER_GINA_AND_MIA_1",
+      "FLAG_VISITED_RUSTBORO_CITY",
+      "FLAG_DEFEATED_TRAINER_JOSH",
+      "FLAG_DEFEATED_TRAINER_TOMMY",
+      "FLAG_DEFEATED_TRAINER_MARC",
+      "FLAG_DEFEATED_TRAINER_ROXANNE_1",
+      "FLAG_DEFEATED_RUSTBORO_GYM",
+      "FLAG_BADGE01_GET",
+      "FLAG_RECEIVED_TM_ROCK_TOMB",
+      "FLAG_INTERACTED_WITH_DEVON_EMPLOYEE_GOODS_STOLEN",
+      "FLAG_DEFEATED_TRAINER_KAREN_1",
+      "FLAG_DEFEATED_TRAINER_JOHNSON",
+      "FLAG_DEFEATED_TRAINER_DEVAN",
+      "FLAG_SAFE_FOLLOWER_MOVEMENT",
+      "FLAG_DEFEATED_TRAINER_GRUNT_RUSTURF_TUNNEL",
+      "FLAG_HIDE_RUSTURF_TUNNEL_AQUA_GRUNT",
+      "FLAG_HIDE_RUSTURF_TUNNEL_PEEKO",
+      "FLAG_RECOVERED_DEVON_GOODS",
+      "FLAG_HIDE_ROUTE_116_MR_BRINEY",
+      "FLAG_RETURNED_DEVON_GOODS",
+      "FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1",
+      "FLAG_SYS_POKENAV_GET",
+      "FLAG_RECEIVED_POKENAV",
+      "FLAG_HIDE_RUSTBORO_CITY_POKEMON_SCHOOL_SCOTT",
+      "FLAG_HIDE_ROUTE_116_WANDAS_BOYFRIEND",
+      "FLAG_HAS_MATCH_CALL",
+      "FLAG_ADDED_MATCH_CALL_TO_POKENAV",
+      "FLAG_MET_RIVAL_RUSTBORO",
+      "FLAG_ENABLE_RIVAL_MATCH_CALL",
+      "FLAG_DEFEATED_TRAINER_MAY_RUSTBORO_TORCHIC",
+      "FLAG_DEFEATED_RIVAL_RUSTBORO",
+      "FLAG_DEFEATED_TRAINER_HALEY_1",
+      "FLAG_MATCH_CALL_HALEY_1",
+      "FLAG_DEFEATED_TRAINER_WINSTON_1",
+      "FLAG_MATCH_CALL_WINSTON_1",
+      "FLAG_LANDMARK_MR_BRINEY_HOUSE",
+      "FLAG_HIDE_RUSTBORO_CITY_RIVAL",
+      "FLAG_MR_BRINEY_SAILING_INTRO",
+      "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY",
+      "FLAG_HIDE_BRINEYS_HOUSE_PEEKO",
+      "FLAG_HIDE_ROUTE_104_MR_BRINEY",
+      "FLAG_ENABLE_NORMAN_MATCH_CALL",
+      "FLAG_VISITED_DEWFORD_TOWN",
+      "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT",
+      "FLAG_DEFEATED_TRAINER_BRAWLY_1",
+      "FLAG_DEFEATED_DEWFORD_GYM",
+      "FLAG_BADGE02_GET",
+      "FLAG_DEFEATED_TRAINER_TAKAO",
+      "FLAG_DEFEATED_TRAINER_JOCELYN",
+      "FLAG_DEFEATED_TRAINER_LAURA",
+      "FLAG_DEFEATED_TRAINER_BRENDEN",
+      "FLAG_DEFEATED_TRAINER_CRISTIAN",
+      "FLAG_DEFEATED_TRAINER_LILITH",
+      "FLAG_RECEIVED_TM_BULK_UP",
+      "FLAG_ENABLE_BRAWLY_MATCH_CALL",
+      "FLAG_ENABLE_ROXANNE_FIRST_CALL",
+      "FLAG_ENABLE_MR_STONE_POKENAV",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_HIDE_RUSTURF_TUNNEL_ROCK_1",
+      "FLAG_RECEIVED_HM_STRENGTH",
+      "FLAG_HIDE_RUSTURF_TUNNEL_WANDAS_BOYFRIEND",
+      "FLAG_HIDE_RUSTURF_TUNNEL_WANDA",
+      "FLAG_RUSTURF_TUNNEL_OPENED",
+      "FLAG_SYS_CHAT_USED",
+      "FLAG_SYS_CHANGED_DEWFORD_TREND",
+      "FLAG_RECEIVED_OLD_ROD",
+      "FLAG_DECORATION_1",
+      "FLAG_DECORATION_2",
+      "FLAG_DECORATION_3",
+      "FLAG_DECORATION_4",
+      "FLAG_DECORATION_5",
+      "FLAG_DECORATION_6",
+      "FLAG_DECORATION_7",
+      "FLAG_DECORATION_8",
+      "FLAG_DECORATION_9",
+      "FLAG_DECORATION_10",
+      "FLAG_DECORATION_11",
+      "FLAG_DECORATION_12",
+      "FLAG_DECORATION_13",
+      "FLAG_DECORATION_14",
+      "FLAG_SYS_CLOCK_SET",
+      "FLAG_SET_WALL_CLOCK",
+      "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1",
+      "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2",
+      "FLAG_SYS_TV_HOME",
+      "FLAG_DEFEATED_TRAINER_NED",
+      "FLAG_DELIVERED_STEVEN_LETTER",
+      "FLAG_REGISTERED_STEVEN_POKENAV",
+      "FLAG_HIDE_GRANITE_CAVE_STEVEN",
+      "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN",
+      "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN",
+      "FLAG_DEFEATED_TRAINER_EDMOND",
+      "FLAG_DEFEATED_TRAINER_RICKY_1",
+      "FLAG_MATCH_CALL_RICKY_1",
+      "FLAG_DEFEATED_TRAINER_HAILEY",
+      "FLAG_VISITED_SLATEPORT_CITY",
+      "FLAG_DOCK_REJECTED_DEVON_GOODS",
+      "FLAG_HIDE_SLATEPORT_CITY_TEAM_AQUA",
+      "FLAG_DEFEATED_TRAINER_GRUNT_MUSEUM_1",
+      "FLAG_DEFEATED_TRAINER_GRUNT_MUSEUM_2",
+      "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_AQUA_GRUNTS",
+      "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_CAPTAIN_STERN",
+      "FLAG_HIDE_ROUTE_110_TEAM_AQUA",
+      "FLAG_DELIVERED_DEVON_GOODS",
+      "FLAG_HIDE_RUSTBORO_CITY_DEVON_CORP_3F_EMPLOYEE",
+      "FLAG_ENABLE_SCOTT_MATCH_CALL",
+      "FLAG_ENABLE_PROF_BIRCH_MATCH_CALL",
+      "FLAG_DEFEATED_TRAINER_ISABEL_1",
+      "FLAG_MATCH_CALL_ISABEL_1",
+      "FLAG_DEFEATED_TRAINER_KALEB",
+      "FLAG_DEFEATED_TRAINER_MAY_ROUTE_110_TORCHIC",
+      "FLAG_HIDE_ROUTE_110_RIVAL",
+      "FLAG_DEFEATED_TRAINER_EDWARD",
+      "FLAG_DEFEATED_TRAINER_ALYSSA",
+      "FLAG_VISITED_MAUVILLE_CITY",
+      "FLAG_SYS_TV_START",
+      "FLAG_DEFEATED_TRAINER_WALLY_MAUVILLE",
+      "FLAG_HIDE_MAUVILLE_CITY_WALLY",
+      "FLAG_HIDE_MAUVILLE_CITY_WALLYS_UNCLE",
+      "FLAG_DEFEATED_WALLY_MAUVILLE",
+      "FLAG_ENABLE_FIRST_WALLY_POKENAV_CALL",
+      "FLAG_DEFEATED_TRAINER_VIVIAN",
+      "FLAG_DEFEATED_TRAINER_KIRK",
+      "FLAG_DEFEATED_TRAINER_BEN",
+      "FLAG_DEFEATED_TRAINER_WATTSON_1",
+      "FLAG_DEFEATED_MAUVILLE_GYM",
+      "FLAG_DEFEATED_TRAINER_SHAWN",
+      "FLAG_DEFEATED_TRAINER_ANGELO",
+      "FLAG_RECEIVED_TM_SHOCK_WAVE",
+      "FLAG_ENABLE_WATTSON_MATCH_CALL",
+      "FLAG_RECEIVED_HM_ROCK_SMASH",
+      "FLAG_HIDE_ROUTE_111_ROCK_SMASH_TIP_GUY",
+      "FLAG_RECEIVED_BIKE",
+      "FLAG_DEFEATED_TRAINER_DEREK",
+      "FLAG_VISITED_VERDANTURF_TOWN"
+    ],
+    "vars": {
+      "VAR_LITTLEROOT_INTRO_STATE": 7,
+      "VAR_LITTLEROOT_TOWN_STATE": 4,
+      "VAR_LITTLEROOT_RIVAL_STATE": 4,
+      "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN": 2,
+      "VAR_OBJ_GFX_ID_0": 105,
+      "VAR_ROUTE101_STATE": 3,
+      "VAR_STARTER_MON": 1,
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_OLDALE_RIVAL_STATE": 2,
+      "VAR_CABLE_CLUB_TUTORIAL_STATE": 1,
+      "VAR_OLDALE_TOWN_STATE": 1,
+      "VAR_PETALBURG_GYM_STATE": 5,
+      "VAR_PETALBURG_CITY_STATE": 3,
+      "VAR_SCOTT_STATE": 3,
+      "VAR_SCOTT_PETALBURG_ENCOUNTER": 1,
+      "VAR_PETALBURG_WOODS_STATE": 1,
+      "VAR_RUSTBORO_CITY_STATE": 8,
+      "VAR_RUSTURF_TUNNEL_STATE": 6,
+      "VAR_ROUTE116_STATE": 2,
+      "VAR_BRINEY_HOUSE_STATE": 1,
+      "VAR_BRINEY_LOCATION": 3,
+      "VAR_DEVON_CORP_3F_STATE": 1,
+      "VAR_ROUTE104_STATE": 2,
+      "VAR_BOARD_BRINEY_BOAT_STATE": 0,
+      "VAR_ROXANNE_CALL_STEP_COUNTER": 0,
+      "VAR_SECRET_BASE_INITIALIZED": 1,
+      "VAR_ICE_STEP_COUNT": 1,
+      "VAR_SLATEPORT_MUSEUM_1F_STATE": 0,
+      "VAR_CONTEST_HALL_STATE": 0,
+      "VAR_REGISTER_BIRCH_STATE": 2,
+      "VAR_SLATEPORT_OUTSIDE_MUSEUM_STATE": 3,
+      "VAR_OBJ_GFX_ID_3": 106,
+      "VAR_ROUTE110_STATE": 1,
+      "VAR_MAUVILLE_GYM_STATE": 0,
+      "VAR_WALLY_CALL_STEP_COUNTER": 0
+    },
+    "pokedex": {
+      "seen": [
+        "torchic",
+        "zigzagoon",
+        "wurmple",
+        "wingull",
+        "mudkip",
+        "poochyena",
+        "taillow",
+        "lotad",
+        "nincada",
+        "silcoon",
+        "shroomish",
+        "seedot",
+        "geodude",
+        "nosepass",
+        "abra",
+        "marshtomp",
+        "torkoal",
+        "machop",
+        "meditite",
+        "makuhita",
+        "whismur",
+        "magikarp",
+        "tentacool",
+        "marill",
+        "carvanha",
+        "zubat",
+        "plusle",
+        "minun",
+        "lombre",
+        "slugma",
+        "magnemite",
+        "ralts",
+        "electrike",
+        "voltorb",
+        "gulpin",
+        "magneton",
+        "manectric",
+        "dustox",
+        "beautifly"
+      ],
+      "caught": [
+        "torchic",
+        "marshtomp"
+      ]
+    },
+    "badges": [
+      "badge1",
+      "badge2",
+      "badge3"
+    ],
+    "repelStepsLeft": 0,
+    "playTimeMs": 3221,
+    "lastDailyUpdate": 20794,
+    "stats": {
+      "steps": 3134,
+      "total_battles": 73,
+      "wild_battles": 36,
+      "trainer_battles": 37
+    },
+    "escape": {
+      "mapId": "MauvilleCity",
+      "x": 35,
+      "y": 6
+    },
+    "respawn": "HEAL_LOCATION_MAUVILLE_CITY",
+    "currentBox": 0,
+    "easyChat": {
+      "profile": [
+        512,
+        1025,
+        1538,
+        2051
+      ],
+      "questionnaire": [
+        512,
+        1025,
+        1538,
+        2051
+      ]
+    },
+    "dewfordTrends": [
+      {
+        "words": [
+          512,
+          1025
+        ],
+        "gainingTrendiness": false,
+        "maxTrendiness": 124,
+        "trendiness": 122,
+        "rand": 18799
+      },
+      {
+        "words": [
+          5125,
+          6660
+        ],
+        "gainingTrendiness": false,
+        "maxTrendiness": 87,
+        "trendiness": 81,
+        "rand": 13498
+      },
+      {
+        "words": [
+          5178,
+          6161
+        ],
+        "gainingTrendiness": false,
+        "maxTrendiness": 47,
+        "trendiness": 45,
+        "rand": 39395
+      },
+      {
+        "words": [
+          5167,
+          6162
+        ],
+        "gainingTrendiness": false,
+        "maxTrendiness": 39,
+        "trendiness": 37,
+        "rand": 54425
+      },
+      {
+        "words": [
+          5182,
+          6178
+        ],
+        "gainingTrendiness": true,
+        "maxTrendiness": 33,
+        "trendiness": 31,
+        "rand": 41963
+      }
+    ]
+  }
+}

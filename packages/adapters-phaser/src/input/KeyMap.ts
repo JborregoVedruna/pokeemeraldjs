@@ -1,26 +1,128 @@
+import { text as tr } from '@pokejs/core';
 import Phaser from 'phaser';
 import type { PadButton } from './VirtualPad';
 
-const K = Phaser.Input.Keyboard.KeyCodes;
+/** Lo que se puede asignar a teclas: los botones de la consola y el avance rápido. */
+export type KeyAction = PadButton | 'fast';
+export const KEY_ACTIONS: readonly KeyAction[] = ['up', 'down', 'left', 'right', 'a', 'b', 'l', 'r', 'start', 'select', 'fast'];
 
 /**
- * Teclas de cada botón de la consola. La cruceta va con las flechas o con WASD;
- * A = Z/Intro/Espacio, B = X/Esc (mantener B corre, como en el original),
- * START = Retroceso/Q y SELECT = C.
+ * Teclas por defecto (KeyboardEvent.code, que distingue la Mayúscula izquierda de la derecha):
+ * WASD o flechas para moverse, C = A, Mayús izquierda = B (mantenerla corre, como B en el
+ * original), Q = L, E = R, Intro = START, Retroceso = SELECT y Espacio = avance rápido.
  */
-export const KEY_BINDINGS: Readonly<Record<PadButton, readonly number[]>> = {
-  up: [K.UP, K.W],
-  down: [K.DOWN, K.S],
-  left: [K.LEFT, K.A],
-  right: [K.RIGHT, K.D],
-  a: [K.Z, K.ENTER, K.SPACE],
-  b: [K.X, K.ESC],
-  start: [K.BACKSPACE, K.Q],
-  select: [K.C],
+export const DEFAULT_KEYS: Readonly<Record<KeyAction, readonly string[]>> = {
+  up: ['KeyW', 'ArrowUp'],
+  down: ['KeyS', 'ArrowDown'],
+  left: ['KeyA', 'ArrowLeft'],
+  right: ['KeyD', 'ArrowRight'],
+  a: ['Space'],
+  b: ['KeyC'],
+  l: ['KeyQ'],
+  r: ['KeyE'],
+  start: ['Enter'],
+  select: ['Backspace'],
+  fast: ['ShiftLeft'],
 };
 
-/** Teclas que hacen correr además de B. */
-export const RUN_KEYS: readonly number[] = [K.SHIFT];
+// v3: cambiaron las teclas por defecto (Espacio = A, C = B, Mayús izq. = avance rápido).
+const STORAGE = 'pokejs.keys.v3';
+let bindings: Record<KeyAction, readonly string[]> = { ...DEFAULT_KEYS };
+const changeListeners = new Set<() => void>();
+
+const load = (): void => {
+  try {
+    const raw = globalThis.localStorage?.getItem(STORAGE);
+    if (raw) bindings = { ...DEFAULT_KEYS, ...(JSON.parse(raw) as Partial<Record<KeyAction, string[]>>) };
+  } catch {
+    bindings = { ...DEFAULT_KEYS };
+  }
+};
+load();
+
+export const getKeyBindings = (): Readonly<Record<KeyAction, readonly string[]>> => bindings;
+
+/** Cambia las teclas (se guardan en el navegador, fuera de la partida). */
+export const setKeyBindings = (next: Readonly<Record<KeyAction, readonly string[]>>): void => {
+  bindings = { ...next };
+  try {
+    globalThis.localStorage?.setItem(STORAGE, JSON.stringify(bindings));
+  } catch {
+    /* sin almacenamiento: solo para esta sesión */
+  }
+  for (const l of changeListeners) l();
+};
+
+export const onKeyBindingsChange = (fn: () => void): (() => void) => {
+  changeListeners.add(fn);
+  return () => changeListeners.delete(fn);
+};
+
+/** Nombre corto de una tecla para mostrarla en OPCIONES. */
+export const keyLabel = (code: string): string => {
+  const named: Readonly<Record<string, string>> = {
+    ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+    ShiftLeft: tr('keys.name.ShiftLeft'), ShiftRight: tr('keys.name.ShiftRight'), ControlLeft: tr('keys.name.ControlLeft'), ControlRight: tr('keys.name.ControlRight'),
+    AltLeft: tr('keys.name.AltLeft'), AltRight: tr('keys.name.AltRight'), Space: tr('keys.name.Space'), Enter: tr('keys.name.Enter'), Backspace: tr('keys.name.Backspace'),
+    Escape: tr('keys.name.Escape'), Tab: tr('keys.name.Tab'), CapsLock: tr('keys.name.CapsLock'),
+  };
+  return named[code] ?? code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'NUM ').toUpperCase();
+};
+
+// ------------------------------------------------------------- estado global del teclado
+
+const held = new Set<string>();
+const pressListeners = new Set<(code: string) => void>();
+let installed = false;
+/** Mientras se está asignando una tecla en OPCIONES, la pulsación no llega al juego. */
+let capture: ((code: string) => void) | null = null;
+
+const isBound = (code: string): boolean => KEY_ACTIONS.some((a) => bindings[a].includes(code));
+
+const install = (): void => {
+  if (installed || typeof window === 'undefined') return;
+  installed = true;
+  // Si se asigna Ctrl a un botón del juego, Ctrl+W/Ctrl+Q cerrarían la pestaña al
+  // correr con WASD y el navegador no deja bloquearlo: si se cierra mientras se mantiene un
+  // Ctrl/Cmd asignado a una acción, se pide confirmación antes de salir.
+  window.addEventListener('beforeunload', (e) => {
+    const modifierHeld = [...held].some((c) => /^(Control|Meta)/.test(c) && isBound(c));
+    if (!modifierHeld) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+  window.addEventListener('keydown', (e) => {
+    if (capture) {
+      e.preventDefault();
+      const c = capture;
+      capture = null;
+      c(e.code);
+      return;
+    }
+    // Las teclas del juego no hacen lo del navegador (Espacio desplaza, Retroceso…), salvo
+    // mientras se escribe en un campo de texto de la página.
+    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+    if (isBound(e.code) && !typing) e.preventDefault();
+    if (e.repeat) return;
+    held.add(e.code);
+    for (const l of pressListeners) l(e.code);
+  });
+  window.addEventListener('keyup', (e) => held.delete(e.code));
+  window.addEventListener('blur', () => held.clear());
+};
+
+/** La siguiente tecla que se pulse (para asignarla); no llega al juego. */
+export const captureNextKey = (): Promise<string> => {
+  install();
+  return new Promise((resolve) => {
+    capture = resolve;
+  });
+};
+
+export const isActionHeld = (action: KeyAction): boolean => {
+  install();
+  return bindings[action].some((c) => held.has(c));
+};
 
 export interface BoundKeys {
   isDown(button: PadButton): boolean;
@@ -29,26 +131,33 @@ export interface BoundKeys {
 }
 
 /**
- * Registra las teclas de todos los botones en una escena: `onPress` recibe cada
- * pulsación. Los oyentes se quitan al apagar la escena (las escenas se reutilizan).
+ * Pulsaciones de los botones para una escena (solo mientras está activa): `onPress` recibe
+ * cada una. Se quitan al apagar la escena (las escenas se reutilizan).
  */
-export const bindKeys = (scene: Phaser.Scene, onPress: (button: PadButton) => void): BoundKeys | null => {
-  const kb = scene.input.keyboard;
-  if (!kb) return null;
-  const keys = new Map<PadButton, Phaser.Input.Keyboard.Key[]>();
-  const all: Phaser.Input.Keyboard.Key[] = [];
-  for (const [button, codes] of Object.entries(KEY_BINDINGS) as [PadButton, readonly number[]][]) {
-    const list = codes.map((code) => kb.addKey(code, true, false));
-    list.forEach((key) => key.on('down', () => onPress(button)));
-    keys.set(button, list);
-    all.push(...list);
-  }
-  const run = RUN_KEYS.map((code) => kb.addKey(code, true, false));
-  const destroy = (): void => all.forEach((k) => k.removeAllListeners('down'));
+/** MODO BOTONES L=A (OPCIONES): el botón L hace de A. Lo fija la pantalla de opciones. */
+let lAsA = false;
+export const setLEqualsA = (on: boolean): void => {
+  lAsA = on;
+};
+const lEqualsA = (): boolean => lAsA;
+
+export const bindKeys = (scene: Phaser.Scene, onPress: (button: PadButton) => void): BoundKeys => {
+  install();
+  const listener = (code: string): void => {
+    if (!scene.sys.isActive()) return;
+    for (const action of KEY_ACTIONS) {
+      if (action !== 'fast' && bindings[action].includes(code)) onPress(action === 'l' && lEqualsA() ? 'a' : action);
+    }
+  };
+  pressListeners.add(listener);
+  const destroy = (): void => {
+    pressListeners.delete(listener);
+  };
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, destroy);
   return {
-    isDown: (button) => (keys.get(button) ?? []).some((k) => k.isDown),
-    isRunHeld: () => run.some((k) => k.isDown),
+    isDown: (button) => scene.sys.isActive() && isActionHeld(button),
+    // Correr es mantener B (en el teclado, la tecla de B).
+    isRunHeld: () => false,
     destroy,
   };
 };

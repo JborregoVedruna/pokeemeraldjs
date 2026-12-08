@@ -1,0 +1,226 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { writeBinary, writeJson } from '../lib/io';
+import { loadPalette, type RgbaImage } from '../lib/gbaGraphics';
+import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
+import { rgb555, rgbInt } from '../lib/tiles';
+
+const UI = 'graphics/battle_interface';
+const ENV = 'graphics/battle_environment';
+
+type Indexed = { width: number; height: number; pixels: Uint8Array };
+
+const blank = (width: number, height: number): RgbaImage => ({ width, height, rgba: new Uint8Array(width * height * 4) });
+
+/** Dibuja un mapa de casillas (entradas de 16 bits, `stride` casillas por fila) en una imagen. */
+const drawMap = (
+  target: RgbaImage, tiles: Indexed, map: Buffer, stride: number, rows: [number, number], cols: number,
+  color: (pal: number, px: number) => Rgb | null,
+): void => {
+  const per = tiles.width / 8;
+  for (let ty = rows[0]; ty < rows[1]; ty++)
+    for (let tx = 0; tx < cols; tx++) {
+      // Mapas de 64 de ancho: dos pantallas de 32×32 seguidas.
+      const screen = Math.floor(tx / 32);
+      const offset = (screen * 32 * 32 + ty * 32 + (tx % 32)) * 2;
+      if (stride === 32 && offset + 1 >= map.length) continue;
+      if (offset + 1 >= map.length) continue;
+      const e = map.readUInt16LE(offset);
+      const tile = e & 0x3ff;
+      for (let y = 0; y < 8; y++)
+        for (let x = 0; x < 8; x++) {
+          const sx = (tile % per) * 8 + (e & 0x400 ? 7 - x : x);
+          const sy = Math.floor(tile / per) * 8 + (e & 0x800 ? 7 - y : y);
+          const px = (tiles.pixels[sy * tiles.width + sx] ?? 0) & 0xf;
+          if (px === 0) continue;
+          const c = color(e >> 12, px);
+          if (!c) continue;
+          const dy = (ty - rows[0]) * 8 + y;
+          target.rgba.set([c[0], c[1], c[2], 255], (dy * target.width + tx * 8 + x) * 4);
+        }
+    }
+};
+
+/** Casillas `from`..`from+count-1` (8×8, en orden) de una hoja, en fila, con su color por índice. */
+const tileStrip = (sheet: Indexed, from: number, count: number, color: (px: number) => Rgb | null): RgbaImage => {
+  const img = blank(count * 8, 8);
+  const per = sheet.width / 8;
+  for (let k = 0; k < count; k++) {
+    const t = from + k;
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        const px = sheet.pixels[(Math.floor(t / per) * 8 + y) * sheet.width + (t % per) * 8 + x] ?? 0;
+        const c = color(px);
+        if (c) img.rgba.set([c[0], c[1], c[2], 255], (y * img.width + k * 8 + x) * 4);
+      }
+  }
+  return img;
+};
+
+const indexed = (file: string): Indexed => {
+  const { header, pixels } = decodeIndexed(readFileSync(file));
+  return { width: header.width, height: header.height, pixels };
+};
+
+/**
+ * Interfaz de combate (battle_bg.c, battle_interface.c, battle_controller_player.c):
+ * - el cuadro de texto (gBattleTextboxTilemap): sus tres pantallas (mensaje, acción y movimientos, BG0_Y 0/160/320)
+ *   y el cursor (casillas 1 y 2 con la paleta 1);
+ * - los recuadros de PS (healthbox_singles_*), las piezas de la barra de PS y EXP, y los estados (PSN, PAR…);
+ * - los fondos de cada entorno (gBattleEnvironmentInfo: su tilemap y su paleta);
+ * - battle.json con los colores de cada ventana de texto, los del PP y los del recuadro.
+ */
+export const battleInterfaceExtractor: Extractor = {
+  name: 'battleInterface',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const root = ctx.source.root;
+    const ui = (n: string): string => join(root, UI, n);
+    if (!existsSync(ui('textbox.png'))) return { name: 'battleInterface', outputs: [], count: 0, warnings: ['Sin gráficos de combate'] };
+    const outputs: string[] = [];
+    const warnings: string[] = [];
+    const save = (name: string, img: RgbaImage): void => {
+      const out = join(ctx.assetsDir, 'battle', name);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    };
+
+    // Cuadro de texto: paletas 0 y 1 (textbox.gbapal).
+    const textPal = [...loadPalette(ui('textbox_0.pal')), ...loadPalette(ui('textbox_1.pal'))];
+    const textTiles = indexed(ui('textbox.png'));
+    const textMap = readFileSync(ui('textbox_map.bin'));
+    for (const [name, top] of [['textbox_msg', 0], ['textbox_action', 20], ['textbox_move', 40]] as const) {
+      const img = blank(240, 160);
+      drawMap(img, textTiles, textMap, 32, [top, top + 20], 30, (p, px) => textPal[p * 16 + px] ?? null);
+      save(`${name}.png`, img);
+    }
+    save('cursor.png', (() => {
+      const img = blank(8, 16);
+      const a = tileStrip(textTiles, 1, 1, (px) => (px ? textPal[16 + px] ?? null : null));
+      const b = tileStrip(textTiles, 2, 1, (px) => (px ? textPal[16 + px] ?? null : null));
+      img.rgba.set(a.rgba, 0);
+      img.rgba.set(b.rgba, 8 * 8 * 4);
+      return img;
+    })());
+
+    // Recuadros: paleta de ball_status_bar (TAG_HEALTHBOX_PAL); la imagen ya está en su forma (-mwidth 8).
+    const hbPal = loadPalette(ui('ball_status_bar.png'));
+    const sprite = (file: string): RgbaImage => {
+      const s = indexed(file);
+      const img = blank(s.width, s.height);
+      for (let i = 0; i < s.width * s.height; i++) {
+        const px = (s.pixels[i] ?? 0) & 0xf;
+        if (!px) continue;
+        const c = hbPal[px] ?? [0, 0, 0];
+        img.rgba.set([c[0], c[1], c[2], 255], i * 4);
+      }
+      return img;
+    };
+    save('healthbox_player.png', sprite(ui('healthbox_singles_player.png')));
+    save('healthbox_opponent.png', sprite(ui('healthbox_singles_opponent.png')));
+    // Dobles (gHealthboxDoublesPlayerGfx / OpponentGfx): dos sprites de 64×32 seguidos, sin PS en números ni EXP.
+    save('healthbox_doubles_player.png', sprite(ui('healthbox_doubles_player.png')));
+    save('healthbox_doubles_opponent.png', sprite(ui('healthbox_doubles_opponent.png')));
+    // Sustituto (gBattleAnimSpriteGfx_Substitute / SubstituteBack, P_GBA_STYLE_SPECIES_GFX = FALSE) con su paleta.
+    for (const [file, name] of [['substitute.png', 'substitute_front.png'], ['substitute_back.png', 'substitute_back.png']] as const) {
+      const path = join(root, 'graphics/battle_anims/sprites', file);
+      if (!existsSync(path)) continue;
+      const img = indexed(path);
+      const pal = loadPalette(path);
+      const out = blank(img.width, img.height);
+      for (let i = 0; i < img.width * img.height; i++) {
+        const px = (img.pixels[i] ?? 0) & 0xf;
+        const c = px ? pal[px] : null;
+        if (c) out.rgba.set([c[0], c[1], c[2], 255], i * 4);
+      }
+      save(name, out);
+    }
+    const color = (px: number): Rgb | null => (px & 0xf ? hbPal[px & 0xf] ?? null : null);
+    const hp = indexed(ui('hpbar.png'));
+    const anim = indexed(ui('hpbar_anim.png'));
+    const exp = indexed(ui('expbar.png'));
+    save('hp_label.png', tileStrip(hp, 1, 2, color));
+    save('hp_black.png', tileStrip(hp, 0, 1, color));
+    save('hp_empty.png', tileStrip(hp, 3, 1, color));
+    save('hp_green.png', tileStrip(hp, 11, 1, color));
+    save('hp_yellow.png', tileStrip(anim, 8, 1, color));
+    save('hp_red.png', tileStrip(anim, 17, 1, color));
+    if (existsSync(ui('misc_frameend.png'))) save('hp_frame_end.png', tileStrip(indexed(ui('misc_frameend.png')), 0, 1, color));
+    save('exp_empty.png', tileStrip(exp, 0, 1, color));
+    save('exp_full.png', tileStrip(exp, 8, 1, color));
+    // Estados: tres casillas por fila; el índice 12 (12 + combatiente) toma el color del estado (sStatusIconColors).
+    const status = indexed(ui('status.png'));
+    const statusColors: Record<string, number> = {
+      poison: (24 << 0) | (12 << 5) | (24 << 10),
+      paralysis: 23 | (23 << 5) | (3 << 10),
+      sleep: 20 | (20 << 5) | (17 << 10),
+      freeze: 17 | (22 << 5) | (28 << 10),
+      burn: 28 | (14 << 5) | (10 << 10),
+      frostbite: 17 | (22 << 5) | (28 << 10),
+    };
+    (['poison', 'paralysis', 'sleep', 'freeze', 'burn', 'frostbite'] as const).forEach((kind, row) => {
+      const tint = rgb555(statusColors[kind] ?? 0);
+      save(`status_${kind}.png`, tileStrip(status, row * 3, 3, (px) => ((px & 0xf) === 12 ? tint : color(px))));
+    });
+
+    // Fondos de cada entorno (gBattleEnvironmentInfo de src/data/battle_environment.h).
+    const envSource = readFileSync(join(root, 'src/data/battle_environment.h'), 'utf8');
+    const gfxSource = readFileSync(join(root, 'src/data/graphics/battle_environment.h'), 'utf8');
+    const fileOf = new Map<string, string>();
+    for (const m of gfxSource.matchAll(/(gBattleEnvironment(?:Tiles|Palette|Tilemap)_\w+)\[\]\s*=\s*INC\w+\("([^"]+)"/g)) fileOf.set(m[1] ?? '', m[2] ?? '');
+    const environments: string[] = [];
+    for (const m of envSource.matchAll(/^\s{4}\[BATTLE_ENVIRONMENT_(\w+)\]\s*=\s*\{([\s\S]*?)\n\s{4}\},/gm)) {
+      const id = (m[1] ?? '').toLowerCase();
+      const body = m[2] ?? '';
+      const bg = /ENVIRONMENT_BACKGROUND\((\w+)\)/.exec(body)?.[1];
+      const palSym = /\.palette\s*=\s*(gBattleEnvironmentPalette_\w+)/.exec(body)?.[1];
+      const tilesFile = bg ? fileOf.get(`gBattleEnvironmentTiles_${bg}`) : undefined;
+      const mapFile = bg ? fileOf.get(`gBattleEnvironmentTilemap_${bg}`) : undefined;
+      const palFile = palSym ? fileOf.get(palSym) : undefined;
+      if (!tilesFile || !mapFile || !palFile || !existsSync(join(root, tilesFile))) {
+        warnings.push(`Entorno ${id} sin gráficos`);
+        continue;
+      }
+      // LoadPalette(..., BG_PLTT_ID(2), 3 paletas): el tilemap usa las paletas 2 a 4.
+      const pal = loadPalette(join(root, palFile));
+      const img = blank(240, 160);
+      for (let i = 0; i < 240 * 160; i++) img.rgba.set([0, 0, 0, 255], i * 4);
+      drawMap(img, indexed(join(root, tilesFile)), readFileSync(join(root, mapFile)), 64, [0, 20], 30, (p, px) => pal[(p - 2) * 16 + px] ?? null);
+      save(`env_${id}.png`, img);
+      environments.push(id);
+    }
+
+    // Recuadro de habilidad (ability_pop_up.png, B_ABILITY_POP_UP): dos sprites de 64×32 con su paleta.
+    const popupPath = ui('ability_pop_up.png');
+    let popupPal: Rgb[] = [];
+    if (existsSync(popupPath)) {
+      const img = indexed(popupPath);
+      popupPal = loadPalette(ui('ability_pop_up.pal'));
+      const out = blank(img.width, img.height);
+      for (let i = 0; i < img.width * img.height; i++) {
+        const px = (img.pixels[i] ?? 0) & 0xf;
+        const col = px ? popupPal[px] : null;
+        if (col) out.rgba.set([col[0], col[1], col[2], 255], i * 4);
+      }
+      save('ability_pop_up.png', out);
+    }
+
+    // Colores de las ventanas (sTextOnWindowsInfo_Normal) y del PP (gPPTextPalette / text_pp.pal).
+    const menuPal = loadPalette(ui('text.pal'));
+    const ppPal = loadPalette(ui('text_pp.pal'));
+    const c = (x: Rgb | undefined): number => rgbInt(x ?? [0, 0, 0]);
+    const out = join(ctx.dataDir, 'battle_interface.json');
+    writeJson(out, {
+      message: { fg: c(textPal[1]), shadow: c(textPal[6]), fill: c(textPal[15]) },
+      menu: { fg: c(menuPal[13]), shadow: c(menuPal[15]), fill: c(menuPal[14]) },
+      // GetCurrentPPToMaxPPState: 0 amarillo, 1 naranja, 2 rojo, 3 normal.
+      pp: [0, 1, 2, 3].map((s) => ({ fg: c(ppPal[s * 2]), shadow: c(ppPal[s * 2 + 1]) })),
+      healthbox: { fg: c(hbPal[1]), shadow: c(hbPal[3]), fill: c(hbPal[2]) },
+      // sBattlerTextColor (7 sobre 1) y sAbilityTextColor (9 sobre 1).
+      abilityPopUp: { name: { fg: c(popupPal[7]), shadow: c(popupPal[1]) }, ability: { fg: c(popupPal[9]), shadow: c(popupPal[1]) } },
+      environments,
+    });
+    outputs.push(out);
+    return { name: 'battleInterface', outputs, count: outputs.length, warnings };
+  },
+};

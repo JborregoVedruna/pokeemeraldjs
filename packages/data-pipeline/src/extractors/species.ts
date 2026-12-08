@@ -1,18 +1,22 @@
 import { hoennDexOrder, nationalDexCount } from '../lib/pokedex';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { AbilityId, MoveId, SpeciesId, type Evolution, type EvolutionCondition, type EvolutionMethod, type GrowthRate, type PokemonType, type Species, type StatBlock } from '@pokejs/core';
+import { AbilityId, MoveId, SpeciesId, type Evolution, type EvolutionCondition, type EvolutionMethod, type FormChange, type GrowthRate, type PokemonType, type Species, type SpeciesFormKind, type StatBlock } from '@pokejs/core';
 import type { Defines } from '../lib/c/preprocessor';
+import { collectFunctionMacros, expandFunctionMacros, expandObjectEntries } from '../lib/c/macros';
 import { braceList, designatedEntries, macroArgs, parseFields, stringLiterals } from '../lib/c/structs';
 import { exportedMachines } from '../lib/machines';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { constToId, isNoneConstant } from '../lib/names';
 import { parseJascPal } from '../lib/pal';
-import { readChunks, readHeader, repalette } from '../lib/png';
-import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
+import { encodeRgba, readChunks, readHeader, repalette } from '../lib/png';
+import { crop, spriteRgba } from '../lib/gbaGraphics';
+import { SOURCE_PATHS } from '../config';
+import { breedingSpecialMoves } from '../lib/breeding';
 
 const SPECIES_DIR = SOURCE_PATHS.speciesInfoDir;
+const SPRITE_START = Date.now();
 const FRAME = 64;
 
 interface RawSpecies {
@@ -20,6 +24,8 @@ interface RawSpecies {
   readonly fields: Map<string, string>;
   /** #define locales del fichero de familia (p. ej. MEOWTH_ABILITIES). */
   readonly defines: Defines;
+  /** Cuerpo de la entrada, con las macros sueltas (OVERWORLD(...), FOOTPRINT(...)). */
+  readonly body: string;
 }
 
 /** gSpeciesInfo -> species.json (+ sprites indexados por especie). */
@@ -42,9 +48,11 @@ export const speciesExtractor: Extractor = {
     // Todas las familias: los encuentros de Hoenn piden especies de la 3.ª generación.
     const raw: RawSpecies[] = [];
     for (const file of readdirSync(join(source.root, SPECIES_DIR)).filter((f) => /_families\.h$/.test(f)).sort()) {
-      const { text, defines } = source.readWithDefines(`${SPECIES_DIR}/${file}`);
+      const { text: plain, defines } = source.readWithDefines(`${SPECIES_DIR}/${file}`);
+      // Entradas escritas con macros del propio fichero ([SPECIES_UNOWN_B] = UNOWN_MISC_INFO(B, …)).
+      const text = expandObjectEntries(expandFunctionMacros(plain, collectFunctionMacros(source.read(`${SPECIES_DIR}/${file}`))), defines);
       for (const entry of designatedEntries(text, 'SPECIES_[A-Z0-9_]+')) {
-        raw.push({ constant: entry.key, fields: parseFields(entry.body), defines });
+        raw.push({ constant: entry.key, fields: parseFields(entry.body), defines, body: entry.body });
       }
     }
 
@@ -64,33 +72,41 @@ export const speciesExtractor: Extractor = {
       return true;
     };
     const bases = raw.filter(isBase);
+    const baseSet = new Set(bases);
+    // Formas alternativas: el resto de entradas con número nacional (regionales, Megas, Gigamax…).
+    const forms = raw.filter((r) => !baseSet.has(r) && (r.fields.get('natDexNum') ?? '').startsWith('NATIONAL_DEX_') && r.fields.get('natDexNum') !== 'NATIONAL_DEX_NONE');
     for (const b of bases) state.speciesNames.set((b.fields.get('natDexNum') ?? '').replace(/^NATIONAL_DEX_/, 'SPECIES_'), stringLiterals(b.fields.get('speciesName') ?? '""'));
     const mythicalInRegional = bases.filter(({ fields }) => regionalOf.has(fields.get('natDexNum') ?? '') && isTrue(fields, 'isMythical') && !isTrue(fields, 'dexForceRequired')).length;
     state.pokedex = { regionalSize: hoennOrder.length, nationalSize: nationalDexCount(source, nationalDex), ratingMax: hoennOrder.length - mythicalInRegional };
 
-    // Se exporta con el nombre de su número (SPECIES_DEOXYS), que es como lo citan los datos.
+    // La base se exporta con el nombre de su número (SPECIES_DEOXYS), que es como la citan los datos;
+    // cada forma, con el suyo (SPECIES_RATTATA_ALOLA -> rattata_alola).
     const speciesConst = (fields: Map<string, string>): string => (fields.get('natDexNum') ?? '').replace(/^NATIONAL_DEX_/, 'SPECIES_');
-    const selected = bases.map((b) => ({ ...b, constant: speciesConst(b.fields) })).filter(({ constant, fields }) => {
-      const dex = nationalDex.get(fields.get('natDexNum') ?? '') ?? 0;
-      return (dex >= 1 && dex <= INITIAL_SCOPE.nationalDexMax) || state.requiredSpecies.has(constant) || (INITIAL_SCOPE.extraSpecies as readonly string[]).includes(constant);
-    });
-    // Familias completas: también las especies en las que evolucionan las exportadas (si no, no podrían evolucionar).
-    const byConstant = new Map(bases.map((b) => [speciesConst(b.fields), b] as const));
-    for (let i = 0; i < selected.length; i++) {
-      const evolutionsText = source.resolve(selected[i]?.fields.get('evolutions') ?? '', selected[i]?.defines);
-      for (const m of evolutionsText.matchAll(/SPECIES_[A-Z0-9_]+/g)) {
-        const target = byConstant.get(m[0]);
-        if (target && !selected.some((s) => s.constant === m[0])) selected.push({ ...target, constant: m[0] });
-      }
-    }
-    const exportedIds = new Set(selected.map((s) => constToId(s.constant, 'SPECIES_')));
+    const idOfConstant = new Map<string, string>();
+    for (const b of bases) idOfConstant.set(b.constant, constToId(speciesConst(b.fields), 'SPECIES_'));
+    for (const b of bases) idOfConstant.set(speciesConst(b.fields), constToId(speciesConst(b.fields), 'SPECIES_'));
+    for (const f of forms) if (!idOfConstant.has(f.constant)) idOfConstant.set(f.constant, constToId(f.constant, 'SPECIES_'));
+    const idOf = (constant: string): string => idOfConstant.get(constant) ?? constToId(constant, 'SPECIES_');
+    const baseIdOfDex = new Map(bases.map((b) => [b.fields.get('natDexNum') ?? '', idOf(b.constant)] as const));
+
+    // Todas las especies (las 1025 de la nacional) y todas sus formas.
+    const selected = [
+      ...bases.map((b) => ({ ...b, base: true })),
+      ...forms.map((f) => ({ ...f, base: false })),
+    ];
+    const exportedIds = new Set(selected.map((s) => idOf(s.constant)));
     for (const req of state.requiredSpecies) {
-      if (!exportedIds.has(constToId(req, 'SPECIES_'))) warnings.push(`Especie requerida no encontrada: ${req}`);
+      if (!exportedIds.has(idOf(req))) warnings.push(`Especie requerida no encontrada: ${req}`);
     }
+    const formTables = parseU16Tables(ctx, SOURCE_PATHS.formSpeciesTables);
+    const formChangeTables = parseFormChangeTables(ctx, SOURCE_PATHS.formChangeTables, idOf);
+    const eggMoveTables = parseU16Tables(ctx, SOURCE_PATHS.eggMoves, 'MOVE', ['MOVE_UNAVAILABLE', 'MOVE_NONE']);
+    // Movimientos que da la crianza con un objeto (Placaje Eléctrico de Pichu): también hay que exportarlos.
+    for (const special of breedingSpecialMoves(source)) state.requiredMoves.add(special.moveConstant);
 
     const species: Species[] = [];
-    for (const { constant, fields, defines } of selected) {
-      const id = constToId(constant, 'SPECIES_');
+    for (const { constant, fields, defines, base, body } of selected) {
+      const id = idOf(constant);
       const resolve = (e: string): string => source.resolve(e, defines);
       const evaluate = (e: string): number => source.number(e, defines);
       const get = (name: string, fallback = '0'): string => fields.get(name) ?? fallback;
@@ -106,16 +122,24 @@ export const speciesExtractor: Extractor = {
       const levelUpMoves = learnsets.get(learnsetSymbol) ?? [];
       if (levelUpMoves.length === 0) warnings.push(`${id}: sin learnset (${learnsetSymbol})`);
       for (const m of levelUpMoves) state.requiredMoves.add(m.moveId);
-      const teachable = (learnables[constant.replace(/^SPECIES_/, '')] ?? []).filter((m) => machineMoves.has(m));
+      // all_learnables.json usa el nombre real de la entrada (DEOXYS_NORMAL, RATTATA_ALOLA).
+      const teachable = (learnables[constant.replace(/^SPECIES_/, '')] ?? learnables[speciesConst(fields).replace(/^SPECIES_/, '')] ?? []).filter((m) => machineMoves.has(m));
       for (const m of teachable) state.requiredMoves.add(m);
 
-      const evolutions = parseEvolutions(resolve(get('evolutions', '')), resolve, evaluate, id)
+      // Crianza: grupos huevo (MON_EGG_GROUPS) y movimientos huevo (eggMoveLearnset).
+      const eggGroups = (macroArgs(resolve(get('eggGroups', '')), 'MON_EGG_GROUPS') ?? braceList(resolve(get('eggGroups', '{}'))))
+        .map((g) => constToId(resolve(g.trim()), 'EGG_GROUP_'))
+        .filter((g, i, all) => g !== 'none' && all.indexOf(g) === i);
+      const eggMoves = eggMoveTables.get(resolve(get('eggMoveLearnset', ''))) ?? [];
+      for (const m of eggMoves) state.requiredMoves.add(m);
+      const evolutions = parseEvolutions(resolve(get('evolutions', '')), resolve, evaluate, id, idOf)
         .filter((e) => {
           if (exportedIds.has(e.into)) return true;
           warnings.push(`${id}: evolución a ${e.into} omitida (fuera del alcance)`);
           return false;
         });
 
+      const overworld = exportOverworld(ctx, id, body, graphics, warnings);
       const sprites = exportSprites(ctx, id, {
         front: graphics.get(resolve(get('frontPic', ''))),
         back: graphics.get(resolve(get('backPic', ''))),
@@ -124,6 +148,22 @@ export const speciesExtractor: Extractor = {
         icon: graphics.get(resolve(get('iconSprite', ''))),
       }, warnings);
 
+      const formInfo = (): Partial<Pick<Species, 'baseSpecies' | 'formKind' | 'forms' | 'formChanges'>> => {
+        const changes = formChangeTables.get(resolve(get('formChangeTable', ''))) ?? [];
+        const out: { baseSpecies?: SpeciesId; formKind?: SpeciesFormKind; forms?: SpeciesId[]; formChanges?: FormChange[] } = {};
+        if (!base) {
+          out.baseSpecies = SpeciesId(baseIdOfDex.get(get('natDexNum')) ?? id);
+          out.formKind = formKindOf(fields, isTrue);
+        } else {
+          const table = formTables.get(resolve(get('formSpeciesIdTable', ''))) ?? [];
+          const own = table.map(idOf).filter((f) => f !== id && exportedIds.has(f));
+          if (own.length > 0) out.forms = own.map(SpeciesId);
+        }
+        const valid = changes.filter((c) => exportedIds.has(c.into));
+        if (valid.length > 0) out.formChanges = valid;
+        return out;
+      };
+      const spritesWithOverworld = overworld ? { ...sprites, ...overworld } : sprites;
       species.push({
         id: SpeciesId(id),
         nationalDex: nationalDex.get(get('natDexNum')) ?? 0,
@@ -147,20 +187,29 @@ export const speciesExtractor: Extractor = {
         growthRate: constToId(resolve(get('growthRate', 'GROWTH_MEDIUM_FAST')), 'GROWTH_') as GrowthRate,
         heightDm: num('height'),
         weightHg: num('weight'),
-        ...(regionalOf.has(get('natDexNum')) ? { regionalDex: regionalOf.get(get('natDexNum')) ?? 0 } : {}),
+        ...(base && regionalOf.has(get('natDexNum')) ? { regionalDex: regionalOf.get(get('natDexNum')) ?? 0 } : {}),
         category: stringLiterals(get('categoryName', '""')),
         description: stringLiterals(get('description', '""')),
         ...(isTrue(fields, 'isMythical') ? { mythical: true } : {}),
-        ...(state.speciesAreas.has(constant) ? { areas: [...(state.speciesAreas.get(constant) ?? [])].sort() } : {}),
+        ...(state.speciesAreas.has(base ? speciesConst(fields) : constant) ? { areas: [...(state.speciesAreas.get(base ? speciesConst(fields) : constant) ?? [])].sort() } : {}),
         levelUpMoves: levelUpMoves.map((m) => ({ level: m.level, moveId: MoveId(constToId(m.moveId, 'MOVE_')) })),
         ...(teachable.length > 0 ? { teachableMoves: teachable.map((m) => MoveId(constToId(m, 'MOVE_'))) } : {}),
         evolutions,
-        sprites,
+        sprites: spritesWithOverworld,
+        // Posición en combate: desplazamientos de las imágenes y altura del rival (si flota).
+        battlePic: { frontY: num('frontPicYOffset'), backY: num('backPicYOffset'), elevation: num('enemyMonElevation') },
+        ...(eggGroups.length > 0 ? { eggGroups } : {}),
+        ...(eggMoves.length > 0 ? { eggMoves: eggMoves.map((m) => MoveId(constToId(m, 'MOVE_'))) } : {}),
+        ...formInfo(),
       });
       state.exportedSpecies.add(id);
+      const cry = resolve(get('cryId', ''));
+      if (cry.startsWith('CRY_')) state.speciesCries.set(id, constToId(cry, 'CRY_'));
     }
 
-    species.sort((a, b) => a.nationalDex - b.nationalDex);
+    // Por número; dentro del mismo número, la base primero y luego sus formas en el orden del original.
+    species.sort((a, b) => a.nationalDex - b.nationalDex || Number(!!a.baseSpecies) - Number(!!b.baseSpecies));
+    exportEggGraphics(ctx, warnings);
     const out = join(ctx.dataDir, 'species.json');
     writeJson(out, species);
     return { name: 'species', outputs: [out], count: species.length, warnings };
@@ -185,6 +234,7 @@ const parseEvolutions = (
   resolve: (e: string) => string,
   evaluate: (e: string) => number,
   self: string,
+  idOf: (constant: string) => string,
 ): Evolution[] => {
   const groups = macroArgs(expr, 'EVOLUTION');
   if (!groups) return [];
@@ -195,7 +245,7 @@ const parseEvolutions = (
     const conditions = parseConditions(conditionsRaw, resolve, evaluate);
     const method = methodRaw.replace(/^EVO_/, '');
     const withConditions = (into: string, m: EvolutionMethod): Evolution => ({
-      into: SpeciesId(constToId(into, 'SPECIES_')),
+      into: SpeciesId(idOf(into)),
       method: m,
       ...(conditions.length > 0 ? { conditions } : {}),
     });
@@ -210,7 +260,7 @@ const parseEvolutions = (
         return [withConditions(targetRaw, { kind: 'battle_end' })];
       case 'SPLIT_FROM_EVO':
         // {EVO_SPLIT_FROM_EVO, SPECIES_NINJASK, SPECIES_SHEDINJA}: al evolucionar en Ninjask aparece Shedinja.
-        return [withConditions(targetRaw, { kind: 'split', from: SpeciesId(constToId(paramRaw, 'SPECIES_')) })];
+        return [withConditions(targetRaw, { kind: 'split', from: SpeciesId(idOf(paramRaw)) })];
       case 'NONE':
         return [];
       default:
@@ -278,7 +328,7 @@ const parseLearnsets = (ctx: ExtractContext): Map<string, { level: number; moveI
 const parseGraphicsTable = (ctx: ExtractContext): Map<string, string> => {
   const text = ctx.source.readPreprocessed('src/data/graphics/pokemon.h');
   const table = new Map<string, string>();
-  const re = /(g\w+)\s*\[\]\s*=\s*INC(?:GFX|BIN)_U(?:8|16|32)\s*\(\s*"([^"]+)"/g;
+  const re = /(g\w+)\s*\[\]\s*=\s*INC(?:GFX|BIN)_(?:U(?:8|16|32)|COMP)\s*\(\s*"([^"]+)"/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) table.set(m[1] ?? '', m[2] ?? '');
   return table;
@@ -304,6 +354,18 @@ const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warn
   };
   const palette = (path: string | undefined) => (path && existsSync(join(root, path)) ? parseJascPal(readFileSync(join(root, path), 'utf8')) : null);
 
+  // Regeneración por tandas (PIPELINE_RESUME=1): los sprites ya escritos se dejan como están y,
+  // pasado PIPELINE_BUDGET_MS, el resto se deja para la siguiente pasada.
+  const rels = { front: rel('front.png'), frontShiny: rel('front_shiny.png'), back: rel('back.png'), backShiny: rel('back_shiny.png'), icon: rel('icon.png') };
+  if (process.env['PIPELINE_RESUME'] === '1') {
+    const done = existsSync(target('icon.png')) && existsSync(target('back_shiny.png')) && existsSync(target('front_shiny.png'));
+    const outOfTime = Date.now() - SPRITE_START > Number(process.env['PIPELINE_BUDGET_MS'] ?? Infinity);
+    if (done || outOfTime) {
+      if (!done) warnings.push(`${id}: sprites pendientes (siguiente pasada)`);
+      const frontPng = done ? readFileSync(target('front.png')) : null;
+      return { ...rels, frontFrames: frontPng ? Math.max(1, Math.round(readHeader(readChunks(frontPng)).height / FRAME)) : 1 };
+    }
+  }
   const normal = palette(src.palette);
   const shiny = palette(src.shinyPalette);
   const front = load(src.front);
@@ -338,4 +400,132 @@ const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warn
     backShiny: rel('back_shiny.png'),
     icon: rel('icon.png'),
   };
+};
+
+/** Tipo de forma según los flags de gSpeciesInfo. */
+const formKindOf = (fields: Map<string, string>, isTrue: (f: Map<string, string>, n: string) => boolean): SpeciesFormKind => {
+  if (isTrue(fields, 'isMegaEvolution')) return 'mega';
+  if (isTrue(fields, 'isPrimalReversion')) return 'primal';
+  if (isTrue(fields, 'isGigantamax')) return 'gigantamax';
+  if (isTrue(fields, 'isUltraBurst')) return 'ultra_burst';
+  if (isTrue(fields, 'isTeraForm')) return 'tera';
+  if (isTrue(fields, 'isTotem')) return 'totem';
+  if (isTrue(fields, 'isAlolanForm')) return 'alola';
+  if (isTrue(fields, 'isGalarianForm')) return 'galar';
+  if (isTrue(fields, 'isHisuianForm')) return 'hisui';
+  if (isTrue(fields, 'isPaldeanForm')) return 'paldea';
+  return 'other';
+};
+
+/** static const u16 sXFormSpeciesIdTable[] = { SPECIES_A, SPECIES_B, FORM_SPECIES_END }; (o MOVE_X, …, MOVE_UNAVAILABLE). */
+const parseU16Tables = (ctx: ExtractContext, path: string, token = 'SPECIES', skip: readonly string[] = []): Map<string, string[]> => {
+  const text = ctx.source.readPreprocessed(path);
+  const tables = new Map<string, string[]>();
+  const re = new RegExp(`${token}_[A-Z0-9_]+`, 'g');
+  for (const m of text.matchAll(/(s\w+)\s*\[\]\s*=\s*\{([\s\S]*?)\};/g)) {
+    tables.set(m[1] ?? '', [...(m[2] ?? '').matchAll(re)].map((x) => x[0]).filter((x) => !skip.includes(x)));
+  }
+  return tables;
+};
+
+/** static const struct FormChange sXFormChangeTable[] = { {FORM_CHANGE_X, SPECIES_Y, arg…}, … }; */
+const parseFormChangeTables = (ctx: ExtractContext, path: string, idOf: (c: string) => string): Map<string, FormChange[]> => {
+  const text = ctx.source.readPreprocessed(path);
+  const tables = new Map<string, FormChange[]>();
+  for (const m of text.matchAll(/(s\w+)\s*\[\]\s*=\s*\{([\s\S]*?)\n\};/g)) {
+    const changes: FormChange[] = [];
+    for (const e of (m[2] ?? '').matchAll(/\{\s*(FORM_CHANGE_\w+)\s*(?:,([^{}]*))?\}/g)) {
+      const method = (e[1] ?? '').replace(/^FORM_CHANGE_/, '').toLowerCase();
+      if (method === 'terminator') continue;
+      const [into = '', ...args] = (e[2] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (!into.startsWith('SPECIES_')) continue;
+      changes.push({ method, into: SpeciesId(idOf(into)), ...(args.length > 0 ? { args } : {}) });
+    }
+    tables.set(m[1] ?? '', changes);
+  }
+  return tables;
+};
+
+/**
+ * Gráficos del huevo (graphics/pokemon/egg, paleta gMonPalette_Egg): el sprite (2 fotogramas), las grietas de
+ * la eclosión (4 fotogramas de 32×32, sEggHatchTiles), los trozos de cáscara (sEggShardTiles) y el icono.
+ */
+const exportEggGraphics = (ctx: ExtractContext, warnings: string[]): void => {
+  const dir = join(ctx.source.root, 'graphics/pokemon/egg');
+  const palPath = join(dir, 'normal.pal');
+  if (!existsSync(palPath)) {
+    warnings.push('Sin gráficos del huevo');
+    return;
+  }
+  const pal = parseJascPal(readFileSync(palPath, 'utf8'));
+  for (const name of ['anim_front', 'hatch', 'shard']) {
+    const png = join(dir, `${name}.png`);
+    if (existsSync(png)) writeBinary(join(ctx.assetsDir, 'pokemon/egg', `${name === 'anim_front' ? 'front' : name}.png`), repalette(readFileSync(png), pal));
+  }
+  const icon = join(dir, 'icon.png');
+  if (existsSync(icon)) {
+    const data = readFileSync(icon);
+    const plte = readChunks(data).find((c) => c.type === 'PLTE');
+    if (plte) {
+      const colors = Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const);
+      writeBinary(join(ctx.assetsDir, 'pokemon/egg/icon.png'), repalette(data, colors));
+    }
+  }
+};
+
+/**
+ * Sprite del Pokémon en el mapa (OVERWORLD(sPicTable_X, …, gOverworldPalette_X, gShinyOverworldPalette_X)): 6
+ * fotogramas (abajo, arriba, izquierda; quieto y andando). Se exporta como las hojas de personajes del motor
+ * (3 columnas × 4 filas, la derecha en espejo), normal y variocolor. Lo usan los Pokémon de la guardería.
+ */
+const exportOverworld = (
+  ctx: ExtractContext,
+  id: string,
+  body: string,
+  graphics: Map<string, string>,
+  warnings: string[],
+): Pick<Species['sprites'], 'overworld' | 'overworldShiny' | 'overworldSize'> | null => {
+  const m = /OVERWORLD\s*\(\s*sPicTable_(\w+)\s*,\s*SIZE_(\d+)x\d+[\s\S]*?(gOverworldPalette_\w+)\s*,\s*(gShinyOverworldPalette_\w+)/.exec(body);
+  if (!m) return null;
+  const pic = graphics.get(`gObjectEventPic_${m[1]}`);
+  const normalPal = graphics.get(m[3] ?? '');
+  const shinyPal = graphics.get(m[4] ?? '');
+  const root = ctx.source.root;
+  if (!pic || !normalPal || !existsSync(join(root, pic)) || !existsSync(join(root, normalPal))) return null;
+  const size = Number(m[2]) || 32;
+  const rel = (name: string): string => `pokemon/${id}/${name}`;
+  const target = (name: string): string => join(ctx.assetsDir, rel(name));
+  const done = process.env['PIPELINE_RESUME'] === '1' && existsSync(target('overworld.png')) && existsSync(target('overworld_shiny.png'));
+  const outOfTime = process.env['PIPELINE_RESUME'] === '1' && Date.now() - SPRITE_START > Number(process.env['PIPELINE_BUDGET_MS'] ?? Infinity);
+  if (!done && outOfTime) {
+    warnings.push(`${id}: sprites pendientes (siguiente pasada)`);
+    return { overworld: rel('overworld.png'), overworldShiny: rel('overworld_shiny.png'), overworldSize: size };
+  }
+  if (!done) {
+    for (const [name, palPath] of [['overworld.png', normalPal], ['overworld_shiny.png', shinyPal ?? normalPal]] as const) {
+      if (!existsSync(join(root, palPath))) continue;
+      const image = spriteRgba(join(root, pic), parseJascPal(readFileSync(join(root, palPath), 'utf8')));
+      const frames = Array.from({ length: Math.max(1, Math.floor(image.width / size)) }, (_, i) => crop(image, i * size, 0, size, size));
+      const at = (i: number) => frames[i] ?? frames[0];
+      const rows = [[0, 1, 1], [2, 3, 3], [4, 5, 5]].map((row) => row.map((i) => at(i)));
+      const sheet = new Uint8Array(size * 3 * size * 4 * 4);
+      const put = (img: { rgba: Uint8Array } | undefined, col: number, row: number, flip: boolean): void => {
+        if (!img) return;
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const from = (y * size + (flip ? size - 1 - x : x)) * 4;
+            sheet.set(img.rgba.subarray(from, from + 4), ((row * size + y) * size * 3 + col * size + x) * 4);
+          }
+        }
+      };
+      rows.forEach((row, r) => row.forEach((img, c) => put(img, c, r, false)));
+      (rows[2] ?? []).forEach((img, c) => put(img, c, 3, true));
+      writeBinary(target(name), encodeRgba(size * 3, size * 4, sheet));
+    }
+  }
+  if (!existsSync(target('overworld.png'))) {
+    warnings.push(`${id}: sin sprite de mapa`);
+    return null;
+  }
+  return { overworld: rel('overworld.png'), overworldShiny: rel('overworld_shiny.png'), overworldSize: size };
 };

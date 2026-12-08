@@ -1,0 +1,70 @@
+import { readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { writeJson } from '../lib/io';
+
+/**
+ * Textos sueltos del original -> strings-en.json, por símbolo. Es el fichero de idioma de los textos del
+ * decompilado que no están en los scripts (menús, tienda, PC, crianza, combate…); su gemelo en español será
+ * strings-sp.json, con las mismas claves.
+ *  - `const u8 gText_X[] = _("…");` de cualquier src/*.c -> clave `gText_X` (símbolo global).
+ *  - `static const u8 sText_X[] = _("…");` -> clave `<fichero>.sText_X` (p. ej. `shop.sText_ThankYouIllSendItHome`),
+ *    porque los símbolos estáticos se repiten entre ficheros.
+ *  - La tabla de mensajes de combate (`[STRINGID_X] = COMPOUND_STRING("…")` de battle_message.c) -> clave `STRINGID_X`.
+ * Los textos quedan con sus códigos de control (`{STR_VAR_1}`, `\p`, `{PAUSE_UNTIL_PRESS}`…): el motor los
+ * interpreta al mostrarlos (core/shared/Texts).
+ */
+export const stringsExtractor: Extractor = {
+  name: 'strings',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const strings: Record<string, string> = {};
+    const join_ = (literals: string): string =>
+      [...literals.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((p) => p[1] ?? '').join('').replace(/\\n/g, '\n').replace(/\\"/g, '"');
+    const re = /(static\s+)?const\s+u8\s+(\w+)\s*\[[^\]]*\]\s*=\s*_\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)\s*;/g;
+    const files = ['strings.c', ...readdirSync(join(ctx.source.root, 'src')).filter((f) => f.endsWith('.c') && f !== 'strings.c').sort()];
+    for (const file of files) {
+      let text: string;
+      try {
+        text = ctx.source.readPreprocessed(`src/${file}`);
+      } catch {
+        text = ctx.source.read(`src/${file}`);
+      }
+      const stem = basename(file, '.c');
+      for (const m of text.matchAll(re)) {
+        const key = m[1] ? `${stem}.${m[2] ?? ''}` : m[2] ?? '';
+        if (!(key in strings)) strings[key] = join_(m[3] ?? '');
+      }
+      if (file === 'battle_message.c') {
+        for (const m of text.matchAll(/\[(STRINGID_\w+)\]\s*=\s*COMPOUND_STRING\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)) {
+          const key = m[1] ?? '';
+          if (!(key in strings)) strings[key] = join_(m[2] ?? '');
+        }
+        // Entradas que apuntan a un texto global (`[STRINGID_PKMNSHROUDEDINMIST] = gText_PkmnShroudedInMist`).
+        for (const m of text.matchAll(/\[(STRINGID_\w+)\]\s*=\s*(g\w+)\s*,/g)) {
+          const key = m[1] ?? '';
+          const ref = strings[m[2] ?? ''];
+          if (!(key in strings) && ref !== undefined) strings[key] = ref;
+        }
+      }
+    }
+    // Textos globales de data/text/*.inc (`gText_X::` seguido de líneas `.string "…"`): guardar, PC, enfermera…
+    const textDir = join(ctx.source.root, 'data/text');
+    for (const file of readdirSync(textDir).filter((f) => f.endsWith('.inc')).sort()) {
+      const lines = ctx.source.read(`data/text/${file}`).split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const label = /^(g\w+)::\s*$/.exec(lines[i] ?? '')?.[1];
+        if (!label || label in strings) continue;
+        const parts: string[] = [];
+        for (let k = i + 1; k < lines.length; k++) {
+          const m = /^\s*\.string\s+"((?:[^"\\]|\\.)*)"/.exec(lines[k] ?? '');
+          if (!m) break;
+          parts.push(m[1] ?? '');
+        }
+        if (parts.length > 0) strings[label] = parts.join('').replace(/\$$/, '').replace(/\\n/g, '\n').replace(/\\"/g, '"');
+      }
+    }
+    const out = join(ctx.dataDir, 'strings-en.json');
+    writeJson(out, Object.fromEntries(Object.entries(strings).sort(([a], [b]) => a.localeCompare(b))));
+    return { name: 'strings', outputs: [out], count: Object.keys(strings).length, warnings: [] };
+  },
+};

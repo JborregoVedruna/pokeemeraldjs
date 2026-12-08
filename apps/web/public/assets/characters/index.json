@@ -1,0 +1,944 @@
+{
+  "sprites": {
+    "aqua_member_f": {
+      "sheet": "characters/aqua_member_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "aqua_member_m": {
+      "sheet": "characters/aqua_member_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "archie": {
+      "sheet": "characters/archie.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "azumarill": {
+      "sheet": "characters/azumarill.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "beauty": {
+      "sheet": "characters/beauty.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "black_belt": {
+      "sheet": "characters/black_belt.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "boy_1": {
+      "sheet": "characters/boy_1.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "boy_2": {
+      "sheet": "characters/boy_2.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "boy_3": {
+      "sheet": "characters/boy_3.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "brawly": {
+      "sheet": "characters/brawly.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "brendan_acro_bike": {
+      "sheet": "characters/brendan_acro_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "brendan_acro_bike_running": {
+      "sheet": "characters/brendan_acro_bike_running.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "brendan_mach_bike": {
+      "sheet": "characters/brendan_mach_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "brendan_normal": {
+      "sheet": "characters/brendan_normal.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "brendan_normal_running": {
+      "sheet": "characters/brendan_normal_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "brendan_surfing": {
+      "sheet": "characters/brendan_surfing.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "brendan_underwater": {
+      "sheet": "characters/brendan_underwater.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "bug_catcher": {
+      "sheet": "characters/bug_catcher.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "cameraman": {
+      "sheet": "characters/cameraman.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "camper": {
+      "sheet": "characters/camper.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "cook": {
+      "sheet": "characters/cook.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "cycling_triathlete_f": {
+      "sheet": "characters/cycling_triathlete_f.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "cycling_triathlete_m": {
+      "sheet": "characters/cycling_triathlete_m.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "devon_employee": {
+      "sheet": "characters/devon_employee.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "expert_f": {
+      "sheet": "characters/expert_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "expert_m": {
+      "sheet": "characters/expert_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "fat_man": {
+      "sheet": "characters/fat_man.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "fisherman": {
+      "sheet": "characters/fisherman.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "gameboy_kid": {
+      "sheet": "characters/gameboy_kid.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "gentleman": {
+      "sheet": "characters/gentleman.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "girl_1": {
+      "sheet": "characters/girl_1.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "girl_2": {
+      "sheet": "characters/girl_2.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "girl_3": {
+      "sheet": "characters/girl_3.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "hiker": {
+      "sheet": "characters/hiker.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "kecleon": {
+      "sheet": "characters/kecleon.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "lass": {
+      "sheet": "characters/lass.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "little_boy": {
+      "sheet": "characters/little_boy.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "little_girl": {
+      "sheet": "characters/little_girl.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "man_1": {
+      "sheet": "characters/man_1.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "man_2": {
+      "sheet": "characters/man_2.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "man_3": {
+      "sheet": "characters/man_3.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "man_4": {
+      "sheet": "characters/man_4.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "man_5": {
+      "sheet": "characters/man_5.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "maniac": {
+      "sheet": "characters/maniac.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "mart_employee": {
+      "sheet": "characters/mart_employee.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "may_acro_bike": {
+      "sheet": "characters/may_acro_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "may_acro_bike_running": {
+      "sheet": "characters/may_acro_bike_running.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "may_mach_bike": {
+      "sheet": "characters/may_mach_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "may_normal": {
+      "sheet": "characters/may_normal.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "may_normal_running": {
+      "sheet": "characters/may_normal_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "may_surfing": {
+      "sheet": "characters/may_surfing.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "may_underwater": {
+      "sheet": "characters/may_underwater.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "mom": {
+      "sheet": "characters/mom.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "mr_brineys_boat": {
+      "sheet": "characters/mr_brineys_boat.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "mystery_gift_man": {
+      "sheet": "characters/mystery_gift_man.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "ninja_boy": {
+      "sheet": "characters/ninja_boy.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "norman": {
+      "sheet": "characters/norman.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "nurse": {
+      "sheet": "characters/nurse.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "old_man": {
+      "sheet": "characters/old_man.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "old_woman": {
+      "sheet": "characters/old_woman.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "pikachu": {
+      "sheet": "characters/pikachu.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "pokefan_f": {
+      "sheet": "characters/pokefan_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "pokefan_m": {
+      "sheet": "characters/pokefan_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "prof_birch": {
+      "sheet": "characters/prof_birch.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "psychic_m": {
+      "sheet": "characters/psychic_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "reporter_f": {
+      "sheet": "characters/reporter_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "reporter_m": {
+      "sheet": "characters/reporter_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "rich_boy": {
+      "sheet": "characters/rich_boy.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "rival_brendan_mach_bike": {
+      "sheet": "characters/rival_brendan_mach_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "rival_brendan_normal": {
+      "sheet": "characters/rival_brendan_normal.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "rival_brendan_normal_running": {
+      "sheet": "characters/rival_brendan_normal_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "rival_may_mach_bike": {
+      "sheet": "characters/rival_may_mach_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "rival_may_normal": {
+      "sheet": "characters/rival_may_normal.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "rival_may_normal_running": {
+      "sheet": "characters/rival_may_normal_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "roxanne": {
+      "sheet": "characters/roxanne.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "running_triathlete_f": {
+      "sheet": "characters/running_triathlete_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "running_triathlete_m": {
+      "sheet": "characters/running_triathlete_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "sailor": {
+      "sheet": "characters/sailor.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "school_kid_m": {
+      "sheet": "characters/school_kid_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "scientist_1": {
+      "sheet": "characters/scientist_1.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "scott": {
+      "sheet": "characters/scott.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "skitty": {
+      "sheet": "characters/skitty.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "steven": {
+      "sheet": "characters/steven.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "swimmer_f": {
+      "sheet": "characters/swimmer_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "swimmer_m": {
+      "sheet": "characters/swimmer_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "teala": {
+      "sheet": "characters/teala.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "tuber_f": {
+      "sheet": "characters/tuber_f.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "tuber_m": {
+      "sheet": "characters/tuber_m.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "tuber_m_swimming": {
+      "sheet": "characters/tuber_m_swimming.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "twin": {
+      "sheet": "characters/twin.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "vigoroth_carrying_box": {
+      "sheet": "characters/vigoroth_carrying_box.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "vigoroth_facing_away": {
+      "sheet": "characters/vigoroth_facing_away.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "wally": {
+      "sheet": "characters/wally.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "wattson": {
+      "sheet": "characters/wattson.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "wingull": {
+      "sheet": "characters/wingull.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "woman_1": {
+      "sheet": "characters/woman_1.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "woman_2": {
+      "sheet": "characters/woman_2.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "woman_3": {
+      "sheet": "characters/woman_3.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "woman_4": {
+      "sheet": "characters/woman_4.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "woman_5": {
+      "sheet": "characters/woman_5.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "youngster": {
+      "sheet": "characters/youngster.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "zigzagoon_1": {
+      "sheet": "characters/zigzagoon_1.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "zigzagoon_2": {
+      "sheet": "characters/zigzagoon_2.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "brendan_fishing": {
+      "sheet": "characters/brendan_fishing.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "may_fishing": {
+      "sheet": "characters/may_fishing.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "surf_blob": {
+      "sheet": "characters/surf_blob.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    }
+  },
+  "gfx": [
+    "brendan_normal",
+    "brendan_mach_bike",
+    "brendan_surfing",
+    "brendan_field_move",
+    "quinty_plump",
+    "ninja_boy",
+    "twin",
+    "boy_1",
+    "girl_1",
+    "boy_2",
+    "girl_2",
+    "little_boy",
+    "little_girl",
+    "boy_3",
+    "girl_3",
+    "rich_boy",
+    "woman_1",
+    "fat_man",
+    "pokefan_f",
+    "man_1",
+    "woman_2",
+    "expert_m",
+    "expert_f",
+    "man_2",
+    "woman_3",
+    "pokefan_m",
+    "woman_4",
+    "cook",
+    "link_receptionist",
+    "old_man",
+    "old_woman",
+    "camper",
+    "picnicker",
+    "man_3",
+    "woman_5",
+    "youngster",
+    "bug_catcher",
+    "psychic_m",
+    "school_kid_m",
+    "maniac",
+    "hex_maniac",
+    "rayquaza_still",
+    "swimmer_m",
+    "swimmer_f",
+    "black_belt",
+    "beauty",
+    "scientist_1",
+    "lass",
+    "gentleman",
+    "sailor",
+    "fisherman",
+    "running_triathlete_m",
+    "running_triathlete_f",
+    "tuber_f",
+    "tuber_m",
+    "hiker",
+    "cycling_triathlete_m",
+    "cycling_triathlete_f",
+    "nurse",
+    "item_ball",
+    "berry_tree",
+    "berry_tree_early_stages",
+    "berry_tree_late_stages",
+    "brendan_acro_bike",
+    "prof_birch",
+    "man_4",
+    "man_5",
+    "reporter_m",
+    "reporter_f",
+    "bard",
+    "anabel",
+    "tucker",
+    "greta",
+    "spenser",
+    "noland",
+    "lucy",
+    "unused_natu_doll",
+    "unused_magnemite_doll",
+    "unused_squirtle_doll",
+    "unused_wooper_doll",
+    "unused_pikachu_doll",
+    "unused_porygon2_doll",
+    "cuttable_tree",
+    "mart_employee",
+    "rooftop_sale_woman",
+    "teala",
+    "breakable_rock",
+    "pushable_boulder",
+    "mr_brineys_boat",
+    "may_normal",
+    "may_mach_bike",
+    "may_acro_bike",
+    "may_surfing",
+    "may_field_move",
+    "truck",
+    "vigoroth_carrying_box",
+    "vigoroth_facing_away",
+    "birchs_bag",
+    "zigzagoon_1",
+    "artist",
+    "rival_brendan_normal",
+    "rival_brendan_mach_bike",
+    "rival_brendan_acro_bike",
+    "rival_brendan_surfing",
+    "rival_brendan_field_move",
+    "rival_may_normal",
+    "rival_may_mach_bike",
+    "rival_may_acro_bike",
+    "rival_may_surfing",
+    "rival_may_field_move",
+    "cameraman",
+    "brendan_underwater",
+    "may_underwater",
+    "moving_box",
+    "cable_car",
+    "scientist_2",
+    "devon_employee",
+    "aqua_member_m",
+    "aqua_member_f",
+    "magma_member_m",
+    "magma_member_f",
+    "sidney",
+    "phoebe",
+    "glacia",
+    "drake",
+    "roxanne",
+    "brawly",
+    "wattson",
+    "flannery",
+    "norman",
+    "winona",
+    "liza",
+    "tate",
+    "wallace",
+    "steven",
+    "wally",
+    "little_boy_3",
+    "brendan_fishing",
+    "may_fishing",
+    "hot_springs_old_woman",
+    "ss_tidal",
+    "submarine_shadow",
+    "pichu_doll",
+    "pikachu_doll",
+    "marill_doll",
+    "togepi_doll",
+    "cyndaquil_doll",
+    "chikorita_doll",
+    "totodile_doll",
+    "jigglypuff_doll",
+    "meowth_doll",
+    "clefairy_doll",
+    "ditto_doll",
+    "smoochum_doll",
+    "treecko_doll",
+    "torchic_doll",
+    "mudkip_doll",
+    "duskull_doll",
+    "wynaut_doll",
+    "baltoy_doll",
+    "kecleon_doll",
+    "azurill_doll",
+    "skitty_doll",
+    "swablu_doll",
+    "gulpin_doll",
+    "lotad_doll",
+    "seedot_doll",
+    "pika_cushion",
+    "round_cushion",
+    "kiss_cushion",
+    "zigzag_cushion",
+    "spin_cushion",
+    "diamond_cushion",
+    "ball_cushion",
+    "grass_cushion",
+    "fire_cushion",
+    "water_cushion",
+    "big_snorlax_doll",
+    "big_rhydon_doll",
+    "big_lapras_doll",
+    "big_venusaur_doll",
+    "big_charizard_doll",
+    "big_blastoise_doll",
+    "big_wailmer_doll",
+    "big_regirock_doll",
+    "big_regice_doll",
+    "big_registeel_doll",
+    "latias",
+    "latios",
+    "gameboy_kid",
+    "contest_judge",
+    "brendan_watering",
+    "may_watering",
+    "brendan_decorating",
+    "may_decorating",
+    "archie",
+    "maxie",
+    "kyogre_front",
+    "groudon_front",
+    "fossil",
+    "regirock",
+    "regice",
+    "registeel",
+    "skitty",
+    "kecleon",
+    "kyogre_asleep",
+    "groudon_asleep",
+    "rayquaza",
+    "zigzagoon_2",
+    "pikachu",
+    "azumarill",
+    "wingull",
+    "kecleon_bridge_shadow",
+    "tuber_m_swimming",
+    "azurill",
+    "mom",
+    "link_brendan",
+    "link_may",
+    "juan",
+    "scott",
+    "poochyena",
+    "kyogre_side",
+    "groudon_side",
+    "mystery_gift_man",
+    "trick_house_statue",
+    "kirlia",
+    "dusclops",
+    "union_room_nurse",
+    "sudowoodo",
+    "mew",
+    "red",
+    "leaf",
+    "deoxys",
+    "deoxys_triangle",
+    "brandon",
+    "link_rs_brendan",
+    "link_rs_may",
+    "lugia",
+    "hooh",
+    "poke_ball",
+    "ow_mon",
+    "light_sprite",
+    "apricorn_tree",
+    "red_normal",
+    "red_bike",
+    "red_surf",
+    "red_field_move",
+    "red_fish",
+    "red_vs_seeker",
+    "red_vs_seeker_bike",
+    "unused_250",
+    "green_normal",
+    "green_bike",
+    "green_surf",
+    "green_field_move",
+    "green_fish",
+    "green_vs_seeker",
+    "green_vs_seeker_bike",
+    "boy",
+    "crush_girl",
+    "man",
+    "rocker",
+    "balding_man",
+    "old_man_1",
+    "old_man_2",
+    "old_man_lying_down",
+    "tuber_m_water",
+    "tuber_m_land",
+    "cooltrainer_m",
+    "cooltrainer_f",
+    "swimmer_m_water",
+    "swimmer_f_water",
+    "swimmer_m_land",
+    "swimmer_f_land",
+    "worker_m",
+    "worker_f",
+    "rocket_m",
+    "rocket_f",
+    "gba_kid",
+    "poke_maniac_frlg",
+    "biker",
+    "black_belt_frlg",
+    "scientist",
+    "fisher",
+    "channeler",
+    "chef",
+    "policeman",
+    "captain",
+    "cable_club_receptionist",
+    "union_room_receptionist",
+    "clerk",
+    "mg_deliveryman",
+    "trainer_tower_dude",
+    "prof_oak",
+    "blue",
+    "bill",
+    "lance",
+    "agatha",
+    "daisy",
+    "lorelei",
+    "mr_fuji",
+    "bruno",
+    "brock",
+    "misty",
+    "lt_surge",
+    "erika",
+    "koga",
+    "sabrina",
+    "blaine",
+    "giovanni",
+    "celio",
+    "teachy_tv_host",
+    "gym_guy",
+    "town_map",
+    "pokedex",
+    "little_boy_frlg",
+    "little_girl_frlg",
+    "youngster_frlg",
+    "bug_catcher_frlg",
+    "lass_frlg",
+    "woman_1_frlg",
+    "fat_man_frlg",
+    "woman_2_frlg",
+    "beauty_frlg",
+    "woman_3_frlg",
+    "old_woman_frlg",
+    "camper_frlg",
+    "picnicker_frlg",
+    "mom_frlg",
+    "tuber_f_frlg",
+    "hiker_frlg",
+    "gentleman_frlg",
+    "sailor_frlg",
+    "nurse_frlg",
+    "fossil_frlg",
+    "ruby",
+    "sapphire",
+    "old_amber",
+    "gym_sign",
+    "sign",
+    "trainer_tips",
+    "clipboard",
+    "meteorite",
+    "lapras_doll",
+    "seagallop",
+    "snorlax",
+    "spearow",
+    "cubone",
+    "poliwrath",
+    "clefairy",
+    "pidgeot",
+    "jigglypuff",
+    "pidgey",
+    "chansey",
+    "omanyte",
+    "kangaskhan",
+    "pikachu_frlg",
+    "psyduck",
+    "nidoran_f",
+    "nidoran_m",
+    "nidorino",
+    "meowth",
+    "seel",
+    "voltorb",
+    "slowpoke",
+    "slowbro",
+    "machop",
+    "wigglytuff",
+    "doduo",
+    "fearow",
+    "machoke",
+    "lapras",
+    "zapdos",
+    "moltres",
+    "articuno",
+    "mewtwo",
+    "entei",
+    "suicune",
+    "raikou",
+    "celebi",
+    "kabuto",
+    "deoxys_d",
+    "deoxys_a",
+    "deoxys_n",
+    "ss_anne",
+    "pushable_boulder_frlg",
+    "cuttable_tree_frlg",
+    "breakable_rock_frlg"
+  ],
+  "player": {
+    "male": {
+      "normal": "brendan_normal",
+      "mach_bike": "brendan_mach_bike",
+      "acro_bike": "brendan_acro_bike",
+      "surfing": "brendan_surfing",
+      "underwater": "brendan_underwater",
+      "running": "brendan_normal_running",
+      "fishing": "brendan_fishing"
+    },
+    "female": {
+      "normal": "may_normal",
+      "mach_bike": "may_mach_bike",
+      "acro_bike": "may_acro_bike",
+      "surfing": "may_surfing",
+      "underwater": "may_underwater",
+      "running": "may_normal_running",
+      "fishing": "may_fishing"
+    }
+  }
+}

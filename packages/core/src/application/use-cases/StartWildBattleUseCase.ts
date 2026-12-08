@@ -45,6 +45,7 @@ export class StartWildBattleUseCase {
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       canEscape: options.canEscape ?? true,
+      playerTrainerId: player.data.trainerId,
     });
     // El motor asigna el id; si no lo hace (stub), generamos uno determinista.
     const state: BattleState = transition.state.id
@@ -55,7 +56,7 @@ export class StartWildBattleUseCase {
     this.session.mode = 'battle';
     this.audio.playSfx('encounter');
     this.audio.playMusic((await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio.wildBattle);
-    const context = { inventory: player.data.inventory };
+    const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.

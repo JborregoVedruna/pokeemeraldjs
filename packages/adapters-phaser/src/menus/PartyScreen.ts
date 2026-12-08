@@ -1,124 +1,328 @@
-import type Phaser from 'phaser';
-import { fieldMovesOf, type PokemonData } from '@pokejs/core';
-import { pickOption } from './CursorList';
+import Phaser from 'phaser';
+import { errorText, fieldMovesOf, text as tr, type PokemonData } from '@pokejs/core';
+import { GLYPH_BASE } from '../gba/GbaFonts';
+import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
+import { chooseItemToGive } from './BagScreen';
+import { runGbaMenu } from './GbaMenu';
 import { runSummary } from './SummaryScreen';
-import {
-  COLORS, FONT, MENU_DEPTH, SMALL, STATUS_LABEL, background, destroyAll, frame, genderMark, hpBar, lightText, monName, text, textureKey, type MenuContext,
-} from './ui';
+import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
-const SLOT0 = { x: 4, y: 20, w: 86, h: 58 };
-const SLOT = (i: number) => ({ x: 94, y: 4 + (i - 1) * 25, w: 142, h: 23 });
-const CANCEL = { x: 182, y: 132, w: 54, h: 22 };
-const MESSAGE = { x: 4, y: 130, w: 174, h: 26 };
-
-export interface PartyChoice {
-  readonly prompt: string;
-  /** Etiqueta en la casilla (APTO / NO APTO para las MT) y si se puede elegir. */
-  readonly tag?: (p: PokemonData) => { readonly label: string; readonly ok: boolean } | null;
+/** Lo que exporta el pipeline en data/party_menu.json (colores de las cajas). */
+interface PartyMenuData {
+  readonly text: { readonly fg: number; readonly shadow: number };
+  readonly hpEmpty: readonly [number, number];
+  readonly hpBar: Readonly<Record<'green' | 'yellow' | 'red', readonly [number, number]>>;
+  readonly gender: Readonly<Record<'male' | 'female', readonly [number, number]>>;
 }
 
-/** Carga los iconos (2 fotogramas de 32×32) de los Pokémon del equipo. */
-export const loadIcons = async (ctx: MenuContext, party: readonly PokemonData[]): Promise<void> => {
-  await ctx.load(() => {
-    for (const p of party) {
-      const path = ctx.catalog.species.get(p.speciesId)?.sprites.icon;
-      if (path && !ctx.scene.textures.exists(textureKey(path))) ctx.scene.load.spritesheet(textureKey(path), ctx.asset(path), { frameWidth: 32, frameHeight: 32 });
-    }
-  });
+const DATA_KEY = 'party_menu:data';
+const IMG = (name: string): string => `party_menu:${name}`;
+const IMAGES = [
+  'bg', 'cancel_selected', 'slot_wide_empty', 'hold_icons', 'status_icons',
+  ...['slot_main', 'slot_main_no_hp', 'slot_wide', 'slot_wide_no_hp'].flatMap((s) =>
+    ['normal', 'selected', 'fainted', 'fainted_selected', 'switching', 'switching_selected'].map((st) => `${s}_${st}`),
+  ),
+];
+
+/** sSinglePartyMenuWindowTemplate: la caja grande (1,3) y las cinco anchas (12, 1+3k). */
+const SLOT_WINDOWS: readonly WindowRect[] = [
+  { left: 1, top: 3, width: 10, height: 7 },
+  ...[1, 4, 7, 10, 13].map((top) => ({ left: 12, top, width: 18, height: 3 })),
+];
+
+/** sDoublePartyMenuWindowTemplate: las dos cajas grandes (1,1 y 1,8) y las cuatro anchas (12, 1+4k). */
+const SLOT_WINDOWS_DOUBLE: readonly WindowRect[] = [
+  { left: 1, top: 1, width: 10, height: 7 },
+  { left: 1, top: 8, width: 10, height: 7 },
+  ...[1, 5, 9, 13].map((top) => ({ left: 12, top, width: 18, height: 3 })),
+];
+
+/** sPartyBoxInfoRects: posiciones (dentro de la caja) del nombre, nivel, género, PS, PS máx. y barra. */
+const INFO = {
+  left: { name: [24, 11], level: [32, 20], gender: [64, 20], hp: [38, 37], maxHp: [53, 37], bar: [24, 35, 48], desc: [12, 34] },
+  right: { name: [22, 3], level: [30, 12], gender: [62, 12], hp: [102, 12], maxHp: [117, 12], bar: [88, 10, 48], desc: [77, 4] },
+} as const;
+
+/** sPartyMenuSpriteCoords (PARTY_LAYOUT_SINGLE): icono, objeto, estado y Poké Ball de cada caja (centros). */
+const SPRITES: readonly (readonly number[])[] = [
+  [16, 40, 20, 50, 50, 52, 16, 34],
+  [104, 18, 108, 28, 136, 27, 102, 25],
+  [104, 42, 108, 52, 136, 51, 102, 49],
+  [104, 66, 108, 76, 136, 75, 102, 73],
+  [104, 90, 108, 100, 136, 99, 102, 97],
+  [104, 114, 108, 124, 136, 123, 102, 121],
+];
+
+/** sPartyMenuSpriteCoords[PARTY_LAYOUT_DOUBLE]. */
+const SPRITES_DOUBLE: readonly (readonly number[])[] = [
+  [16, 24, 20, 34, 50, 36, 16, 18],
+  [16, 80, 20, 90, 50, 92, 16, 74],
+  [104, 18, 108, 28, 136, 27, 102, 25],
+  [104, 50, 108, 60, 136, 59, 102, 57],
+  [104, 82, 108, 92, 136, 91, 102, 89],
+  [104, 114, 108, 124, 136, 123, 102, 121],
+];
+
+/** sMonIconAnims según la barra de PS (UpdateHPBar -> SetPartyHPBarSprite): fotogramas por imagen del icono. */
+const iconFrameDuration = (p: PokemonData): number => {
+  if (p.isEgg) return 6;
+  if (p.currentHp <= 0) return 0;
+  const ratio = p.currentHp / Math.max(1, p.stats.hp);
+  if (p.currentHp >= p.stats.hp) return 6;
+  if (ratio > 0.5) return 8;
+  if (ratio > 0.2) return 14;
+  return 22;
 };
 
+const STATUS_FRAME: Readonly<Record<string, number>> = { poison: 0, toxic: 0, paralysis: 1, sleep: 2, freeze: 3, burn: 4, pokerus: 5, fainted: 6, frostbite: 7 };
+
+/** Carga los gráficos del equipo y los iconos (2 fotogramas de 32×32) de los Pokémon. */
+export const loadIcons = async (ctx: MenuContext, party: readonly PokemonData[]): Promise<void> => {
+  const { scene } = ctx;
+  await ctx.load(() => {
+    if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/party_menu.json'));
+    for (const name of IMAGES) if (!scene.textures.exists(IMG(name))) scene.load.image(IMG(name), ctx.asset(`party_menu/${name}.png`));
+    if (!scene.textures.exists(IMG('pokeball'))) scene.load.spritesheet(IMG('pokeball'), ctx.asset('party_menu/pokeball.png'), { frameWidth: 32, frameHeight: 32 });
+    for (const p of party) {
+      const path = lookSpecies(ctx.catalog, p)?.sprites.icon;
+      if (path && !scene.textures.exists(textureKey(path))) scene.load.spritesheet(textureKey(path), ctx.asset(path), { frameWidth: 32, frameHeight: 32 });
+    }
+  });
+  for (const [key, h, frames] of [['hold_icons', 8, 2], ['status_icons', 8, 8]] as const) {
+    const texture = scene.textures.get(IMG(key));
+    for (let i = 0; i < frames; i++) if (!texture.has(`f${i}`)) texture.add(`f${i}`, 0, 0, i * h, key === 'hold_icons' ? 8 : 32, h);
+  }
+};
+
+/** Número alineado a la derecha como ConvertIntToDecimalStringN(STR_CONV_MODE_RIGHT_ALIGN): rellena con el hueco 0x77. */
+const rightAlign = (n: number, digits: number): string => String(n).padStart(digits, String.fromCodePoint(GLYPH_BASE + 0x77));
+
+type BoxState = 'normal' | 'selected' | 'fainted' | 'fainted_selected' | 'switching' | 'switching_selected';
+
 /**
- * Dibuja el equipo como en party_menu.c: el primero en grande a la izquierda y los demás
- * en filas a la derecha, con icono, nombre, nivel, barra y PS; y el botón SALIR.
+ * Pantalla del equipo (party_menu.c, PARTY_LAYOUT_SINGLE): el fondo, la caja grande del primero y las cinco
+ * anchas, cada una con el icono, la Poké Ball, el nombre, el nivel o el estado, el género, la barra y los PS;
+ * el botón SALIR y la ventana de mensajes.
  */
 class PartyView {
   private objects: { destroy(): void }[] = [];
-  private icons: Phaser.GameObjects.Sprite[] = [];
-  private frameTimer: Phaser.Time.TimerEvent | null = null;
+  private icons: { sprite: Phaser.GameObjects.Sprite; slot: number; duration: number }[] = [];
+  private balls: Phaser.GameObjects.Sprite[] = [];
+  private boxes: (Phaser.GameObjects.Image | null)[] = [];
+  private cancel: Phaser.GameObjects.Image | null = null;
+  private cancelBall: Phaser.GameObjects.Sprite | null = null;
+  private message: { destroy(): void }[] = [];
+  private timer: Phaser.Time.TimerEvent | null = null;
+  private frameCounter = 0;
+  private selected = 0;
+  private swapping: number | null = null;
+  private party: readonly PokemonData[] = [];
 
-  constructor(private readonly ctx: MenuContext) {}
+  /** PARTY_LAYOUT_SINGLE (una caja grande) o PARTY_LAYOUT_DOUBLE (dos, en los combates dobles). */
+  constructor(private readonly ctx: MenuContext, private readonly layout: 'single' | 'double' = 'single') {}
 
-  draw(party: readonly PokemonData[], selected: number, message: string, tags: readonly ({ label: string; ok: boolean } | null)[] = [], swapping: number | null = null): void {
+  /** ¿La caja de ese hueco es de las grandes de la izquierda? */
+  private isMain(slot: number): boolean {
+    return slot === 0 || (this.layout === 'double' && slot === 1);
+  }
+
+  private get windows(): readonly WindowRect[] {
+    return this.layout === 'double' ? SLOT_WINDOWS_DOUBLE : SLOT_WINDOWS;
+  }
+
+  private get coords(): readonly (readonly number[])[] {
+    return this.layout === 'double' ? SPRITES_DOUBLE : SPRITES;
+  }
+
+  private get data(): PartyMenuData | null {
+    return (this.ctx.scene.cache.json.get(DATA_KEY) as PartyMenuData | undefined) ?? null;
+  }
+
+  draw(party: readonly PokemonData[], tags: readonly ({ label: string; ok: boolean } | null)[] = []): void {
     const { scene, catalog } = this.ctx;
     this.clear();
+    this.party = party;
     const o = this.objects;
-    o.push(background(scene, 0x3d8f86, 0x55aaa0));
-    party.forEach((p, i) => {
-      const box = i === 0 ? SLOT0 : SLOT(i);
-      const active = i === selected;
-      const fainted = p.currentHp <= 0;
-      const fill = swapping === i ? 0xf8d8a0 : fainted ? 0xe0a0a0 : active ? 0xa8e0f8 : 0x78b8d8;
-      const g = scene.add.graphics().setDepth(MENU_DEPTH).setScrollFactor(0);
-      g.fillStyle(active ? COLORS.highlight : 0x305878).fillRoundedRect(box.x, box.y, box.w, box.h, 4);
-      g.fillStyle(fill).fillRoundedRect(box.x + 2, box.y + 2, box.w - 4, box.h - 4, 3);
-      o.push(g);
-      const iconPath = catalog.species.get(p.speciesId)?.sprites.icon;
+    const depth = MENU_DEPTH;
+    o.push(scene.add.image(0, 0, IMG('bg')).setOrigin(0).setDepth(depth).setScrollFactor(0));
+    const colors: TextColors = this.data ? { fg: this.data.text.fg, shadow: this.data.text.shadow } : TEXT_COLORS.white;
+    const put = (x: number, y: number, value: string, c: TextColors = colors, font: 'small' | 'normal' = 'small'): GbaText => {
+      const t = new GbaText(scene, x, y, value, { font, colors: c }).setDepth(depth + 3).setScrollFactor(0);
+      o.push(t);
+      return t;
+    };
+    for (let i = 0; i < 6; i++) {
+      const win = this.windows[i];
+      const coords = this.coords[i];
+      if (!win || !coords) continue;
+      const x0 = win.left * 8;
+      const y0 = win.top * 8;
+      const p = party[i];
+      if (!p) {
+        const empty = this.isMain(i) ? null : scene.add.image(x0, y0, IMG('slot_wide_empty')).setOrigin(0).setDepth(depth + 1).setScrollFactor(0);
+        if (empty) o.push(empty);
+        this.boxes.push(empty);
+        continue;
+      }
+      const egg = !!p.isEgg;
+      const tag = tags[i] ?? null;
+      const box = scene.add.image(x0, y0, IMG(this.boxKey(i, 'normal'))).setOrigin(0).setDepth(depth + 1).setScrollFactor(0);
+      this.boxes.push(box);
+      o.push(box);
+      const info = this.isMain(i) ? INFO.left : INFO.right;
+      put(x0 + info.name[0], y0 + info.name[1], monName(catalog, p));
+      if (tag) put(x0 + info.desc[0], y0 + info.desc[1], tag.label, colors, 'normal');
+      if (!egg) {
+        const ailment = p.currentHp <= 0 ? 'fainted' : p.status.kind !== 'none' ? p.status.kind : null;
+        if (ailment && STATUS_FRAME[ailment] !== undefined) {
+          o.push(scene.add.image(coords[4] ?? 0, coords[5] ?? 0, IMG('status_icons'), `f${STATUS_FRAME[ailment]}`).setDepth(depth + 4).setScrollFactor(0));
+        } else put(x0 + info.level[0], y0 + info.level[1], `{LV}${p.level}`);
+        if (p.gender === 'male' || p.gender === 'female') {
+          // Nidoran♂/♀ con su nombre de especie ya lo llevan en el nombre.
+          const species = catalog.species.get(p.speciesId);
+          const nidoran = /^nidoran/.test(String(p.speciesId)) && !p.nickname;
+          const g = this.data?.gender[p.gender];
+          if (!nidoran && species) put(x0 + info.gender[0], y0 + info.gender[1], p.gender === 'male' ? '♂' : '♀', g ? { fg: g[0], shadow: g[1] } : colors);
+        }
+        if (!tag) {
+          const four = p.stats.hp >= 1000;
+          put(x0 + info.hp[0], y0 + info.hp[1], `${rightAlign(p.currentHp, four ? 4 : 3)}/`);
+          put(x0 + info.maxHp[0], y0 + info.maxHp[1], `/${rightAlign(p.stats.hp, four ? 4 : 3)}`);
+          o.push(this.hpBar(x0 + info.bar[0], y0 + info.bar[1], info.bar[2], p.currentHp, p.stats.hp, depth + 3));
+        }
+      }
+      const iconPath = lookSpecies(catalog, p)?.sprites.icon;
       if (iconPath && scene.textures.exists(textureKey(iconPath))) {
-        const icon = scene.add.sprite(box.x + (i === 0 ? 18 : 14), box.y + (i === 0 ? 18 : 9), textureKey(iconPath), 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0);
-        if (fainted) icon.setTint(0x808080);
-        icon.setData('active', active);
-        this.icons.push(icon);
-        o.push(icon);
+        const sprite = scene.add.sprite(coords[0] ?? 0, coords[1] ?? 0, textureKey(iconPath), 0).setDepth(depth + 5).setScrollFactor(0);
+        this.icons.push({ sprite, slot: i, duration: iconFrameDuration(p) });
+        o.push(sprite);
       }
-      const name = `${monName(catalog, p)}${genderMark(p)}`;
-      const level = `Nv${p.level}`;
-      const status = fainted ? 'DEB' : (STATUS_LABEL[p.status.kind] ?? '');
-      const tag = tags[i];
-      if (i === 0) {
-        o.push(text(scene, box.x + 36, box.y + 6, name, FONT, MENU_DEPTH + 2));
-        o.push(text(scene, box.x + 36, box.y + 18, status || level, SMALL, MENU_DEPTH + 2));
-        if (tag) o.push(text(scene, box.x + 8, box.y + 38, tag.label, FONT, MENU_DEPTH + 2));
-        else {
-          o.push(hpBar(scene, box.x + 8, box.y + 36, box.w - 18, p.currentHp, p.stats.hp, MENU_DEPTH + 2));
-          o.push(text(scene, box.x + box.w - 8, box.y + 43, `${p.currentHp}/${p.stats.hp}`, SMALL, MENU_DEPTH + 2).setOrigin(1, 0));
-        }
-      } else {
-        o.push(text(scene, box.x + 30, box.y + 2, name, FONT, MENU_DEPTH + 2));
-        o.push(text(scene, box.x + 30, box.y + 13, status || level, SMALL, MENU_DEPTH + 2));
-        if (tag) o.push(text(scene, box.x + box.w - 8, box.y + 7, tag.label, FONT, MENU_DEPTH + 2).setOrigin(1, 0));
-        else {
-          o.push(hpBar(scene, box.x + 82, box.y + 4, 52, p.currentHp, p.stats.hp, MENU_DEPTH + 2));
-          o.push(text(scene, box.x + box.w - 6, box.y + 12, `${p.currentHp}/${p.stats.hp}`, SMALL, MENU_DEPTH + 2).setOrigin(1, 0));
-        }
-      }
-    });
-    // Casillas vacías.
-    for (let i = Math.max(1, party.length); i < 6; i++) {
-      const box = SLOT(i);
-      const g = scene.add.graphics().setDepth(MENU_DEPTH).setScrollFactor(0);
-      g.lineStyle(1, 0x2f6f68).strokeRoundedRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2, 3);
-      o.push(g);
+      if (p.heldItemId && !egg) o.push(scene.add.image((coords[2] ?? 0) + 0, coords[3] ?? 0, IMG('hold_icons'), /mail/.test(p.heldItemId) ? 'f1' : 'f0').setDepth(depth + 6).setScrollFactor(0));
+      const ball = scene.add.sprite(coords[6] ?? 0, coords[7] ?? 0, IMG('pokeball'), 0).setDepth(depth + 2).setScrollFactor(0);
+      this.balls.push(ball);
+      o.push(ball);
     }
-    const cancel = scene.add.graphics().setDepth(MENU_DEPTH).setScrollFactor(0);
-    cancel.fillStyle(selected === 6 ? COLORS.highlight : 0x305878).fillRoundedRect(CANCEL.x, CANCEL.y, CANCEL.w, CANCEL.h, 4);
-    cancel.fillStyle(0x78b8d8).fillRoundedRect(CANCEL.x + 2, CANCEL.y + 2, CANCEL.w - 4, CANCEL.h - 4, 3);
-    o.push(cancel, lightText(scene, CANCEL.x + CANCEL.w / 2, CANCEL.y + 5, 'SALIR', 10, MENU_DEPTH + 2).setOrigin(0.5, 0));
-    o.push(frame(scene, MESSAGE.x, MESSAGE.y, MESSAGE.w, MESSAGE.h), text(scene, MESSAGE.x + 8, MESSAGE.y + 8, message, FONT, MENU_DEPTH + 2));
-    // El icono elegido salta (dos fotogramas).
-    let frameIndex = 0;
-    this.frameTimer = scene.time.addEvent({
-      delay: 160,
-      loop: true,
-      callback: () => {
-        frameIndex = 1 - frameIndex;
-        for (const icon of this.icons) if (icon.getData('active')) icon.setFrame(frameIndex);
-      },
+    // Botón SALIR (sCancelButtonWindowTemplate 24,17 y la Poké Ball grande en 198,148).
+    this.cancel = scene.add.image(23 * 8, 17 * 8, IMG('cancel_selected')).setOrigin(0).setDepth(depth + 1).setScrollFactor(0).setVisible(false);
+    o.push(this.cancel);
+    const cancelText = new GbaText(scene, 0, 17 * 8 + 1, tr('gText_Cancel'), { font: 'small', colors }).setDepth(depth + 3).setScrollFactor(0);
+    cancelText.setX(24 * 8 + Math.floor((48 - cancelText.width) / 2) + 3);
+    o.push(cancelText);
+    this.cancelBall = scene.add.sprite(198, 148, IMG('pokeball'), 0).setDepth(depth + 2).setScrollFactor(0);
+    o.push(this.cancelBall);
+    // Los iconos se animan (dos imágenes) y el elegido salta.
+    this.timer = scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: () => this.tick() });
+    this.select(this.selected);
+  }
+
+  private boxKey(slot: number, state: BoxState): string {
+    const p = this.party[slot];
+    const wide = this.isMain(slot) ? 'slot_main' : 'slot_wide';
+    return `${wide}${p?.isEgg ? '_no_hp' : ''}_${state}`;
+  }
+
+  /** Paleta de cada caja según si está elegida, debilitada o en un cambio (LoadPartyBoxPalette). */
+  select(index: number, swapping: number | null = this.swapping): void {
+    this.selected = index;
+    this.swapping = swapping;
+    this.party.forEach((p, i) => {
+      const box = this.boxes[i];
+      if (!box) return;
+      const on = i === index;
+      const fainted = !p.isEgg && p.currentHp <= 0;
+      let state: BoxState = on ? 'selected' : 'normal';
+      if (swapping !== null && (i === swapping || on)) state = on && i !== swapping ? 'switching_selected' : 'switching';
+      else if (fainted) state = on ? 'fainted_selected' : 'fainted';
+      box.setTexture(IMG(this.boxKey(i, state)));
+      this.balls[i]?.setFrame(on ? 1 : 0);
     });
+    this.cancel?.setVisible(index === 6);
+    this.cancelBall?.setFrame(index === 6 ? 1 : 0);
+    this.frameCounter = 0;
+  }
+
+  private tick(): void {
+    this.frameCounter++;
+    for (const icon of this.icons) {
+      const on = icon.slot === this.selected;
+      const step = icon.duration > 0 ? Math.floor(this.frameCounter / icon.duration) : 0;
+      icon.sprite.setFrame(icon.duration > 0 ? step % 2 : 0);
+      const coords = this.coords[icon.slot] ?? [];
+      // AnimateSelectedPartyIcon: sin elegir, desplazado 4 px; elegido, salta (y2 = -3 / +1) con cada imagen.
+      const bx = coords[0] ?? 0;
+      const by = coords[1] ?? 0;
+      if (on) icon.sprite.setPosition(bx, by + (icon.duration > 0 ? (step % 2 === 1 ? -3 : 1) : 0));
+      else icon.sprite.setPosition(bx + (this.isMain(icon.slot) ? 0 : -4), by + (this.isMain(icon.slot) ? -4 : 0));
+    }
+  }
+
+  /** DisplayPartyPokemonHPBar: línea de arriba con el color 10 y dos líneas con el 9; lo vacío, 13 y 2. */
+  private hpBar(x: number, y: number, width: number, hp: number, max: number, depth: number): Phaser.GameObjects.Graphics {
+    const g = this.ctx.scene.add.graphics().setDepth(depth).setScrollFactor(0);
+    const d = this.data;
+    const ratio = max > 0 ? hp / max : 0;
+    const level = ratio > 0.5 ? 'green' : ratio > 0.2 ? 'yellow' : 'red';
+    const pair = d?.hpBar[level] ?? [0x70f8a8, 0x58d080];
+    const fill = hp > 0 ? Math.max(1, Math.floor((hp * width) / max)) : 0;
+    g.fillStyle(pair[1]).fillRect(x, y, fill, 1);
+    g.fillStyle(pair[0]).fillRect(x, y + 1, fill, 2);
+    if (fill < width) {
+      g.fillStyle(d?.hpEmpty[0] ?? 0x505050).fillRect(x + fill, y, width - fill, 1);
+      g.fillStyle(d?.hpEmpty[1] ?? 0x737373).fillRect(x + fill, y + 1, width - fill, 2);
+    }
+    return g;
+  }
+
+  /** Ventana de mensajes del equipo (sDefaultPartyMsgWindowTemplate y las demás: 1,17 de ancho variable). */
+  showMessage(text: string, width = 21, height = 2): void {
+    destroyAll(this.message);
+    this.message = [];
+    if (!text) return;
+    const { scene } = this.ctx;
+    const top = 19 - height;
+    this.message.push(
+      new GbaWindow(scene, { left: 1, top, width, height }, { depth: MENU_DEPTH + 20 }),
+      new GbaText(scene, 8, top * 8 + 1, text, { colors: TEXT_COLORS.dark }).setDepth(MENU_DEPTH + 21).setScrollFactor(0),
+    );
   }
 
   clear(): void {
-    this.frameTimer?.remove();
-    this.frameTimer = null;
+    this.timer?.remove();
+    this.timer = null;
+    destroyAll(this.message);
+    this.message = [];
     destroyAll(this.objects);
     this.objects = [];
     this.icons = [];
+    this.balls = [];
+    this.boxes = [];
+    this.cancel = null;
+    this.cancelBall = null;
   }
 }
 
-/** Movimiento del cursor por las casillas del equipo (6 = SALIR). */
-const step = (index: number, button: string, count: number): number => {
-  if (button === 'left') return index === 6 ? 6 : 0;
-  if (button === 'right') return index === 0 ? Math.min(1, count - 1) || 6 : index;
+/** Último hueco de la derecha antes de ir a la izquierda (sPartyMenuInternal->lastSelectedSlot, dobles). */
+let lastRightSlot = 2;
+
+/** Cursor del equipo (PartyMenuButtonHandler / UpdateCurrentPartySelection): 6 es SALIR. */
+const step = (index: number, button: string, count: number, layout: 'single' | 'double' = 'single'): number => {
+  if (layout === 'double') {
+    // UpdatePartySelectionDoubleLayout: 0 y 1 a la izquierda; 2-3 y 4-5 a su derecha.
+    if (button === 'left') {
+      if (index >= 2 && index <= 5) {
+        lastRightSlot = index;
+        return index <= 3 ? 0 : 1;
+      }
+      return index;
+    }
+    if (button === 'right') {
+      const to = index === 0 ? (lastRightSlot === 3 ? 3 : 2) : index === 1 ? (lastRightSlot === 5 ? 5 : 4) : -1;
+      return to >= 0 && to < count ? to : index;
+    }
+  }
+  if (button === 'left') return index >= 1 && index <= 5 ? 0 : index;
+  if (button === 'right') return index === 0 ? (count > 1 ? 1 : index) : index;
   const order = [...Array(count).keys(), 6];
   const at = order.indexOf(index);
   if (button === 'up') return order[(at - 1 + order.length) % order.length] ?? 0;
@@ -126,16 +330,24 @@ const step = (index: number, button: string, count: number): number => {
   return index;
 };
 
+export interface PartyChoice {
+  readonly prompt: string;
+  /** Etiqueta en la caja (APTO / NO APTO para las MT) y si se puede elegir. */
+  readonly tag?: (p: PokemonData) => { readonly label: string; readonly ok: boolean } | null;
+}
+
 /** Elegir un Pokémon del equipo (para un objeto, una MT…): índice o -1. */
 export const choosePartyMon = async (ctx: MenuContext, choice: PartyChoice, initial = 0): Promise<number> => {
   const view = new PartyView(ctx);
   const party = ctx.app.queries.player()?.party ?? [];
   await loadIcons(ctx, party);
   let index = Math.min(initial, Math.max(0, party.length - 1));
+  const tags = party.map((p) => choice.tag?.(p) ?? null);
+  view.draw(party, tags);
+  view.select(index);
+  view.showMessage(choice.prompt);
   try {
     for (;;) {
-      const tags = party.map((p) => choice.tag?.(p) ?? null);
-      view.draw(party, index, choice.prompt, tags);
       const button = await ctx.input.next();
       if (button === 'b') {
         ctx.sound('cancel');
@@ -151,8 +363,11 @@ export const choosePartyMon = async (ctx: MenuContext, choice: PartyChoice, init
         return index;
       }
       const next = step(index, button, party.length);
-      if (next !== index) ctx.sound('select');
-      index = next;
+      if (next !== index) {
+        ctx.sound('select');
+        index = next;
+        view.select(index);
+      }
     }
   } finally {
     view.clear();
@@ -160,38 +375,55 @@ export const choosePartyMon = async (ctx: MenuContext, choice: PartyChoice, init
 };
 
 /**
- * Equipo desde el menú START: DATOS, movimientos de campo y CAMBIAR. Devuelve true si
- * hay que cerrar el menú (se ha usado un movimiento de campo).
+ * Equipo desde el menú START: DATOS, movimientos de campo, CAMBIAR, OBJETO y SALIR (SetPartyMonFieldSelectionActions).
+ * Devuelve true si hay que cerrar el menú (se ha usado un movimiento de campo).
  */
 export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'field' }): Promise<boolean> => {
   const view = new PartyView(ctx);
   const config = await ctx.app.queries.gameConfig();
   let index = 0;
   let swapping: number | null = null;
+  const redraw = async (): Promise<readonly PokemonData[]> => {
+    const party = ctx.app.queries.player()?.party ?? [];
+    await loadIcons(ctx, party);
+    index = index === 6 ? 6 : Math.min(index, Math.max(0, party.length - 1));
+    view.draw(party);
+    view.select(index, swapping);
+    view.showMessage(tr(swapping !== null ? 'gText_MoveToWhere' : 'gText_ChoosePokemon'));
+    return party;
+  };
   try {
+    let party = await redraw();
     for (;;) {
-      const party = ctx.app.queries.player()?.party ?? [];
       if (party.length === 0) return false;
-      await loadIcons(ctx, party);
-      index = index === 6 ? 6 : Math.min(index, party.length - 1);
-      view.draw(party, index, swapping !== null ? '¿Con cuál lo cambias?' : 'Elige un POKéMON.', [], swapping);
       const button = await ctx.input.next();
       if (button === 'b') {
         ctx.sound('cancel');
         if (swapping !== null) {
           swapping = null;
+          party = await redraw();
           continue;
         }
         return false;
       }
       if (button !== 'a') {
         const next = step(index, button, party.length);
-        if (next !== index) ctx.sound('select');
-        index = next;
+        if (next !== index) {
+          ctx.sound('select');
+          index = next;
+          view.select(index, swapping);
+        }
         continue;
       }
-      if (index === 6) return false;
       ctx.sound('select');
+      if (index === 6) {
+        if (swapping !== null) {
+          swapping = null;
+          party = await redraw();
+          continue;
+        }
+        return false;
+      }
       const mon = party[index];
       if (!mon) continue;
       if (swapping !== null) {
@@ -202,30 +434,175 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
           await ctx.app.commands.dispatch({ type: 'party.reorder', from: b, to: a });
           await ctx.app.commands.dispatch({ type: 'party.reorder', from: a + 1, to: b });
         }
+        party = await redraw();
         continue;
       }
-      const fieldMoves = ctx.app.session.mode === 'overworld' ? fieldMovesOf(mon, config) : [];
-      const labels = ['DATOS', ...fieldMoves.map((k) => ctx.catalog.moves.get(config.fieldMoves[k]?.move as never)?.name.toUpperCase() ?? k.toUpperCase()), 'CAMBIAR', 'SALIR'];
-      view.draw(party, index, `¿Qué hacer con ${monName(ctx.catalog, mon)}?`);
-      const action = await pickOption(ctx, labels, 160, 130 - labels.length * 14 - 10);
-      if (action < 0 || action === labels.length - 1) continue;
-      if (action === 0) {
+      const fieldMoves = ctx.app.session.mode === 'overworld' && !mon.isEgg ? fieldMovesOf(mon, config) : [];
+      type Action = { kind: 'summary' } | { kind: 'field'; move: string } | { kind: 'switch' } | { kind: 'item' } | { kind: 'cancel' };
+      const actions: Action[] = [
+        { kind: 'summary' },
+        ...fieldMoves.map((move) => ({ kind: 'field' as const, move })),
+        ...(party.length > 1 ? [{ kind: 'switch' as const }] : []),
+        ...(mon.isEgg ? [] : [{ kind: 'item' as const }]),
+        { kind: 'cancel' },
+      ];
+      const labels = actions.map((a) =>
+        a.kind === 'field'
+          ? ctx.catalog.moves.get(config.fieldMoves[a.move]?.move as never)?.name ?? a.move.toUpperCase()
+          : tr({ summary: 'party.summary', switch: 'party.switch', item: 'party.item', cancel: 'gText_Cancel2' }[a.kind]),
+      );
+      // sDoWhatWithMonMsgWindowTemplate y la ventana de acciones (19, 19 - 2n, 10 × 2n); los movimientos en azul.
+      view.showMessage(tr('gText_DoWhatWithPokemon'), 16);
+      const picked = await runGbaMenu(ctx, labels, { left: 19, top: 19 - labels.length * 2, width: 10, height: labels.length * 2, depth: MENU_DEPTH + 30 });
+      const action = actions[picked];
+      if (!action || action.kind === 'cancel') {
+        view.showMessage(tr('gText_ChoosePokemon'));
+        continue;
+      }
+      if (action.kind === 'summary') {
         view.clear();
         index = await runSummary(ctx, party, index);
+        party = await redraw();
         continue;
       }
-      if (action === labels.length - 2) {
+      if (action.kind === 'switch') {
         swapping = index;
+        view.select(index, swapping);
+        view.showMessage(tr('gText_MoveToWhere'));
         continue;
       }
-      const fieldMove = fieldMoves[action - 1];
-      if (!fieldMove) continue;
+      if (action.kind === 'item') {
+        await heldItemMenu(ctx, view, index, mon);
+        party = await redraw();
+        continue;
+      }
       view.clear();
-      const result = await ctx.inWorld(() => ctx.app.commands.dispatch({ type: 'party.field_move', partyIndex: index, fieldMove }));
+      const result = await ctx.inWorld(() => ctx.app.commands.dispatch({ type: 'party.field_move', partyIndex: index, fieldMove: action.move }));
       if (result.ok) return true;
-      await ctx.say(result.error.message);
+      party = await redraw();
+      await ctx.say(errorText(result.error));
     }
   } finally {
     view.clear();
+  }
+};
+
+/** Lo que pide el combate al abrir el equipo. */
+export interface BattlePartyRequest {
+  /** El equipo tal y como está en el combate (PS y estados al día). */
+  readonly party: readonly PokemonData[];
+  /** Uid del que está luchando ("ya está en combate"). */
+  readonly activeUid: string | null;
+  /** En dobles, los dos que están luchando. */
+  readonly activeUids?: readonly string[];
+  /** Uids que el compañero ya ha elegido para salir ("ya está elegido"). */
+  readonly selected?: readonly string[];
+  /** Combate doble: el equipo se ve con PARTY_LAYOUT_DOUBLE (los dos primeros a la izquierda). */
+  readonly double?: boolean;
+  /** Debilitado: hay que sacar a otro (ENVIAR y sin poder salir). */
+  readonly mustChoose: boolean;
+  /** Para usar un objeto: solo elegir (sin el menú CAMBIAR / DATOS). */
+  readonly forItem?: boolean;
+}
+
+/**
+ * Equipo en combate (PARTY_MENU_TYPE_IN_BATTLE): al elegir, CAMBIAR (o ENVIAR) / DATOS / SALIR
+ * (sPartyMenuAction_ShiftSummaryCancel); los que no pueden luchar o ya luchan dan su mensaje.
+ */
+export const choosePartyInBattle = async (ctx: MenuContext, request: BattlePartyRequest): Promise<number> => {
+  const layout = request.double ? 'double' : 'single';
+  const view = new PartyView(ctx, layout);
+  const { party } = request;
+  await loadIcons(ctx, party);
+  let index = Math.max(0, party.findIndex((p) => p.uid === request.activeUid));
+  const prompt = (): string => tr(request.forItem ? 'gText_UseOnWhichPokemon' : 'gText_ChoosePokemon');
+  const redraw = (): void => {
+    view.draw(party);
+    view.select(index);
+    view.showMessage(prompt());
+  };
+  redraw();
+  try {
+    for (;;) {
+      const button = await ctx.input.next();
+      if (button === 'b') {
+        if (request.mustChoose) continue;
+        ctx.sound('cancel');
+        return -1;
+      }
+      if (button !== 'a') {
+        const next = step(index, button, party.length, layout);
+        if (next !== index) {
+          ctx.sound('select');
+          index = next;
+          view.select(index);
+        }
+        continue;
+      }
+      ctx.sound('select');
+      if (index === 6) {
+        if (request.mustChoose) continue;
+        return -1;
+      }
+      const mon = party[index];
+      if (!mon) continue;
+      if (request.forItem) return index;
+      const labels = [tr(request.mustChoose ? 'party.send_out' : 'party.shift'), tr('party.summary'), tr('gText_Cancel2')];
+      view.showMessage(tr('gText_DoWhatWithPokemon'), 16);
+      const picked = await runGbaMenu(ctx, labels, { left: 19, top: 19 - labels.length * 2, width: 10, height: labels.length * 2, depth: MENU_DEPTH + 30 });
+      if (picked === 1) {
+        view.clear();
+        index = await runSummary(ctx, party, index);
+        redraw();
+        continue;
+      }
+      if (picked !== 0) {
+        view.showMessage(prompt());
+        continue;
+      }
+      // TrySwitchInPokemon: sin fuerzas, huevo o ya en combate.
+      const name = monName(ctx.catalog, mon);
+      const problem = mon.isEgg
+        ? tr('gText_EggCantBattle')
+        : mon.currentHp <= 0
+          ? tr('gText_PkmnHasNoEnergy', { STR_VAR_1: name })
+          : mon.uid === request.activeUid || request.activeUids?.includes(mon.uid)
+            ? tr('gText_PkmnAlreadyInBattle', { STR_VAR_1: name })
+            : request.selected?.includes(mon.uid)
+              ? tr('gText_PkmnAlreadySelected', { STR_VAR_1: name })
+              : null;
+      if (problem) {
+        view.showMessage(problem, 28, 4);
+        await ctx.input.next();
+        view.showMessage(prompt());
+        continue;
+      }
+      return index;
+    }
+  } finally {
+    view.clear();
+  }
+};
+
+/** OBJETO: DAR / QUITAR / SALIR (sItemGiveTakeWindowTemplate 23,11 de 6×8). */
+const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mon: PokemonData): Promise<void> => {
+  view.showMessage(tr('gText_DoWhatWithItem'), 20);
+  const picked = await runGbaMenu(ctx, [tr('gMenuText_Give'), tr('party.take'), tr('gText_Cancel2')], { left: 23, top: 13, width: 6, height: 6, depth: MENU_DEPTH + 30 });
+  const name = monName(ctx.catalog, mon);
+  if (picked === 0) {
+    view.clear();
+    const itemId = await chooseItemToGive(ctx);
+    if (!itemId) return;
+    const previous = mon.heldItemId;
+    const result = await ctx.app.commands.dispatch({ type: 'party.give_item', partyIndex: index, itemId });
+    if (!result.ok) return void (await ctx.say(errorText(result.error)));
+    const item = ctx.catalog.items.get(itemId)?.name ?? itemId;
+    const old = previous ? ctx.catalog.items.get(previous)?.name ?? previous : null;
+    await ctx.say(old ? tr('gText_SwitchedPkmnItem', { STR_VAR_1: item, STR_VAR_2: old }) : tr('gText_PkmnWasGivenItem', { STR_VAR_1: name, STR_VAR_2: item }));
+  } else if (picked === 1) {
+    if (!mon.heldItemId) return void (await ctx.say(tr('gText_PkmnNotHolding', { STR_VAR_1: name })));
+    const held = ctx.catalog.items.get(mon.heldItemId)?.name ?? mon.heldItemId;
+    const result = await ctx.app.commands.dispatch({ type: 'party.take_item', partyIndex: index });
+    await ctx.say(result.ok ? tr('gText_ReceivedItemFromPkmn', { STR_VAR_1: name, STR_VAR_2: held }) : errorText(result.error));
   }
 };

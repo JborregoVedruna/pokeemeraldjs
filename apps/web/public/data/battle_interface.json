@@ -1,0 +1,70 @@
+{
+  "message": {
+    "fg": 16777215,
+    "shadow": 6969971,
+    "fill": 6988964
+  },
+  "menu": {
+    "fg": 4868682,
+    "shadow": 14013901,
+    "fill": 16777215
+  },
+  "pp": [
+    {
+      "fg": 14009600,
+      "shadow": 16774795
+    },
+    {
+      "fg": 16745216,
+      "shadow": 16772723
+    },
+    {
+      "fg": 15079424,
+      "shadow": 16178844
+    },
+    {
+      "fg": 4868682,
+      "shadow": 14606046
+    }
+  ],
+  "healthbox": {
+    "fg": 4276545,
+    "shadow": 14603700,
+    "fill": 16777182
+  },
+  "abilityPopUp": {
+    "name": {
+      "fg": 16383487,
+      "shadow": 9404821
+    },
+    "ability": {
+      "fg": 0,
+      "shadow": 9404821
+    }
+  },
+  "environments": [
+    "grass",
+    "long_grass",
+    "sand",
+    "underwater",
+    "water",
+    "pond",
+    "mountain",
+    "cave",
+    "building",
+    "plain",
+    "frontier",
+    "gym",
+    "leader",
+    "magma",
+    "aqua",
+    "sidney",
+    "phoebe",
+    "glacia",
+    "drake",
+    "champion",
+    "groudon",
+    "kyogre",
+    "rayquaza"
+  ]
+}

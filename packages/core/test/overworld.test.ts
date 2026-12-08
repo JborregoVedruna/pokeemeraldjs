@@ -223,6 +223,17 @@ describe('OverworldEngine', () => {
     it('un entrenador ya derrotado no vuelve a retar', () => {
       expect(engine.findSpottingTrainer(makePlayer({ x: 2, y: 2 }, 'up'), withTrainer(), (id) => id === 'TRAINER_T')).toBeNull();
     });
+
+    it('si dos entrenadores lo ven a la vez, salen los dos por su local id', () => {
+      const map = syntheticMap({
+        events: [
+          { kind: 'trainer', localId: 5, at: { x: 2, y: 0 }, graphicsId: 'twin', facing: 'down', scriptId: 'S2', trainerId: 'TRAINER_B', sightRange: 3 },
+          { kind: 'trainer', localId: 2, at: { x: 0, y: 2 }, graphicsId: 'twin', facing: 'right', scriptId: 'S1', trainerId: 'TRAINER_A', sightRange: 3 },
+        ],
+      } as Partial<WorldMapData>);
+      const seen = engine.findSpottingTrainers(makePlayer({ x: 2, y: 2 }, 'up'), map, never);
+      expect(seen.map((s) => s.trainer.trainerId)).toEqual(['TRAINER_A', 'TRAINER_B']);
+    });
   });
 
   describe('NPC que se mueven solos', () => {

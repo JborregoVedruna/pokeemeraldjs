@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import type { GameConfig, MetatileChange } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
+import { constToId } from '../lib/names';
+import { breedingSpecialMoves } from '../lib/breeding';
 import { evalExpr } from '../lib/c/preprocessor';
 import { parseMetatileRemap } from '../lib/metatileSpecials';
 import { exportGameCornerAssets, gameCornerRules } from '../lib/gameCorner';
@@ -92,7 +94,7 @@ export const gameConfigExtractor: Extractor = {
       if (!heal || heal === 'HEAL_LOCATION_NONE') return [];
       // Excepciones por género del destino de Vuelo (Littleroot: fuera de la casa propia).
       const gendered = new RegExp(`case ${m[1]}:\\s*return \\(gSaveBlock2Ptr->playerGender == MALE \\? (HEAL_LOCATION_\\w+) : (HEAL_LOCATION_\\w+)\\)`).exec(regionMapC);
-      return [{ name: sectionNames.get(m[1] ?? '') ?? m[1] ?? '', visitedFlag: m[2] ?? '', healLocation: gendered?.[1] ?? heal, ...(gendered?.[2] ? { femaleHealLocation: gendered[2] } : {}) }];
+      return [{ name: sectionNames.get(m[1] ?? '') ?? m[1] ?? '', section: m[1] ?? '', visitedFlag: m[2] ?? '', healLocation: gendered?.[1] ?? heal, ...(gendered?.[2] ? { femaleHealLocation: gendered[2] } : {}) }];
     });
     if (flyDestinations.length === 0) warnings.push('No se encontraron destinos de Vuelo en region_map.c');
 
@@ -124,7 +126,34 @@ export const gameConfigExtractor: Extractor = {
     const tvDefines = source.readWithDefines('include/constants/tv.h').defines;
     const tvConst = (name: string): number => source.number(tvDefines.get(name) ?? '0', tvDefines);
 
+    // Crianza (daycare.c, include/config/pokemon.h): longitud del ciclo de huevo (GetEggCycleLength), nivel al
+    // eclosionar (EGG_HATCH_LEVEL) y habilidades que aceleran la eclosión (sIncreaseHatchingSpeedAbilities).
+    const gen = (n: number): number => source.number(`GEN_${n}`);
+    const cycleGen = source.number('P_EGG_CYCLE_LENGTH');
+    const eggCycleLength = cycleGen >= gen(8) ? 128 : cycleGen === gen(4) ? 255 : cycleGen === gen(5) || cycleGen === gen(6) ? 257 : 256;
+    const incubatorAbilities = [...(/sIncreaseHatchingSpeedAbilities\[\]\s*=\s*\{([^}]*)\}/.exec(source.read('src/ow_abilities.c'))?.[1] ?? '').matchAll(/ABILITY_(\w+)/g)]
+      .map((a) => (a[1] ?? '').toLowerCase())
+      .filter((a) => a !== 'none');
+    const breeding = {
+      pendingEggFlag: 'FLAG_PENDING_DAYCARE_EGG',
+      eggCycleLength,
+      hatchLevel: source.number('P_EGG_HATCH_LEVEL') >= gen(4) ? 1 : 5,
+      incubatorAbilities,
+      scatterbugForm: constToId(source.resolve('P_SCATTERBUG_LINE_FORM_BREED'), 'SPECIES_'),
+      ovalCharm: 'oval_charm',
+      // Script que lanza el motor al eclosionar un huevo (TryStartStepCountScript).
+      hatchScript: 'EventScript_EggHatch',
+      specialMoveItems: breedingSpecialMoves(source).map(({ offspring, item, move }) => ({ offspring, item, move })),
+      texts: {
+        compatibility: ['gDaycareText_GetAlongVeryWell', 'gDaycareText_GetAlong', 'gDaycareText_DontLikeOther', 'gDaycareText_PlayOther'],
+        hatched: 'gText_HatchedFromEgg',
+        nicknamePrompt: 'gText_NicknameHatchPrompt',
+        eggName: 'gText_EggNickname',
+      },
+    };
+
     const config: GameConfig = {
+      breeding,
       unforgettableMoves,
       fieldMoves,
       starters,

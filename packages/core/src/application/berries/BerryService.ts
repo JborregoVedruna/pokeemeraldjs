@@ -1,3 +1,4 @@
+import { text } from '../../shared/Texts';
 import { advanceTree, berryItemName, BerryStage, plantTree, waterTree, wateredStages, type BerryData, type BerryInfo, type BerryTreeState } from '../../domain/berries/BerryTree';
 import { ItemId } from '../../domain/items/Item';
 import type { PlayerState } from '../../domain/player/PlayerState';
@@ -134,7 +135,7 @@ export class BerryService {
     const stacks = player.inventory.pocket('berries');
     const items = await Promise.all(stacks.map((s) => this.repository.getItem(s.itemId).catch(() => null)));
     const rows = stacks.map((s, i) => ({ label: items[i]?.name ?? String(s.itemId), value: `×${s.quantity}`, description: items[i]?.description ?? '' }));
-    const index = await this.presenter.chooseFromList({ title: 'BAYAS', rows, cancellable: true });
+    const index = await this.presenter.chooseFromList({ title: text('bag.pocket_berries'), rows, cancellable: true });
     const stack = stacks[index];
     return stack ? `ITEM_${String(stack.itemId).toUpperCase()}` : null;
   }

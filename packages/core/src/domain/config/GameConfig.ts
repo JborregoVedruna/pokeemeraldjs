@@ -86,7 +86,7 @@ export interface FieldConfig {
   readonly surfMusic: string;
   readonly darkFlashLevel: number;
   /** Destinos de Vuelo: nombre, flag de visitado y lugar de curación (HEAL_LOCATION_*) al que se llega. */
-  readonly flyDestinations: readonly { readonly name: string; readonly visitedFlag: string; readonly healLocation: string; readonly femaleHealLocation?: string }[];
+  readonly flyDestinations: readonly { readonly name: string; readonly section?: string; readonly visitedFlag: string; readonly healLocation: string; readonly femaleHealLocation?: string }[];
   /** Tipos de mapa (mapType) desde los que se puede volar o usar Teletransporte. */
   readonly flyMapTypes: readonly string[];
   /**
@@ -103,7 +103,33 @@ export interface FieldConfig {
  * iniciales, nombres, flags del sistema y los `special` de sus scripts que solo
  * necesitan datos. Lo genera el data-pipeline (data/game_config.json).
  */
+/** Crianza (daycare.c, include/config/pokemon.h): reglas y textos (claves de strings-en.json). */
+export interface BreedingConfig {
+  /** FLAG_PENDING_DAYCARE_EGG: el hombre de la guardería tiene un huevo para el jugador. */
+  readonly pendingEggFlag: string;
+  readonly eggCycleLength: number;
+  readonly hatchLevel: number;
+  readonly incubatorAbilities: readonly string[];
+  readonly scatterbugForm: string;
+  /** Script del motor al eclosionar (EventScript_EggHatch). */
+  readonly hatchScript?: string;
+  /** Objeto que mejora la probabilidad de huevo (ITEM_OVAL_CHARM). */
+  readonly ovalCharm: string;
+  /** sBreedingSpecialMoveItemTable: la cría aprende `move` si un padre lleva `item`. */
+  readonly specialMoveItems?: readonly { readonly offspring: string; readonly item: string; readonly move: string }[];
+  readonly texts: {
+    /** sCompatibilityMessages, de más a menos compatibles. */
+    readonly compatibility: readonly string[];
+    readonly hatched: string;
+    readonly nicknamePrompt: string;
+    /** Nombre que muestra un huevo (gText_EggNickname). */
+    readonly eggName: string;
+  };
+}
+
 export interface GameConfig {
+  /** Crianza y guardería. */
+  readonly breeding?: BreedingConfig;
   /** Pokémon iniciales (SPECIES_*) en el orden en que se ofrecen, y su nivel. */
   readonly starters: readonly string[];
   readonly starterLevel: number;
@@ -339,19 +365,19 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
     items: { mach: 'mach_bike', acro: 'acro_bike' },
     cyclingRoad: {
       stateVar: '', recordTimeLow: '', recordTimeHigh: '', recordCollisions: '', northEntrance: '',
-      texts: { times: ' veces', timesMax: '99 veces +', seconds: ' segundos', minuteMax: '1 minuto +' },
+      texts: { times: ' time(s)', timesMax: '99 times +', seconds: ' seconds', minuteMax: '1 minute +' },
     },
   },
   inGameTrades: [],
   mauvilleMan: {
     bardSongType: -1, bardLyrics: [], traderItems: [], stories: [], storytellerTales: 4,
-    giddy: { maxTales: 10, adjectives: [], questions: [], is: '', dontYouAgree: '', groups: [] }, exitText: 'SALIR',
+    giddy: { maxTales: 10, adjectives: [], questions: [], is: '', dontYouAgree: '', groups: [] }, exitText: 'EXIT',
   },
   maxCoins: 9999,
   gameCorner: null,
   fishing: {
     biteOdds: { old: 25, good: 50, super: 75 }, stickyAbilities: [], stickyMode: 'double', reelFrames: { old: 36, good: 33, super: 30 },
-    texts: { bite: '¡Ha picado!', hooked: '¡Un Pokémon ha mordido el anzuelo!', noNibble: 'Ni un mordisco…', gotAway: 'Se ha escapado…' },
+    texts: { bite: 'Oh! A bite!', hooked: 'A POKéMON\'s on the hook!', noNibble: 'Not even a nibble…', gotAway: 'It got away…' },
   },
   dailyFlagPrefix: '',
   easyChat: {

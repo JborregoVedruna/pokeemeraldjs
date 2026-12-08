@@ -1,3 +1,4 @@
+import { charactersExtractor } from './characters';
 import type { Extractor } from '../lib/Extractor';
 import { abilitiesExtractor } from './abilities';
 import { audioExtractor } from './audio';
@@ -16,6 +17,20 @@ import { decorationsExtractor } from './decorations';
 import { trainersExtractor } from './trainers';
 import { typeChartExtractor } from './typeChart';
 import { introExtractor } from './intro';
+import { stringsExtractor } from './strings';
+import { namingScreenExtractor } from './namingScreen';
+import { uiExtractor } from './ui';
+import { partyMenuExtractor } from './partyMenu';
+import { bagExtractor } from './bag';
+import { summaryScreenExtractor } from './summaryScreen';
+import { pokedexScreenExtractor } from './pokedexScreen';
+import { shopExtractor } from './shop';
+import { battleInterfaceExtractor } from './battleInterface';
+import { mapPopupExtractor } from './mapPopup';
+import { fieldEmotesExtractor } from './fieldEmotes';
+import { pokemonStorageExtractor } from './pokemonStorage';
+import { optionMenuExtractor } from './optionMenu';
+import { flyMapExtractor } from './flyMap';
 
 /**
  * Orden relevante: los mapas declaran las especies de sus encuentros,
@@ -31,6 +46,20 @@ export const EXTRACTORS: readonly Extractor[] = [
   typeChartExtractor,
   newGameExtractor,
   gameConfigExtractor,
+  stringsExtractor,
+  namingScreenExtractor,
+  uiExtractor,
+  partyMenuExtractor,
+  bagExtractor,
+  summaryScreenExtractor,
+  pokedexScreenExtractor,
+  shopExtractor,
+  battleInterfaceExtractor,
+  mapPopupExtractor,
+  fieldEmotesExtractor,
+  pokemonStorageExtractor,
+  optionMenuExtractor,
+  flyMapExtractor,
   introExtractor,
   itemsExtractor,
   berriesExtractor,
@@ -42,6 +71,8 @@ export const EXTRACTORS: readonly Extractor[] = [
   pokenavExtractor,
   decorationsExtractor,
   scriptsExtractor,
+  // Después de mapas y scripts: personas y Pokémon de los mapas y los que ponen los scripts.
+  charactersExtractor,
   // Después de mapas, especies y scripts: de ellos salen las canciones y gritos necesarios.
   audioExtractor,
 ];

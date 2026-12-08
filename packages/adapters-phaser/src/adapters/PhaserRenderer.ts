@@ -1,4 +1,4 @@
-import type { EasyChatRequest, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { EasyChatRequest, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -93,7 +93,7 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.closeMessage();
   }
 
-  choose(prompt: string, options: readonly string[], settings?: { readonly cancellable?: boolean; readonly initial?: number }): Promise<number> {
+  choose(prompt: string, options: readonly string[], settings?: Parameters<OverworldScene['choose']>[2]): Promise<number> {
     return this.overworld()?.choose(prompt, options, settings) ?? Promise.resolve(0);
   }
 
@@ -130,7 +130,7 @@ export class PhaserRenderer implements IRendererPort {
     await openMenu(this.game, { kind: 'pokenav' });
   }
 
-  askText(prompt: string, options: { readonly initial: string; readonly maxLength: number }): Promise<string> {
+  askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {
     return this.overworld()?.askText(prompt, options) ?? Promise.resolve(options.initial);
   }
 
@@ -163,6 +163,31 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** Sistema de frases: pantalla del menú dentro del canvas. */
+  /** Elección del inicial: la mochila del profesor (pantalla de menú). */
+  /** Pantalla de compra del original, sobre el mapa. */
+  async runMartBuy(controller: MartBuyController): Promise<void> {
+    await openMenu(this.game, { kind: 'martBuy', controller });
+  }
+
+  /** Mapa de Vuelo del original. */
+  chooseFlyDestination(request: FlyMapRequest): Promise<number> {
+    return this.overworld()?.chooseFlyDestination(request) ?? Promise.resolve(-1);
+  }
+
+  /** Pantalla del PC de Pokémon del original. */
+  async runPokemonStorage(controller: StorageController): Promise<void> {
+    await openMenu(this.game, { kind: 'storage', controller });
+  }
+
+  /** Mochila en modo venta. */
+  async runMartSell(controller: MartSellController): Promise<void> {
+    await openMenu(this.game, { kind: 'martSell', controller });
+  }
+
+  chooseStarter(starters: readonly StarterOption[]): Promise<number> {
+    return openMenu(this.game, { kind: 'starter', starters });
+  }
+
   async composeEasyChat(request: EasyChatRequest): Promise<readonly number[] | null> {
     return openMenu(this.game, { kind: 'easychat', request });
   }
@@ -186,6 +211,10 @@ export class PhaserRenderer implements IRendererPort {
 
   async playEvolution(from: string, to: string, canStop: boolean): Promise<boolean> {
     return (await this.overworld()?.playEvolution(from, to, canStop)) ?? true;
+  }
+
+  async playEggHatch(speciesId: string, shiny: boolean, personality: number): Promise<void> {
+    await this.overworld()?.playEggHatch(speciesId, shiny, personality);
   }
 
   async showFieldMoveMon(speciesId: string): Promise<void> {

@@ -1,11 +1,17 @@
+import { errorText, text as tr } from '@pokejs/core';
+import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
 import { PlayerState, pokedexSummary, type SaveSlotSummary } from '@pokejs/core';
 import { pickFromList } from './CursorList';
 import { SAVE_SLOTS, getLastSlot, setLastSlot } from './settings';
-import { FONT, MENU_DEPTH, SMALL, destroyAll, formatPlayTime, frame, placeName, text, type MenuContext } from './ui';
+import { MENU_DEPTH, destroyAll, formatPlayTime, placeName, type MenuContext } from './ui';
 
 /** Línea de una ranura de guardado. */
 export const slotLabel = (slot: string, save: SaveSlotSummary | undefined): string =>
-  `${slot.replace('ranura-', 'RANURA ')}  ${save ? `${save.playerName} ${formatPlayTime(save.playTimeMs)}` : 'VACÍA'}`;
+  `${slotName(slot)}  ${save ? `${save.playerName} ${formatPlayTime(save.playTimeMs)}` : tr('save.empty_slot')}`;
+
+/** Nombre de una ranura ("SLOT 1"). */
+export const slotName = (slot: string): string => tr('save.slot', { number: slot.replace(/\D+/g, '') });
 
 /**
  * GUARDAR (start_menu.c): ventana con el jugador, las medallas, la Pokédex y el tiempo,
@@ -21,32 +27,43 @@ export const runSave = async (ctx: MenuContext): Promise<boolean> => {
   const state = PlayerState.fromJSON(data);
   const dex = pokedexSummary(state, ctx.catalog.species.values(), config.regionalDexSize);
   const hasDex = !!config.flags.pokedex && state.hasFlag(config.flags.pokedex);
-  const info: { destroy(): void }[] = [frame(scene, 2, 2, 130, hasDex ? 66 : 54)];
-  const lines = [
-    placeName(String(data.location.mapId)),
-    `JUGADOR  ${data.name}`,
-    `MEDALLAS ${config.flags.badges.filter((f) => state.hasFlag(f)).length}`,
-    ...(hasDex ? [`POKéDEX  ${dex.regional.caught}`] : []),
-    `TIEMPO   ${formatPlayTime(ctx.app.queries.playTimeMs())}`,
+  // ShowSaveInfoWindow (start_menu.c): ventana 1,1 de 14×10 casillas (8 sin POKéDEX); el lugar en verde,
+  // los nombres en gris y los valores en azul (él) o rojo (ella), alineados a la derecha en x=0x70.
+  const info: { destroy(): void }[] = [new GbaWindow(scene, { left: 1, top: 1, width: 14, height: hasDex ? 10 : 8 }, { depth: MENU_DEPTH + 1 })];
+  const valueColors = data.gender === 'female' ? TEXT_COLORS.red : TEXT_COLORS.blue;
+  const put = (x: number, y: number, value: string, colors: TextColors, right = false): void => {
+    const t = new GbaText(scene, 8 + x, 8 + y, value, { colors }).setDepth(MENU_DEPTH + 2).setScrollFactor(0);
+    if (right) t.setX(8 + 0x70 - t.width);
+    info.push(t);
+  };
+  const rows: [string, string][] = [
+    [tr('gText_SavingPlayer'), data.name],
+    [tr('gText_SavingBadges'), String(config.flags.badges.filter((f) => state.hasFlag(f)).length)],
+    ...(hasDex ? [[tr('gText_SavingPokedex'), String(dex.regional.caught)] as [string, string]] : []),
+    [tr('gText_SavingTime'), formatPlayTime(ctx.app.queries.playTimeMs())],
   ];
-  lines.forEach((l, i) => info.push(text(scene, 10, 7 + i * 11, l, i === 0 ? FONT : SMALL, MENU_DEPTH + 2)));
+  put(0, 1, placeName(String(data.location.mapId)), TEXT_COLORS.green);
+  rows.forEach(([label, value], i) => {
+    put(0, 17 + i * 16, label, TEXT_COLORS.dark);
+    put(0, 17 + i * 16, value, valueColors, true);
+  });
   try {
-    if (!(await ctx.say('¿Quieres guardar la partida?', true))) return false;
+    if (!(await ctx.say(tr('gText_ConfirmSave'), true))) return false;
     const saves = new Map((await ctx.app.queries.listSaves()).map((s) => [s.slot, s]));
     const last = getLastSlot();
     const initial = Math.max(0, SAVE_SLOTS.findIndex((s) => s === last));
     const picked = await pickFromList(ctx, SAVE_SLOTS.map((s) => slotLabel(s, saves.get(s))), { x: 20, y: 70, width: 200, initial, depth: MENU_DEPTH + 30 });
     const slot = typeof picked === 'number' ? SAVE_SLOTS[picked] : undefined;
     if (!slot) return false;
-    if (saves.has(slot) && slot !== last && !(await ctx.say('Ya hay una partida guardada en esta ranura. ¿Quieres sobrescribirla?', true))) return false;
+    if (saves.has(slot) && slot !== last && !(await ctx.say(tr('gText_AlreadySavedFile_Chat'), true))) return false;
     const result = await ctx.app.commands.dispatch({ type: 'game.save', slot });
     if (!result.ok) {
-      await ctx.say(result.error.message);
+      await ctx.say(errorText(result.error));
       return false;
     }
     setLastSlot(slot);
     ctx.sound('save');
-    await ctx.say(`${data.name} ha guardado la partida.`);
+    await ctx.say(tr('gText_PlayerSavedGame', { PLAYER: data.name }));
     return true;
   } finally {
     destroyAll(info);

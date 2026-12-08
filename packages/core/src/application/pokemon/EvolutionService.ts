@@ -1,4 +1,6 @@
+import * as Storage from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
+import { text, textPages } from '../../shared/Texts';
 import { calculateStats } from '../../domain/mechanics/StatCalculator';
 import { expForLevel } from '../../domain/mechanics/Experience';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
@@ -15,6 +17,7 @@ import type { IClockPort } from '../ports/driven/IClockPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
+import { pokedexId } from './pokedexIds';
 
 /**
  * Evolución fuera de combate (evolution_scene.c): tras un combate en el que subió de
@@ -93,7 +96,7 @@ export class EvolutionService {
     this.session.player = updated.value;
     const config = await this.gameConfig();
     if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
-    await this.presenter.showMessage([`¡${mon.nickname ?? species.name.toUpperCase()} ha subido al nivel ${level}!`], { ask: 'none' });
+    await this.presenter.showMessage(textPages('STRINGID_PKMNGREWTOLV', { B_BUFF1: mon.nickname ?? species.name.toUpperCase(), B_BUFF2: level }), { ask: 'none' });
     await this.presenter.closeMessage();
     for (const learn of species.levelUpMoves.filter((m) => m.level === level)) await this.learnMove(uid, learn.moveId);
     await this.afterLevelUp([uid]);
@@ -120,11 +123,11 @@ export class EvolutionService {
     const [from, to] = await Promise.all([this.data.getSpecies(mon.speciesId), this.data.getSpecies(into)]);
     const name = mon.nickname ?? from.name.toUpperCase();
     if (config.audio.evolution) this.audio.playMusic(config.audio.evolution);
-    await this.presenter.showMessage([`¿Qué? ¡${name} está evolucionando!`], { ask: 'none' });
+    await this.presenter.showMessage(textPages('gText_PkmnIsEvolving', { STR_VAR_1: name }), { ask: 'none' });
     await this.presenter.closeMessage();
     const done = await this.presenter.playEvolution(from.id, to.id, canStop);
     if (!done) {
-      await this.presenter.showMessage([`¿Eh? ¡${name} ha dejado de evolucionar!`], { ask: 'none' });
+      await this.presenter.showMessage(textPages('gText_PkmnStoppedEvolving', { STR_VAR_1: name }), { ask: 'none' });
       await this.presenter.closeMessage();
       return false;
     }
@@ -132,10 +135,10 @@ export class EvolutionService {
     const party = player.data.party.map((p, i) => (i === index ? evolved : p));
     const updated = player.withParty(party.map((p) => PokemonInstance.create(p)));
     if (!updated.ok) return false;
-    this.session.player = markCaught(updated.value, to.id);
+    this.session.player = markCaught(updated.value, await pokedexId(this.data, to.id));
     const ctx = await this.context();
     if (config.audio.evolved) void this.audio.playFanfare(config.audio.evolved);
-    await this.presenter.showMessage([`¡Enhorabuena! ¡Tu ${name} ha evolucionado en ${to.name.toUpperCase()}!`], { ask: 'none' });
+    await this.presenter.showMessage(textPages('gText_CongratsPkmnEvolved', { STR_VAR_1: name, STR_VAR_2: to.name.toUpperCase() }), { ask: 'none' });
     await this.presenter.closeMessage();
     // Movimientos de evolución (nivel 0) y los de su nivel actual en la nueva forma.
     for (const learn of to.levelUpMoves.filter((m) => m.level === 0 || m.level === evolved.level)) {
@@ -188,7 +191,7 @@ export class EvolutionService {
       base = player.withInventory(removed.value);
     }
     const updated = base.withParty([...base.party, PokemonInstance.create(copy)]);
-    if (updated.ok) this.session.player = markCaught(updated.value, speciesId);
+    if (updated.ok) this.session.player = markCaught(updated.value, await pokedexId(this.data, speciesId));
   }
 
   /**
@@ -197,9 +200,10 @@ export class EvolutionService {
    */
   async learnMove(uid: PokemonUid, moveId: MoveId): Promise<void> {
     const player = this.session.requirePlayer();
-    const index = player.data.party.findIndex((p) => p.uid === uid);
-    const mon = player.data.party[index];
-    if (!mon || mon.moves.some((m) => m.moveId === moveId)) return;
+    // Puede ser un Pokémon del PC (tutor con chooseboxmon: LearnMove_GetBoxMonFromTaskData).
+    const loc = Storage.findMon(player, uid);
+    const mon = loc ? Storage.monAt(player, loc) : null;
+    if (!loc || !mon || mon.moves.some((m) => m.moveId === moveId)) return;
     const move = await this.data.getMove(moveId).catch(() => null);
     if (!move) return;
     const config = await this.gameConfig();
@@ -208,28 +212,29 @@ export class EvolutionService {
     let moves = mon.moves;
     if (moves.length < MAX_MOVES) moves = [...moves, slot];
     else {
-      const forget = await this.presenter.showMessage([`${name} quiere aprender ${move.name.toUpperCase()}, pero ya conoce cuatro movimientos.`, `¿Olvidar uno para aprender ${move.name.toUpperCase()}?`], { ask: 'yesno' });
+      const forget = await this.presenter.showMessage(textPages('gText_PkmnNeedsToReplaceMove', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'yesno' });
       if (!forget) {
-        await this.presenter.showMessage([`${name} no ha aprendido ${move.name.toUpperCase()}.`], { ask: 'none' });
+        await this.presenter.showMessage(textPages('gText_MoveNotLearned', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'none' });
         await this.presenter.closeMessage();
         return;
       }
       const names = await Promise.all(moves.map((m) => this.data.getMove(m.moveId).then((x) => x.name.toUpperCase()).catch(() => String(m.moveId))));
-      const choice = await this.presenter.choose('¿Qué movimiento olvidar?', names, { cancellable: true });
+      const choice = await this.presenter.choose(text('gText_WhichMoveToForget'), names, { cancellable: true });
       const forgotten = moves[choice];
+      if (choice >= 0 && forgotten && config.unforgettableMoves.includes(String(forgotten.moveId))) {
+        await this.presenter.showMessage(textPages('gText_HMMovesCantBeForgotten2'), { ask: 'none' });
+      }
       if (choice < 0 || !forgotten || config.unforgettableMoves.includes(String(forgotten.moveId))) {
-        await this.presenter.showMessage([`${name} no ha aprendido ${move.name.toUpperCase()}.`], { ask: 'none' });
+        await this.presenter.showMessage(textPages('gText_MoveNotLearned', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'none' });
         await this.presenter.closeMessage();
         return;
       }
-      await this.presenter.showMessage([`1, 2 y… ¡Puf! ${name} ha olvidado ${names[choice] ?? ''}.`], { ask: 'none' });
+      await this.presenter.showMessage(textPages('gText_12PoofForgotMove', { STR_VAR_1: name, STR_VAR_2: names[choice] ?? '' }), { ask: 'none' });
       moves = moves.map((m, i) => (i === choice ? slot : m));
     }
-    const party = player.data.party.map((p, i) => PokemonInstance.create(i === index ? { ...p, moves } : p));
-    const updated = player.withParty(party);
-    if (updated.ok) this.session.player = updated.value;
+    this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, { ...mon, moves });
     if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
-    await this.presenter.showMessage([`¡${name} ha aprendido ${move.name.toUpperCase()}!`], { ask: 'none' });
+    await this.presenter.showMessage(textPages('gText_PkmnLearnedMove3', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'none' });
     await this.presenter.closeMessage();
   }
 }

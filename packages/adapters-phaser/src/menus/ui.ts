@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
-import type { BattleCatalog, GameApplication, IAudioPort, PokemonData } from '@pokejs/core';
+import { appearanceSpeciesId, hasText, registerTexts, text as tr, type BattleCatalog, type GameApplication, type IAudioPort, type PokemonData, type Species } from '@pokejs/core';
 import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
+import { GbaText, TEXT_COLORS, type GbaTextStyle } from '../gba/GbaText';
+import { getFrameType } from '../gba/GbaWindow';
 import type { DialogBox } from '../overworld/DialogBox';
 import type { ButtonQueue } from './ButtonQueue';
 
@@ -47,21 +49,67 @@ export interface MenuContext {
   sound(id: 'select' | 'cancel' | 'open' | 'error' | 'save'): void;
 }
 
-/** Ventana con el marco del juego. */
-export const frame = (scene: Phaser.Scene, x: number, y: number, w: number, h: number, depth = MENU_DEPTH, fill: number = COLORS.window): Phaser.GameObjects.Graphics => {
-  const g = scene.add.graphics().setDepth(depth).setScrollFactor(0);
-  g.fillStyle(COLORS.border).fillRoundedRect(x, y, w, h, 3);
-  g.fillStyle(COLORS.borderLight).fillRoundedRect(x + 1, y + 1, w - 2, h - 2, 2);
-  g.fillStyle(fill).fillRect(x + 3, y + 3, w - 6, h - 6);
-  return g;
+/**
+ * Ventana con el marco del original (el tipo elegido en OPCIONES) en coordenadas de píxel: (x, y, w, h) es la caja
+ * exterior, con el marco de 8 px dentro. Las pantallas nuevas usan GbaWindow en casillas, como el original.
+ */
+export const frame = (scene: Phaser.Scene, x: number, y: number, w: number, h: number, depth = MENU_DEPTH, fill: number = COLORS.window): Phaser.GameObjects.Container => {
+  const c = scene.add.container(0, 0).setDepth(depth).setScrollFactor(0);
+  c.add(scene.add.rectangle(x + 4, y + 4, w - 8, h - 8, fill).setOrigin(0));
+  const key = `gba:frame:${getFrameType()}`;
+  if (!scene.textures.exists(key)) return c;
+  const texture = scene.textures.get(key);
+  const part = (n: number): string => {
+    if (!texture.has(`t${n}`)) texture.add(`t${n}`, 0, (n % 3) * 8, Math.floor(n / 3) * 8, 8, 8);
+    return `t${n}`;
+  };
+  const piece = (n: number, px: number, py: number, pw: number, ph: number): void => {
+    c.add(pw === 8 && ph === 8 ? scene.add.image(px, py, key, part(n)).setOrigin(0) : scene.add.tileSprite(px, py, pw, ph, key, part(n)).setOrigin(0));
+  };
+  const iw = Math.max(0, w - 16);
+  const ih = Math.max(0, h - 16);
+  piece(0, x, y, 8, 8);
+  piece(1, x + 8, y, iw, 8);
+  piece(2, x + w - 8, y, 8, 8);
+  piece(3, x, y + 8, 8, ih);
+  piece(5, x + w - 8, y + 8, 8, ih);
+  piece(6, x, y + h - 8, 8, 8);
+  piece(7, x + 8, y + h - 8, iw, 8);
+  piece(8, x + w - 8, y + h - 8, 8, 8);
+  return c;
 };
 
-export const text = (scene: Phaser.Scene, x: number, y: number, value: string, style: Phaser.Types.GameObjects.Text.TextStyle = FONT, depth = MENU_DEPTH + 1): Phaser.GameObjects.Text =>
-  scene.add.text(x, y, value, style).setDepth(depth).setScrollFactor(0);
+/** Estilo de texto: el del original (fuente y colores) o uno de Phaser de antes (se traduce). */
+export type UiTextStyle = GbaTextStyle | (Phaser.Types.GameObjects.Text.TextStyle & { readonly gba?: undefined });
+
+const colorNumber = (c: unknown): number | null => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? Number.parseInt(c.slice(1), 16) : null);
+
+/** Traduce un estilo de Phaser (fontSize, color) a la fuente y los colores del original. */
+const toGbaStyle = (style: UiTextStyle): GbaTextStyle => {
+  if ('font' in style && typeof style.font === 'string' && !('fontFamily' in style)) return style as GbaTextStyle;
+  if ('colors' in style) return style as GbaTextStyle;
+  const legacy = style as Phaser.Types.GameObjects.Text.TextStyle;
+  const size = Number.parseInt(String(legacy.fontSize ?? '10'), 10);
+  const fg = colorNumber(legacy.color);
+  const light = fg !== null && ((fg >> 16) & 0xff) + ((fg >> 8) & 0xff) + (fg & 0xff) > 600;
+  const colors = fg === null ? TEXT_COLORS.dark : light ? { fg, shadow: TEXT_COLORS.white.shadow } : fg === 0x383838 || fg === 0x1d1d2b ? TEXT_COLORS.dark : { fg, shadow: TEXT_COLORS.dark.shadow };
+  const align = legacy.align === 'center' || legacy.align === 'right' ? legacy.align : 'left';
+  return {
+    font: size <= 8 ? 'small' : 'normal',
+    colors,
+    lineSpacing: Math.max(0, (legacy.lineSpacing ?? 0) - 3),
+    wrapWidth: legacy.wordWrap?.width ?? 0,
+    align,
+  };
+};
+
+/** Texto con la fuente del original. */
+export const text = (scene: Phaser.Scene, x: number, y: number, value: string, style: UiTextStyle = FONT, depth = MENU_DEPTH + 1): GbaText =>
+  new GbaText(scene, x, y, value, toGbaStyle(style)).setDepth(depth).setScrollFactor(0);
 
 /** Texto blanco con sombra (cabeceras sobre fondos de color). */
-export const lightText = (scene: Phaser.Scene, x: number, y: number, value: string, size = 10, depth = MENU_DEPTH + 1): Phaser.GameObjects.Text =>
-  text(scene, x, y, value, { fontFamily: 'monospace', fontSize: `${size}px`, color: COLORS.white, shadow: { offsetX: 1, offsetY: 1, color: '#404040', fill: true } }, depth);
+export const lightText = (scene: Phaser.Scene, x: number, y: number, value: string, size = 10, depth = MENU_DEPTH + 1): GbaText =>
+  new GbaText(scene, x, y, value, { font: size <= 8 ? 'small' : 'normal', colors: TEXT_COLORS.white }).setDepth(depth).setScrollFactor(0);
 
 /** Fondo a pantalla completa con un motivo de rombos (como los fondos de las pantallas del original). */
 export const background = (scene: Phaser.Scene, base: number, stripe: number, depth = MENU_DEPTH - 1): Phaser.GameObjects.Graphics => {
@@ -83,15 +131,31 @@ export const hpBar = (scene: Phaser.Scene, x: number, y: number, w: number, curr
 };
 
 /** Cursor ▶ del original. */
-export const cursor = (scene: Phaser.Scene, depth = MENU_DEPTH + 2): Phaser.GameObjects.Text => text(scene, 0, 0, '▶', { ...FONT, fontSize: '9px' }, depth);
+export const cursor = (scene: Phaser.Scene, depth = MENU_DEPTH + 2): GbaText => text(scene, 0, 0, '▶', { ...FONT, fontSize: '9px' }, depth);
 
-export const monName = (catalog: BattleCatalog, p: PokemonData): string => p.nickname ?? catalog.species.get(p.speciesId)?.name.toUpperCase() ?? String(p.speciesId).toUpperCase();
+// ---------------------------------------------------------------- textos del original
 
-export const genderMark = (p: PokemonData): string => (p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : '');
+let gameStringsLoaded = false;
 
-export const STATUS_LABEL: Readonly<Record<string, string>> = {
-  sleep: 'DOR', poison: 'ENV', toxic: 'ENV', burn: 'QUE', freeze: 'CON', frostbite: 'HEL', paralysis: 'PAR',
+/** Registra una vez los textos del original (strings-en.json) si el arranque no lo hizo ya. */
+export const loadGameStrings = async (app: GameApplication): Promise<void> => {
+  if (gameStringsLoaded || hasText('gText_Cancel')) return;
+  gameStringsLoaded = true;
+  registerTexts('en', await app.queries.strings().catch(() => ({})));
 };
+
+/** Texto por clave (los del original van por su símbolo, gText_X), con glifos y códigos ya resueltos. */
+export const gameText = (key: string, fallback = ''): string => (hasText(key) ? tr(key) : fallback);
+
+/** Nombre que se muestra: el mote, el de la especie, o "EGG" si es un huevo (gText_EggNickname). */
+export const monName = (catalog: BattleCatalog, p: PokemonData): string =>
+  p.isEgg ? gameText('gText_EggNickname', 'EGG') : p.nickname ?? catalog.species.get(p.speciesId)?.name ?? String(p.speciesId).toUpperCase();
+
+export const genderMark = (p: PokemonData): string => (p.isEgg ? '' : p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : '');
+
+export const STATUS_LABEL: Readonly<Record<string, string>> = new Proxy({} as Record<string, string>, {
+  get: (_t, kind: string) => (kind === 'none' ? '' : tr(`battle.status_label.${kind}`)),
+});
 
 export const formatPlayTime = (ms: number): string => {
   const minutes = Math.floor(ms / 60_000);
@@ -108,3 +172,14 @@ export const destroyAll = (objects: readonly { destroy(): void }[]): void => {
 
 /** Clave de textura de un recurso. */
 export const textureKey = (path: string): string => `asset:${path}`;
+
+/** Especie con la que se dibuja un Pokémon (Unown según su letra; el resto, la suya). */
+export const lookSpecies = (catalog: BattleCatalog, p: PokemonData): Species | undefined => {
+  const species = catalog.species.get(appearanceSpeciesId(catalog.species.get(p.speciesId), p.speciesId, p.personality)) ?? catalog.species.get(p.speciesId);
+  // Un huevo se dibuja como huevo (graphics/pokemon/egg).
+  if (species && p.isEgg) return { ...species, sprites: { ...species.sprites, front: EGG_SPRITES.front, frontShiny: EGG_SPRITES.front, frontFrames: 1, icon: EGG_SPRITES.icon } };
+  return species;
+};
+
+/** Gráficos del huevo que exporta el pipeline. */
+export const EGG_SPRITES = { front: 'pokemon/egg/front.png', icon: 'pokemon/egg/icon.png', hatch: 'pokemon/egg/hatch.png', shard: 'pokemon/egg/shard.png' } as const;

@@ -1,3 +1,4 @@
+import { text } from '../../shared/Texts';
 import { domainError, err, ok, type Result } from '../../shared/Result';
 import { MAX_STACK, type ItemStack } from '../items/Inventory';
 import type { Item, ItemId } from '../items/Item';
@@ -10,29 +11,60 @@ export const BOX_SIZE = 30;
 /** PC_ITEMS_COUNT (include/constants/global.h). */
 export const PC_ITEM_SLOTS = 50;
 
-export const boxName = (player: PlayerState, box: number): string => player.data.boxNames?.[box] ?? `CAJA ${box + 1}`;
-export const boxContents = (player: PlayerState, box: number): readonly PokemonData[] => player.data.boxes[box] ?? [];
+export const boxName = (player: PlayerState, box: number): string => player.data.boxNames?.[box] ?? text('pc.default_box_name', { number: box + 1 });
 export const currentBox = (player: PlayerState): number => player.data.currentBox ?? 0;
 
-/** En la GBA los Pokémon de las cajas no guardan PS ni estado: al guardarlos se curan. */
-const boxed = (mon: PokemonData): PokemonData => ({ ...mon, currentHp: mon.stats.hp, status: { kind: 'none' } });
+/**
+ * Los 30 huecos de una caja (IN_BOX_COUNT), con null en los vacíos: como en el original, un Pokémon se queda en el
+ * hueco donde se deja y al sacarlo queda el hueco libre. Las partidas antiguas (cajas sin huecos) valen igual.
+ */
+export const boxSlots = (player: PlayerState, box: number): readonly (PokemonData | null)[] => {
+  const stored = player.data.boxes[box] ?? [];
+  return Array.from({ length: BOX_SIZE }, (_, i) => stored[i] ?? null);
+};
 
-const withBox = (player: PlayerState, box: number, contents: readonly PokemonData[]): PlayerState => {
+/** Los Pokémon de una caja, sin los huecos (para contar o recorrer). */
+export const boxContents = (player: PlayerState, box: number): readonly PokemonData[] =>
+  (player.data.boxes[box] ?? []).filter((m): m is PokemonData => !!m);
+
+/** El Pokémon de un hueco de una caja. */
+export const monAtSlot = (player: PlayerState, box: number, slot: number): PokemonData | null => player.data.boxes[box]?.[slot] ?? null;
+
+/** El primer hueco libre de una caja (-1 si está llena). */
+export const firstEmptySlot = (player: PlayerState, box: number): number => boxSlots(player, box).findIndex((m) => !m);
+
+/**
+ * Al guardar en una caja: en pokeemerald-expansion (OW_PC_HEAL = GEN_LATEST, Gen 8+) ya no se curan, se quedan
+ * con sus PS y su estado.
+ */
+const boxed = (mon: PokemonData): PokemonData => mon;
+
+/** Cambia los huecos de una caja (se guardan sin los vacíos del final). */
+export const replaceBox = (player: PlayerState, box: number, slots: readonly (PokemonData | null)[]): PlayerState => {
   const boxes = Array.from({ length: Math.max(player.data.boxes.length, box + 1) }, (_, i) => player.data.boxes[i] ?? []);
-  boxes[box] = contents;
+  const trimmed = [...slots.slice(0, BOX_SIZE)];
+  while (trimmed.length > 0 && !trimmed[trimmed.length - 1]) trimmed.pop();
+  boxes[box] = trimmed.map((m) => m ?? null);
   return player.with({ boxes });
 };
 
+/** Pone un Pokémon (o null, para vaciarlo) en un hueco de una caja. */
+const setSlot = (player: PlayerState, box: number, slot: number, mon: PokemonData | null): PlayerState => {
+  const slots = [...boxSlots(player, box)];
+  slots[slot] = mon;
+  return replaceBox(player, box, slots);
+};
+
 /**
- * Guarda un Pokémon recibido con el equipo lleno (captura o regalo): en la caja
- * actual o, si está llena, en la siguiente con sitio (como SendMonToPC).
+ * Guarda un Pokémon recibido con el equipo lleno (captura o regalo): en el primer hueco libre de la caja actual o,
+ * si está llena, de la siguiente con sitio (como SendMonToPC). Devuelve la caja y el hueco.
  */
-export const storeMon = (player: PlayerState, mon: PokemonData): Result<{ readonly player: PlayerState; readonly box: number }> => {
+export const storeMon = (player: PlayerState, mon: PokemonData): Result<{ readonly player: PlayerState; readonly box: number; readonly index: number }> => {
   const start = currentBox(player);
   for (let i = 0; i < TOTAL_BOXES; i++) {
     const box = (start + i) % TOTAL_BOXES;
-    const contents = boxContents(player, box);
-    if (contents.length < BOX_SIZE) return ok({ player: withBox(player, box, [...contents, boxed(mon)]), box });
+    const slot = firstEmptySlot(player, box);
+    if (slot >= 0) return ok({ player: setSlot(player, box, slot, boxed(mon)), box, index: slot });
   }
   return err(domainError('storage.full', 'No queda sitio en el PC'));
 };
@@ -41,52 +73,126 @@ export const storeMon = (player: PlayerState, mon: PokemonData): Result<{ readon
 const isLastAble = (player: PlayerState, partyIndex: number): boolean =>
   !player.party.some((p, i) => i !== partyIndex && !p.isFainted);
 
+/** DEJAR: del equipo al primer hueco libre de la caja. */
 export const deposit = (player: PlayerState, partyIndex: number, box: number): Result<PlayerState> => {
   const mon = player.data.party[partyIndex];
   if (!mon) return err(domainError('storage.no_pokemon', 'No hay Pokémon en ese hueco'));
   if (isLastAble(player, partyIndex)) return err(domainError('storage.last_pokemon', '¡Es tu último Pokémon!'));
-  const contents = boxContents(player, box);
-  if (contents.length >= BOX_SIZE) return err(domainError('storage.box_full', 'La caja está llena'));
+  const slot = firstEmptySlot(player, box);
+  if (slot < 0) return err(domainError('storage.box_full', 'La caja está llena'));
   const party = player.party.filter((_, i) => i !== partyIndex);
   const moved = player.withParty(party);
   if (!moved.ok) return moved;
-  return ok(withBox(moved.value, box, [...contents, boxed(mon)]).with({ currentBox: box }));
+  return ok(setSlot(moved.value, box, slot, boxed(mon)).with({ currentBox: box }));
 };
 
+/** SACAR: del hueco de la caja al final del equipo; el hueco queda libre. */
 export const withdraw = (player: PlayerState, box: number, index: number): Result<PlayerState> => {
-  const contents = boxContents(player, box);
-  const mon = contents[index];
+  const mon = monAtSlot(player, box, index);
   if (!mon) return err(domainError('storage.no_pokemon', 'No hay Pokémon en ese hueco'));
   if (player.data.party.length >= MAX_PARTY_SIZE) return err(domainError('storage.party_full', 'Tu equipo está completo'));
   const added = player.withParty([...player.party, PokemonInstance.create(mon)]);
   if (!added.ok) return added;
-  return ok(withBox(added.value, box, contents.filter((_, i) => i !== index)).with({ currentBox: box }));
+  return ok(setSlot(added.value, box, index, null).with({ currentBox: box }));
 };
 
+/** Pasa un Pokémon de una caja al primer hueco libre de otra. */
 export const moveBetweenBoxes = (player: PlayerState, from: number, index: number, to: number): Result<PlayerState> => {
-  const source = boxContents(player, from);
-  const mon = source[index];
+  const mon = monAtSlot(player, from, index);
   if (!mon) return err(domainError('storage.no_pokemon', 'No hay Pokémon en ese hueco'));
   if (from === to) return ok(player);
-  const target = boxContents(player, to);
-  if (target.length >= BOX_SIZE) return err(domainError('storage.box_full', 'La caja está llena'));
-  return ok(withBox(withBox(player, from, source.filter((_, i) => i !== index)), to, [...target, mon]));
+  const slot = firstEmptySlot(player, to);
+  if (slot < 0) return err(domainError('storage.box_full', 'La caja está llena'));
+  return ok(setSlot(setSlot(player, from, index, null), to, slot, mon));
 };
 
 export const release = (player: PlayerState, box: number, index: number): Result<PlayerState> => {
-  const contents = boxContents(player, box);
-  if (!contents[index]) return err(domainError('storage.no_pokemon', 'No hay Pokémon en ese hueco'));
-  return ok(withBox(player, box, contents.filter((_, i) => i !== index)));
+  if (!monAtSlot(player, box, index)) return err(domainError('storage.no_pokemon', 'No hay Pokémon en ese hueco'));
+  return ok(setSlot(player, box, index, null));
 };
 
 /** Quita el objeto que lleva un Pokémon de una caja y lo mete en la mochila. */
 export const takeHeldItem = (player: PlayerState, box: number, index: number, item: Item): Result<PlayerState> => {
-  const contents = boxContents(player, box);
-  const mon = contents[index];
+  const mon = monAtSlot(player, box, index);
   if (!mon?.heldItemId) return err(domainError('storage.no_item', 'No lleva ningún objeto'));
   const added = player.inventory.add(item.pocket, item.id, 1);
   if (!added.ok) return err(domainError('storage.bag_full', 'No hay sitio en la MOCHILA'));
-  return ok(withBox(player.withInventory(added.value), box, contents.map((m, i) => (i === index ? { ...m, heldItemId: null } : m))));
+  return ok(setSlot(player.withInventory(added.value), box, index, { ...mon, heldItemId: null }));
+};
+
+// ---- Mover con la mano (MOVER POKéMON) ---------------------------------------
+
+/** Un sitio del PC: un hueco del equipo o de una caja. */
+export type StorageLoc = { readonly area: 'party'; readonly index: number } | { readonly area: 'box'; readonly box: number; readonly index: number };
+
+export const monAt = (player: PlayerState, loc: StorageLoc): PokemonData | null =>
+  (loc.area === 'party' ? player.data.party[loc.index] : monAtSlot(player, loc.box, loc.index)) ?? null;
+
+/**
+ * Coge el Pokémon de un sitio (queda en la mano): el equipo se compacta y en la caja queda el hueco libre. No se
+ * puede coger el último Pokémon del equipo capaz de luchar (MSG_LAST_POKE).
+ */
+export const takeMon = (player: PlayerState, loc: StorageLoc): Result<{ readonly player: PlayerState; readonly mon: PokemonData }> => {
+  const mon = monAt(player, loc);
+  if (!mon) return err(domainError('storage.no_pokemon', 'No hay Pokémon en ese hueco'));
+  if (loc.area === 'party') {
+    if (isLastAble(player, loc.index)) return err(domainError('storage.last_pokemon', '¡Es tu último Pokémon!'));
+    const moved = player.withParty(player.party.filter((_, i) => i !== loc.index));
+    return moved.ok ? ok({ player: moved.value, mon }) : moved;
+  }
+  return ok({ player: setSlot(player, loc.box, loc.index, null), mon });
+};
+
+/**
+ * Deja el Pokémon de la mano en un sitio: si hay otro, se cambian (el otro pasa a la mano). En el equipo, un hueco
+ * vacío es el siguiente al último; en una caja, el Pokémon se queda en el hueco elegido.
+ */
+export const putMon = (player: PlayerState, mon: PokemonData, loc: StorageLoc): Result<{ readonly player: PlayerState; readonly swapped: PokemonData | null }> => {
+  if (loc.area === 'party') {
+    const party = [...player.party];
+    const current = party[loc.index];
+    if (current) {
+      party[loc.index] = PokemonInstance.create(mon);
+      const done = player.withParty(party);
+      return done.ok ? ok({ player: done.value, swapped: current.toJSON() }) : done;
+    }
+    if (party.length >= MAX_PARTY_SIZE) return err(domainError('storage.party_full', 'Tu equipo está completo'));
+    const done = player.withParty([...party, PokemonInstance.create(mon)]);
+    return done.ok ? ok({ player: done.value, swapped: null }) : done;
+  }
+  if (loc.index < 0 || loc.index >= BOX_SIZE) return err(domainError('storage.no_pokemon', 'No hay ese hueco'));
+  const current = monAtSlot(player, loc.box, loc.index);
+  return ok({ player: setSlot(player, loc.box, loc.index, boxed(mon)), swapped: current });
+};
+
+/** Dónde está un Pokémon (equipo o cajas) por su uid. */
+export const findMon = (player: PlayerState, uid: string): StorageLoc | null => {
+  const index = player.data.party.findIndex((m) => m.uid === uid);
+  if (index >= 0) return { area: 'party', index };
+  for (let box = 0; box < TOTAL_BOXES; box++) {
+    const i = (player.data.boxes[box] ?? []).findIndex((m) => m?.uid === uid);
+    if (i >= 0) return { area: 'box', box, index: i };
+  }
+  return null;
+};
+
+/** Sustituye el Pokémon de un sitio ocupado por otro (aprender un movimiento, intercambios del juego). */
+export const replaceMonAt = (player: PlayerState, loc: StorageLoc, mon: PokemonData): PlayerState => {
+  if (loc.area === 'party') return player.with({ party: player.data.party.map((m, i) => (i === loc.index ? mon : m)) });
+  return monAtSlot(player, loc.box, loc.index) ? setSlot(player, loc.box, loc.index, boxed(mon)) : player;
+};
+
+/** Quita un Pokémon de un hueco de una caja (sin más reglas: guardería con chooseboxmon). */
+export const clearSlot = (player: PlayerState, box: number, slot: number): PlayerState => setSlot(player, box, slot, null);
+
+/** Cambia el objeto de un Pokémon de cualquier sitio (null lo quita). */
+export const setHeldItemAt = (player: PlayerState, loc: StorageLoc, itemId: ItemId | null): PlayerState => {
+  if (loc.area === 'party') {
+    const party = player.data.party.map((m, i) => (i === loc.index ? { ...m, heldItemId: itemId } : m));
+    return player.with({ party });
+  }
+  const mon = monAtSlot(player, loc.box, loc.index);
+  return mon ? setSlot(player, loc.box, loc.index, { ...mon, heldItemId: itemId }) : player;
 };
 
 // ---- PC de objetos ---------------------------------------------------------

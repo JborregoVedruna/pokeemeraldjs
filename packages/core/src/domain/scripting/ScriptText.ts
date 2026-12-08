@@ -10,12 +10,21 @@ export interface TextContext {
  * {PLAYER}, {RIVAL} y {STR_VAR_n} se sustituyen; \n y \l son saltos de línea;
  * \p empieza página nueva; el resto de códigos ({COLOR …}, {PAUSE …}) se eliminan.
  */
+/**
+ * Glifos especiales del charmap del original ({LV}, {PK}, flechas, botones…): se dejan como código y los dibuja
+ * la fuente del juego.
+ */
+const GLYPH_CODE = /^\{(LV|LV_2|PK|MN|PKMN|ID|NO|PP|POKEBLOCK|UP_ARROW|DOWN_ARROW|LEFT_ARROW|RIGHT_ARROW|PLUS|EQUALS|SUPER_E|SUPER_ER|SUPER_RE|[A-Z]+_BUTTON|DPAD_[A-Z]+|EMOJI_[A-Z]+)\}$/;
+
+/** Los glifos ya los entiende la fuente del juego: se dejan tal cual (se conserva por compatibilidad). */
+export const expandGlyphs = (raw: string): string => raw;
+
 export const formatScriptText = (raw: string, ctx: TextContext): string[] => {
-  const replaced = raw
+  const replaced = expandGlyphs(raw)
     .replace(/\{PLAYER\}/g, ctx.playerName)
     .replace(/\{RIVAL\}/g, ctx.rivalName)
     .replace(/\{STR_VAR_([1-3])\}/g, (_m, n: string) => ctx.strVars[Number(n) - 1] ?? '')
-    .replace(/\{[^}]*\}/g, '')
+    .replace(/\{[^}]*\}/g, (m) => (GLYPH_CODE.test(m) ? m : ''))
     .replace(/\\"/g, '"');
   return replaced
     .split(/\\p/)

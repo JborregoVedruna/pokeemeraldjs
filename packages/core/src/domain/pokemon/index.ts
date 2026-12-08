@@ -12,3 +12,4 @@ export * from './TeachMove';
 export * from './Evolution';
 export * from './Friendship';
 export * from './Pokerus';
+export * from './FormChanges';

@@ -10,6 +10,7 @@ import type { SpeciesId } from '../pokemon/Species';
 import type { BerryTrees } from '../berries/BerryTree';
 import type { WaldaState } from '../storage/Wallpaper';
 import { err, ok, domainError, type Result } from '../../shared/Result';
+import type { DaycareData } from '../breeding/Daycare';
 
 /** Estadísticas de partida que lleva el motor (como gSaveBlock1Ptr->gameStats). */
 export type GameStat = 'steps' | 'total_battles' | 'wild_battles' | 'trainer_battles' | 'pokemon_captures' | (string & {});
@@ -34,7 +35,8 @@ export interface PlayerStateData {
   readonly movementMode: MovementMode;
   readonly party: readonly PokemonData[];
   /** Cajas del PC de almacenamiento (14 de 30 en el original), sin huecos. */
-  readonly boxes: readonly (readonly PokemonData[])[];
+  /** Huecos de cada caja (null = vacío; sin los vacíos del final). */
+  readonly boxes: readonly (readonly (PokemonData | null)[])[];
   /** Caja abierta por última vez: ahí van las capturas con el equipo lleno. */
   readonly currentBox?: number;
   readonly boxNames?: readonly string[];
@@ -89,6 +91,8 @@ export interface PlayerStateData {
   readonly coins?: number;
   /** Adornos que tiene el jugador (ids de decorations.json; se repiten si hay varios). */
   readonly decorations?: readonly string[];
+  /** Guardería de la Ruta 117 (daycare.c): los Pokémon que hay y el contador del ciclo de huevo. */
+  readonly daycare?: DaycareData;
 }
 
 /** Agregado raíz del progreso del jugador (inmutable). */
@@ -119,11 +123,12 @@ export class PlayerState {
   }
 
   firstAblePokemon(): PokemonInstance | undefined {
-    return this.party.find((p) => !p.isFainted);
+    // Los huevos no combaten.
+    return this.party.find((p) => !p.isFainted && !p.data.isEgg);
   }
 
   isWhitedOut(): boolean {
-    return this.party.every((p) => p.isFainted);
+    return this.party.every((p) => p.isFainted || p.data.isEgg);
   }
 
   moveTo(mapId: MapId, position: TilePosition, facing: Direction): PlayerState {

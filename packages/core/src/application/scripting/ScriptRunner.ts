@@ -1,4 +1,5 @@
 import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type MetatileRemap } from '../../domain/config/GameConfig';
+import { text, textPages } from '../../shared/Texts';
 import { BerryService } from '../berries/BerryService';
 import { EasyChatFlow } from '../easychat/EasyChatFlow';
 import { MauvilleOldManService } from '../mauville/MauvilleOldManService';
@@ -13,12 +14,13 @@ import type { IClockPort } from '../ports/driven/IClockPort';
 import { PokenavService } from '../pokenav/PokenavService';
 import { PlayerPcFlow, PokemonStorageFlow } from '../pc/PcFlows';
 import * as Storage from '../../domain/storage/PokemonStorage';
+import type { StorageLoc } from '../../domain/storage/PokemonStorage';
 import { MartFlow } from '../shop/MartFlow';
 import type { WildEncounter } from '../../domain/services/OverworldEngine';
-import type { OverworldEngine } from '../../domain/services/OverworldEngine';
+import type { OverworldEngine, TrainerSighting } from '../../domain/services/OverworldEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import { PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
-import { SpeciesId, type Species } from '../../domain/pokemon/Species';
+import { SpeciesId, pokedexSpeciesId, type Species } from '../../domain/pokemon/Species';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { markCaught, pokedexRatingIndex, pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { ItemId, type Pocket } from '../../domain/items/Item';
@@ -26,7 +28,7 @@ import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
 import type { MovementStep } from '../../domain/scripting/Movement';
-import { ScriptEngine, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
+import { PC_MON_CHOSEN, ScriptEngine, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { DIRECTION_DELTA, oppositeDirection, type Direction } from '../../domain/world/Direction';
 import { TrainerId, trainerFlag, type Trainer } from '../../domain/trainer/Trainer';
@@ -48,6 +50,8 @@ import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { PresenterTarget } from '../ports/driven/IScriptPresenterPort';
+import { pokedexId } from '../pokemon/pokedexIds';
+import { DaycareService } from '../breeding/DaycareService';
 
 type HealPoint = { readonly mapId: string; readonly x: number; readonly y: number };
 
@@ -56,7 +60,8 @@ const FRAME_MS = 1000 / 60;
 /** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
 const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw: 3, fled: 4, opponent_fled: 6, caught: 7 };
 
-const NICKNAME_LENGTH = 10;
+// POKEMON_NAME_LENGTH de pokeemerald-expansion.
+const NICKNAME_LENGTH = 12;
 
 export interface StartScriptedBattle {
   (encounter: WildEncounter, options: { readonly canEscape: boolean }): Promise<boolean>;
@@ -64,7 +69,7 @@ export interface StartScriptedBattle {
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
 export interface StartTrainerBattle {
-  (trainer: Trainer): Promise<boolean>;
+  (trainer: Trainer, second?: Trainer | null): Promise<boolean>;
 }
 
 const speciesIdOf = (constant: string): string => constant.replace(/^SPECIES_/, '').toLowerCase();
@@ -96,6 +101,23 @@ export class ScriptRunner {
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
     this.oldMan = new MauvilleOldManService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
+    this.daycare = new DaycareService(session, repository, presenter, random, audio);
+  }
+
+  /** Guardería y huevos. */
+  private readonly daycare: DaycareService;
+
+  /**
+   * Cada paso (TryStartStepCountScript): guardería y ciclos de los huevos; si uno eclosiona, EventScript_EggHatch
+   * con su posición en VAR_0x8004.
+   */
+  async daycareStep(): Promise<boolean> {
+    if (this.running || this.session.mode !== 'overworld') return false;
+    const { hatchIndex } = await this.daycare.step();
+    if (hatchIndex === null) return false;
+    this.session.scriptTemps = { ...this.session.scriptTemps, VAR_0x8004: hatchIndex };
+    await this.run((await this.gameConfig()).breeding?.hatchScript ?? 'EventScript_EggHatch');
+    return true;
   }
 
   /** Árboles de bayas (crecimiento y specials de BerryTreeScript). */
@@ -284,7 +306,10 @@ export class ScriptRunner {
       return;
     }
     if (pending) {
-      if (outcome?.kind === 'win') this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.trainerId));
+      if (outcome?.kind === 'win') {
+        this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.trainerId));
+        if (pending.secondTrainerId) this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.secondTrainerId));
+      }
       const run = this.session.suspendedScript;
       if (run) this.session.suspendedScript = (await this.engineReady()).afterTrainerBattle(run, pending.after);
     }
@@ -302,11 +327,32 @@ export class ScriptRunner {
   async checkTrainerSight(): Promise<boolean> {
     if (this.running || this.session.mode !== 'overworld' || this.session.suspendedScript) return false;
     const player = this.session.requirePlayer();
-    const sighting = this.overworld.findSpottingTrainer(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)));
+    const sightings = this.overworld.findSpottingTrainers(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)));
+    const sighting = sightings[0];
     if (!sighting) return false;
-    const { trainer, distance, direction } = sighting;
-    const data = await this.repository.getTrainer(TrainerId(trainer.trainerId)).catch(() => null);
+    const data = await this.repository.getTrainer(TrainerId(sighting.trainer.trainerId)).catch(() => null);
     if (!data) return false;
+    // Dos entrenadores normales a la vez y el jugador con dos Pokémon que puedan luchar: combate doble contra los
+    // dos (gNoOfApproachingTrainers == 2, BATTLE_TYPE_TWO_OPPONENTS).
+    const second = sightings[1];
+    const usable = player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length;
+    if (second && !data.doubleBattle && usable >= 2) {
+      const dataB = await this.repository.getTrainer(TrainerId(second.trainer.trainerId)).catch(() => null);
+      const battleA = sighting.trainer.scriptId ? await this.peekTrainerBattle(sighting.trainer.scriptId, sighting.trainer.localId) : null;
+      const battleB = second.trainer.scriptId ? await this.peekTrainerBattle(second.trainer.scriptId, second.trainer.localId) : null;
+      if (dataB && !dataB.doubleBattle && battleA && battleB) {
+        await this.twoTrainersBattle([sighting, data, battleA], [second, dataB, battleB]);
+        return true;
+      }
+    }
+    await this.approach(sighting, data);
+    if (sighting.trainer.scriptId) await this.run(sighting.trainer.scriptId, sighting.trainer.localId);
+    return true;
+  }
+
+  /** El entrenador ve al jugador: "!", se acerca hasta quedar a su lado y el jugador se gira hacia él. */
+  private async approach(sighting: TrainerSighting, data: Trainer): Promise<void> {
+    const { trainer, distance, direction } = sighting;
     if (data.encounterMusic) this.audio.playMusic(data.encounterMusic);
     await this.presenter.moveObject(trainer.localId, [{ kind: 'emote', emote: 'exclamation' }]);
     const steps: MovementStep[] = Array.from({ length: distance - 1 }, () => ({ kind: 'walk', direction, speed: 'normal' }));
@@ -317,8 +363,41 @@ export class ScriptRunner {
     const facing = oppositeDirection(direction);
     this.setFacing('player', facing);
     await this.presenter.faceObject('player', facing);
-    if (trainer.scriptId) await this.run(trainer.scriptId, trainer.localId);
-    return true;
+  }
+
+  /** El trainerbattle con el que empieza el script del entrenador (sin ejecutar nada), o null si no empieza así. */
+  private async peekTrainerBattle(label: string, triggeredBy: number): Promise<Extract<ScriptEffect, { kind: 'trainer_battle' }> | null> {
+    const engine = await this.engineReady();
+    if (!engine.has(label)) return null;
+    const step = engine.next(engine.start(label, triggeredBy, this.session.scriptTemps), {
+      player: this.session.requirePlayer(),
+      speciesName: (s: string) => this.speciesName(s),
+      itemName: (i: string) => this.itemNames.get(i) ?? i,
+      localIdOf: (n: string) => this.localIdOf(n),
+    } as never);
+    return step.effect?.kind === 'trainer_battle' && !step.effect.double ? step.effect : null;
+  }
+
+  /** Los dos se acercan y hablan, uno detrás de otro, y empieza el combate contra los dos. */
+  private async twoTrainersBattle(...pairs: [TrainerSighting, Trainer, Extract<ScriptEffect, { kind: 'trainer_battle' }>][]): Promise<void> {
+    const [first, second] = pairs;
+    if (!first || !second) return;
+    this.running = true;
+    try {
+      for (const [sighting, data, battle] of pairs) {
+        await this.approach(sighting, data);
+        if (battle.intro) {
+          await this.presenter.showMessage(battle.intro, { ask: 'none' });
+          await this.presenter.closeMessage();
+        }
+      }
+    } finally {
+      this.running = false;
+    }
+    const withDefeat = (data: Trainer, battle: Extract<ScriptEffect, { kind: 'trainer_battle' }>): Trainer => ({ ...data, defeatText: battle.defeat ? battle.defeat.join('\n') : null });
+    this.session.pendingTrainerBattle = { trainerId: first[0].trainer.trainerId, after: { kind: 'end' }, secondTrainerId: second[0].trainer.trainerId };
+    const started = await this.startTrainerBattle(withDefeat(first[1], first[2]), withDefeat(second[1], second[2]));
+    if (!started) this.session.pendingTrainerBattle = null;
   }
 
   /** Continúa el script pausado (tras el combate de la elección de inicial). */
@@ -478,15 +557,14 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
         await this.ensureVisible();
-        const party = this.session.requirePlayer().data.party;
-        const names = party.map((m) => `${m.nickname ?? this.speciesName(m.speciesId)} Nv.${m.level}`);
-        const index = names.length === 0 ? -1 : await this.presenter.choose('¿Qué POKéMON?', names, { cancellable: true });
         const engine = await this.engineReady();
-        // PARTY_NOTHING_CHOSEN = 255 (y VAR_RESULT, como ChooseMonFromParty).
-        const chosen = index >= 0 && index < party.length ? index : 255;
-        let result = chosen;
-        if (effect.mode === 'move_tutor') result = chosen === 255 || !effect.move ? 0 : (await this.tutorMove(chosen, effect.move)) ? 1 : 0;
-        return { run: engine.patch(run, { temps: { VAR_0x8004: chosen, VAR_RESULT: result } }), pendingMoves: [], messageOpen: false };
+        const loc = await this.chooseMon(effect.mode, effect.move, run.temps);
+        // PARTY_NOTHING_CHOSEN = 255; PC_MON_CHOSEN (0xFE) con la caja y el hueco en VAR_MON_BOX_ID / VAR_MON_BOX_POS.
+        const temps: Record<string, number> = { VAR_0x8004: !loc ? 255 : loc.area === 'party' ? loc.index : PC_MON_CHOSEN, VAR_RESULT: loc ? 1 : 0 };
+        if (loc?.area === 'box') Object.assign(temps, { VAR_MON_BOX_ID: loc.box, VAR_MON_BOX_POS: loc.index });
+        // SELECT_PC_MON_MOVE_TUTOR: MoveTutor_AfterChooseBoxMon enseña el movimiento (VAR_RESULT = si lo aprendió).
+        if (effect.mode === 'move_tutor') temps['VAR_RESULT'] = loc && effect.move ? ((await this.tutorMove(loc, effect.move)) ? 1 : 0) : 0;
+        return { run: engine.patch(run, { temps }), pendingMoves: [], messageOpen: false };
       }
       case 'random_berry': {
         // Script_GiveRandomBerry + giveitem: una baya al azar entre las dos (orden de las bayas).
@@ -499,7 +577,7 @@ export class ScriptRunner {
         if (!item) return { ...same, run: engine.setResult(run, 0) };
         if (!opts.silent) {
           const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
-          await this.presenter.showMessage([`¡Has obtenido ${item.name}!`], { ask: 'none' });
+          await this.presenter.showMessage(textPages('field.obtained_item', { item: item.name }), { ask: 'none' });
           await fanfare;
         }
         return { ...same, run: engine.setResult(run, 1), messageOpen: !opts.silent };
@@ -521,7 +599,7 @@ export class ScriptRunner {
         return { run, pendingMoves: [], messageOpen: false, suspend: true };
       }
       case 'ingame_trade': {
-        await this.inGameTrade(effect.trade, effect.partyIndex);
+        if (effect.mon) await this.inGameTrade(effect.trade, effect.mon);
         return same;
       }
       case 'trade_scene': {
@@ -532,7 +610,7 @@ export class ScriptRunner {
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'name_rater_show': {
-        const result = this.tv.nameRaterShow(effect.previous, effect.partyIndex);
+        const result = effect.mon ? this.tv.nameRaterShow(effect.previous, effect.mon) : 0;
         return { ...same, run: (await this.engineReady()).patch(run, { temps: { VAR_RESULT: result } }) };
       }
       case 'mauville_man': {
@@ -565,13 +643,17 @@ export class ScriptRunner {
       case 'give_mon': {
         // VAR_RESULT: MON_GIVEN_TO_PARTY (0), MON_GIVEN_TO_PC (1) o MON_CANT_GIVE (2).
         const result = await this.giveMon(speciesIdOf(effect.species), effect.level, effect.species);
-        return { ...same, run: (await this.engineReady()).setResult(run, result) };
+        const engine = await this.engineReady();
+        // SendMonToPC: la caja y el hueco del enviado quedan en VAR_MON_BOX_ID / VAR_MON_BOX_POS (para el mote).
+        const boxed = result === 1 ? this.lastBoxedMon : null;
+        const temps = boxed ? { VAR_RESULT: result, VAR_MON_BOX_ID: boxed.box, VAR_MON_BOX_POS: boxed.index } : { VAR_RESULT: result };
+        return { ...same, run: engine.patch(run, { temps }) };
       }
       case 'give_item': {
         const item = await this.addItem(effect.item, effect.quantity);
         if (!item || opts.silent) return same;
         const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
-        await this.presenter.showMessage([`¡Has obtenido ${item.name}!`], { ask: 'none' });
+        await this.presenter.showMessage(textPages('field.obtained_item', { item: item.name }), { ask: 'none' });
         await fanfare;
         return { ...same, messageOpen: true };
       }
@@ -581,9 +663,17 @@ export class ScriptRunner {
         const config = await this.gameConfig();
         const starters = effect.species;
         if (starters.length === 0) return same;
-        const names = await Promise.all(starters.map((s) => this.repository.getSpecies(SpeciesId(speciesIdOf(s))).then((sp) => sp.name).catch(() => speciesIdOf(s))));
-        await this.ensureVisible();
-        const index = await this.presenter.choose('¿Qué Pokémon eliges?', names);
+        const options = await Promise.all(starters.map((s) => this.repository.getSpecies(SpeciesId(speciesIdOf(s)))
+          .then((sp) => ({ speciesId: sp.id as string, name: sp.name, category: sp.category ?? '' }))
+          .catch(() => ({ speciesId: speciesIdOf(s), name: speciesIdOf(s), category: '' }))));
+        // La pantalla de la mochila tapa el mapa: no se vuelve a ver el mapa (sigue fundido a negro
+        // tras fadescreen) hasta después del combate.
+        let index: number;
+        if (this.presenter.chooseStarter) index = await this.presenter.chooseStarter(options);
+        else {
+          await this.ensureVisible();
+          index = await this.presenter.choose(text('gText_ChoosePokemon'), options.map((o) => o.name));
+        }
         const chosen = starters[index] ?? starters[0] ?? '';
         if (config.vars.starterMon) this.session.player = this.session.requirePlayer().setVar(config.vars.starterMon, index);
         await this.giveMon(speciesIdOf(chosen), config.starterLevel);
@@ -620,7 +710,7 @@ export class ScriptRunner {
         await this.ensureVisible();
         this.session.pendingTrainerBattle = { trainerId: effect.trainer, after: effect.after };
         this.session.suspendedScript = run;
-        const started = await this.startTrainerBattle({ ...trainer, defeatText: effect.defeat ? effect.defeat.join('\n') : null });
+        const started = await this.startTrainerBattle({ ...trainer, doubleBattle: trainer.doubleBattle || effect.double === true, defeatText: effect.defeat ? effect.defeat.join('\n') : null });
         if (!started) {
           this.session.pendingTrainerBattle = null;
           this.session.suspendedScript = null;
@@ -710,7 +800,7 @@ export class ScriptRunner {
         if (!item || opts.silent) return same;
         const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
         const name = this.session.requirePlayer().data.name;
-        await this.presenter.showMessage([`¡${name} ha encontrado ${effect.quantity > 1 ? `${effect.quantity} ` : ''}${item.name}!`], { ask: 'none' });
+        await this.presenter.showMessage(textPages(effect.quantity > 1 ? 'field.found_items' : 'STRINGID_XFOUNDONEY', { B_ATK_NAME_WITH_PREFIX: name, B_LAST_ITEM: item.name, name, quantity: effect.quantity, item: item.name }), { ask: 'none' });
         await fanfare;
         return { ...same, messageOpen: true };
       }
@@ -755,9 +845,9 @@ export class ScriptRunner {
         const records = this.session.requirePlayer().data.berryCrushRecords ?? [];
         const rows = [0, 1, 2, 3].map((i) => {
           const speed = records[i] ?? 0;
-          return { label: `${i + 2} JUGADORES`, value: `${(speed / 100).toFixed(2)} veces/s` };
+          return { label: text('berry_crush.players', { count: i + 2 }), value: text('berry_crush.speed', { speed: (speed / 100).toFixed(2) }) };
         });
-        await this.presenter.chooseFromList({ title: 'MACHACA BAYAS: VELOCIDAD', rows, cancellable: true });
+        await this.presenter.chooseFromList({ title: text('berry_crush.rankings_title'), rows, cancellable: true });
         return same;
       }
       case 'walda_naming': {
@@ -767,7 +857,7 @@ export class ScriptRunner {
         const config = await this.gameConfig();
         const player = this.session.requirePlayer();
         const current = player.data.walda ?? { phrase: '', colors: [0, 0] as const, iconId: 0, patternId: 0, unlocked: false };
-        const input = opts.silent ? '' : await this.presenter.askText('', { initial: current.phrase, maxLength: config.wallpapers.walda.length });
+        const input = opts.silent ? '' : await this.presenter.askText('', { initial: current.phrase, maxLength: config.wallpapers.walda.length, naming: { kind: 'walda' } });
         let result = waldaPhraseInput(current.phrase, input);
         let phrase = current.phrase;
         if (result === 2) {
@@ -806,10 +896,23 @@ export class ScriptRunner {
         if (messageOpen) await this.presenter.closeMessage();
         await this.ensureVisible();
         // ChangePokemonNicknameWithCallback: el mote anterior queda en STR_VAR_3.
-        const before = this.session.requirePlayer().data.party[effect.partyIndex ?? this.session.requirePlayer().data.party.length - 1];
+        // Sin Pokémon elegido, el último del equipo (Common_EventScript_GetGiftMonPartySlot).
+        const party = this.session.requirePlayer().data.party;
+        const target: StorageLoc = effect.mon ?? { area: 'party', index: party.length - 1 };
+        const before = Storage.monAt(this.session.requirePlayer(), target);
         const previous = before ? before.nickname ?? this.speciesName(before.speciesId) : '';
-        await this.renameMon(effect.partyIndex);
+        await this.renameMon(target);
         return { run: (await this.engineReady()).patch(run, { strVars: { 2: previous } }), pendingMoves: [], messageOpen: false };
+      }
+      case 'daycare': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        // Los specials con menú o escena cierran antes el mensaje abierto.
+        if (messageOpen && (effect.special === 'ShowDaycareLevelMenu' || effect.special === 'EggHatch')) await this.presenter.closeMessage();
+        const outcome = await this.daycare.run(effect.special, run.temps, effect.resultVar);
+        const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
+        const closed = effect.special === 'ShowDaycareLevelMenu' || effect.special === 'EggHatch';
+        return { run: patched, pendingMoves: [], messageOpen: closed ? false : messageOpen };
       }
       case 'tv': {
         if (opts.silent) return same;
@@ -910,9 +1013,12 @@ export class ScriptRunner {
         await this.pendingFanfare;
         this.pendingFanfare = null;
         return;
-      case 'cry':
-        if (id) this.pendingCry = this.audio.playCry(id);
+      case 'cry': {
+        // playmoncry VAR_x: la variable tiene el número de especie (nacional), no su nombre.
+        const species = id && /^\d+$/.test(id) ? [...this.speciesNumbers].find(([, n]) => n === Number(id))?.[0] ?? null : id;
+        if (species) this.pendingCry = this.audio.playCry(species);
         return;
+      }
       case 'wait_cry':
         await this.pendingCry;
         this.pendingCry = null;
@@ -1191,28 +1297,65 @@ export class ScriptRunner {
   /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
   evolution: { learnMove(uid: PokemonUid, moveId: MoveId): Promise<void> } | null = null;
   private lastTrade: { sent: string; received: string } | null = null;
+  /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
+  private lastBoxedMon: { box: number; index: number } | null = null;
 
-  /** Tutor de movimientos (SELECT_PC_MON_MOVE_TUTOR): solo si la especie puede aprenderlo. */
-  private async tutorMove(partyIndex: number, moveConstant: string): Promise<boolean> {
-    const mon = this.session.requirePlayer().data.party[partyIndex];
+  /** Tutor de movimientos (SELECT_PC_MON_MOVE_TUTOR, CanTeachMoveBoxMon): solo si la especie puede aprenderlo. */
+  private async tutorMove(loc: StorageLoc, moveConstant: string): Promise<boolean> {
+    const mon = Storage.monAt(this.session.requirePlayer(), loc);
     if (!mon || !this.evolution) return false;
     const moveId = MoveId(moveConstant.replace(/^MOVE_/, '').toLowerCase());
     const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
     const name = mon.nickname ?? this.speciesName(mon.speciesId);
-    if (!species?.teachableMoves?.includes(moveId) || mon.moves.some((m) => m.moveId === moveId)) {
-      await this.presenter.showMessage([`${name} no puede aprender ese movimiento.`], { ask: 'none' });
+    if (mon.isEgg || !species?.teachableMoves?.includes(moveId) || mon.moves.some((m) => m.moveId === moveId)) {
+      await this.presenter.showMessage(textPages('gText_PkmnCantLearnMove', { STR_VAR_1: name, STR_VAR_2: moveConstant.replace(/^MOVE_/, '').replace(/_/g, ' ') }), { ask: 'none' });
       await this.presenter.closeMessage();
       return false;
     }
     await this.evolution.learnMove(mon.uid, moveId);
-    return this.session.requirePlayer().data.party[partyIndex]?.moves.some((m) => m.moveId === moveId) ?? false;
+    const after = Storage.findMon(this.session.requirePlayer(), mon.uid);
+    return (after && Storage.monAt(this.session.requirePlayer(), after)?.moves.some((m) => m.moveId === moveId)) ?? false;
+  }
+
+  /**
+   * chooseboxmon (OW_CHOOSE_FROM_PC_AND_PARTY): con la pantalla de las cajas se elige del equipo o del PC; sin
+   * ella, de una lista del equipo. Los no válidos para el modo salen translúcidos (y en la guardería no se eligen).
+   */
+  private async chooseMon(mode: 'normal' | 'trade' | 'move_tutor' | 'daycare', move: string | null, temps: Readonly<Record<string, number>>): Promise<StorageLoc | null> {
+    const moveId = move ? MoveId(move.replace(/^MOVE_/, '').toLowerCase()) : null;
+    const player = this.session.requirePlayer();
+    // Los filtros de chooseboxmon.c, calculados antes de abrir (la pantalla los pide sin esperar).
+    const excluded = new Set<string>();
+    if (mode !== 'normal') {
+      const all = [...player.data.party, ...Array.from({ length: Storage.TOTAL_BOXES }, (_, b) => Storage.boxContents(player, b)).flat()];
+      for (const mon of all) {
+        let invalid = false;
+        if (mode === 'daycare') invalid = !!mon.isEgg;
+        else if (mode === 'trade') invalid = !!mon.isEgg || (this.speciesNumbers.get(mon.speciesId as string) ?? -1) !== (temps['VAR_0x8009'] ?? -2);
+        else if (moveId) {
+          const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
+          invalid = !!mon.isEgg || mon.moves.some((m) => m.moveId === moveId) || !species?.teachableMoves?.includes(moveId);
+        }
+        if (invalid) excluded.add(mon.uid as string);
+      }
+    }
+    if (this.presenter.runPokemonStorage) {
+      const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers };
+      return new PokemonStorageFlow(deps).chooseMon((mon) => excluded.has(mon.uid as string), mode === 'daycare');
+    }
+    const party = player.data.party;
+    const names = party.map((m) => `${m.nickname ?? this.speciesName(m.speciesId)} ${text('ui.level', { level: m.level })}`);
+    const index = names.length === 0 ? -1 : await this.presenter.choose(text('gText_ChoosePokemon'), names, { cancellable: true });
+    const chosen = party[index];
+    if (!chosen || (mode === 'daycare' && excluded.has(chosen.uid as string))) return null;
+    return { area: 'party', index };
   }
 
   /** CreateInGameTradePokemon (trade.c): el Pokémon del intercambio, al nivel del que se da. */
-  private async inGameTrade(tradeIndex: number, partyIndex: number): Promise<void> {
+  private async inGameTrade(tradeIndex: number, loc: StorageLoc): Promise<void> {
     const trade = (await this.gameConfig()).inGameTrades[tradeIndex];
     let player = this.session.requirePlayer();
-    const given = player.data.party[partyIndex];
+    const given = Storage.monAt(player, loc);
     if (!trade || !given) return;
     const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(trade.species)), this.repository.getAllMoves()]);
     const created = this.factory.create(
@@ -1227,10 +1370,8 @@ export class ScriptRunner {
       met: { level: given.level, mapSection: 'METLOC_IN_GAME_TRADE' },
       condition: { cool: trade.conditions[0] ?? 0, beauty: trade.conditions[1] ?? 0, cute: trade.conditions[2] ?? 0, smart: trade.conditions[3] ?? 0, tough: trade.conditions[4] ?? 0, sheen: trade.sheen },
     };
-    const party = player.data.party.map((m, i) => PokemonInstance.create(i === partyIndex ? received : m));
-    const updated = player.withParty(party);
-    if (!updated.ok) return;
-    player = markCaught(updated.value, trade.species);
+    // El recibido ocupa el hueco del que se da, en el equipo o en la caja.
+    player = markCaught(Storage.replaceMonAt(player, loc, received), await pokedexId(this.repository, trade.species));
     this.session.player = player.incrementStat('pokemon_trades');
     this.lastTrade = { sent: given.speciesId, received: trade.species };
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
@@ -1325,7 +1466,7 @@ export class ScriptRunner {
     } else if (player.inventory.quantityOf(itemId) <= 0) {
       return err(domainError('item.not_owned', 'No tienes ese objeto.'));
     }
-    await this.presenter.showMessage([`${player.data.name} usó ${itemName}.`], { ask: 'none' });
+    await this.presenter.showMessage(textPages('gText_PlayerUsedVar2', { PLAYER: player.data.name, STR_VAR_2: itemName }), { ask: 'none' });
     await this.presenter.closeMessage();
     await this.escapeWarp(escape, await this.gameConfig());
     return ok(undefined);
@@ -1390,10 +1531,17 @@ export class ScriptRunner {
       }
       case 'FIELD_MOVE_FLY': {
         if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
-        const destinations = config.field.flyDestinations.filter((d) => player.hasFlag(d.visitedFlag));
-        if (destinations.length === 0) return cantUse;
-        const choice = await this.presenter.chooseFromList({ title: '¿Adónde quieres volar?', rows: destinations.map((d) => ({ label: d.name })), cancellable: true });
-        const destination = destinations[choice];
+        if (!config.field.flyDestinations.some((d) => player.hasFlag(d.visitedFlag))) return cantUse;
+        // Mapa de Vuelo del original (CB2_OpenFlyMap): todos los destinos, los no visitados en gris.
+        if (!this.presenter.chooseFlyDestination) return cantUse;
+        const view = await new PokenavService(this.session, this.repository, this.random, this.events).regionMap().catch(() => null);
+        if (!view) return cantUse;
+        const all = config.field.flyDestinations;
+        const choice = await this.presenter.chooseFlyDestination({
+          view,
+          destinations: all.map((d) => ({ name: d.name, section: d.section ?? '', visited: player.hasFlag(d.visitedFlag) })),
+        });
+        const destination = all[choice] && player.hasFlag(all[choice].visitedFlag) ? all[choice] : undefined;
         if (!destination) return ok(undefined);
         const cry = this.audio.playCry(mon.speciesId);
         await this.presenter.showFieldMoveMon(mon.speciesId);
@@ -1417,7 +1565,7 @@ export class ScriptRunner {
         const method = encounterMethodHere(player, map);
         const encounter = method ? this.overworld.rollEncounter(player, map, method, this.random, { guaranteed: true }) : null;
         if (!encounter) return runScript(scripts.sweetScentFail);
-        await this.presenter.showMessage([`${name} usó DULCE AROMA.`], { ask: 'none' });
+        await this.presenter.showMessage(textPages('field.used_sweet_scent', { name }), { ask: 'none' });
         await this.presenter.closeMessage();
         await this.startBattle(encounter, { canEscape: true });
         return ok(undefined);
@@ -1430,7 +1578,7 @@ export class ScriptRunner {
         let index = targetIndex;
         if (index === null) {
           const party = player.data.party;
-          index = await this.presenter.choose('¿A quién curar?', party.map((p) => `${p.nickname ?? this.speciesName(p.speciesId)} ${p.currentHp}/${p.stats.hp}`), { cancellable: true });
+          index = await this.presenter.choose(text('gText_UseOnWhichPokemon'), party.map((p) => `${p.nickname ?? this.speciesName(p.speciesId)} ${p.currentHp}/${p.stats.hp}`), { cancellable: true });
         }
         const target = player.data.party[index];
         if (index < 0 || !target) return ok(undefined);
@@ -1441,7 +1589,7 @@ export class ScriptRunner {
         if (!updated.ok) return updated;
         this.session.player = updated.value;
         this.events.publish({ type: 'party.changed', party: updated.value.data.party });
-        await this.presenter.showMessage([`${target.nickname ?? this.speciesName(target.speciesId)} recuperó ${healed} PS.`], { ask: 'none' });
+        await this.presenter.showMessage(textPages('gText_PkmnHPRestoredByVar2', { STR_VAR_1: target.nickname ?? this.speciesName(target.speciesId), STR_VAR_2: healed }), { ask: 'none' });
         await this.presenter.closeMessage();
         return ok(undefined);
       }
@@ -1458,19 +1606,15 @@ export class ScriptRunner {
     await this.presenter.fadeIn(250);
   }
 
-  /** Pantalla de mote (special ChangePokemonNickname). Vacío = sin mote. */
-  private async renameMon(partyIndex: number | null): Promise<void> {
-    const player = this.session.requirePlayer();
-    const party = player.data.party;
-    const index = partyIndex ?? party.length - 1;
-    const mon = party[index];
+  /** Pantalla de mote (special ChangePokemonNickname): del equipo o, con PC_MON_CHOSEN, de la caja. */
+  private async renameMon(loc: StorageLoc): Promise<void> {
+    const mon = Storage.monAt(this.session.requirePlayer(), loc);
     if (!mon) return;
     const speciesName = (await this.repository.getSpecies(mon.speciesId).catch(() => null))?.name ?? this.speciesName(mon.speciesId);
-    const typed = (await this.presenter.askText(`Mote para ${speciesName}`, { initial: mon.nickname ?? speciesName, maxLength: NICKNAME_LENGTH })).trim();
+    // sMonNamingScreenTemplate: empieza vacía; dejarla vacía mantiene el nombre de la especie.
+    const typed = (await this.presenter.askText('', { initial: '', maxLength: NICKNAME_LENGTH, naming: { kind: 'mon', speciesId: mon.speciesId, speciesName: speciesName.toUpperCase(), gender: mon.gender } })).trim();
     const nickname = typed === '' || typed === speciesName ? null : typed.slice(0, NICKNAME_LENGTH);
-    const updated = party.map((p, i) => PokemonInstance.create(i === index ? { ...p, nickname } : p));
-    const result = player.withParty(updated);
-    if (result.ok) this.session.player = result.value;
+    this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, { ...mon, nickname });
   }
 
   // ------------------------------------------------------------ utilidades
@@ -1683,14 +1827,15 @@ export class ScriptRunner {
       // Common_EventScript_TransferredToPC lee la caja y la especie de estas variables.
       const boxVar = (await this.gameConfig()).vars.pcBoxToSendMon;
       this.session.player = boxVar ? stored.value.player.setVar(boxVar, stored.value.box) : stored.value.player;
+      this.lastBoxedMon = { box: stored.value.box, index: stored.value.index };
       this.session.transferredSpecies = speciesConstant;
       given = 1;
     }
     const updated = this.session.requirePlayer();
     this.session.player = updated.with({
       pokedex: {
-        seen: [...new Set([...updated.data.pokedex.seen, species.id])],
-        caught: [...new Set([...updated.data.pokedex.caught, species.id])],
+        seen: [...new Set([...updated.data.pokedex.seen, pokedexSpeciesId(species)])],
+        caught: [...new Set([...updated.data.pokedex.caught, pokedexSpeciesId(species)])],
       },
     });
     return given;
@@ -1713,8 +1858,13 @@ export class ScriptRunner {
     await this.presenter.fadeOut(250);
     const effective = await this.prepareMap(map);
     await this.presenter.showMap(effective, this.session.requirePlayer());
+    // ON_WARP_INTO_MAP_TABLE del mapa nuevo antes de verlo (p. ej. girar al jugador hacia el profesor).
+    // El mapa ya está dibujado (aún en negro), así que los giros y movimientos se le pasan a la escena.
+    const scripts = (await this.load()).mapScripts[map.id];
+    const entry = scripts ? this.firstMatching(scripts.onWarpInto) : null;
+    if (entry) await this.execute(entry.script, null, { silent: false });
     await this.presenter.fadeIn(250);
-    this.events.publish({ type: 'map.changed', from, to: map.id, position: player.position.toJSON(), facing: player.facing, via: 'warp' });
+    this.events.publish({ type: 'map.changed', from, to: map.id, position: player.position.toJSON(), facing: this.session.requirePlayer().facing, via: 'warp' });
   }
 
   /** El pipeline ya traduce MAP_* a ids de mapa; si el mapa no está exportado, getMap falla. */

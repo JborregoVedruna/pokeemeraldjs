@@ -1,3 +1,4 @@
+import { text as tr } from '@pokejs/core';
 import type { PokenavView } from '@pokejs/core';
 import { pickFromList } from './CursorList';
 import { FONT, MENU_DEPTH, SMALL, background, destroyAll, frame, lightText, text, textureKey, type MenuContext } from './ui';
@@ -12,8 +13,8 @@ export const runPokenav = async (ctx: MenuContext): Promise<void> => {
   if (!view) return;
   let index = 0;
   for (;;) {
-    const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, 'POKéNAV')];
-    const picked = await pickFromList(ctx, ['MAPA DE HOENN', 'MATCH CALL', 'APAGAR'], { x: 60, y: 40, width: 120, rowHeight: 18, initial: index });
+    const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, tr('gText_MenuOptionPokenav'))];
+    const picked = await pickFromList(ctx, [tr('pokenav.hoenn_map'), tr('pokenav.match_call'), tr('pokenav.switch_off')], { x: 60, y: 40, width: 120, rowHeight: 18, initial: index });
     destroyAll(o);
     if (typeof picked !== 'number' || picked < 0 || picked === 2) return;
     index = picked;
@@ -52,11 +53,11 @@ const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<void> => 
   const { scene } = ctx;
   let index = 0;
   for (;;) {
-    const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, 'MATCH CALL'), frame(scene, 4, 22, 232, 104)];
+    const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, tr('pokenav.match_call')), frame(scene, 4, 22, 232, 104)];
     const detail = text(scene, 12, 132, '', { ...SMALL, color: '#f8f8f8' }, MENU_DEPTH + 2);
     o.push(detail);
     if (view.contacts.length === 0) {
-      o.push(text(scene, 12, 30, 'No hay contactos.', FONT, MENU_DEPTH + 2));
+      o.push(text(scene, 12, 30, tr('pokenav.no_contacts'), FONT, MENU_DEPTH + 2));
       await ctx.input.next(['a', 'b']);
       destroyAll(o);
       return;
@@ -76,12 +77,12 @@ const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<void> => 
     const contact = view.contacts[picked];
     if (!contact) continue;
     if (ctx.app.session.mode !== 'overworld') {
-      await ctx.say('Ahora no se puede llamar.');
+      await ctx.say(tr('pokenav.cant_call'));
       destroyAll(o);
       continue;
     }
     const pages = await ctx.app.pokenav.call(contact.id);
-    await ctx.say(`Llamando a ${contact.name}…`);
+    await ctx.say(tr('pokenav.calling', { name: contact.name }));
     for (const page of pages.length > 0 ? pages : ['…']) await ctx.say(page);
     destroyAll(o);
   }

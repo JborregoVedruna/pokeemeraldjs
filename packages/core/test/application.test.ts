@@ -47,9 +47,10 @@ const noopRenderer: IRendererPort = {
   openPokenav: async () => {
     shown.push('pokenav');
   },
-  askText: async (prompt, { initial }) => {
-    shown.push(`name:${prompt}`);
-    return initial === 'Zigzagoon' ? 'Ziggy' : initial;
+  // La pantalla de nombre del original empieza vacía; la especie llega en `naming`.
+  askText: async (prompt, { initial, naming }) => {
+    shown.push(naming?.kind === 'mon' ? `name:${naming.speciesName}` : `name:${prompt}`);
+    return naming?.kind === 'mon' && naming.speciesId === 'zigzagoon' ? 'Ziggy' : initial;
   },
   moveObject: async (target, steps) => {
     shown.push(`move:${String(target)}:${steps.length}`);
@@ -408,7 +409,7 @@ describe('Aplicación', () => {
     app.session.player = p.moveTo(p.mapId, TilePosition.of(boy.at.x + 1, boy.at.y), 'left');
     expect((await app.commands.dispatch({ type: 'player.interact' })).ok).toBe(true);
     expect(heard).toEqual(['music:mus_help', 'se:se_pin', 'fanfare:mus_obtain_item', 'music:mus_route101']);
-    expect(shown).toContain('name:Mote para Zigzagoon');
+    expect(shown).toContain('name:ZIGZAGOON');
     expect(app.queries.player()?.party[0]?.nickname).toBe('Ziggy');
   });
 

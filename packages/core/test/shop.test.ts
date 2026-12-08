@@ -89,7 +89,8 @@ describe('MartFlow (diálogo de la tienda)', () => {
     expect(player.inventory.quantityOf(POKE_BALL.id)).toBe(10);
     expect(player.inventory.quantityOf(PREMIER.id)).toBe(1);
     expect(sounds).toEqual(['se_shop']);
-    expect(said.some((s) => s.includes('Premier Ball'))).toBe(true);
+    // gText_ThrowInPremierBall (o su texto, si se han cargado los textos del juego).
+    expect(said.some((s) => /premier ?balls?/i.test(s))).toBe(true);
   });
 
   it('VENDER: vende de la mochila', async () => {

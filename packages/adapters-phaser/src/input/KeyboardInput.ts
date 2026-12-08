@@ -11,8 +11,8 @@ export type InputSource = 'keyboard' | 'pad';
 /**
  * Entrada del mapa (driving side): teclado + mando virtual -> GameCommand.
  * Mantener pulsado = pasos continuos; un toque corto también cuenta (se guarda
- * hasta que el motor puede procesarlo). Teclas en `KeyMap.ts` (flechas o WASD,
- * A, B, START, SELECT); B mantenido o Mayús = correr.
+ * hasta que el motor puede procesarlo). Teclas en `KeyMap.ts` (configurables en
+ * OPCIONES); B mantenido = correr, como en el original.
  */
 export class KeyboardInput {
   private readonly keys: BoundKeys | null;
@@ -70,7 +70,7 @@ export class KeyboardInput {
     }
   }
 
-  /** Correr: B mantenido (teclado o mando), como en el original, o Mayús. */
+  /** Correr: B mantenido (teclado o mando), como en el original. */
   private isRunning(): boolean {
     return (this.keys?.isDown('b') ?? false) || (this.keys?.isRunHeld() ?? false) || (this.pad?.isDown('b') ?? false);
   }

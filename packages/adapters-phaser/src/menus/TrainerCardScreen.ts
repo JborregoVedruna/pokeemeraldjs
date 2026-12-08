@@ -1,3 +1,4 @@
+import { text as tr } from '@pokejs/core';
 import { PlayerState, pokedexSummary, trainerStars } from '@pokejs/core';
 import { FONT, MENU_DEPTH, background, destroyAll, formatPlayTime, lightText, text, type MenuContext } from './ui';
 
@@ -28,17 +29,17 @@ export const runTrainerCard = async (ctx: MenuContext): Promise<void> => {
     g.fillStyle(color).fillRoundedRect(12, 12, 216, 136, 7);
     g.fillStyle(0xf8f8f0).fillRoundedRect(20, 30, 200, back ? 110 : 76, 4);
     o.push(g);
-    o.push(lightText(scene, 20, 16, 'FICHA DE ENTRENADOR', 9), lightText(scene, 220, 16, '★'.repeat(stars), 9).setOrigin(1, 0));
+    o.push(lightText(scene, 20, 16, tr('card.title'), 9), lightText(scene, 220, 16, '★'.repeat(stars), 9).setOrigin(1, 0));
     const row = (y: number, label: string, value: string) =>
       o.push(text(scene, 28, y, label, FONT, MENU_DEPTH + 2), text(scene, 212, y, value, FONT, MENU_DEPTH + 2).setOrigin(1, 0));
     if (!back) {
-      row(36, `NOMBRE: ${data.name}`, `ID Nº${String(data.trainerId % 65536).padStart(5, '0')}`);
-      row(52, 'DINERO', `${data.money.toLocaleString('es-ES')}₽`);
+      row(36, `${tr('gText_TrainerCardName')}${data.name}`, tr('card.id', { id: String(data.trainerId % 65536).padStart(5, '0') }));
+      row(52, tr('card.money'), tr('ui.money', { amount: data.money }));
       if (config.flags.pokedex && state.hasFlag(config.flags.pokedex)) {
         const national = !!config.pokedex.nationalFlag && state.hasFlag(config.pokedex.nationalFlag);
-        row(66, 'POKéDEX', String(national ? dex.national.caught : dex.regional.caught));
+        row(66, tr('gText_Pokedex'), String(national ? dex.national.caught : dex.regional.caught));
       }
-      row(80, 'TIEMPO', formatPlayTime(ctx.app.queries.playTimeMs()));
+      row(80, tr('gText_Time'), formatPlayTime(ctx.app.queries.playTimeMs()));
       // Medallas: ocho huecos.
       const badges = scene.add.graphics().setDepth(MENU_DEPTH + 2).setScrollFactor(0);
       config.flags.badges.forEach((flag, i) => {
@@ -50,12 +51,12 @@ export const runTrainerCard = async (ctx: MenuContext): Promise<void> => {
     } else {
       const stat = (k: Parameters<PlayerState['stat']>[0]) => String(state.stat(k));
       row(36, data.name, '');
-      row(50, 'SALÓN DE LA FAMA', config.flags.gameClear && state.hasFlag(config.flags.gameClear) ? 'SÍ' : '---');
-      row(64, 'PASOS', stat('steps'));
-      row(78, 'COMBATES', stat('total_battles'));
-      row(92, 'CONTRA ENTRENAD.', stat('trainer_battles'));
-      row(106, 'CAPTURAS', stat('pokemon_captures'));
-      row(120, 'COMB. CABLE', '0');
+      row(50, tr('card.hall_of_fame'), config.flags.gameClear && state.hasFlag(config.flags.gameClear) ? tr('card.yes') : '---');
+      row(64, tr('card.steps'), stat('steps'));
+      row(78, tr('card.battles'), stat('total_battles'));
+      row(92, tr('card.trainer_battles'), stat('trainer_battles'));
+      row(106, tr('card.captures'), stat('pokemon_captures'));
+      row(120, tr('card.link_battles'), '0');
     }
     objects = o;
   };

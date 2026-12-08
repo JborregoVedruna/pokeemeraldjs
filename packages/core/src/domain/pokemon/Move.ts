@@ -55,6 +55,16 @@ export interface Move {
   readonly secondaryEffects: readonly MoveEffect[];
   readonly flags: MoveFlags;
   readonly description: string;
+  /** Golpes fijos por uso (Doble Patada 2, Triple Patada 3…). */
+  readonly strikeCount?: number;
+  /** De 2 a 5 golpes (Ataque Furia, Doble Bofetón…). */
+  readonly multiHit?: boolean;
+  /**
+   * Marcas de gMovesInfo que valen TRUE, con su nombre del original: ignoresSubstitute, minimizeDoubleDamage,
+   * damagesAirborne, damagesUnderground, damagesUnderwater, thawsUser, alwaysCriticalHit, healingMove, powderMove,
+   * ballisticMove, windMove, slicingMove, ignoresKingsRock, skyBattleBanned…
+   */
+  readonly traits?: readonly string[];
 }
 
 /** Ranura de movimiento dentro de un Pokémon concreto. */

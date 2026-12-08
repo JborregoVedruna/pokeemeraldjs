@@ -102,6 +102,11 @@ export class SongPlayer {
     return this.finished;
   }
 
+  /** Duración de una pasada de la canción (hasta su último evento), en segundos. */
+  get lengthSeconds(): number {
+    return this.events[this.events.length - 1]?.time ?? 0;
+  }
+
   start(): this {
     this.startAt = this.synth.context.currentTime + 0.05;
     this.timer = setInterval(() => this.schedule(), TICK_MS);
@@ -327,8 +332,9 @@ export class M4aSynth {
 
   async playCry(species: string, destination: AudioNode): Promise<void> {
     const bank = await this.loadBank();
-    if (!bank.cries.includes(species)) return;
-    const buffer = await this.decode(`cries/${species}.wav`);
+    const cry = bank.cryAliases?.[species] ?? species;
+    if (!bank.cries.includes(cry)) return;
+    const buffer = await this.decode(`cries/${cry}.wav`);
     if (!buffer) return;
     const source = this.context.createBufferSource();
     source.buffer = buffer;

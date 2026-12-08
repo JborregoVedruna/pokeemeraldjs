@@ -14,6 +14,7 @@ export const loadDomainServices = async (
 ): Promise<{ services: DomainServices; catalog: BattleCatalog }> => {
   const [species, moves, typeChart] = await Promise.all([data.getAllSpecies(), data.getAllMoves(), data.getTypeChart()]);
   const items = await data.getAllItems().catch(() => new Map<string, Item>());
-  const catalog: BattleCatalog = { species, moves, items, typeChart };
+  const abilities = data.getAllAbilities ? await data.getAllAbilities().catch(() => undefined) : undefined;
+  const catalog: BattleCatalog = { species, moves, items, typeChart, ...(abilities ? { abilities } : {}) };
   return { services: createDomainServices(catalog, random), catalog };
 };

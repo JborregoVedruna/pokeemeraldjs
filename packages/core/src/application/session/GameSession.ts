@@ -1,4 +1,5 @@
 import type { BattleState } from '../../domain/battle/BattleTypes';
+import { battleEnvironment, type BattleEnvironment } from '../../domain/battle/BattleEnvironment';
 import type { GameMenu } from '../../domain/events/DomainEvent';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/ScriptEngine';
@@ -57,7 +58,8 @@ export class GameSession {
   /** Script en pausa esperando a que termine algo externo (un combate). */
   suspendedScript: ScriptRun | null = null;
   /** Combate de entrenador en curso lanzado por un script: qué hacer con el script si se gana. */
-  pendingTrainerBattle: { readonly trainerId: string; readonly after: TrainerBattleAfter } | null = null;
+  /** `secondTrainerId`: el otro entrenador de un combate contra dos que vieron al jugador a la vez. */
+  pendingTrainerBattle: { readonly trainerId: string; readonly after: TrainerBattleAfter; readonly secondTrainerId?: string } | null = null;
 
   requirePlayer(): PlayerState {
     if (!this.player) throw new Error('No hay partida en curso');
@@ -80,6 +82,21 @@ export class GameSession {
       return { regionMapSection: map.data.regionMapSection, mapWidth: 1, mapHeight: 1, x: 0, y: 0 };
     }
     return this.lastOutdoor;
+  }
+
+  /** Fondo del combate que empieza ahora (por la casilla del jugador, el mapa y el rival). */
+  battleEnvironment(trainerClass: string | null = null, legendary: string | null = null): BattleEnvironment {
+    const map = this.currentMap;
+    const player = this.player;
+    const behavior = map && player ? map.tileAt(player.position).behavior : 'normal';
+    return battleEnvironment({
+      behavior,
+      surfing: player?.data.movementMode === 'surf',
+      trainerClass,
+      legendary,
+      ...(map?.data.mapType ? { mapType: map.data.mapType } : {}),
+      ...(map?.data.battleScene ? { battleScene: map.data.battleScene } : {}),
+    });
   }
 
   requireMap(): WorldMap {

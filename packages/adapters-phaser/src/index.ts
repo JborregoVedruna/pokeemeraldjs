@@ -1,3 +1,4 @@
+import './text';
 export * from './constants';
 export * from './createPhaserGame';
 export * from './adapters/PhaserRenderer';

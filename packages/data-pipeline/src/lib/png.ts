@@ -98,7 +98,9 @@ export const repalette = (file: Buffer, palette: readonly Rgb[]): Buffer => {
 export const decodeIndexed = (file: Buffer): { header: PngHeader; pixels: Uint8Array } => {
   const chunks = readChunks(file);
   const header = readHeader(chunks);
-  if (header.colorType !== 3 || header.interlace !== 0) {
+  // Indexados, o en escala de grises (algunos tiles del original: el gris 0..255 son los índices 0..15).
+  const gray = header.colorType === 0;
+  if ((header.colorType !== 3 && !gray) || header.interlace !== 0) {
     throw new Error(`Solo se admiten PNG indexados no entrelazados (colorType=${header.colorType})`);
   }
   const raw = inflateSync(Buffer.concat(chunks.filter((c) => c.type === 'IDAT').map((c) => c.data)));
@@ -141,7 +143,8 @@ export const decodeIndexed = (file: Buffer): { header: PngHeader; pixels: Uint8A
     for (let x = 0; x < width; x++) {
       const byte = lines[y * stride + Math.floor(x / perByte)] ?? 0;
       const shift = 8 - bitDepth * ((x % perByte) + 1);
-      pixels[y * width + x] = (byte >> shift) & mask;
+      const value = (byte >> shift) & mask;
+      pixels[y * width + x] = gray ? Math.round((value * 15) / mask) : value;
     }
   }
   return { header, pixels };

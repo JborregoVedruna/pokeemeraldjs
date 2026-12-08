@@ -1,5 +1,6 @@
+import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, EasyChatRequest, GameApplication, IAudioPort } from '@pokejs/core';
+import type { BattleCatalog, EasyChatRequest, GameApplication, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -7,10 +8,14 @@ import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
 import { runEasyChat } from '../menus/EasyChatScreen';
+import { chooseBattleItem, runMartSell } from '../menus/BagScreen';
+import { choosePartyInBattle, type BattlePartyRequest } from '../menus/PartyScreen';
+import { runShopBuy } from '../menus/ShopBuyScreen';
+import { runStorage } from '../menus/StorageScreen';
 import { runPokenav } from '../menus/PokenavScreen';
 import { runStartMenu } from '../menus/StartMenu';
 import { runNewGameProfile, runTitle, type NewGameProfile, type TitleChoice } from '../menus/TitleScreen';
-import type { MenuContext } from '../menus/ui';
+import { loadGameStrings, type MenuContext } from '../menus/ui';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -18,7 +23,13 @@ export type MenuRequest =
   | { readonly kind: 'pokenav' }
   | { readonly kind: 'easychat'; readonly request: EasyChatRequest }
   | { readonly kind: 'title' }
-  | { readonly kind: 'newgame' };
+  | { readonly kind: 'newgame' }
+  | { readonly kind: 'starter'; readonly starters: readonly StarterOption[] }
+  | { readonly kind: 'martBuy'; readonly controller: MartBuyController }
+  | { readonly kind: 'martSell'; readonly controller: MartSellController }
+  | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
+  | { readonly kind: 'battleBag' }
+  | { readonly kind: 'storage'; readonly controller: StorageController };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -26,7 +37,13 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
     ? TitleChoice
     : R extends { kind: 'newgame' }
       ? NewGameProfile
-      : void;
+      : R extends { kind: 'starter' }
+        ? number
+        : R extends { kind: 'battleParty' }
+          ? number
+          : R extends { kind: 'battleBag' }
+            ? string | null
+            : void;
 
 export interface MenuSceneData {
   readonly request: MenuRequest;
@@ -38,6 +55,8 @@ export const MENU_BLOCKING_KEY = 'pokejs.menuBlocking';
 
 /** Recuerdo del cursor del menú START entre aperturas. */
 const startCursor = { index: 0 };
+/** Recuerdo del bolsillo y del cursor de la mochila en combate. */
+const battleBagCursor = { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] };
 
 /**
  * Menús dentro del canvas (como en el original): menú START, equipo, mochila, Pokédex,
@@ -127,6 +146,8 @@ export class MenuScene extends Phaser.Scene {
   private async run(): Promise<void> {
     const ctx = this.context();
     let result: unknown;
+    // Textos del original para la interfaz (una sola vez).
+    await loadGameStrings(ctx.app);
     try {
       switch (this.request.kind) {
         case 'start':
@@ -145,10 +166,28 @@ export class MenuScene extends Phaser.Scene {
         case 'newgame':
           result = await runNewGameProfile(ctx);
           break;
+        case 'starter':
+          result = await runStarterChoose(ctx, this.request.starters);
+          break;
+        case 'martBuy':
+          await runShopBuy(ctx, this.request.controller);
+          break;
+        case 'martSell':
+          await runMartSell(ctx, this.request.controller);
+          break;
+        case 'battleParty':
+          result = await choosePartyInBattle(ctx, this.request.request);
+          break;
+        case 'battleBag':
+          result = await chooseBattleItem(ctx, battleBagCursor);
+          break;
+        case 'storage':
+          await runStorage(ctx, this.request.controller);
+          break;
       }
     } catch (e) {
       console.error('[menú]', e);
-      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? { gender: 'male', name: 'BRENDAN' } : this.request.kind === 'title' ? { kind: 'new' } : undefined;
+      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? { gender: 'male', name: 'BRENDAN' } : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : undefined;
     }
     if (this.request.kind === 'start') {
       const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;

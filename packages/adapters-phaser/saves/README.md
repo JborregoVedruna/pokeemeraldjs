@@ -1,0 +1,32 @@
+# Partidas para probar
+
+Partidas guardadas en distintos puntos de la historia para probar sin rejugar. Se cargan en desarrollo con
+`?save=<nombre>` en la URL (por ejemplo `http://localhost:4321/?save=05-gym-roxanne`): el juego se salta el
+título y empieza en ese punto. También se pueden importar desde OPCIONES > IMPORTAR PARTIDA.
+
+El equipo es de nivel 100 con ventaja de tipo contra el siguiente líder (para que los combates no frenen las
+pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
+
+| Partida | Dónde | Equipo (Nv. 100) contra |
+| --- | --- | --- |
+| `01-littleroot` | Villa Raíz, con el inicial ya elegido (salida norte). | Petra (ROCA): swampert, ludicolo, breloom |
+| `02-oldale` | Pueblo Escaso, al llegar desde la Ruta 101. | Petra (ROCA): swampert, ludicolo, breloom |
+| `03-petalburg` | Ciudad Petalia, al entrar (antes de la escena con Blasco). | Petra (ROCA): swampert, ludicolo, breloom |
+| `04-rustboro` | Ciudad Férrica, al llegar desde el Bosque Petalia. | Petra (ROCA): swampert, ludicolo, breloom |
+| `04b-rustboro-mart` | Tienda de Ciudad Férrica, delante del dependiente (para probar comprar y vender). | Petra (ROCA): swampert, ludicolo, breloom |
+| `04c-rustboro-pc` | Centro Pokémon de Ciudad Férrica, delante del PC (para probar las cajas). | Petra (ROCA): swampert, ludicolo, breloom |
+| `04d-route104-twins` | Ruta 104, delante de las gemelas Gina y Mía (combate doble). | Petra (ROCA): swampert, ludicolo, breloom |
+| `05-gym-roxanne` | Gimnasio de Férrica, delante de Petra. | Petra (ROCA): swampert, ludicolo, breloom |
+| `05b-gym-roxanne-pair` | Gimnasio de Férrica, un paso antes de donde te ven a la vez Tommy y Marc (combate contra los dos). | Petra (ROCA): swampert, ludicolo, breloom |
+| `06-dewford` | Pueblo Azuliza, al bajar del barco del señor Briney (tras la Cueva Granito). | Marcial (LUCHA): alakazam, gardevoir, swellow |
+| `07-gym-brawly` | Gimnasio de Azuliza, delante de Marcial. | Marcial (LUCHA): alakazam, gardevoir, swellow |
+| `08-slateport` | Ciudad Portual, al llegar en barco. | Erico (ELÉCTRICO): swampert, camerupt, golem |
+| `09-mauville` | Ciudad Malvalona, al llegar desde la Ruta 110 (antes del combate con Wally). | Erico (ELÉCTRICO): swampert, camerupt, golem |
+| `10-gym-wattson` | Gimnasio de Malvalona, junto a las barreras, antes de Erico. | Erico (ELÉCTRICO): swampert, camerupt, golem |
+| `11-verdanturf` | Pueblo Verdegal (la guardería está en la Ruta 117, al oeste). | Candela (FUEGO): swampert, golem, starmie |
+| `11b-route117-daycare` | Guardería de la Ruta 117, delante de la señora (para probar elegir un Pokémon del equipo o del PC). | Candela (FUEGO): swampert, golem, starmie |
+| `15c-route117-grass` | Hierba alta de la Ruta 117 (FASE 15, efectos de movimientos): starmie con Vuelo, Sustituto, Drenadoras y Protección; swampert con Golpe, Hiper Rayo, Descanso y Contraataque. | Candela (FUEGO): starmie, swampert, golem |
+| `15d-route117-switch` | Hierba alta de la Ruta 117 (FASE 15, tanda 3b): starmie con Ida y Vuelta, Relevo, Espacio Raro y Campo de Hierba; swampert con Transformación, Barrera Espinosa, Anegar y Liofilización. | Candela (FUEGO): starmie, swampert, golem |
+| `15e-route117-abilities` | Hierba alta de la Ruta 117 (FASE 15, tanda 4): starmie con Intimidación y swampert con Llovizna para ver el recuadro de habilidad al salir. | Candela (FUEGO): starmie, swampert, golem |
+
+Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

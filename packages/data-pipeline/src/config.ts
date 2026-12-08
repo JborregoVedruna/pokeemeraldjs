@@ -26,6 +26,9 @@ export const SOURCE_PATHS = {
   speciesInfo: 'src/data/pokemon/species_info.h',
   speciesInfoDir: 'src/data/pokemon/species_info',
   levelUpLearnsets: 'src/data/pokemon/level_up_learnsets',
+  formSpeciesTables: 'src/data/pokemon/form_species_tables.h',
+  formChangeTables: 'src/data/pokemon/form_change_tables.h',
+  eggMoves: 'src/data/pokemon/egg_moves.h',
   experienceTables: 'src/data/pokemon/experience_tables.h',
   movesInfo: 'src/data/moves_info.h',
   /** En expansion la tabla de tipos vive aquí (no en battle_main.c). */
@@ -46,9 +49,6 @@ export type SourcePathKey = keyof typeof SOURCE_PATHS;
 
 /** Alcance inicial de la FASE 2. */
 export const INITIAL_SCOPE = {
-  nationalDexMax: 151,
-  /** Especies extra fuera del rango (iniciales de Hoenn para la escena del profesor). */
-  extraSpecies: ['SPECIES_TREECKO', 'SPECIES_TORCHIC', 'SPECIES_MUDKIP'],
   maps: [
     'InsideOfTruck',
     'LittlerootTown',

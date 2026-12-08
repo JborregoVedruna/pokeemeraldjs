@@ -24,3 +24,4 @@ export * from './gamecorner/SlotMachine';
 export * from './gamecorner/Roulette';
 export * from './storage/Wallpaper';
 export * from './config/Intro';
+export * from './breeding/Daycare';

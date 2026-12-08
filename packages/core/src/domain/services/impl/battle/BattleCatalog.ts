@@ -9,6 +9,8 @@ export interface BattleCatalog {
   readonly moves: ReadonlyMap<string, Move>;
   readonly items: ReadonlyMap<string, Item>;
   readonly typeChart: TypeChart;
+  /** Nombres de las habilidades (textos {B_*_ABILITY}); opcional. */
+  readonly abilities?: ReadonlyMap<string, { readonly name: string }>;
 }
 
 /** Forcejeo: se usa cuando no quedan PP. Sin tipo (no aplica STAB ni tabla de tipos). */

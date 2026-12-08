@@ -1,3 +1,4 @@
+import { monAt, type StorageLoc } from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import { activeShowIndex, addTvShow, tvShowPages, type TvShow } from '../../domain/tv/TvShow';
@@ -111,9 +112,9 @@ export class TvService {
    * TryPutNameRaterShowOnTheAir: si el mote ha cambiado, el Evaluanombres lo comenta en la
    * tele (PutNameRaterShowOnTheAir). VAR_RESULT = TRUE si cambió.
    */
-  nameRaterShow(previousNickname: string, partyIndex: number): number {
+  nameRaterShow(previousNickname: string, loc: StorageLoc): number {
     let player = this.session.requirePlayer();
-    const mon = player.data.party[partyIndex];
+    const mon = monAt(player, loc);
     if (!mon) return 0;
     const nickname = mon.nickname ?? '';
     if (!nickname || nickname === previousNickname) return 0;
