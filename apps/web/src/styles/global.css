@@ -7,11 +7,17 @@
 }
 
 /* Botones del mando táctil: sin selección ni zoom por doble toque. */
-[data-pad] {
+[data-pad],
+[data-fast-toggle] {
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 [data-pad].is-pressed {
   filter: brightness(1.4);
   transform: translateY(1px);
+}
+[data-fast-toggle].is-active {
+  background-color: rgb(251 191 36 / 0.85);
+  color: rgb(15 23 42);
+  opacity: 1;
 }

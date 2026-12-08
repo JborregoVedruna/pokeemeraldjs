@@ -107,3 +107,14 @@ No hay que hacer esa división todavía, pero **todo el código nuevo o que se t
 - En `packages/adapters-phaser/saves/` hay partidas guardadas (JSON) en cada ciudad o pueblo y delante de cada líder de gimnasio, con un equipo de nivel 100 con ventaja de tipo contra el siguiente líder (el equipo de la historia está en la caja 1 del PC). Su índice está en `saves/README.md`.
 - En desarrollo, `?save=<nombre>` en la URL carga esa partida y se salta el título (p. ej. `http://localhost:4321/?save=05-gym-roxanne`); `window.pokejsSaves` lista las que hay.
 - Para probar algo, empieza desde la partida más cercana en vez de rejugar la historia. Al hacer una fase de historia nueva, añade sus partidas (al llegar a cada ciudad y delante de cada líder o evento importante).
+
+---
+
+### 8. EXTRAS PROPIOS DEL JUEGO (PROHIBIDO BORRAR)
+**Regla obligatoria e inamovible:** Todas las funcionalidades y mejoras extra añadidas por el usuario en el juego que no formen parte de `pokeemerald-expansion` **no se borrarán nunca** y deberán estar presentes y funcionando siempre (incluso en futuras fases, refactors o al dividir `adapters-phaser` en `pokeengine` y `pokeemerald`).
+
+Lista de extras propios que deben mantenerse siempre:
+- **Paginación en el menú de opciones:** Si hay más opciones y no caben todas en pantalla, se usará **R** para ir a la página siguiente y **L** para ir a la página anterior.
+- **Fast forward en el menú de opciones:** Se podrá elegir el multiplicador de fast forward entre **x2, x4, x6, x10 y x20**. El fast forward se activará manteniendo pulsada la tecla **Mayús izquierda**, y la tecla **Bloq Mayús** funcionará como activador/desactivador (toggle) del fast forward sin necesidad de mantenerla pulsada.
+- **Submenú Keyboard en el menú de opciones:** Habrá una opción **Keyboard** que, al entrar, abrirá un submenú para cambiar todas las teclas del juego.
+- **Exportar e importar save en el menú de opciones:** Habrá dos opciones para gestionar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).

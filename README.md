@@ -3,6 +3,17 @@
 Motor RPG 2D estilo Pokémon para navegador, con datos y reglas migrados desde
 `pokeemerald-expansion` (carpeta hermana `../pokeemerald-expansion-master`).
 
+## Extras propios del juego (no borrar nunca)
+
+**Regla:** Todas las funcionalidades extra añadidas por el usuario en el juego que no estén en `pokeemerald-expansion` **no se van a borrar nunca y estarán ahí siempre** (en cualquier fase, refactor o reorganización del proyecto).
+
+Lista de extras que deben conservarse siempre:
+
+- **Paginación del menú de opciones:** Si hay más opciones y no caben todas en pantalla, se usará **R** para ir a la siguiente página y **L** para ir a la anterior.
+- **Fast forward en el menú de opciones:** Poder elegir el fast forward entre **x2, x4, x6, x10 y x20**. El fast forward se activará manteniendo pulsada la tecla **Mayús izquierda**, y el botón **Bloq Mayús** funcionará como activador/desactivador (toggle) del fast forward sin necesidad de mantenerlo pulsado.
+- **Submenú Keyboard en el menú de opciones:** Habrá una opción **Keyboard** que, al entrar, abrirá un submenú para cambiar todas las teclas del juego.
+- **Exportar e importar save en el menú de opciones:** Habrá dos opciones para importar o exportar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).
+
 ## Arquitectura y por qué
 
 Esta sección explica cómo está organizado el proyecto y la razón de cada decisión. La separación en

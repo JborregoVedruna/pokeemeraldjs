@@ -8,7 +8,7 @@ import type { VirtualPad } from './input/VirtualPad';
 import { BootScene, type BootSceneData } from './scenes/BootScene';
 import { MenuScene, openMenu } from './scenes/MenuScene';
 import { getOptions, loadOptions, onOptionsChange, type GameOptions } from './menus/settings';
-import { isActionHeld } from './input/KeyMap';
+import { isFastForwardActive } from './input/KeyMap';
 import { OverworldScene } from './scenes/OverworldScene';
 
 export interface PhaserGameHandle {
@@ -73,11 +73,11 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
       };
       applyOptions(loadOptions());
       onOptionsChange(applyOptions);
-      // Avance rápido: mientras se mantiene su tecla, cada fotograma avanza el juego N veces
-      // (N elegido en OPCIONES); los tweens, que van por reloj, se aceleran igual.
+      // Avance rápido: manteniendo Mayús izq. (o la tecla asignada) o con Bloq Mayús activado,
+      // cada fotograma avanza el juego N veces (N elegido en OPCIONES); los tweens se aceleran igual.
       const baseStep = game.step.bind(game);
       game.step = (time: number, delta: number): void => {
-        const speed = isActionHeld('fast') ? Math.max(1, getOptions().fastForward) : 1;
+        const speed = isFastForwardActive() ? Math.max(1, getOptions().fastForward) : 1;
         for (const scene of game.scene.getScenes(false)) if (scene.tweens.timeScale !== speed) scene.tweens.timeScale = speed;
         // Los pasos extra no se dibujan (headlessStep): solo se pinta una vez por fotograma,
         // así x20 no multiplica el coste de render.

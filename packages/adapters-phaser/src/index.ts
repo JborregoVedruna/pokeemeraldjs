@@ -11,4 +11,5 @@ export * from './scenes/BattleScene';
 export * from './scenes/MenuScene';
 export * from './graphics/CharacterSprites';
 export * from './input/VirtualPad';
+export { isFastForwardToggled, onFastForwardChange, toggleFastForward } from './input/KeyMap';
 export * from './menus/settings';

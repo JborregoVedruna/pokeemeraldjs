@@ -3,6 +3,7 @@ import { pickFromList } from './CursorList';
 import { slotLabel, slotName } from './SaveScreen';
 import { downloadJson, pickJsonFile } from './saveFiles';
 import { MENU_DEPTH, SMALL, background, cursor, destroyAll, frame, lightText, text, type MenuContext } from './ui';
+import { measureText, type GbaFontId } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { FAST_FORWARD_SPEEDS, SAVE_SLOTS, getOptions, setOptions, type GameOptions } from './settings';
@@ -16,6 +17,9 @@ interface OptionColors {
   readonly value: TextColors;
 }
 const DATA_KEY = 'options:data';
+/** Filas que caben en la ventana de 14 casillas (112 px / 16 px = 7 filas, dejando la última para SALIR). */
+const MAX_ROWS_PER_PAGE = 7;
+const MAX_OPTIONS_PER_PAGE = MAX_ROWS_PER_PAGE - 1;
 
 /** Una fila: su nombre, sus valores (con el elegido en rojo) o una acción. */
 type Row =
@@ -27,40 +31,64 @@ type Row =
 /** Texto de un valor del original sin su {COLOR GREEN}{SHADOW LIGHT_GREEN} (el color lo pone la pantalla). */
 const value = (key: string): string => tr(key);
 
+/** Divide las opciones en páginas si no caben todas en pantalla, añadiendo SALIR al final de cada página. */
+const paginateRows = (optionRows: readonly Row[], exitLabel: string): readonly (readonly Row[])[] => {
+  const exitRow: Row = { kind: 'exit', label: exitLabel };
+  if (optionRows.length <= MAX_OPTIONS_PER_PAGE) return [[...optionRows, exitRow]];
+  const pages: Row[][] = [];
+  for (let i = 0; i < optionRows.length; i += MAX_OPTIONS_PER_PAGE) {
+    pages.push([...optionRows.slice(i, i + MAX_OPTIONS_PER_PAGE), exitRow]);
+  }
+  return pages;
+};
+
 /**
- * OPCIONES del original (option_menu.c): fondo RGB(17,18,31), la ventana del título (2,1 de 26×2) y la de las
- * opciones (2,5 de 26×14) con el marco elegido, los nombres en x=8 y los valores entre 104 y 198 (el elegido en
- * rojo); la fila marcada se ve normal y las demás oscurecidas (BLDY 4/16 fuera de WIN0). VELOCIDAD TEXTO,
- * ESCENA COMBATE, ESTILO COMBATE, SONIDO, MODO BOTONES, MARCO y SALIR. Con SELECT se abren las opciones propias
- * de pokejs (música, efectos, avance rápido, teclas del PC y exportar/importar partidas) con el mismo aspecto.
+ * OPCIONES del original (option_menu.c) + extras propios de pokejs:
+ * si hay más opciones de las que caben en pantalla, se paginan automáticamente usando
+ * R para la página siguiente y L para la página anterior.
  */
 export const runOptions = async (ctx: MenuContext): Promise<void> => {
   const options: GameOptions = { ...getOptions() };
-  const rows: Row[] = [
+  const allRows: Row[] = [
     { kind: 'choice', label: tr('options.text_speed_label'), values: [value('option_menu.gText_TextSpeedSlow'), value('option_menu.gText_TextSpeedMid'), value('option_menu.gText_TextSpeedFast')], get: () => options.textSpeed, set: (v) => (options.textSpeed = v as 0 | 1 | 2) },
     { kind: 'choice', label: tr('options.battle_scene'), values: [value('option_menu.gText_BattleSceneOn'), value('option_menu.gText_BattleSceneOff')], get: () => (options.battleScene ? 0 : 1), set: (v) => (options.battleScene = v === 0) },
     { kind: 'choice', label: tr('options.battle_style'), values: [value('option_menu.gText_BattleStyleShift'), value('option_menu.gText_BattleStyleSet')], get: () => (options.battleStyle === 'shift' ? 0 : 1), set: (v) => (options.battleStyle = v === 0 ? 'shift' : 'set') },
     { kind: 'choice', label: tr('options.sound'), values: [value('option_menu.gText_SoundMono'), value('option_menu.gText_SoundStereo')], get: () => (options.sound === 'mono' ? 0 : 1), set: (v) => (options.sound = v === 0 ? 'mono' : 'stereo') },
     { kind: 'choice', label: tr('options.button_mode'), values: [value('option_menu.gText_ButtonTypeNormal'), value('option_menu.gText_ButtonTypeLR'), value('option_menu.gText_ButtonTypeLEqualsA')], get: () => options.buttonMode, set: (v) => (options.buttonMode = v as 0 | 1 | 2) },
     { kind: 'frame', label: tr('options.frame') },
-    { kind: 'exit', label: tr('gText_Cancel2') },
+    { kind: 'choice', label: tr('options.music'), values: trs(['options.on', 'options.off']), get: () => (options.music ? 0 : 1), set: (v) => (options.music = v === 0) },
+    { kind: 'choice', label: tr('options.sounds'), values: trs(['options.on', 'options.off']), get: () => (options.sounds ? 0 : 1), set: (v) => (options.sounds = v === 0) },
+    { kind: 'choice', label: tr('options.fast_forward'), values: FAST_FORWARD_SPEEDS.map((s) => `x${s}`), get: () => Math.max(0, FAST_FORWARD_SPEEDS.findIndex((s) => s === options.fastForward)), set: (v) => (options.fastForward = FAST_FORWARD_SPEEDS[v] ?? 20) },
+    { kind: 'action', label: tr('options.keyboard'), run: () => runKeys(ctx) },
+    { kind: 'action', label: tr('options.export_save'), run: () => exportSave(ctx) },
+    { kind: 'action', label: tr('options.import_save'), run: () => importSave(ctx) },
   ];
-  await runOptionPage(ctx, options, tr('option_menu.gText_Option'), rows, async () => {
-    const extras: Row[] = [
-      { kind: 'choice', label: tr('options.music'), values: trs(['options.on', 'options.off']), get: () => (options.music ? 0 : 1), set: (v) => (options.music = v === 0) },
-      { kind: 'choice', label: tr('options.sounds'), values: trs(['options.on', 'options.off']), get: () => (options.sounds ? 0 : 1), set: (v) => (options.sounds = v === 0) },
-      { kind: 'choice', label: tr('options.fast_forward'), values: FAST_FORWARD_SPEEDS.map((s) => `x${s}`), get: () => Math.max(0, FAST_FORWARD_SPEEDS.findIndex((s) => s === options.fastForward)), set: (v) => (options.fastForward = FAST_FORWARD_SPEEDS[v] ?? 1) },
-      { kind: 'action', label: tr('options.pc_keys'), run: () => runKeys(ctx) },
-      { kind: 'action', label: tr('options.export_save'), run: () => exportSave(ctx) },
-      { kind: 'action', label: tr('options.import_save'), run: () => importSave(ctx) },
-      { kind: 'exit', label: tr('gText_Cancel2') },
-    ];
-    await runOptionPage(ctx, options, tr('options.pokejs_title'), extras, null);
-  });
+  await runOptionPages(ctx, options, tr('option_menu.gText_Option'), paginateRows(allRows, tr('gText_Cancel2')));
 };
 
-/** Una página de opciones con el aspecto del original. `onSelect`: lo que abre SELECT (o nada). */
-const runOptionPage = async (ctx: MenuContext, options: GameOptions, title: string, rows: readonly Row[], onSelect: (() => Promise<void>) | null): Promise<void> => {
+/** Calcula la coordenada X (relativa a la ventana) de cada valor para que no se solapen aunque haya 5 opciones. */
+const choicePositions = (values: readonly string[], font: GbaFontId = 'normal'): readonly { readonly x: number; readonly right: boolean }[] => {
+  const n = values.length;
+  if (n <= 1) return [{ x: 104, right: false }];
+  const widths = values.map((v) => measureText(font, v));
+  const totalW = widths.reduce((sum, w) => sum + w, 0);
+  const leftX = 104;
+  const rightX = 198;
+  const rawGap = (rightX - leftX - totalW) / (n - 1);
+  const startX = rawGap >= 2 ? leftX : Math.max(76, rightX - totalW - (n - 1) * 2);
+  const gap = rawGap >= 2 ? rawGap : Math.max(2, (rightX - startX - totalW) / (n - 1));
+  const out: { x: number; right: boolean }[] = [];
+  let x = startX;
+  for (let k = 0; k < n; k++) {
+    if (k === n - 1) out.push({ x: rightX, right: true });
+    else out.push({ x: Math.round(x), right: false });
+    x += (widths[k] ?? 0) + gap;
+  }
+  return out;
+};
+
+/** Páginas de opciones con el aspecto del original; R avanza de página y L retrocede. */
+const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: string, pages: readonly (readonly Row[])[]): Promise<void> => {
   const { scene } = ctx;
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/option_menu.json'));
@@ -69,43 +97,40 @@ const runOptionPage = async (ctx: MenuContext, options: GameOptions, title: stri
   const D = MENU_DEPTH + 20;
   let fixed: { destroy(): void }[] = [];
   let dynamic: { destroy(): void }[] = [];
+  let page = 0;
   let index = 0;
+  const currentRows = (): readonly Row[] => pages[page] ?? [];
   const drawFixed = (): void => {
     destroyAll(fixed);
     fixed = [scene.add.rectangle(0, 0, 240, 160, data.background).setOrigin(0).setDepth(D).setScrollFactor(0)];
     fixed.push(new GbaWindow(scene, { left: 2, top: 1, width: 26, height: 2 }, { depth: D + 1, fill: data.fill }));
     fixed.push(new GbaText(scene, 2 * 8 + 8, 8 + 1, title, { colors: data.label }).setDepth(D + 2).setScrollFactor(0));
+    if (pages.length > 1) {
+      const hint = new GbaText(scene, 0, 8 + 1, tr('options.page', { page: page + 1, total: pages.length }), { colors: data.value }).setDepth(D + 2).setScrollFactor(0);
+      hint.setX(2 * 8 + 198 - hint.width);
+      fixed.push(hint);
+    }
     fixed.push(new GbaWindow(scene, { left: 2, top: 5, width: 26, height: 14 }, { depth: D + 1, fill: data.fill }));
-    rows.forEach((r, i) => fixed.push(new GbaText(scene, 2 * 8 + 8, 5 * 8 + i * 16 + 1, r.label, { colors: data.label }).setDepth(D + 2).setScrollFactor(0)));
+    currentRows().forEach((r, i) => fixed.push(new GbaText(scene, 2 * 8 + 8, 5 * 8 + i * 16 + 1, r.label, { colors: data.label }).setDepth(D + 2).setScrollFactor(0)));
   };
-  const put = (x: number, y: number, text: string, colors: TextColors, right = false): void => {
-    const t = new GbaText(scene, 0, 5 * 8 + y + 1, text, { colors }).setDepth(D + 2).setScrollFactor(0);
+  const put = (x: number, y: number, label: string, colors: TextColors, right = false): void => {
+    const t = new GbaText(scene, 0, 5 * 8 + y + 1, label, { colors }).setDepth(D + 2).setScrollFactor(0);
     t.setX(2 * 8 + (right ? x - t.width : x));
     dynamic.push(t);
   };
   const render = (): void => {
     destroyAll(dynamic);
     dynamic = [];
+    const rows = currentRows();
     rows.forEach((r, i) => {
       const y = i * 16;
       if (r.kind === 'choice') {
         const sel = r.get();
-        const n = r.values.length;
+        const positions = choicePositions(r.values);
         r.values.forEach((v, k) => {
           const colors = k === sel ? data.selected : data.value;
-          // Primero en 104, último alineado a 198 y, si hay tres, el del medio centrado entre ambos.
-          if (k === 0) put(104, y, v, colors);
-          else if (k === n - 1) put(198, y, v, colors, true);
-          else {
-            const t = new GbaText(scene, 0, 0, v, { colors });
-            const first = new GbaText(scene, 0, 0, r.values[0] ?? '', { colors });
-            const last = new GbaText(scene, 0, 0, r.values[n - 1] ?? '', { colors });
-            const x = Math.floor((104 + first.width + (198 - last.width)) / 2 - t.width / 2);
-            t.destroy();
-            first.destroy();
-            last.destroy();
-            put(x, y, v, colors);
-          }
+          const pos = positions[k];
+          if (pos) put(pos.x, y, v, colors, pos.right);
         });
       } else if (r.kind === 'frame') {
         put(104, y, value('option_menu.gText_FrameType'), data.value);
@@ -122,14 +147,16 @@ const runOptionPage = async (ctx: MenuContext, options: GameOptions, title: stri
   try {
     for (;;) {
       const b = await ctx.input.next();
+      const rows = currentRows();
       const row = rows[index];
       if (b === 'b' || (b === 'a' && row?.kind === 'exit')) {
         ctx.sound('select');
         break;
       }
-      if (b === 'select' && onSelect) {
-        setOptions(options);
-        await onSelect();
+      if ((b === 'r' || b === 'l') && pages.length > 1) {
+        page = (page + (b === 'r' ? 1 : pages.length - 1)) % pages.length;
+        index = 0;
+        ctx.sound('select');
         drawFixed();
         render();
         continue;
@@ -165,8 +192,8 @@ const ACTION_LABEL: Readonly<Record<KeyAction, string>> = {
 };
 
 /**
- * TECLAS DEL PC: cada botón con sus teclas. A en uno espera la tecla nueva (que pasa a ser la
- * principal y se quita de los demás botones); RESTABLECER vuelve a las de siempre.
+ * KEYBOARD: submenú para cambiar todas las teclas del juego. A en una fila espera la tecla nueva
+ * (que pasa a ser la principal y se quita de los demás botones); RESTABLECER vuelve a las de fábrica.
  */
 const runKeys = async (ctx: MenuContext): Promise<void> => {
   const { scene } = ctx;
@@ -174,7 +201,7 @@ const runKeys = async (ctx: MenuContext): Promise<void> => {
   const entries = [...KEY_ACTIONS, 'reset', 'exit'] as const;
   const ROW_H = 10;
   const top = 24;
-  const o: { destroy(): void }[] = [background(scene, 0x5870a8, 0x6880b8, depth - 1), lightText(scene, 8, 6, tr('options.pc_keys'), 10, depth), frame(scene, 4, 18, 232, entries.length * ROW_H + 10, depth)];
+  const o: { destroy(): void }[] = [background(scene, 0x5870a8, 0x6880b8, depth - 1), lightText(scene, 8, 6, tr('options.keyboard'), 10, depth), frame(scene, 4, 18, 232, entries.length * ROW_H + 10, depth)];
   const names = entries.map((e, i) => text(scene, 20, top + i * ROW_H, tr(e === 'reset' ? 'options.reset_keys' : e === 'exit' ? 'gText_Cancel' : ACTION_LABEL[e]), SMALL, depth + 1));
   const keys = entries.map((_, i) => text(scene, 120, top + i * ROW_H, '', SMALL, depth + 1));
   const arrow = cursor(scene, depth + 2);

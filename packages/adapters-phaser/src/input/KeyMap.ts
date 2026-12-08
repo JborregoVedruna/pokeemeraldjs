@@ -8,8 +8,8 @@ export const KEY_ACTIONS: readonly KeyAction[] = ['up', 'down', 'left', 'right',
 
 /**
  * Teclas por defecto (KeyboardEvent.code, que distingue la Mayúscula izquierda de la derecha):
- * WASD o flechas para moverse, C = A, Mayús izquierda = B (mantenerla corre, como B en el
- * original), Q = L, E = R, Intro = START, Retroceso = SELECT y Espacio = avance rápido.
+ * WASD o flechas para moverse, Espacio = A, C = B (mantenerla corre, como B en el original),
+ * Q = L, E = R, Intro = START, Retroceso = SELECT y Mayús izquierda = avance rápido (Bloq Mayús lo activa/desactiva).
  */
 export const DEFAULT_KEYS: Readonly<Record<KeyAction, readonly string[]>> = {
   up: ['KeyW', 'ArrowUp'],
@@ -73,7 +73,13 @@ export const keyLabel = (code: string): string => {
 
 const held = new Set<string>();
 const pressListeners = new Set<(code: string) => void>();
+const fastListeners = new Set<(active: boolean) => void>();
 let installed = false;
+/** Estado toggle de Bloq Mayús (o botón táctil) para el avance rápido sin mantener pulsada la tecla. */
+let fastToggled = false;
+const notifyFast = (): void => {
+  for (const l of fastListeners) l(fastToggled);
+};
 /** Mientras se está asignando una tecla en OPCIONES, la pulsación no llega al juego. */
 let capture: ((code: string) => void) | null = null;
 
@@ -104,6 +110,10 @@ const install = (): void => {
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     if (isBound(e.code) && !typing) e.preventDefault();
     if (e.repeat) return;
+    if (e.code === 'CapsLock' && !typing && !isBound('CapsLock')) {
+      fastToggled = !fastToggled;
+      notifyFast();
+    }
     held.add(e.code);
     for (const l of pressListeners) l(e.code);
   });
@@ -122,6 +132,23 @@ export const captureNextKey = (): Promise<string> => {
 export const isActionHeld = (action: KeyAction): boolean => {
   install();
   return bindings[action].some((c) => held.has(c));
+};
+
+/** Avance rápido activo: tecla configurada mantenida (Mayús izq.) o toggle con Bloq Mayús / botón táctil. */
+export const isFastForwardActive = (): boolean => isActionHeld('fast') || fastToggled;
+
+export const isFastForwardToggled = (): boolean => fastToggled;
+
+export const toggleFastForward = (): boolean => {
+  fastToggled = !fastToggled;
+  notifyFast();
+  return fastToggled;
+};
+
+export const onFastForwardChange = (fn: (active: boolean) => void): (() => void) => {
+  install();
+  fastListeners.add(fn);
+  return () => fastListeners.delete(fn);
 };
 
 export interface BoundKeys {
