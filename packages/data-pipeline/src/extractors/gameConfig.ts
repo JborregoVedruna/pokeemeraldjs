@@ -234,7 +234,7 @@ export const gameConfigExtractor: Extractor = {
           },
         },
       },
-      mauvilleMan: mauvilleMan(source),
+      rotatingNpc: mauvilleOldMan(source),
       // Intercambios con personajes (src/data/trade.h).
       inGameTrades: inGameTrades(source),
       // MAX_COINS (include/constants/coins.h).
@@ -243,7 +243,7 @@ export const gameConfigExtractor: Extractor = {
       gameCorner: gameCornerRules(source, warnings),
       // ClearDailyFlags (event_data.c): las flags FLAG_DAILY_* se borran cada día.
       dailyFlagPrefix: 'FLAG_DAILY_',
-      // IsEasyChatGroupUnlocked (easy_chat.c) y dewford_trend.c.
+      // IsEasyChatGroupUnlocked (easy_chat.c) y la frase de moda de Dewford (dewford_trend.c).
       easyChat: {
         groupFlags: { trendy_saying: 'FLAG_UNLOCKED_TRENDY_SAYINGS', events: 'FLAG_SYS_GAME_CLEAR', move_1: 'FLAG_SYS_GAME_CLEAR', move_2: 'FLAG_SYS_GAME_CLEAR' },
         seenGroups: ['pokemon', 'pokemon_national'],
@@ -251,7 +251,14 @@ export const gameConfigExtractor: Extractor = {
         trendyGroup: 'trendy_saying',
         profileFlag: 'FLAG_SYS_CHAT_USED',
         types: { profile: 0, trendyPhrase: 9, questionnaire: 20 },
-        dewford: {
+        trendyPhrase: {
+          // Qué hace cada special de los scripts de Esmeralda con la frase de moda.
+          specials: {
+            BufferTrendyPhraseString: 'buffer_phrase',
+            IsTrendyPhraseBoring: 'is_boring',
+            GetDewfordHallPaintingNameIndex: 'phrase_variant',
+            BufferDeepLinkPhrase: 'random_word',
+          },
           firstChangeFlag: 'FLAG_SYS_CHANGED_DEWFORD_TREND',
           mixRecordFlag: 'FLAG_SYS_MIX_RECORD',
           firstGroup: 'conditions',
@@ -463,7 +470,33 @@ const inGameTrades = (source: ExtractContext['source']): GameConfig['inGameTrade
 };
 
 /** El anciano de Mauville (mauville_old_man.c, trader.c y constants/global.h). */
-const mauvilleMan = (source: ExtractContext['source']): GameConfig['mauvilleMan'] => {
+/** Qué hace cada special de mauville_old_man.c y trader.c con el personaje que cambia de papel. */
+const MAUVILLE_OLD_MAN_SPECIALS: GameConfig['rotatingNpc']['specials'] = {
+  Script_GetCurrentMauvilleMan: 'current_role',
+  HasBardSongBeenChanged: 'bard_song_changed',
+  PlayBardSong: 'bard_play_song',
+  SaveBardSongLyrics: 'bard_save_lyrics',
+  HasHipsterTaughtWord: 'hipster_taught_word',
+  HipsterTryTeachWord: 'hipster_teach_word',
+  SetHipsterTaughtWord: 'hipster_set_taught',
+  GetTraderTradedFlag: 'trader_traded',
+  TraderMenuGetDecoration: 'trader_pick_offer',
+  DoesPlayerHaveNoDecorations: 'trader_player_has_none',
+  TraderShowDecorationMenu: 'trader_pick_own',
+  IsDecorationCategoryFull: 'trader_category_full',
+  TraderDoDecorationTrade: 'trader_trade',
+  StorytellerGetFreeStorySlot: 'storyteller_free_slot',
+  HasStorytellerAlreadyRecorded: 'storyteller_recorded',
+  StorytellerStoryListMenu: 'storyteller_pick_story',
+  Script_StorytellerDisplayStory: 'storyteller_tell',
+  StorytellerUpdateStat: 'storyteller_update',
+  Script_StorytellerInitializeRandomStat: 'storyteller_record_random',
+  GiddyShouldTellAnotherTale: 'giddy_another_tale',
+  GenerateGiddyLine: 'giddy_line',
+};
+
+/** El anciano de Mauville (mauville_old_man.c, trader.c) como personaje que cambia de papel. */
+const mauvilleOldMan = (source: ExtractContext['source']): GameConfig['rotatingNpc'] => {
   const c = source.read('src/mauville_old_man.c');
   const trader = source.read('src/trader.c');
   const { defines } = source.readWithDefines('include/constants/easy_chat.h');
@@ -482,6 +515,7 @@ const mauvilleMan = (source: ExtractContext['source']): GameConfig['mauvilleMan'
   const traderNames = list('sDefaultTraderNames', trader).map((x) => /"([^"]*)"/.exec(x)?.[1] ?? '');
   const traderDecor = list('sDefaultTraderDecorations', trader).map((x) => x.replace(/^DECOR_/, '').toLowerCase());
   return {
+    specials: MAUVILLE_OLD_MAN_SPECIALS,
     bardSongType: ec('EASY_CHAT_TYPE_BARD_SONG'),
     bardLyrics: list('sDefaultBardSongLyrics').map(ec),
     traderItems: traderNames.map((name, i) => ({ name, decoration: traderDecor[i] ?? '' })),

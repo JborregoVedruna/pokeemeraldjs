@@ -25,6 +25,8 @@ export const REGISTRY_KEYS = {
   audio: 'pokejs.audio',
   /** GameApplication: los menús del canvas leen la partida y envían comandos. */
   app: 'pokejs.app',
+  /** GameDefinition: lo propio del juego (título, profesor, inicial…). */
+  game: 'pokejs.game',
 } as const;
 
 /** Duración de un giro en el sitio y del "andar contra la pared". */

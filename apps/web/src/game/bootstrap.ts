@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
-import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, playTruckIntro, setLastSlot } from '@pokejs/adapters-phaser';
+import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, runOverworldCutscene, setLastSlot } from '@pokejs/adapters-phaser';
+import { loadEmeraldGame } from '@pokejs/adapters-phaser/emerald';
 import {
   InMemoryEventPublisher,
   MapId,
@@ -129,7 +130,9 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     events.subscribeAll((e) => console.debug('[evento]', e.type, e));
   }
 
-  const phaser = await createPhaserGame({ parent: root, assetsBaseUrl: assetsBase, commandBus: app.commands, catalog, pad, app });
+  // Lo propio de Pokémon Esmeralda (título, presentación de Birch, inicial, camión): el proyecto de ejemplo del motor.
+  const game = await loadEmeraldGame(`${baseUrl}data/`);
+  const phaser = await createPhaserGame({ parent: root, assetsBaseUrl: assetsBase, commandBus: app.commands, catalog, pad, app, game });
   renderer = phaser.renderer;
   if (import.meta.env.DEV) Object.assign(window, { pokejsGame: phaser.game });
   audioProxy.current = phaser.audio;
@@ -161,13 +164,12 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     console.error('[pokejs] No se pudo cargar la partida:', loaded.error.message);
   }
   const profile = await openMenu(phaser.game, { kind: 'newgame' });
-  // El mapa del camión no debe verse hasta que empiece su secuencia (negro desde el final de la presentación).
+  // El mapa de la partida nueva no debe verse hasta que empiece lo de `afterNewGame` (negro desde el final de la presentación).
   holdOverworldBlack(phaser.game);
   const started = await app.commands.dispatch({ type: 'game.new', options: newGameFor(profile) });
   if (!started.ok) console.error('[pokejs] No se pudo empezar la partida:', started.error.message);
-  // El camión arranca, frena y abre la puerta (ExecuteTruckSequence).
-  const intro = await app.queries.intro().catch(() => null);
-  await playTruckIntro(phaser.game, intro?.truck ?? null);
+  // Lo que el juego haga al empezar (en Esmeralda, el camión); sin nada, se muestra el mapa.
+  await (game.afterNewGame ? game.afterNewGame(phaser.game) : runOverworldCutscene(phaser.game, async () => undefined));
 
   return app;
 };

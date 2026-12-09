@@ -2,11 +2,11 @@ import type { RandomSource } from '../services/RandomSource';
 import type { EasyChatWord } from './EasyChat';
 
 /**
- * Frase de moda de Dewford (dewford_trend.c): dos palabras del sistema de frases y
- * lo "de moda" que están. Se guardan 5, de la más a la menos de moda; la primera es
- * la actual.
+ * Frase de moda (en Esmeralda, la de Dewford: dewford_trend.c): dos palabras del sistema de frases y lo "de
+ * moda" que están. Se guardan 5, de la más a la menos de moda; la primera es la actual. Los grupos de
+ * palabras, las flags y qué `special` hace cada acción llegan en `GameConfig.easyChat.trendyPhrase`.
  */
-export interface DewfordTrend {
+export interface TrendyPhrase {
   readonly words: readonly [EasyChatWord, EasyChatWord];
   readonly trendiness: number;
   readonly maxTrendiness: number;
@@ -16,8 +16,11 @@ export interface DewfordTrend {
 
 export const SAVED_TRENDS_COUNT = 5;
 
+/** Lo que los scripts pueden pedir de la frase de moda (cada juego asocia sus `special` a estas acciones). */
+export type TrendyPhraseAction = 'buffer_phrase' | 'is_boring' | 'phrase_variant' | 'random_word';
+
 /** SeedTrendRng: máximo entre 30 y 127 (con más probabilidad bajo) y valor actual por debajo. */
-const seed = (random: RandomSource): Pick<DewfordTrend, 'trendiness' | 'maxTrendiness' | 'rand'> => {
+const seed = (random: RandomSource): Pick<TrendyPhrase, 'trendiness' | 'maxTrendiness' | 'rand'> => {
   let r = random.nextInt(98);
   if (r > 50) {
     r = random.nextInt(98);
@@ -27,29 +30,29 @@ const seed = (random: RandomSource): Pick<DewfordTrend, 'trendiness' | 'maxTrend
 };
 
 /** CompareTrends (modo normal): ¿está `a` más de moda que `b`? En empate decide el azar. */
-const trendier = (a: DewfordTrend, b: DewfordTrend, random: RandomSource): boolean => {
+const trendier = (a: TrendyPhrase, b: TrendyPhrase, random: RandomSource): boolean => {
   if (a.trendiness !== b.trendiness) return a.trendiness > b.trendiness;
   if (a.maxTrendiness !== b.maxTrendiness) return a.maxTrendiness > b.maxTrendiness;
   return random.nextInt(2) === 1;
 };
 
-const sortTrends = (trends: readonly DewfordTrend[], random: RandomSource): DewfordTrend[] => {
+const sortTrends = (trends: readonly TrendyPhrase[], random: RandomSource): TrendyPhrase[] => {
   const out = [...trends];
   for (let i = 0; i < out.length; i++) {
     for (let j = i + 1; j < out.length; j++) {
-      if (trendier(out[j] as DewfordTrend, out[i] as DewfordTrend, random)) [out[i], out[j]] = [out[j] as DewfordTrend, out[i] as DewfordTrend];
+      if (trendier(out[j] as TrendyPhrase, out[i] as TrendyPhrase, random)) [out[i], out[j]] = [out[j] as TrendyPhrase, out[i] as TrendyPhrase];
     }
   }
   return out;
 };
 
-/** InitDewfordTrend: cinco frases al azar (estado + estilo de vida o afición). */
-export const initDewfordTrends = (
+/** InitDewfordTrend: cinco frases al azar (primera palabra de un grupo y segunda de otro). */
+export const initTrendyPhrases = (
   random: RandomSource,
   pick: { readonly first: readonly EasyChatWord[]; readonly second: readonly (readonly EasyChatWord[])[] },
-): DewfordTrend[] => {
+): TrendyPhrase[] => {
   const any = (words: readonly EasyChatWord[]): EasyChatWord => words[random.nextInt(Math.max(1, words.length))] ?? 0;
-  const trends = Array.from({ length: SAVED_TRENDS_COUNT }, (): DewfordTrend => {
+  const trends = Array.from({ length: SAVED_TRENDS_COUNT }, (): TrendyPhrase => {
     const first = any(pick.first);
     const second = any(pick.second[random.nextInt(Math.max(1, pick.second.length))] ?? []);
     return { words: [first, second], gainingTrendiness: random.nextInt(2) === 1, ...seed(random) };
@@ -58,10 +61,10 @@ export const initDewfordTrends = (
 };
 
 /** UpdateDewfordTrendPerDay: cada día suben o bajan; al llegar al máximo se vuelven aburridas. */
-export const updateDewfordTrendsPerDay = (trends: readonly DewfordTrend[], days: number, random: RandomSource): DewfordTrend[] => {
+export const updateTrendyPhrasesPerDay = (trends: readonly TrendyPhrase[], days: number, random: RandomSource): TrendyPhrase[] => {
   if (days <= 0) return [...trends];
   const clockRand = days * 5;
-  const updated = trends.map((trend): DewfordTrend => {
+  const updated = trends.map((trend): TrendyPhrase => {
     let t = { ...trend };
     let rand = clockRand;
     if (!t.gainingTrendiness) {
@@ -89,21 +92,21 @@ export const updateDewfordTrendsPerDay = (trends: readonly DewfordTrend[], days:
  * La primera vez (sin flag) se acepta sin más.
  */
 export const trySetTrendyPhrase = (
-  trends: readonly DewfordTrend[],
+  trends: readonly TrendyPhrase[],
   phrase: readonly [EasyChatWord, EasyChatWord],
   firstChange: boolean,
   random: RandomSource,
-): { trends: DewfordTrend[]; accepted: boolean } => {
-  const same = (t: DewfordTrend) => t.words[0] === phrase[0] && t.words[1] === phrase[1];
+): { trends: TrendyPhrase[]; accepted: boolean } => {
+  const same = (t: TrendyPhrase) => t.words[0] === phrase[0] && t.words[1] === phrase[1];
   if (trends.some(same)) return { trends: [...trends], accepted: false };
   if (firstChange) {
     const [head, ...rest] = trends;
     return { trends: head ? [{ ...head, words: phrase }, ...rest] : [], accepted: true };
   }
-  const fresh: DewfordTrend = { words: phrase, gainingTrendiness: true, ...seed(random) };
+  const fresh: TrendyPhrase = { words: phrase, gainingTrendiness: true, ...seed(random) };
   const out = [...trends];
   for (let i = 0; i < out.length; i++) {
-    if (trendier(fresh, out[i] as DewfordTrend, random)) {
+    if (trendier(fresh, out[i] as TrendyPhrase, random)) {
       out.splice(i, 0, fresh);
       out.length = SAVED_TRENDS_COUNT;
       return { trends: out, accepted: i === 0 };
@@ -114,14 +117,17 @@ export const trySetTrendyPhrase = (
 };
 
 /** IsTrendyPhraseBoring: la actual ya no gana y la siguiente sí y la alcanza. */
-export const isTrendyPhraseBoring = (trends: readonly DewfordTrend[]): boolean => {
+export const isTrendyPhraseBoring = (trends: readonly TrendyPhrase[]): boolean => {
   const [a, b] = trends;
   if (!a || !b) return false;
   return a.trendiness - b.trendiness <= 1 && !a.gainingTrendiness && b.gainingTrendiness;
 };
 
-/** GetDewfordHallPaintingNameIndex: título del cuadro del Salón según la frase actual. */
-export const dewfordPaintingIndex = (trends: readonly DewfordTrend[]): number => {
+/**
+ * Número de 0 a 7 que sale de la frase actual (suma de sus dos palabras); en Esmeralda elige el título del
+ * cuadro del Salón de Dewford (GetDewfordHallPaintingNameIndex).
+ */
+export const trendyPhraseVariant = (trends: readonly TrendyPhrase[]): number => {
   const a = trends[0];
   return a ? (a.words[0] + a.words[1]) & 7 : 0;
 };

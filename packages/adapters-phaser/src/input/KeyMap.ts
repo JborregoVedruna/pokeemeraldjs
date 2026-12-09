@@ -1,5 +1,6 @@
 import { text as tr } from '@pokejs/core';
 import Phaser from 'phaser';
+import { FastForwardToggle } from './fastForwardToggle';
 import type { PadButton } from './VirtualPad';
 
 /** Lo que se puede asignar a teclas: los botones de la consola y el avance rápido. */
@@ -58,28 +59,25 @@ export const onKeyBindingsChange = (fn: () => void): (() => void) => {
   return () => changeListeners.delete(fn);
 };
 
-/** Nombre corto de una tecla para mostrarla en OPCIONES. */
-export const keyLabel = (code: string): string => {
-  const named: Readonly<Record<string, string>> = {
-    ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-    ShiftLeft: tr('keys.name.ShiftLeft'), ShiftRight: tr('keys.name.ShiftRight'), ControlLeft: tr('keys.name.ControlLeft'), ControlRight: tr('keys.name.ControlRight'),
-    AltLeft: tr('keys.name.AltLeft'), AltRight: tr('keys.name.AltRight'), Space: tr('keys.name.Space'), Enter: tr('keys.name.Enter'), Backspace: tr('keys.name.Backspace'),
-    Escape: tr('keys.name.Escape'), Tab: tr('keys.name.Tab'), CapsLock: tr('keys.name.CapsLock'),
-  };
-  return named[code] ?? code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'NUM ').toUpperCase();
-};
+/** Teclas con nombre propio en ui-en.json (`keys.name.<code>`); las demás se muestran por su letra o número. */
+const NAMED_KEYS: ReadonlySet<string> = new Set([
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight',
+  'AltLeft', 'AltRight', 'Space', 'Enter', 'Backspace', 'Escape', 'Tab', 'CapsLock',
+]);
+
+/** Nombre corto de una tecla para mostrarla en OPCIONES (KEYBOARD). */
+export const keyLabel = (code: string): string =>
+  NAMED_KEYS.has(code) ? tr(`keys.name.${code}`) : code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'NUM ').toUpperCase();
 
 // ------------------------------------------------------------- estado global del teclado
 
 const held = new Set<string>();
 const pressListeners = new Set<(code: string) => void>();
-const fastListeners = new Set<(active: boolean) => void>();
 let installed = false;
-/** Estado toggle de Bloq Mayús (o botón táctil) para el avance rápido sin mantener pulsada la tecla. */
-let fastToggled = false;
-const notifyFast = (): void => {
-  for (const l of fastListeners) l(fastToggled);
-};
+/** Avance rápido activado con Bloq Mayús o el botón táctil FF (sin mantener tecla). */
+const fastToggle = new FastForwardToggle(typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+/** Bloq Mayús alterna el avance rápido salvo que se haya asignado a un botón o se esté escribiendo. */
+const capsToggles = (e: KeyboardEvent, typing: boolean): boolean => e.code === 'CapsLock' && !typing && !isBound('CapsLock');
 /** Mientras se está asignando una tecla en OPCIONES, la pulsación no llega al juego. */
 let capture: ((code: string) => void) | null = null;
 
@@ -110,14 +108,16 @@ const install = (): void => {
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     if (isBound(e.code) && !typing) e.preventDefault();
     if (e.repeat) return;
-    if (e.code === 'CapsLock' && !typing && !isBound('CapsLock')) {
-      fastToggled = !fastToggled;
-      notifyFast();
-    }
+    if (capsToggles(e, typing)) fastToggle.capsLock('down');
     held.add(e.code);
     for (const l of pressListeners) l(e.code);
   });
-  window.addEventListener('keyup', (e) => held.delete(e.code));
+  window.addEventListener('keyup', (e) => {
+    held.delete(e.code);
+    // En macOS, desactivar Bloq Mayús solo da keyup (ver FastForwardToggle).
+    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+    if (capsToggles(e, typing)) fastToggle.capsLock('up');
+  });
   window.addEventListener('blur', () => held.clear());
 };
 
@@ -135,20 +135,15 @@ export const isActionHeld = (action: KeyAction): boolean => {
 };
 
 /** Avance rápido activo: tecla configurada mantenida (Mayús izq.) o toggle con Bloq Mayús / botón táctil. */
-export const isFastForwardActive = (): boolean => isActionHeld('fast') || fastToggled;
+export const isFastForwardActive = (): boolean => isActionHeld('fast') || fastToggle.active;
 
-export const isFastForwardToggled = (): boolean => fastToggled;
+export const isFastForwardToggled = (): boolean => fastToggle.active;
 
-export const toggleFastForward = (): boolean => {
-  fastToggled = !fastToggled;
-  notifyFast();
-  return fastToggled;
-};
+export const toggleFastForward = (): boolean => fastToggle.toggle();
 
 export const onFastForwardChange = (fn: (active: boolean) => void): (() => void) => {
   install();
-  fastListeners.add(fn);
-  return () => fastListeners.delete(fn);
+  return fastToggle.onChange(fn);
 };
 
 export interface BoundKeys {
@@ -161,19 +156,13 @@ export interface BoundKeys {
  * Pulsaciones de los botones para una escena (solo mientras está activa): `onPress` recibe
  * cada una. Se quitan al apagar la escena (las escenas se reutilizan).
  */
-/** MODO BOTONES L=A (OPCIONES): el botón L hace de A. Lo fija la pantalla de opciones. */
-let lAsA = false;
-export const setLEqualsA = (on: boolean): void => {
-  lAsA = on;
-};
-const lEqualsA = (): boolean => lAsA;
 
 export const bindKeys = (scene: Phaser.Scene, onPress: (button: PadButton) => void): BoundKeys => {
   install();
   const listener = (code: string): void => {
     if (!scene.sys.isActive()) return;
     for (const action of KEY_ACTIONS) {
-      if (action !== 'fast' && bindings[action].includes(code)) onPress(action === 'l' && lEqualsA() ? 'a' : action);
+      if (action !== 'fast' && bindings[action].includes(code)) onPress(action);
     }
   };
   pressListeners.add(listener);

@@ -1,4 +1,3 @@
-import type { IntroData } from '../../../domain/config/Intro';
 import type { DecorationData } from '../../../domain/decoration/Decoration';
 import type { EasyChatData } from '../../../domain/easychat/EasyChat';
 import type { Item, ItemId } from '../../../domain/items/Item';
@@ -53,8 +52,6 @@ export interface IDataRepositoryPort {
   getEasyChat(): Promise<EasyChatData>;
   /** Adornos de las bases secretas y lo que cabe de cada categoría. */
   getDecorations(): Promise<DecorationData>;
-  /** Comienzo del juego (título, presentación, camión); opcional. */
-  getIntro?(): Promise<IntroData>;
 }
 
 export class DataNotFoundError extends Error {

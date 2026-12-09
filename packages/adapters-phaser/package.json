@@ -5,10 +5,12 @@
   "type": "module",
   "description": "Adaptadores de presentación (render, audio, input) y escenas de Phaser 3.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./emerald": "./src/emerald/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@pokejs/core": "*",

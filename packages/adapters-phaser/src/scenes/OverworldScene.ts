@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { GameCornerView, IntroData, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { MENU_BLOCKING_KEY } from './MenuScene';
 import {
@@ -68,6 +68,21 @@ const DELTA: Readonly<Record<Direction, { x: number; y: number }>> = {
   up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
 };
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
+
+/** Lo que recibe una escena en el mapa (`runOverworldCutscene`). */
+export interface OverworldCutscene {
+  readonly scene: Phaser.Scene;
+  readonly camera: Phaser.Cameras.Scene2D.Camera;
+  /** Quita el negro de `holdOverworldBlack` (si no se llama, se quita al acabar). */
+  reveal(): void;
+  /** Cambia metatiles del mapa mostrado (como setmetatile + DrawWholeMapView). */
+  setMetatiles(cells: readonly { readonly x: number; readonly y: number; readonly metatile: number }[]): void;
+  /** Sprite de un objeto del mapa por su local id, o null. */
+  object(localId: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | null;
+  playSound(id: string): void;
+  /** Llama a `step` una vez por fotograma (60 fps) hasta que devuelva true. */
+  everyFrame(step: () => boolean): Promise<void>;
+}
 
 /** Posición en píxeles del pie del personaje para una celda (los sprites miden 16x20). */
 const toPixel = (tile: TilePositionData): { x: number; y: number } => ({
@@ -695,7 +710,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       objects.push(new GbaWindow(this, { left: 1, top: 18, width: 14, height: 2 }, { depth: depth + 4 }));
       objects.push(new GbaText(this, 8, 18 * 8 + 1, tr('gText_FlyToWhere'), { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5));
     } else {
-      const title = new GbaText(this, 0, 8 + 1, tr('gText_Hoenn'), { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
+      // El nombre de la región lo dan los datos del mapa (title).
+      const title = new GbaText(this, 0, 8 + 1, view.data.title ? tr(view.data.title) : '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
       title.setX(22 * 8 + Math.floor((0x38 - title.width) / 2));
       objects.push(new GbaWindow(this, { left: 22, top: 1, width: 7, height: 2 }, { depth: depth + 4 }), title);
     }
@@ -864,119 +880,55 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   /**
-   * Secuencia del camión de la mudanza al empezar partida (ExecuteTruckSequence y
-   * Task_Truck1-3 de field_special_scene.c): puerta cerrada, pantalla en negro, el
-   * camión arranca, la imagen y las cajas botan, frena, descargan y se abre la puerta.
+   * Escena en el mapa mostrado (`runOverworldCutscene`): bloquea al jugador, da a `play` lo necesario para
+   * animarla (cámara, metatiles, objetos, sonidos y fotogramas) y al acabar devuelve la cámara al jugador.
+   * Si no hay mapa, solo quita el negro de `holdOverworldBlack`.
    */
-  playTruckIntro(truck: IntroData['truck'] | null): Promise<void> {
+  async runCutscene(play: (cutscene: OverworldCutscene) => Promise<void>): Promise<void> {
     const map = this.shownMap;
-    if (!map || !truck) {
-      this.registry.set(HOLD_BLACK_KEY, false);
-      this.cameras.main.setAlpha(1);
-      return Promise.resolve();
-    }
-    const door = (open: boolean): void =>
-      this.paintMetatiles(truck.door.ys.map((y, i) => {
-        const metatile = (open ? truck.door.open : truck.door.closed)[i] ?? 0;
-        return { x: truck.door.x, y, metatile, impassable: false, above: map.data.metatiles?.[String(metatile)]?.above ?? false };
-      }));
-    // Las tres cajas que se mueven son objetos; su sprite va algo desplazado (BOXn_X/Y_OFFSET).
-    const REST = [[3, 3], [0, -3], [-3, 0]] as const;
-    const boxes = truck.boxes.map((id) => this.mapObjects.get(id) ?? null);
-    const base = boxes.map((b) => (b ? { x: b.x, y: b.y } : null));
-    const placeBoxes = (dx: number, dy: readonly number[]): void =>
-      boxes.forEach((b, i) => {
-        const at = base[i];
-        const rest = REST[i] ?? [0, 0];
-        if (b && at) b.setPosition(at.x + rest[0] - dx, at.y + rest[1] + (dy[i] ?? 0));
-      });
-    const boxY = (t: number): number => ((t + 120) % 180 === 0 ? -1 : 0);
-    const camY = (t: number): number => (t % 120 === 0 ? -1 : t % 10 <= 4 ? 1 : 0);
-    const HORIZONTAL = [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, -1, -1, -1, 0];
     const cam = this.cameras.main;
-    const sound = (id: string): void => this.audio()?.playSound(id);
-
-    this.cutscene = true;
-    door(false);
-    placeBoxes(0, [0, 0, 0]);
-    cam.fadeOut(1, 0, 0, 0);
-    // fadeOut empieza en alfa ~0: se fuerza el negro ya para que no se vea ni un fotograma.
-    (cam.fadeEffect as unknown as { alpha: number }).alpha = 1;
-    this.registry.set(HOLD_BLACK_KEY, false);
-    cam.setAlpha(1);
-    cam.stopFollow();
-    cam.useBounds = false;
-    const sx = cam.scrollX;
-    const sy = cam.scrollY;
-    const pan = (x: number, y: number): void => void cam.setScroll(sx + x, sy + y);
-
-    return new Promise((resolve) => {
-      let state = 0;
-      let timer = 0;
-      let bobbing = false; // Task_Truck1
-      let t1 = 0;
-      let braking: 0 | 2 | 3 = 0; // Task_Truck2 / Task_Truck3
-      let hTimer = 0;
-      let step = 0;
-      let vTimer = 0;
-      let acc = 0;
-      const finish = (): void => {
-        this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
-        cam.useBounds = true;
-        if (this.player) cam.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
-        this.cutscene = false;
-        resolve();
-      };
-      const frame = (): boolean => {
-        switch (state) {
-          case 0:
-            if (++timer === 90) { timer = 0; bobbing = true; state = 1; sound(truck.sounds.move); }
-            break;
-          case 1:
-            if (++timer === 150) { cam.fadeIn(270, 0, 0, 0); timer = 0; state = 2; }
-            break;
-          case 2:
-            if (++timer > 300 && !cam.fadeEffect.isRunning) {
-              timer = 0; bobbing = false; braking = 2; hTimer = 0; step = 0; vTimer = 0; state = 3; sound(truck.sounds.stop);
+    const reveal = (): void => {
+      this.registry.set(HOLD_BLACK_KEY, false);
+      cam.setAlpha(1);
+    };
+    if (!map) {
+      reveal();
+      return;
+    }
+    const api: OverworldCutscene = {
+      scene: this,
+      camera: cam,
+      reveal,
+      setMetatiles: (cells) =>
+        this.paintMetatiles(cells.map((c) => ({ ...c, impassable: false, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false }))),
+      object: (localId) => this.mapObjects.get(localId) ?? null,
+      playSound: (id) => this.audio()?.playSound(id),
+      everyFrame: (step) =>
+        new Promise((resolve) => {
+          let acc = 0;
+          const onUpdate = (_time: number, delta: number): void => {
+            acc += delta;
+            while (acc >= FRAME_MS) {
+              acc -= FRAME_MS;
+              if (step()) {
+                this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
+                resolve();
+                return;
+              }
             }
-            break;
-          case 3:
-            if (braking === 0) { timer = 0; state = 4; }
-            break;
-          case 4:
-            if (++timer === 90) { sound(truck.sounds.unload); timer = 0; state = 5; }
-            break;
-          case 5:
-            if (++timer === 120) { door(true); sound(truck.sounds.door); placeBoxes(0, [0, 0, 0]); return true; }
-            break;
-        }
-        if (bobbing) {
-          placeBoxes(0, [boxY(t1 + 30) * 4, boxY(t1) * 2, boxY(t1) * 4]);
-          if (++t1 === 30000) t1 = 0;
-          pan(0, camY(t1));
-        } else if (braking) {
-          if (++hTimer > 5) { hTimer = 0; step++; }
-          if (braking === 2) vTimer++;
-          const dx = HORIZONTAL[step];
-          if (dx === undefined) { braking = 0; pan(0, 0); }
-          else {
-            const vertical = braking === 2;
-            if (dx === 2) braking = 3;
-            pan(dx, vertical ? camY(vTimer) : 0);
-            placeBoxes(dx, vertical ? [boxY(vTimer + 30) * 4, boxY(vTimer) * 2, boxY(vTimer) * 4] : [0, 0, 0]);
-          }
-        }
-        return false;
-      };
-      const onUpdate = (_time: number, delta: number): void => {
-        acc += delta;
-        while (acc >= FRAME_MS) {
-          acc -= FRAME_MS;
-          if (frame()) { finish(); return; }
-        }
-      };
-      this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
-    });
+          };
+          this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+        }),
+    };
+    this.cutscene = true;
+    try {
+      await play(api);
+    } finally {
+      reveal();
+      cam.useBounds = true;
+      if (this.player) cam.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+      this.cutscene = false;
+    }
   }
 
   /** Índice de las hojas de personajes (se carga una vez). */
@@ -1472,13 +1424,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 }
 
-/** Lanza la secuencia del camión en el overworld (partida nueva en InsideOfTruck). */
 /** Mientras está activo, el overworld no se ve (cámara transparente) aunque se dibuje un mapa. */
 const HOLD_BLACK_KEY = 'pokejs.overworld.holdBlack';
 
 /**
- * Deja el overworld en negro hasta que empiece la secuencia del camión: así, al acabar la
- * presentación de Birch, no se ve el mapa del camión mientras carga.
+ * Deja el overworld en negro hasta que una escena lo muestre (`OverworldCutscene.reveal`): así, al acabar la
+ * presentación del profesor, no se ve el mapa de la partida nueva mientras carga.
  */
 export const holdOverworldBlack = (game: Phaser.Game): void => {
   game.registry.set(HOLD_BLACK_KEY, true);
@@ -1486,9 +1437,13 @@ export const holdOverworldBlack = (game: Phaser.Game): void => {
   scene?.cameras?.main?.setAlpha(0);
 };
 
-export const playTruckIntro = (game: Phaser.Game, truck: IntroData['truck'] | null): Promise<void> => {
+/**
+ * Escena en el mapa de la partida (cada juego pone las suyas; p. ej. el camión de `emerald/`). Mientras
+ * dura, el jugador no se mueve; al acabar, la cámara vuelve a seguirle.
+ */
+export const runOverworldCutscene = (game: Phaser.Game, play: (cutscene: OverworldCutscene) => Promise<void>): Promise<void> => {
   const scene = game.scene.getScene(SCENE_KEYS.overworld) as OverworldScene | null;
-  if (scene) return scene.playTruckIntro(truck);
+  if (scene) return scene.runCutscene(play);
   game.registry.set(HOLD_BLACK_KEY, false);
   return Promise.resolve();
 };

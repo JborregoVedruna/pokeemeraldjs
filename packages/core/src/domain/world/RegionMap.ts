@@ -10,6 +10,8 @@ export interface RegionMapSection {
 
 /** Datos del mapa de la región que exporta el pipeline (data/region_map.json). */
 export interface RegionMapData {
+  /** Clave de texto del nombre de la región (título del mapa de pared; en Esmeralda, gText_Hoenn). */
+  readonly title?: string;
   /** Imagen de fondo (240×160) y rejilla: la casilla (0,0) empieza en `origin` (en casillas de 8 px). */
   readonly image: string;
   readonly origin: { readonly x: number; readonly y: number };

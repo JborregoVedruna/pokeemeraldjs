@@ -130,6 +130,7 @@ export const pokenavExtractor: Extractor = {
         MAPSEC_ROUTE_121: { xBreaks: [14, 28, 54] },
       },
       playerIcons: { male: 'ui/region_map_male.png', female: 'ui/region_map_female.png' },
+      title: 'gText_Hoenn',
     };
     writeJson(join(ctx.dataDir, 'region_map.json'), regionMap);
     outputs.push(join(ctx.dataDir, 'region_map.json'));

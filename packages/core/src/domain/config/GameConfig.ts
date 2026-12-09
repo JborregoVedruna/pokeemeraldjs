@@ -6,6 +6,8 @@ import type { PokerusRules } from '../pokemon/Pokerus';
 import type { SlotMachineRules } from '../gamecorner/SlotMachine';
 import type { RouletteRules } from '../gamecorner/Roulette';
 import type { WallpaperRules } from '../storage/Wallpaper';
+import type { RotatingNpcAction } from '../npc/RotatingNpc';
+import type { TrendyPhraseAction } from '../easychat/TrendyPhrase';
 
 /** Una casilla nueva: metatile y si se puede pisar. */
 export interface MetatileSet {
@@ -217,11 +219,12 @@ export interface GameConfig {
     };
   };
   /**
-   * El anciano del Centro Pokémon de Mauville (mauville_old_man.c): uno de cinco según el ID del
-   * jugador. Canción del bardo por defecto, objetos del comerciante, historias del cuentacuentos
-   * (estadística, mínimo y textos) y frases de Giddy.
+   * Personaje que cambia de papel según el ID del jugador (ver `RotatingNpc`; en Esmeralda, el anciano de
+   * Mauville). Canción del bardo por defecto, objetos del comerciante, historias del cuentacuentos
+   * (estadística, mínimo y textos), frases de Giddy y qué acción hace cada `special` de los scripts.
    */
-  readonly mauvilleMan: {
+  readonly rotatingNpc: {
+    readonly specials: Readonly<Record<string, RotatingNpcAction>>;
     readonly bardSongType: number;
     readonly bardLyrics: readonly number[];
     readonly traderItems: readonly { readonly name: string; readonly decoration: string }[];
@@ -262,20 +265,23 @@ export interface GameConfig {
   } | null;
   /** Sucesos diarios: flags que se borran cada día (ClearDailyFlags). */
   readonly dailyFlagPrefix: string;
-  /** Sistema de frases: desbloqueo de grupos, tipos de pantalla y frase de moda de Dewford. */
+  /** Sistema de frases: desbloqueo de grupos, tipos de pantalla y frase de moda. */
   readonly easyChat: EasyChatRules & {
     /** Flag que se activa al crear el perfil (FLAG_SYS_CHAT_USED). */
     readonly profileFlag: string;
     /** EASY_CHAT_TYPE_* que el motor sabe guardar. */
     readonly types: { readonly profile: number; readonly trendyPhrase: number; readonly questionnaire: number };
-    readonly dewford: {
+    /** Frase de moda (ver `TrendyPhrase`; en Esmeralda, la de Dewford). */
+    readonly trendyPhrase: {
+      /** Qué acción hace cada `special` de los scripts. */
+      readonly specials: Readonly<Record<string, TrendyPhraseAction>>;
       /** Primera frase propuesta (se acepta siempre) y frases recibidas por mezcla de registros. */
       readonly firstChangeFlag: string;
       readonly mixRecordFlag: string;
       /** Grupos de las frases iniciales: primera palabra y, al azar, uno de los de la segunda. */
       readonly firstGroup: string;
       readonly secondGroups: readonly string[];
-      /** Grupos de la palabra al azar de BufferDeepLinkPhrase. */
+      /** Grupos de la palabra al azar (acción `random_word`). */
       readonly randomWordGroups: readonly string[];
     };
   };
@@ -369,8 +375,8 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
     },
   },
   inGameTrades: [],
-  mauvilleMan: {
-    bardSongType: -1, bardLyrics: [], traderItems: [], stories: [], storytellerTales: 4,
+  rotatingNpc: {
+    specials: {}, bardSongType: -1, bardLyrics: [], traderItems: [], stories: [], storytellerTales: 4,
     giddy: { maxTales: 10, adjectives: [], questions: [], is: '', dontYouAgree: '', groups: [] }, exitText: 'EXIT',
   },
   maxCoins: 9999,
@@ -383,7 +389,7 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
   easyChat: {
     groupFlags: {}, seenGroups: [], nationalGroup: '', trendyGroup: '', profileFlag: '',
     types: { profile: -1, trendyPhrase: -1, questionnaire: -1 },
-    dewford: { firstChangeFlag: '', mixRecordFlag: '', firstGroup: '', secondGroups: [], randomWordGroups: [] },
+    trendyPhrase: { specials: {}, firstChangeFlag: '', mixRecordFlag: '', firstGroup: '', secondGroups: [], randomWordGroups: [] },
   },
   region: '',
   timesOfDay: { morning: [4, 10], day: [10, 18], evening: [18, 20], night: [20, 4] },

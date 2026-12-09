@@ -2,13 +2,13 @@ import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, 
 import { text, textPages } from '../../shared/Texts';
 import { BerryService } from '../berries/BerryService';
 import { EasyChatFlow } from '../easychat/EasyChatFlow';
-import { MauvilleOldManService } from '../mauville/MauvilleOldManService';
-import { resetOldManDaily } from '../../domain/mauville/MauvilleOldMan';
+import { RotatingNpcService } from '../npc/RotatingNpcService';
+import { resetRotatingNpcDaily } from '../../domain/npc/RotatingNpc';
 import { TvService } from '../tv/TvService';
 import { SlotMachineGame } from '../../domain/gamecorner/SlotMachine';
 import { RouletteGame } from '../../domain/gamecorner/Roulette';
 import { waldaPhraseInput } from '../../domain/storage/Wallpaper';
-import { updateDewfordTrendsPerDay } from '../../domain/easychat/DewfordTrend';
+import { updateTrendyPhrasesPerDay } from '../../domain/easychat/TrendyPhrase';
 import { pokerusDaysPassed } from '../../domain/pokemon/Pokerus';
 import type { IClockPort } from '../ports/driven/IClockPort';
 import { PokenavService } from '../pokenav/PokenavService';
@@ -99,7 +99,7 @@ export class ScriptRunner {
   ) {
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
-    this.oldMan = new MauvilleOldManService(session, repository, presenter, random);
+    this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
   }
@@ -122,9 +122,10 @@ export class ScriptRunner {
 
   /** Árboles de bayas (crecimiento y specials de BerryTreeScript). */
   private readonly berries: BerryService;
-  /** Sistema de frases y frase de moda de Dewford. */
+  /** Sistema de frases y frase de moda. */
   private readonly easyChat: EasyChatFlow;
-  private readonly oldMan: MauvilleOldManService;
+  /** Personaje que cambia de papel (`RotatingNpc`). */
+  private readonly rotatingNpc: RotatingNpcService;
   /** Televisión. */
   private readonly tv: TvService;
 
@@ -197,7 +198,7 @@ export class ScriptRunner {
 
   /**
    * Sucesos diarios (DoDailyEvents de clock.c) al cambiar de día: se borran las flags
-   * diarias, cambian las frases de moda de Dewford y avanza el Pokérus.
+   * diarias, cambian las frases de moda y avanza el Pokérus.
    */
   private dailyEvents(config: GameConfig): void {
     const now = new Date(this.clock?.now() ?? Date.now());
@@ -211,10 +212,10 @@ export class ScriptRunner {
     const days = today - last;
     const prefix = config.dailyFlagPrefix;
     if (prefix) player = player.with({ flags: player.data.flags.filter((f) => !f.startsWith(prefix)) });
-    if (player.data.dewfordTrends?.length) player = player.with({ dewfordTrends: updateDewfordTrendsPerDay(player.data.dewfordTrends, days, this.random) });
+    if (player.data.trendyPhrases?.length) player = player.with({ trendyPhrases: updateTrendyPhrasesPerDay(player.data.trendyPhrases, days, this.random) });
     player = player.with({ party: pokerusDaysPassed(player.data.party, days), lastDailyUpdate: today });
-    // ResetMauvilleOldManFlag: el anciano de Mauville vuelve a cantar, enseñar, intercambiar o grabar.
-    if (player.data.oldMan) player = player.with({ oldMan: resetOldManDaily(player.data.oldMan) });
+    // ResetMauvilleOldManFlag: el personaje que cambia de papel vuelve a cantar, enseñar, intercambiar o grabar.
+    if (player.data.rotatingNpc) player = player.with({ rotatingNpc: resetRotatingNpcDaily(player.data.rotatingNpc) });
     this.session.player = this.tv.daily(player, days);
   }
 
@@ -613,10 +614,10 @@ export class ScriptRunner {
         const result = effect.mon ? this.tv.nameRaterShow(effect.previous, effect.mon) : 0;
         return { ...same, run: (await this.engineReady()).patch(run, { temps: { VAR_RESULT: result } }) };
       }
-      case 'mauville_man': {
+      case 'rotating_npc': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
-        const outcome = await this.oldMan.run(effect.special, run.temps, run.strVars);
+        const outcome = await this.rotatingNpc.run(effect.action, run.temps, run.strVars);
         if (outcome.messageOpen && messageOpen) await this.presenter.closeMessage();
         return { run: (await this.engineReady()).patch(run, outcome), pendingMoves: [], messageOpen: outcome.messageOpen || messageOpen };
       }
@@ -935,7 +936,7 @@ export class ScriptRunner {
         if (effect.set && config.flags.clockSet) this.session.player = this.session.requirePlayer().setFlag(config.flags.clockSet);
         const now = new Date(this.clock?.now() ?? Date.now());
         const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        await this.presenter.showMessage([effect.set ? `El reloj se pone en hora: son las ${time}.` : `El reloj marca las ${time}.`], { ask: 'none' });
+        await this.presenter.showMessage(textPages(effect.set ? 'clock.set' : 'clock.shows', { time }), { ask: 'none' });
         await this.presenter.closeMessage();
         return { run, pendingMoves: [], messageOpen: false };
       }
@@ -944,9 +945,14 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         const keepMessage = effect.special === 'ShowEasyChatProfile';
         if (messageOpen && (keepMessage || effect.special === 'ShowEasyChatScreen')) await this.presenter.closeMessage();
-        const outcome = await this.easyChat.run(effect.special, effect.type, run);
+        const outcome = await this.easyChat.run(effect.special, effect.type);
         const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
         return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || (messageOpen && !keepMessage && effect.special !== 'ShowEasyChatScreen') };
+      }
+      case 'trendy_phrase': {
+        if (opts.silent) return same;
+        const outcome = await this.easyChat.trendy(effect.action, run);
+        return { ...same, run: (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars }) };
       }
       case 'pokedex_rating': {
         if (opts.silent) return same;

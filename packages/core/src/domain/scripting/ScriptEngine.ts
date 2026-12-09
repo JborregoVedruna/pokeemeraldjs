@@ -8,7 +8,8 @@ import type { ScriptArg, ScriptCommand, ScriptData } from './ScriptData';
 import { formatScriptText } from './ScriptText';
 import { ItemId } from '../items/Item';
 import { MAX_STACK } from '../items/Inventory';
-import { MAUVILLE_MAN_SPECIALS } from '../mauville/MauvilleOldMan';
+import type { RotatingNpcAction } from '../npc/RotatingNpc';
+import type { TrendyPhraseAction } from '../easychat/TrendyPhrase';
 import { slotMachineLuck } from '../gamecorner/SlotMachine';
 import { waldaWallpaper } from '../storage/Wallpaper';
 
@@ -97,8 +98,10 @@ export type ScriptEffect =
   | { readonly kind: 'narration'; readonly pages: readonly string[]; readonly cry: string | null; readonly fanfare: string | null }
   /** Valoración de la Pokédex del profesor (ShowPokedexRatingMessage) para tantos capturados. */
   | { readonly kind: 'pokedex_rating'; readonly caught: number }
-  /** Sistema de frases (easy_chat.c, dewford_trend.c): pantalla, perfil o frase de moda de Dewford. */
+  /** Sistema de frases (easy_chat.c): pantalla o perfil. */
   | { readonly kind: 'easy_chat'; readonly special: string; readonly type: number }
+  /** Frase de moda (`TrendyPhrase`): la acción que el juego asocia al special. */
+  | { readonly kind: 'trendy_phrase'; readonly action: TrendyPhraseAction }
   /** Televisión (tv.c): `resultVar` es la variable del specialvar (null en los special). */
   | { readonly kind: 'tv'; readonly special: string; readonly resultVar: string | null }
   /** Sucesos diarios pendientes (dotimebasedevents). */
@@ -126,7 +129,7 @@ export type ScriptEffect =
   /** Reto del Camino Bici: empezar, terminar (resultado en VAR_RESULT) o leer el récord. */
   | { readonly kind: 'cycling_road'; readonly action: 'begin' | 'finish' | 'record' | 'update' }
   /** Specials del anciano de Mauville (los resuelve la aplicación con su estado). */
-  | { readonly kind: 'mauville_man'; readonly special: string }
+  | { readonly kind: 'rotating_npc'; readonly action: RotatingNpcAction }
   /** Casino: jugar a la tragaperras (suerte de la máquina) o a la ruleta (mesa y tarifa especial). */
   | { readonly kind: 'slot_machine'; readonly machine: number }
   /** Cuadro del polvo de bayas (null = quitarlo) y récords del Machaca Bayas. */
@@ -229,8 +232,11 @@ const PARTY_COUNTS: ReadonlySet<string> = new Set([
 ]);
 
 const EASY_CHAT_SPECIALS: ReadonlySet<string> = new Set([
-  'ShowEasyChatScreen', 'ShowEasyChatProfile', 'BufferTrendyPhraseString', 'IsTrendyPhraseBoring', 'GetDewfordHallPaintingNameIndex', 'BufferDeepLinkPhrase',
+  'ShowEasyChatScreen', 'ShowEasyChatProfile',
 ]);
+
+/** Valor propio de una tabla por nombre (sin mirar el prototipo: un special llamado "toString" no cuenta). */
+const ownValue = <T>(table: Readonly<Record<string, T>>, key: string): T | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
 
 export type FieldEffect = 'cut_tree' | 'cut_grass' | 'rock_smash' | 'strength' | 'surf' | 'waterfall' | 'dive';
 
@@ -655,11 +661,6 @@ export class ScriptEngine {
           strVars[n] = String(value(a1));
           continue;
         }
-        case 'bufferboxname': {
-          const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
-          strVars[n] = 'CAJA 1';
-          continue;
-        }
         // ---- mensajes
         case 'msgbox': {
           const style = a1 === 'MSGBOX_SIGN' ? 'sign' : a1 === 'MSGBOX_NPC' ? 'npc' : 'default';
@@ -860,7 +861,11 @@ export class ScriptEngine {
           if (a0 in BERRY_SPECIALS) return finish({ kind: 'berry_tree', action: BERRY_SPECIALS[a0] as BerryTreeAction });
           if (a0 === 'HealPlayerParty') return finish({ kind: 'heal_party' });
           if (a0 === 'RockSmashWildEncounter') return finish({ kind: 'wild_encounter', method: 'rock_smash' });
-          if (MAUVILLE_MAN_SPECIALS.has(a0)) return finish({ kind: 'mauville_man', special: a0 });
+          // Personaje que cambia de papel y frase de moda: el juego dice qué acción hace cada special.
+          const npcAction = ownValue(this.config.rotatingNpc.specials, a0);
+          if (npcAction) return finish({ kind: 'rotating_npc', action: npcAction });
+          const trendyAction = ownValue(this.config.easyChat.trendyPhrase.specials, a0);
+          if (trendyAction) return finish({ kind: 'trendy_phrase', action: trendyAction });
           // ---- Menú con desplazamiento (ShowScrollableMultichoice: la lista SCROLL_MULTI_* de VAR_0x8004)
           if (a0 === 'ShowScrollableMultichoice') {
             const options = this.config.specials.scrollableMultichoices?.[String(value('VAR_0x8004'))] ?? [];
@@ -901,7 +906,7 @@ export class ScriptEngine {
           if (a0 === 'GetSlotMachineId') {
             // Los días de servicio dependen de las noticias de la TV (FASE 22): de momento nunca.
             const gc = this.config.gameCorner;
-            temps['VAR_RESULT'] = gc ? slotMachineLuck(gc.slots, value('VAR_0x8004'), player.data.dewfordTrends?.[0] ?? null, false) : 0;
+            temps['VAR_RESULT'] = gc ? slotMachineLuck(gc.slots, value('VAR_0x8004'), player.data.trendyPhrases?.[0] ?? null, false) : 0;
             continue;
           }
           if (a0 === 'PlayRoulette') {

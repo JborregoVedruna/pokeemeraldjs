@@ -1,8 +1,9 @@
 /**
- * Comienzo del juego (data/intro.json): copyright, pantalla de título, menú principal,
- * presentación del profesor y el camión de la mudanza. Las rutas son de assets/.
+ * Comienzo de Pokémon Esmeralda (data/intro.json, lo genera el pipeline): copyright, pantalla de título,
+ * menú principal, presentación de Birch, la mochila de elegir inicial y el camión de la mudanza. Las rutas
+ * son de assets/. Es solo presentación: core no la conoce; `emeraldGame` la traduce a lo que pide el motor.
  */
-export interface IntroData {
+export interface EmeraldIntroData {
   readonly copyright: string;
   readonly title: {
     readonly rayquaza: string;

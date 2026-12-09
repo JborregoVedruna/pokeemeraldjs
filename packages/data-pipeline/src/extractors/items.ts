@@ -240,6 +240,7 @@ export const itemsExtractor: Extractor = {
         : (/_BERRY$/.test(key) ? EFFECTS[key] ?? medicineEffect(body, tables, (v) => source.number(v, localDefines)) : medicineEffect(body, tables, (v) => source.number(v, localDefines)) ?? EFFECTS[key]) ?? fieldEffect ?? (referenced.has(key) || breeding || /^ITEM_\w+_BERRY$/.test(key) || battleHold ? { effect: { kind: 'none' as const }, usage: 'none' as const } : undefined);
       if (!known) continue;
       const f = parseFields(body);
+      const gift = naturalGift.get(key);
       items.push({
         id: ItemId(constToId(key, 'ITEM_')),
         name: stringLiterals(f.get('name') ?? '""'),
@@ -255,7 +256,7 @@ export const itemsExtractor: Extractor = {
         ...holdDetails(f.get('holdEffectParam'), f.get('secondaryId'), (v) => source.number(v, localDefines)),
         // Lanzamiento: potencia al lanzarlo (flingPower).
         ...(source.number(f.get('flingPower') ?? '0', localDefines) > 0 ? { flingPower: source.number(f.get('flingPower') ?? '0', localDefines) } : {}),
-        ...(naturalGift.has(key) ? { naturalGift: naturalGift.get(key) } : {}),
+        ...(gift ? { naturalGift: gift } : {}),
       });
     }
     // Flecha de "volver" (ITEM_LIST_END en la mochila).

@@ -1,5 +1,5 @@
-import type { OldManState } from '../mauville/MauvilleOldMan';
-import type { DewfordTrend } from '../easychat/DewfordTrend';
+import type { RotatingNpcState } from '../npc/RotatingNpc';
+import type { TrendyPhrase } from '../easychat/TrendyPhrase';
 import type { TvShow } from '../tv/TvShow';
 import type { Direction } from '../world/Direction';
 import { TilePosition, type TilePositionData } from '../world/TilePosition';
@@ -72,14 +72,14 @@ export interface PlayerStateData {
     readonly trendyUnlocked?: readonly number[];
     readonly questionnaire?: readonly number[];
   };
-  /** Frases de moda de Dewford (la primera es la actual). */
-  readonly dewfordTrends?: readonly DewfordTrend[];
+  /** Frases de moda (la primera es la actual). */
+  readonly trendyPhrases?: readonly TrendyPhrase[];
   /** Programas de televisión guardados. */
   readonly tv?: { readonly shows?: readonly TvShow[] };
   /** Último día (desde 1970) en que se aplicaron los sucesos diarios. */
   readonly lastDailyUpdate?: number;
-  /** El anciano del Centro Pokémon de Mauville. */
-  readonly oldMan?: OldManState;
+  /** El personaje que cambia de papel (`RotatingNpc`). */
+  readonly rotatingNpc?: RotatingNpcState;
   /** Destino de los warps MAP_DYNAMIC (setdynamicwarp): mapa (MAP_*) y warp o casilla. */
   readonly dynamicWarp?: { readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null };
   /** Objeto clave registrado (botón SELECT). */
@@ -103,7 +103,7 @@ export class PlayerState {
     if (data.party.length > MAX_PARTY_SIZE) {
       throw new RangeError(`El equipo no puede superar ${MAX_PARTY_SIZE} Pokémon`);
     }
-    return new PlayerState(data);
+    return new PlayerState(migrateLegacyFields(data));
   }
 
   get position(): TilePosition {
@@ -186,3 +186,20 @@ export class PlayerState {
     return this.data;
   }
 }
+
+/** Campos con su nombre antiguo en partidas guardadas antes de generalizarlos. */
+interface LegacyFields {
+  readonly oldMan?: RotatingNpcState;
+  readonly dewfordTrends?: readonly TrendyPhrase[];
+}
+
+/** Partidas antiguas: `oldMan` pasa a `rotatingNpc` y `dewfordTrends` a `trendyPhrases`. */
+export const migrateLegacyFields = (data: PlayerStateData): PlayerStateData => {
+  const { oldMan, dewfordTrends, ...rest } = data as PlayerStateData & LegacyFields;
+  if (oldMan === undefined && dewfordTrends === undefined) return data;
+  return {
+    ...rest,
+    ...(rest.rotatingNpc ?? oldMan ? { rotatingNpc: rest.rotatingNpc ?? oldMan } : {}),
+    ...(rest.trendyPhrases ?? dewfordTrends ? { trendyPhrases: rest.trendyPhrases ?? dewfordTrends } : {}),
+  };
+};

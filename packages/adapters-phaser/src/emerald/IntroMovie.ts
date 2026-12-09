@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
-import type { IntroData } from '@pokejs/core';
-import { MENU_DEPTH, textureKey, type MenuContext } from './ui';
+import { FRAME_MS, MENU_DEPTH, textureKey, type MenuContext } from '../index';
+import type { EmeraldIntroData } from './EmeraldIntroData';
 
-type Movie = NonNullable<IntroData['movie']>;
-const FRAME_MS = 1000 / 60;
+type Movie = NonNullable<EmeraldIntroData['movie']>;
 const W = 240;
 const H = 160;
 /** Sin/Cos del original: tabla de 256 pasos por vuelta, multiplicada por `amp`. */

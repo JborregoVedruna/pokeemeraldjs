@@ -7,7 +7,6 @@ import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
 import { rgb555, rgbInt } from '../lib/tiles';
 
 const UI = 'graphics/battle_interface';
-const ENV = 'graphics/battle_environment';
 
 type Indexed = { width: number; height: number; pixels: Uint8Array };
 

@@ -3,10 +3,11 @@ import { pickFromList } from './CursorList';
 import { slotLabel, slotName } from './SaveScreen';
 import { downloadJson, pickJsonFile } from './saveFiles';
 import { MENU_DEPTH, SMALL, background, cursor, destroyAll, frame, lightText, text, type MenuContext } from './ui';
-import { measureText, type GbaFontId } from '../gba/GbaFonts';
+import { measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { FAST_FORWARD_SPEEDS, SAVE_SLOTS, getOptions, setOptions, type GameOptions } from './settings';
+import { choicePositions, paginate, turnPage } from './optionsLayout';
 import { DEFAULT_KEYS, KEY_ACTIONS, captureNextKey, getKeyBindings, keyLabel, setKeyBindings, type KeyAction } from '../input/KeyMap';
 
 interface OptionColors {
@@ -17,10 +18,6 @@ interface OptionColors {
   readonly value: TextColors;
 }
 const DATA_KEY = 'options:data';
-/** Filas que caben en la ventana de 14 casillas (112 px / 16 px = 7 filas, dejando la última para SALIR). */
-const MAX_ROWS_PER_PAGE = 7;
-const MAX_OPTIONS_PER_PAGE = MAX_ROWS_PER_PAGE - 1;
-
 /** Una fila: su nombre, sus valores (con el elegido en rojo) o una acción. */
 type Row =
   | { readonly kind: 'choice'; readonly label: string; readonly values: readonly string[]; get(): number; set(v: number): void }
@@ -30,17 +27,6 @@ type Row =
 
 /** Texto de un valor del original sin su {COLOR GREEN}{SHADOW LIGHT_GREEN} (el color lo pone la pantalla). */
 const value = (key: string): string => tr(key);
-
-/** Divide las opciones en páginas si no caben todas en pantalla, añadiendo SALIR al final de cada página. */
-const paginateRows = (optionRows: readonly Row[], exitLabel: string): readonly (readonly Row[])[] => {
-  const exitRow: Row = { kind: 'exit', label: exitLabel };
-  if (optionRows.length <= MAX_OPTIONS_PER_PAGE) return [[...optionRows, exitRow]];
-  const pages: Row[][] = [];
-  for (let i = 0; i < optionRows.length; i += MAX_OPTIONS_PER_PAGE) {
-    pages.push([...optionRows.slice(i, i + MAX_OPTIONS_PER_PAGE), exitRow]);
-  }
-  return pages;
-};
 
 /**
  * OPCIONES del original (option_menu.c) + extras propios de pokejs:
@@ -54,7 +40,6 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
     { kind: 'choice', label: tr('options.battle_scene'), values: [value('option_menu.gText_BattleSceneOn'), value('option_menu.gText_BattleSceneOff')], get: () => (options.battleScene ? 0 : 1), set: (v) => (options.battleScene = v === 0) },
     { kind: 'choice', label: tr('options.battle_style'), values: [value('option_menu.gText_BattleStyleShift'), value('option_menu.gText_BattleStyleSet')], get: () => (options.battleStyle === 'shift' ? 0 : 1), set: (v) => (options.battleStyle = v === 0 ? 'shift' : 'set') },
     { kind: 'choice', label: tr('options.sound'), values: [value('option_menu.gText_SoundMono'), value('option_menu.gText_SoundStereo')], get: () => (options.sound === 'mono' ? 0 : 1), set: (v) => (options.sound = v === 0 ? 'mono' : 'stereo') },
-    { kind: 'choice', label: tr('options.button_mode'), values: [value('option_menu.gText_ButtonTypeNormal'), value('option_menu.gText_ButtonTypeLR'), value('option_menu.gText_ButtonTypeLEqualsA')], get: () => options.buttonMode, set: (v) => (options.buttonMode = v as 0 | 1 | 2) },
     { kind: 'frame', label: tr('options.frame') },
     { kind: 'choice', label: tr('options.music'), values: trs(['options.on', 'options.off']), get: () => (options.music ? 0 : 1), set: (v) => (options.music = v === 0) },
     { kind: 'choice', label: tr('options.sounds'), values: trs(['options.on', 'options.off']), get: () => (options.sounds ? 0 : 1), set: (v) => (options.sounds = v === 0) },
@@ -63,28 +48,7 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
     { kind: 'action', label: tr('options.export_save'), run: () => exportSave(ctx) },
     { kind: 'action', label: tr('options.import_save'), run: () => importSave(ctx) },
   ];
-  await runOptionPages(ctx, options, tr('option_menu.gText_Option'), paginateRows(allRows, tr('gText_Cancel2')));
-};
-
-/** Calcula la coordenada X (relativa a la ventana) de cada valor para que no se solapen aunque haya 5 opciones. */
-const choicePositions = (values: readonly string[], font: GbaFontId = 'normal'): readonly { readonly x: number; readonly right: boolean }[] => {
-  const n = values.length;
-  if (n <= 1) return [{ x: 104, right: false }];
-  const widths = values.map((v) => measureText(font, v));
-  const totalW = widths.reduce((sum, w) => sum + w, 0);
-  const leftX = 104;
-  const rightX = 198;
-  const rawGap = (rightX - leftX - totalW) / (n - 1);
-  const startX = rawGap >= 2 ? leftX : Math.max(76, rightX - totalW - (n - 1) * 2);
-  const gap = rawGap >= 2 ? rawGap : Math.max(2, (rightX - startX - totalW) / (n - 1));
-  const out: { x: number; right: boolean }[] = [];
-  let x = startX;
-  for (let k = 0; k < n; k++) {
-    if (k === n - 1) out.push({ x: rightX, right: true });
-    else out.push({ x: Math.round(x), right: false });
-    x += (widths[k] ?? 0) + gap;
-  }
-  return out;
+  await runOptionPages(ctx, options, tr('option_menu.gText_Option'), paginate<Row>(allRows, { kind: 'exit', label: tr('gText_Cancel2') }));
 };
 
 /** Páginas de opciones con el aspecto del original; R avanza de página y L retrocede. */
@@ -126,7 +90,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
       const y = i * 16;
       if (r.kind === 'choice') {
         const sel = r.get();
-        const positions = choicePositions(r.values);
+        const positions = choicePositions(r.values.map((v) => measureText('normal', v)));
         r.values.forEach((v, k) => {
           const colors = k === sel ? data.selected : data.value;
           const pos = positions[k];
@@ -154,7 +118,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
         break;
       }
       if ((b === 'r' || b === 'l') && pages.length > 1) {
-        page = (page + (b === 'r' ? 1 : pages.length - 1)) % pages.length;
+        page = turnPage(page, pages.length, b);
         index = 0;
         ctx.sound('select');
         drawFixed();
@@ -199,9 +163,11 @@ const runKeys = async (ctx: MenuContext): Promise<void> => {
   const { scene } = ctx;
   const depth = MENU_DEPTH + 30;
   const entries = [...KEY_ACTIONS, 'reset', 'exit'] as const;
+  // 13 filas de 10 px: el marco empieza en 12 para que la última (SALIR) quepa en los 160 px de alto.
   const ROW_H = 10;
-  const top = 24;
-  const o: { destroy(): void }[] = [background(scene, 0x5870a8, 0x6880b8, depth - 1), lightText(scene, 8, 6, tr('options.keyboard'), 10, depth), frame(scene, 4, 18, 232, entries.length * ROW_H + 10, depth)];
+  const frameY = 12;
+  const top = frameY + 4;
+  const o: { destroy(): void }[] = [background(scene, 0x5870a8, 0x6880b8, depth - 1), lightText(scene, 8, 0, tr('options.keyboard'), 10, depth), frame(scene, 4, frameY, 232, entries.length * ROW_H + 10, depth)];
   const names = entries.map((e, i) => text(scene, 20, top + i * ROW_H, tr(e === 'reset' ? 'options.reset_keys' : e === 'exit' ? 'gText_Cancel' : ACTION_LABEL[e]), SMALL, depth + 1));
   const keys = entries.map((_, i) => text(scene, 120, top + i * ROW_H, '', SMALL, depth + 1));
   const arrow = cursor(scene, depth + 2);

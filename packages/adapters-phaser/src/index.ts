@@ -13,3 +13,10 @@ export * from './graphics/CharacterSprites';
 export * from './input/VirtualPad';
 export { isFastForwardToggled, onFastForwardChange, toggleFastForward } from './input/KeyMap';
 export * from './menus/settings';
+// API para crear un juego con el motor (ejemplo: ./emerald, punto de entrada '@pokejs/adapters-phaser/emerald').
+export type { GameDefinition, TitleSequence } from './game/GameDefinition';
+export { runProfessorIntro, type ProfessorCharacter, type ProfessorIntroData } from './menus/ProfessorIntro';
+export type { StarterScreenData } from './menus/StarterScreen';
+export { defaultProfile, type NewGameProfile, type TitleChoice } from './menus/TitleScreen';
+export * from './menus/screenFx';
+export { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './menus/ui';

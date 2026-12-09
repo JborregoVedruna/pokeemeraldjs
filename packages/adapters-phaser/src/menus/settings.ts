@@ -1,5 +1,7 @@
 import { setFrameType } from '../gba/GbaWindow';
-import { setLEqualsA } from '../input/KeyMap';
+import { FAST_FORWARD_SPEEDS } from '../input/fastForwardToggle';
+
+export { FAST_FORWARD_SPEEDS };
 /**
  * Opciones del jugador (option_menu.c): se guardan en el navegador, fuera de la partida,
  * y se aplican al arrancar.
@@ -17,16 +19,12 @@ export interface GameOptions {
   battleStyle: 'shift' | 'set';
   /** SONIDO: MONO o ESTÉREO. */
   sound: 'mono' | 'stereo';
-  /** MODO BOTONES: 0 NORMAL, 1 LR, 2 L=A. */
-  buttonMode: 0 | 1 | 2;
   /** MARCO de las ventanas (1..20). */
   frameType: number;
 }
 
 const KEY = 'pokejs.options';
-const DEFAULTS: GameOptions = { textSpeed: 1, music: true, sounds: true, fastForward: 20, battleScene: true, battleStyle: 'shift', sound: 'mono', buttonMode: 0, frameType: 1 };
-/** Velocidades de avance rápido que se pueden elegir (x1 = sin avance). */
-export const FAST_FORWARD_SPEEDS = [1, 2, 4, 10, 20] as const;
+const DEFAULTS: GameOptions = { textSpeed: 1, music: true, sounds: true, fastForward: 20, battleScene: true, battleStyle: 'shift', sound: 'mono', frameType: 1 };
 /** Fotogramas por letra de cada velocidad (lenta 8, media 4, rápida 1, como en el original). */
 export const FRAMES_PER_CHAR = [8, 4, 1] as const;
 
@@ -43,7 +41,6 @@ export const loadOptions = (): GameOptions => {
     current = { ...DEFAULTS };
   }
   setFrameType(current.frameType);
-  setLEqualsA(current.buttonMode === 2);
   return current;
 };
 
@@ -52,7 +49,6 @@ export const getOptions = (): GameOptions => current;
 export const setOptions = (next: GameOptions): void => {
   current = { ...next };
   setFrameType(current.frameType);
-  setLEqualsA(current.buttonMode === 2);
   try {
     globalThis.localStorage?.setItem(KEY, JSON.stringify(current));
   } catch {

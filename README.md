@@ -10,9 +10,18 @@ Motor RPG 2D estilo Pokémon para navegador, con datos y reglas migrados desde
 Lista de extras que deben conservarse siempre:
 
 - **Paginación del menú de opciones:** Si hay más opciones y no caben todas en pantalla, se usará **R** para ir a la siguiente página y **L** para ir a la anterior.
-- **Fast forward en el menú de opciones:** Poder elegir el fast forward entre **x2, x4, x6, x10 y x20**. El fast forward se activará manteniendo pulsada la tecla **Mayús izquierda**, y el botón **Bloq Mayús** funcionará como activador/desactivador (toggle) del fast forward sin necesidad de mantenerlo pulsado.
+- **Fast forward en el menú de opciones:** Poder elegir el fast forward entre **x1 (desactivado), x2, x4, x10 y x20** (por defecto x20; `FAST_FORWARD_SPEEDS` en `input/fastForwardToggle.ts`). El fast forward se activará manteniendo pulsada la tecla **Mayús izquierda**, y el botón **Bloq Mayús** funcionará como activador/desactivador (toggle) del fast forward sin necesidad de mantenerlo pulsado.
 - **Submenú Keyboard en el menú de opciones:** Habrá una opción **Keyboard** que, al entrar, abrirá un submenú para cambiar todas las teclas del juego.
 - **Exportar e importar save en el menú de opciones:** Habrá dos opciones para importar o exportar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).
+- **Botón FF en el mando táctil:** en móvil, un botón FF arriba en el centro activa/desactiva el avance rápido (igual que Bloq Mayús).
+- Sus tests están en `packages/adapters-phaser/test/optionsExtras.test.ts` y deben pasar siempre.
+
+## Excepciones: lo que no se migra
+
+Cosas del original que no se van a migrar a propósito (no son tareas pendientes de ninguna fase):
+
+- **MODO BOTONES** (OPCIONES: NORMAL / LR / L=A): choca con los controles propios (L/R cambian de página en
+  OPCIONES y las teclas se reasignan en KEYBOARD) y no aporta en navegador.
 
 ## Arquitectura y por qué
 
@@ -348,9 +357,10 @@ Lo que falta para que sea un motor general:
   frases y televisión (FASE 12), crianza y guardería (FASE 14), combates dobles, objetos equipados y revanchas
   (FASE 15), bases secretas (FASE 17), Zona Safari (FASE 19), concursos (FASE 20), Frente Batalla (FASE 23) y las mecánicas de formas de expansion (FASE 24),
   intercalados con los tramos de historia.
-- **Partes específicas de Esmeralda en el código.** Algunos `special` de los scripts (elegir inicial, el
-  tutorial de Wally, las puertas del gimnasio de Petalburg…) y los nombres del rival están implementados para
-  Esmeralda. Un juego distinto que use otros `special` tendría que añadirlos en `core`.
+- **Partes específicas de Esmeralda en el código.** El arranque, la presentación del profesor, la pantalla de
+  inicial y el camión ya se pasan al motor desde `emerald/` (ver "Crear un juego con el motor"). Quedan `special` de
+  los scripts con lógica propia (el tutorial de Wally, las puertas del gimnasio de Petalburg…) y el vocabulario del
+  intérprete, que es el lenguaje de scripts de pokeemerald; un juego con otros `special` tendría que añadirlos.
 - **El intérprete de scripts no cubre todo el lenguaje**: solo los comandos que usan los mapas exportados
   hasta ahora. Cada zona nueva puede necesitar comandos nuevos.
 - **No hay herramientas de autor propias** ni documentación para crear contenido sin pokeemerald.
@@ -360,6 +370,52 @@ tiene cualquier juego de Pokémon: overworld, combates, Pokédex, PC, tiendas, p
 líderes…) y **`pokeemerald`** (mapas, historia y personajes de Esmeralda, que dependerá de `core` y `pokeengine`), de
 forma que un juego propio pueda construirse solo con `core` + `pokeengine`. Mientras tanto, el código nuevo ya se
 escribe con esa separación en mente (ver la sección 5 de `CLAUDE.md`).
+
+## Crear un juego con el motor: la carpeta `emerald/`
+
+`core` + `adapters-phaser` forman el **motor**; **`packages/adapters-phaser/src/emerald/`** es el proyecto de ejemplo
+que lo usa para hacer Pokémon Esmeralda. Al terminar la migración será su propio paquete (`pokeemerald`); mientras
+tanto vive aquí, pero ya se comporta como un proyecto aparte:
+
+- **Solo usa la API pública del motor** (`../index`), `@pokejs/core` y Phaser, y el motor **nunca importa** de
+  `emerald/`. Lo comprueba `packages/adapters-phaser/test/architecture.test.ts` (que también vigila que `core` no use
+  Phaser ni el DOM).
+- Tiene su propio punto de entrada: `@pokejs/adapters-phaser/emerald` (`loadEmeraldGame`, `emeraldGame`).
+- `apps/web/src/game/bootstrap.ts` monta el juego: `createPhaserGame({ …, game: await loadEmeraldGame(dataUrl) })`.
+
+Lo que un juego le pasa al motor es una **`GameDefinition`** (`adapters-phaser/src/game/GameDefinition.ts`); todo es
+opcional:
+
+| Campo | Qué hace el motor | Lo que pone Esmeralda (`emerald/`) |
+|---|---|---|
+| `title.intro` / `title.screen` / `title.mainMenuBackground` | bucle de arranque: intro → título → menú principal (CONTINUAR, NUEVA PARTIDA, OPCIONES); si el título acaba sin pulsar, vuelve a la intro | copyright, película de introducción (`IntroMovie.ts`) y título con Rayquaza (`EmeraldTitle.ts`) |
+| `professor` (`ProfessorIntroData`) | `runProfessorIntro`: el profesor en su plataforma, el Pokémon de muestra, la pregunta de personaje (cualquier número de opciones, el sprite cambia con el cursor), el nombre (vacío = uno de los propuestos al azar) y la confirmación | Birch, Lotad, BRENDAN/MAY con sus sprites y nombres propuestos, y los textos del original (`EmeraldNewGame.ts`) |
+| `starterScreen` (`StarterScreenData`) | pantalla de elegir inicial (`ChooseStarter`) | la mochila de Birch |
+| `afterNewGame` | se llama ya en el mapa tras crear la partida | el camión de la mudanza (`EmeraldTruck.ts`) con `runOverworldCutscene` |
+
+`runOverworldCutscene(game, play)` es la API de escenas en el mapa: bloquea al jugador y da a `play` la cámara,
+`setMetatiles`, los objetos del mapa por local id, sonidos y un bucle por fotogramas; al acabar devuelve la cámara al
+jugador. Las utilidades de pantallas a pantalla completa (fundidos, esperas por fotogramas, imágenes) están en
+`menus/screenFx.ts` y se exportan para los juegos. Los datos de presentación de Esmeralda (`data/intro.json`) los
+genera el pipeline y solo los lee `emerald/` (`EmeraldIntroData`); `core` no los conoce.
+
+En `core`, lo de un lugar concreto no lleva su nombre: son funcionalidades genéricas que reciben lo del juego en
+`GameConfig`. Por ejemplo:
+- **Personaje que cambia de papel** (`RotatingNpc`, `RotatingNpcService`): bardo, hipster, comerciante,
+  cuentacuentos o Giddy según el ID del jugador. Es el anciano de Mauville (`GameConfig.rotatingNpc`).
+- **Frase de moda** (`TrendyPhrase`): la de Dewford (`GameConfig.easyChat.trendyPhrase`).
+
+Cada una trae una tabla `specials` que asocia los `special` de los scripts del juego a acciones genéricas
+(`current_role`, `bard_play_song`, `phrase_variant`…). Las partidas guardadas antiguas (`oldMan`, `dewfordTrends`)
+se migran al cargar (`migrateLegacyFields`). El título del mapa de pared también llega como dato
+(`RegionMapData.title`).
+
+**Pendiente (FASE 15, tanda 5):** sacar de `core` los nombres de
+`special` del decompilado que siguen escritos en el intérprete de scripts (`ScriptEngine`/`ScriptRunner`), como
+`HasAllHoennMons`, `ScriptGetPokedexInfo` o los del tutorial de Wally y las puertas del gimnasio de Petalburg. Igual
+que ya se hace con `RotatingNpc` y `TrendyPhrase`, cada funcionalidad tendrá una acción genérica en `core` y el juego
+dirá en su configuración qué `special` de sus scripts hace cada acción; así un juego con otros scripts no tendrá que
+tocar `core`.
 
 ## Comandos
 
@@ -747,17 +803,24 @@ Las reglas salen de las tablas del original (`formChanges`), en `core/src/domain
   | L / R | Q / E |
   | START / SELECT | Intro / Retroceso |
   | Avance rápido (mientras se mantiene) | Mayúsculas izquierda |
+  | Avance rápido (activar/desactivar) | Bloq Mayús (y el botón FF del mando táctil) |
 
   Las teclas se pueden cambiar en OPCIONES. Si se asigna Control a un botón, Ctrl+W cerraría la pestaña al moverse
   con WASD y el navegador no deja bloquearlo: en ese caso pide confirmación antes de cerrar.
-- **OPCIONES** (`menus/OptionsScreen.ts`, guardadas en el navegador):
-  - VEL. TEXTO, MÚSICA y EFECTOS.
-  - **AVANCE RÁP.**: x1 (desactivado), x2, x4, x10 o x20 (por defecto x20). Los pasos de más no se dibujan, así que x20 no
-    multiplica el coste de pintar.
-  - **TECLAS DEL PC**: elegir un botón y pulsar la tecla nueva; RESTABLECER vuelve a las de fábrica.
+- **OPCIONES** (`menus/OptionsScreen.ts`, guardadas en el navegador): las 6 del original y las propias de pokejs en una
+  sola lista; si no caben, se paginan (6 por página + SALIR) y **R**/**L** pasan a la página siguiente/anterior (la
+  cabecera muestra `L/R 1/2`). La
+  paginación y el reparto de los valores están en `menus/optionsLayout.ts` (puro, con tests).
+  - VEL. TEXTO, ESCENA, ESTILO, SONIDO y MARCO (original); MÚSICA y EFECTOS. MODO BOTONES no se migra (ver
+    "Excepciones").
+  - **AVANCE RÁP.**: x1 (desactivado), x2, x4, x10 o x20 (por defecto x20). Se usa manteniendo Mayús izq. o
+    activándolo con Bloq Mayús / el botón FF táctil (`input/fastForwardToggle.ts`, que también funciona con el Bloq
+    Mayús de macOS). Los pasos de más no se dibujan, así que x20 no multiplica el coste de pintar.
+  - **KEYBOARD**: elegir un botón y pulsar la tecla nueva; RESTABLECER vuelve a las de fábrica.
   - **EXPORTAR PARTIDA**: se elige la ranura y se descarga un `.json` (`pokejs-ranura-N-nombre.json`).
   - **IMPORTAR PARTIDA**: se elige la ranura (pide confirmación si tiene partida) y se escoge un `.json`; se
     comprueba que sea una partida válida (comando `game.import_save`).
+  - Tests de estos extras: `packages/adapters-phaser/test/optionsExtras.test.ts`.
 
 ## Crianza y guardería (FASE 14) — hecha
 
@@ -886,3 +949,17 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   estado, objetos X, Directo, Protección X) y elige a quién sacar por tipos; se retira si no puede hacer nada. Desde la
   mochila del jugador se usan también Restaurar Todo, Éter/Elixir (eligiendo movimiento), Ceniza Sagrada, objetos X,
   Muñeco Poké… Las habilidades que cambian de forma (Modo Daruma, Banco, Disfraz…) son de la FASE 24.
+
+## Revisión de arquitectura y extras (2026-12-09)
+
+- **Extras de OPCIONES** revisados (paginación con L/R, avance rápido x1–x20 con Mayús izq. y Bloq Mayús —también
+  en macOS—, KEYBOARD con las flechas de la fuente GBA, exportar/importar partida y el botón FF táctil), con tests en
+  `packages/adapters-phaser/test/optionsExtras.test.ts`. Se quitó MODO BOTONES (ver "Excepciones").
+- **Carpeta `emerald/`** y `GameDefinition` (ver "Crear un juego con el motor"): título, presentación del profesor,
+  inicial y camión salen del motor; `IntroData` salió de `core`.
+- **`core` sin Mauville ni Dewford**: `RotatingNpc` y `TrendyPhrase` genéricos con su tabla de `specials` en
+  `GameConfig`; partidas antiguas migradas al cargar.
+- Arreglos: texto del reloj de pared pasado a `core-en.json` (`clock.set`, `clock.shows`); `case 'bufferboxname'`
+  duplicado y muerto en `ScriptEngine`; nombre del jugador vacío = uno de los propuestos al azar, como el original;
+  nombre de respaldo del motor neutro (`title.default_name`); dos errores de tipos de `data-pipeline`
+  (`items.ts`, `battleInterface.ts`).

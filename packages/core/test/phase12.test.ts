@@ -20,9 +20,9 @@ import {
   availableGroups,
   createDomainServices,
   createGameApplication,
-  dewfordPaintingIndex,
   evolutionTarget,
-  initDewfordTrends,
+  initTrendyPhrases,
+  trendyPhraseVariant,
   isTrendyPhraseBoring,
   markCaught,
   markSeen,
@@ -34,7 +34,7 @@ import {
   timeOfDay,
   trainerStars,
   trySetTrendyPhrase,
-  type DewfordTrend,
+  type TrendyPhrase,
   type EasyChatData,
   type EvolutionContext,
   type GameConfig,
@@ -179,9 +179,9 @@ describe('Sistema de frases', () => {
     expect(phraseText(EASY_CHAT, [512, EC_EMPTY_WORD, 1024])).toBe('HELLO COOL');
   });
 
-  it('frase de moda de Dewford: la primera se acepta; luego, según lo de moda que esté', () => {
+  it('frase de moda: la primera se acepta; luego, según lo de moda que esté', () => {
     const random = new SeededRandom(5);
-    const trends = initDewfordTrends(random, { first: [512, 513], second: [[1024], [1025]] });
+    const trends = initTrendyPhrases(random, { first: [512, 513], second: [[1024], [1025]] });
     expect(trends).toHaveLength(5);
     expect(trends[0]!.trendiness >= trends[1]!.trendiness).toBe(true);
     const first = trySetTrendyPhrase(trends, [1536, 0], true, random);
@@ -189,12 +189,12 @@ describe('Sistema de frases', () => {
     expect(first.trends[0]?.words).toEqual([1536, 0]);
     // La misma frase otra vez no cambia nada.
     expect(trySetTrendyPhrase(first.trends, [1536, 0], false, random).accepted).toBe(false);
-    const boring: DewfordTrend[] = [
+    const boring: TrendyPhrase[] = [
       { words: [1, 2], trendiness: 40, maxTrendiness: 40, gainingTrendiness: false, rand: 0 },
       { words: [3, 4], trendiness: 39, maxTrendiness: 50, gainingTrendiness: true, rand: 0 },
     ];
     expect(isTrendyPhraseBoring(boring)).toBe(true);
-    expect(dewfordPaintingIndex(boring)).toBe(3);
+    expect(trendyPhraseVariant(boring)).toBe(3);
   });
 });
 
@@ -215,7 +215,7 @@ describe('Fase 12: sistema de frases y televisión', () => {
     easyChat: {
       ...EMPTY_GAME_CONFIG.easyChat,
       seenGroups: ['pokemon'], trendyGroup: 'trendy', profileFlag: 'FLAG_CHAT', types: { profile: 0, trendyPhrase: 9, questionnaire: 20 },
-      dewford: { firstChangeFlag: 'FLAG_TREND_CHANGED', mixRecordFlag: '', firstGroup: 'trainer', secondGroups: ['trendy'], randomWordGroups: ['trainer'] },
+      trendyPhrase: { specials: { BufferTrendyPhraseString: 'buffer_phrase' }, firstChangeFlag: 'FLAG_TREND_CHANGED', mixRecordFlag: '', firstGroup: 'trainer', secondGroups: ['trendy'], randomWordGroups: ['trainer'] },
     },
     tv: { ...EMPTY_GAME_CONFIG.tv, playersHouse: { male: 'Route101', female: 'Route101' }, movieFlag: 'FLAG_MOVIE' },
   };
@@ -226,28 +226,27 @@ describe('Fase 12: sistema de frases y televisión', () => {
     s.currentMap = ROUTE_101;
     return s;
   };
-  const run = { temps: {} } as unknown as ScriptRun;
 
   it('perfil: se guarda la frase y se activa su flag; cancelar devuelve 0', async () => {
     const s = session();
     const flow = new EasyChatFlow(s, repo, presenter, new SeededRandom(1));
     answer = null;
-    expect((await flow.run('ShowEasyChatScreen', 0, run)).temps).toEqual({ VAR_RESULT: 0 });
+    expect((await flow.run('ShowEasyChatScreen', 0)).temps).toEqual({ VAR_RESULT: 0 });
     answer = [512, 513, EC_EMPTY_WORD, EC_EMPTY_WORD];
-    expect((await flow.run('ShowEasyChatScreen', 0, run)).temps).toEqual({ VAR_RESULT: 1 });
+    expect((await flow.run('ShowEasyChatScreen', 0)).temps).toEqual({ VAR_RESULT: 1 });
     expect(s.requirePlayer().data.easyChat?.profile).toEqual(answer);
     expect(s.requirePlayer().hasFlag('FLAG_CHAT')).toBe(true);
     // Un tipo que el motor no sabe guardar no abre la pantalla.
-    expect((await flow.run('ShowEasyChatScreen', 5, run)).temps).toEqual({ VAR_RESULT: 0 });
+    expect((await flow.run('ShowEasyChatScreen', 5)).temps).toEqual({ VAR_RESULT: 0 });
   });
 
   it('cuestionario: la frase del Regalo Misterioso devuelve 2 en VAR_0x8004', async () => {
     const s = session();
     const flow = new EasyChatFlow(s, repo, presenter, new SeededRandom(1));
     answer = [...EASY_CHAT.mysteryGiftPhrase];
-    expect((await flow.run('ShowEasyChatScreen', 20, run)).temps).toEqual({ VAR_RESULT: 1, VAR_0x8004: 2 });
+    expect((await flow.run('ShowEasyChatScreen', 20)).temps).toEqual({ VAR_RESULT: 1, VAR_0x8004: 2 });
     answer = [512, 512, 512, 512];
-    expect((await flow.run('ShowEasyChatScreen', 20, run)).temps['VAR_0x8004']).toBe(0);
+    expect((await flow.run('ShowEasyChatScreen', 20)).temps['VAR_0x8004']).toBe(0);
     expect(s.requirePlayer().data.easyChat?.questionnaire).toEqual([512, 512, 512, 512]);
   });
 
@@ -255,12 +254,12 @@ describe('Fase 12: sistema de frases y televisión', () => {
     const s = session();
     const flow = new EasyChatFlow(s, repo, presenter, new SeededRandom(1));
     answer = [1536, 512];
-    const out = await flow.run('ShowEasyChatScreen', 9, run);
+    const out = await flow.run('ShowEasyChatScreen', 9);
     expect(out.temps).toEqual({ VAR_RESULT: 1, VAR_0x8004: 1 });
     expect(out.strVars[1]).toBe('END HELLO');
-    expect(s.requirePlayer().data.dewfordTrends?.[0]?.words).toEqual([1536, 512]);
+    expect(s.requirePlayer().data.trendyPhrases?.[0]?.words).toEqual([1536, 512]);
     expect(s.requirePlayer().hasFlag('FLAG_TREND_CHANGED')).toBe(true);
-    const buffered = await flow.run('BufferTrendyPhraseString', 0, { temps: { VAR_0x8004: 0 } } as unknown as ScriptRun);
+    const buffered = await flow.trendy('buffer_phrase', { temps: { VAR_0x8004: 0 } } as unknown as ScriptRun);
     expect(buffered.strVars[0]).toBe('END HELLO');
   });
 

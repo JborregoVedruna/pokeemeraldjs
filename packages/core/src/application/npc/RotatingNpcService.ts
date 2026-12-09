@@ -2,7 +2,7 @@ import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConf
 import type { DecorationData } from '../../domain/decoration/Decoration';
 import { hasDecorationSpace } from '../../domain/decoration/Decoration';
 import { EC_EMPTY_WORD, availableGroups, wordText, type EasyChatData } from '../../domain/easychat/EasyChat';
-import { bardSongPages, newOldMan, OLD_MAN_KINDS, type OldManState } from '../../domain/mauville/MauvilleOldMan';
+import { bardSongPages, newRotatingNpc, ROTATING_NPC_ROLES, type RotatingNpcAction, type RotatingNpcState } from '../../domain/npc/RotatingNpc';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptData } from '../../domain/scripting/ScriptData';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
@@ -11,19 +11,20 @@ import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 
-/** Lo que devuelve un special del anciano al script. */
-export interface OldManOutcome {
+/** Lo que devuelve una acción del personaje al script. */
+export interface RotatingNpcOutcome {
   readonly temps: Readonly<Record<string, number>>;
   readonly strVars: Readonly<Record<number, string>>;
   readonly messageOpen: boolean;
 }
 
 /**
- * El anciano del Centro Pokémon de Mauville: bardo (canción con palabras del sistema de
- * frases), hipster (enseña palabras de moda), comerciante de adornos, cuentacuentos (historias
- * con las estadísticas del jugador) y Giddy (frases al azar). Cuál aparece depende del ID.
+ * El personaje que cambia de papel (`RotatingNpc`; en Esmeralda, el anciano de Mauville): bardo (canción
+ * con palabras del sistema de frases), hipster (enseña palabras de moda), comerciante de adornos,
+ * cuentacuentos (historias con las estadísticas del jugador) y Giddy (frases al azar). Cuál aparece depende
+ * del ID; los datos de cada papel llegan en `GameConfig.rotatingNpc`.
  */
-export class MauvilleOldManService {
+export class RotatingNpcService {
   constructor(
     private readonly session: GameSession,
     private readonly repository: IDataRepositoryPort,
@@ -46,13 +47,13 @@ export class MauvilleOldManService {
     return { config: this.config, easyChat: this.easyChat, decorations: this.decorations, scripts: this.scripts };
   }
 
-  /** El anciano actual (se crea la primera vez según el ID del jugador). */
-  current(player: PlayerState, config: GameConfig): OldManState {
-    return player.data.oldMan ?? newOldMan(player.data.trainerId, config.mauvilleMan);
+  /** El personaje actual (se crea la primera vez según el ID del jugador). */
+  current(player: PlayerState, config: GameConfig): RotatingNpcState {
+    return player.data.rotatingNpc ?? newRotatingNpc(player.data.trainerId, config.rotatingNpc);
   }
 
-  private save(man: OldManState): void {
-    this.session.player = this.session.requirePlayer().with({ oldMan: man });
+  private save(man: RotatingNpcState): void {
+    this.session.player = this.session.requirePlayer().with({ rotatingNpc: man });
   }
 
   /** Texto de una etiqueta del juego (sin formatear). */
@@ -71,37 +72,37 @@ export class MauvilleOldManService {
     return player.stat(stat);
   }
 
-  async run(special: string, temps: Readonly<Record<string, number>>, strVars: readonly string[]): Promise<OldManOutcome> {
+  async run(action: RotatingNpcAction, temps: Readonly<Record<string, number>>, strVars: readonly string[]): Promise<RotatingNpcOutcome> {
     const { config, easyChat, decorations } = await this.load();
     const player = this.session.requirePlayer();
     let man = this.current(player, config);
-    const out = (t: Record<string, number> = {}, s: Record<number, string> = {}, messageOpen = false): OldManOutcome => ({ temps: t, strVars: s, messageOpen });
+    const out = (t: Record<string, number> = {}, s: Record<number, string> = {}, messageOpen = false): RotatingNpcOutcome => ({ temps: t, strVars: s, messageOpen });
     const result = (v: number | boolean) => out({ VAR_RESULT: typeof v === 'boolean' ? (v ? 1 : 0) : v });
     const decor = (id: string) => decorations.decorations.find((d) => d.id === id);
-    switch (special) {
-      case 'Script_GetCurrentMauvilleMan':
-        if (!player.data.oldMan) this.save(man);
-        return result(OLD_MAN_KINDS.indexOf(man.kind));
+    switch (action) {
+      case 'current_role':
+        if (!player.data.rotatingNpc) this.save(man);
+        return result(ROTATING_NPC_ROLES.indexOf(man.kind));
       // ---- bardo
-      case 'HasBardSongBeenChanged':
+      case 'bard_song_changed':
         return result(!!man.songChanged);
-      case 'PlayBardSong': {
+      case 'bard_play_song': {
         // VAR_0x8004: 0 su canción, 1 la que se acaba de escribir. La voz del bardo es de la FASE 25.
-        const words = (temps['VAR_0x8004'] ? man.newLyrics : man.lyrics) ?? config.mauvilleMan.bardLyrics;
+        const words = (temps['VAR_0x8004'] ? man.newLyrics : man.lyrics) ?? config.rotatingNpc.bardLyrics;
         await this.presenter.showMessage(bardSongPages(words.map((w) => wordText(easyChat, w))), { ask: 'none' });
         await this.presenter.closeMessage();
         return out();
       }
-      case 'SaveBardSongLyrics':
+      case 'bard_save_lyrics':
         this.save({ ...man, lyrics: man.newLyrics ?? man.lyrics ?? [], songChanged: true });
         return out();
       // ---- hipster
-      case 'HasHipsterTaughtWord':
+      case 'hipster_taught_word':
         return result(!!man.taughtWord);
-      case 'SetHipsterTaughtWord':
+      case 'hipster_set_taught':
         this.save({ ...man, taughtWord: true });
         return out();
-      case 'HipsterTryTeachWord': {
+      case 'hipster_teach_word': {
         // UnlockRandomTrendySaying: una palabra de moda aún bloqueada, al azar.
         const group = easyChat.groups.find((g) => g.key === config.easyChat.trendyGroup);
         const unlocked = new Set(player.data.easyChat?.trendyUnlocked ?? []);
@@ -112,42 +113,42 @@ export class MauvilleOldManService {
         return out({ VAR_RESULT: 1 }, { 0: word.text });
       }
       // ---- comerciante de adornos
-      case 'GetTraderTradedFlag':
-        if (!player.data.oldMan) this.save(man);
+      case 'trader_traded':
+        if (!player.data.rotatingNpc) this.save(man);
         return result(!!man.traded);
-      case 'TraderMenuGetDecoration': {
+      case 'trader_pick_offer': {
         const items = man.traderItems ?? [];
-        const choice = await this.presenter.choose('', [...items.map((t) => decor(t.decoration)?.name ?? t.decoration), config.mauvilleMan.exitText], { cancellable: true });
+        const choice = await this.presenter.choose('', [...items.map((t) => decor(t.decoration)?.name ?? t.decoration), config.rotatingNpc.exitText], { cancellable: true });
         const item = items[choice];
         if (!item) return out({ VAR_0x8004: 0 });
         const d = decor(item.decoration);
         return out({ VAR_0x8004: d ? d.num : 0xffff, VAR_0x8005: choice }, { 0: item.name });
       }
-      case 'DoesPlayerHaveNoDecorations':
+      case 'trader_player_has_none':
         return result((player.data.decorations ?? []).length === 0);
-      case 'TraderShowDecorationMenu': {
+      case 'trader_pick_own': {
         // Categoría y luego adorno de los que tiene el jugador.
         const owned = player.data.decorations ?? [];
         const categories = [...new Set(owned.map((id) => decor(id)?.category).filter((c): c is string => !!c))];
-        const catChoice = await this.presenter.choose('', [...categories.map((c) => decorations.categoryNames?.[c] ?? c.toUpperCase()), config.mauvilleMan.exitText], { cancellable: true });
+        const catChoice = await this.presenter.choose('', [...categories.map((c) => decorations.categoryNames?.[c] ?? c.toUpperCase()), config.rotatingNpc.exitText], { cancellable: true });
         const category = categories[catChoice];
         if (!category) return out({ VAR_0x8006: 0 });
         const inCategory = owned.filter((id) => decor(id)?.category === category);
-        const itemChoice = await this.presenter.choose('', [...inCategory.map((id) => decor(id)?.name ?? id), config.mauvilleMan.exitText], { cancellable: true });
+        const itemChoice = await this.presenter.choose('', [...inCategory.map((id) => decor(id)?.name ?? id), config.rotatingNpc.exitText], { cancellable: true });
         const chosen = inCategory[itemChoice];
         if (!chosen) return out({ VAR_0x8006: 0 });
         const wanted = decorations.decorations.find((d) => d.num === temps['VAR_0x8004']);
         // Los adornos colocados en la base no se pueden dar (las bases llegan en la FASE 17).
         return out({ VAR_0x8006: decor(chosen)?.num ?? 0 }, { 1: decor(chosen)?.name ?? chosen, 2: wanted?.name ?? '' });
       }
-      case 'IsDecorationCategoryFull': {
+      case 'trader_category_full': {
         const wanted = decorations.decorations.find((d) => d.num === temps['VAR_0x8004']);
         const given = decorations.decorations.find((d) => d.num === temps['VAR_0x8006']);
         if (!wanted || !given || wanted.category === given.category) return result(false);
         const full = !hasDecorationSpace(player.data.decorations ?? [], decorations, wanted.id);
         return full ? out({ VAR_RESULT: 1 }, { 1: decorations.categoryNames?.[wanted.category] ?? wanted.category }) : result(false);
       }
-      case 'TraderDoDecorationTrade': {
+      case 'trader_trade': {
         const wanted = decorations.decorations.find((d) => d.num === temps['VAR_0x8004']);
         const given = decorations.decorations.find((d) => d.num === temps['VAR_0x8006']);
         if (!wanted || !given) return out();
@@ -157,24 +158,24 @@ export class MauvilleOldManService {
         const slot = temps['VAR_0x8005'] ?? 0;
         const traderItems = (man.traderItems ?? []).map((t, i) => (i === slot ? { name: player.data.name, decoration: given.id } : t));
         man = { ...man, traderItems, traded: true };
-        this.session.player = player.with({ decorations: owned, oldMan: man });
+        this.session.player = player.with({ decorations: owned, rotatingNpc: man });
         return out();
       }
       // ---- cuentacuentos
-      case 'StorytellerGetFreeStorySlot':
-        if (!player.data.oldMan) this.save(man);
+      case 'storyteller_free_slot':
+        if (!player.data.rotatingNpc) this.save(man);
         return result((man.tales ?? []).length);
-      case 'HasStorytellerAlreadyRecorded':
+      case 'storyteller_recorded':
         return result(!!man.recorded);
-      case 'StorytellerStoryListMenu': {
+      case 'storyteller_pick_story': {
         const tales = man.tales ?? [];
         const titles = tales.map((t) => this.format(this.text(this.story(config, t.stat).title), strVars).join(' '));
-        const choice = await this.presenter.choose('', [...titles, config.mauvilleMan.exitText], { cancellable: true });
+        const choice = await this.presenter.choose('', [...titles, config.rotatingNpc.exitText], { cancellable: true });
         if (choice < 0 || choice >= tales.length) return result(false);
         this.selectedStory = choice;
         return result(true);
       }
-      case 'Script_StorytellerDisplayStory': {
+      case 'storyteller_tell': {
         const tale = (man.tales ?? [])[this.selectedStory];
         if (!tale) return out();
         const story = this.story(config, tale.stat);
@@ -182,7 +183,7 @@ export class MauvilleOldManService {
         await this.presenter.showMessage(this.format(this.text(story.story), vars), { ask: 'none' });
         return out({}, { 0: vars[0]!, 1: vars[1]!, 2: vars[2]! }, true);
       }
-      case 'StorytellerUpdateStat': {
+      case 'storyteller_update': {
         const tales = [...(man.tales ?? [])];
         const tale = tales[this.selectedStory];
         if (!tale || this.stat(player, tale.stat) <= tale.value) return result(false);
@@ -191,16 +192,16 @@ export class MauvilleOldManService {
         this.save({ ...man, tales });
         return out({ VAR_RESULT: 1 }, { 0: String(value), 1: this.text(this.story(config, tale.stat).action) });
       }
-      case 'Script_StorytellerInitializeRandomStat': {
+      case 'storyteller_record_random': {
         // StorytellerInitializeRandomStat: una historia al azar que aún no tenga y cuyo valor llegue al mínimo.
         const tales = [...(man.tales ?? [])];
-        const order = shuffle(config.mauvilleMan.stories.map((_, i) => i), this.random);
+        const order = shuffle(config.rotatingNpc.stories.map((_, i) => i), this.random);
         for (const i of order) {
-          const story = config.mauvilleMan.stories[i]!;
+          const story = config.rotatingNpc.stories[i]!;
           if (tales.some((t) => t.stat === story.stat) || this.stat(player, story.stat) < story.minVal) continue;
           const value = this.stat(player, story.stat);
           const entry = { stat: story.stat, value, trainer: player.data.name };
-          if (tales.length < config.mauvilleMan.storytellerTales) tales.push(entry);
+          if (tales.length < config.rotatingNpc.storytellerTales) tales.push(entry);
           else tales[this.selectedStory] = entry;
           this.save({ ...man, tales, recorded: true });
           return out({ VAR_RESULT: 1 }, { 0: String(value), 1: this.text(story.action) });
@@ -208,15 +209,15 @@ export class MauvilleOldManService {
         return result(false);
       }
       // ---- Giddy
-      case 'GiddyShouldTellAnotherTale': {
-        if ((man.taleCounter ?? 0) >= config.mauvilleMan.giddy.maxTales) {
+      case 'giddy_another_tale': {
+        if ((man.taleCounter ?? 0) >= config.rotatingNpc.giddy.maxTales) {
           this.save({ ...man, taleCounter: 0 });
           return result(false);
         }
         return result(true);
       }
-      case 'GenerateGiddyLine': {
-        const giddy = config.mauvilleMan.giddy;
+      case 'giddy_line': {
+        const giddy = config.rotatingNpc.giddy;
         if ((man.taleCounter ?? 0) === 0) man = this.initGiddy(man, config, easyChat, player);
         const counter = man.taleCounter ?? 0;
         const word = man.randomWords?.[counter] ?? null;
@@ -241,13 +242,13 @@ export class MauvilleOldManService {
   }
 
   private story(config: GameConfig, stat: string) {
-    const stories = config.mauvilleMan.stories;
+    const stories = config.rotatingNpc.stories;
     return stories.find((s) => s.stat === stat) ?? stories[stories.length - 1]!;
   }
 
   /** InitGiddyTaleList: preguntas barajadas y 10 palabras al azar (30 %: pregunta fija). */
-  private initGiddy(man: OldManState, config: GameConfig, easyChat: EasyChatData, player: PlayerState): OldManState {
-    const giddy = config.mauvilleMan.giddy;
+  private initGiddy(man: RotatingNpcState, config: GameConfig, easyChat: EasyChatData, player: PlayerState): RotatingNpcState {
+    const giddy = config.rotatingNpc.giddy;
     const questionOrder = shuffle(giddy.questions.map((_, i) => i), this.random);
     const groups = giddy.groups.map((key) => easyChat.groups.find((g) => g.key === key));
     const counts = groups.map((g) => g?.words.length ?? 0);

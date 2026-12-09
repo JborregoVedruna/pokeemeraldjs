@@ -30,15 +30,30 @@ const wobbleFrame = (t: number): number => {
 };
 
 /**
+ * Lo que pone cada juego en la pantalla de elegir inicial (`GameDefinition.starterScreen`): en Esmeralda, la
+ * mochila de Birch. Coordenadas en píxeles salvo `labelCoords` (casillas). Los textos son etiquetas de los
+ * scripts del juego.
+ */
+export interface StarterScreenData {
+  readonly background: string;
+  /** 32×128: bola quieta, inclinada a la derecha, a la izquierda y la mano. */
+  readonly balls: string;
+  readonly circle: string;
+  readonly texts: { readonly inTrouble: string; readonly confirm: string };
+  readonly ballCoords: readonly (readonly [number, number])[];
+  readonly cursorCoords: readonly (readonly [number, number])[];
+  readonly labelCoords: readonly (readonly [number, number])[];
+  readonly monPosition: readonly [number, number];
+}
+
+/**
  * Elección del inicial (starter_choose.c): la mochila del profesor sobre la hierba con tres
  * Poké Balls; la mano flota sobre la elegida, que se mueve, y una etiqueta oscurecida dice
  * su categoría y su nombre. Con A sale el Pokémon dentro de un círculo blanco que crece y
  * sube al centro, suena su grito y se pregunta si se elige. Devuelve el índice elegido.
  */
-export const runStarterChoose = async (ctx: MenuContext, starters: readonly StarterOption[]): Promise<number> => {
+export const runStarterChoose = async (ctx: MenuContext, starters: readonly StarterOption[], data: StarterScreenData | undefined): Promise<number> => {
   const { scene } = ctx;
-  const intro = await ctx.app.queries.intro().catch(() => null);
-  const data = intro?.starter;
   if (!data || starters.length === 0) return 0;
   const fronts = starters.map((s) => ctx.catalog.species.get(s.speciesId)?.sprites.front ?? null);
   await ctx.load(() => {

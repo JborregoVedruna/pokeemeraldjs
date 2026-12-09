@@ -14,7 +14,9 @@ import { runShopBuy } from '../menus/ShopBuyScreen';
 import { runStorage } from '../menus/StorageScreen';
 import { runPokenav } from '../menus/PokenavScreen';
 import { runStartMenu } from '../menus/StartMenu';
-import { runNewGameProfile, runTitle, type NewGameProfile, type TitleChoice } from '../menus/TitleScreen';
+import { defaultProfile, runTitle, type NewGameProfile, type TitleChoice } from '../menus/TitleScreen';
+import { runProfessorIntro } from '../menus/ProfessorIntro';
+import type { GameDefinition } from '../game/GameDefinition';
 import { loadGameStrings, type MenuContext } from '../menus/ui';
 
 /** Qué pantalla abre el menú y qué devuelve. */
@@ -102,6 +104,11 @@ export class MenuScene extends Phaser.Scene {
     void this.run();
   }
 
+  /** Lo propio del juego que se pasó a `createPhaserGame` (vacío si no se pasó nada). */
+  private definition(): GameDefinition {
+    return (this.registry.get(REGISTRY_KEYS.game) as GameDefinition | undefined) ?? {};
+  }
+
   private context(): MenuContext {
     const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
     const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog;
@@ -161,13 +168,15 @@ export class MenuScene extends Phaser.Scene {
           result = await runEasyChat(ctx, this.request.request);
           break;
         case 'title':
-          result = await runTitle(ctx);
+          result = await runTitle(ctx, this.definition().title);
           break;
-        case 'newgame':
-          result = await runNewGameProfile(ctx);
+        case 'newgame': {
+          const professor = this.definition().professor;
+          result = await (professor ? runProfessorIntro(ctx, professor) : defaultProfile());
           break;
+        }
         case 'starter':
-          result = await runStarterChoose(ctx, this.request.starters);
+          result = await runStarterChoose(ctx, this.request.starters, this.definition().starterScreen);
           break;
         case 'martBuy':
           await runShopBuy(ctx, this.request.controller);
@@ -187,7 +196,7 @@ export class MenuScene extends Phaser.Scene {
       }
     } catch (e) {
       console.error('[menú]', e);
-      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? { gender: 'male', name: 'BRENDAN' } : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : undefined;
+      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : undefined;
     }
     if (this.request.kind === 'start') {
       const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;

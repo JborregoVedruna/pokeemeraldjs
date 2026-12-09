@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import type { GameDefinition } from './game/GameDefinition';
 import type { BattleCatalog, GameApplication, IGameCommandBus } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH } from './constants';
 import { PhaserAudio } from './adapters/PhaserAudio';
@@ -29,6 +30,8 @@ export interface CreatePhaserGameOptions {
   readonly pad?: VirtualPad;
   /** Aplicación del núcleo: con ella los menús del juego (START, mochila…) van dentro del canvas. */
   readonly app?: GameApplication;
+  /** Lo propio del juego (título, presentación del profesor, inicial…). Ejemplo: `emeraldGame` de `/emerald`. */
+  readonly game?: GameDefinition;
 }
 
 /** Arranca Phaser y resuelve cuando BootScene ha terminado su precarga. */
@@ -56,6 +59,7 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
     game.events.once(Phaser.Core.Events.READY, () => {
       if (options.commandBus) game.registry.set(REGISTRY_KEYS.commandBus, options.commandBus);
       game.registry.set(REGISTRY_KEYS.assetsBaseUrl, options.assetsBaseUrl);
+      if (options.game) game.registry.set(REGISTRY_KEYS.game, options.game);
       if (options.catalog) game.registry.set(REGISTRY_KEYS.catalog, options.catalog);
       if (options.pad) game.registry.set(REGISTRY_KEYS.pad, options.pad);
       game.registry.set(REGISTRY_KEYS.audio, handle.audio);

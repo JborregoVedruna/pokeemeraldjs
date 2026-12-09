@@ -1,0 +1,41 @@
+import type Phaser from 'phaser';
+import type { MenuContext } from '../menus/ui';
+import type { ScreenFade } from '../menus/screenFx';
+import type { ProfessorIntroData } from '../menus/ProfessorIntro';
+import type { StarterScreenData } from '../menus/StarterScreen';
+
+/**
+ * Lo propio de un juego concreto que se le pasa al motor (`createPhaserGame({ game })`). El motor tiene las
+ * pantallas y flujos genéricos (título → menú principal → partida nueva, presentación del profesor, elegir
+ * inicial…) y cada juego los rellena con lo suyo. Ejemplo completo: `src/emerald/` (Pokémon Esmeralda).
+ * Todo es opcional: sin nada, el juego arranca directamente en el menú principal.
+ */
+export interface GameDefinition {
+  /** Arranque hasta el menú principal. */
+  readonly title?: TitleSequence;
+  /**
+   * Presentación de la partida nueva: el profesor, los personajes que se pueden elegir (con sus sprites y
+   * nombres), lo que pregunta y lo que dice. La pinta `runProfessorIntro`.
+   */
+  readonly professor?: ProfessorIntroData;
+  /** Pantalla de elegir inicial (special ChooseStarter): fondo, Poké Balls y posiciones. */
+  readonly starterScreen?: StarterScreenData;
+  /**
+   * Lo que pasa justo después de crear la partida nueva, ya en el mapa (p. ej. el camión de Esmeralda).
+   * Puede usar `runOverworldCutscene`. Sin esto, el mapa se muestra sin más.
+   */
+  readonly afterNewGame?: (game: Phaser.Game) => Promise<void>;
+}
+
+/**
+ * Arranque del juego. El motor repite: `intro` → `screen` → menú principal (CONTINUAR / NUEVA PARTIDA /
+ * OPCIONES); si `screen` devuelve 'timeout' (se acabó su música sin pulsar nada), vuelve a `intro`.
+ */
+export interface TitleSequence {
+  /** Lo de antes del título (copyright, película…). Empieza y acaba con `fade` en negro. */
+  readonly intro?: (ctx: MenuContext, fade: ScreenFade) => Promise<void>;
+  /** Pantalla de título: 'pressed' al pulsar A/START o 'timeout'. Acaba con `fade` cubriendo la pantalla. */
+  readonly screen?: (ctx: MenuContext, fade: ScreenFade) => Promise<'pressed' | 'timeout'>;
+  /** Color de fondo del menú principal ([r, g, b] de 8 bits). */
+  readonly mainMenuBackground?: readonly [number, number, number];
+}

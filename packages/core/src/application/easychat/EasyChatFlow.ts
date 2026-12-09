@@ -1,13 +1,14 @@
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
-import { newOldMan } from '../../domain/mauville/MauvilleOldMan';
+import { newRotatingNpc } from '../../domain/npc/RotatingNpc';
 import { EC_EMPTY_WORD, availableGroups, phraseText, samePhrase, type EasyChatData, type EasyChatWord } from '../../domain/easychat/EasyChat';
 import {
-  dewfordPaintingIndex,
-  initDewfordTrends,
+  initTrendyPhrases,
   isTrendyPhraseBoring,
+  trendyPhraseVariant,
   trySetTrendyPhrase,
-  type DewfordTrend,
-} from '../../domain/easychat/DewfordTrend';
+  type TrendyPhrase,
+  type TrendyPhraseAction,
+} from '../../domain/easychat/TrendyPhrase';
 import type { ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -22,9 +23,9 @@ export interface EasyChatOutcome {
 }
 
 /**
- * Sistema de frases (easy_chat.c) y frase de moda de Dewford (dewford_trend.c):
- * la pantalla para escribir frases (perfil, frase de moda, cuestionario) y los
- * specials que leen o comparan las frases guardadas.
+ * Sistema de frases (easy_chat.c) y frase de moda (`TrendyPhrase`; dewford_trend.c en Esmeralda):
+ * la pantalla para escribir frases (perfil, frase de moda, cuestionario) y las
+ * acciones que leen o comparan las frases guardadas.
  */
 export class EasyChatFlow {
   constructor(
@@ -44,20 +45,20 @@ export class EasyChatFlow {
   }
 
   /** Frases de moda del jugador; la primera vez se crean al azar (InitDewfordTrend). */
-  async trends(): Promise<readonly DewfordTrend[]> {
+  async trends(): Promise<readonly TrendyPhrase[]> {
     const player = this.session.requirePlayer();
-    if (player.data.dewfordTrends?.length) return player.data.dewfordTrends;
+    if (player.data.trendyPhrases?.length) return player.data.trendyPhrases;
     const { data, config } = await this.load();
     const words = (key: string) => data.groups.find((g) => g.key === key)?.words.map((w) => w.word) ?? [];
-    const trends = initDewfordTrends(this.random, {
-      first: words(config.easyChat.dewford.firstGroup),
-      second: config.easyChat.dewford.secondGroups.map(words),
+    const trends = initTrendyPhrases(this.random, {
+      first: words(config.easyChat.trendyPhrase.firstGroup),
+      second: config.easyChat.trendyPhrase.secondGroups.map(words),
     });
-    this.session.player = player.with({ dewfordTrends: trends });
+    this.session.player = player.with({ trendyPhrases: trends });
     return trends;
   }
 
-  async run(special: string, type: number, run: ScriptRun): Promise<EasyChatOutcome> {
+  async run(special: string, type: number): Promise<EasyChatOutcome> {
     const { data, config } = await this.load();
     const none: EasyChatOutcome = { temps: {}, strVars: {}, messageOpen: false };
     switch (special) {
@@ -70,23 +71,33 @@ export class EasyChatFlow {
         await this.presenter.showMessage([phraseText(data, profile) || '…'], { ask: 'none', waitForButton: false });
         return { ...none, messageOpen: true };
       }
-      case 'BufferTrendyPhraseString': {
+      default:
+        return none;
+    }
+  }
+
+  /** Acciones de la frase de moda (cada juego asocia sus `special` en `easyChat.trendyPhrase.specials`). */
+  async trendy(action: TrendyPhraseAction, run: ScriptRun): Promise<EasyChatOutcome> {
+    const { data, config } = await this.load();
+    const none: EasyChatOutcome = { temps: {}, strVars: {}, messageOpen: false };
+    switch (action) {
+      case 'buffer_phrase': {
+        // BufferTrendyPhraseString: la frase número VAR_0x8004 en STR_VAR_1.
         const trend = (await this.trends())[run.temps['VAR_0x8004'] ?? 0];
         return { ...none, strVars: { 0: trend ? phraseText(data, trend.words) : '' } };
       }
-      case 'IsTrendyPhraseBoring':
+      case 'is_boring':
         return { ...none, temps: { VAR_RESULT: isTrendyPhraseBoring(await this.trends()) ? 1 : 0 } };
-      case 'GetDewfordHallPaintingNameIndex':
-        return { ...none, temps: { VAR_RESULT: dewfordPaintingIndex(await this.trends()) } };
-      case 'BufferDeepLinkPhrase': {
-        const groups = config.easyChat.dewford.randomWordGroups;
+      case 'phrase_variant':
+        return { ...none, temps: { VAR_RESULT: trendyPhraseVariant(await this.trends()) } };
+      case 'random_word': {
+        // BufferDeepLinkPhrase: una palabra al azar de los grupos del juego en STR_VAR_2.
+        const groups = config.easyChat.trendyPhrase.randomWordGroups;
         const key = groups[this.random.nextInt(Math.max(1, groups.length))];
         const words = data.groups.find((g) => g.key === key)?.words ?? [];
         const word = words[this.random.nextInt(Math.max(1, words.length))];
         return { ...none, strVars: { 1: word?.text ?? '' } };
       }
-      default:
-        return none;
     }
   }
 
@@ -94,14 +105,14 @@ export class EasyChatFlow {
   private async screen(type: number, data: EasyChatData, config: GameConfig): Promise<EasyChatOutcome> {
     const screen = data.screens[String(type)];
     const types = config.easyChat.types;
-    // La canción del bardo de Mauville (EASY_CHAT_TYPE_BARD_SONG) también se escribe aquí.
-    const bard = type === config.mauvilleMan.bardSongType && config.mauvilleMan.bardSongType >= 0;
+    // La canción del bardo del personaje que cambia de papel (EASY_CHAT_TYPE_BARD_SONG) también se escribe aquí.
+    const bard = type === config.rotatingNpc.bardSongType && config.rotatingNpc.bardSongType >= 0;
     const known = type === types.profile || type === types.trendyPhrase || type === types.questionnaire || bard;
     if (!screen || !known) return { temps: { VAR_RESULT: 0 }, strVars: {}, messageOpen: false };
     let player = this.session.requirePlayer();
     const saved = type === types.profile ? player.data.easyChat?.profile
       : type === types.questionnaire ? player.data.easyChat?.questionnaire
-      : bard ? player.data.oldMan?.lyrics ?? config.mauvilleMan.bardLyrics
+      : bard ? player.data.rotatingNpc?.lyrics ?? config.rotatingNpc.bardLyrics
       : undefined;
     const initial = Array.from({ length: screen.words }, (_, i) => saved?.[i] ?? EC_EMPTY_WORD);
     const groups = availableGroups(data, config.easyChat, player, config.pokedex.nationalFlag);
@@ -111,8 +122,8 @@ export class EasyChatFlow {
     const temps: Record<string, number> = { VAR_RESULT: 1 };
     const strVars: Record<number, string> = {};
     if (bard) {
-      const man = player.data.oldMan ?? newOldMan(player.data.trainerId, config.mauvilleMan);
-      player = player.with({ oldMan: { ...man, newLyrics: words } });
+      const man = player.data.rotatingNpc ?? newRotatingNpc(player.data.trainerId, config.rotatingNpc);
+      player = player.with({ rotatingNpc: { ...man, newLyrics: words } });
     } else if (type === types.profile) {
       player = player.with({ easyChat: { ...player.data.easyChat, profile: words } });
       if (config.easyChat.profileFlag) player = player.setFlag(config.easyChat.profileFlag);
@@ -124,13 +135,13 @@ export class EasyChatFlow {
       this.session.player = player;
       const trends = await this.trends();
       player = this.session.requirePlayer();
-      const { firstChangeFlag, mixRecordFlag } = config.easyChat.dewford;
+      const { firstChangeFlag, mixRecordFlag } = config.easyChat.trendyPhrase;
       const first = !!firstChangeFlag && !player.hasFlag(firstChangeFlag) && !(mixRecordFlag && player.hasFlag(mixRecordFlag));
       const phrase: [EasyChatWord, EasyChatWord] = [words[0] ?? EC_EMPTY_WORD, words[1] ?? EC_EMPTY_WORD];
       const isNew = !trends.some((t) => t.words[0] === phrase[0] && t.words[1] === phrase[1]);
       const result = trySetTrendyPhrase(trends, phrase, first, this.random);
       if (isNew && firstChangeFlag) player = player.setFlag(firstChangeFlag);
-      player = player.with({ dewfordTrends: result.trends });
+      player = player.with({ trendyPhrases: result.trends });
       temps['VAR_0x8004'] = result.accepted ? 1 : 0;
       strVars[1] = phraseText(data, words);
     }

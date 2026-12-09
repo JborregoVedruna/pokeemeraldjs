@@ -280,7 +280,30 @@
       }
     }
   },
-  "mauvilleMan": {
+  "rotatingNpc": {
+    "specials": {
+      "Script_GetCurrentMauvilleMan": "current_role",
+      "HasBardSongBeenChanged": "bard_song_changed",
+      "PlayBardSong": "bard_play_song",
+      "SaveBardSongLyrics": "bard_save_lyrics",
+      "HasHipsterTaughtWord": "hipster_taught_word",
+      "HipsterTryTeachWord": "hipster_teach_word",
+      "SetHipsterTaughtWord": "hipster_set_taught",
+      "GetTraderTradedFlag": "trader_traded",
+      "TraderMenuGetDecoration": "trader_pick_offer",
+      "DoesPlayerHaveNoDecorations": "trader_player_has_none",
+      "TraderShowDecorationMenu": "trader_pick_own",
+      "IsDecorationCategoryFull": "trader_category_full",
+      "TraderDoDecorationTrade": "trader_trade",
+      "StorytellerGetFreeStorySlot": "storyteller_free_slot",
+      "HasStorytellerAlreadyRecorded": "storyteller_recorded",
+      "StorytellerStoryListMenu": "storyteller_pick_story",
+      "Script_StorytellerDisplayStory": "storyteller_tell",
+      "StorytellerUpdateStat": "storyteller_update",
+      "Script_StorytellerInitializeRandomStat": "storyteller_record_random",
+      "GiddyShouldTellAnotherTale": "giddy_another_tale",
+      "GenerateGiddyLine": "giddy_line"
+    },
     "bardSongType": 6,
     "bardLyrics": [
       10257,
@@ -1709,7 +1732,13 @@
       "trendyPhrase": 9,
       "questionnaire": 20
     },
-    "dewford": {
+    "trendyPhrase": {
+      "specials": {
+        "BufferTrendyPhraseString": "buffer_phrase",
+        "IsTrendyPhraseBoring": "is_boring",
+        "GetDewfordHallPaintingNameIndex": "phrase_variant",
+        "BufferDeepLinkPhrase": "random_word"
+      },
       "firstChangeFlag": "FLAG_SYS_CHANGED_DEWFORD_TREND",
       "mixRecordFlag": "FLAG_SYS_MIX_RECORD",
       "firstGroup": "conditions",

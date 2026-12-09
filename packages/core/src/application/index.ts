@@ -12,4 +12,4 @@ export * from './berries/BerryService';
 export * from './easychat/EasyChatFlow';
 export * from './tv/TvService';
 export * from './pokemon/EvolutionService';
-export * from './mauville/MauvilleOldManService';
+export * from './npc/RotatingNpcService';
