@@ -162,7 +162,7 @@ export type ScriptEffect =
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
   | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction }
   | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
-  | { readonly kind: 'give_mon'; readonly species: string; readonly level: number }
+  | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean }
   | { readonly kind: 'give_item'; readonly item: string; readonly quantity: number }
   /** Elegir el Pokémon inicial entre estos (SPECIES_*). */
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
@@ -479,6 +479,9 @@ export class ScriptEngine {
         temps['VAR_RESULT'] = 0;
         cmd = { op: 'special', args: [sv] };
       }
+      // trainerbattle_lavaridge (los entrenadores escondidos en la arena del gimnasio de Lavacalda): un combate
+      // individual con el local id delante y un script para después.
+      if (cmd?.op === 'trainerbattle_lavaridge') cmd = { op: 'trainerbattle_single', args: cmd.args.slice(1, 5) };
       if (!cmd) {
         // Fin de etiqueta sin "end": se comporta como return.
         stack.pop();
@@ -799,6 +802,10 @@ export class ScriptEngine {
         case 'givemon':
           temps['VAR_RESULT'] = 0;
           return finish({ kind: 'give_mon', species: String(a0), level: value(a1) });
+        // giveegg (ScriptGiveEgg): un huevo de esa especie.
+        case 'giveegg':
+          temps['VAR_RESULT'] = 0;
+          return finish({ kind: 'give_mon', species: String(a0), level: 0, egg: true });
         case 'giveitem':
           temps['VAR_RESULT'] = 1;
           return finish({ kind: 'give_item', item: String(itemArg(a0)), quantity: Math.max(1, value(a1) || 1) });
@@ -1383,6 +1390,8 @@ export class ScriptEngine {
           continue;
         // ---- audio
         case 'playbgm':
+        // fadenewbgm: la música nueva tras un fundido (el motor la cambia sin más).
+        case 'fadenewbgm':
           return finish({ kind: 'audio', action: 'music', id: String(a0).toLowerCase() });
         case 'fadedefaultbgm':
         case 'playdefaultbgm':

@@ -1072,6 +1072,10 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `IsGabbyAndTyShowOnTheAir`) y los scripts preguntan el número de entrevista, la última frase, la curiosidad del
   combate y dónde están los reporteros (`GetGabbyAndTyLocalIds`). **Falta**: emitir su programa en la televisión
   (`DoTVShowInSearchOfTrainers`, con sus textos según lo que pasó), que sigue diciendo que no hay nada.
+- Comandos de script nuevos de estos mapas: `trainerbattle_lavaridge` (un combate individual con el local id delante y
+  su script de después; los entrenadores que salen de la arena del gimnasio de Lavacalda aún no hacen la animación),
+  `giveegg` (el huevo de Wynaut de Lavacalda: `CreateEgg`, al nivel de eclosión y sin contar en la Pokédex) y
+  `fadenewbgm` (cambia la música).
 
 ## Revisión de arquitectura y extras (2026-12-09)
 
