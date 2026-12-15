@@ -259,6 +259,11 @@ export interface IScriptPresenterPort {
   playCableCar(down: boolean): Promise<void>;
   /** ShakeCamera: mueve la cámara ±vertical/±horizontal píxeles, `shakes` veces, cada `delay` fotogramas. */
   shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void>;
+  /**
+   * Un efecto de campo animado en una casilla (la ceniza que se levanta…): aparece a los `delayFrames` fotogramas
+   * y la promesa se cumple entonces (la animación sigue sola hasta acabar).
+   */
+  playFieldEffect(name: string, at: TilePositionData, delayFrames: number): Promise<void>;
   /** Baja el objeto `pixelsPerFrame` píxeles por fotograma hasta que llega a la altura del jugador. */
   descendObject(target: number, pixelsPerFrame: number): Promise<void>;
   /** Un sprite suelto cae por la pantalla y se deshace (el fósil de la Torre Espejismo). */

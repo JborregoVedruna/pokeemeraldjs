@@ -848,6 +848,29 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     camera.setFollowOffset(0, 0);
   }
 
+  /**
+   * Efecto de campo animado en una casilla (field_effects/index.json): invisible durante `delayFrames`, luego su
+   * animación (cada fotograma con su duración) y desaparece. La promesa se cumple al aparecer.
+   */
+  async playFieldEffect(name: string, at: { readonly x: number; readonly y: number }, delayFrames: number): Promise<void> {
+    if (!this.cache.json.exists('field_effects')) await this.loadOnce(() => this.load.json('field_effects', 'field_effects/index.json')).catch(() => undefined);
+    const info = (this.cache.json.get('field_effects') as Record<string, { sheet: string; frameWidth: number; frameHeight: number; durations: number[] }> | undefined)?.[name];
+    if (!info) return;
+    const key = `field_effect:${name}`;
+    if (!this.textures.exists(key)) await this.loadOnce(() => this.load.spritesheet(key, info.sheet, { frameWidth: info.frameWidth, frameHeight: info.frameHeight })).catch(() => undefined);
+    if (!this.textures.exists(key)) return;
+    await this.wait(delayFrames * FRAME_MS);
+    // En el centro de la casilla (SetSpritePosToOffsetMapCoords(…, 8, 8)), por delante de quien la pisa.
+    const sprite = this.add.sprite(at.x * TILE_SIZE + TILE_SIZE / 2, at.y * TILE_SIZE + TILE_SIZE / 2, key, 0).setDepth(DEPTH.actors + (at.y + 1) * TILE_SIZE + 1);
+    void (async () => {
+      for (let f = 0; f < info.durations.length; f++) {
+        sprite.setFrame(f);
+        await this.wait((info.durations[f] ?? 1) * FRAME_MS);
+      }
+      sprite.destroy();
+    })();
+  }
+
   /** PlayerDescendMirageTower: el objeto baja píxeles por fotograma hasta la altura del jugador. */
   async descendObject(target: number, pixelsPerFrame: number): Promise<void> {
     const actor = this.mapObjects.get(target);

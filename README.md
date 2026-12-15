@@ -1048,6 +1048,10 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   el paso `STEP_CB_ASH` (`AshGrassPerStepCallback`), al pisarla queda limpia y, con el Saco Hollín, suma ceniza a
   `VAR_ASH_GATHER_COUNT` (hasta 9999; `GameConfig.field.ashGrass`). El desierto (Gafas Aislantes y tormenta de arena),
   la ceniza de la Ruta 113 y las aguas termales ya funcionan con sus scripts y las casillas de clima.
+  Probado en el navegador: el pipeline dejaba `setstepcallback` como número (`STEP_CB_*` ahora se conserva por
+  nombre; también arregla el suelo agrietado de la Cueva Granito y la Torre Espejismo). Al pisar sale la nube de
+  ceniza (`FLDEFF_ASH`: `field_effects/ash.png` y su animación en `field_effects/index.json`, efecto genérico
+  `playFieldEffect` del presentador) y la casilla cambia cuando aparece, como `UpdateAshFieldEffect`.
 - **Tanda 3**: el teleférico (`CableCar` → `cable_car.ride`, `CableCarWarp` → `cable_car.warp`; `GameConfig.cableCar`):
   fundido, la cabina cruzando en diagonal durante los 570 fotogramas del original (subiendo o bajando según
   `VAR_0x8004`) y la llegada a la otra estación. Los fondos son los cuatro del original (`overworld/GbaBgLayer.ts`:

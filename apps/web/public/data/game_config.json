@@ -2890,7 +2890,11 @@
       "defaultCleared": 518,
       "item": "soot_sack",
       "variable": "VAR_ASH_GATHER_COUNT",
-      "max": 9999
+      "max": 9999,
+      "fieldEffect": {
+        "name": "ash",
+        "delayFrames": 4
+      }
     }
   },
   "regionalDexSize": 0,

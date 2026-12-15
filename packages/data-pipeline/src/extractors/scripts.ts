@@ -280,7 +280,7 @@ const splitArgs = (rest: string): string[] => {
 const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabel>): ScriptArg => {
   if (/^-?(0x[0-9a-fA-F]+|\d+)$/.test(token)) return Number(token);
   if (labels.has(token)) return token;
-  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_)/.test(token)) return token;
+  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_)/.test(token)) return token;
   // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
   const alias = defines.get(token);
   if (alias && /^VAR_\w+$/.test(alias)) return alias;

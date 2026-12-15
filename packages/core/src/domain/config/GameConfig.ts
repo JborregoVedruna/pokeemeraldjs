@@ -105,7 +105,15 @@ export interface FieldConfig {
    * Ceniza (STEP_CB_ASH, AshGrassPerStepCallback de field_tasks.c): al pisar hierba con ceniza pasa a la hierba
    * limpia de `cleared` (la de su metatile o la de por defecto) y, con `item` en la mochila, `variable` suma 1 (hasta `max`).
    */
-  readonly ashGrass?: { readonly cleared: Readonly<Record<string, number>>; readonly defaultCleared: number; readonly item: string; readonly variable: string; readonly max: number };
+  readonly ashGrass?: {
+    readonly cleared: Readonly<Record<string, number>>;
+    readonly defaultCleared: number;
+    readonly item: string;
+    readonly variable: string;
+    readonly max: number;
+    /** Efecto de campo al pisarla (su nombre en field_effects/index.json): la casilla cambia cuando aparece. */
+    readonly fieldEffect?: { readonly name: string; readonly delayFrames: number };
+  };
 }
 
 /**

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
-import { writeBinary } from '../lib/io';
+import { writeBinary, writeJson } from '../lib/io';
 import { loadPalette, spriteRgba } from '../lib/gbaGraphics';
 import { encodeRgba } from '../lib/png';
 
@@ -23,6 +23,22 @@ export const fieldEmotesExtractor: Extractor = {
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
     }
+    // Efectos de campo animados (field_effect_objects.h): hoja de fotogramas con su paleta y las duraciones de su
+    // animación en fotogramas, en field_effects/index.json. La ceniza que levanta el jugador en la hierba
+    // (gFieldEffectObjectTemplate_Ash: 16×16, paleta FLDEFF_PAL_TAG_GENERAL_1, sAnim_Ash).
+    const fieldPal = (n: string): string => join(root, 'graphics/field_effects/palettes', `${n}.pal`);
+    const effects: Record<string, { sheet: string; frameWidth: number; frameHeight: number; durations: number[] }> = {};
+    for (const [name, palette, size, durations] of [['ash', 'general_1', 16, [12, 12, 8, 12, 12]]] as const) {
+      if (!existsSync(pic(name)) || !existsSync(fieldPal(palette))) continue;
+      const img = spriteRgba(pic(name), loadPalette(fieldPal(palette)));
+      const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+      effects[name] = { sheet: `field_effects/${name}.png`, frameWidth: size, frameHeight: size, durations: [...durations] };
+    }
+    const index = join(ctx.assetsDir, 'field_effects', 'index.json');
+    writeJson(index, effects);
+    outputs.push(index);
     return { name: 'fieldEmotes', outputs, count: outputs.length, warnings: [] };
   },
 };

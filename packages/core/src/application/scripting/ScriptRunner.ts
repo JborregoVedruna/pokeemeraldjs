@@ -344,7 +344,10 @@ export class ScriptRunner {
     const change: MetatileChange = { x: player.position.x, y: player.position.y, metatile, impassable: false };
     this.session.tileOverrides.set(`${change.x},${change.y}`, change);
     const raw = this.session.requireMap();
-    await this.presenter.setMetatiles([{ ...change, above: raw.data.metatiles?.[String(metatile)]?.above ?? false }]);
+    const draw = (): Promise<void> => this.presenter.setMetatiles([{ ...change, above: raw.data.metatiles?.[String(metatile)]?.above ?? false }]);
+    // UpdateAshFieldEffect: la nube sale tras un momento y entonces se dibuja la hierba (sin parar al jugador).
+    if (ash.fieldEffect) void this.presenter.playFieldEffect(ash.fieldEffect.name, change, ash.fieldEffect.delayFrames).then(draw);
+    else await draw();
     if (player.inventory.quantityOf(ItemId(ash.item)) > 0) {
       const count = player.getVar(ash.variable);
       if (count < ash.max) player = player.setVar(ash.variable, count + 1);

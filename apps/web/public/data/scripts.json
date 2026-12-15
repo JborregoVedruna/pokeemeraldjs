@@ -5897,7 +5897,7 @@
         {
           "op": "setstepcallback",
           "args": [
-            7
+            "STEP_CB_CRACKED_FLOOR"
           ]
         },
         {
@@ -5918,7 +5918,7 @@
         {
           "op": "setstepcallback",
           "args": [
-            7
+            "STEP_CB_CRACKED_FLOOR"
           ]
         },
         {
@@ -7860,7 +7860,7 @@
         {
           "op": "setstepcallback",
           "args": [
-            1
+            "STEP_CB_ASH"
           ]
         },
         {
@@ -14510,7 +14510,7 @@
         {
           "op": "setstepcallback",
           "args": [
-            1
+            "STEP_CB_ASH"
           ]
         },
         {
@@ -20466,7 +20466,7 @@
         {
           "op": "setstepcallback",
           "args": [
-            1
+            "STEP_CB_ASH"
           ]
         },
         {
@@ -76300,7 +76300,7 @@
         {
           "op": "setstepcallback",
           "args": [
-            7
+            "STEP_CB_CRACKED_FLOOR"
           ]
         },
         {
@@ -130426,7 +130426,7 @@
         {
           "op": "setstepcallback",
           "args": [
-            5
+            "STEP_CB_TRUCK"
           ]
         },
         {

@@ -49,6 +49,7 @@ const noopRenderer: IRendererPort = {
   readMail: async () => {},
   shakeCamera: async () => {},
   descendObject: async () => {},
+  playFieldEffect: async () => {},
   playFallingSprite: async () => {},
   playCableCar: async () => {},
   choose: async () => 0,

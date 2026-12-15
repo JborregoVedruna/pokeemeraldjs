@@ -343,6 +343,8 @@ export const gameConfigExtractor: Extractor = {
           item: 'soot_sack',
           variable: 'VAR_ASH_GATHER_COUNT',
           max: 9999,
+          // StartAshFieldEffect(x, y, hierba, 4): la nube de ceniza sale a los 4 fotogramas y entonces cambia la casilla.
+          fieldEffect: { name: 'ash', delayFrames: 4 },
         },
       },
       // REGIONAL_DEX_COUNT - 1 sin los singulares (Jirachi y Deoxys): GetPokedexRatingText.

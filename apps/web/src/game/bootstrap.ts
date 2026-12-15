@@ -64,6 +64,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     readMail: (v) => renderer?.readMail(v) ?? Promise.resolve(),
     shakeCamera: (s) => renderer?.shakeCamera(s) ?? Promise.resolve(),
     descendObject: (t, p) => renderer?.descendObject(t, p) ?? Promise.resolve(),
+    playFieldEffect: (n, at, d) => renderer?.playFieldEffect(n, at, d) ?? Promise.resolve(),
     playFallingSprite: (s) => renderer?.playFallingSprite(s) ?? Promise.resolve(),
     playCableCar: (d) => renderer?.playCableCar(d) ?? Promise.resolve(),
     fadeOut: (ms) => renderer?.fadeOut(ms) ?? Promise.resolve(),
