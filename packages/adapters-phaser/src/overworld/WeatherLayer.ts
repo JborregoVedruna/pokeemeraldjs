@@ -48,9 +48,10 @@ export class WeatherLayer {
   private particles: Particle[] = [];
   private flashTimer = 0;
 
-  constructor(private readonly scene: Phaser.Scene) {
-    this.tint = scene.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x000000, 0).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overhead + 5);
-    this.graphics = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.overhead + 6);
+  /** `depth`: dónde dibujarlo (por defecto, sobre la capa de arriba del mapa; el teleférico lo pone encima de su escena). */
+  constructor(private readonly scene: Phaser.Scene, depth: number = DEPTH.overhead + 5) {
+    this.tint = scene.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x000000, 0).setOrigin(0).setScrollFactor(0).setDepth(depth);
+    this.graphics = scene.add.graphics().setScrollFactor(0).setDepth(depth + 1);
   }
 
   set(weather: string): void {
@@ -106,5 +107,15 @@ export class WeatherLayer {
         this.scene.cameras.main.flash(120, 255, 255, 255);
       }
     }
+  }
+
+  /** Muestra u oculta las partículas (la ceniza que parpadea al irse en el teleférico). */
+  setVisible(visible: boolean): void {
+    this.graphics.setVisible(visible);
+  }
+
+  destroy(): void {
+    this.tint.destroy();
+    this.graphics.destroy();
   }
 }

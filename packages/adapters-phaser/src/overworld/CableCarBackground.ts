@@ -51,8 +51,10 @@ export class CableCarBackground {
     this.bg2.copyRect(data.mountains, 0, 0, 0, 30, 20);
     this.bg3.copyRect(data.pylonTop, 0, 0, 0, 5, 2);
     this.bg3.copyRect(data.pylonPole, 0, 0, 2, 2, 20);
-    this.initGround();
     const g = data.ground;
+    // CreateCableCarSprites (estado 4) bajando: un trozo de suelo más abajo a la derecha.
+    if (down) this.bg0.copyRect(g, 0x24, 24, 26, 12, 3);
+    this.initGround();
     this.bg0.copyRect(g, 0x48, 0, 14, 12, 3);
     this.bg0.copyRect(g, 0x6c, 12, 17, 12, 3);
     this.bg0.copyRect(g, 0x90, 24, 20, 12, 3);

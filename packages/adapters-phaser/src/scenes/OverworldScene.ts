@@ -41,6 +41,7 @@ import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { WeatherLayer } from '../overworld/WeatherLayer';
 import { CableCarBackground, type CableCarTilemaps } from '../overworld/CableCarBackground';
+import { CableCarSprites, CABLE_CAR_FRAMES } from '../overworld/CableCarSprites';
 import type { VirtualPad } from '../input/VirtualPad';
 import type { EventPlayable } from './EventPlayable';
 
@@ -787,9 +788,14 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
       camera.fadeOut(250, 0, 0, 0);
     });
+    // El jugador dentro de la cabina (OBJ_EVENT_GFX_RIVAL_*_NORMAL) y los que pueden pasar por abajo.
+    const app = this.registry.get(REGISTRY_KEYS.app) as { session?: { player?: PlayerState | null } } | undefined;
+    const playerGfx = app?.session?.player?.data.gender === 'female' ? 'rival_may_normal' : 'rival_brendan_normal';
+    const hikers = ['hiker', 'camper', 'picnicker'];
+    await this.loadCharacters([playerGfx, ...hikers]);
     await this.loadOnce(() => {
       if (!this.textures.exists('cable_car:tiles')) this.load.image('cable_car:tiles', 'cable_car/tiles.png');
-      if (!this.textures.exists('cable_car:car')) this.load.image('cable_car:car', 'cable_car/car.png');
+      for (const name of ['car', 'door', 'cable']) if (!this.textures.exists(`cable_car:${name}`)) this.load.image(`cable_car:${name}`, `cable_car/${name}.png`);
       if (!this.cache.json.exists('cable_car:tilemaps')) this.load.json('cable_car:tilemaps', 'cable_car/tilemaps.json');
     }).catch(() => undefined);
     // Por encima del mapa (incluida su capa de arriba, DEPTH.overhead) y por debajo de los diálogos.
@@ -798,29 +804,34 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     const background = tilemaps && this.textures.exists('cable_car:tiles')
       ? new CableCarBackground(this, tilemaps, { texture: 'cable_car:tiles', tilesPerRow: tilemaps.tilesPerRow, rowsPerPalette: tilemaps.rowsPerPalette }, down, depth)
       : null;
-    // La cabina va entre los árboles y el suelo (prioridad 2 de sus sprites).
-    const car = this.add.image(0, 0, 'cable_car:car').setScrollFactor(0).setDepth(depth + 3);
-    const frames = 570;
-    const start = down ? { x: 40, y: 40 } : { x: 200, y: 120 };
-    const sign = down ? 1 : -1;
-    car.setPosition(start.x, start.y);
+    // Los sprites van entre los árboles y el suelo (prioridad 2): depth + 3.
+    const random = Math.random();
+    const hiker = hikers[Math.floor(random * 0x10000) % hikers.length] ?? null;
+    const sprites = new CableCarSprites(this, {
+      car: 'cable_car:car',
+      door: 'cable_car:door',
+      cable: 'cable_car:cable',
+      player: this.textures.exists(charTexture(playerGfx)) ? charTexture(playerGfx) : null,
+      hiker: hiker && this.textures.exists(charTexture(hiker)) ? charTexture(hiker) : null,
+    }, down, depth + 3, () => random);
     camera.fadeIn(250, 0, 0, 0);
     // Un paso por fotograma, como Task_CableCar y Task_AnimateBgGoing* (timer hasta 570).
     const nextFrames = this.frameClock();
-    for (let timer = 0; timer < frames; ) {
+    for (let timer = 0; timer < CABLE_CAR_FRAMES; ) {
       const n = await nextFrames();
-      for (let k = 0; k < n && timer < frames; k++) {
+      for (let k = 0; k < n && timer < CABLE_CAR_FRAMES; k++) {
         timer++;
         background?.step(timer);
+        sprites.step(timer);
       }
-      car.setPosition(start.x + sign * 0.14 * timer, start.y + sign * 0.067 * timer);
+      sprites.update(n * FRAME_MS);
     }
     await new Promise<void>((resolve) => {
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
       camera.fadeOut(250, 0, 0, 0);
     });
     background?.destroy();
-    car.destroy();
+    sprites.destroy();
   }
 
   /** Task_ShakeCamera (field_specials.c): cada `delay` fotogramas la cámara pasa al otro lado, `shakes` veces. */

@@ -3,8 +3,7 @@ import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { pngPalette, spriteRgba } from '../lib/gbaGraphics';
-import { decodeIndexed } from '../lib/png';
-import { encodeRgba } from '../lib/png';
+import { decodeIndexed, encodeRgba } from '../lib/png';
 
 /** Paletas de fondo que carga el teleférico (LoadPalette(gCableCarBg_Pal, BG_PLTT_ID(0), 4 * PLTT_SIZE_4BPP)). */
 const BG_PALETTES = 4;
@@ -64,8 +63,12 @@ export const cableCarExtractor: Extractor = {
       pylonTop: read('pylon_top.bin'),
       pylonPole: read('pylon_pole.bin'),
     });
-    const car = spriteRgba(join(dir, 'cable_car.png'));
-    writeBinary(out('car.png'), encodeRgba(car.width, car.height, car.rgba));
+    // Sprites con la paleta de la cabina (gCableCar_Pal): la cabina, la puerta (16×8) y un trozo de cable (16×16).
+    const carPalette = pngPalette(join(dir, 'cable_car.png'));
+    for (const [file, name] of [['cable_car.png', 'car.png'], ['door.png', 'door.png'], ['cable.png', 'cable.png']] as const) {
+      const img = spriteRgba(join(dir, file), carPalette);
+      writeBinary(out(name), encodeRgba(img.width, img.height, img.rgba));
+    }
     return { name: 'cableCar', outputs, count: outputs.length, warnings: [] };
   },
 };

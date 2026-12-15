@@ -1055,7 +1055,10 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   HOFS/VOFS; `overworld/CableCarBackground.ts`): montañas fijas, árboles que se desplazan en diagonal, el suelo que se
   redibuja a trozos (`DrawNextGroundSegmentGoing*`) y la torre del cable, ordenados con la cabina por sus prioridades.
   El pipeline exporta las casillas por paleta (`cable_car/tiles.png`) y los tilemaps en crudo (`cable_car/tilemaps.json`).
-  Faltan el cable, la puerta y los excursionistas (sprites) y la ceniza que cae. La historia del Monte
+  Los sprites (`overworld/CableCarSprites.ts`, `CreateCableCarSprites`): la cabina, su puerta y el jugador dentro
+  (su sprite de rival, botando), los nueve trozos de cable, el excursionista que pasa por abajo 1 de cada 64 viajes
+  (excursionista, campista o chica de picnic, andando en un sentido u otro) y la ceniza (al subir empieza a caer en el
+  fotograma 350; al bajar parpadea y se va desde el 265). La historia del Monte
   Cenizo y de la Cascada Meteoro va con sus scripts, sin `special` nuevos.
 - **Tanda 4**: el Recordador de Movimientos de Fallarbor (`Special_HasMoveToRelearn` → `move_relearner.has_move`,
   `TeachMoveRelearnerMove` → `move_relearner.teach`; `setmoverelearnerstate` se ignora porque Esmeralda solo enseña los
