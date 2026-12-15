@@ -1062,8 +1062,10 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - **Tanda 5 (Torre Espejismo)**: con datos en `GameConfig.specials`, sin nombres en `core`: `randomFlags` (la torre
   aparece 1 de cada 2 veces, siempre con `FLAG_FORCE_MIRAGE_TOWER_VISIBLE`, y deja de salir al coger el fósil),
   `cameraShakes` (los temblores de la torre y del techo con los parámetros del original) y una tabla de casillas para
-  que desaparezca (`sInvisibleMirageTowerMetatiles`). El fósil que cae y el jugador que baja con la torre son solo
-  animación y de momento no se ven (`ignored`).
+  que desaparezca (`sInvisibleMirageTowerMetatiles`). `objectDescents`: la copia del jugador baja con la torre (4 píxeles
+  por fotograma hasta donde está el jugador, `PlayerDescendMirageTower`); `fallingSprites`: el fósil cae desde arriba de
+  la pantalla y se deshace en la arena píxel a píxel, en orden aleatorio (`Task_FossilFallAndSink`). La nube de polvo
+  del techo que se desmorona (`CreateCeilingCrumbleSprites`) y el fundido de la torre en el fondo no se dibujan.
 - **Tanda 6 (Gabby y Ty)**: los reporteros de la televisión (`domain/tv/Interviewers.ts`, acciones `interviewers.*`,
   `GameConfig.interviewers`): el motor apunta cómo fue el último combate (`GameSession.battleSummary`, como
   `gBattleResults`: los dos primeros Pokémon, el último movimiento, si recibió daño, si se le debilitó alguno, si usó

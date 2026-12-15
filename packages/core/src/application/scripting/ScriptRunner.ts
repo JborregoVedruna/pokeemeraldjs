@@ -1060,6 +1060,15 @@ export class ScriptRunner {
         this.session.player = this.random.nextInt(Math.max(1, effect.chance)) === 0 ? player.setFlag(effect.flag) : player.clearFlag(effect.flag);
         return same;
       }
+      case 'object_descend': {
+        const target = this.resolve(effect.target);
+        if (opts.silent || target === null || target === 'player') return same;
+        await this.presenter.descendObject(target, effect.pixelsPerFrame);
+        return same;
+      }
+      case 'falling_sprite':
+        if (!opts.silent) await this.presenter.playFallingSprite(effect.sprite);
+        return same;
       case 'camera_shake':
         if (opts.silent) return same;
         this.audio.playSound('se_m_strength');

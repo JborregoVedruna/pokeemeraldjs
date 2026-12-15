@@ -3028,8 +3028,6 @@
       "ShouldShowBoxWasFullMessage": "pc.box_full_message"
     },
     "ignored": [
-      "StartMirageTowerFossilFallAndSink",
-      "StartPlayerDescendMirageTower",
       "SetMauvilleOldManObjEventGfx",
       "InitUnionRoom",
       "BufferUnionRoomPlayerName",
@@ -3131,6 +3129,23 @@
         "horizontal": 2,
         "shakes": 16,
         "delay": 3
+      }
+    },
+    "objectDescents": {
+      "StartPlayerDescendMirageTower": {
+        "localId": "LOCALID_ROUTE111_PLAYER_FALLING",
+        "pixelsPerFrame": 4
+      }
+    },
+    "fallingSprites": {
+      "StartMirageTowerFossilFallAndSink": {
+        "graphic": "fossil",
+        "x": 128,
+        "fromY": -16,
+        "toY": 96,
+        "pixelsPerFrame": 1,
+        "disintegratePixels": 256,
+        "disintegratePerFrame": 2
       }
     },
     "metatileTables": {

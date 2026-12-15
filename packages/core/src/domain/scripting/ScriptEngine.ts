@@ -28,6 +28,9 @@ import { isReadyForRematch, rematchRowOf, shouldTryRematchBattle } from '../trai
 /** A quién afecta un efecto de objeto: el jugador o un objeto del mapa (local id numérico o LOCALID_*). */
 export type ObjectRef = 'player' | number | string;
 
+/** Un sprite que cae por la pantalla y se deshace (ver GameConfig.specials.fallingSprites). */
+export type FallingSprite = { readonly graphic: string; readonly x: number; readonly fromY: number; readonly toY: number; readonly pixelsPerFrame: number; readonly disintegratePixels: number; readonly disintegratePerFrame: number };
+
 export type MessageStyle = 'default' | 'npc' | 'sign';
 
 /** Lo que el motor pide a la aplicación. La ejecución se detiene hasta que se resuelve. */
@@ -180,6 +183,10 @@ export type ScriptEffect =
   | { readonly kind: 'cable_car'; readonly down: boolean }
   /** ShakeCamera: la cámara se mueve ±vertical/±horizontal `shakes` veces, cada `delay` fotogramas (con SE_M_STRENGTH). */
   | { readonly kind: 'camera_shake'; readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }
+  /** Un objeto baja hasta la altura del jugador (specials.objectDescents). */
+  | { readonly kind: 'object_descend'; readonly target: ObjectRef; readonly pixelsPerFrame: number }
+  /** Un sprite cae y se deshace (specials.fallingSprites). */
+  | { readonly kind: 'falling_sprite'; readonly sprite: FallingSprite }
   | { readonly kind: 'fade'; readonly to: 'black' | 'clear' }
   | { readonly kind: 'wait_state' }
   | { readonly kind: 'unsupported'; readonly op: string; readonly detail: string };
@@ -856,6 +863,10 @@ export class ScriptEngine {
             }
             const shake = specials.cameraShakes?.[a0];
             if (shake) return finish({ kind: 'camera_shake', ...shake });
+            const descent = specials.objectDescents?.[a0];
+            if (descent) return finish({ kind: 'object_descend', target: target(descent.localId), pixelsPerFrame: descent.pixelsPerFrame });
+            const falling = specials.fallingSprites?.[a0];
+            if (falling) return finish({ kind: 'falling_sprite', sprite: falling });
             const narration = specials.narrations[a0];
             if (narration) return finish({ kind: 'narration', pages: narration.pages, cry: narration.cry ?? null, fanfare: narration.fanfare ?? null });
           }

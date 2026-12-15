@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { ForgetMoveRequest, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { FallingSprite, ForgetMoveRequest, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail } from './MenuScene';
 import {
@@ -825,6 +825,64 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       await new Promise<void>((resolve) => this.time.delayedCall((shake.delay * 1000) / 60, () => resolve()));
     }
     camera.setFollowOffset(0, 0);
+  }
+
+  /** PlayerDescendMirageTower: el objeto baja píxeles por fotograma hasta la altura del jugador. */
+  async descendObject(target: number, pixelsPerFrame: number): Promise<void> {
+    const actor = this.mapObjects.get(target);
+    const player = this.player;
+    if (!actor || !player) return;
+    while (actor.y < player.y) {
+      actor.y = Math.min(player.y, actor.y + pixelsPerFrame);
+      await this.wait(FRAME_MS);
+    }
+  }
+
+  /**
+   * Task_FossilFallAndSink: un sprite suelto cae por la pantalla y, al llegar abajo, se borra píxel a píxel en orden
+   * aleatorio. Las coordenadas son de la pantalla (la cámara), con la x en el borde izquierdo y la y en el centro.
+   */
+  async playFallingSprite(sprite: FallingSprite): Promise<void> {
+    const info = this.props?.[sprite.graphic];
+    const key = propTexture(sprite.graphic);
+    if (!info) return;
+    if (!this.textures.exists(key)) {
+      await this.loadOnce(() => this.load.spritesheet(key, info.sprite, { frameWidth: info.frameWidth, frameHeight: info.frameHeight })).catch(() => undefined);
+      if (!this.textures.exists(key)) return;
+    }
+    // Copia en un lienzo para poder borrarle píxeles.
+    const canvasKey = `${key}:falling`;
+    if (this.textures.exists(canvasKey)) this.textures.remove(canvasKey);
+    const canvas = this.textures.createCanvas(canvasKey, info.frameWidth, info.frameHeight);
+    if (!canvas) return;
+    const frame = this.textures.getFrame(key, 0);
+    canvas.drawFrame(key, frame.name, 0, 0);
+    const view = this.cameras.main.worldView;
+    const image = this.add.image(view.x + sprite.x, view.y + sprite.fromY, canvasKey).setOrigin(0, 0.5).setDepth(10_000);
+    let y = sprite.fromY;
+    while (y < sprite.toY) {
+      y = Math.min(sprite.toY, y + sprite.pixelsPerFrame);
+      image.setPosition(this.cameras.main.worldView.x + sprite.x, this.cameras.main.worldView.y + y);
+      await this.wait(FRAME_MS);
+    }
+    // Orden aleatorio de los píxeles (Shuffle de disintegrateRand).
+    const total = Math.min(sprite.disintegratePixels, info.frameWidth * info.frameHeight);
+    const order = Array.from({ length: total }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j] as number, order[i] as number];
+    }
+    const ctx = canvas.getContext();
+    for (let i = 0; i < order.length; ) {
+      for (let k = 0; k < sprite.disintegratePerFrame && i < order.length; k++, i++) {
+        const p = order[i] as number;
+        ctx.clearRect(p % info.frameWidth, Math.floor(p / info.frameWidth), 1, 1);
+      }
+      canvas.refresh();
+      await this.wait(FRAME_MS);
+    }
+    image.destroy();
+    this.textures.remove(canvasKey);
   }
 
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {

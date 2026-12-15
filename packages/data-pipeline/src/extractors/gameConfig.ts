@@ -346,9 +346,6 @@ export const gameConfigExtractor: Extractor = {
       specials: {
         actions: EMERALD_SPECIAL_ACTIONS,
         ignored: [
-          // Torre Espejismo: animaciones solo visuales (el fósil que cae y se hunde, el jugador que baja con la torre).
-          'StartMirageTowerFossilFallAndSink',
-          'StartPlayerDescendMirageTower',
           // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
           'SetMauvilleOldManObjEventGfx',
           // Sala de conexión (cable / inalámbrico): sin juego en red.
@@ -392,6 +389,15 @@ export const gameConfigExtractor: Extractor = {
         cameraShakes: {
           StartMirageTowerShake: { vertical: 2, horizontal: 2, shakes: 24, delay: 2 },
           DoMirageTowerCeilingCrumble: { vertical: 1, horizontal: 2, shakes: 16, delay: 3 },
+        },
+        // PlayerDescendMirageTower: la copia del jugador baja 4 píxeles por fotograma hasta donde está el jugador.
+        objectDescents: {
+          StartPlayerDescendMirageTower: { localId: 'LOCALID_ROUTE111_PLAYER_FALLING', pixelsPerFrame: 4 },
+        },
+        // Task_FossilFallAndSink: el fósil (16×16) sale en x = 128 por encima de la pantalla, baja 1 píxel por
+        // fotograma hasta y = 96 y se deshace 2 píxeles por fotograma (FOSSIL_DISINTEGRATE_LENGTH = 0x100).
+        fallingSprites: {
+          StartMirageTowerFossilFallAndSink: { graphic: 'fossil', x: 128, fromY: -16, toY: 96, pixelsPerFrame: 1, disintegratePixels: 256, disintegratePerFrame: 2 },
         },
         metatileTables: {
           // La torre se deshace (SetInvisibleMirageTowerMetatiles, con VAR_MIRAGE_TOWER_STATE = 1).

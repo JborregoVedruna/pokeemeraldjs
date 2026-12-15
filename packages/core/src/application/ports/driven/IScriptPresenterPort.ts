@@ -1,5 +1,6 @@
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
+import type { FallingSprite } from '../../../domain/scripting/ScriptEngine';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
 import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
 import type { RouletteGame } from '../../../domain/gamecorner/Roulette';
@@ -258,6 +259,10 @@ export interface IScriptPresenterPort {
   playCableCar(down: boolean): Promise<void>;
   /** ShakeCamera: mueve la cámara ±vertical/±horizontal píxeles, `shakes` veces, cada `delay` fotogramas. */
   shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void>;
+  /** Baja el objeto `pixelsPerFrame` píxeles por fotograma hasta que llega a la altura del jugador. */
+  descendObject(target: number, pixelsPerFrame: number): Promise<void>;
+  /** Un sprite suelto cae por la pantalla y se deshace (el fósil de la Torre Espejismo). */
+  playFallingSprite(sprite: FallingSprite): Promise<void>;
   /** Leer una carta (ReadMail): hasta que se pulse A o B. */
   readMail(view: MailView): Promise<void>;
   moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void>;

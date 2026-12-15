@@ -386,6 +386,13 @@ export interface GameConfig {
     readonly randomFlags?: Readonly<Record<string, { readonly flag: string; readonly chance: number; readonly forceFlag?: string; readonly unlessVar?: string }>>;
     /** Sacudidas de la pantalla con parámetros fijos (StartScreenShake de los derrumbes). */
     readonly cameraShakes?: Readonly<Record<string, { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }>>;
+    /** Un objeto del mapa que baja (en píxeles por fotograma) hasta la altura del jugador (el jugador que cae con la torre). */
+    readonly objectDescents?: Readonly<Record<string, { readonly localId: string; readonly pixelsPerFrame: number }>>;
+    /**
+     * Un sprite suelto que cae por la pantalla (x y alturas en píxeles de la pantalla de 240×160) y, al llegar abajo,
+     * se deshace píxel a píxel en orden aleatorio (el fósil que se hunde en la arena).
+     */
+    readonly fallingSprites?: Readonly<Record<string, { readonly graphic: string; readonly x: number; readonly fromY: number; readonly toY: number; readonly pixelsPerFrame: number; readonly disintegratePixels: number; readonly disintegratePerFrame: number }>>;
     /** Escenas que se cuentan con mensajes (combates que solo se miran…). */
     readonly narrations: Readonly<Record<string, { readonly pages: readonly string[]; readonly cry?: string; readonly fanfare?: string }>>;
   };

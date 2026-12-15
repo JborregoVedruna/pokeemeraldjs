@@ -118,6 +118,14 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.shakeCamera(shake);
   }
 
+  async descendObject(target: number, pixelsPerFrame: number): Promise<void> {
+    await this.overworld()?.descendObject(target, pixelsPerFrame);
+  }
+
+  async playFallingSprite(sprite: Parameters<OverworldScene['playFallingSprite']>[0]): Promise<void> {
+    await this.overworld()?.playFallingSprite(sprite);
+  }
+
   // ---------------------------------------- presentador de scripts (en el mapa)
 
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
