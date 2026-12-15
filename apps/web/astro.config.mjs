@@ -12,6 +12,9 @@ const base = (process.env.ASTRO_BASE || '/').replace(/\/?$/, '/');
 export default defineConfig({
   site,
   base,
+  // Sin la barra de herramientas de desarrollo de Astro: se veía abajo, sobre la pantalla del juego
+  // (sobre todo con la pantalla en negro).
+  devToolbar: { enabled: false },
   vite: {
     plugins: [tailwindcss()],
   },
