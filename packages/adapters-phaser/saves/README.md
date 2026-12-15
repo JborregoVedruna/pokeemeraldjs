@@ -31,5 +31,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `16-fallarbor` | Pueblo Fallarbor, en la puerta del Centro (FASE 16). Con 3 Escamas Corazón (Recordador de Movimientos), el Saco Hollín (ceniza de la Ruta 113) y 2 HARBOR MAIL. | Candela (FUEGO): swampert, golem, starmie |
 | `16b-lavaridge` | Pueblo Lavacalda, al llegar tras el Monte Cenizo (Team Magma derrotado). | Candela (FUEGO): swampert, golem, starmie |
 | `16c-gym-flannery` | Gimnasio de Lavacalda, en la entrada (entrenadores en la arena, Candela al fondo). | Candela (FUEGO): swampert, golem, starmie |
+| `16d-gym-norman` | Gimnasio de Petalburg, en la entrada, con 4 medallas (Norman acepta el combate; `VAR_PETALBURG_GYM_STATE` = 6). | Norman (NORMAL): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).
