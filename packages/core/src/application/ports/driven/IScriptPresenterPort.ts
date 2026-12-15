@@ -1,6 +1,7 @@
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
 import type { FallingSprite } from '../../../domain/scripting/ScriptEngine';
+import type { MoveLearnDialog } from '../../pokemon/MoveLearnFlow';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
 import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
 import type { RouletteGame } from '../../../domain/gamecorner/Roulette';
@@ -178,6 +179,27 @@ export interface FlyMapRequest {
 /** El jugador o un objeto del mapa por su local id. */
 export type PresenterTarget = 'player' | number;
 
+/** Un movimiento de la lista del Recordador con lo que enseña su ventana de combate. */
+export interface MoveRelearnerMove {
+  readonly name: string;
+  /** Nombre del tipo (gTypesInfo). */
+  readonly typeName: string;
+  /** physical / special / status (el icono de categoría). */
+  readonly category: string;
+  readonly pp: number;
+  readonly power: number;
+  readonly accuracy: number;
+  readonly description: string;
+}
+
+/** La pantalla del Recordador: a quién se enseña, qué tipo de movimientos y la lista. */
+export interface MoveRelearnerView {
+  readonly monName: string;
+  /** "level up move" (MoveRelearner_Text_LevelUpMoveLWR…), para "¿Qué … enseñar a X?". */
+  readonly moveText: string;
+  readonly moves: readonly MoveRelearnerMove[];
+}
+
 /**
  * Driven port de presentación de scripts (diálogos y escenas). Lo implementa
  * el renderer: cada promesa se resuelve cuando termina la animación o el
@@ -264,6 +286,12 @@ export interface IScriptPresenterPort {
    * y la promesa se cumple entonces (la animación sigue sola hasta acabar).
    */
   playFieldEffect(name: string, at: TilePositionData, delayFrames: number): Promise<void>;
+  /**
+   * La pantalla del Recordador de Movimientos (move_relearner.c): la lista a la derecha, los datos del movimiento a
+   * la izquierda y los mensajes abajo. Cada vez que se elige un movimiento (índice) o se sale (-1), `onChoose`
+   * recibe la interfaz de la pantalla (sus mensajes, el sí/no y la ficha para olvidar) y devuelve true para cerrarla.
+   */
+  runMoveRelearner(view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void>;
   /** Baja el objeto `pixelsPerFrame` píxeles por fotograma hasta que llega a la altura del jugador. */
   descendObject(target: number, pixelsPerFrame: number): Promise<void>;
   /** Un sprite suelto cae por la pantalla y se deshace (el fósil de la Torre Espejismo). */

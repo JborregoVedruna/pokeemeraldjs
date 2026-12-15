@@ -56,6 +56,7 @@ import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { PresenterTarget } from '../ports/driven/IScriptPresenterPort';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
+import type { MoveLearnDialog, MoveLearnStyle } from '../pokemon/MoveLearnFlow';
 
 type HealPoint = { readonly mapId: string; readonly x: number; readonly y: number };
 
@@ -1512,7 +1513,7 @@ export class ScriptRunner {
   }
 
   /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
-  evolution: { learnMove(uid: PokemonUid, moveId: MoveId): Promise<boolean> } | null = null;
+  evolution: { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog): Promise<boolean> } | null = null;
   private lastTrade: { sent: string; received: string } | null = null;
   /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
   private lastBoxedMon: { box: number; index: number } | null = null;
@@ -1589,26 +1590,36 @@ export class ScriptRunner {
     const mon = loc ? Storage.monAt(this.session.requirePlayer(), loc) : null;
     if (!mon || !this.evolution) return false;
     if (messageOpen) await this.presenter.closeMessage();
+    const evolution = this.evolution;
     const name = mon.nickname ?? this.speciesName(mon.speciesId);
-    for (;;) {
-      const moves = await this.relearnableMoves(temps);
-      const data = await Promise.all(moves.map((id) => this.repository.getMove(id).catch(() => null)));
-      const rows = data.map((m, i) => ({ label: m?.name ?? String(moves[i]), value: m ? `PP${m.pp}` : '', description: m?.description ?? '' }));
-      const title = textPages('gText_TeachWhichMoveToPkmn', { STR_VAR_1: name, STR_VAR_3: textPages('MoveRelearner_Text_LevelUpMoveLWR').join(' ') }).join(' ');
-      const pick = await this.presenter.chooseFromList({ title, rows, cancellable: true });
-      const chosen = moves[pick];
-      const move = data[pick];
-      if (pick < 0 || !chosen || !move) {
-        if (await this.presenter.showMessage(textPages('gText_MoveRelearnerGiveUp', { STR_VAR_1: name }), { ask: 'yesno' })) {
-          await this.presenter.closeMessage();
-          return false;
-        }
-        continue;
-      }
-      if (!(await this.presenter.showMessage(textPages('gText_MoveRelearnerTeachMoveConfirm', { STR_VAR_2: move.name }), { ask: 'yesno' }))) continue;
-      await this.presenter.closeMessage();
-      if (await this.evolution.learnMove(mon.uid, chosen)) return true;
-    }
+    // CreateLearnableMovesList (sin ordenar: P_SORT_MOVES es FALSE) con los datos de la ventana de combate.
+    const moves = await this.relearnableMoves(temps);
+    const data = await Promise.all(moves.map((id) => this.repository.getMove(id).catch(() => null)));
+    const view = {
+      monName: name,
+      moveText: textPages('MoveRelearner_Text_LevelUpMoveLWR').join(' '),
+      moves: data.map((m, i) => ({
+        name: m?.name ?? String(moves[i]),
+        typeName: m ? textPages(`gTypesInfo_${m.type.toUpperCase()}`).join(' ') : '',
+        category: m?.category ?? 'status',
+        pp: m?.pp ?? 0,
+        power: m?.power ?? 0,
+        accuracy: m?.accuracy ?? 0,
+        description: m?.description ?? '',
+      })),
+    };
+    let learned = false;
+    // Task_MoveRelearner_HandleInput: elegir uno pregunta "¿Enseñar X?" y sigue con LearnMove (en la ventana de la
+    // pantalla); salir pregunta si renunciar. En modo script, al aprenderlo se cierra (VAR_RESULT = TRUE).
+    await this.presenter.runMoveRelearner(view, async (index, ui) => {
+      const chosen = moves[index];
+      const move = data[index];
+      if (index < 0 || !chosen || !move) return ui.ask(textPages('gText_MoveRelearnerGiveUp', { STR_VAR_1: name }));
+      if (!(await ui.ask(textPages('gText_MoveRelearnerTeachMoveConfirm', { STR_VAR_2: move.name })))) return false;
+      learned = await evolution.learnMove(mon.uid, chosen, 'box', ui);
+      return learned;
+    });
+    return learned;
   }
 
   /** Tutor de movimientos (SELECT_PC_MON_MOVE_TUTOR, CanTeachMoveBoxMon): solo si la especie puede aprenderlo. */
@@ -1623,7 +1634,8 @@ export class ScriptRunner {
       await this.presenter.closeMessage();
       return false;
     }
-    return this.evolution.learnMove(mon.uid, moveId);
+    // LearnMove de chooseboxmon.c (Task_LearnMove de field_specials.c).
+    return this.evolution.learnMove(mon.uid, moveId, 'box');
   }
 
   /**

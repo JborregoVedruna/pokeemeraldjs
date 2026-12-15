@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import type { FallingSprite, ForgetMoveRequest, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
-import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail } from './MenuScene';
+import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelearner } from './MenuScene';
 import {
   text as tr,
   FRAMES_PER_TILE,
@@ -766,6 +766,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   /** La ficha para olvidar un movimiento (como menú encima del mapa). */
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
     return chooseMoveToForget(this.game, request);
+  }
+
+  runMoveRelearner(view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void> {
+    return runMoveRelearner(this.game, view, onChoose);
   }
 
   /** Elegir la mitad del equipo (combates con pareja). */

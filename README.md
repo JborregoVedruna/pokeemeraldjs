@@ -1068,8 +1068,14 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `TeachMoveRelearnerMove` → `move_relearner.teach`; `setmoverelearnerstate` se ignora porque Esmeralda solo enseña los
   de subir de nivel): los movimientos de subir de nivel de su especie hasta su nivel que no sabe
   (`GetRelearnerLevelUpMoves` con `P_PRE_EVO_MOVES` y `P_ENABLE_ALL_LEVEL_UP_MOVES` a FALSE), "¿Enseñarle X?" y el
-  flujo común de aprender (con la ficha para olvidar); salir pregunta "¿Dejar de enseñarle…?". La lista es la del
-  motor (nombre, PP y descripción), no la pantalla propia de `move_relearner.c`.
+  flujo común de aprender (con la ficha para olvidar); salir pregunta "¿Dejar de enseñarle…?". La pantalla es la de
+  `move_relearner.c` (`menus/MoveRelearnerScreen.ts`, puerto `runMoveRelearner`): fondo negro, ventana BATTLE MOVES
+  (tipo con su nombre de `gTypesInfo`, icono de categoría, PP, potencia, precisión y descripción), la lista con
+  CANCEL y flechas, y los mensajes y el sí/no en su propia ventana. El aprendizaje es el `LearnMove` de
+  `chooseboxmon.c` (estilo `box` de `MoveLearnFlow`, también el de los tutores): textos del equipo, siempre pregunta si
+  dejar de enseñarlo y la ficha para olvidar sustituye a la pantalla mientras se elige. Los nombres salen como en
+  expansion (Marshtomp, Rock Smash), sin pasarlos a mayúsculas. La vista de concurso (izquierda/derecha, con los
+  corazones de atractivo e interferencia) llega con los concursos (FASE 20).
 - **Tanda 5 (Torre Espejismo)**: con datos en `GameConfig.specials`, sin nombres en `core`: `randomFlags` (la torre
   aparece 1 de cada 2 veces, siempre con `FLAG_FORCE_MIRAGE_TOWER_VISIBLE`, y deja de salir al coger el fósil),
   `cameraShakes` (los temblores de la torre y del techo con los parámetros del original) y una tabla de casillas para

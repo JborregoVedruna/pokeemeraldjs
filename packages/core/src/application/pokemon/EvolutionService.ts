@@ -97,7 +97,7 @@ export class EvolutionService {
     this.session.player = updated.value;
     const config = await this.gameConfig();
     if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
-    await this.presenter.showMessage(textPages('STRINGID_PKMNGREWTOLV', { B_BUFF1: mon.nickname ?? species.name.toUpperCase(), B_BUFF2: level }), { ask: 'none' });
+    await this.presenter.showMessage(textPages('STRINGID_PKMNGREWTOLV', { B_BUFF1: mon.nickname ?? species.name, B_BUFF2: level }), { ask: 'none' });
     await this.presenter.closeMessage();
     for (const learn of species.levelUpMoves.filter((m) => m.level === level)) await this.learnMove(uid, learn.moveId);
     await this.afterLevelUp([uid]);
@@ -122,7 +122,7 @@ export class EvolutionService {
     const mon = player.data.party[index];
     if (!mon) return false;
     const [from, to] = await Promise.all([this.data.getSpecies(mon.speciesId), this.data.getSpecies(into)]);
-    const name = mon.nickname ?? from.name.toUpperCase();
+    const name = mon.nickname ?? from.name;
     if (config.audio.evolution) this.audio.playMusic(config.audio.evolution);
     await this.presenter.showMessage(textPages('gText_PkmnIsEvolving', { STR_VAR_1: name }), { ask: 'none' });
     await this.presenter.closeMessage();
@@ -139,7 +139,7 @@ export class EvolutionService {
     this.session.player = markCaught(updated.value, await pokedexId(this.data, to.id));
     const ctx = await this.context();
     if (config.audio.evolved) void this.audio.playFanfare(config.audio.evolved);
-    await this.presenter.showMessage(textPages('gText_CongratsPkmnEvolved', { STR_VAR_1: name, STR_VAR_2: to.name.toUpperCase() }), { ask: 'none' });
+    await this.presenter.showMessage(textPages('gText_CongratsPkmnEvolved', { STR_VAR_1: name, STR_VAR_2: to.name }), { ask: 'none' });
     await this.presenter.closeMessage();
     // Movimientos de evolución (nivel 0) y los de su nivel actual en la nueva forma.
     for (const learn of to.levelUpMoves.filter((m) => m.level === 0 || m.level === evolved.level)) {
@@ -200,7 +200,10 @@ export class EvolutionService {
    * pregunta cuál olvidar en la ficha del original. `style` = 'battle' en la evolución (evolution_scene.c usa los
    * textos de combate) y 'party' en el equipo (MT/MO, tutores, Caramelo Raro). Devuelve si lo ha aprendido.
    */
-  async learnMove(uid: PokemonUid, moveId: MoveId, style: MoveLearnStyle = 'party'): Promise<boolean> {
+  /**
+   * `ui`: la pantalla que pregunta (el Recordador usa su ventana de mensajes); sin ella, el cuadro de diálogo.
+   */
+  async learnMove(uid: PokemonUid, moveId: MoveId, style: MoveLearnStyle = 'party', ui?: MoveLearnDialog): Promise<boolean> {
     const player = this.session.requirePlayer();
     // Puede ser un Pokémon del PC (tutor con chooseboxmon: LearnMove_GetBoxMonFromTaskData).
     const loc = Storage.findMon(player, uid);
@@ -209,13 +212,13 @@ export class EvolutionService {
     const move = await this.data.getMove(moveId).catch(() => null);
     if (!move) return false;
     const config = await this.gameConfig();
-    const name = mon.nickname ?? (await this.data.getSpecies(mon.speciesId)).name.toUpperCase();
+    const name = mon.nickname ?? (await this.data.getSpecies(mon.speciesId)).name;
     const slot = { moveId, pp: maxPp(move, 0), ppUps: 0 };
     let moves = mon.moves;
     if (moves.length < MAX_MOVES) moves = [...moves, slot];
     else {
-      const known = await Promise.all(moves.map((m) => this.data.getMove(m.moveId).then((x) => x.name.toUpperCase()).catch(() => String(m.moveId))));
-      const dialog: MoveLearnDialog = {
+      const known = await Promise.all(moves.map((m) => this.data.getMove(m.moveId).then((x) => x.name).catch(() => String(m.moveId))));
+      const dialog: MoveLearnDialog = ui ?? {
         message: async (pages) => {
           await this.presenter.showMessage(pages, { ask: 'none' });
         },
@@ -229,11 +232,11 @@ export class EvolutionService {
       const replaced = await chooseMoveToReplace(
         dialog,
         { mon, moveId, unforgettable: config.unforgettableMoves },
-        { mon: name, move: move.name.toUpperCase(), known },
+        { mon: name, move: move.name, known },
         { style, unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
       );
       if (replaced === null) {
-        await this.presenter.closeMessage();
+        if (!ui) await this.presenter.closeMessage();
         return false;
       }
       // RemoveMonPPBonus + SetMonMoveSlot: el nuevo con todos sus PP y sin Más PP.
@@ -241,7 +244,11 @@ export class EvolutionService {
     }
     this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, { ...mon, moves });
     if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
-    await this.presenter.showMessage(learnedMoveText(style, name, move.name.toUpperCase()), { ask: 'none' });
+    if (ui) {
+      await ui.message(learnedMoveText(style, name, move.name));
+      return true;
+    }
+    await this.presenter.showMessage(learnedMoveText(style, name, move.name), { ask: 'none' });
     await this.presenter.closeMessage();
     return true;
   }

@@ -23,9 +23,10 @@ export interface MoveLearnDialog {
 
 /**
  * Textos de cada sitio: en combate y en la evolución salen los de battle_message.c (BattleScript_AskToLearnMove);
- * en el equipo (MT/MO, tutores, Caramelo Raro) los de party_menu.c.
+ * en el equipo (MT/MO, Caramelo Raro) los de party_menu.c; 'box' es LearnMove de chooseboxmon.c (Recordador de
+ * Movimientos y tutores): los textos del equipo, siempre pregunta si dejar de enseñarlo y "aprendió" con su pausa.
  */
-export type MoveLearnStyle = 'battle' | 'party';
+export type MoveLearnStyle = 'battle' | 'party' | 'box';
 
 export interface MoveLearnNames {
   readonly mon: string;
@@ -67,7 +68,7 @@ export const chooseMoveToReplace = async (
       ? (await dialog.message(textPages('STRINGID_TRYTOLEARNMOVE1', v)), await dialog.message(textPages('STRINGID_TRYTOLEARNMOVE2', v)), await dialog.ask(textPages('STRINGID_TRYTOLEARNMOVE3', v)))
       : await dialog.ask(textPages('gText_PkmnNeedsToReplaceMove', v));
     if (wants) {
-      if (style === 'party') await dialog.message(textPages('gText_WhichMoveToForget'));
+      if (style !== 'battle') await dialog.message(textPages('gText_WhichMoveToForget'));
       let slot = await dialog.chooseMoveToForget(request);
       // La ficha no deja elegir una MO; por si acaso, se avisa y se vuelve a elegir (yesnoboxlearnmove, estado 6).
       while (slot >= 0 && slot < MAX_MOVES && options.unforgettable.includes(String(request.mon.moves[slot]?.moveId ?? ''))) {
@@ -88,7 +89,8 @@ export const chooseMoveToReplace = async (
       }
     }
     // StopLearningMovePrompt / yesnoboxstoplearningmove.
-    if (options.askStopConfirmation) {
+    // LearnMove de chooseboxmon.c (Recordador y tutores) siempre lo pregunta (REFUSE_REPLACE_1).
+    if (options.askStopConfirmation || style === 'box') {
       const stop = await dialog.ask(textPages(style === 'battle' ? 'STRINGID_STOPLEARNINGMOVE' : 'gText_StopLearningMove2', v));
       if (!stop) continue;
     }
@@ -99,4 +101,4 @@ export const chooseMoveToReplace = async (
 
 /** Texto de "¡X aprendió Y!" de cada sitio. */
 export const learnedMoveText = (style: MoveLearnStyle, mon: string, move: string): string[] =>
-  textPages(style === 'battle' ? 'STRINGID_PKMNLEARNEDMOVE' : 'gText_PkmnLearnedMove3', vars(style, mon, move));
+  textPages(style === 'battle' ? 'STRINGID_PKMNLEARNEDMOVE' : style === 'box' ? 'gText_PkmnLearnedMove4' : 'gText_PkmnLearnedMove3', vars(style, mon, move));

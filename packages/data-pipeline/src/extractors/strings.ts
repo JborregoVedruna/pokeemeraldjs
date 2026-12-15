@@ -64,6 +64,10 @@ export const stringsExtractor: Extractor = {
         if (parts.length > 0) strings[label] = parts.join('').replace(/\$$/, '').replace(/\\n/g, '\n').replace(/\\"/g, '"');
       }
     }
+    // Nombre de cada tipo (gTypesInfo[TYPE_*].name, src/data/types_info.h): "gTypesInfo_FIGHTING" -> "Fighting".
+    for (const m of ctx.source.read('src/data/types_info.h').matchAll(/\[(TYPE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*_\("([^"]*)"\)/g)) {
+      strings[`gTypesInfo_${(m[1] ?? '').replace(/^TYPE_/, '')}`] = m[2] ?? '';
+    }
     const out = join(ctx.dataDir, 'strings-en.json');
     writeJson(out, Object.fromEntries(Object.entries(strings).sort(([a], [b]) => a.localeCompare(b))));
     return { name: 'strings', outputs: [out], count: Object.keys(strings).length, warnings: [] };

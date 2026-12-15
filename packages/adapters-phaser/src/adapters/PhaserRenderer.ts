@@ -1,4 +1,4 @@
-import type { EasyChatRequest, ForgetMoveRequest, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -22,7 +22,7 @@ import { SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
-import { chooseMoveToForget, openMenu, readMail } from '../scenes/MenuScene';
+import { chooseMoveToForget, openMenu, readMail, runMoveRelearner } from '../scenes/MenuScene';
 
 const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
   boot: SCENE_KEYS.boot,
@@ -96,6 +96,10 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** La ficha para olvidar un movimiento (dentro del menú abierto o como menú nuevo). */
+  runMoveRelearner(view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void> {
+    return runMoveRelearner(this.game, view, onChoose);
+  }
+
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
     return chooseMoveToForget(this.game, request);
   }

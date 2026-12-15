@@ -50,6 +50,7 @@ const noopRenderer: IRendererPort = {
   shakeCamera: async () => {},
   descendObject: async () => {},
   playFieldEffect: async () => {},
+  runMoveRelearner: async () => {},
   playFallingSprite: async () => {},
   playCableCar: async () => {},
   choose: async () => 0,

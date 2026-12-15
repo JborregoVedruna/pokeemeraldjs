@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, EasyChatRequest, ForgetMoveRequest, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -20,6 +20,7 @@ import type { GameDefinition } from '../game/GameDefinition';
 import { loadGameStrings, type MenuContext } from '../menus/ui';
 import { runSummary } from '../menus/SummaryScreen';
 import { runReadMail } from '../menus/MailScreen';
+import { runMoveRelearnerScreen } from '../menus/MoveRelearnerScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -39,7 +40,9 @@ export type MenuRequest =
   /** Elegir la mitad del equipo para un combate con pareja: índices en orden o null. */
   | { readonly kind: 'chooseHalfParty'; readonly max: number }
   /** Leer una carta (mail.c). */
-  | { readonly kind: 'readMail'; readonly view: MailView; readonly hasText?: boolean };
+  | { readonly kind: 'readMail'; readonly view: MailView; readonly hasText?: boolean }
+  /** La pantalla del Recordador de Movimientos (move_relearner.c). */
+  | { readonly kind: 'moveRelearner'; readonly view: MoveRelearnerView; readonly onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean> };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -214,6 +217,9 @@ export class MenuScene extends Phaser.Scene {
         case 'readMail':
           await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
           break;
+        case 'moveRelearner':
+          await runMoveRelearnerScreen(ctx, this.request.view, this.request.onChoose);
+          break;
       }
     } catch (e) {
       console.error('[menú]', e);
@@ -294,6 +300,16 @@ export const chooseMoveToForget = (game: Phaser.Game, request: ForgetMoveRequest
     return menu.runNested((ctx) => forgetMoveScreen(ctx, request));
   }
   return openMenu(game, { kind: 'forgetMove', request });
+};
+
+/** El Recordador de Movimientos: dentro del menú abierto o como menú nuevo encima del mapa. */
+export const runMoveRelearner = (game: Phaser.Game, view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void> => {
+  const manager = game.scene;
+  if (manager.isActive(SCENE_KEYS.menu)) {
+    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
+    return menu.runNested((ctx) => runMoveRelearnerScreen(ctx, view, onChoose));
+  }
+  return openMenu(game, { kind: 'moveRelearner', view, onChoose });
 };
 
 /** Leer una carta: dentro del menú abierto (el BUZÓN, la mochila) o como menú nuevo. */
