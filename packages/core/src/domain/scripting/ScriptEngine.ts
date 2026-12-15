@@ -59,7 +59,7 @@ export type ScriptEffect =
   | { readonly kind: 'move'; readonly target: ObjectRef; readonly steps: readonly MovementStep[] }
   | { readonly kind: 'wait_movement' }
   | { readonly kind: 'object_visible'; readonly target: ObjectRef; readonly visible: boolean; readonly permanent: boolean }
-  | { readonly kind: 'object_position'; readonly target: ObjectRef; readonly x: number; readonly y: number }
+  | { readonly kind: 'object_position'; readonly target: ObjectRef; readonly x: number; readonly y: number; /** setobjectxyperm: la posición de aparición (no mueve al que ya está en pantalla). */ readonly perm?: boolean }
   | { readonly kind: 'object_face'; readonly target: ObjectRef; readonly direction: Direction | 'player' }
   /** Audio: música (playbgm), música del mapa (fadedefaultbgm), sonido (playse), fanfarria y gritos. */
   | { readonly kind: 'audio'; readonly action: AudioAction; readonly id: string | null }
@@ -739,8 +739,9 @@ export class ScriptEngine {
         case 'waitmovement':
           return finish({ kind: 'wait_movement' });
         case 'setobjectxy':
-        case 'setobjectxyperm':
           return finish({ kind: 'object_position', target: target(a0), x: value(a1), y: value(a2) });
+        case 'setobjectxyperm':
+          return finish({ kind: 'object_position', target: target(a0), x: value(a1), y: value(a2), perm: true });
         case 'addobject':
           return finish({ kind: 'object_visible', target: target(a0), visible: true, permanent: false });
         case 'removeobject':

@@ -1,13 +1,20 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
-import { writeBinary } from '../lib/io';
-import { PaletteRam, composeTilemap, pngPalette, spriteRgba } from '../lib/gbaGraphics';
+import { writeBinary, writeJson } from '../lib/io';
+import { pngPalette, spriteRgba } from '../lib/gbaGraphics';
+import { decodeIndexed } from '../lib/png';
 import { encodeRgba } from '../lib/png';
 
+/** Paletas de fondo que carga el teleférico (LoadPalette(gCableCarBg_Pal, BG_PLTT_ID(0), 4 * PLTT_SIZE_4BPP)). */
+const BG_PALETTES = 4;
+
 /**
- * Teleférico (cable_car.c): el fondo de las montañas (bg_mountains.bin con las casillas de bg.png) y la cabina
- * (cable_car.png) para la escena del viaje entre la Ruta 112 y el Monte Cenizo.
+ * Teleférico (cable_car.c). El motor dibuja los cuatro fondos como el original (tilemaps de 32×32 que se repiten y
+ * se desplazan, el suelo que se va redibujando a trozos y la torre del cable), así que se exportan:
+ * - `cable_car/tiles.png`: las casillas de bg.png, una fila de bloques por paleta (color 0 transparente);
+ * - `cable_car/tilemaps.json`: los tilemaps en crudo (u16 por casilla, con paleta y volteos) y el color de fondo;
+ * - `cable_car/car.png`: la cabina.
  */
 export const cableCarExtractor: Extractor = {
   name: 'cableCar',
@@ -15,16 +22,50 @@ export const cableCarExtractor: Extractor = {
     const dir = join(ctx.source.root, 'graphics/cable_car');
     if (!existsSync(join(dir, 'bg.png'))) return { name: 'cableCar', outputs: [], count: 0, warnings: ['Sin gráficos del teleférico'] };
     const outputs: string[] = [];
-    const save = (name: string, img: { width: number; height: number; rgba: Uint8Array }): void => {
-      const out = join(ctx.assetsDir, 'cable_car', name);
-      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
-      outputs.push(out);
+    const out = (name: string): string => {
+      const file = join(ctx.assetsDir, 'cable_car', name);
+      outputs.push(file);
+      return file;
     };
-    const ram = new PaletteRam().load(pngPalette(join(dir, 'bg.png')), 0);
-    for (const [map, name] of [['bg_mountains.bin', 'mountains.png'], ['trees.bin', 'trees.png'], ['ground.bin', 'ground.png']] as const) {
-      if (existsSync(join(dir, map))) save(name, composeTilemap({ tiles: join(dir, 'bg.png'), map: join(dir, map), palette: ram, mapWidth: map === 'bg_mountains.bin' ? 30 : 30, transparentZero: map !== 'bg_mountains.bin' }));
+
+    // Casillas por paleta: la casilla t con la paleta p está en (t % porFila, p * filas + t / porFila).
+    const { header, pixels } = decodeIndexed(readFileSync(join(dir, 'bg.png')));
+    const palette = pngPalette(join(dir, 'bg.png'));
+    const tilesPerRow = header.width / 8;
+    const rows = header.height / 8;
+    const width = header.width;
+    const height = header.height * BG_PALETTES;
+    const rgba = new Uint8Array(width * height * 4);
+    for (let p = 0; p < BG_PALETTES; p++) {
+      for (let y = 0; y < header.height; y++) {
+        for (let x = 0; x < width; x++) {
+          const px = (pixels[y * width + x] ?? 0) & 0xf;
+          if (px === 0) continue;
+          const c = palette[p * 16 + px] ?? [0, 0, 0];
+          rgba.set([c[0], c[1], c[2], 255], ((p * header.height + y) * width + x) * 4);
+        }
+      }
     }
-    save('car.png', spriteRgba(join(dir, 'cable_car.png')));
+    writeBinary(out('tiles.png'), encodeRgba(width, height, rgba));
+
+    const read = (name: string): number[] => {
+      const buf = readFileSync(join(dir, name));
+      return Array.from({ length: buf.length / 2 }, (_, i) => buf.readUInt16LE(i * 2));
+    };
+    const backdrop = palette[0] ?? [0, 0, 0];
+    writeJson(out('tilemaps.json'), {
+      tilesPerRow,
+      rowsPerPalette: rows,
+      backdrop: (backdrop[0] << 16) | (backdrop[1] << 8) | backdrop[2],
+      // Anchos: ground 12 (cinco trozos de 12×3), trees 32×15, mountains 30×20, pylonTop 5×2, pylonPole 2×30.
+      ground: read('ground.bin'),
+      trees: read('trees.bin'),
+      mountains: read('bg_mountains.bin'),
+      pylonTop: read('pylon_top.bin'),
+      pylonPole: read('pylon_pole.bin'),
+    });
+    const car = spriteRgba(join(dir, 'cable_car.png'));
+    writeBinary(out('car.png'), encodeRgba(car.width, car.height, car.rgba));
     return { name: 'cableCar', outputs, count: outputs.length, warnings: [] };
   },
 };

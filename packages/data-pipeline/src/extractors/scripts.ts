@@ -416,7 +416,7 @@ const parseMapScripts = (table: RawLabel, labels: Map<string, RawLabel>): MapScr
  * MAP_ROUTE101 -> "Route101". Se deduce el nombre de carpeta desde map_groups.json y solo
  * se abre ese map.json para confirmarlo (leer los ~500 map.json es lento en discos de red).
  */
-const indexMapIds = (root: string): { get(constant: string): string | undefined } => {
+export const indexMapIds = (root: string): { get(constant: string): string | undefined } => {
   const dir = join(root, SOURCE_PATHS.mapsDir);
   const groups = JSON.parse(readFileSync(join(dir, 'map_groups.json'), 'utf8')) as Record<string, string[]> & { group_order: string[] };
   const names = groups.group_order.flatMap((g) => groups[g] ?? []);

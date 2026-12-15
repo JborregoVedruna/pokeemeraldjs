@@ -617,6 +617,11 @@ export class ScriptRunner {
         }
         const state = this.session.objects.get(target);
         if (!state) return same;
+        // addobject: aparece en la posición de su plantilla (la de setobjectxyperm).
+        if (effect.visible && !state.visible && state.spawn) {
+          state.x = state.spawn.x;
+          state.y = state.spawn.y;
+        }
         state.visible = effect.visible;
         // removeobject activa la flag del objeto (así sigue oculto al volver al mapa).
         if (!effect.visible && effect.permanent && state.event.hideFlag) {
@@ -634,9 +639,17 @@ export class ScriptRunner {
           this.session.player = player.moveTo(player.mapId, TilePosition.of(effect.x, effect.y), facing);
         } else {
           const state = this.session.objects.get(target);
+          // setobjectxyperm (SetObjEventTemplateCoords) solo cambia la plantilla: el objeto que ya está en pantalla
+          // sigue donde está y saldrá ahí al volver a aparecer. Al cargar el mapa (ON_TRANSITION, en silencio) o
+          // con el objeto oculto, es como si apareciera ya en su sitio.
+          if (state && effect.perm && !opts.silent && state.visible) {
+            state.spawn = { x: effect.x, y: effect.y };
+            return same;
+          }
           if (state) {
             state.x = effect.x;
             state.y = effect.y;
+            if (effect.perm && !state.visible) state.spawn = { x: effect.x, y: effect.y };
           }
         }
         if (!opts.silent) await this.presenter.setObjectPosition(target, { x: effect.x, y: effect.y }, facing);

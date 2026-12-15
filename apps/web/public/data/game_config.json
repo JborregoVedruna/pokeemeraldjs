@@ -967,12 +967,12 @@
   },
   "cableCar": {
     "up": {
-      "map": "MAP_MT_CHIMNEY_CABLE_CAR_STATION",
+      "map": "MtChimney_CableCarStation",
       "x": 6,
       "y": 4
     },
     "down": {
-      "map": "MAP_ROUTE112_CABLE_CAR_STATION",
+      "map": "Route112_CableCarStation",
       "x": 6,
       "y": 4
     }

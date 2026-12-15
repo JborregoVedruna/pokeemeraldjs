@@ -22,6 +22,8 @@ export interface MapObjectState {
   /** Cuándo (ms del reloj) le toca la siguiente acción autónoma; undefined = aún no programada. */
   nextIdleAt?: number;
   visible: boolean;
+  /** setobjectxyperm con el objeto en pantalla: dónde aparecerá la próxima vez (addobject). */
+  spawn?: { x: number; y: number };
 }
 
 const isObject = (e: MapEvent): e is MapObjectEvent => e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball';

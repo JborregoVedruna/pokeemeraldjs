@@ -40,6 +40,7 @@ import { DialogBox } from '../overworld/DialogBox';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { WeatherLayer } from '../overworld/WeatherLayer';
+import { CableCarBackground, type CableCarTilemaps } from '../overworld/CableCarBackground';
 import type { VirtualPad } from '../input/VirtualPad';
 import type { EventPlayable } from './EventPlayable';
 
@@ -786,30 +787,39 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
       camera.fadeOut(250, 0, 0, 0);
     });
-    const load: string[] = [];
-    for (const name of ['mountains', 'trees', 'ground', 'car']) if (!this.textures.exists(`cable_car:${name}`)) {
-      this.load.image(`cable_car:${name}`, `cable_car/${name}.png`);
-      load.push(name);
-    }
-    if (load.length > 0) await new Promise<void>((resolve) => {
-      this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
-      this.load.start();
-    });
-    const depth = 900;
-    const layers = ['mountains', 'trees', 'ground'].filter((n) => this.textures.exists(`cable_car:${n}`))
-      .map((n, i) => this.add.image(0, 0, `cable_car:${n}`).setOrigin(0).setScrollFactor(0).setDepth(depth + i));
-    const car = this.add.image(0, 0, 'cable_car:car').setScrollFactor(0).setDepth(depth + 5);
+    await this.loadOnce(() => {
+      if (!this.textures.exists('cable_car:tiles')) this.load.image('cable_car:tiles', 'cable_car/tiles.png');
+      if (!this.textures.exists('cable_car:car')) this.load.image('cable_car:car', 'cable_car/car.png');
+      if (!this.cache.json.exists('cable_car:tilemaps')) this.load.json('cable_car:tilemaps', 'cable_car/tilemaps.json');
+    }).catch(() => undefined);
+    // Por encima del mapa (incluida su capa de arriba, DEPTH.overhead) y por debajo de los diálogos.
+    const depth = DEPTH.ui - 20;
+    const tilemaps = this.cache.json.get('cable_car:tilemaps') as CableCarTilemaps | undefined;
+    const background = tilemaps && this.textures.exists('cable_car:tiles')
+      ? new CableCarBackground(this, tilemaps, { texture: 'cable_car:tiles', tilesPerRow: tilemaps.tilesPerRow, rowsPerPalette: tilemaps.rowsPerPalette }, down, depth)
+      : null;
+    // La cabina va entre los árboles y el suelo (prioridad 2 de sus sprites).
+    const car = this.add.image(0, 0, 'cable_car:car').setScrollFactor(0).setDepth(depth + 3);
     const frames = 570;
     const start = down ? { x: 40, y: 40 } : { x: 200, y: 120 };
-    const end = down ? { x: 40 + 0.14 * frames, y: 40 + 0.067 * frames } : { x: 200 - 0.14 * frames, y: 120 - 0.067 * frames };
+    const sign = down ? 1 : -1;
     car.setPosition(start.x, start.y);
     camera.fadeIn(250, 0, 0, 0);
-    await new Promise<void>((resolve) => this.tweens.add({ targets: car, x: end.x, y: end.y, duration: (frames * 1000) / 60, onComplete: () => resolve() }));
+    // Un paso por fotograma, como Task_CableCar y Task_AnimateBgGoing* (timer hasta 570).
+    const nextFrames = this.frameClock();
+    for (let timer = 0; timer < frames; ) {
+      const n = await nextFrames();
+      for (let k = 0; k < n && timer < frames; k++) {
+        timer++;
+        background?.step(timer);
+      }
+      car.setPosition(start.x + sign * 0.14 * timer, start.y + sign * 0.067 * timer);
+    }
     await new Promise<void>((resolve) => {
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
       camera.fadeOut(250, 0, 0, 0);
     });
-    for (const l of layers) l.destroy();
+    background?.destroy();
     car.destroy();
   }
 

@@ -1049,9 +1049,13 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `VAR_ASH_GATHER_COUNT` (hasta 9999; `GameConfig.field.ashGrass`). El desierto (Gafas Aislantes y tormenta de arena),
   la ceniza de la Ruta 113 y las aguas termales ya funcionan con sus scripts y las casillas de clima.
 - **Tanda 3**: el teleférico (`CableCar` → `cable_car.ride`, `CableCarWarp` → `cable_car.warp`; `GameConfig.cableCar`):
-  fundido, las montañas, los árboles y el suelo de `graphics/cable_car` y la cabina cruzando en diagonal durante los
-  570 fotogramas del original (subiendo o bajando según `VAR_0x8004`) y la llegada a la otra estación. La escena es
-  más sencilla que la del original (sin los postes, el cable que se mueve ni la ceniza que cae). La historia del Monte
+  fundido, la cabina cruzando en diagonal durante los 570 fotogramas del original (subiendo o bajando según
+  `VAR_0x8004`) y la llegada a la otra estación. Los fondos son los cuatro del original (`overworld/GbaBgLayer.ts`:
+  fondos de texto de 32×32 casillas que se repiten, con `CopyToBgTilemapBufferRect`/`FillBgTilemapBufferRect` y
+  HOFS/VOFS; `overworld/CableCarBackground.ts`): montañas fijas, árboles que se desplazan en diagonal, el suelo que se
+  redibuja a trozos (`DrawNextGroundSegmentGoing*`) y la torre del cable, ordenados con la cabina por sus prioridades.
+  El pipeline exporta las casillas por paleta (`cable_car/tiles.png`) y los tilemaps en crudo (`cable_car/tilemaps.json`).
+  Faltan el cable, la puerta y los excursionistas (sprites) y la ceniza que cae. La historia del Monte
   Cenizo y de la Cascada Meteoro va con sus scripts, sin `special` nuevos.
 - **Tanda 4**: el Recordador de Movimientos de Fallarbor (`Special_HasMoveToRelearn` → `move_relearner.has_move`,
   `TeachMoveRelearnerMove` → `move_relearner.teach`; `setmoverelearnerstate` se ignora porque Esmeralda solo enseña los
@@ -1087,6 +1091,9 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   Siguen en el mapa aunque no se dibujen (ven al jugador y ocupan su casilla). El pipeline reconoce
   `trainerbattle_lavaridge` (local id delante) al sacar el entrenador de cada objeto y al elegir qué entrenadores
   exportar, y busca el script en los ficheros de otros mapas (los del sótano están en el del 1F).
+- `setobjectxyperm` como el original (`SetObjEventTemplateCoords`): con el objeto en pantalla solo cambia dónde
+  aparecerá (`addobject` o al volver al mapa); al cargar el mapa o con el objeto oculto lo coloca ya (la encargada del
+  teleférico ya no acaba encima del jugador al bajar).
 - `hideobjectat` / `showobjectat LOCALID_PLAYER` esconden y muestran al jugador (la llegada a la Ruta 111 tras la
   Torre Espejismo). Las animaciones por fotograma (el jugador que baja, el fósil) cuentan los fotogramas de 1/60 s
   que pasan de verdad, para durar lo mismo que en el original.
