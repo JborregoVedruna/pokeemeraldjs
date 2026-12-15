@@ -44,6 +44,7 @@ const noopRenderer: IRendererPort = {
     return forgetAnswer.ask;
   },
   chooseMoveToForget: async () => forgetAnswer.slot,
+  chooseHalfParty: async () => [0],
   choose: async () => 0,
   chooseFromList: async () => -1,
   chooseQuantity: async () => 0,

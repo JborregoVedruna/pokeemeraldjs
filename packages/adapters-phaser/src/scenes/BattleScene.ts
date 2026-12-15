@@ -682,11 +682,16 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** El equipo del original en combate, con los PS y estados del combate. */
   private async choosePartyMember(mustChoose: boolean, forItem = false, taken: readonly number[] = []): Promise<number | null> {
-    const party = this.state?.sides.player.party ?? [];
-    const activeUids = (this.state?.sides.player.active ?? []).flatMap((b) => (b ? [String(b.pokemonUid)] : []));
+    const side = this.state?.sides.player;
+    const party = side?.party ?? [];
+    const activeUids = (side?.active ?? []).flatMap((b) => (b ? [String(b.pokemonUid)] : []));
+    // Combate con pareja: los del compañero se ven pero no se pueden sacar.
+    const partner = side?.trainerB && side.owners
+      ? { uids: party.filter((_, i) => side.owners?.[i] === 1).map((p) => String(p.uid)), name: side.trainerB.name }
+      : undefined;
     const index = await openMenu(this.game, {
       kind: 'battleParty',
-      request: { party, activeUid: activeUids[0] ?? null, activeUids, selected: taken.map((i) => String(party[i]?.uid ?? '')), mustChoose, forItem, double: this.state?.format === 'double' },
+      request: { party, activeUid: activeUids[0] ?? null, activeUids, selected: taken.map((i) => String(party[i]?.uid ?? '')), mustChoose, forItem, double: this.state?.format === 'double', ...(partner ? { partner } : {}) },
     });
     return index < 0 || index >= party.length ? null : index;
   }
@@ -843,7 +848,14 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
     for (const [, m] of pair) void this.audio()?.playCry(m.speciesId);
     if (ref.side === 'player') {
-      await this.say(partner ? tr('battle.go_two_pokemon', { pokemon1: this.nameOfMon(mon), pokemon2: this.nameOfMon(partner) }) : tr('battle.go_pokemon', { pokemon: this.nameOfMon(mon) }));
+      // Con compañero (BATTLE_TYPE_INGAME_PARTNER): "X sacó a Z. ¡Adelante, N!" (sText_InGamePartnerSentOutZGoN).
+      const ally = state?.sides.player.trainerB;
+      const text = partner && ally
+        ? tr('battle_message.sText_InGamePartnerSentOutZGoN', { B_PARTNER_NAME_WITH_CLASS: [ally.trainerClass, ally.name].filter(Boolean).join(' '), B_PLAYER_MON1_NAME: this.nameOfMon(mon), B_PLAYER_MON2_NAME: this.nameOfMon(partner) })
+        : partner
+          ? tr('battle.go_two_pokemon', { pokemon1: this.nameOfMon(mon), pokemon2: this.nameOfMon(partner) })
+          : tr('battle.go_pokemon', { pokemon: this.nameOfMon(mon) });
+      await this.say(text);
       await Promise.all(pair.map(([r, m]) => this.appear(r, m)));
     } else {
       // Primer Pokémon de un entrenador: "¡X sacó a Y!" y el entrenador sale de escena.

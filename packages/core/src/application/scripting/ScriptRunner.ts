@@ -69,7 +69,7 @@ export interface StartScriptedBattle {
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
 export interface StartTrainerBattle {
-  (trainer: Trainer, second?: Trainer | null): Promise<boolean>;
+  (trainer: Trainer, second?: Trainer | null, partner?: Trainer | null): Promise<boolean>;
 }
 
 const speciesIdOf = (constant: string): string => constant.replace(/^SPECIES_/, '').toLowerCase();
@@ -709,15 +709,40 @@ export class ScriptRunner {
         }
         if (messageOpen || effect.intro) await this.presenter.closeMessage();
         await this.ensureVisible();
-        this.session.pendingTrainerBattle = { trainerId: effect.trainer, after: effect.after };
+        // Combate con pareja: el segundo rival y el compañero (battle_partners).
+        const second = effect.trainerB ? await this.repository.getTrainer(TrainerId(effect.trainerB)).catch(() => null) : null;
+        const partner = effect.partner ? await this.repository.getBattlePartner?.(TrainerId(effect.partner)).catch(() => null) ?? null : null;
+        if (effect.partner && !partner) {
+          this.events.publish({ type: 'script.unsupported', op: 'multi_2_vs_2', detail: `${effect.partner} no está en battle_partners.json` });
+          return same;
+        }
+        this.session.pendingTrainerBattle = { trainerId: effect.trainer, after: effect.after, ...(second ? { secondTrainerId: effect.trainerB } : {}) };
         this.session.suspendedScript = run;
-        const started = await this.startTrainerBattle({ ...trainer, doubleBattle: trainer.doubleBattle || effect.double === true, defeatText: effect.defeat ? effect.defeat.join('\n') : null });
+        const started = await this.startTrainerBattle(
+          { ...trainer, doubleBattle: trainer.doubleBattle || effect.double === true, defeatText: effect.defeat ? effect.defeat.join('\n') : null },
+          second ? { ...second, defeatText: effect.defeatB ? effect.defeatB.join('\n') : null } : null,
+          partner,
+        );
         if (!started) {
           this.session.pendingTrainerBattle = null;
           this.session.suspendedScript = null;
           return { run, pendingMoves: [], messageOpen: false };
         }
         return { run, pendingMoves: [], messageOpen: false, suspend: true };
+      }
+      case 'half_party': {
+        if (opts.silent) return same;
+        if (effect.action === 'clear') {
+          this.session.halfParty = null;
+          return same;
+        }
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.ensureVisible();
+        // MULTI_PARTY_SIZE: la mitad del equipo.
+        const chosen = await this.presenter.chooseHalfParty(3);
+        this.session.halfParty = chosen && chosen.length > 0 ? chosen : null;
+        return { run: (await this.engineReady()).setResult(run, this.session.halfParty ? 1 : 0), pendingMoves: [], messageOpen: false };
       }
       case 'multichoice': {
         await Promise.all(pendingMoves);

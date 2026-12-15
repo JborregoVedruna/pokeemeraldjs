@@ -56,7 +56,7 @@ export const trainersExtractor: Extractor = {
     for (const map of INITIAL_SCOPE.maps) {
       const file = join(root, SOURCE_PATHS.mapsDir, map, 'scripts.inc');
       if (!existsSync(file)) continue;
-      for (const m of readFileSync(file, 'utf8').matchAll(/trainerbattle\w*\s+(TRAINER_\w+)(?:\s*,[^\n]*?(TRAINER_\w+))?/g)) {
+      for (const m of readFileSync(file, 'utf8').matchAll(/(?:trainerbattle\w*|multi_2_vs_\d)\s+(TRAINER_\w+)(?:\s*,[^\n]*?(TRAINER_\w+))?/g)) {
         if (m[1]) wanted.add(m[1]);
         if (m[2] && m[2] !== 'TRAINER_NONE') wanted.add(m[2]);
       }
@@ -72,6 +72,14 @@ export const trainersExtractor: Extractor = {
     const picFiles = new Map<string, string>();
     for (const m of picsSource.matchAll(/(gTrainerFrontPic_\w+)\[\]\s*=\s*INCGFX_U32\("([^"]+\.png)"/g)) if (m[1] && m[2]) picFiles.set(m[1], m[2]);
     const picOf = new Map<string, string>();
+    // Sprites de espaldas (TRAINER_BACK_PIC): los de los compañeros de los combates con pareja.
+    const backFiles = new Map<string, string>();
+    for (const m of picsSource.matchAll(/(gTrainerBackPic_\w+)\[\]\s*=\s*INCGFX_U8\("([^"]+\.png)"/g)) if (m[1] && m[2]) backFiles.set(m[1], m[2]);
+    const backOf = new Map<string, string>();
+    for (const m of picsSource.matchAll(/\[(TRAINER_PIC_\w+)\]\s*=\s*\{[^}]*?\.backPic\s*=\s*TRAINER_BACK_PIC\(\s*\d+\s*,\s*(gTrainerBackPic_\w+)/g)) {
+      const file = m[2] ? backFiles.get(m[2]) : undefined;
+      if (m[1] && file) backOf.set(m[1], file);
+    }
     for (const m of picsSource.matchAll(/\[(TRAINER_PIC_\w+)\]\s*=\s*\{\s*\.frontPic\s*=\s*TRAINER_FRONT_PIC\((gTrainerFrontPic_\w+)/g)) {
       const file = m[2] ? picFiles.get(m[2]) : undefined;
       if (m[1] && file) picOf.set(m[1], file);
@@ -80,8 +88,15 @@ export const trainersExtractor: Extractor = {
     // 3) trainers.party
     const blocks = parseParty(ctx.source.read(SOURCE_PATHS.trainersParty));
     const trainers: Trainer[] = [];
-    for (const id of [...wanted].sort()) {
-      const block = blocks.get(id);
+    // Los compañeros (src/data/battle_partners.party, PARTNER_*): mismo formato, con su sprite de espaldas.
+    const partnersFile = join(root, 'src/data/battle_partners.party');
+    const partnerBlocks = existsSync(partnersFile) ? parseParty(readFileSync(partnersFile, 'utf8')) : new Map<string, PartyBlock>();
+    const partners: Trainer[] = [];
+    const jobs: { id: string; block: PartyBlock | undefined; list: Trainer[]; partner: boolean }[] = [
+      ...[...wanted].sort().map((id) => ({ id, block: blocks.get(id), list: trainers, partner: false })),
+      ...[...partnerBlocks.keys()].filter((id) => id !== 'PARTNER_NONE').sort().map((id) => ({ id, block: partnerBlocks.get(id), list: partners, partner: true })),
+    ];
+    for (const { id, block, list, partner } of jobs) {
       if (!block) {
         warnings.push(`${id}: no está en trainers.party`);
         continue;
@@ -102,8 +117,18 @@ export const trainersExtractor: Extractor = {
         sprite = `trainers/${pic.replace(/^TRAINER_PIC_/, '').toLowerCase()}.png`;
         writeBinary(join(ctx.assetsDir, sprite), colors.length > 0 ? repalette(bytes, colors) : bytes);
       } else warnings.push(`${id}: sprite ${pic} no encontrado`);
+      // Espaldas de los compañeros: con la paleta de su sprite frontal (gTrainerPalette_*), 64×64 por fotograma.
+      let backSprite = '';
+      const back = backOf.get(pic);
+      if (partner && back && png && existsSync(join(root, back)) && existsSync(join(root, png))) {
+        const plte = readChunks(readFileSync(join(root, png))).find((c) => c.type === 'PLTE');
+        const colors = plte ? Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const) : [];
+        backSprite = `trainers/back/${pic.replace(/^TRAINER_PIC_/, '').toLowerCase()}.png`;
+        const bytes = readFileSync(join(root, back));
+        writeBinary(join(ctx.assetsDir, backSprite), colors.length > 0 ? repalette(bytes, colors) : bytes);
+      }
 
-      trainers.push({
+      list.push({
         id: id as TrainerId,
         trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
         name: field('Name') ?? '',
@@ -119,10 +144,14 @@ export const trainersExtractor: Extractor = {
         encounterMusic: music ? `mus_encounter_${music.trim().toLowerCase().replace(/\s+/g, '_')}` : null,
         battleMusic: BATTLE_MUSIC[trainerClass] ?? 'mus_vs_trainer',
         ...(VICTORY_MUSIC[trainerClass] ? { victoryMusic: VICTORY_MUSIC[trainerClass] } : {}),
+        ...((field('Multi Party') ?? '').toLowerCase() === 'half' ? { multiHalfParty: true } : {}),
+        ...(backSprite ? { backSprite } : {}),
       });
     }
     const out = join(ctx.dataDir, 'trainers.json');
     writeJson(out, trainers);
+    const partnersOut = join(ctx.dataDir, 'battle_partners.json');
+    writeJson(partnersOut, partners);
 
     // 4) heal_locations.json: dónde se reaparece (respawn_map + respawn_x/y, o delante de la enfermera).
     const heal = JSON.parse(ctx.source.read('src/data/heal_locations.json')) as {
@@ -158,7 +187,7 @@ export const trainersExtractor: Extractor = {
     }
     const healOut = join(ctx.dataDir, 'heal_locations.json');
     writeJson(healOut, healLocations);
-    return { name: 'trainers', outputs: [out, healOut], count: trainers.length, warnings };
+    return { name: 'trainers', outputs: [out, partnersOut, healOut], count: trainers.length, warnings };
   },
 };
 
@@ -177,7 +206,7 @@ const parseParty = (text: string): Map<string, PartyBlock> => {
   let inHeader = false;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/\/\*.*?\*\//g, '').trim();
-    const header = /^===\s*(TRAINER_\w+)\s*===$/.exec(line);
+    const header = /^===\s*((?:TRAINER|PARTNER)_\w+)\s*===$/.exec(line);
     if (header?.[1]) {
       current = { fields: new Map(), mons: [] };
       out.set(header[1], current);

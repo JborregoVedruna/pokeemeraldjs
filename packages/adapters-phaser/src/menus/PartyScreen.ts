@@ -19,7 +19,7 @@ interface PartyMenuData {
 const DATA_KEY = 'party_menu:data';
 const IMG = (name: string): string => `party_menu:${name}`;
 const IMAGES = [
-  'bg', 'cancel_selected', 'slot_wide_empty', 'hold_icons', 'status_icons',
+  'bg', 'cancel_selected', 'slot_wide_empty', 'hold_icons', 'status_icons', 'confirm', 'confirm_selected', 'cancel_multi', 'cancel_multi_selected',
   ...['slot_main', 'slot_main_no_hp', 'slot_wide', 'slot_wide_no_hp'].flatMap((s) =>
     ['normal', 'selected', 'fainted', 'fainted_selected', 'switching', 'switching_selected'].map((st) => `${s}_${st}`),
   ),
@@ -84,6 +84,7 @@ export const loadIcons = async (ctx: MenuContext, party: readonly PokemonData[])
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/party_menu.json'));
     for (const name of IMAGES) if (!scene.textures.exists(IMG(name))) scene.load.image(IMG(name), ctx.asset(`party_menu/${name}.png`));
     if (!scene.textures.exists(IMG('pokeball'))) scene.load.spritesheet(IMG('pokeball'), ctx.asset('party_menu/pokeball.png'), { frameWidth: 32, frameHeight: 32 });
+    if (!scene.textures.exists(IMG('pokeball_small'))) scene.load.spritesheet(IMG('pokeball_small'), ctx.asset('party_menu/pokeball_small.png'), { frameWidth: 16, frameHeight: 16 });
     for (const p of party) {
       const path = lookSpecies(ctx.catalog, p)?.sprites.icon;
       if (path && !scene.textures.exists(textureKey(path))) scene.load.spritesheet(textureKey(path), ctx.asset(path), { frameWidth: 32, frameHeight: 32 });
@@ -120,7 +121,10 @@ class PartyView {
   private party: readonly PokemonData[] = [];
 
   /** PARTY_LAYOUT_SINGLE (una caja grande) o PARTY_LAYOUT_DOUBLE (dos, en los combates dobles). */
-  constructor(private readonly ctx: MenuContext, private readonly layout: 'single' | 'double' = 'single') {}
+  /** Botones CONFIRMAR (6) y CANCELAR (7) de PARTY_MENU_TYPE_CHOOSE_HALF, en vez de SALIR. */
+  private confirmButtons: { confirm: Phaser.GameObjects.Image; cancel: Phaser.GameObjects.Image; balls: Phaser.GameObjects.Sprite[] } | null = null;
+
+  constructor(private readonly ctx: MenuContext, private readonly layout: 'single' | 'double' = 'single', private readonly chooseHalf = false) {}
 
   /** ¿La caja de ese hueco es de las grandes de la izquierda? */
   private isMain(slot: number): boolean {
@@ -203,6 +207,23 @@ class PartyView {
       this.balls.push(ball);
       o.push(ball);
     }
+    if (this.chooseHalf) {
+      // DrawCancelConfirmButtons: CONFIRMAR (24,16) y CANCELAR (24,18) con sus Poké Balls pequeñas (191,136 / 191,152).
+      const confirm = scene.add.image(23 * 8, 16 * 8, IMG('confirm')).setOrigin(0).setDepth(depth + 1).setScrollFactor(0);
+      const cancel = scene.add.image(23 * 8, 18 * 8, IMG('cancel_multi')).setOrigin(0).setDepth(depth + 1).setScrollFactor(0);
+      o.push(confirm, cancel);
+      for (const [key, y] of [['gText_Confirm2', 16], ['gText_Cancel2', 18]] as const) {
+        const label = new GbaText(scene, 0, y * 8 + 1, tr(key), { font: 'small', colors }).setDepth(depth + 3).setScrollFactor(0);
+        label.setX(24 * 8 + Math.floor((48 - label.width) / 2) + 3);
+        o.push(label);
+      }
+      const balls = [136, 152].map((y) => scene.add.sprite(191, y, IMG('pokeball_small'), 0).setDepth(depth + 2).setScrollFactor(0));
+      o.push(...balls);
+      this.confirmButtons = { confirm, cancel, balls };
+      this.timer = scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: () => this.tick() });
+      this.select(this.selected);
+      return;
+    }
     // Botón SALIR (sCancelButtonWindowTemplate 24,17 y la Poké Ball grande en 198,148).
     this.cancel = scene.add.image(23 * 8, 17 * 8, IMG('cancel_selected')).setOrigin(0).setDepth(depth + 1).setScrollFactor(0).setVisible(false);
     o.push(this.cancel);
@@ -239,6 +260,11 @@ class PartyView {
     });
     this.cancel?.setVisible(index === 6);
     this.cancelBall?.setFrame(index === 6 ? 1 : 0);
+    if (this.confirmButtons) {
+      this.confirmButtons.confirm.setTexture(IMG(index === 6 ? 'confirm_selected' : 'confirm'));
+      this.confirmButtons.cancel.setTexture(IMG(index === 7 ? 'cancel_multi_selected' : 'cancel_multi'));
+      this.confirmButtons.balls.forEach((b, i) => b.setFrame(index === 6 + i ? 1 : 0));
+    }
     this.frameCounter = 0;
   }
 
@@ -298,6 +324,7 @@ class PartyView {
     this.balls = [];
     this.boxes = [];
     this.cancel = null;
+    this.confirmButtons = null;
     this.cancelBall = null;
   }
 }
@@ -306,7 +333,7 @@ class PartyView {
 let lastRightSlot = 2;
 
 /** Cursor del equipo (PartyMenuButtonHandler / UpdateCurrentPartySelection): 6 es SALIR. */
-const step = (index: number, button: string, count: number, layout: 'single' | 'double' = 'single'): number => {
+const step = (index: number, button: string, count: number, layout: 'single' | 'double' = 'single', buttons: readonly number[] = [6]): number => {
   if (layout === 'double') {
     // UpdatePartySelectionDoubleLayout: 0 y 1 a la izquierda; 2-3 y 4-5 a su derecha.
     if (button === 'left') {
@@ -323,7 +350,7 @@ const step = (index: number, button: string, count: number, layout: 'single' | '
   }
   if (button === 'left') return index >= 1 && index <= 5 ? 0 : index;
   if (button === 'right') return index === 0 ? (count > 1 ? 1 : index) : index;
-  const order = [...Array(count).keys(), 6];
+  const order = [...Array(count).keys(), ...buttons];
   const at = order.indexOf(index);
   if (button === 'up') return order[(at - 1 + order.length) % order.length] ?? 0;
   if (button === 'down') return order[(at + 1) % order.length] ?? 0;
@@ -503,6 +530,8 @@ export interface BattlePartyRequest {
   readonly mustChoose: boolean;
   /** Para usar un objeto: solo elegir (sin el menú CAMBIAR / DATOS). */
   readonly forItem?: boolean;
+  /** Combate con pareja: los Pokémon del compañero (no se pueden sacar) y su nombre. */
+  readonly partner?: { readonly uids: readonly string[]; readonly name: string };
 }
 
 /**
@@ -562,7 +591,10 @@ export const choosePartyInBattle = async (ctx: MenuContext, request: BattleParty
       }
       // TrySwitchInPokemon: sin fuerzas, huevo o ya en combate.
       const name = monName(ctx.catalog, mon);
-      const problem = mon.isEgg
+      // IsMultiBattle: los del compañero no son tuyos (gText_CantSwitchWithAlly).
+      const problem = request.partner?.uids.includes(String(mon.uid))
+        ? tr('gText_CantSwitchWithAlly', { STR_VAR_1: request.partner.name })
+        : mon.isEgg
         ? tr('gText_EggCantBattle')
         : mon.currentHp <= 0
           ? tr('gText_PkmnHasNoEnergy', { STR_VAR_1: name })
@@ -604,5 +636,81 @@ const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mo
     const held = ctx.catalog.items.get(mon.heldItemId)?.name ?? mon.heldItemId;
     const result = await ctx.app.commands.dispatch({ type: 'party.take_item', partyIndex: index });
     await ctx.say(result.ok ? tr('gText_ReceivedItemFromPkmn', { STR_VAR_1: name, STR_VAR_2: held }) : errorText(result.error));
+  }
+};
+
+/**
+ * Elegir la mitad del equipo para un combate con pareja (ChooseHalfPartyForBattle, PARTY_MENU_TYPE_CHOOSE_HALF con
+ * FACILITY_MULTI_OR_EREADER): cada Pokémon dice APTO / NO APTO o PRIMERO / SEGUNDO / TERCERO; con A, ENTRAR o
+ * NO ENTRAR, DATOS o CANCELAR; CONFIRMAR exige al menos uno. Devuelve los índices en orden, o null si se cancela.
+ */
+export const chooseHalfParty = async (ctx: MenuContext, max = 3, min = 1): Promise<number[] | null> => {
+  const view = new PartyView(ctx, 'single', true);
+  const party = ctx.app.queries.player()?.party ?? [];
+  await loadIcons(ctx, party);
+  const order: number[] = [];
+  const places = ['gText_First_PM', 'gText_Second_PM', 'gText_Third_PM'];
+  // GetBattleEntryEligibility (FACILITY_MULTI_OR_EREADER): sin huevos y con PS.
+  const eligible = (p: PokemonData): boolean => !p.isEgg && p.currentHp > 0;
+  const tags = () => party.map((p, i) => {
+    const at = order.indexOf(i);
+    return at >= 0 ? { label: tr(places[at] ?? ''), ok: true } : { label: tr(eligible(p) ? 'gText_Able' : 'gText_NotAble'), ok: eligible(p) };
+  });
+  let index = 0;
+  const redraw = (message = tr('gText_ChoosePokemon')): void => {
+    view.draw(party, tags());
+    view.select(index);
+    view.showMessage(message);
+  };
+  redraw();
+  try {
+    for (;;) {
+      const button = await ctx.input.next();
+      if (button === 'b' || (button === 'a' && index === 7)) {
+        ctx.sound('cancel');
+        return null;
+      }
+      if (button === 'a' && index === 6) {
+        // CheckBattleEntriesAndGetMessage: hace falta al menos uno.
+        if (order.length < min) {
+          ctx.sound('error');
+          view.showMessage(tr('gText_NoPokemonForBattle'));
+          await ctx.input.next();
+          view.showMessage(tr('gText_ChoosePokemon'));
+          continue;
+        }
+        ctx.sound('select');
+        return [...order];
+      }
+      if (button === 'a') {
+        const mon = party[index];
+        if (!mon) continue;
+        ctx.sound('select');
+        const chosen = order.includes(index);
+        const labels = [tr(chosen ? 'party.no_entry' : 'party.enter'), tr('party.summary'), tr('gText_Cancel2')];
+        view.showMessage(tr('gText_DoWhatWithPokemon'), 16);
+        const picked = await runGbaMenu(ctx, labels, { left: 19, top: 19 - labels.length * 2, width: 10, height: labels.length * 2, depth: MENU_DEPTH + 30 });
+        if (picked === 0) {
+          if (chosen) order.splice(order.indexOf(index), 1);
+          else if (eligible(mon) && order.length < max) order.push(index);
+          else ctx.sound('error');
+          // Con los que hacen falta elegidos, el cursor va a CONFIRMAR.
+          if (!chosen && order.length === max) index = 6;
+        } else if (picked === 1) {
+          view.clear();
+          await runSummary(ctx, party, index);
+        }
+        redraw();
+        continue;
+      }
+      const next = step(index, button, party.length, 'single', [6, 7]);
+      if (next !== index) {
+        ctx.sound('select');
+        index = next;
+        view.select(index);
+      }
+    }
+  } finally {
+    view.clear();
   }
 };

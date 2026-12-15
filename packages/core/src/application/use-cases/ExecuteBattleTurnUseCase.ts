@@ -198,7 +198,11 @@ export class ExecuteBattleTurnUseCase {
     const before = new Map(player.data.party.map((p) => [p.uid as string, p]));
     const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
     const leveled: PokemonUid[] = [];
-    const withFriendship = state.sides.player.party.map((p) => {
+    // Con compañero solo vuelven los Pokémon del jugador (los del compañero no son suyos).
+    const side = state.sides.player;
+    const partnered = !!side.trainerB && !!side.owners;
+    const battleParty = partnered ? side.party.filter((_, i) => side.owners?.[i] === 0) : side.party;
+    const withFriendship = battleParty.map((p) => {
       const old = before.get(p.uid);
       let mon: PokemonData = p;
       // B_RESTORE_HELD_BATTLE_ITEMS Gen 9: los objetos gastados en el combate vuelven, salvo las bayas.
@@ -220,6 +224,12 @@ export class ExecuteBattleTurnUseCase {
         ? mon.with({ currentHp: p.stats.hp, status: { kind: 'none' }, moves: p.moves.map((m) => ({ ...m })) })
         : mon;
     });
+    // La mitad que luchó vuelve a su sitio en el equipo entero (CB2_EndSpecialTrainerBattle / LoadPlayerParty).
+    if (partnered) {
+      const fought = new Map(party.map((p) => [String(p.data.uid), p]));
+      party = player.data.party.map((p) => fought.get(String(p.uid)) ?? PokemonInstance.create(p));
+      this.session.halfParty = null;
+    }
     let sentToPc: { name: string; box: string } | null = null;
     let caughtToBox: PokemonData | null = null;
     if (outcome?.kind === 'caught') {

@@ -9,7 +9,7 @@ import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
 import { runEasyChat } from '../menus/EasyChatScreen';
 import { chooseBattleItem, runMartSell } from '../menus/BagScreen';
-import { choosePartyInBattle, type BattlePartyRequest } from '../menus/PartyScreen';
+import { chooseHalfParty, choosePartyInBattle, type BattlePartyRequest } from '../menus/PartyScreen';
 import { runShopBuy } from '../menus/ShopBuyScreen';
 import { runStorage } from '../menus/StorageScreen';
 import { runPokenav } from '../menus/PokenavScreen';
@@ -34,7 +34,9 @@ export type MenuRequest =
   | { readonly kind: 'battleBag' }
   | { readonly kind: 'storage'; readonly controller: StorageController }
   /** La ficha para olvidar un movimiento (SUMMARY_MODE_SELECT_MOVE): devuelve el hueco (0..3) o 4. */
-  | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest };
+  | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest }
+  /** Elegir la mitad del equipo para un combate con pareja: índices en orden o null. */
+  | { readonly kind: 'chooseHalfParty'; readonly max: number };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -50,7 +52,9 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
             ? string | null
             : R extends { kind: 'forgetMove' }
               ? number
-              : void;
+              : R extends { kind: 'chooseHalfParty' }
+                ? number[] | null
+                : void;
 
 export interface MenuSceneData {
   readonly request: MenuRequest;
@@ -201,10 +205,13 @@ export class MenuScene extends Phaser.Scene {
         case 'forgetMove':
           result = await forgetMoveScreen(ctx, this.request.request);
           break;
+        case 'chooseHalfParty':
+          result = await chooseHalfParty(ctx, this.request.max);
+          break;
       }
     } catch (e) {
       console.error('[menú]', e);
-      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : this.request.kind === 'forgetMove' ? 4 : undefined;
+      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : this.request.kind === 'forgetMove' ? 4 : this.request.kind === 'chooseHalfParty' ? null : undefined;
     }
     if (this.request.kind === 'start') {
       const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;

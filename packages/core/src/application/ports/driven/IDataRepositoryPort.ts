@@ -32,6 +32,8 @@ export interface IDataRepositoryPort {
   getItem(id: ItemId): Promise<Item>;
   getAllItems(): Promise<ReadonlyMap<ItemId, Item>>;
   getTrainer(id: TrainerId): Promise<Trainer>;
+  /** Compañero de un combate con pareja (PARTNER_*), si el juego los tiene. */
+  getBattlePartner?(id: TrainerId): Promise<Trainer>;
   getTypeChart(): Promise<TypeChart>;
   getMap(id: MapId): Promise<WorldMap>;
   /** Flags que el juego original activa al empezar partida (oculta NPCs de la historia). */

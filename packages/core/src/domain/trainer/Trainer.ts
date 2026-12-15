@@ -44,6 +44,10 @@ export interface Trainer {
   readonly battleMusic: string;
   /** Música al ganar (si no se indica, la general de la configuración del juego). */
   readonly victoryMusic?: string;
+  /** "Multi Party: Half": con dos entrenadores en un lado, solo saca sus tres primeros Pokémon. */
+  readonly multiHalfParty?: boolean;
+  /** Sprite de espaldas (los compañeros de los combates con pareja): imagen de 64×64 por fotograma. */
+  readonly backSprite?: string;
 }
 
 /** Flag que marca a un entrenador como derrotado (en el original, trainer + TRAINER_FLAGS_START). */

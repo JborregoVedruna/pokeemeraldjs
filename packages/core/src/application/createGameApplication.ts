@@ -97,7 +97,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     session, ports.data, ports.renderer, services.overworld, services.pokemonFactory, ports.random, ports.events,
     async (encounter, options) => (await startWildBattle.execute(encounter, options)).ok,
     ports.audio,
-    async (trainer, second) => (await startTrainerBattle.execute(trainer, second ?? null)).ok,
+    async (trainer, second, partner) => (await startTrainerBattle.execute(trainer, second ?? null, partner ?? null)).ok,
     ports.clock,
   );
   const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer);

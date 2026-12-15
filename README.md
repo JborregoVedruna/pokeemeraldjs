@@ -410,12 +410,16 @@ Cada una trae una tabla `specials` que asocia los `special` de los scripts del j
 se migran al cargar (`migrateLegacyFields`). El título del mapa de pared también llega como dato
 (`RegionMapData.title`).
 
-**Pendiente (FASE 15, tanda 5):** sacar de `core` los nombres de
-`special` del decompilado que siguen escritos en el intérprete de scripts (`ScriptEngine`/`ScriptRunner`), como
-`HasAllHoennMons`, `ScriptGetPokedexInfo` o los del tutorial de Wally y las puertas del gimnasio de Petalburg. Igual
-que ya se hace con `RotatingNpc` y `TrendyPhrase`, cada funcionalidad tendrá una acción genérica en `core` y el juego
-dirá en su configuración qué `special` de sus scripts hace cada acción; así un juego con otros scripts no tendrá que
-tocar `core`.
+**Los `special` de los scripts** (FASE 15, tanda 5): `core` no conoce ningún nombre de función del original. Tiene un
+catálogo de acciones genéricas (`SpecialAction` en `domain/scripting/SpecialActions.ts`: `party.count`,
+`daycare.state`, `tv.show`, `bike.current`, `pokedex.regional_complete`…) y el juego dice en
+`GameConfig.specials.actions` qué acción hace cada `special` de sus scripts. La tabla de Esmeralda está en el
+pipeline (`data-pipeline/src/extractors/emeraldSpecials.ts`) y sale en `game_config.json`. Lo que solo necesita datos
+sigue en las demás tablas de `GameConfig.specials` (textos por género, menús, casillas, escenas narradas…).
+`data-pipeline/test/specialsCoverage.test.ts` comprueba que todo `special` de los scripts exportados tiene acción,
+tabla, está ignorado o está en la lista de pendientes de su fase (revanchas, entrevistas, Salón de la Fama, Frente
+Batalla, multijugador), y que la tabla solo usa acciones que existen. **Regla:** un `special` nuevo se hace con una
+acción genérica en `core` y su nombre en `emeraldSpecials.ts`.
 
 ## Comandos
 
@@ -949,6 +953,35 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   estado, objetos X, Directo, Protección X) y elige a quién sacar por tipos; se retira si no puede hacer nada. Desde la
   mochila del jugador se usan también Restaurar Todo, Éter/Elixir (eligiendo movimiento), Ceniza Sagrada, objetos X,
   Muñeco Poké… Las habilidades que cambian de forma (Modo Daruma, Banco, Disfraz…) son de la FASE 24.
+- **Tanda 5 — aprender un movimiento nuevo** (en combate y fuera): un solo flujo en `core`
+  (`application/pokemon/MoveLearnFlow.ts`, `chooseMoveToReplace`) con los textos de cada sitio: en combate y en la
+  evolución los de `BattleScript_AskToLearnMove` ("X quiere aprender Y. / Pero ya sabe cuatro. / ¿Olvidar otro?",
+  "Uno… dos… y… ¡ta-da!", "X olvidó Z…", "Y…", "¡X aprendió Y!" con la fanfarria), y en el equipo (MT/MO desde la
+  mochila, tutores, Caramelo Raro) los de `party_menu.c` ("¿Qué movimiento olvidar?", "1, 2 y… ¡Puf!"). Las MO no se
+  pueden olvidar (`CannotForgetMove`, salvo `P_CAN_FORGET_HIDDEN_MOVE`). Al decir que no o salir de la ficha, con
+  `P_ASK_MOVE_CONFIRMATION` (`GameConfig.moveLearning`) se pregunta "¿Dejar de aprenderlo?"; en expansion está a
+  `FALSE` y se renuncia sin preguntar, como el original. En combate, el caso de uso del turno se para en cada
+  `battle.move_learn_prompt` (en su sitio dentro de la secuencia), pregunta con el cuadro SÍ/NO del combate (con el
+  marco elegido en OPCIONES) y aplica el cambio con `BattleEngine.learnMove` (si está transformado, lo aprende su forma
+  de verdad).
+- **La ficha en modo olvidar movimiento** (`SummaryScreen.ts`, `SUMMARY_MODE_SELECT_MOVE`): empieza en MOVIMIENTOS (y
+  deja ir a concursos), no cambia de Pokémon, la lista tiene un quinto hueco con el movimiento nuevo (nombre, PP y
+  tipo; `TilemapFiveMovesDisplay`), arriba/abajo recorren los cinco dando la vuelta, se ve siempre el elegido con la
+  ventana EFFECT (POTENCIA, PRECISIÓN, icono de categoría de `B_SHOW_CATEGORY_ICON` y descripción) y arriba sale
+  "Ⓐ CAMBIAR". A sobre una MO dice "No se pueden olvidar las MO." y B sale sin elegir. Se abre como menú encima del
+  mapa o del combate, o dentro del menú que ya esté abierto (la mochila, `MenuScene.runNested`).
+- **Arreglos de la ficha** que salieron al hacerla: las páginas HABILIDADES y MOVIMIENTOS ya dejan ver la columna del
+  retrato de la página INFO (antes se veía verde liso) y el cuadro EFFECT de MOVIMIENTOS solo sale al mirar un
+  movimiento (y tapa la especie, el nivel y la Poké Ball, como en el original).
+- **Combate con pareja** (`multi_2_vs_2` / `multi_2_vs_1` con `PARTNER_*`, `BATTLE_TYPE_INGAME_PARTNER`): el pipeline
+  exporta `battle_partners.json` (Steven con sus 3 Pokémon, su sprite frontal y el de espaldas) y "Multi Party: Half"
+  de los entrenadores. El jugador elige la mitad de su equipo (`ChooseHalfPartyForBattle`: el menú del equipo con
+  APTO / NO APTO / PRIMERO…, ENTRAR / NO ENTRAR, DATOS, CONFIRMAR y CANCELAR); en el combate maneja el hueco 0 con
+  los suyos y la IA el 1 con los del compañero (elige movimiento, saca al siguiente y se retira con Ida y Vuelta por
+  su cuenta); los del compañero no se pueden sacar ("¡No puedes cambiar…!"), no ganan experiencia y al acabar vuelven
+  solo los del jugador a su sitio en el equipo entero. El script sigue con `VAR_RESULT` = resultado. "X sacó a Z.
+  ¡Adelante, N!" (`sText_InGamePartnerSentOutZGoN`). El único combate así de Esmeralda (Máximo en el Centro Espacial)
+  llega con su mapa en la FASE 21; hasta entonces se prueba con `packages/core/test/partnerBattle.test.ts`.
 - **Tanda 5 — pantalla de nombre** (`overworld/NameEntry.ts`): el cursor rojo se coloca como `SetCursorPos` (centro
   en `sPageColumnXPos + 38`, `fila × 16 + 88`; antes salía 4 px arriba porque `cursor.png` mide 16×24 y se recortaba
   con el origen en el centro de la imagen entera); las teclas se escriben con los textos del original

@@ -59,6 +59,10 @@ export class FetchDataRepository implements IDataRepositoryPort {
   async getTrainer(id: TrainerId): Promise<Trainer> {
     return this.pick('trainer', await this.indexed<TrainerId, Trainer>('trainers.json'), id);
   }
+  /** Compañeros de los combates con pareja (battle_partners.party). */
+  async getBattlePartner(id: TrainerId): Promise<Trainer> {
+    return this.pick('trainer', await this.indexed<TrainerId, Trainer>('battle_partners.json'), id);
+  }
   async getTypeChart(): Promise<TypeChart> {
     return new TypeChart(await this.json<TypeChartData>('type_chart.json'));
   }

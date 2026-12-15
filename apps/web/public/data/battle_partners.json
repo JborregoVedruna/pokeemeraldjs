@@ -1,0 +1,96 @@
+[
+  {
+    "id": "PARTNER_STEVEN",
+    "trainerClass": "POKéMON TRAINER",
+    "name": "STEVEN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "metang",
+        "level": 42,
+        "nature": "brave",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "evs": {
+          "attack": 252,
+          "defense": 252,
+          "spAttack": 6
+        },
+        "moves": [
+          "light_screen",
+          "psychic",
+          "reflect",
+          "metal_claw"
+        ]
+      },
+      {
+        "speciesId": "skarmory",
+        "level": 43,
+        "nature": "impish",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "evs": {
+          "hp": 252,
+          "spAttack": 6,
+          "spDefense": 252
+        },
+        "moves": [
+          "toxic",
+          "aerial_ace",
+          "protect",
+          "steel_wing"
+        ]
+      },
+      {
+        "speciesId": "aggron",
+        "level": 44,
+        "nature": "adamant",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "evs": {
+          "attack": 252,
+          "spAttack": 252,
+          "spDefense": 6
+        },
+        "moves": [
+          "thunder",
+          "protect",
+          "solar_beam",
+          "dragon_claw"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/steven.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_rival",
+    "backSprite": "trainers/back/steven.png"
+  }
+]

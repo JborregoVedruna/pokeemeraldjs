@@ -89,7 +89,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       owners
         ? [0, 1].flatMap((owner) => party.filter((p, i) => owners[i] === owner && canBattle(p)).slice(0, 1))
         : party.filter(canBattle).slice(0, setup.format === 'double' ? 2 : 1);
-    const playerLeads = leads(setup.playerParty);
+    const playerLeads = leads(setup.playerParty, setup.playerPartner ? setup.playerOwners : undefined);
     const opponentLeads = leads(setup.opponentParty, setup.opponentOwners);
     if (playerLeads.length === 0 || opponentLeads.length === 0) throw new Error('Ambos lados necesitan al menos un Pokémon en condiciones');
 
@@ -100,7 +100,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
       phase: 'intro',
       turn: 1,
       sides: {
-        player: { id: 'player', party: setup.playerParty, active: playerLeads.map((m) => freshBattler(m.uid)), conditions: NO_CONDITIONS, trainer: null },
+        player: {
+          id: 'player', party: setup.playerParty, active: playerLeads.map((m) => freshBattler(m.uid)), conditions: NO_CONDITIONS, trainer: null,
+          ...(setup.playerPartner && setup.playerOwners ? { trainerB: setup.playerPartner, owners: setup.playerOwners } : {}),
+        },
         opponent: {
           id: 'opponent', party: setup.opponentParty, active: opponentLeads.map((m) => freshBattler(m.uid)), conditions: NO_CONDITIONS, trainer: setup.opponentTrainer,
           ...(setup.opponentTrainerB ? { trainerB: setup.opponentTrainerB } : {}),
@@ -184,7 +187,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (state.phase !== 'awaiting_actions') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     // Una acción por cada Pokémon del jugador en el campo (dos en dobles).
     const draftView = new BattleDraft(state);
-    const playerRefs = draftView.activeRefs('player').filter((r) => (draftView.pokemon(r)?.currentHp ?? 0) > 0);
+    // Con compañero (BATTLE_TYPE_INGAME_PARTNER), el hueco 1 lo elige la IA.
+    const partnered = !!state.sides.player.trainerB && !!state.sides.player.owners;
+    const playerRefs = draftView.activeRefs('player').filter((r) => (draftView.pokemon(r)?.currentHp ?? 0) > 0 && !(partnered && r.slot === 1));
     const playerActions: BattleAction[] = [];
     for (const ref of playerRefs) {
       const action = actions.find((a) => a.actor.side === 'player' && a.actor.slot === ref.slot);
@@ -202,7 +207,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const opponentActions = draft.activeRefs('opponent')
       .filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0)
       .map((ref) => this.ai.chooseAction(draft, ref, this.legalActions(state, ref)));
-    const ordered = this.order(draft, [...playerActions, ...opponentActions]);
+    const partnerActions = partnered
+      ? draft.activeRefs('player').filter((r) => r.slot === 1 && (draft.pokemon(r)?.currentHp ?? 0) > 0).map((ref) => this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))
+      : [];
+    const ordered = this.order(draft, [...playerActions, ...partnerActions, ...opponentActions]);
     // Lo que va a hacer cada uno (Golpe Bajo, Persecución) y el aviso de Puño Certero antes de nada.
     for (const action of ordered) {
       if (action.kind !== 'fight') continue;
@@ -256,7 +264,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const out = draft.switchOut;
       draft.switchOut = null;
       if (out && (draft.pokemon(out.ref)?.currentHp ?? 0) > 0 && (draft.phase as string) !== 'finished') {
-        if (out.ref.side === 'player') {
+        // El compañero (hueco 1 con BATTLE_TYPE_INGAME_PARTNER) elige solo, como el rival.
+        const partnerSlot = out.ref.side === 'player' && out.ref.slot === 1 && !!draft.side('player').trainerB;
+        if (out.ref.side === 'player' && !partnerSlot) {
           this.checkFaints(draft);
           if ((draft.phase as string) === 'finished') break;
           // El jugador elige a quién saca; el resto del turno espera.
@@ -353,9 +363,11 @@ export class TurnBasedBattleEngine implements BattleEngine {
 
   /** Primer hueco del jugador vacío que se puede cubrir con un Pokémon del banquillo. */
   private emptyPlayerSlot(draft: BattleDraft): number | null {
-    const bench = draft.parties.player.filter((p) => canBattle(p) && !draft.active.player.some((b) => b?.pokemonUid === p.uid));
+    // Con compañero, el jugador solo cubre su hueco (el 0) con los suyos.
+    const owners = draft.side('player').trainerB ? draft.side('player').owners : undefined;
+    const bench = draft.parties.player.filter((p, i) => canBattle(p) && !draft.active.player.some((b) => b?.pokemonUid === p.uid) && (!owners || owners[i] === 0));
     if (bench.length === 0) return null;
-    const slots = draft.isDouble ? [0, 1] : [0];
+    const slots = owners ? [0] : draft.isDouble ? [0, 1] : [0];
     return slots.find((i) => !draft.active.player[i]) ?? null;
   }
 
@@ -956,6 +968,17 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
       this.sendOut(draft, ref, next.uid);
     }
+    // El compañero saca al siguiente de los suyos en su hueco (como un entrenador rival).
+    const playerSide = draft.side('player');
+    if (playerSide.trainerB && playerSide.owners && !draft.battler({ side: 'player', slot: 1 })) {
+      const ref: BattlerRef = { side: 'player', slot: 1 };
+      const chosen = this.ai.chooseReplacement(draft, ref);
+      const next = (chosen ? draft.pokemonByUid('player', chosen) : null) ?? draft.parties.player.find((p, i) => canBattle(p) && playerSide.owners?.[i] === 1 && !draft.active.player.some((b) => b?.pokemonUid === p.uid));
+      if (next) {
+        draft.message('trainer_sent_out', { trainer: playerSide.trainerB.name, trainerClass: playerSide.trainerB.trainerClass, pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
+        this.sendOut(draft, ref, next.uid);
+      }
+    }
     if (this.emptyPlayerSlot(draft) !== null) {
       draft.phase = 'awaiting_replacement';
       draft.turn++;
@@ -1025,10 +1048,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
   private awardExperience(draft: BattleDraft, defeated: PokemonData): void {
     const species = this.catalog.species.get(defeated.speciesId);
     if (!species) return;
-    const participants = (draft.participants[defeated.uid] ?? []).filter((uid) => (draft.pokemonByUid('player', uid)?.currentHp ?? 0) > 0);
+    // Los del compañero no ganan experiencia (no son del jugador).
+    const owners = draft.side('player').trainerB ? draft.side('player').owners : undefined;
+    const mine = (uid: PokemonUid): boolean => !owners || owners[draft.parties.player.findIndex((p) => p.uid === uid)] === 0;
+    const participants = (draft.participants[defeated.uid] ?? []).filter((uid) => (draft.pokemonByUid('player', uid)?.currentHp ?? 0) > 0 && mine(uid));
     // Repartir Exp. (I_EXP_SHARE_ITEM Gen 5, B_SPLIT_EXP Gen 6+): los que lo llevan y no han luchado reciben la mitad.
     const sharers = draft.parties.player
-      .filter((p) => p.currentHp > 0 && !p.isEgg && !participants.includes(p.uid) && this.moves.items.info(p)?.effect === 'exp_share')
+      .filter((p) => p.currentHp > 0 && !p.isEgg && !participants.includes(p.uid) && mine(p.uid) && this.moves.items.info(p)?.effect === 'exp_share')
       .map((p) => p.uid);
     for (const uid of [...participants, ...sharers]) {
       const mon = draft.pokemonByUid('player', uid);

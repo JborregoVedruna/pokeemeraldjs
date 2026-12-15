@@ -50,8 +50,8 @@ export const SPECIAL_ACTIONS = [
   'pc.box_to_send', 'pc.box_full_message',
   // ---- aprender movimientos (tutores, recordador)
   'move_tutor.choose_mon', 'move_relearner.choose_mon', 'move_relearner.teach', 'move_relearner.count',
-  // ---- combates especiales
-  'battle.multi_partner',
+  // ---- combates con pareja: guardar el equipo, elegir la mitad y volver a cargarlo
+  'party.save', 'party.choose_half', 'party.reduce_selected', 'party.load',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];

@@ -16,6 +16,12 @@ export interface BattleSetup {
   /** Dos entrenadores rivales a la vez (BATTLE_TYPE_TWO_OPPONENTS): el segundo y de quién es cada Pokémon. */
   readonly opponentTrainerB?: Trainer | null;
   readonly opponentOwners?: readonly number[];
+  /**
+   * Compañero del jugador (BATTLE_TYPE_INGAME_PARTNER, combates con pareja): su ficha y de quién es cada Pokémon del
+   * equipo del jugador (0 el jugador, 1 el compañero). El compañero lo maneja la IA desde el hueco 1.
+   */
+  readonly playerPartner?: Trainer | null;
+  readonly playerOwners?: readonly number[];
   readonly initialWeather: WeatherState;
   /** Por defecto true. */
   readonly canEscape?: boolean;

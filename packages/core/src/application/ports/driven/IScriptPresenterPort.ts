@@ -239,6 +239,11 @@ export interface IScriptPresenterPort {
    * el quinto hueco; devuelve el hueco elegido (0..3) o MAX_MOVES (4) si sale con B o elige el nuevo.
    */
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number>;
+  /**
+   * Elegir la mitad del equipo para un combate con pareja (ChooseHalfPartyForBattle): hasta `max` Pokémon en orden;
+   * devuelve sus índices o null si se cancela.
+   */
+  chooseHalfParty(max: number): Promise<number[] | null>;
   moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void>;
   /** Muestra/oculta un objeto; para mostrar uno que no existía hace falta su evento. */
   setObjectVisible(target: number, visible: boolean, event: MapObjectEvent | null): Promise<void>;

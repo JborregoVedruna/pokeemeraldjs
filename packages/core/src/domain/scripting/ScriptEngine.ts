@@ -34,6 +34,8 @@ export type MessageStyle = 'default' | 'npc' | 'sign';
 export type TrainerBattleAfter =
   | { readonly kind: 'end' }
   | { readonly kind: 'continue' }
+  /** Sigue con VAR_RESULT = resultado del combate (B_OUTCOME_WON = 1), como los combates especiales. */
+  | { readonly kind: 'result' }
   | { readonly kind: 'goto'; readonly label: string };
 
 export type AudioAction = 'music' | 'default_music' | 'sound' | 'fanfare' | 'wait_fanfare' | 'cry' | 'wait_cry';
@@ -70,6 +72,11 @@ export type ScriptEffect =
       readonly facePlayer: boolean;
       /** trainerbattle_double: combate doble (también si el entrenador es de combate doble). */
       readonly double?: boolean;
+      /** multi_2_vs_2: el segundo rival y su texto de derrota. */
+      readonly trainerB?: string;
+      readonly defeatB?: readonly string[] | null;
+      /** multi_2_vs_*: el compañero del jugador (PARTNER_*). */
+      readonly partner?: string;
     }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
@@ -118,6 +125,8 @@ export type ScriptEffect =
   | { readonly kind: 'metatile_remap'; readonly special: string; readonly selected: number }
   /** Elegir un Pokémon del equipo (chooseboxmon / ChoosePartyMon): VAR_0x8004 = posición o 255. */
   | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare'; readonly move: string | null }
+  /** Elegir la mitad del equipo para un combate con pareja (VAR_RESULT = 1 si se eligió) u olvidar la elección. */
+  | { readonly kind: 'half_party'; readonly action: 'choose' | 'clear' }
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
@@ -347,6 +356,7 @@ export class ScriptEngine {
   /** Tras ganar un combate de entrenador: termina, sigue o salta a la etiqueta indicada. */
   afterTrainerBattle(run: ScriptRun, after: TrainerBattleAfter): ScriptRun {
     if (after.kind === 'continue') return run;
+    if (after.kind === 'result') return { ...run, temps: { ...run.temps, VAR_RESULT: 1 } };
     if (after.kind === 'end' || !this.has(after.label)) return { ...run, stack: [], done: true };
     return { ...run, stack: [...run.stack.slice(0, -1), { label: after.label, pc: 0 }], done: false };
   }
@@ -840,6 +850,11 @@ export class ScriptEngine {
             temps['VAR_RESULT'] = player.inventory.pocket('berries').length > 0 ? 1 : 0;
             continue;
           }
+          // Combates con pareja (SavePlayerParty, ChooseHalfPartyForBattle, LoadPlayerParty…): el equipo entero no se
+          // toca; solo se recuerda qué mitad lucha.
+          if (action === 'party.save' || action === 'party.reduce_selected') continue;
+          if (action === 'party.choose_half') return finish({ kind: 'half_party', action: 'choose' });
+          if (action === 'party.load') return finish({ kind: 'half_party', action: 'clear' });
           if (action === 'money.subtract_0x8005') {
             player = player.with({ money: Math.max(0, player.data.money - value('VAR_0x8005')) });
             continue;
@@ -1060,6 +1075,18 @@ export class ScriptEngine {
             after,
             facePlayer: checksFlag || op.startsWith('trainerbattle_rematch'),
             ...(double ? { double } : {}),
+          });
+        }
+        // multi_2_vs_2 / multi_2_vs_1 (battle_tower.inc): con el compañero contra uno o dos entrenadores; el
+        // script sigue con VAR_RESULT = resultado.
+        case 'multi_2_vs_2':
+        case 'multi_2_vs_1': {
+          const two = cmd.op === 'multi_2_vs_2';
+          const textOf = (arg: ScriptArg | undefined): readonly string[] | null => (typeof arg === 'string' && arg !== 'NULL' && arg !== '0' ? text(arg) : null);
+          const partner = String(two ? cmd.args[4] : cmd.args[2]);
+          return finish({
+            kind: 'trainer_battle', trainer: String(a0), intro: null, defeat: textOf(a1), after: { kind: 'result' }, facePlayer: false, double: true, partner,
+            ...(two ? { trainerB: String(a2), defeatB: textOf(cmd.args[3]) } : {}),
           });
         }
         case 'goto_if_defeated':

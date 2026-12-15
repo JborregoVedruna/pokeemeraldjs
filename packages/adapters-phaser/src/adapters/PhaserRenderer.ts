@@ -96,6 +96,11 @@ export class PhaserRenderer implements IRendererPort {
     return chooseMoveToForget(this.game, request);
   }
 
+  /** Elegir la mitad del equipo (combates con pareja). */
+  chooseHalfParty(max: number): Promise<number[] | null> {
+    return openMenu(this.game, { kind: 'chooseHalfParty', max });
+  }
+
   // ---------------------------------------- presentador de scripts (en el mapa)
 
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {

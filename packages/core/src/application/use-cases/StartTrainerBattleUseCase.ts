@@ -4,6 +4,7 @@ import type { BattleState } from '../../domain/battle/BattleTypes';
 import type { BattleEngine } from '../../domain/services/BattleEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import type { Trainer } from '../../domain/trainer/Trainer';
+import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { battleWeatherFor } from '../../domain/world/OverworldWeather';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -33,7 +34,7 @@ export class StartTrainerBattleUseCase {
    * `trainer` ya lleva el texto de derrota del script (defeatText). Con `second`, combate doble contra los dos
    * entrenadores que vieron al jugador a la vez (BATTLE_TYPE_TWO_OPPONENTS): cada uno con su equipo.
    */
-  async execute(trainer: Trainer, second: Trainer | null = null): Promise<Result<BattleState>> {
+  async execute(trainer: Trainer, second: Trainer | null = null, partner: Trainer | null = null): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -48,9 +49,12 @@ export class StartTrainerBattleUseCase {
       }
       return out;
     };
-    const partyA = await partyOf(trainer);
-    const partyB = second ? await partyOf(second) : [];
+    // "Multi Party: Half": con dos entrenadores en un lado, cada uno saca solo sus tres primeros (MULTI_PARTY_SIZE).
+    const half = (t: Trainer, list: Awaited<ReturnType<typeof partyOf>>) => (partner || second) && t.multiHalfParty ? list.slice(0, 3) : list;
+    const partyA = half(trainer, await partyOf(trainer));
+    const partyB = second ? half(second, await partyOf(second)) : [];
     const party = [...partyA, ...partyB];
+    if (partner) return this.startMulti(trainer, second, partner, partyA, partyB, await partyOf(partner));
 
     // Entrenadores de combate doble (Double Battle: Yes en trainers.party, o trainerbattle_double), si el jugador
     // tiene dos Pokémon que puedan luchar.
@@ -75,6 +79,48 @@ export class StartTrainerBattleUseCase {
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.
+    this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events))).incrementStat('total_battles').incrementStat('trainer_battles');
+    this.events.publishAll(transition.events);
+    await this.renderer.playSequence(transition.events);
+    await this.renderer.updateBattle(state, context);
+    return ok(state);
+  }
+
+  /**
+   * Combate con pareja (BattleSetup_StartMultiBattle: BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER): la mitad del
+   * equipo elegida (ChooseHalfPartyForBattle; si no se eligió, los tres primeros que pueden luchar) y los tres del
+   * compañero, que maneja la IA, contra uno o dos entrenadores.
+   */
+  private async startMulti(
+    trainer: Trainer, second: Trainer | null, partner: Trainer,
+    partyA: readonly PokemonData[], partyB: readonly PokemonData[], partnerParty: readonly PokemonData[],
+  ): Promise<Result<BattleState>> {
+    const player = this.session.requirePlayer();
+    const own = player.data.party;
+    const chosen = this.session.halfParty?.map((i) => own[i]).filter((p): p is PokemonData => !!p)
+      ?? own.filter((p) => !p.isEgg && p.currentHp > 0).slice(0, 3);
+    const mine = chosen.slice(0, 3);
+    const theirs = partnerParty.slice(0, 3);
+    const transition = this.engine.start({
+      kind: 'trainer',
+      format: 'double',
+      playerParty: [...mine, ...theirs],
+      playerPartner: partner,
+      playerOwners: [...mine.map(() => 0), ...theirs.map(() => 1)],
+      opponentParty: [...partyA, ...partyB],
+      opponentTrainer: trainer,
+      ...(second ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
+      initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
+      canEscape: false,
+      playerTrainerId: player.data.trainerId,
+    });
+    const state = transition.state;
+    this.session.battle = state;
+    this.session.mode = 'battle';
+    this.audio.playMusic(trainer.battleMusic);
+    const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(trainer.trainerClass) };
+    await this.renderer.setMode('battle');
+    await this.renderer.showBattle(state, context);
     this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events))).incrementStat('total_battles').incrementStat('trainer_battles');
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);
