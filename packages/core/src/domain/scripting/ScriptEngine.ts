@@ -168,6 +168,8 @@ export type ScriptEffect =
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
   | { readonly kind: 'heal_party' }
   | { readonly kind: 'delay'; readonly frames: number }
+  /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
+  | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
   /** Recordador de Movimientos: ¿hay algo que recordar? (query) o enseñar uno (teach); VAR_RESULT = sí/no. */
   | { readonly kind: 'move_relearner'; readonly action: 'query' | 'teach' }
   /** Teleférico (CableCar): la escena del viaje y la llegada a la otra estación. */
@@ -829,6 +831,20 @@ export class ScriptEngine {
               const { dx, dy } = frontOffset(player.facing);
               return finish({ kind: 'set_metatiles', tiles: [{ x: player.position.x + dx, y: player.position.y + dy, metatile, impassable: true }], sound: null });
             }
+            const random = specials.randomFlags?.[a0];
+            if (random) {
+              if (random.unlessVar && value(random.unlessVar) !== 0) {
+                player = player.clearFlag(random.flag);
+                continue;
+              }
+              if (random.forceFlag && player.hasFlag(random.forceFlag)) {
+                player = player.setFlag(random.flag);
+                continue;
+              }
+              return finish({ kind: 'random_flag', flag: random.flag, chance: random.chance });
+            }
+            const shake = specials.cameraShakes?.[a0];
+            if (shake) return finish({ kind: 'camera_shake', ...shake });
             const narration = specials.narrations[a0];
             if (narration) return finish({ kind: 'narration', pages: narration.pages, cry: narration.cry ?? null, fanfare: narration.fanfare ?? null });
           }

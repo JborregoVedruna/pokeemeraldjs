@@ -10,10 +10,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 16 (por tandas; ver CLAUDE.md).
-  'FASE 16 tanda 5': [
-    'DoMirageTowerCeilingCrumble', 'SetMirageTowerVisibility', 'StartMirageTowerDisintegration', 'StartMirageTowerFossilFallAndSink',
-    'StartMirageTowerShake', 'StartPlayerDescendMirageTower',
-  ],
   // Gabby y Ty (entrevistas de la televisión).
   'FASE 16 tanda 6': [
     'GabbyAndTyAfterInterview', 'GabbyAndTyBeforeInterview', 'GabbyAndTyGetBattleNum', 'GabbyAndTyGetLastBattleTrivia',
@@ -53,6 +49,7 @@ describe('cobertura de los special de los scripts', () => {
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
     sp.mapLocalIds, sp.constantResults ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
+    sp.randomFlags ?? {}, sp.cameraShakes ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];
   const pending = new Set(Object.values(PENDING).flat());

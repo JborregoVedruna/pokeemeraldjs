@@ -341,6 +341,9 @@ export const gameConfigExtractor: Extractor = {
       specials: {
         actions: EMERALD_SPECIAL_ACTIONS,
         ignored: [
+          // Torre Espejismo: animaciones solo visuales (el fósil que cae y se hunde, el jugador que baja con la torre).
+          'StartMirageTowerFossilFallAndSink',
+          'StartPlayerDescendMirageTower',
           // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
           'SetMauvilleOldManObjEventGfx',
           // Sala de conexión (cable / inalámbrico): sin juego en red.
@@ -375,7 +378,19 @@ export const gameConfigExtractor: Extractor = {
             options: ['POKéDEX', 'POKéMON', 'MOCHILA', 'POKéNAV', '{PLAYER}', 'GUARDAR', 'OPCIONES', 'SALIR'].map((text) => ({ text })),
           },
         },
+        // Torre Espejismo (mirage_tower.c): aparece 1 de cada 2 veces (siempre con FLAG_FORCE_MIRAGE_TOWER_VISIBLE)
+        // hasta que se coge el fósil.
+        randomFlags: {
+          SetMirageTowerVisibility: { flag: 'FLAG_MIRAGE_TOWER_VISIBLE', chance: 2, forceFlag: 'FLAG_FORCE_MIRAGE_TOWER_VISIBLE', unlessVar: 'VAR_MIRAGE_TOWER_STATE' },
+        },
+        // Temblores: InitMirageTowerShake y el techo que se desmorona (StartScreenShake(2, 1, 16, 3)).
+        cameraShakes: {
+          StartMirageTowerShake: { vertical: 2, horizontal: 2, shakes: 24, delay: 2 },
+          DoMirageTowerCeilingCrumble: { vertical: 1, horizontal: 2, shakes: 16, delay: 3 },
+        },
         metatileTables: {
+          // La torre se deshace (SetInvisibleMirageTowerMetatiles, con VAR_MIRAGE_TOWER_STATE = 1).
+          StartMirageTowerDisintegration: { variable: 'VAR_MIRAGE_TOWER_STATE', tables: { '1': mirageTowerTiles(source, metatile) }, sound: null },
           PetalburgGymUnlockRoomDoors: { variable: 'VAR_0x8004', tables: doorTables, sound: null },
           PetalburgGymSlideOpenRoomDoors: { variable: 'VAR_0x8004', tables: doorTables, sound: 'se_unlock' },
         },
@@ -649,4 +664,10 @@ const rematchConfig = (source: ExtractContext['source']): NonNullable<GameConfig
     ],
     callChanceAbility: 'lightning_rod',
   };
+};
+
+/** sInvisibleMirageTowerMetatiles (mirage_tower.c): las casillas que deja la torre al desaparecer. */
+const mirageTowerTiles = (source: ExtractContext['source'], metatile: (name: string) => number): MetatileChange[] => {
+  const block = /sInvisibleMirageTowerMetatiles\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/mirage_tower.c'))?.[1] ?? '';
+  return [...block.matchAll(/\{\s*(\d+),\s*(\d+),\s*(METATILE_\w+)\s*\}/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), metatile: metatile(m[3] ?? ''), impassable: false }));
 };

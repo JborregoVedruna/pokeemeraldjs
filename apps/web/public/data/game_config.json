@@ -2985,6 +2985,8 @@
       "ShouldShowBoxWasFullMessage": "pc.box_full_message"
     },
     "ignored": [
+      "StartMirageTowerFossilFallAndSink",
+      "StartPlayerDescendMirageTower",
       "SetMauvilleOldManObjEventGfx",
       "InitUnionRoom",
       "BufferUnionRoomPlayerName",
@@ -3066,7 +3068,145 @@
         ]
       }
     },
+    "randomFlags": {
+      "SetMirageTowerVisibility": {
+        "flag": "FLAG_MIRAGE_TOWER_VISIBLE",
+        "chance": 2,
+        "forceFlag": "FLAG_FORCE_MIRAGE_TOWER_VISIBLE",
+        "unlessVar": "VAR_MIRAGE_TOWER_STATE"
+      }
+    },
+    "cameraShakes": {
+      "StartMirageTowerShake": {
+        "vertical": 2,
+        "horizontal": 2,
+        "shakes": 24,
+        "delay": 2
+      },
+      "DoMirageTowerCeilingCrumble": {
+        "vertical": 1,
+        "horizontal": 2,
+        "shakes": 16,
+        "delay": 3
+      }
+    },
     "metatileTables": {
+      "StartMirageTowerDisintegration": {
+        "variable": "VAR_MIRAGE_TOWER_STATE",
+        "tables": {
+          "1": [
+            {
+              "x": 18,
+              "y": 53,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 19,
+              "y": 53,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 20,
+              "y": 53,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 18,
+              "y": 54,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 19,
+              "y": 54,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 20,
+              "y": 54,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 18,
+              "y": 55,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 19,
+              "y": 55,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 20,
+              "y": 55,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 18,
+              "y": 56,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 19,
+              "y": 56,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 20,
+              "y": 56,
+              "metatile": 593,
+              "impassable": false
+            },
+            {
+              "x": 18,
+              "y": 57,
+              "metatile": 601,
+              "impassable": false
+            },
+            {
+              "x": 19,
+              "y": 57,
+              "metatile": 601,
+              "impassable": false
+            },
+            {
+              "x": 20,
+              "y": 57,
+              "metatile": 601,
+              "impassable": false
+            },
+            {
+              "x": 18,
+              "y": 58,
+              "metatile": 289,
+              "impassable": false
+            },
+            {
+              "x": 19,
+              "y": 58,
+              "metatile": 289,
+              "impassable": false
+            },
+            {
+              "x": 20,
+              "y": 58,
+              "metatile": 289,
+              "impassable": false
+            }
+          ]
+        },
+        "sound": null
+      },
       "PetalburgGymUnlockRoomDoors": {
         "variable": "VAR_0x8004",
         "tables": {

@@ -1059,6 +1059,11 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   (`GetRelearnerLevelUpMoves` con `P_PRE_EVO_MOVES` y `P_ENABLE_ALL_LEVEL_UP_MOVES` a FALSE), "¿Enseñarle X?" y el
   flujo común de aprender (con la ficha para olvidar); salir pregunta "¿Dejar de enseñarle…?". La lista es la del
   motor (nombre, PP y descripción), no la pantalla propia de `move_relearner.c`.
+- **Tanda 5 (Torre Espejismo)**: con datos en `GameConfig.specials`, sin nombres en `core`: `randomFlags` (la torre
+  aparece 1 de cada 2 veces, siempre con `FLAG_FORCE_MIRAGE_TOWER_VISIBLE`, y deja de salir al coger el fósil),
+  `cameraShakes` (los temblores de la torre y del techo con los parámetros del original) y una tabla de casillas para
+  que desaparezca (`sInvisibleMirageTowerMetatiles`). El fósil que cae y el jugador que baja con la torre son solo
+  animación y de momento no se ven (`ignored`).
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

@@ -1030,6 +1030,11 @@ export class ScriptRunner {
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
       }
+      case 'random_flag': {
+        const player = this.session.requirePlayer();
+        this.session.player = this.random.nextInt(Math.max(1, effect.chance)) === 0 ? player.setFlag(effect.flag) : player.clearFlag(effect.flag);
+        return same;
+      }
       case 'camera_shake':
         if (opts.silent) return same;
         this.audio.playSound('se_m_strength');

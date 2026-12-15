@@ -374,6 +374,13 @@ export interface GameConfig {
     readonly notAtMap?: Readonly<Record<string, string>>;
     /** Specials que cambian el lugar de reaparición si es uno concreto. */
     readonly respawnResets: Readonly<Record<string, { readonly from: string; readonly to: string }>>;
+    /**
+     * Flags que se ponen al azar al entrar (SetMirageTowerVisibility): 1 de cada `chance`; siempre con `forceFlag`; y se
+     * quitan si `unlessVar` ya no vale 0 (el evento está hecho).
+     */
+    readonly randomFlags?: Readonly<Record<string, { readonly flag: string; readonly chance: number; readonly forceFlag?: string; readonly unlessVar?: string }>>;
+    /** Sacudidas de la pantalla con parámetros fijos (StartScreenShake de los derrumbes). */
+    readonly cameraShakes?: Readonly<Record<string, { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }>>;
     /** Escenas que se cuentan con mensajes (combates que solo se miran…). */
     readonly narrations: Readonly<Record<string, { readonly pages: readonly string[]; readonly cry?: string; readonly fanfare?: string }>>;
   };
