@@ -897,6 +897,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 2
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
       "routeSpecies": [
         "ZIGZAGOON",
         "ELECTRIKE",
@@ -937,6 +947,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 61
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -970,6 +990,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 3
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
       },
       "routeSpecies": [
         "SANDSHREW",
@@ -1007,6 +1037,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 4
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -1041,6 +1081,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 5
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -1073,6 +1123,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 60
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
       },
       "routeSpecies": [
         "TENTACOOL",
@@ -1107,6 +1167,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 63
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 9
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 9
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -1148,6 +1218,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 7
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
       "routeSpecies": [
         "SANDSHREW",
         "TRAPINCH",
@@ -1185,6 +1265,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 6
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 5
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 5
+        }
       },
       "routeSpecies": [
         "SANDSHREW",
@@ -1224,6 +1314,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 8
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
       "routeSpecies": [
         "SHUPPET",
         "DUSKULL"
@@ -1255,6 +1355,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 9
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -1292,6 +1402,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 13
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 9
+        }
+      },
       "routeSpecies": [],
       "partySpecies": [
         "WAILMER",
@@ -1321,6 +1441,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 10
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 9
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -1362,6 +1492,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 11
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "WURMPLE",
@@ -1397,6 +1537,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 12
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 6
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 6
+        }
       },
       "routeSpecies": [
         "SWABLU",
@@ -1435,6 +1585,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 14
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -1467,6 +1627,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 15
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
       },
       "routeSpecies": [
         "SWABLU",
@@ -1505,6 +1675,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 58
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -1537,6 +1717,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 16
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 5
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 5
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -1578,6 +1768,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 17
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
       "routeSpecies": [
         "ZIGZAGOON",
         "ELECTRIKE",
@@ -1617,6 +1817,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 18
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 10
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 10
+        }
+      },
       "routeSpecies": [
         "SWABLU",
         "LOTAD",
@@ -1655,6 +1865,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 19
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
       "routeSpecies": [
         "NUMEL",
         "MACHOP",
@@ -1689,6 +1909,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 59
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
       "routeSpecies": [
         "GOLBAT",
         "SOLROCK"
@@ -1721,6 +1951,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 20
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 6
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 6
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -1762,6 +2002,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 21
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "SHUPPET",
@@ -1800,6 +2050,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 22
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -1841,6 +2101,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 23
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "SHUPPET",
@@ -1880,6 +2150,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 25
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "WHISMUR",
@@ -1916,6 +2196,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 24
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "WHISMUR",
@@ -1951,6 +2241,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 26
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -1989,6 +2289,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 28
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 13
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 13
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2030,6 +2340,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 27
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 10
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 10
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "WINGULL",
@@ -2064,6 +2384,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 29
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
       },
       "routeSpecies": [
         "SWABLU",
@@ -2102,6 +2432,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 30
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 12
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 12
+        }
+      },
       "routeSpecies": [],
       "partySpecies": [
         "MEDITITE",
@@ -2131,6 +2471,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 31
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2170,6 +2520,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 32
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -2205,6 +2565,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 37
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -2237,6 +2607,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 36
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2274,6 +2654,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 34
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2314,6 +2704,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 35
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "ODDISH",
@@ -2351,6 +2751,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 39
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -2383,6 +2793,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 33
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2423,6 +2843,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 38
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -2457,6 +2887,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 40
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
       "routeSpecies": [
         "GOLBAT",
         "SOLROCK"
@@ -2489,6 +2929,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 41
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 5
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 5
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2528,6 +2978,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 42
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
       "routeSpecies": [
         "SPINDA",
         "SLUGMA",
@@ -2562,6 +3022,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 43
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
       },
       "routeSpecies": [
         "SWABLU",
@@ -2601,6 +3071,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 44
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
       "routeSpecies": [
         "SPINDA",
         "SLUGMA",
@@ -2634,6 +3114,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 45
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -2666,6 +3156,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 46
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
       },
       "routeSpecies": [
         "NUMEL",
@@ -2701,6 +3201,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 47
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2738,6 +3248,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 48
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
       "routeSpecies": [
         "TENTACOOL",
         "WINGULL",
@@ -2771,6 +3291,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 62
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
       },
       "routeSpecies": [
         "TENTACOOL",
@@ -2806,6 +3336,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 49
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 6
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 6
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2846,6 +3386,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 51
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -2889,6 +3439,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 50
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "ODDISH",
@@ -2931,6 +3491,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 1
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
       "routeSpecies": [
         "SHUPPET"
       ],
@@ -2966,6 +3536,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 53
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
       },
       "routeSpecies": [
         "ZIGZAGOON",
@@ -3006,6 +3586,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 52
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
       "routeSpecies": [
         "ZIGZAGOON",
         "LINOONE",
@@ -3044,6 +3634,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 54
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
       "routeSpecies": [
         "POOCHYENA",
         "WURMPLE",
@@ -3080,6 +3680,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 55
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
       },
       "routeSpecies": [
         "POOCHYENA",
@@ -3119,6 +3729,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 56
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
       "routeSpecies": [
         "NUMEL",
         "MARILL"
@@ -3153,6 +3773,16 @@
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 0
       },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
       "routeSpecies": [],
       "partySpecies": [
         "GEODUDE"
@@ -3181,6 +3811,16 @@
       "generalText": {
         "topic": "GEN_TOPIC_PERSONAL",
         "index": 57
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
       },
       "routeSpecies": [],
       "partySpecies": [
@@ -4053,6 +4693,234 @@
           null
         ]
       }
+    ],
+    "REQ_TOPIC_SAME_ROUTE": [
+      {
+        "text": "MatchCall_SameRouteBattleRequestText1",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText2",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText3",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText4",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText5",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText6",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText7",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText8",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText9",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText10",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText11",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText12",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText13",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText14",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      }
+    ],
+    "REQ_TOPIC_DIFF_ROUTE": [
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText1",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText2",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText3",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText4",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText5",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText6",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText7",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText8",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText9",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText10",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText11",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText12",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText13",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText14",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      }
     ]
   },
   "birch": {
@@ -4297,6 +5165,34 @@
     "MatchCall_PersonalizedText62": "{STR_VAR_1} here, yes.\\nI headed out to sea yesterday.\\pI had been hoping to find a new\\nruin to explore.\\pBut the tides somehow seemed to\\ncarry me back where I started.\\pI'm still weak at battling, too…\\nFeel free to mock me…\\lBut I won't give up.\\pMy day will come when I discover\\na new ruin!\\pThat's all I have to say!\\nFarewell for now!",
     "MatchCall_PersonalizedText63": "Ahoy there!\\nIt's me, {STR_VAR_1}!\\lI'm out on ROUTE 108 now!\\lIn other words, where I always am!\\pToday, a gorgeous SWIMMER \\nswam by me!\\pSo I startled her with a shout!\\pAnd she gave me a nasty glare!\\pThat's all from ROUTE 108!\\nBrought to you by {STR_VAR_1}!",
     "MatchCall_PersonalizedText64": "It's {STR_VAR_1}!\\pI'm kind of busy, but I figured\\nI should let you know that I've\\lbeaten five TRAINERS again today.\\pIf I keep this pace up, I can\\nprobably beat you next time.\\pI think we'll be good rivals,\\nyou and I. Good-bye for now!",
+    "MatchCall_SameRouteBattleRequestText1": "Hi! {PLAYER}, hello!\\nThis is {STR_VAR_1}.\\pHuh? Wait, you're near\\n{STR_VAR_2}?\\pOh, wow, we have to battle, then!\\nI'll be waiting! See you!",
+    "MatchCall_SameRouteBattleRequestText2": "Hello, {PLAYER}!\\nIt's {STR_VAR_1}.\\pOh? You happen to be around\\n{STR_VAR_2} right now?\\pWould you like to battle now?\\nI'll wait for you! See you!",
+    "MatchCall_SameRouteBattleRequestText3": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pOh, hey, are you near\\n{STR_VAR_2} right now?\\pHow would you like to battle with\\nme right now?\\pI'm not losing again!\\nI'll be waiting! Catch you soon!",
+    "MatchCall_SameRouteBattleRequestText4": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pWhereabouts are you now?\\nHuh? {STR_VAR_2}?\\pWant to battle now?\\nI'll wait for you. See you!",
+    "MatchCall_SameRouteBattleRequestText5": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\lHow are things with you?\\pYou're where now?\\n{STR_VAR_2}?\\pWell, how about we have a quick\\nrematch right away?\\pI'll keep an eye out for you.\\nSee you soon!",
+    "MatchCall_SameRouteBattleRequestText6": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lHow are your POKéMON keeping?\\pOh, is that right? You're around\\n{STR_VAR_2}?\\pWell, then, we'd better have\\na rematch.\\pI can wait, sure.\\nSee you!",
+    "MatchCall_SameRouteBattleRequestText7": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\pOh, you happen to be around\\n{STR_VAR_2}?\\pThen, let's battle.\\nRight away, I mean.\\pI'll show you my POKéMON.\\nI'll wait for you.",
+    "MatchCall_SameRouteBattleRequestText8": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you're doing well.\\nOh, you're near {STR_VAR_2}.\\pWould you like to have a battle\\nwith me, then?\\pI'll wait for you.\\nSee you soon!",
+    "MatchCall_SameRouteBattleRequestText9": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pAre you keeping up?\\nOh, you're near {STR_VAR_2}?\\pOh, well, then don't you think we\\nshould battle?\\pDon't keep me waiting too long!",
+    "MatchCall_SameRouteBattleRequestText10": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pHow are things with you?\\nOh, you're near {STR_VAR_2}.\\pWe should have a battle now, then.\\pI'm ready and waiting.\\nBe quick!",
+    "MatchCall_SameRouteBattleRequestText11": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pAh, so where you are now is\\n{STR_VAR_2}?\\pWell, then, we just have to have\\na battle, don't you think?\\pI'll wait around for you!\\nSee you real quick!",
+    "MatchCall_SameRouteBattleRequestText12": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lWhere might you be now?\\p{STR_VAR_2}?\\nThat's quite close by!\\pWhat do you say we have a battle\\nnow?\\pI can wait.\\nSee you!",
+    "MatchCall_SameRouteBattleRequestText13": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\pI hope you've been keeping well.\\nOh, you're near {STR_VAR_2}?\\pSince that's not very far away,\\ncome see me for a battle.\\pI'll wait for you.\\nBye for now.",
+    "MatchCall_SameRouteBattleRequestText14": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pYou're what? …{STR_VAR_2}?\\nThat's very close.\\pDon't you think we ought to have\\na battle?\\pI'll be looking for you!\\nBye-bye!",
+    "MatchCall_DifferentRouteBattleRequestText1": "Hi! {PLAYER}, hello!\\nThis is {STR_VAR_1}.\\pWant to have a battle with me?\\pI'll be waiting for you around\\n{STR_VAR_2}!",
+    "MatchCall_DifferentRouteBattleRequestText2": "Hello, {PLAYER}!\\nIt's {STR_VAR_1}.\\pWould you like to have a battle\\nwith me again?\\pYou can find me around\\n{STR_VAR_2}. I'll be waiting!",
+    "MatchCall_DifferentRouteBattleRequestText3": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pMy POKéMON have grown a lot\\ntougher since last time.\\pI want to see how strong they've\\nbecome with your POKéMON, {PLAYER}.\\pSo, let's have a battle!\\pI'll be waiting for you around\\n{STR_VAR_2}.",
+    "MatchCall_DifferentRouteBattleRequestText4": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lHow are things with you?\\pMy POKéMON have grown pretty\\ntough lately.\\pHey, how would you like to have\\nanother battle with me?\\pLet's meet up around\\n{STR_VAR_2}, okay?",
+    "MatchCall_DifferentRouteBattleRequestText5": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pMy POKéMON are growing up in\\ndecent ways.\\pI'd really like to have another\\nbattle with you.\\pI'll keep an eye out for you around\\n{STR_VAR_2}. See you soon!",
+    "MatchCall_DifferentRouteBattleRequestText6": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lI hope you're on top of things.\\pI was thinking I'd like another\\nbattle with you. What do you say?\\pIf you feel like a battle,\\ncome to {STR_VAR_2}.\\pSee you!",
+    "MatchCall_DifferentRouteBattleRequestText7": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\lSo? Are your POKéMON growing?\\pMine sure got stronger.\\nI'd like to show you.\\pI'll be around {STR_VAR_2}.\\nCome see me for a match.\\pSee you around.",
+    "MatchCall_DifferentRouteBattleRequestText8": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you're doing well.\\nMy POKéMON are very frisky.\\pIf you're ever in the area, please\\ngive me a rematch.\\pI'll be around {STR_VAR_2}.\\nUntil then, good-bye!",
+    "MatchCall_DifferentRouteBattleRequestText9": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\lHow are your POKéMON doing?\\pMy POKéMON keep getting better.\\nI'd like to show you, {PLAYER}{KUN}.\\pI'm around {STR_VAR_2} now,\\nso let's battle if you're close by.\\pHope I see you soon!",
+    "MatchCall_DifferentRouteBattleRequestText10": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\lSo, how are things with you?\\pMy POKéMON have grown much\\nstronger than before.\\pI'd love another battle with you,\\n{PLAYER}{KUN}.\\pI'll be around {STR_VAR_2}.\\nCome see me if you're close.",
+    "MatchCall_DifferentRouteBattleRequestText11": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lWhere might you be now?\\pMy POKéMON are full of life.\\nThey appear to be looking forward\\lto seeing your POKéMON, {PLAYER}{KUN}.\\pI'm around {STR_VAR_2} now.\\nI hope you'll seek us out.",
+    "MatchCall_DifferentRouteBattleRequestText12": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\pI should tell you, my POKéMON have\\ngrown to be quite robust lately.\\pI would like to see them in a battle\\nwith you, {PLAYER}{KUN}.\\pWe'll be around {STR_VAR_2}.\\nCome see us anytime!",
+    "MatchCall_DifferentRouteBattleRequestText13": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lAre your POKéMON keeping well?\\pMy POKéMON have been so healthy,\\nthey don't look capable of losing!\\pI would surely love to have another\\nbattle with you.\\pIf you're near {STR_VAR_2},\\ndo come see us.",
+    "MatchCall_DifferentRouteBattleRequestText14": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lKeeping well, I hope.\\pOh, yes! My POKéMON are\\nmuch stronger than before.\\pDon't you think we ought to have\\na battle, {PLAYER}{KUN}?\\pWe'll be waiting for you around\\n{STR_VAR_2}.\\pCome see us anytime, okay?",
     "gBirchDexRatingText_LessThan10": "Go into grassy areas more and look\\nfor POKéMON more carefully.",
     "gBirchDexRatingText_LessThan20": "I guess you're getting the hang\\nof it. But, it gets harder from here.",
     "gBirchDexRatingText_LessThan30": "Some POKéMON only appear in\\ncertain areas.\\lYou must be persistent.",

@@ -982,6 +982,22 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   solo los del jugador a su sitio en el equipo entero. El script sigue con `VAR_RESULT` = resultado. "X sacó a Z.
   ¡Adelante, N!" (`sText_InGamePartnerSentOutZGoN`). El único combate así de Esmeralda (Máximo en el Centro Espacial)
   llega con su mapa en la FASE 21; hasta entonces se prueba con `packages/core/test/partnerBattle.test.ts`.
+- **Tanda 6 — revanchas** (`domain/trainer/Rematch.ts`, `GameConfig.rematch` con la `gRematchTable` en el orden de
+  `REMATCH_*`): con 5 medallas (`OW_REMATCH_BADGE_COUNT`) cada paso suma al contador (hasta 255); al entrar en un
+  mapa con el contador lleno, cada entrenador de ese mapa registrado en el MATCH CALL tiene un 31 % de querer revancha
+  (o basta con que ya la quiera) y el contador vuelve a 0. `ShouldTryRematchBattle`, `IsTrainerReadyForRematch` e
+  `IsTrainerRegistered` son acciones (`trainer.*`) del último `trainerbattle` (o de `VAR_0x8004`);
+  `trainerbattle_rematch` lucha contra su siguiente equipo sin vencer (los 120 equipos de revancha salen en
+  `trainers.json`) o, si no la quiere, sigue el script; al acabar ya no la quiere. Como en expansion con
+  `I_VS_SEEKER_CHARGING = 0`, los que quieren revancha no vienen a buscarte: hay que hablarles.
+- **Llamadas del MATCH CALL** (`TryStartMatchCall`, `ScriptRunner.matchCallStep`): con el MATCH CALL, cada 10 pasos,
+  cada 10 minutos y 3 de cada 10 veces (6 con Pararrayos en cabeza), en una ruta, pueblo o ciudad (no la Zona Safari,
+  ni Sootopolis con Rayquaza, ni el Monte Cenizo con el Team Magma) llama un entrenador registrado al azar (suena
+  `se_pokenav_call`). Si está en su ruta y quiere revancha, la pide (`REQ_TOPIC_SAME_ROUTE`); desde otra ruta puede
+  pedirla (`ShouldTrainerRequestBattle`: depende del día, la frase de moda, los combates ganados y el ID) y entonces la
+  quiere; si no, habla de un combate o de otra cosa. Lo mismo al llamarle desde el POKéNAV. La llamada sale en el
+  cuadro de mensajes normal (el recuadro propio del MATCH CALL con el icono del POKéNAV queda para la FASE 25 de
+  pulido). Las revanchas de los líderes de gimnasio son tras terminar el juego (FASE 22).
 - **Tanda 5 — pantalla de nombre** (`overworld/NameEntry.ts`): el cursor rojo se coloca como `SetCursorPos` (centro
   en `sPageColumnXPos + 38`, `fila × 16 + 88`; antes salía 4 px arriba porque `cursor.png` mide 16×24 y se recortaba
   con el origen en el centro de la imagen entera); las teclas se escriben con los textos del original

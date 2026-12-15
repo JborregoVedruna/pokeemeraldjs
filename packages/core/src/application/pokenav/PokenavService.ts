@@ -1,4 +1,5 @@
 import { matchCallEntries, matchCallMessage, type MatchCallEntry } from '../../domain/pokenav/MatchCall';
+import { requestRematch, shouldRequestBattle, wantsRematch } from '../../domain/trainer/Rematch';
 import { pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { regionMapPosition } from '../../domain/world/RegionMap';
@@ -68,11 +69,28 @@ export class PokenavService {
     let player = this.session.requirePlayer();
     // El profesor valora la Pokédex regional (sin contar los singulares).
     const dex = pokedexSummary(player, (await this.repository.getAllSpecies().catch(() => new Map())).values(), config.regionalDexSize);
+    // SelectMatchCallMessage: un entrenador que quiere revancha y está en esta zona la pide; desde otra ruta puede
+    // pedirla (ShouldTrainerRequestBattle) y entonces la quiere.
+    let request: 'same' | 'different' | null = null;
+    const rematch = config.rematch;
+    const caller = contactId.startsWith('trainer:') ? contactId.slice('trainer:'.length) : null;
+    if (rematch && caller) {
+      const entry = rematch.entries.find((e) => e.trainers[0] === caller);
+      const here = this.session.currentMap?.data.regionMapSection ?? null;
+      if (entry?.mapSec && entry.mapSec === here && wantsRematch(player, caller)) request = 'same';
+      else {
+        const seed = { dayCount: Math.floor(Date.now() / 86_400_000), trendRand: player.data.trendyPhrases?.[0]?.rand ?? 0, trainerBattles: player.stat('trainer_battles') };
+        if (shouldRequestBattle(player, rematch, config.flags.badges, caller, seed)) {
+          request = 'different';
+          player = requestRematch(player, rematch, caller);
+        }
+      }
+    }
     const messages = matchCallMessage(data, player, contactId, () => this.random.nextInt(65_536) / 65_536, {
       seen: dex.regional.seen,
       caught: dex.ratingCaught,
       total: config.regionalDexSize,
-    }, config.flags.gameClear);
+    }, config.flags.gameClear, request);
     const pages: string[] = [];
     for (const m of messages) {
       const raw = data.texts[m.text] ?? '';

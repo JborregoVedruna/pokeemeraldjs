@@ -9,8 +9,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // Revanchas de entrenadores (FASE 15, tanda 6).
-  'FASE 15 tanda 6': ['IsTrainerReadyForRematch', 'IsTrainerRegistered', 'ShouldTryRematchBattle'],
   // Entrevistas del club de fans y del museo.
   'FASE 18': ['InterviewAfter', 'InterviewBefore'],
   // Salón de la Fama en el PC y Latios/Latias errantes.

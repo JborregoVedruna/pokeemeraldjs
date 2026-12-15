@@ -32,6 +32,8 @@ import { PC_MON_CHOSEN, ScriptEngine, type AudioAction, type ObjectRef, type Scr
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { DIRECTION_DELTA, oppositeDirection, type Direction } from '../../domain/world/Direction';
 import { TrainerId, trainerFlag, type Trainer } from '../../domain/trainer/Trainer';
+import { clearRematchWant, rematchTrainerFor, requestRematch, shouldRequestBattle, stepRematchCounter, updateRandomRematches, wantsRematch } from '../../domain/trainer/Rematch';
+import { matchCallFlag, matchCallMessage } from '../../domain/pokenav/MatchCall';
 import type { BattleOutcome } from '../../domain/battle/BattleTypes';
 import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
@@ -111,6 +113,77 @@ export class ScriptRunner {
    * Cada paso (TryStartStepCountScript): guardería y ciclos de los huevos; si uno eclosiona, EventScript_EggHatch
    * con su posición en VAR_0x8004.
    */
+  /**
+   * Cada paso (TryStartStepCountScript): el contador de las revanchas (IncrementRematchStepCounter) y las llamadas
+   * del MATCH CALL (TryStartMatchCall): con el MATCH CALL, cada 10 pasos, cada 10 minutos, 3 de cada 10 veces (6 con
+   * Pararrayos en cabeza), en un mapa con Vuelo y no bloqueado, llama un entrenador registrado al azar. Si está en su
+   * ruta y quiere revancha, la pide; si no, puede pedirla desde otra ruta (ShouldTrainerRequestBattle) o hablar de
+   * otra cosa. Devuelve si ha habido llamada.
+   */
+  async matchCallStep(): Promise<boolean> {
+    const config = await this.gameConfig();
+    const rematch = config.rematch;
+    if (!rematch || this.running || this.session.mode !== 'overworld') return false;
+    let player = stepRematchCounter(this.session.requirePlayer(), rematch, config.flags.badges);
+    this.session.player = player;
+    if (!player.hasFlag(rematch.matchCallFlag)) return false;
+    // UpdateMatchCallStepCounter.
+    this.session.matchCallSteps++;
+    if (this.session.matchCallSteps < 10) return false;
+    this.session.matchCallSteps = 0;
+    // UpdateMatchCallMinutesCounter (InitMatchCallCounters lo pone 10 minutos por delante: la primera vez vale).
+    const now = Math.floor((this.clock?.now() ?? Date.now()) / 60_000);
+    const last = this.session.matchCallMinutes ?? now + 10;
+    if (!(last > now || now - last > 9)) return false;
+    this.session.matchCallMinutes = now;
+    // CheckMatchCallChance.
+    const lead = player.data.party[0];
+    const chance = lead && !lead.isEgg && rematch.callChanceAbility && String(lead.abilityId) === rematch.callChanceAbility ? 2 : 1;
+    if (this.random.nextInt(10) >= chance * 3) return false;
+    // MapAllowsMatchCall.
+    const map = this.session.currentMap;
+    const mapSec = map?.data.regionMapSection ?? null;
+    if (!map || !['route', 'town', 'city', 'ocean_route'].includes(map.data.mapType ?? '')) return false;
+    if (rematch.callBlocked?.some((b) => b.mapSec === mapSec && (!b.flag || player.hasFlag(b.flag)) && (!b.unlessFlag || !player.hasFlag(b.unlessFlag)))) return false;
+    // SelectMatchCallTrainer: uno de los registrados (sin los especiales).
+    const registered = rematch.entries.slice(0, rematch.specialStart).map((e) => e.trainers[0] ?? '').filter((t) => t && player.hasFlag(matchCallFlag(t)));
+    const caller = registered[this.random.nextInt(Math.max(1, registered.length))];
+    if (!caller) return false;
+    const entry = rematch.entries.find((e) => e.trainers[0] === caller);
+    const sameRoute = !!entry?.mapSec && entry.mapSec === mapSec;
+    if (sameRoute && !wantsRematch(player, caller)) return false;
+    // SelectMatchCallMessage.
+    let request: 'same' | 'different' | null = null;
+    if (sameRoute) request = 'same';
+    else {
+      const day = Math.floor((this.clock?.now() ?? Date.now()) / 86_400_000);
+      const seed = { dayCount: day, trendRand: player.data.trendyPhrases?.[0]?.rand ?? 0, trainerBattles: player.stat('trainer_battles') };
+      if (shouldRequestBattle(player, rematch, config.flags.badges, caller, seed)) {
+        request = 'different';
+        player = requestRematch(player, rematch, caller);
+        this.session.player = player;
+      }
+    }
+    const data = await this.repository.getMatchCall();
+    const messages = matchCallMessage(data, player, `trainer:${caller}`, () => this.random.nextInt(65_536) / 65_536, { seen: 0, caught: 0, total: 1 }, config.flags.gameClear, request);
+    const pages = messages.flatMap((m) => formatScriptText(data.texts[m.text] ?? '', {
+      playerName: player.data.name,
+      rivalName: genderedValue(config.rivalName, player.data.gender),
+      strVars: m.strVars,
+    }));
+    if (pages.length === 0) return false;
+    // StartMatchCall: suena el POKéNAV y se habla.
+    this.audio.playSound('se_pokenav_call');
+    this.running = true;
+    try {
+      await this.presenter.showMessage(pages, { ask: 'none' });
+      await this.presenter.closeMessage();
+    } finally {
+      this.running = false;
+    }
+    return true;
+  }
+
   async daycareStep(): Promise<boolean> {
     if (this.running || this.session.mode !== 'overworld') return false;
     const { hatchIndex } = await this.daycare.step();
@@ -178,6 +251,8 @@ export class ScriptRunner {
     // Mapas a oscuras: sin Destello, el máximo de oscuridad (SetDefaultFlashLevel de overworld.c).
     if (map.data.requiresFlash) this.session.flashLevel = config.field.flashFlag && arrived.hasFlag(config.field.flashFlag) ? 1 : config.field.darkFlashLevel;
     this.dailyEvents(config);
+    // TryUpdateRandomTrainerRematches: al llegar a un mapa, los registrados de ese mapa pueden querer revancha.
+    if (config.rematch) this.session.player = updateRandomRematches(this.session.requirePlayer(), config.rematch, config.flags.badges, map.id, () => this.random.nextInt(65_536));
     await this.tv.onMapLoaded();
     await this.berries.update();
     this.session.scriptTemps = {};
@@ -307,6 +382,9 @@ export class ScriptRunner {
       return;
     }
     if (pending) {
+      // HandleRematchVarsOnBattleEnd: tras la revancha ya no la quiere.
+      const rematch = (await this.gameConfig()).rematch;
+      if (pending.rematchOf && rematch) this.session.player = clearRematchWant(this.session.requirePlayer(), rematch, pending.rematchOf);
       if (outcome?.kind === 'win') {
         this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.trainerId));
         if (pending.secondTrainerId) this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.secondTrainerId));
@@ -697,7 +775,10 @@ export class ScriptRunner {
       case 'trainer_battle': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
-        const trainer = await this.repository.getTrainer(TrainerId(effect.trainer)).catch(() => null);
+        // trainerbattle_rematch: su siguiente equipo de revancha (GetRematchTrainerId).
+        const config = await this.gameConfig();
+        const trainerId = effect.rematch && config.rematch ? rematchTrainerFor(this.session.requirePlayer(), config.rematch, effect.trainer) : effect.trainer;
+        const trainer = await this.repository.getTrainer(TrainerId(trainerId)).catch(() => null);
         if (!trainer) {
           this.events.publish({ type: 'script.unsupported', op: 'trainerbattle', detail: `${effect.trainer} no está en trainers.json` });
           return same;
@@ -716,7 +797,11 @@ export class ScriptRunner {
           this.events.publish({ type: 'script.unsupported', op: 'multi_2_vs_2', detail: `${effect.partner} no está en battle_partners.json` });
           return same;
         }
-        this.session.pendingTrainerBattle = { trainerId: effect.trainer, after: effect.after, ...(second ? { secondTrainerId: effect.trainerB } : {}) };
+        this.session.pendingTrainerBattle = {
+          trainerId, after: effect.after,
+          ...(second ? { secondTrainerId: effect.trainerB } : {}),
+          ...(effect.rematch ? { rematchOf: effect.trainer } : {}),
+        };
         this.session.suspendedScript = run;
         const started = await this.startTrainerBattle(
           { ...trainer, doubleBattle: trainer.doubleBattle || effect.double === true, defeatText: effect.defeat ? effect.defeat.join('\n') : null },

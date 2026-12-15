@@ -157,6 +157,7 @@ export const gameConfigExtractor: Extractor = {
     const config: GameConfig = {
       breeding,
       unforgettableMoves,
+      rematch: rematchConfig(source),
       // P_ASK_MOVE_CONFIRMATION (include/config/pokemon.h): "¿Dejar de aprenderlo?" al decir que no.
       moveLearning: { askStopConfirmation: source.number('P_ASK_MOVE_CONFIRMATION') !== 0 },
       fieldMoves,
@@ -580,4 +581,51 @@ const scrollableMultichoices = (source: ExtractContext['source'], fieldSpecials:
     });
   }
   return out;
+};
+
+/**
+ * Revanchas (battle_setup.c: gRematchTable en el orden de REMATCH_*, include/constants/rematches.h): los equipos de
+ * cada entrenador y su mapa (carpeta), REMATCH_SPECIAL_TRAINER_START, OW_REMATCH_BADGE_COUNT, STEP_COUNTER_MAX y el
+ * 31 % de UpdateRandomTrainerRematches ((Random() % 100) <= 30).
+ */
+const rematchConfig = (source: ExtractContext['source']): NonNullable<GameConfig['rematch']> => {
+  const order = [...(/enum\s*\{([\s\S]*?)\}/.exec(source.read('include/constants/rematches.h'))?.[1] ?? '').matchAll(/\b(REMATCH_\w+)\b/g)]
+    .map((m) => m[1] ?? '')
+    .filter((n) => n !== 'REMATCH_TABLE_ENTRIES');
+  const table = source.read('src/battle_setup.c');
+  const rows = new Map<string, { trainers: string[]; map: string }>();
+  for (const m of table.matchAll(/\[(REMATCH_\w+)\]\s*=\s*REMATCH\(([^)]*)\)/g)) {
+    const args = (m[2] ?? '').split(',').map((a) => a.trim());
+    const map = args.pop() ?? '';
+    rows.set(m[1] ?? '', { trainers: args.filter((a) => a.startsWith('TRAINER_')), map });
+  }
+  // MAP_* -> carpeta del mapa y su zona.
+  const folders = new Map<string, { folder: string; sec: string | null }>();
+  const mapsDir = join(source.root, 'data/maps');
+  for (const dir of readdirSync(mapsDir)) {
+    const file = join(mapsDir, dir, 'map.json');
+    if (!existsSync(file)) continue;
+    const json = JSON.parse(readFileSync(file, 'utf8')) as { id: string; region_map_section?: string };
+    folders.set(json.id, { folder: dir, sec: json.region_map_section ?? null });
+  }
+  const entries = order.map((name) => {
+    const row = rows.get(name);
+    const where = row ? folders.get(row.map) : undefined;
+    return { trainers: row?.trainers ?? [], mapId: where?.folder ?? '', mapSec: where?.sec ?? null };
+  });
+  return {
+    entries,
+    specialStart: Math.max(0, order.indexOf('REMATCH_WALLY_VR')),
+    badgeCount: source.number('OW_REMATCH_BADGE_COUNT'),
+    stepMax: 255,
+    chancePercent: 31,
+    matchCallFlag: 'FLAG_HAS_MATCH_CALL',
+    // MapAllowsMatchCall (match_call.c): la Zona Safari, Sootopolis con Rayquaza y el Monte Cenizo con el Team Magma.
+    callBlocked: [
+      { mapSec: 'MAPSEC_SAFARI_ZONE' },
+      { mapSec: 'MAPSEC_SOOTOPOLIS_CITY', flag: 'FLAG_HIDE_SOOTOPOLIS_CITY_RAYQUAZA', unlessFlag: 'FLAG_NEVER_SET_0x0DC' },
+      { mapSec: 'MAPSEC_MT_CHIMNEY', flag: 'FLAG_MET_ARCHIE_METEOR_FALLS', unlessFlag: 'FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY' },
+    ],
+    callChanceAbility: 'lightning_rod',
+  };
 };

@@ -1,4 +1,5 @@
 import type { RotatingNpcState } from '../npc/RotatingNpc';
+import type { RematchState } from '../trainer/Rematch';
 import type { TrendyPhrase } from '../easychat/TrendyPhrase';
 import type { TvShow } from '../tv/TvShow';
 import type { Direction } from '../world/Direction';
@@ -86,6 +87,8 @@ export interface PlayerStateData {
   readonly registeredItem?: string | null;
   /** Polvo de bayas (del Machaca Bayas) y mejores velocidades por número de jugadores (2..5). */
   readonly berryPowder?: number;
+  /** Revanchas de entrenadores: quién la quiere y el contador de pasos (trainerRematches). */
+  readonly rematch?: RematchState;
   readonly berryCrushRecords?: readonly number[];
   /** Fichas del Casino (COINS; como mucho config.maxCoins). */
   readonly coins?: number;

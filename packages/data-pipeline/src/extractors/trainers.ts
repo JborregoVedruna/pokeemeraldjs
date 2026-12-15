@@ -62,6 +62,12 @@ export const trainersExtractor: Extractor = {
       }
     }
 
+    // Los equipos de revancha de los que están (gRematchTable): trainerbattle_rematch lucha contra ellos.
+    for (const m of ctx.source.read('src/battle_setup.c').matchAll(/\[REMATCH_\w+\]\s*=\s*REMATCH\(([^)]*)\)/g)) {
+      const ids = (m[1] ?? '').split(',').map((a) => a.trim()).filter((a) => a.startsWith('TRAINER_'));
+      if (ids[0] && wanted.has(ids[0])) for (const id of ids) wanted.add(id);
+    }
+
     // 2) Clases: nombre visible y dinero base (gTrainerClasses en battle_main.c).
     const classes = new Map<string, { name: string; money: number }>();
     for (const m of ctx.source.read('src/battle_main.c').matchAll(/\[(TRAINER_CLASS_\w+)\]\s*=\s*\{\s*_\("([^"]*)"\)(?:\s*,\s*(\d+))?/g)) {

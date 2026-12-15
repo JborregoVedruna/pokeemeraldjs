@@ -44,6 +44,8 @@ export interface MatchCallTrainer {
   readonly mapName: string;
   readonly battleTexts: readonly { readonly topic: string; readonly index: number }[];
   readonly generalText: { readonly topic: string; readonly index: number } | null;
+  /** Petición de revancha en la misma ruta y desde otra (sameRoute/differentRouteMatchCallTextId). */
+  readonly requestTexts?: { readonly same: { readonly topic: string; readonly index: number }; readonly different: { readonly topic: string; readonly index: number } };
   readonly routeSpecies: readonly string[];
   readonly partySpecies: readonly string[];
 }
@@ -139,6 +141,8 @@ export const matchCallMessage = (
   pokedex: { readonly seen: number; readonly caught: number; readonly total: number },
   /** Flag de juego terminado (cambia lo que dicen los líderes). */
   gameClearFlag = '',
+  /** SelectMatchCallMessage: el entrenador pide revancha (en su misma ruta o desde otra). */
+  request: 'same' | 'different' | null = null,
 ): MatchCallMessage[] => {
   const special = data.special.find((c) => c.id === entryId);
   if (special) {
@@ -157,8 +161,10 @@ export const matchCallMessage = (
   }
   const trainer = data.trainers.find((t) => trainerEntryId(t) === entryId);
   if (!trainer) return [];
-  // Sin revanchas: 2 de cada 3 veces habla de un combate; si no, de otro tema.
-  const ref = random() < 2 / 3 ? pick(trainer.battleTexts, random) : (trainer.generalText ?? pick(trainer.battleTexts, random));
+  // Pide revancha; si no, 2 de cada 3 veces habla de un combate y si no, de otro tema.
+  const ref = request && trainer.requestTexts
+    ? trainer.requestTexts[request]
+    : random() < 2 / 3 ? pick(trainer.battleTexts, random) : (trainer.generalText ?? pick(trainer.battleTexts, random));
   const topic = ref ? data.topics[ref.topic]?.[ref.index] : undefined;
   if (!topic) return [];
   const strVars = topic.vars.map((v) => {

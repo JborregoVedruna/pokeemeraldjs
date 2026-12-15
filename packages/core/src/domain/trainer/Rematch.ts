@@ -1,0 +1,156 @@
+import type { PlayerState } from '../player/PlayerState';
+import { matchCallFlag } from '../pokenav/MatchCall';
+import { trainerFlag } from './Trainer';
+
+/**
+ * Revanchas de entrenadores (battle_setup.c: gRematchTable, trainerRematches; match_call.c). Cada fila de la tabla
+ * son los equipos de un entrenador (el primero y los de sus revanchas) y el mapa donde está. Un entrenador
+ * registrado en el MATCH CALL puede "querer revancha": entonces `trainerbattle_rematch` usa su siguiente equipo.
+ */
+export interface RematchConfig {
+  /** Filas de gRematchTable en orden (REMATCH_*): constantes TRAINER_* de cada equipo y el mapa. */
+  readonly entries: readonly { readonly trainers: readonly string[]; readonly mapId: string; readonly mapSec: string | null }[];
+  /** REMATCH_SPECIAL_TRAINER_START: desde aquí son entrenadores especiales (Wally, líderes, Alto Mando). */
+  readonly specialStart: number;
+  /** Medallas necesarias para que haya revanchas (OW_REMATCH_BADGE_COUNT). */
+  readonly badgeCount: number;
+  /** Pasos para que se vuelva a mirar quién quiere revancha (STEP_COUNTER_MAX). */
+  readonly stepMax: number;
+  /** Probabilidad (de 100, Random() % 100 <= chance - 1) de que un registrado quiera revancha al entrar en su mapa. */
+  readonly chancePercent: number;
+}
+
+/** Estado de las revanchas en la partida: qué fila quiere revancha (con el índice de su equipo) y el contador. */
+export interface RematchState {
+  /** trainerRematches: primer entrenador de la fila -> índice del equipo de la revancha (1..4). */
+  readonly wants: Readonly<Record<string, number>>;
+  /** trainerRematchStepCounter. */
+  readonly steps: number;
+}
+
+export const EMPTY_REMATCH_STATE: RematchState = { wants: {}, steps: 0 };
+
+const stateOf = (player: PlayerState): RematchState => player.data.rematch ?? EMPTY_REMATCH_STATE;
+const withState = (player: PlayerState, state: RematchState): PlayerState => player.with({ rematch: state });
+
+/** HasTrainerBeenFought: su flag de derrotado. */
+const fought = (player: PlayerState, trainer: string): boolean => player.hasFlag(trainerFlag(trainer));
+
+/** Fila de la tabla en la que está ese entrenador (TrainerIdToRematchTableId), o -1. */
+export const rematchRowOf = (config: RematchConfig, trainer: string): number => config.entries.findIndex((e) => e.trainers.includes(trainer));
+
+/** Fila cuyo primer entrenador es ese (FirstBattleTrainerIdToRematchTableId), o -1. */
+export const rematchRowOfFirst = (config: RematchConfig, trainer: string): number => config.entries.findIndex((e) => e.trainers[0] === trainer);
+
+/** SetRematchIdForTrainer: el primer equipo de revancha que aún no se ha vencido (o el último). */
+const nextTier = (player: PlayerState, trainers: readonly string[]): number => {
+  let i = 1;
+  for (; i < trainers.length; i++) if (!fought(player, trainers[i] ?? '')) break;
+  return i;
+};
+
+/** HasEnoughBadgesForRematch. */
+const enoughBadges = (player: PlayerState, config: RematchConfig, badgeFlags: readonly string[]): boolean =>
+  badgeFlags.filter((f) => player.hasFlag(f)).length >= config.badgeCount;
+
+/** IncrementRematchStepCounter: con las medallas necesarias, cada paso suma (hasta el máximo). */
+export const stepRematchCounter = (player: PlayerState, config: RematchConfig, badgeFlags: readonly string[]): PlayerState => {
+  if (!enoughBadges(player, config, badgeFlags)) return player;
+  const state = stateOf(player);
+  if (state.steps >= config.stepMax) return player;
+  return withState(player, { ...state, steps: state.steps + 1 });
+};
+
+/**
+ * TryUpdateRandomTrainerRematches (al entrar en un mapa): con el contador al máximo, el primer registrado de ese mapa
+ * que ya quiere revancha basta; si no, cada registrado tiene `chancePercent` de quererla. Si alguno la quiere, el
+ * contador vuelve a 0.
+ */
+export const updateRandomRematches = (
+  player: PlayerState,
+  config: RematchConfig,
+  badgeFlags: readonly string[],
+  mapId: string,
+  roll: () => number,
+): PlayerState => {
+  const state = stateOf(player);
+  if (!enoughBadges(player, config, badgeFlags) || state.steps < config.stepMax) return player;
+  for (let i = 0; i < config.specialStart; i++) {
+    const entry = config.entries[i];
+    const first = entry?.trainers[0];
+    if (!entry || !first || entry.mapId !== mapId) continue;
+    if (state.wants[first]) return withState(player, { ...state, steps: 0 });
+    if (player.hasFlag(matchCallFlag(first)) && roll() % 100 < config.chancePercent) {
+      return withState(player, { wants: { ...state.wants, [first]: nextTier(player, entry.trainers) }, steps: 0 });
+    }
+  }
+  return player;
+};
+
+/** UpdateRematchIfDefeated: tras pedir revancha por el MATCH CALL, la quiere si ya se le venció una vez. */
+export const requestRematch = (player: PlayerState, config: RematchConfig, firstTrainer: string): PlayerState => {
+  const row = rematchRowOfFirst(config, firstTrainer);
+  const entry = config.entries[row];
+  if (!entry || !fought(player, firstTrainer)) return player;
+  const state = stateOf(player);
+  return withState(player, { ...state, wants: { ...state.wants, [firstTrainer]: nextTier(player, entry.trainers) } });
+};
+
+/** IsTrainerReadyForRematch: la fila de ese entrenador quiere revancha. */
+export const isReadyForRematch = (player: PlayerState, config: RematchConfig, trainer: string): boolean => {
+  const entry = config.entries[rematchRowOf(config, trainer)];
+  return !!entry && (stateOf(player).wants[entry.trainers[0] ?? ''] ?? 0) > 0;
+};
+
+/** ShouldTryRematchBattle: quiere revancha, o ya se le venció en la segunda (WasSecondRematchWon). */
+export const shouldTryRematchBattle = (player: PlayerState, config: RematchConfig, firstTrainer: string): boolean => {
+  const row = rematchRowOfFirst(config, firstTrainer);
+  const entry = config.entries[row];
+  if (!entry) return false;
+  if ((stateOf(player).wants[firstTrainer] ?? 0) > 0) return true;
+  return !!entry.trainers[1] && fought(player, entry.trainers[1]);
+};
+
+/** GetRematchTrainerIdFromTable: el equipo de la revancha (el primero sin vencer o el último). */
+export const rematchTrainerFor = (player: PlayerState, config: RematchConfig, firstTrainer: string): string => {
+  const entry = config.entries[rematchRowOfFirst(config, firstTrainer)];
+  if (!entry) return firstTrainer;
+  for (let i = 1; i < entry.trainers.length; i++) if (!fought(player, entry.trainers[i] ?? '')) return entry.trainers[i] ?? firstTrainer;
+  return entry.trainers[entry.trainers.length - 1] ?? firstTrainer;
+};
+
+/** HandleRematchVarsOnBattleEnd / ClearTrainerWantRematchState: tras la revancha ya no la quiere. */
+export const clearRematchWant = (player: PlayerState, config: RematchConfig, trainer: string): PlayerState => {
+  const entry = config.entries[rematchRowOf(config, trainer)];
+  const first = entry?.trainers[0];
+  const state = stateOf(player);
+  if (!first || !state.wants[first]) return player;
+  const { [first]: _removed, ...rest } = state.wants;
+  return withState(player, { ...state, wants: rest });
+};
+
+/** ¿Lo quiere alguien de este mapa? (para el MATCH CALL: TrainerIsEligibleForRematch). */
+export const wantsRematch = (player: PlayerState, firstTrainer: string): boolean => (stateOf(player).wants[firstTrainer] ?? 0) > 0;
+
+/**
+ * ShouldTrainerRequestBattle (llamada desde otra ruta): con 5 medallas, un número que depende del día, la frase de
+ * moda, los combates ganados y el ID elige uno de los entrenadores de revancha ya vencidos (con un 30 % de huecos
+ * vacíos); si es este, pide revancha.
+ */
+export const shouldRequestBattle = (
+  player: PlayerState,
+  config: RematchConfig,
+  badgeFlags: readonly string[],
+  firstTrainer: string,
+  seed: { readonly dayCount: number; readonly trendRand: number; readonly trainerBattles: number },
+): boolean => {
+  if (badgeFlags.filter((f) => player.hasFlag(f)).length < 5) return false;
+  const foughtRows = config.entries.slice(0, config.specialStart).map((e, i) => ({ e, i })).filter(({ e }) => fought(player, e.trainers[0] ?? ''));
+  const count = foughtRows.length;
+  const max = Math.floor((count * 13) / 10);
+  if (max === 0) return false;
+  const otId = player.data.trainerId & 0xffff;
+  const rand = (((seed.dayCount ^ seed.trendRand) + (seed.trendRand ^ seed.trainerBattles)) ^ otId) >>> 0;
+  const n = rand % max;
+  return n < count && config.entries[foughtRows[n]?.i ?? -1]?.trainers[0] === firstTrainer;
+};

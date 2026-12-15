@@ -50,6 +50,8 @@ export const SPECIAL_ACTIONS = [
   'pc.box_to_send', 'pc.box_full_message',
   // ---- aprender movimientos (tutores, recordador)
   'move_tutor.choose_mon', 'move_relearner.choose_mon', 'move_relearner.teach', 'move_relearner.count',
+  // ---- revanchas (el entrenador del último trainerbattle, o VAR_0x8004)
+  'trainer.rematch_ready', 'trainer.should_rematch', 'trainer.registered',
   // ---- combates con pareja: guardar el equipo, elegir la mitad y volver a cargarlo
   'party.save', 'party.choose_half', 'party.reduce_selected', 'party.load',
 ] as const;

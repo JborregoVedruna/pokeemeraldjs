@@ -1,4 +1,5 @@
 import type { SpecialAction } from '../scripting/SpecialActions';
+import type { RematchConfig } from '../trainer/Rematch';
 import type { FishingRules } from '../world/Fishing';
 import type { MetatileChange } from '../world/WorldMap';
 import type { TimesOfDay } from '../world/TimeOfDay';
@@ -293,6 +294,18 @@ export interface GameConfig {
   };
   /** Ficha de entrenador: flags de los logros que dan una estrella (además de la Pokédex regional). */
   readonly trainerCard: { readonly starFlags: readonly string[] };
+  /** Revanchas de entrenadores (gRematchTable) y las llamadas del MATCH CALL (sin tabla, no hay revanchas). */
+  readonly rematch?: RematchConfig & {
+    /** Flag del MATCH CALL (FLAG_HAS_MATCH_CALL): sin ella no se registra ni llama nadie. */
+    readonly matchCallFlag: string;
+    /**
+     * Dónde no llaman (MapAllowsMatchCall, además de los mapas sin Vuelo): la zona y, si las hay, la flag que tiene que
+     * estar y la que no.
+     */
+    readonly callBlocked?: readonly { readonly mapSec: string; readonly flag?: string; readonly unlessFlag?: string }[];
+    /** Habilidad del primero que dobla la probabilidad de llamada (CheckMatchCallChance: Pararrayos). */
+    readonly callChanceAbility?: string;
+  };
   /** Mundo: scripts y flags de los movimientos de campo y objetos que se empujan. */
   readonly field: FieldConfig;
   /** Pokémon de la Pokédex regional que cuentan para completarla (valoración del profesor). */

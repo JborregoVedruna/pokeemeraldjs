@@ -23,6 +23,7 @@ import type { MetatileChange } from '../world/WorldMap';
 import * as Storage from '../storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../config/GameConfig';
 import { matchCallFlag } from '../pokenav/MatchCall';
+import { isReadyForRematch, rematchRowOf, shouldTryRematchBattle } from '../trainer/Rematch';
 
 /** A quién afecta un efecto de objeto: el jugador o un objeto del mapa (local id numérico o LOCALID_*). */
 export type ObjectRef = 'player' | number | string;
@@ -77,6 +78,8 @@ export type ScriptEffect =
       readonly defeatB?: readonly string[] | null;
       /** multi_2_vs_*: el compañero del jugador (PARTNER_*). */
       readonly partner?: string;
+      /** trainerbattle_rematch: se lucha contra su siguiente equipo de revancha (GetRematchTrainerId). */
+      readonly rematch?: boolean;
     }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
@@ -183,6 +186,8 @@ export interface ScriptRun {
   readonly facing?: Direction;
   /** Pokémon salvaje preparado con setwildbattle. */
   readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null } | null;
+  /** Entrenador del último trainerbattle (TRAINER_BATTLE_PARAM.opponentA: ShouldTryRematchBattle, revanchas). */
+  readonly trainer?: string;
 }
 
 export interface ScriptEnvironment {
@@ -369,11 +374,13 @@ export class ScriptEngine {
     let player = env.player;
     const facing = run.facing ?? env.player.facing;
     let scriptedWild: { species: string; level: number; item: string | null } | null = run.scriptedWild ?? null;
+    let lastTrainer = run.trainer;
     const finish = (effect: ScriptEffect | null, done = false): ScriptStep => ({
       run: {
         stack, temps, strVars, triggeredBy: run.triggeredBy, done, facing,
         ...(run.selectedItem !== undefined ? { selectedItem: run.selectedItem } : {}),
         ...(scriptedWild ? { scriptedWild } : {}),
+        ...(lastTrainer ? { trainer: lastTrainer } : {}),
       },
       player,
       effect,
@@ -853,6 +860,19 @@ export class ScriptEngine {
           // Combates con pareja (SavePlayerParty, ChooseHalfPartyForBattle, LoadPlayerParty…): el equipo entero no se
           // toca; solo se recuerda qué mitad lucha.
           if (action === 'party.save' || action === 'party.reduce_selected') continue;
+          // Revanchas (battle_setup.c, field_specials.c): del último trainerbattle, o el de VAR_0x8004.
+          if (action === 'trainer.rematch_ready' || action === 'trainer.should_rematch' || action === 'trainer.registered') {
+            const config = this.config.rematch;
+            const who = action === 'trainer.registered' ? this.constantName('TRAINER_', value('VAR_0x8004')) ?? '' : lastTrainer ?? '';
+            temps['VAR_RESULT'] = !config || !who
+              ? 0
+              : action === 'trainer.rematch_ready'
+                ? isReadyForRematch(player, config, who) ? 1 : 0
+                : action === 'trainer.should_rematch'
+                  ? shouldTryRematchBattle(player, config, who) ? 1 : 0
+                  : rematchRowOf(config, who) >= 0 && player.hasFlag(matchCallFlag(config.entries[rematchRowOf(config, who)]?.trainers[0] ?? who)) ? 1 : 0;
+            continue;
+          }
           if (action === 'party.choose_half') return finish({ kind: 'half_party', action: 'choose' });
           if (action === 'party.load') return finish({ kind: 'half_party', action: 'clear' });
           if (action === 'money.subtract_0x8005') {
@@ -1046,6 +1066,10 @@ export class ScriptEngine {
         case 'trainerbattle_two_trainers': {
           const trainer = String(a0);
           const op = cmd.op;
+          lastTrainer = trainer;
+          // trainerbattle_rematch sin revancha pendiente: sigue el script (EventSnippet_GotoPostBattleScript).
+          const rematchConfig = this.config.rematch;
+          if (op.startsWith('trainerbattle_rematch') && (!rematchConfig || !isReadyForRematch(player, rematchConfig, trainer))) continue;
           // Los combates "normales" no se repiten: si ya se ganó, el script sigue (charla de después).
           const checksFlag = op === 'trainerbattle_single' || op === 'trainerbattle_double';
           if (checksFlag && player.hasFlag(trainerFlag(trainer))) continue;
@@ -1075,6 +1099,7 @@ export class ScriptEngine {
             after,
             facePlayer: checksFlag || op.startsWith('trainerbattle_rematch'),
             ...(double ? { double } : {}),
+            ...(op.startsWith('trainerbattle_rematch') ? { rematch: true } : {}),
           });
         }
         // multi_2_vs_2 / multi_2_vs_1 (battle_tower.inc): con el compañero contra uno o dos entrenadores; el

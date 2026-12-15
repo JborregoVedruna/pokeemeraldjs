@@ -36,6 +36,9 @@ const TOPIC_TABLES: Readonly<Record<string, string>> = {
   B_TOPIC_NEGATIVE: 'sMatchCallNegativeBattleTexts',
   B_TOPIC_POSITIVE: 'sMatchCallPositiveBattleTexts',
   GEN_TOPIC_PERSONAL: 'sMatchCallPersonalizedTexts',
+  // Peticiones de revancha (sMatchCallBattleRequestTopics): en la misma ruta o desde otra.
+  REQ_TOPIC_SAME_ROUTE: 'sMatchCallSameRouteBattleRequestTexts',
+  REQ_TOPIC_DIFF_ROUTE: 'sMatchCallDifferentRouteBattleRequestTexts',
 };
 const CONTACT_KIND: Readonly<Record<string, MatchCallContactKind>> = {
   MC_TYPE_NPC: 'npc',
@@ -257,6 +260,8 @@ export const pokenavExtractor: Extractor = {
         ? (['B_TOPIC_WILD', 'B_TOPIC_NEGATIVE', 'B_TOPIC_POSITIVE'] as const).map((t) => [t, Number(battle[2]) - 1])
         : (battle?.[3] ?? '').split(/,\s*(?=TEXT_ID)/).map(textId).filter((t): t is [string, number] => t !== null);
       const general = textId(/\.generalTextId\s*=\s*(TEXT_ID\([^)]*\))/.exec(entry)?.[1] ?? '');
+      const same = textId(/\.sameRouteMatchCallTextId\s*=\s*(TEXT_ID\([^)]*\))/.exec(entry)?.[1] ?? '');
+      const different = textId(/\.differentRouteMatchCallTextId\s*=\s*(TEXT_ID\([^)]*\))/.exec(entry)?.[1] ?? '');
       const info = trainerInfo.get(trainerId);
       const map = rematchByTrainer.get(trainerId);
       const mapSec = map ? (mapFolders.get(`${map}#sec`) ?? null) : null;
@@ -268,6 +273,7 @@ export const pokenavExtractor: Extractor = {
         mapName: mapSec ? (sectionNames.get(mapSec) ?? '') : '',
         battleTexts: battleIds.map(([topic, index]) => ({ topic, index })),
         generalText: general ? { topic: general[0], index: general[1] } : null,
+        ...(same && different ? { requestTexts: { same: { topic: same[0], index: same[1] }, different: { topic: different[0], index: different[1] } } } : {}),
         routeSpecies: map ? (routeSpecies.get(map) ?? []) : [],
         partySpecies: info?.species ?? [],
       });

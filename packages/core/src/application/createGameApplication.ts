@@ -141,6 +141,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     }
     // Pasos de la guardería y de los huevos (TryStartStepCountScript): si eclosiona uno, no hay encuentro.
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.daycareStep())) return ok(undefined);
+    // Revanchas y llamadas del MATCH CALL (TryStartMatchCall, después de los huevos).
+    if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.matchCallStep())) return ok(undefined);
     // Los entrenadores que te ven tienen prioridad sobre los Pokémon salvajes.
     if (await scripts.checkTrainerSight()) return ok(undefined);
     if (encounter) return done(await startWildBattle.execute(encounter));

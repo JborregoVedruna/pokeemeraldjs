@@ -20,6 +20,8 @@ const ENGINE_SONGS = [
   'se_shop', 'se_pc_on', 'se_pc_login', 'se_pc_off',
   // Eclosión (egg_hatch.c): la música de la evolución, el crujido y el estallido del huevo, y la fanfarria.
   'mus_evolution_intro', 'mus_evolution', 'se_egg_hatch', 'mus_evolved',
+  // Llamadas del MATCH CALL (match_call.c) y el "¡Puf!" al olvidar un movimiento (SE_BALL_BOUNCE_1).
+  'se_pokenav_call', 'se_ball_bounce_1', 'se_failure',
 ] as const;
 
 /**
