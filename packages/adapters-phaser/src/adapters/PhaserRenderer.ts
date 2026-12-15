@@ -1,4 +1,4 @@
-import type { EasyChatRequest, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { EasyChatRequest, ForgetMoveRequest, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -22,7 +22,7 @@ import { SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
-import { openMenu } from '../scenes/MenuScene';
+import { chooseMoveToForget, openMenu } from '../scenes/MenuScene';
 
 const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
   boot: SCENE_KEYS.boot,
@@ -81,6 +81,19 @@ export class PhaserRenderer implements IRendererPort {
 
   async playSequence(events: readonly DomainEvent[]): Promise<void> {
     for (const e of events) await this.play(e);
+  }
+
+  async battleMessage(pages: readonly string[]): Promise<void> {
+    await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleMessage(pages);
+  }
+
+  async battleAsk(pages: readonly string[]): Promise<boolean> {
+    return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleAsk(pages)) ?? false;
+  }
+
+  /** La ficha para olvidar un movimiento (dentro del menú abierto o como menú nuevo). */
+  chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
+    return chooseMoveToForget(this.game, request);
   }
 
   // ---------------------------------------- presentador de scripts (en el mapa)

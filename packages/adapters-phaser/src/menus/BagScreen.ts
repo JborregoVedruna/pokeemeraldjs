@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { errorText, text as tr, type InventoryData, type Item, type MartSellController, type PokemonData } from '@pokejs/core';
+import { chooseMoveToReplace, errorText, learnedMoveText, text as tr, type InventoryData, type Item, type MartSellController, type MoveLearnDialog, type PokemonData } from '@pokejs/core';
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
@@ -8,6 +8,7 @@ import { runGbaGridMenu, runGbaMenu, runYesNo } from './GbaMenu';
 import { MoneyBox } from '../overworld/MoneyBox';
 import { choosePartyMon } from './PartyScreen';
 import { MENU_DEPTH, destroyAll, monName, type MenuContext } from './ui';
+import { runSummary } from './SummaryScreen';
 
 /** Bolsillos en el orden de la mochila (POCKET_*) y su imagen de la mochila (sBagSpriteAnimTable). */
 const POCKETS: readonly { readonly id: keyof InventoryData; readonly frame: number }[] = [
@@ -459,9 +460,23 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   let moveIndex: number | null = null;
   const moveName = (id: string): string => catalog.moves.get(id as never)?.name ?? id;
   if (teach && mon.moves.length >= 4) {
-    if (!(await ctx.say(tr('gText_PkmnNeedsToReplaceMove', { STR_VAR_1: monName(catalog, mon), STR_VAR_2: moveName(teach) }), true))) return false;
-    forgetMoveIndex = await runGbaMenu(ctx, mon.moves.map((m) => moveName(String(m.moveId))), { left: 19, top: 1, width: 10, depth: MENU_DEPTH + 40 });
-    if (forgetMoveIndex < 0) return false;
+    // party_menu.c (MoveLearnFlow): "¿Borrar uno?", "¿Qué movimiento olvidar?" y la ficha en modo olvidar.
+    const config = await ctx.app.queries.gameConfig();
+    const dialog: MoveLearnDialog = {
+      message: async (pages) => {
+        await ctx.say(pages.join('\n\n'));
+      },
+      ask: (pages) => ctx.say(pages.join('\n\n'), true),
+      chooseMoveToForget: (request) => runSummary(ctx, [request.mon], 0, { moveId: String(request.moveId), unforgettable: request.unforgettable }),
+      playSe: (id) => ctx.audio?.playSound(id.toLowerCase()),
+    };
+    forgetMoveIndex = await chooseMoveToReplace(
+      dialog,
+      { mon, moveId: teach as never, unforgettable: config.unforgettableMoves },
+      { mon: monName(catalog, mon), move: moveName(teach), known: mon.moves.map((m) => moveName(String(m.moveId))) },
+      { style: 'party', unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
+    );
+    if (forgetMoveIndex === null) return false;
   }
   if ((item.effect.kind === 'restore_pp' && !item.effect.allMoves) || item.effect.kind === 'pp_up') {
     moveIndex = await runGbaMenu(ctx, mon.moves.map((m) => moveName(String(m.moveId))), { left: 19, top: 1, width: 10, depth: MENU_DEPTH + 40 });
@@ -475,7 +490,12 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
     return false;
   }
   const after = ctx.app.queries.player()?.party.find((p) => p.uid === mon.uid);
-  if (teach) await ctx.say(tr('gText_PkmnLearnedMove3', { STR_VAR_1: monName(catalog, mon), STR_VAR_2: moveName(teach) }));
+  if (teach) {
+    // Task_LearnedMove: el texto y la fanfarria de subir de nivel.
+    const fanfare = (await ctx.app.queries.gameConfig()).audio.levelUp;
+    if (fanfare) void ctx.audio?.playFanfare(fanfare);
+    await ctx.say(learnedMoveText('party', monName(catalog, mon), moveName(teach)).join('\n\n'));
+  }
   else await ctx.say(resultMessage(ctx, item, mon, after));
   return false;
 };

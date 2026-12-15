@@ -82,7 +82,8 @@ export const gameConfigExtractor: Extractor = {
     }
     if (!fieldMoves['FIELD_MOVE_SURF']) warnings.push('No se encontraron los movimientos de campo en field_move.c');
     // Movimientos de las MO: no se pueden olvidar.
-    const unforgettableMoves = [...source.read('src/data/items.h').matchAll(/\[ITEM_HM_(\w+)\]\s*=/g)].map((m) => (m[1] ?? '').toLowerCase());
+    // CannotForgetMove: las MO no se olvidan salvo con P_CAN_FORGET_HIDDEN_MOVE.
+    const unforgettableMoves = source.number('P_CAN_FORGET_HIDDEN_MOVE') ? [] : [...source.read('src/data/items.h').matchAll(/\[ITEM_HM_(\w+)\]\s*=/g)].map((m) => (m[1] ?? '').toLowerCase());
 
     // Destinos de Vuelo (region_map.c): secciones de ciudad con flag de visitado y lugar de curación.
     const regionMapC = source.read('src/region_map.c');
@@ -156,6 +157,8 @@ export const gameConfigExtractor: Extractor = {
     const config: GameConfig = {
       breeding,
       unforgettableMoves,
+      // P_ASK_MOVE_CONFIRMATION (include/config/pokemon.h): "¿Dejar de aprenderlo?" al decir que no.
+      moveLearning: { askStopConfirmation: source.number('P_ASK_MOVE_CONFIRMATION') !== 0 },
       fieldMoves,
       starters,
       // CB2_GiveStarter (battle_setup.c): ScriptGiveMon(starterMon, 5, …).

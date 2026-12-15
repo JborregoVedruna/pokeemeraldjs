@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { rawText, text as tr } from '@pokejs/core';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { GbaWindow } from '../gba/GbaWindow';
 import { rightAligned } from '../gba/MoneyText';
 import type { PadButton } from '../input/VirtualPad';
 import { BATTLE_UI_KEY, type BattleInterfaceData } from './BattleHud';
@@ -26,7 +27,7 @@ export const ppState = (pp: number, max: number): number => {
   return 0;
 };
 
-type Pending = { readonly kind: 'action' | 'move'; readonly resolve: (index: number) => void; readonly cancellable: boolean; readonly count: number };
+type Pending = { readonly kind: 'action' | 'move' | 'yesno'; readonly resolve: (index: number) => void; readonly cancellable: boolean; readonly count: number };
 
 /**
  * El cuadro de texto del combate (gBattleTextboxTilemap y sStandardBattleWindowTemplates de battle_bg.c):
@@ -115,10 +116,42 @@ export class BattleWindows {
     });
   }
 
+  /**
+   * Cuadro SÍ/NO (HandleBattleWindow(YESNOBOX_X_Y) con el marco elegido en OPCIONES, gText_BattleYesNoChoice en
+   * B_WIN_YESNO y el cursor en 25, 9+2·fila); el mensaje sigue a la vista. Devuelve true si se elige SÍ (B = NO).
+   */
+  askYesNo(): Promise<boolean> {
+    for (const o of this.objects) o.destroy();
+    this.objects = [];
+    this.cursorImg?.destroy();
+    this.cursorImg = null;
+    this.objects.push(new GbaWindow(this.scene, { left: 25, top: 9, width: 4, height: 4 }, { depth: this.depth + 1 }));
+    const [yes = '', no = ''] = tr('gText_BattleYesNoChoice').split('\n');
+    this.objects.push(new GbaText(this.scene, 26 * 8, 9 * 8 + 1, yes, { colors: this.colors('menu') }).setDepth(this.depth + 2));
+    this.objects.push(new GbaText(this.scene, 26 * 8, 11 * 8 + 1, no, { colors: this.colors('menu') }).setDepth(this.depth + 2));
+    this.index = 0;
+    return new Promise((resolve) => {
+      this.pending = { kind: 'yesno', resolve: (i) => resolve(i === 0), cancellable: true, count: 2 };
+      this.placeCursor();
+    });
+  }
+
   /** Botones mientras hay un menú abierto; devuelve si se han usado. */
   handle(button: PadButton): boolean {
     const p = this.pending;
     if (!p) return false;
+    if (p.kind === 'yesno') {
+      if ((button === 'up' && this.index === 1) || (button === 'down' && this.index === 0)) {
+        this.index = 1 - this.index;
+        this.sound();
+        this.placeCursor();
+      } else if (button === 'a') this.closeYesNo(this.index);
+      else if (button === 'b') {
+        this.sound();
+        this.closeYesNo(1);
+      }
+      return true;
+    }
     let next = this.index;
     if (button === 'left' && this.index & 1) next = this.index - 1;
     else if (button === 'right' && !(this.index & 1)) next = this.index + 1;
@@ -145,6 +178,18 @@ export class BattleWindows {
     this.finish(-1);
   }
 
+  /** Cierra el cuadro SÍ/NO (HandleBattleWindow(..., WINDOW_CLEAR)) y responde. */
+  private closeYesNo(value: number): void {
+    const p = this.pending;
+    this.pending = null;
+    if (value === 0) this.sound();
+    for (const o of this.objects) o.destroy();
+    this.objects = [];
+    this.cursorImg?.destroy();
+    this.cursorImg = null;
+    p?.resolve(value);
+  }
+
   private finish(value: number): void {
     const p = this.pending;
     this.pending = null;
@@ -160,6 +205,10 @@ export class BattleWindows {
   private placeCursor(): void {
     this.cursorImg?.destroy();
     const p = this.pending?.kind ?? (this.box.texture.key === 'battle:textbox_move' ? 'move' : 'action');
+    if (p === 'yesno') {
+      this.cursorImg = this.scene.add.image(25 * 8, (9 + this.index * 2) * 8, 'battle:cursor').setOrigin(0).setDepth(this.depth + 3);
+      return;
+    }
     const col = this.index & 1;
     const row = this.index & 2 ? 1 : 0;
     // ActionSelectionCreateCursorAt / MoveSelectionCreateCursorAt: casillas 1 y 2 del cuadro.

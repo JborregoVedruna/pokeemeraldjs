@@ -40,6 +40,9 @@
     "waterfall",
     "dive"
   ],
+  "moveLearning": {
+    "askStopConfirmation": false
+  },
   "fieldMoves": {
     "FIELD_MOVE_CUT": {
       "move": "cut",

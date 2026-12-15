@@ -29,17 +29,35 @@ const BALL_FILE = (ball: string | null): string => (ball ?? 'poke_ball').replace
 /** Número con el hueco del original a la izquierda (STR_CONV_MODE_RIGHT_ALIGN). */
 const padded = (n: number, digits: number): string => String(n).padStart(digits, String.fromCodePoint(GLYPH_BASE + 0x77));
 
+/** Modo olvidar movimiento (SUMMARY_MODE_SELECT_MOVE): el movimiento nuevo y los que no se pueden olvidar. */
+export interface SummaryForget {
+  readonly moveId: string;
+  readonly unforgettable: readonly string[];
+}
+
+/** Categoría de cada movimiento en category_icons.png (DAMAGE_CATEGORY_*). */
+const CATEGORY_FRAME: Readonly<Record<string, number>> = { physical: 0, special: 1, status: 2 };
+/** Hueco del movimiento nuevo en la lista (MAX_MON_MOVES). */
+const NEW_MOVE_SLOT = 4;
+
 /**
  * Datos de un Pokémon (pokemon_summary_screen.c): el fondo de cada página, la columna izquierda (número, sprite,
  * mote, especie, nivel, género, Poké Ball), las pestañas de arriba y el texto de cada página en las ventanas del
  * original. Izquierda/derecha cambian de página, arriba/abajo de Pokémon; en MOVIMIENTOS, A elige uno para ver
- * su descripción. Devuelve el índice del último que se ha visto.
+ * su descripción (la ventana EFFECT con POTENCIA, PRECISIÓN y categoría tapa la especie y el nivel).
+ * Devuelve el índice del último que se ha visto.
+ *
+ * Con `forget` es la ficha para olvidar un movimiento: empieza en MOVIMIENTOS (solo esa página y la de
+ * concursos, sin cambiar de Pokémon), la lista tiene un quinto hueco con el nuevo y siempre se ve el elegido;
+ * A olvida el elegido (si es una MO, "¡No se pueden olvidar las MO!") y B sale. Devuelve el hueco (0..3) o 4.
  */
-export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[], start: number): Promise<number> => {
+export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[], start: number, forget?: SummaryForget): Promise<number> => {
   const { scene, catalog } = ctx;
   let index = start;
-  let page = 0;
+  let page = forget ? 2 : 0;
+  const minPage = forget ? 2 : 0;
   const maxPage = 3;
+  const newMove = forget ? catalog.moves.get(forget.moveId as never) ?? null : null;
   let objects: { destroy(): void }[] = [];
   let timers: Phaser.Time.TimerEvent[] = [];
   let cried = -1;
@@ -49,8 +67,9 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/summary_screen.json'));
     for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
     for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:tabs_${p}`)) scene.load.image(`summary:tabs_${p}`, ctx.asset(`summary/tabs_${p}.png`));
-    for (const p of ['exp_bar', 'a_button']) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
+    for (const p of ['exp_bar', 'a_button', 'effect_battle', 'effect_contest', 'five_moves']) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
     if (!scene.textures.exists('summary:move_select')) scene.load.spritesheet('summary:move_select', ctx.asset('summary/move_select.png'), { frameWidth: 16, frameHeight: 16 });
+    if (!scene.textures.exists('summary:category_icons')) scene.load.spritesheet('summary:category_icons', ctx.asset('summary/category_icons.png'), { frameWidth: 16, frameHeight: 16 });
     if (!scene.textures.exists('party_menu:status_icons')) scene.load.image('party_menu:status_icons', ctx.asset('party_menu/status_icons.png'));
   });
   for (const p of PAGE_IMAGES) {
@@ -112,6 +131,10 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     });
   };
 
+  /** Movimiento elegido en MOVIMIENTOS (null = sin elegir) y aviso de las MO en la descripción. */
+  let selected: number | null = forget ? 0 : null;
+  let hmWarning = false;
+
   const draw = async (): Promise<void> => {
     destroyAll(objects);
     for (const t of timers) t.remove();
@@ -122,12 +145,14 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     const species = catalog.species.get(mon.speciesId);
     const egg = !!mon.isEgg;
     const bg = egg && page === 0 ? 'page_info_egg' : (['page_info', 'page_skills', 'page_battle_moves', 'page_contest_moves'] as const)[page] ?? 'page_info';
-    objects.push(scene.add.image(0, 0, `summary:${bg}`).setOrigin(0).setDepth(MENU_DEPTH).setScrollFactor(0));
+    // Las páginas 2-4 dejan ver la columna izquierda de la página INFO (el retrato).
+    if (bg !== 'page_info' && bg !== 'page_info_egg') objects.push(scene.add.image(0, 0, 'summary:page_info').setOrigin(0).setDepth(MENU_DEPTH).setScrollFactor(0));
+    objects.push(scene.add.image(0, 0, `summary:${bg}`).setOrigin(0).setDepth(MENU_DEPTH + 1).setScrollFactor(0));
     drawTabs(bg);
     // Título de la página (0,0 de 11×2; x=2) y la indicación de arriba a la derecha (22,0).
     put(2, 1, tr(PAGE_TITLES[page] ?? ''), 1);
     if (page === 0 || page >= 2) {
-      const prompt = tr(page === 0 ? 'gText_Cancel' : 'gText_Info');
+      const prompt = tr(page === 0 ? 'gText_Cancel' : forget ? 'gText_Switch' : 'gText_Info');
       const t = put(0, 1, prompt, 0);
       t.setX(22 * 8 + 62 - t.width);
       if (scene.textures.exists('summary:a_button')) objects.push(scene.add.image(t.x - 16, 0, 'summary:a_button').setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
@@ -139,7 +164,9 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
       objects.push(scene.add.image(40, 64, textureKey(front), 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
     }
     put(8, 12 * 8 + 1, monName(catalog, mon), 1);
-    if (!egg) {
+    // Mirando un movimiento, la ventana EFFECT tapa la especie, el nivel y la Poké Ball (PSS_LABEL_WINDOW_PORTRAIT_SPECIES).
+    const detail = page >= 2 && selected !== null;
+    if (!egg && !detail) {
       const dex = species?.nationalDex;
       if (dex) put(8, 2 * 8 + 1, `{NO}${String(dex).padStart(3, '0')}`, mon.shiny ? (data()?.dexNumber.shiny ?? color(7)) : (data()?.dexNumber.normal ?? color(1)));
       put(8, 14 * 8 + 1, '/', 1);
@@ -153,7 +180,7 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     }
     if (page === 0) await drawInfo(mon);
     else if (page === 1) drawSkills(mon);
-    else await drawMoves(mon, page === 3, null);
+    else await drawMoves(mon, page === 3, page >= 2 ? selected : null);
     if (cried !== index && !egg) {
       cried = index;
       void ctx.audio?.playCry(String(mon.speciesId));
@@ -245,6 +272,15 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
   /** Movimientos (PrintMoveNameAndPP): nombre, icono de tipo (85, 32+16i) y PP con su color. */
   const drawMoves = async (mon: PokemonData, contest: boolean, selected: number | null): Promise<void> => {
     if (mon.isEgg) return;
+    // TilemapFiveMovesDisplay y PrintNewMoveDetailsOrCancelText: el quinto hueco con el movimiento nuevo.
+    if (forget && newMove) {
+      if (scene.textures.exists('summary:five_moves')) objects.push(scene.add.image(10 * 8, 11 * 8, 'summary:five_moves').setOrigin(0).setDepth(MENU_DEPTH + 1).setScrollFactor(0));
+      const y = 4 * 8 + 1 + NEW_MOVE_SLOT * 16;
+      put(15 * 8, y, newMove.name, contest ? 5 : 6);
+      putRight(24 * 8 + 44, y, `{PP}${padded(newMove.pp, 2)}/${padded(newMove.pp, 2)}`, data()?.pp[3] ?? color(0));
+      const path = contest ? null : `ui/types/${newMove.type}.png`;
+      if (path && (await image(`asset:${path}`, path))) objects.push(scene.add.image(85, 96, `asset:${path}`).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
+    }
     for (let i = 0; i < 4; i++) {
       const slot = mon.moves[i];
       const y = 4 * 8 + 1 + i * 16;
@@ -278,20 +314,81 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
       counter = (counter + 1) & 0x1f;
       for (const p of pieces) p.setVisible(counter <= 24);
     } }));
-    // POWER / ACCURACY (1,15) y la descripción (10,15).
-    const slot = mon.moves[selected];
-    const move = slot ? catalog.moves.get(slot.moveId) : null;
-    if (move) {
-      put(8, 15 * 8 + 1, tr('gText_Power'), 1);
-      put(8, 15 * 8 + 17, tr('gText_Accuracy2'), 1);
-      put(8 + 53, 15 * 8 + 1, move.power < 2 ? tr('gText_ThreeDashes') : padded(move.power, 3), 0);
-      put(8 + 53, 15 * 8 + 17, move.accuracy ? padded(move.accuracy, 3) : tr('gText_ThreeDashes'), 0);
-      put(10 * 8 + 6, 15 * 8 + 1, move.description ?? '', 0).setWordWrapWidth(20 * 8 - 6);
+    // La ventana EFFECT (sPowerAccSlidingWindow en 0,13): POTENCIA / PRECISIÓN (1,15), la categoría (48,128) y la
+    // descripción (10,15). Con el aviso de las MO se retira y la descripción dice que no se pueden olvidar.
+    const slot = selected === NEW_MOVE_SLOT ? null : mon.moves[selected];
+    const move = selected === NEW_MOVE_SLOT ? newMove : slot ? catalog.moves.get(slot.moveId) ?? null : null;
+    if (hmWarning) {
+      put(10 * 8 + 6, 15 * 8 + 1, tr('gText_HMMovesCantBeForgotten2'), 0);
+      return;
+    }
+    if (!move) return;
+    const effect = contest ? 'summary:effect_contest' : 'summary:effect_battle';
+    if (scene.textures.exists(effect)) objects.push(scene.add.image(0, 13 * 8, effect).setOrigin(0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
+    if (contest) {
+      // APPEAL / JAM (los corazones de los concursos llegan con la FASE 20).
+      put(8, 15 * 8 + 1, tr('gText_Appeal'), 1);
+      put(8, 15 * 8 + 17, tr('gText_Jam'), 1);
+      return;
+    }
+    put(8, 15 * 8 + 1, tr('gText_Power'), 1);
+    put(8, 15 * 8 + 17, tr('gText_Accuracy2'), 1);
+    put(8 + 53, 15 * 8 + 1, move.power < 2 ? tr('gText_ThreeDashes') : padded(move.power, 3), 0);
+    put(8 + 53, 15 * 8 + 17, move.accuracy ? padded(move.accuracy, 3) : tr('gText_ThreeDashes'), 0);
+    const category = CATEGORY_FRAME[move.category];
+    if (category !== undefined && scene.textures.exists('summary:category_icons')) objects.push(scene.add.image(48, 128, 'summary:category_icons', category).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
+    put(10 * 8 + 6, 15 * 8 + 1, move.description ?? '', 0).setWordWrapWidth(20 * 8 - 6);
+  };
+
+  /** Modo olvidar: A elige (salvo una MO), B sale; arriba/abajo recorren los cinco huecos dando la vuelta. */
+  const runForget = async (): Promise<number> => {
+    const mon = party[index];
+    for (;;) {
+      const button = await ctx.input.next();
+      if (hmWarning) {
+        // Task_HandleInputCantForgetHMsMoves: cualquier tecla vuelve a la ventana EFFECT.
+        if (!['up', 'down', 'left', 'right', 'a', 'b'].includes(button)) continue;
+        hmWarning = false;
+        if (button === 'a' || button === 'b') {
+          await draw();
+          continue;
+        }
+      }
+      if (button === 'a') {
+        const known = selected !== null && selected < NEW_MOVE_SLOT ? mon?.moves[selected] : undefined;
+        if (known && forget?.unforgettable.includes(String(known.moveId))) {
+          ctx.sound('error');
+          hmWarning = true;
+          await draw();
+          continue;
+        }
+        ctx.sound('select');
+        return selected ?? NEW_MOVE_SLOT;
+      }
+      if (button === 'b') {
+        ctx.sound('select');
+        return NEW_MOVE_SLOT;
+      }
+      if (button === 'up' || button === 'down') {
+        const step = button === 'up' ? -1 : 1;
+        let next = selected ?? 0;
+        // ChangeSelectedMove: salta los huecos vacíos y da la vuelta (0..4).
+        for (let i = 0; i <= NEW_MOVE_SLOT; i++) {
+          next = (next + step + NEW_MOVE_SLOT + 1) % (NEW_MOVE_SLOT + 1);
+          if (next === NEW_MOVE_SLOT || mon?.moves[next]) break;
+        }
+        selected = next;
+      } else if (button === 'left' && page > minPage) page--;
+      else if (button === 'right' && page < maxPage) page++;
+      else continue;
+      ctx.sound('select');
+      await draw();
     }
   };
 
   await draw();
   try {
+    if (forget) return await runForget();
     for (;;) {
       const button = await ctx.input.next();
       const mon = party[index];
@@ -306,19 +403,18 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
         }
         if (page >= 2 && mon && !mon.isEgg && mon.moves.length > 0) {
           ctx.sound('select');
-          let selected = 0;
+          selected = 0;
           for (;;) {
-            destroyAll(objects);
-            objects = [];
             await draw();
-            await drawMoves(mon, page === 3, selected);
             const b = await ctx.input.next();
-            if (b === 'up' && selected > 0) selected--;
-            else if (b === 'down' && selected < mon.moves.length - 1) selected++;
+            // ChangeSelectedMove: da la vuelta.
+            if (b === 'up') selected = (selected + mon.moves.length - 1) % mon.moves.length;
+            else if (b === 'down') selected = (selected + 1) % mon.moves.length;
             else if (b === 'b' || b === 'a') break;
             else continue;
             ctx.sound('select');
           }
+          selected = null;
           ctx.sound('select');
           await draw();
         }

@@ -1,6 +1,6 @@
 import * as Storage from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
-import { text, textPages } from '../../shared/Texts';
+import { textPages } from '../../shared/Texts';
 import { calculateStats } from '../../domain/mechanics/StatCalculator';
 import { expForLevel } from '../../domain/mechanics/Experience';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
@@ -18,6 +18,7 @@ import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import { pokedexId } from './pokedexIds';
+import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog, type MoveLearnStyle } from './MoveLearnFlow';
 
 /**
  * Evolución fuera de combate (evolution_scene.c): tras un combate en el que subió de
@@ -142,7 +143,7 @@ export class EvolutionService {
     await this.presenter.closeMessage();
     // Movimientos de evolución (nivel 0) y los de su nivel actual en la nueva forma.
     for (const learn of to.levelUpMoves.filter((m) => m.level === 0 || m.level === evolved.level)) {
-      await this.learnMove(uid, learn.moveId);
+      await this.learnMove(uid, learn.moveId, 'battle');
     }
     // Nincada: si hay hueco y una Poké Ball, aparece también Shedinja.
     const split = splitEvolution(mon, from, to.id, ctx);
@@ -195,46 +196,53 @@ export class EvolutionService {
   }
 
   /**
-   * Aprender un movimiento fuera de combate: si ya tiene 4, se pregunta cuál olvidar
-   * (o no aprenderlo), como tras subir de nivel o evolucionar.
+   * Aprender un movimiento fuera de combate (MoveLearnFlow): con hueco se aprende sin más; con cuatro se
+   * pregunta cuál olvidar en la ficha del original. `style` = 'battle' en la evolución (evolution_scene.c usa los
+   * textos de combate) y 'party' en el equipo (MT/MO, tutores, Caramelo Raro). Devuelve si lo ha aprendido.
    */
-  async learnMove(uid: PokemonUid, moveId: MoveId): Promise<void> {
+  async learnMove(uid: PokemonUid, moveId: MoveId, style: MoveLearnStyle = 'party'): Promise<boolean> {
     const player = this.session.requirePlayer();
     // Puede ser un Pokémon del PC (tutor con chooseboxmon: LearnMove_GetBoxMonFromTaskData).
     const loc = Storage.findMon(player, uid);
     const mon = loc ? Storage.monAt(player, loc) : null;
-    if (!loc || !mon || mon.moves.some((m) => m.moveId === moveId)) return;
+    if (!loc || !mon || mon.moves.some((m) => m.moveId === moveId)) return false;
     const move = await this.data.getMove(moveId).catch(() => null);
-    if (!move) return;
+    if (!move) return false;
     const config = await this.gameConfig();
     const name = mon.nickname ?? (await this.data.getSpecies(mon.speciesId)).name.toUpperCase();
     const slot = { moveId, pp: maxPp(move, 0), ppUps: 0 };
     let moves = mon.moves;
     if (moves.length < MAX_MOVES) moves = [...moves, slot];
     else {
-      const forget = await this.presenter.showMessage(textPages('gText_PkmnNeedsToReplaceMove', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'yesno' });
-      if (!forget) {
-        await this.presenter.showMessage(textPages('gText_MoveNotLearned', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'none' });
+      const known = await Promise.all(moves.map((m) => this.data.getMove(m.moveId).then((x) => x.name.toUpperCase()).catch(() => String(m.moveId))));
+      const dialog: MoveLearnDialog = {
+        message: async (pages) => {
+          await this.presenter.showMessage(pages, { ask: 'none' });
+        },
+        ask: (pages) => this.presenter.showMessage(pages, { ask: 'yesno' }),
+        chooseMoveToForget: async (request) => {
+          await this.presenter.closeMessage();
+          return this.presenter.chooseMoveToForget(request);
+        },
+        playSe: (id) => this.audio.playSound(id.toLowerCase()),
+      };
+      const replaced = await chooseMoveToReplace(
+        dialog,
+        { mon, moveId, unforgettable: config.unforgettableMoves },
+        { mon: name, move: move.name.toUpperCase(), known },
+        { style, unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
+      );
+      if (replaced === null) {
         await this.presenter.closeMessage();
-        return;
+        return false;
       }
-      const names = await Promise.all(moves.map((m) => this.data.getMove(m.moveId).then((x) => x.name.toUpperCase()).catch(() => String(m.moveId))));
-      const choice = await this.presenter.choose(text('gText_WhichMoveToForget'), names, { cancellable: true });
-      const forgotten = moves[choice];
-      if (choice >= 0 && forgotten && config.unforgettableMoves.includes(String(forgotten.moveId))) {
-        await this.presenter.showMessage(textPages('gText_HMMovesCantBeForgotten2'), { ask: 'none' });
-      }
-      if (choice < 0 || !forgotten || config.unforgettableMoves.includes(String(forgotten.moveId))) {
-        await this.presenter.showMessage(textPages('gText_MoveNotLearned', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'none' });
-        await this.presenter.closeMessage();
-        return;
-      }
-      await this.presenter.showMessage(textPages('gText_12PoofForgotMove', { STR_VAR_1: name, STR_VAR_2: names[choice] ?? '' }), { ask: 'none' });
-      moves = moves.map((m, i) => (i === choice ? slot : m));
+      // RemoveMonPPBonus + SetMonMoveSlot: el nuevo con todos sus PP y sin Más PP.
+      moves = moves.map((m, i) => (i === replaced ? slot : m));
     }
     this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, { ...mon, moves });
     if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
-    await this.presenter.showMessage(textPages('gText_PkmnLearnedMove3', { STR_VAR_1: name, STR_VAR_2: move.name.toUpperCase() }), { ask: 'none' });
+    await this.presenter.showMessage(learnedMoveText(style, name, move.name.toUpperCase()), { ask: 'none' });
     await this.presenter.closeMessage();
+    return true;
   }
 }

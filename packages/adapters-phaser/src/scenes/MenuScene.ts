@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, EasyChatRequest, GameApplication, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, EasyChatRequest, ForgetMoveRequest, GameApplication, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -18,6 +18,7 @@ import { defaultProfile, runTitle, type NewGameProfile, type TitleChoice } from 
 import { runProfessorIntro } from '../menus/ProfessorIntro';
 import type { GameDefinition } from '../game/GameDefinition';
 import { loadGameStrings, type MenuContext } from '../menus/ui';
+import { runSummary } from '../menus/SummaryScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -31,7 +32,9 @@ export type MenuRequest =
   | { readonly kind: 'martSell'; readonly controller: MartSellController }
   | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
   | { readonly kind: 'battleBag' }
-  | { readonly kind: 'storage'; readonly controller: StorageController };
+  | { readonly kind: 'storage'; readonly controller: StorageController }
+  /** La ficha para olvidar un movimiento (SUMMARY_MODE_SELECT_MOVE): devuelve el hueco (0..3) o 4. */
+  | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -45,7 +48,9 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
           ? number
           : R extends { kind: 'battleBag' }
             ? string | null
-            : void;
+            : R extends { kind: 'forgetMove' }
+              ? number
+              : void;
 
 export interface MenuSceneData {
   readonly request: MenuRequest;
@@ -193,10 +198,13 @@ export class MenuScene extends Phaser.Scene {
         case 'storage':
           await runStorage(ctx, this.request.controller);
           break;
+        case 'forgetMove':
+          result = await forgetMoveScreen(ctx, this.request.request);
+          break;
       }
     } catch (e) {
       console.error('[menú]', e);
-      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : undefined;
+      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : this.request.kind === 'forgetMove' ? 4 : undefined;
     }
     if (this.request.kind === 'start') {
       const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
@@ -206,6 +214,29 @@ export class MenuScene extends Phaser.Scene {
     // Se avisa cuando la escena ya está parada: así se puede abrir otro menú justo después.
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => done(result), 0));
     this.scene.stop();
+  }
+
+  /**
+   * Abre otra pantalla dentro del menú que ya está abierto (p. ej. la ficha para olvidar un movimiento mientras se
+   * usa un Caramelo Raro desde la mochila): esconde lo que hay, le da los botones y lo deja todo como estaba.
+   */
+  async runNested<T>(fn: (ctx: MenuContext) => Promise<T>): Promise<T> {
+    const hidden = this.children.list.filter((o) => (o as unknown as { visible?: boolean }).visible !== false) as unknown as { setVisible(v: boolean): unknown }[];
+    for (const o of hidden) o.setVisible(false);
+    const wasSuspended = this.suspended;
+    const cameraVisible = this.cameras.main.visible;
+    const blocking = this.registry.get(MENU_BLOCKING_KEY) as boolean | undefined;
+    this.suspended = false;
+    this.cameras.main.setVisible(true);
+    this.registry.set(MENU_BLOCKING_KEY, true);
+    try {
+      return await fn(this.context());
+    } finally {
+      this.suspended = wasSuspended;
+      this.cameras.main.setVisible(cameraVisible);
+      this.registry.set(MENU_BLOCKING_KEY, blocking ?? false);
+      for (const o of hidden) o.setVisible(true);
+    }
   }
 
   /** Cargas en serie: si ya hay una en marcha se espera a que acabe antes de añadir más. */
@@ -234,3 +265,20 @@ export const openMenu = <R extends MenuRequest>(game: Phaser.Game, request: R): 
     manager.run(SCENE_KEYS.menu, data);
     manager.bringToTop(SCENE_KEYS.menu);
   });
+
+/** La ficha en modo olvidar movimiento del Pokémon pedido. */
+const forgetMoveScreen = (ctx: MenuContext, request: ForgetMoveRequest): Promise<number> =>
+  runSummary(ctx, [request.mon], 0, { moveId: String(request.moveId), unforgettable: request.unforgettable });
+
+/**
+ * ¿Qué movimiento olvidar? (IScriptPresenterPort.chooseMoveToForget): si ya hay un menú abierto (la mochila, el
+ * equipo…), la ficha se abre dentro de él; si no, como un menú nuevo encima del mapa o del combate.
+ */
+export const chooseMoveToForget = (game: Phaser.Game, request: ForgetMoveRequest): Promise<number> => {
+  const manager = game.scene;
+  if (manager.isActive(SCENE_KEYS.menu)) {
+    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
+    return menu.runNested((ctx) => forgetMoveScreen(ctx, request));
+  }
+  return openMenu(game, { kind: 'forgetMove', request });
+};

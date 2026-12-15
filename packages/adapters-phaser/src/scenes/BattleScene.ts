@@ -356,11 +356,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.audio()?.playSfx('level_up');
         return this.say(tr('STRINGID_PKMNGREWTOLV', { B_BUFF1: mon ? this.nameOfMon(mon) : '', B_BUFF2: event.newLevel }));
       }
-      case 'battle.move_learn_prompt': {
-        const mon = this.playerMon(event.pokemonUid);
-        const move = this.catalog?.moves.get(event.moveId);
-        return this.say(tr('battle.wants_to_learn', { pokemon: mon ? this.nameOfMon(mon) : '', move: move?.name ?? event.moveId }));
-      }
+      // Lo resuelve el caso de uso del turno con battleMessage / battleAsk y la ficha para olvidar.
+      case 'battle.move_learn_prompt':
+        return;
       case 'battle.capture_attempted':
         return this.throwBall(event.shakes, event.success);
       case 'item.used': {
@@ -997,7 +995,23 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return pages.reduce<Promise<void>>((chain, page) => chain.then(() => this.sayPage(page)), Promise.resolve());
   }
 
-  private sayPage(message: string): Promise<void> {
+  /** Páginas en el cuadro del combate (aprender un movimiento: BattleScript_AskToLearnMove). */
+  async battleMessage(pages: readonly string[]): Promise<void> {
+    await this.ready;
+    for (const page of pages) if (page.length > 0) await this.sayPage(page);
+  }
+
+  /** Pregunta con el cuadro SÍ/NO del combate: la última página se queda escrita mientras se elige. */
+  async battleAsk(pages: readonly string[]): Promise<boolean> {
+    await this.ready;
+    const last = pages[pages.length - 1] ?? '';
+    for (const page of pages.slice(0, -1)) if (page.length > 0) await this.sayPage(page);
+    await this.sayPage(last, true);
+    return (await this.windows?.askYesNo()) ?? false;
+  }
+
+  /** Una página letra a letra; con `keep`, termina en cuanto está escrita (para que siga una pregunta). */
+  private sayPage(message: string, keep = false): Promise<void> {
     const windows = this.windows;
     if (!windows) return Promise.resolve();
     return new Promise((resolve) => {
@@ -1025,6 +1039,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         timer.remove(false);
         windows.setMessage(message);
         hold.remove(false);
+        if (keep) return finish();
         // Los mensajes del combate siguen solos tras una pausa (B_WAIT_TIME_LONG), o al pulsar A.
         hold = this.time.delayedCall(1000, finish);
         this.advance = finish;

@@ -1301,7 +1301,7 @@ export class ScriptRunner {
   }
 
   /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
-  evolution: { learnMove(uid: PokemonUid, moveId: MoveId): Promise<void> } | null = null;
+  evolution: { learnMove(uid: PokemonUid, moveId: MoveId): Promise<boolean> } | null = null;
   private lastTrade: { sent: string; received: string } | null = null;
   /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
   private lastBoxedMon: { box: number; index: number } | null = null;
@@ -1318,9 +1318,7 @@ export class ScriptRunner {
       await this.presenter.closeMessage();
       return false;
     }
-    await this.evolution.learnMove(mon.uid, moveId);
-    const after = Storage.findMon(this.session.requirePlayer(), mon.uid);
-    return (after && Storage.monAt(this.session.requirePlayer(), after)?.moves.some((m) => m.moveId === moveId)) ?? false;
+    return this.evolution.learnMove(mon.uid, moveId);
   }
 
   /**

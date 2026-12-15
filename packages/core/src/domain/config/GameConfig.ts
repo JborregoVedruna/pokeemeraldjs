@@ -182,6 +182,11 @@ export interface GameConfig {
   };
   /** Movimientos que no se pueden olvidar al aprender otro (los de las MO). */
   readonly unforgettableMoves: readonly string[];
+  /**
+   * Aprender un movimiento con cuatro ya sabidos: si al decir que no (o cancelar la ficha) se pregunta
+   * "¿Dejar de aprenderlo?" antes de renunciar (P_ASK_MOVE_CONFIRMATION).
+   */
+  readonly moveLearning?: { readonly askStopConfirmation: boolean };
   /** Movimientos de campo: movimiento que hay que conocer y flag que lo desbloquea (null = siempre). */
   readonly fieldMoves: Readonly<Record<string, { readonly move: string; readonly unlockFlag: string | null }>>;
   /** Región del juego (condiciones IF_REGION de las evoluciones) y horas de cada parte del día. */

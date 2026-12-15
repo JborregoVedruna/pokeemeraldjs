@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
@@ -39,7 +40,16 @@ export const summaryScreenExtractor: Extractor = {
     // gPPTextPalette en la línea 8 (desde el color 1).
     const pp = loadPalette(join(root, 'graphics/battle_interface/text_pp.pal'));
     for (let i = 1; i < 16; i++) ram.colors[8 * 16 + i] = pp[i - 1] ?? [0, 0, 0];
-    for (const page of PAGES) save('summary', `${page}.png`, composeTilemap({ tiles: file('tiles.png'), map: file(`${page}.bin`), palette: ram, mapWidth: 32, widthTiles: 30, heightTiles: 20 }));
+    // Las páginas van con el color 0 transparente: debajo se ve la columna izquierda de la página INFO (el retrato,
+    // como en el original, donde la página INFO queda en el fondo de atrás). En las de movimientos, el cuadro EFFECT
+    // (casillas 0..9 × 13..19) solo sale al mirar un movimiento (sPowerAccSlidingWindow lo borra si no).
+    for (const page of PAGES) {
+      const img = composeTilemap({ tiles: file('tiles.png'), map: file(`${page}.bin`), palette: ram, mapWidth: 32, widthTiles: 30, heightTiles: 20, transparentZero: page !== 'page_info' && page !== 'page_info_egg' });
+      if (page === 'page_battle_moves' || page === 'page_contest_moves') {
+        for (let y = 13 * 8; y < 20 * 8; y++) for (let x = 0; x < 10 * 8; x++) img.rgba[(y * img.width + x) * 4 + 3] = 0;
+      }
+      save('summary', `${page}.png`, img);
+    }
     // Pestañas (DrawPagination): casillas 0x40..0x5C con la paleta 1 (16 casillas de 8×8 en una fila de 2 alturas).
     const sheet = new TileSheet(file('tiles.png'));
     const line = (n: number): Rgb[] => ram.colors.slice(n * 16, n * 16 + 16) as Rgb[];
@@ -51,6 +61,26 @@ export const summaryScreenExtractor: Extractor = {
       save('summary', `tabs_${page}.png`, renderTiles(sheet, [...tabTiles, ...tabTiles.map((t) => t + 0x10)], tabTiles.length, line(palette), true));
     }
     save('summary', 'move_select.png', spriteRgba(file('move_select.png')));
+    // Modo olvidar movimiento: la ventana de POTENCIA/PRECISIÓN que se desliza sobre la columna izquierda
+    // (sPowerAccSlidingWindow: effect_battle.bin, 10×7 casillas en 0,13) y el quinto hueco de la lista
+    // (TilemapFiveMovesDisplay: filas 0, 0 y 1 de effect_cancel.bin con la paleta 3, 20×3 casillas en 10,11).
+    for (const effect of ['effect_battle', 'effect_contest']) save('summary', `${effect}.png`, composeTilemap({ tiles: file('tiles.png'), map: file(`${effect}.bin`), palette: ram, mapWidth: 10, widthTiles: 10, heightTiles: 7 }));
+    {
+      const cancel = readFileSync(file('effect_cancel.bin'));
+      const five = Buffer.alloc(60 * 2);
+      for (let i = 0; i < 20; i++) {
+        const top = cancel.readUInt16LE(i * 2) + 0x3000;
+        five.writeUInt16LE(top, i * 2);
+        five.writeUInt16LE(top, (20 + i) * 2);
+        five.writeUInt16LE(cancel.readUInt16LE((20 + i) * 2) + 0x3000, (40 + i) * 2);
+      }
+      const tmp = join(tmpdir(), 'pokejs_summary_five_moves.bin');
+      writeFileSync(tmp, five);
+      save('summary', 'five_moves.png', composeTilemap({ tiles: file('tiles.png'), map: tmp, palette: ram, mapWidth: 20, widthTiles: 20, heightTiles: 3 }));
+    }
+    // Icono de la categoría del movimiento (B_SHOW_CATEGORY_ICON): físico, especial y de estado, 16×16 cada uno.
+    const categoryIcons = join(root, 'graphics/interface/category_icons.png');
+    if (existsSync(categoryIcons)) save('summary', 'category_icons.png', spriteRgba(categoryIcons));
     // Barra de EXP (DrawExperienceProgressBar): casillas 0x62..0x6A con la paleta 2.
     save('summary', 'exp_bar.png', renderTiles(sheet, [0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a], 9, line(2), true));
     // Botones A y B de las indicaciones de arriba a la derecha (paleta 7 de las ventanas).

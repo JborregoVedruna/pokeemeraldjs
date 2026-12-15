@@ -28,12 +28,22 @@ import { CATALOG, MOVES, ROUTE_101, SPECIES } from './helpers';
 /** Registro de lo que el presentador ha mostrado (para comprobar los scripts). */
 const shown: string[] = [];
 
+/** Respuestas del renderer de prueba al aprender movimientos (sí/no y hueco elegido en la ficha). */
+const forgetAnswer = { ask: true, slot: 0 };
 const noopRenderer: IRendererPort = {
   showMessage: async (pages, { ask }) => {
     shown.push(`msg:${pages.join('|')}${ask === 'yesno' ? ' [sí/no]' : ''}`);
     return true;
   },
   closeMessage: async () => {},
+  battleMessage: async (pages) => {
+    shown.push(`battle:${pages.join('|')}`);
+  },
+  battleAsk: async (pages) => {
+    shown.push(`battle:${pages.join('|')} [sí/no]`);
+    return forgetAnswer.ask;
+  },
+  chooseMoveToForget: async () => forgetAnswer.slot,
   choose: async () => 0,
   chooseFromList: async () => -1,
   chooseQuantity: async () => 0,

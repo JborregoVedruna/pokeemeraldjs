@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import type { GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { ForgetMoveRequest, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
-import { MENU_BLOCKING_KEY } from './MenuScene';
+import { MENU_BLOCKING_KEY, chooseMoveToForget } from './MenuScene';
 import {
   text as tr,
   FRAMES_PER_TILE,
@@ -759,6 +759,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   async showMoney(amount: number | null): Promise<void> {
     this.dialog?.showMoney(amount);
+  }
+
+  /** La ficha para olvidar un movimiento (como menú encima del mapa). */
+  chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
+    return chooseMoveToForget(this.game, request);
   }
 
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {

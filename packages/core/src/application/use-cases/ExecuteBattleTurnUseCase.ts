@@ -18,6 +18,8 @@ import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import { pokedexId, pokedexIds } from '../pokemon/pokedexIds';
+import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog } from '../pokemon/MoveLearnFlow';
+import type { MoveId } from '../../domain/pokemon/Move';
 
 export type BattleTurnInput =
   | { readonly kind: 'actions'; readonly actions: readonly BattleAction[] }
@@ -70,7 +72,7 @@ export class ExecuteBattleTurnUseCase {
       : this.engine.submitReplacement(state, input.partyIndex);
     if (!result.ok) return result;
 
-    const { state: next } = result.value;
+    let next = result.value.state;
     // Al terminar: texto de derrota del entrenador, dinero ganado o perdido.
     const events = next.phase === 'finished' ? [...result.value.events, ...this.endingEvents(next), ...this.payDayEvents(next)] : result.value.events;
     this.session.battle = next;
@@ -85,12 +87,55 @@ export class ExecuteBattleTurnUseCase {
       if (next.outcome?.kind === 'win') this.audio.playMusic(next.kind === 'trainer' ? (next.sides.opponent.trainer?.victoryMusic ?? audio.trainerVictory) : audio.wildVictory);
       else if (next.outcome?.kind === 'caught') this.audio.playMusic(audio.caught);
     }
-    await this.renderer.playSequence(events);
+    // Aprender movimientos a mitad de la secuencia (BattleScript_AskToLearnMove): se para en cada aviso.
+    let start = 0;
+    for (const [i, event] of events.entries()) {
+      if (event.type !== 'battle.move_learn_prompt') continue;
+      await this.renderer.playSequence(events.slice(start, i));
+      start = i + 1;
+      next = await this.learnInBattle(next, event.pokemonUid, event.moveId);
+      this.session.battle = next;
+    }
+    await this.renderer.playSequence(events.slice(start));
     if (itemAction?.kind === 'item') await this.consumeItem(itemAction.itemId);
     await this.renderer.updateBattle(next, { inventory: this.session.requirePlayer().data.inventory });
 
     if (next.phase === 'finished') await this.finish(next);
     return ok(next);
+  }
+
+  /**
+   * Un movimiento nuevo con cuatro ya sabidos (Cmd_yesnoboxlearnmove): pregunta en el cuadro del combate, la ficha
+   * para olvidar y, si se elige uno, lo cambia en el combate y suena la fanfarria de "¡X aprendió Y!".
+   */
+  private async learnInBattle(state: BattleState, uid: PokemonUid, moveId: MoveId): Promise<BattleState> {
+    const mon = state.sides.player.party.find((p) => p.uid === uid);
+    if (!mon || mon.moves.some((m) => m.moveId === moveId)) return state;
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const move = await this.data.getMove(moveId).catch(() => null);
+    if (!move) return state;
+    const species = await this.data.getSpecies(mon.speciesId).catch(() => null);
+    const name = mon.nickname ?? species?.name.toUpperCase() ?? String(mon.speciesId);
+    const known = await Promise.all(mon.moves.map((m) => this.data.getMove(m.moveId).then((x) => x.name.toUpperCase()).catch(() => String(m.moveId))));
+    const dialog: MoveLearnDialog = {
+      message: (pages) => this.renderer.battleMessage(pages),
+      ask: (pages) => this.renderer.battleAsk(pages),
+      chooseMoveToForget: (request) => this.renderer.chooseMoveToForget(request),
+      playSe: (id) => this.audio.playSound(id.toLowerCase()),
+    };
+    const slot = await chooseMoveToReplace(
+      dialog,
+      { mon, moveId, unforgettable: config.unforgettableMoves },
+      { mon: name, move: move.name.toUpperCase(), known },
+      { style: 'battle', unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
+    );
+    if (slot === null) return state;
+    const learned = this.engine.learnMove(state, uid, moveId, slot);
+    if (!learned.ok) return state;
+    if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
+    await this.renderer.battleMessage(learnedMoveText('battle', name, move.name.toUpperCase()));
+    await this.renderer.updateBattle(learned.value.state, { inventory: this.session.requirePlayer().data.inventory });
+    return learned.value.state;
   }
 
   /** Día de Pago: al ganar se recoge el dinero esparcido (BattleScript_PayDayMoneyAndPickUpItems). */

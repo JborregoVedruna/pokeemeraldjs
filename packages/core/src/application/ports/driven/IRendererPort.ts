@@ -30,6 +30,10 @@ export interface IRendererPort extends IScriptPresenterPort {
   /** Reproduce un evento de dominio (movimiento, daño, mensaje...). */
   play(event: DomainEvent): Promise<void>;
   playSequence(events: readonly DomainEvent[]): Promise<void>;
+  /** Texto en el cuadro del combate (aprender un movimiento a mitad de combate). */
+  battleMessage(pages: readonly string[]): Promise<void>;
+  /** Pregunta sí/no del combate (la última página lleva el cuadro SÍ/NO). */
+  battleAsk(pages: readonly string[]): Promise<boolean>;
   fadeOut(durationMs: number): Promise<void>;
   fadeIn(durationMs: number): Promise<void>;
 }

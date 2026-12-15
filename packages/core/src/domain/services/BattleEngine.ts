@@ -1,3 +1,5 @@
+import type { PokemonUid } from '../pokemon/PokemonInstance';
+import type { MoveId } from '../pokemon/Move';
 import type { Result } from '../../shared/Result';
 import type { BattleAction, BattleFormat, BattleKind, BattleState } from '../battle/BattleTypes';
 import type { WeatherState } from '../battle/Weather';
@@ -42,4 +44,9 @@ export interface BattleEngine {
   submitActions(state: BattleState, actions: readonly BattleAction[]): Result<BattleTransition>;
   /** Sustituye a un Pokémon debilitado (fase awaiting_replacement). */
   submitReplacement(state: BattleState, partyIndex: number): Result<BattleTransition>;
+  /**
+   * Aprende un movimiento al subir de nivel (tras battle.move_learn_prompt) olvidando el del hueco `slot`
+   * (Cmd_yesnoboxlearnmove: el nuevo con todos sus PP). Vale en cualquier fase, también al acabar el combate.
+   */
+  learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition>;
 }

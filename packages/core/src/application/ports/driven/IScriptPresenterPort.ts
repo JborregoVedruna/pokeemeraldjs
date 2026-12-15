@@ -1,3 +1,4 @@
+import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
 import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
@@ -233,6 +234,11 @@ export interface IScriptPresenterPort {
    * (vacío si se deja en blanco o se cancela).
    */
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string>;
+  /**
+   * Ficha del Pokémon en modo olvidar movimiento (SUMMARY_MODE_SELECT_MOVE): sus cuatro movimientos y el nuevo en
+   * el quinto hueco; devuelve el hueco elegido (0..3) o MAX_MOVES (4) si sale con B o elige el nuevo.
+   */
+  chooseMoveToForget(request: ForgetMoveRequest): Promise<number>;
   moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void>;
   /** Muestra/oculta un objeto; para mostrar uno que no existía hace falta su evento. */
   setObjectVisible(target: number, visible: boolean, event: MapObjectEvent | null): Promise<void>;

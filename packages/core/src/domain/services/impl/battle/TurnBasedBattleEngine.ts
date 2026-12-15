@@ -8,7 +8,7 @@ import { adjustFriendship, itemFriendship } from '../../../pokemon/Friendship';
 import { calculateStats } from '../../../mechanics/StatCalculator';
 import { applyStatStage } from '../../../mechanics/StatStages';
 import type { Item } from '../../../items/Item';
-import { maxPp, type Move, type MoveSlot } from '../../../pokemon/Move';
+import { maxPp, type Move, type MoveId, type MoveSlot } from '../../../pokemon/Move';
 import { MAX_MOVES, type PokemonData, type PokemonUid } from '../../../pokemon/PokemonInstance';
 import type { BattleEngine, BattleSetup, BattleTransition } from '../../BattleEngine';
 import type { DamageCalculator } from '../../DamageCalculator';
@@ -311,6 +311,24 @@ export class TurnBasedBattleEngine implements BattleEngine {
       return ok({ state: draft.toState(), events: draft.events });
     }
     this.awaitActions(draft);
+    return ok({ state: draft.toState(), events: draft.events });
+  }
+
+  learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition> {
+    const draft = new BattleDraft(state);
+    const mon = draft.pokemonByUid('player', uid);
+    const move = this.catalog.moves.get(moveId);
+    if (!mon || !move || slot < 0 || slot >= MAX_MOVES || !mon.moves[slot]) return err(domainError('battle.invalid_move_learn', 'No se puede aprender ahí'));
+    const learned: MoveSlot = { moveId, pp: maxPp(move, 0), ppUps: 0 };
+    // Transformado o con Mimético (MOVE_IS_PERMANENT): lo aprende su forma de verdad, que vuelve al retirarse.
+    const key = `original:player:${uid}`;
+    const original = draft.field[key];
+    if (typeof original === 'string') {
+      const saved = JSON.parse(original) as { moves: MoveSlot[] };
+      draft.setField(key, JSON.stringify({ ...saved, moves: saved.moves.map((m, i) => (i === slot ? learned : m)) }));
+    } else {
+      draft.updatePokemon('player', uid, { moves: mon.moves.map((m, i) => (i === slot ? learned : m)) });
+    }
     return ok({ state: draft.toState(), events: draft.events });
   }
 
