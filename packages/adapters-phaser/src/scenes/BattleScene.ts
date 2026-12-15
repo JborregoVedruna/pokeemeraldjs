@@ -1,3 +1,5 @@
+import { BATTLE_ANIMS_KEY, loadMoveAnimation, playMoveAnimation, type BattleAnimData } from '../battle/MoveAnimation';
+import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
 import {
   type IAudioPort,
@@ -142,6 +144,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     let pending = 0;
     if (!this.cache.json.exists(BATTLE_UI_KEY)) {
       this.load.json(BATTLE_UI_KEY, '../data/battle_interface.json');
+      pending++;
+    }
+    if (!this.cache.json.exists(BATTLE_ANIMS_KEY)) {
+      this.load.json(BATTLE_ANIMS_KEY, '../data/battle_anims.json');
       pending++;
     }
     for (const name of BATTLE_IMAGES)
@@ -290,7 +296,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'battle.move_used': {
         const move = this.catalog?.moves.get(event.moveId);
         await this.say(tr('battle.used_move', { Pokemon: this.who(event.user), move: move?.name ?? event.moveId }));
-        return this.lunge(event.user);
+        // ESCENA DE COMBATE: con las animaciones desactivadas no se anima el movimiento (solo el texto y el daño).
+        if (!getOptions().battleScene) return;
+        return this.animateMove(event.user, event.targets[0] ?? null, String(event.moveId));
       }
       case 'battle.move_missed':
         return this.say(tr('battle.attack_missed', { Pokemon: this.who(event.user) }));
@@ -931,6 +939,28 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     sprite.destroy();
     this.sprites.delete(key);
     this.hud(ref)?.hide();
+  }
+
+  /** La animación del movimiento (battle/MoveAnimation.ts) con sus sprites y sonidos del original. */
+  private async animateMove(user: BattlerRef, target: BattlerRef | null, moveId: string): Promise<void> {
+    const data = this.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
+    const anim = data?.moves[moveId];
+    if (!data || !anim) return this.lunge(user);
+    await loadMoveAnimation(this, data, moveId);
+    const move = this.catalog?.moves.get(moveId as never);
+    const self = !target || (target.side === user.side && target.slot === user.slot) || move?.category === 'status' && target.side === user.side;
+    await playMoveAnimation(anim, {
+      scene: this,
+      user: this.sprites.get(keyOf(user)) ?? null,
+      target: target ? this.sprites.get(keyOf(target)) ?? null : null,
+      userSide: user.side,
+      contact: !!move?.flags.makesContact || move?.category === 'physical',
+      self,
+      playSound: (id) => this.audio()?.playSound(id),
+      tween: (config) => this.tween(config),
+      wait: (ms) => this.wait(ms),
+      depth: 5,
+    });
   }
 
   private async lunge(ref: BattlerRef): Promise<void> {

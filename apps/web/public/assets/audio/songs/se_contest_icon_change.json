@@ -1,0 +1,59 @@
+{
+  "id": "se_contest_icon_change",
+  "voicegroup": "rs_sfx_2",
+  "volume": 110,
+  "priority": 5,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      400000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 6,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        5,
+        12
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        3,
+        64
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        67,
+        112,
+        2
+      ],
+      [
+        4,
+        0,
+        79,
+        64,
+        2
+      ]
+    ]
+  ]
+}

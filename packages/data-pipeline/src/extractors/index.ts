@@ -32,6 +32,7 @@ import { pokemonStorageExtractor } from './pokemonStorage';
 import { optionMenuExtractor } from './optionMenu';
 import { flyMapExtractor } from './flyMap';
 import { mailExtractor } from './mail';
+import { battleAnimsExtractor } from './battleAnims';
 
 /**
  * Orden relevante: los mapas declaran las especies de sus encuentros,
@@ -62,6 +63,8 @@ export const EXTRACTORS: readonly Extractor[] = [
   optionMenuExtractor,
   flyMapExtractor,
   mailExtractor,
+  // Después de los movimientos y antes del audio (sus efectos de sonido).
+  battleAnimsExtractor,
   introExtractor,
   itemsExtractor,
   berriesExtractor,
