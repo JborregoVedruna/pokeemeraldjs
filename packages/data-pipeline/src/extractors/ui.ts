@@ -93,8 +93,26 @@ export const uiExtractor: Extractor = {
     const arrow = join(root, 'graphics/fonts/down_arrow.png');
     if (existsSync(arrow)) save('down_arrow.png', spriteRgba(arrow));
 
+    // Iconos de botones de los textos ({A_BUTTON}, {DPAD_NONE}… = F8 xx en charmap.txt): sKeypadIcons de text.c
+    // (casilla de 8×8 en una hoja de 16 casillas de ancho, ancho y alto) sobre keypad_icons.png.
+    const keypadIcons: Record<string, { x: number; y: number; width: number; height: number }> = {};
+    const keypadFile = join(root, 'graphics/fonts/keypad_icons.png');
+    if (existsSync(keypadFile)) {
+      save('keypad_icons.png', spriteRgba(keypadFile));
+      const table = /sKeypadIcons\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/text.c'))?.[1] ?? '';
+      for (const line of source.read('charmap.txt').split('\n')) {
+        const m = /^([A-Z_0-9]+)\s*=\s*F8\s+[0-9A-F]{2}\s*$/.exec(line.trim());
+        if (!m?.[1]) continue;
+        const entry = new RegExp(`\\[CHAR_${m[1]}\\]\\s*=\\s*\\{\\s*(\\w+),\\s*(\\d+),\\s*(\\d+)\\s*\\}`).exec(table);
+        if (!entry) continue;
+        const tile = Number(entry[1]);
+        keypadIcons[m[1]] = { x: (tile % 16) * 8, y: Math.floor(tile / 16) * 8, width: Number(entry[2]), height: Number(entry[3]) };
+      }
+      if (Object.keys(keypadIcons).length === 0) warnings.push('Sin iconos de botones (sKeypadIcons)');
+    }
+
     const std = loadPalette(join(root, 'graphics/interface/std_menu.pal')).map(([r, g, b]) => (r << 16) | (g << 8) | b);
-    const data = { charmap, named, fonts, frames, stdPalette: std };
+    const data = { charmap, named, fonts, frames, stdPalette: std, keypadIcons };
     const out = join(ctx.dataDir, 'ui.json');
     writeJson(out, data);
     outputs.push(out);

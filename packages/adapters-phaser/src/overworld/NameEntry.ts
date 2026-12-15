@@ -3,6 +3,8 @@ import type { GameApplication } from '@pokejs/core';
 import { DEPTH, REGISTRY_KEYS, SCREEN_WIDTH } from '../constants';
 import type { PadButton } from '../input/VirtualPad';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { measureText } from '../gba/GbaFonts';
+import { keyboardRowLayout } from './namingLayout';
 
 /** Para quién es la pantalla (las plantillas de naming_screen.c). */
 export type NamingKind = 'player' | 'box' | 'mon' | 'walda' | 'code' | 'rival';
@@ -52,8 +54,11 @@ const NEXT_LABEL: Readonly<Record<string, string>> = { upper: 'lower', lower: 'o
 const BUTTON_ROW = [0, 1, 1, 2] as const;
 /** Colores de los textos (naming_screen.c): teclas blancas con sombra gris oscura, entrada y título en gris. */
 const KEY_COLORS: TextColors = { fg: 0xffffff, shadow: 0x626262 };
-/** Glifos de los textos de control ({A_BUTTON}…). */
-const GLYPHS: Readonly<Record<string, string>> = { DPAD_NONE: '✚', A_BUTTON: 'Ⓐ', B_BUTTON: 'Ⓑ', START_BUTTON: 'START', SELECT_BUTTON: 'SELECT' };
+/** WIN_KB_PAGE_1/2: la ventana de las teclas empieza en la casilla (3, 10). */
+const KEYS_X = 3 * 8;
+const KEYS_Y = 10 * 8;
+/** El cursor es de 16×16 (sOam_16x16) con el origen en el centro; cursor.png trae más filas debajo. */
+const CURSOR_SIZE = 16;
 
 /**
  * Pantalla de nombre del original (naming_screen.c): el fondo y los tres teclados (MAYÚSCULAS, minúsculas,
@@ -126,14 +131,14 @@ export class NameEntry {
     this.pageButton = img('page_swap_button_lower', s.pageSwapButton.x, s.pageSwapButton.y, depth + 2);
     this.pageLabel = add(scene.add.image(s.pageSwapLabel.x - 12, s.pageSwapLabel.y - 4, KEY('page_swap_lower')).setOrigin(0).setCrop(0, 0, 24, 8).setScrollFactor(0).setDepth(depth + 3));
     this.buttons.push(this.pageButton, img('back_button', s.backButton.x, s.backButton.y), img('ok_button', s.okButton.x, s.okButton.y));
-    this.cursor = add(scene.add.image(0, 0, KEY('cursor')).setCrop(0, 0, 16, 16).setScrollFactor(0).setDepth(depth + 4));
+    // Origen arriba a la izquierda: con el recorte, el centro de la imagen entera (16×24) lo subiría 4 px.
+    this.cursor = add(scene.add.image(0, 0, KEY('cursor')).setOrigin(0).setCrop(0, 0, CURSOR_SIZE, CURSOR_SIZE).setScrollFactor(0).setDepth(depth + 4));
     // Título (WIN_TEXT_ENTRY_BOX en la casilla 8,4) y controles (WIN_BANNER).
     const title = (this.texts[template?.title ?? ''] ?? '').replace(/\{STR_VAR_1\}/g, target.speciesName ?? '');
     add(new GbaText(scene, 64 + 8, 32 + 1, title, { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 2));
-    const controls = (this.texts['controls'] ?? '').replace(/\{(\w+)\}/g, (_m, code: string) => GLYPHS[code] ?? '');
-    // WIN_BANNER: FONT_SMALL en blanco con sombra gris oscura, alineado a la derecha.
-    const banner = add(new GbaText(scene, 0, 2, controls, { font: 'small', colors: KEY_COLORS }).setScrollFactor(0).setDepth(depth + 2));
-    banner.setX(SCREEN_WIDTH - 4 - banner.width);
+    // PrintControls: WIN_BANNER (casilla 0,0), FONT_SMALL en (2, 1), blanco con sombra gris oscura; los
+    // {DPAD_NONE}, {A_BUTTON} y {B_BUTTON} son los iconos de botones del texto (GbaText).
+    add(new GbaText(scene, 2, 1, this.texts['controls'] ?? '', { font: 'small', colors: KEY_COLORS }).setScrollFactor(0).setDepth(depth + 2));
     // Icono de quien se nombra (sIconFunctions) y, si es un Pokémon, su sexo al final de la entrada.
     if (target.iconPath && scene.textures.exists(`naming:icon:${target.iconPath}`)) {
       add(scene.add.sprite(s.icon.x, s.icon.y, `naming:icon:${target.iconPath}`, 0).setScrollFactor(0).setDepth(depth + 2));
@@ -202,20 +207,31 @@ export class NameEntry {
     return this.data.keyboard[this.page] ?? { rows: [], columns: 8, columnX: [] };
   }
 
-  /** Las teclas de la página actual (sNamingScreenKeyboardText): cada una centrada en su columna. */
+  /**
+   * Las teclas de la página actual (PrintKeyboardKeys): cada fila es un texto de sNamingScreenKeyboardText en
+   * (0, fila × 16 + 1) de la ventana, y sus {CLEAR n} avanzan n píxeles tras cada letra (que avanza su ancho).
+   */
   private drawKeyboard(): void {
     for (const t of this.keyLabels) t.destroy();
     this.keyLabels.length = 0;
     this.keyboardImage.setTexture(KEY(`keyboard_${this.page}`));
     const { rows, columnX, columns } = this.layout();
     const s = this.data.sprites;
+    const label = (ch: string, x: number, y: number): void => {
+      const t = new GbaText(this.scene, x, y, ch, { colors: KEY_COLORS }).setScrollFactor(0).setDepth(DEPTH.ui + 22);
+      this.keyLabels.push(t);
+      this.objects.push(t);
+    };
     rows.forEach((row, r) => {
+      const y = KEYS_Y + r * 16 + 1;
+      const text = this.texts[`keyboard_${this.page}_${r}`];
+      if (text !== undefined) {
+        for (const key of keyboardRowLayout(text, (ch) => measureText('normal', ch))) if (key.ch !== ' ') label(key.ch, KEYS_X + key.x, y);
+        return;
+      }
+      // Sin el texto del original: cada tecla centrada en su columna.
       [...row].slice(0, columns).forEach((ch, c) => {
-        if (ch === ' ') return;
-        const t = new GbaText(this.scene, 0, s.cursor.y + r * 16 - 7, ch, { colors: KEY_COLORS }).setScrollFactor(0).setDepth(DEPTH.ui + 22);
-        t.setX((columnX[c] ?? 0) + s.cursor.x - Math.floor(t.width / 2));
-        this.keyLabels.push(t);
-        this.objects.push(t);
+        if (ch !== ' ') label(ch, (columnX[c] ?? 0) + s.cursor.x - Math.floor(measureText('normal', ch) / 2), y);
       });
     });
     const next = NEXT_LABEL[this.page] ?? 'lower';
@@ -275,7 +291,9 @@ export class NameEntry {
     // En la columna de botones el cursor se esconde y el botón destella.
     const onButtons = this.x === columns;
     this.cursor.setVisible(!onButtons);
-    if (!onButtons) this.cursor.setPosition((columnX[this.x] ?? 0) + s.cursor.x, s.cursor.y + this.y * 16).setAlpha(this.flash < 16 ? 1 : 0.6);
+    // SetCursorPos: el centro en (sPageColumnXPos + 38, fila × 16 + 88).
+    const half = CURSOR_SIZE / 2;
+    if (!onButtons) this.cursor.setPosition((columnX[this.x] ?? 0) + s.cursor.x - half, s.cursor.y + this.y * 16 - half).setAlpha(this.flash < 16 ? 1 : 0.6);
     this.buttons.forEach((b, i) => {
       const selected = onButtons && (BUTTON_ROW[this.y] ?? 0) === i;
       // Task_UpdateButtonFlash: el botón elegido se aclara y oscurece.
@@ -284,3 +302,4 @@ export class NameEntry {
     });
   }
 }
+

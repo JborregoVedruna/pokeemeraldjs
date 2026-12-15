@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { fontHeight, fontKey, gbaUiReady, measureText, toFontText, wrapText, type GbaFontId } from './GbaFonts';
+import { KEYPAD_TEXTURE, fontHeight, fontKey, gbaUiReady, keypadIconOf, measureText, toFontText, wrapText, type GbaFontId } from './GbaFonts';
 
 /** Colores de un texto del original: la letra y su sombra (el fondo lo pone la ventana). */
 export interface TextColors {
@@ -52,6 +52,8 @@ export class GbaText extends Phaser.GameObjects.Container {
   private oy = 0;
   private textWidth = 0;
   private textHeight = 0;
+  /** Iconos de botones ({A_BUTTON}…) colocados sobre sus huecos, con su posición dentro del texto. */
+  private icons: { image: Phaser.GameObjects.Image; x: number; y: number }[] = [];
 
   constructor(scene: Phaser.Scene, x: number, y: number, value: string, style: GbaTextStyle = {}) {
     super(scene, x, y);
@@ -88,6 +90,7 @@ export class GbaText extends Phaser.GameObjects.Container {
       else if (this.align === 'right') layer.setRightAlign();
       layer.setText(lines);
     }
+    this.placeIcons(lines, lineHeight);
     this.layout();
     return this;
   }
@@ -128,6 +131,28 @@ export class GbaText extends Phaser.GameObjects.Container {
     const dy = -Math.round(this.textHeight * this.oy);
     this.shadowLayer.setPosition(dx, dy);
     this.fgLayer.setPosition(dx, dy);
+    for (const icon of this.icons) icon.image.setPosition(dx + icon.x, dy + icon.y);
+  }
+
+  /** DrawKeypadIcon: cada icono se dibuja con sus colores (sin teñir) arriba del renglón, donde va su hueco. */
+  private placeIcons(lines: readonly string[], lineHeight: number): void {
+    for (const icon of this.icons) icon.image.destroy();
+    this.icons = [];
+    if (!this.scene.textures.exists(KEYPAD_TEXTURE)) return;
+    lines.forEach((line, row) => {
+      const width = measureText(this.font, line);
+      const start = this.align === 'center' ? Math.floor((this.textWidth - width) / 2) : this.align === 'right' ? this.textWidth - width : 0;
+      let x = start;
+      for (const ch of line) {
+        const icon = keypadIconOf(ch);
+        if (icon) {
+          const image = this.scene.make.image({ x: 0, y: 0, key: KEYPAD_TEXTURE, frame: icon.name }, false).setOrigin(0);
+          this.add(image);
+          this.icons.push({ image, x, y: row * lineHeight });
+        }
+        x += measureText(this.font, ch);
+      }
+    });
   }
 
   private applyColors(): void {

@@ -949,6 +949,14 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   estado, objetos X, Directo, Protección X) y elige a quién sacar por tipos; se retira si no puede hacer nada. Desde la
   mochila del jugador se usan también Restaurar Todo, Éter/Elixir (eligiendo movimiento), Ceniza Sagrada, objetos X,
   Muñeco Poké… Las habilidades que cambian de forma (Modo Daruma, Banco, Disfraz…) son de la FASE 24.
+- **Tanda 5 — pantalla de nombre** (`overworld/NameEntry.ts`): el cursor rojo se coloca como `SetCursorPos` (centro
+  en `sPageColumnXPos + 38`, `fila × 16 + 88`; antes salía 4 px arriba porque `cursor.png` mide 16×24 y se recortaba
+  con el origen en el centro de la imagen entera); las teclas se escriben con los textos del original
+  (`gText_NamingScreenKeyboard_*` con sus `{CLEAR n}`, en `naming_screen-en.json`, `namingLayout.ts`); y la cabecera
+  ✚MOVE ⒶOK ⒷBACK va a la izquierda en (2, 1) como `PrintControls`. **Iconos de botones en todos los textos**:
+  `{A_BUTTON}`, `{B_BUTTON}`, `{L_BUTTON}`, `{START_BUTTON}`, `{DPAD_*}`… (`CHAR_KEYPAD_ICON`) ya no salen como
+  "?": el pipeline exporta `ui/keypad_icons.png` y `ui.json → keypadIcons` (`sKeypadIcons` de `text.c`) y `GbaText`
+  los dibuja con sus colores sobre un hueco de su ancho. Test: `adapters-phaser/test/namingScreen.test.ts`.
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

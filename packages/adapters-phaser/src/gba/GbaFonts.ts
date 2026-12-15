@@ -10,16 +10,33 @@ export interface GbaUiData {
   readonly fonts: Readonly<Record<string, { readonly height: number; readonly widths: readonly number[] }>>;
   readonly frames: readonly number[];
   readonly stdPalette: readonly number[];
+  /** Iconos de botones de los textos ({A_BUTTON}, {DPAD_NONE}…): su recuadro en ui/keypad_icons.png. */
+  readonly keypadIcons?: Readonly<Record<string, KeypadIcon>>;
 }
+
+/** Un icono de botón (sKeypadIcons de text.c). */
+export interface KeypadIcon {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Textura de los iconos de botones; cada icono es un fotograma con su nombre (A_BUTTON…). */
+export const KEYPAD_TEXTURE = 'gba:keypad_icons';
 
 export const UI_DATA_KEY = 'gba:ui';
 const FONT_IDS: readonly GbaFontId[] = ['normal', 'short', 'small', 'narrow', 'small_narrow', 'short_narrow'];
 
 /** Primer carácter de uso privado: U+E000 + n es el glifo n del original (los especiales como {LV} o {PK}). */
 export const GLYPH_BASE = 0xe000;
+/** U+E400 + n es el icono de botón n (CHAR_KEYPAD_ICON): en la fuente ocupa su ancho y GbaText pone encima el icono. */
+export const KEYPAD_BASE = 0xe400;
 
 let ui: GbaUiData | null = null;
 const glyphOf = new Map<string, number>();
+/** Nombres de los iconos de botones en orden (el índice n es el carácter KEYPAD_BASE + n). */
+let keypadNames: string[] = [];
 
 /** Encola lo necesario para las ventanas y los textos del original (fuentes, marcos, datos). */
 export const preloadGbaUi = (load: Phaser.Loader.LoaderPlugin): void => {
@@ -28,6 +45,7 @@ export const preloadGbaUi = (load: Phaser.Loader.LoaderPlugin): void => {
   for (let n = 1; n <= 20; n++) load.image(`gba:frame:${n}`, `ui/frame_${n}.png`);
   load.image('gba:message_box', 'ui/message_box.png');
   load.image('gba:down_arrow', 'ui/down_arrow.png');
+  load.image(KEYPAD_TEXTURE, 'ui/keypad_icons.png');
   load.spritesheet('gba:scroll_indicator', 'ui/scroll_indicator.png', { frameWidth: 16, frameHeight: 16 });
   load.image('gba:money_label', 'shop/money_label.png');
 };
@@ -44,6 +62,12 @@ export const installGbaUi = (game: Phaser.Game): void => {
   // Las comillas ASCII usan la comilla de cierre (como CHAR_DBL_QUOTE_RIGHT en las pulgadas).
   const dq = ui.charmap['”'];
   if (dq !== undefined && !glyphOf.has('"')) glyphOf.set('"', dq);
+  keypadNames = Object.keys(ui.keypadIcons ?? {});
+  const keypad = game.textures.exists(KEYPAD_TEXTURE) ? game.textures.get(KEYPAD_TEXTURE) : null;
+  for (const name of keypadNames) {
+    const icon = ui.keypadIcons?.[name];
+    if (keypad && icon && !keypad.has(name)) keypad.add(name, 0, icon.x, icon.y, icon.width, icon.height);
+  }
   for (const id of FONT_IDS) {
     const font = ui.fonts[id];
     if (!font) continue;
@@ -68,6 +92,13 @@ export const installGbaUi = (game: Phaser.Game): void => {
       };
       for (const [ch, g] of glyphOf) addGlyph(ch.codePointAt(0) ?? 0, g);
       for (let g = 0; g < font.widths.length; g++) addGlyph(GLYPH_BASE + g, g);
+      // Los iconos de botones: un hueco transparente (el glifo del espacio) del ancho del icono.
+      const space = glyphOf.get(' ') ?? 0;
+      keypadNames.forEach((name, i) => {
+        addGlyph(KEYPAD_BASE + i, space);
+        const c = chars[KEYPAD_BASE + i] as { xAdvance: number };
+        c.xAdvance = ui?.keypadIcons?.[name]?.width ?? 8;
+      });
       // Phaser busca los fotogramas por letra al dibujar en WebGL: se crean sobre la textura.
       for (const [code, c] of Object.entries(chars) as [string, { x: number; y: number; width: number; height: number; u0: number; v0: number; u1: number; v1: number }][]) {
         const frame = texture.add(String.fromCodePoint(Number(code)), 0, c.x, c.y, c.width, c.height);
@@ -94,6 +125,8 @@ export const fontHeight = (id: GbaFontId): number => ui?.fonts[id]?.height ?? 16
 export const toFontText = (raw: string): string =>
   raw
     .replace(/\{([A-Z_0-9]+)\}/g, (m, name: string) => {
+      const icon = keypadNames.indexOf(name);
+      if (icon >= 0) return String.fromCodePoint(KEYPAD_BASE + icon);
       const bytes = ui?.named[name];
       return bytes ? bytes.map((b) => String.fromCodePoint(GLYPH_BASE + b)).join('') : m;
     })
@@ -106,6 +139,10 @@ export const measureText = (font: GbaFontId, line: string): number => {
   let w = 0;
   for (const ch of toFontText(line)) {
     const cp = ch.codePointAt(0) ?? 0;
+    if (cp >= KEYPAD_BASE) {
+      w += keypadIconOf(ch)?.icon.width ?? 0;
+      continue;
+    }
     const glyph = cp >= GLYPH_BASE ? cp - GLYPH_BASE : glyphOf.get(ch);
     w += glyph === undefined ? 6 : widths[glyph] ?? 0;
   }
@@ -127,4 +164,12 @@ export const wrapText = (font: GbaFontId, value: string, width: number): string 
     out.push(line);
   }
   return out.join('\n');
+};
+
+/** El icono de botón que representa un carácter de toFontText (o null si es una letra normal). */
+export const keypadIconOf = (ch: string): { readonly name: string; readonly icon: KeypadIcon } | null => {
+  const n = (ch.codePointAt(0) ?? 0) - KEYPAD_BASE;
+  const name = n >= 0 ? keypadNames[n] : undefined;
+  const icon = name ? ui?.keypadIcons?.[name] : undefined;
+  return name && icon ? { name, icon } : null;
 };

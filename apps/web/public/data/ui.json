@@ -5828,5 +5828,85 @@
     0,
     0,
     0
-  ]
+  ],
+  "keypadIcons": {
+    "A_BUTTON": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 12
+    },
+    "B_BUTTON": {
+      "x": 8,
+      "y": 0,
+      "width": 8,
+      "height": 12
+    },
+    "L_BUTTON": {
+      "x": 16,
+      "y": 0,
+      "width": 16,
+      "height": 12
+    },
+    "R_BUTTON": {
+      "x": 32,
+      "y": 0,
+      "width": 16,
+      "height": 12
+    },
+    "START_BUTTON": {
+      "x": 48,
+      "y": 0,
+      "width": 24,
+      "height": 12
+    },
+    "SELECT_BUTTON": {
+      "x": 72,
+      "y": 0,
+      "width": 24,
+      "height": 12
+    },
+    "DPAD_UP": {
+      "x": 96,
+      "y": 0,
+      "width": 8,
+      "height": 12
+    },
+    "DPAD_DOWN": {
+      "x": 104,
+      "y": 0,
+      "width": 8,
+      "height": 12
+    },
+    "DPAD_LEFT": {
+      "x": 112,
+      "y": 0,
+      "width": 8,
+      "height": 12
+    },
+    "DPAD_RIGHT": {
+      "x": 120,
+      "y": 0,
+      "width": 8,
+      "height": 12
+    },
+    "DPAD_UPDOWN": {
+      "x": 0,
+      "y": 16,
+      "width": 8,
+      "height": 12
+    },
+    "DPAD_LEFTRIGHT": {
+      "x": 8,
+      "y": 16,
+      "width": 8,
+      "height": 12
+    },
+    "DPAD_NONE": {
+      "x": 16,
+      "y": 16,
+      "width": 8,
+      "height": 12
+    }
+  }
 }

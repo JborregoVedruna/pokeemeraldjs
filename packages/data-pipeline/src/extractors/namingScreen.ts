@@ -99,6 +99,20 @@ export const namingScreenExtractor: Extractor = {
       };
     }
     texts['controls'] = /sText_MoveOkBack\[\]\s*=\s*_\("([^"]*)"\)/.exec(c)?.[1] ?? '';
+    // Lo que se escribe en cada fila del teclado (sNamingScreenKeyboardText → text_input_strings.c), con sus
+    // {CLEAR n}: dicen dónde va cada tecla y dependen del idioma, por eso van en el -en.json.
+    // (La declaración adelantada no lleva '=': se busca la definición.)
+    const keyText = /sNamingScreenKeyboardText\[KBPAGE_COUNT\]\[KBROW_COUNT\]\s*=\s*\{([\s\S]*?)\n\};/.exec(c)?.[1] ?? '';
+    if (!keyText) warnings.push('Sin sNamingScreenKeyboardText');
+    const inputStrings = source.read('src/text_input_strings.c');
+    for (const page of PAGES) {
+      const symbols = [...sub(keyText, KEYBOARD_OF[page]).matchAll(/(gText_\w+)/g)].map((m) => m[1] ?? '');
+      symbols.forEach((symbol, row) => {
+        const text = new RegExp(`${symbol}\\[\\]\\s*=\\s*_\\("([^"]*)"\\)`).exec(inputStrings)?.[1];
+        if (text === undefined) warnings.push(`Sin texto de teclado ${symbol}`);
+        else texts[`keyboard_${page}_${row}`] = text;
+      });
+    }
     const data = {
       pages: ['upper', 'lower', 'symbols'],
       keyboard,
