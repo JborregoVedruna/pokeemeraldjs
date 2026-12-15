@@ -1,3 +1,4 @@
+import { EMPTY_INTERVIEWERS } from '../../domain/tv/Interviewers';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { newRotatingNpc } from '../../domain/npc/RotatingNpc';
@@ -108,7 +109,8 @@ export class EasyChatFlow {
     const types = config.easyChat.types;
     // La canción del bardo del personaje que cambia de papel (EASY_CHAT_TYPE_BARD_SONG) también se escribe aquí.
     const bard = type === config.rotatingNpc.bardSongType && config.rotatingNpc.bardSongType >= 0;
-    const known = type === types.profile || type === types.trendyPhrase || type === types.questionnaire || bard;
+    const interview = config.interviewers !== undefined && type === config.interviewers.easyChatType;
+    const known = type === types.profile || type === types.trendyPhrase || type === types.questionnaire || bard || interview;
     if (!screen || !known) return { temps: { VAR_RESULT: 0 }, strVars: {}, messageOpen: false };
     let player = this.session.requirePlayer();
     const saved = type === types.profile ? player.data.easyChat?.profile
@@ -122,7 +124,11 @@ export class EasyChatFlow {
     player = this.session.requirePlayer();
     const temps: Record<string, number> = { VAR_RESULT: 1 };
     const strVars: Record<number, string> = {};
-    if (bard) {
+    if (interview) {
+      // La frase de la entrevista (gabbyAndTyData.quote): una palabra.
+      const state = player.data.interviewers ?? EMPTY_INTERVIEWERS;
+      player = player.with({ interviewers: { ...state, quote: words[0] ?? EC_EMPTY_WORD } });
+    } else if (bard) {
       const man = player.data.rotatingNpc ?? newRotatingNpc(player.data.trainerId, config.rotatingNpc);
       player = player.with({ rotatingNpc: { ...man, newLyrics: words } });
     } else if (type === types.profile) {

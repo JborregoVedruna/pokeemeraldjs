@@ -1,3 +1,4 @@
+import type { BattleSummary } from '../../domain/tv/Interviewers';
 import type { BattleState } from '../../domain/battle/BattleTypes';
 import { battleEnvironment, type BattleEnvironment } from '../../domain/battle/BattleEnvironment';
 import type { GameMenu } from '../../domain/events/DomainEvent';
@@ -49,6 +50,8 @@ export class GameSession {
   lastBattleOutcome: string | null = null;
   /** OPCIONES > ESTILO DE COMBATE: CAMBIO pregunta si cambiar cuando el rival saca a otro; FIJO, no. */
   battleStyle: 'shift' | 'set' = 'shift';
+  /** Cómo fue el último combate (gBattleResults): lo que preguntan los reporteros de la televisión. */
+  battleSummary: BattleSummary | null = null;
   /** Índices del equipo elegidos para un combate con pareja (ChooseHalfPartyForBattle), en orden; null = sin elegir. */
   halfParty: readonly number[] | null = null;
   /** Mapa del que se vino por el último warp (gLastUsedWarp). */

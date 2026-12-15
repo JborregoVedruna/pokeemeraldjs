@@ -302,6 +302,11 @@ export interface GameConfig {
   readonly trainerCard: { readonly starFlags: readonly string[] };
   /** Teleférico: a dónde llega subiendo (VAR_0x8004 = 0) y bajando. */
   readonly cableCar?: { readonly up: { readonly map: string; readonly x: number; readonly y: number }; readonly down: { readonly map: string; readonly x: number; readonly y: number } };
+  /**
+   * Reporteros de la televisión (Gabby y Ty): los local id (LOCALID_*) de los dos según el número de entrevista y la
+   * pantalla del sistema de frases de la entrevista.
+   */
+  readonly interviewers?: { readonly localIds: Readonly<Record<string, readonly [string, string]>>; readonly easyChatType: number };
   /** Cartas y BUZÓN (sin esto, no hay cartas). */
   readonly mail?: MailConfig;
   /** Revanchas de entrenadores (gRematchTable) y las llamadas del MATCH CALL (sin tabla, no hay revanchas). */

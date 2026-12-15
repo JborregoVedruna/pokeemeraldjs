@@ -77,6 +77,7 @@ export class ExecuteBattleTurnUseCase {
     if (!result.ok) return result;
 
     let next = result.value.state;
+    this.trackSummary(state, result.value.events);
     // Al terminar: texto de derrota del entrenador, dinero ganado o perdido.
     const events = next.phase === 'finished' ? [...result.value.events, ...this.endingEvents(next), ...this.payDayEvents(next)] : result.value.events;
     this.session.battle = next;
@@ -152,6 +153,27 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.battleMessage(textPages('STRINGID_PKMNREVIVEDREADYTOFIGHT', { B_BUFF1: mon?.nickname ?? species?.name.toUpperCase() ?? '' }));
     await this.renderer.updateBattle(revived.value.state, { inventory: this.session.requirePlayer().data.inventory });
     return revived.value.state;
+  }
+
+  /** gBattleResults: los dos primeros que salieron, el último movimiento y qué pasó (para los reporteros de la TV). */
+  private trackSummary(state: BattleState, events: readonly DomainEvent[]): void {
+    const speciesOf = (uid: PokemonUid | undefined): string | null => (uid ? String(state.sides.player.party.find((p) => p.uid === uid)?.speciesId ?? '') || null : null);
+    let s = this.session.battleSummary?.battleId === String(state.id) ? this.session.battleSummary : {
+      battleId: String(state.id), mon1: speciesOf(state.sides.player.active[0]?.pokemonUid), mon2: null, lastMove: null,
+      damaged: false, fainted: false, healed: false, threwBall: false,
+    };
+    for (const e of events) {
+      if (e.type === 'battle.pokemon_sent_out' && e.at.side === 'player') {
+        const species = String(e.pokemon.speciesId);
+        if (!s.mon1) s = { ...s, mon1: species };
+        else if (!s.mon2 && species !== s.mon1) s = { ...s, mon2: species };
+      } else if (e.type === 'battle.move_used' && e.user.side === 'player') s = { ...s, lastMove: String(e.moveId) };
+      else if (e.type === 'battle.damage_dealt' && e.target.side === 'player') s = { ...s, damaged: true };
+      else if (e.type === 'battle.pokemon_fainted' && e.at.side === 'player') s = { ...s, fainted: true };
+      else if (e.type === 'battle.capture_attempted') s = { ...s, threwBall: true };
+      else if (e.type === 'item.used') s = { ...s, healed: true };
+    }
+    this.session.battleSummary = s;
   }
 
   /** Día de Pago: al ganar se recoge el dinero esparcido (BattleScript_PayDayMoneyAndPickUpItems). */

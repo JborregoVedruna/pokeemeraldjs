@@ -1,6 +1,7 @@
 import type { RotatingNpcState } from '../npc/RotatingNpc';
 import type { RematchState } from '../trainer/Rematch';
 import type { MailMessage } from '../items/Mail';
+import type { InterviewersState } from '../tv/Interviewers';
 import type { TrendyPhrase } from '../easychat/TrendyPhrase';
 import type { TvShow } from '../tv/TvShow';
 import type { Direction } from '../world/Direction';
@@ -92,6 +93,8 @@ export interface PlayerStateData {
   readonly rematch?: RematchState;
   /** BUZÓN del PC: las cartas guardadas con su mensaje. */
   readonly mailbox?: readonly MailMessage[];
+  /** Los reporteros de la televisión (Gabby y Ty): entrevistas y su programa. */
+  readonly interviewers?: InterviewersState;
   readonly berryCrushRecords?: readonly number[];
   /** Fichas del Casino (COINS; como mucho config.maxCoins). */
   readonly coins?: number;

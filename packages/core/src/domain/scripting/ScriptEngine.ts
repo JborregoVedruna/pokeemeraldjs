@@ -168,6 +168,8 @@ export type ScriptEffect =
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
   | { readonly kind: 'heal_party' }
   | { readonly kind: 'delay'; readonly frames: number }
+  /** Reporteros de la televisión: lo resuelve el runner con el último combate (BattleSummary). */
+  | { readonly kind: 'interviewers'; readonly action: SpecialAction; readonly resultVar: string }
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
   /** Recordador de Movimientos: ¿hay algo que recordar? (query) o enseñar uno (teach); VAR_RESULT = sí/no. */
@@ -887,6 +889,7 @@ export class ScriptEngine {
           if (action === 'party.save' || action === 'party.reduce_selected') continue;
           // CableCarWarp solo prepara el destino, que depende de VAR_0x8004 como el viaje (CableCar).
           if (action === 'cable_car.warp') continue;
+          if (action && String(action).startsWith('interviewers.')) return finish({ kind: 'interviewers', action: action as SpecialAction, resultVar: 'VAR_RESULT' });
           if (action === 'move_relearner.has_move' || action === 'move_relearner.teach') {
             return finish({ kind: 'move_relearner', action: action === 'move_relearner.teach' ? 'teach' : 'query' });
           }

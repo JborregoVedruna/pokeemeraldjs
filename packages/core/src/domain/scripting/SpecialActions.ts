@@ -43,6 +43,9 @@ export const SPECIAL_ACTIONS = [
   'chosen_mon.rename', 'chosen_mon.is_egg', 'name_rater.show',
   // ---- cámara (VAR_0x8004 vertical, VAR_0x8005 horizontal, VAR_0x8006 sacudidas, VAR_0x8007 espera)
   'camera.shake',
+  // ---- reporteros de la televisión (Gabby y Ty)
+  'interviewers.before', 'interviewers.after', 'interviewers.battle_num', 'interviewers.last_quote', 'interviewers.last_trivia',
+  'interviewers.local_ids',
   // ---- teleférico (VAR_0x8004 = 0 sube; si no, baja)
   'cable_car.warp', 'cable_car.ride',
   // ---- intercambios con personajes

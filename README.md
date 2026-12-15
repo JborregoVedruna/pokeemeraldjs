@@ -1064,6 +1064,14 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `cameraShakes` (los temblores de la torre y del techo con los parámetros del original) y una tabla de casillas para
   que desaparezca (`sInvisibleMirageTowerMetatiles`). El fósil que cae y el jugador que baja con la torre son solo
   animación y de momento no se ven (`ignored`).
+- **Tanda 6 (Gabby y Ty)**: los reporteros de la televisión (`domain/tv/Interviewers.ts`, acciones `interviewers.*`,
+  `GameConfig.interviewers`): el motor apunta cómo fue el último combate (`GameSession.battleSummary`, como
+  `gBattleResults`: los dos primeros Pokémon, el último movimiento, si recibió daño, si se le debilitó alguno, si usó
+  objetos y si lanzó Balls); la entrevista lo guarda y cuenta (`GabbyAndTyBeforeInterview`), la frase se escribe con el
+  sistema de frases (`EASY_CHAT_TYPE_GABBY_AND_TY`), el programa queda en antena (`GabbyAndTyAfterInterview`,
+  `IsGabbyAndTyShowOnTheAir`) y los scripts preguntan el número de entrevista, la última frase, la curiosidad del
+  combate y dónde están los reporteros (`GetGabbyAndTyLocalIds`). **Falta**: emitir su programa en la televisión
+  (`DoTVShowInSearchOfTrainers`, con sus textos según lo que pasó), que sigue diciendo que no hay nada.
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

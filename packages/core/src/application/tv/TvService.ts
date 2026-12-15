@@ -177,7 +177,7 @@ export class TvService {
       case 'tv.trainer_search_show':
         return { ...none, temps: { VAR_RESULT: 1 } };
       case 'tv.reporters_on_air':
-        return result(0);
+        return result(player.data.interviewers?.onAir ? 1 : 0);
       default:
         return none;
     }

@@ -1,3 +1,5 @@
+import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, lastBattleTrivia } from '../../domain/tv/Interviewers';
+import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
 import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type MetatileRemap } from '../../domain/config/GameConfig';
 import { text, textPages } from '../../shared/Texts';
 import { BerryService } from '../berries/BerryService';
@@ -1019,6 +1021,10 @@ export class ScriptRunner {
         const result = effect.action === 'query' ? (await this.relearnableMoves(run.temps)).length > 0 : await this.teachRelearnerMove(run.temps, messageOpen);
         return { run: (await this.engineReady()).setResult(run, result ? 1 : 0), pendingMoves: [], messageOpen: effect.action === 'query' && messageOpen };
       }
+      case 'interviewers': {
+        const patch = await this.interviewers(effect.action);
+        return { ...same, run: (await this.engineReady()).patch(run, patch) };
+      }
       case 'cable_car': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
@@ -1463,6 +1469,43 @@ export class ScriptRunner {
   private lastTrade: { sent: string; received: string } | null = null;
   /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
   private lastBoxedMon: { box: number; index: number } | null = null;
+
+  /** Gabby y Ty (tv.c): guardar el último combate, la entrevista y lo que preguntan los scripts. */
+  private async interviewers(action: string): Promise<{ temps?: Record<string, number>; strVars?: Record<number, string> }> {
+    const config = await this.gameConfig();
+    let player = this.session.requirePlayer();
+    const state = player.data.interviewers ?? EMPTY_INTERVIEWERS;
+    const save = (next: typeof state): void => {
+      this.session.player = player.with({ interviewers: next });
+    };
+    switch (action) {
+      case 'interviewers.before':
+        save(beforeInterview(state, this.session.battleSummary));
+        return {};
+      case 'interviewers.after':
+        save(afterInterview(state, this.session.currentMap?.data.regionMapSection ?? null));
+        player = this.session.requirePlayer();
+        this.session.player = player.incrementStat('got_interviewed');
+        return {};
+      case 'interviewers.battle_num':
+        return { temps: { VAR_RESULT: interviewNumber(state) } };
+      case 'interviewers.last_trivia':
+        return { temps: { VAR_RESULT: lastBattleTrivia(state) } };
+      case 'interviewers.last_quote': {
+        if (state.quote === EC_EMPTY_WORD) return { temps: { VAR_RESULT: 0 } };
+        const easyChat = await this.repository.getEasyChat?.().catch(() => null);
+        const word = easyChat ? wordText(easyChat, state.quote) : '';
+        save({ ...state, quote: EC_EMPTY_WORD });
+        return { temps: { VAR_RESULT: 1 }, strVars: { 0: word } };
+      }
+      case 'interviewers.local_ids': {
+        const ids = config.interviewers?.localIds[String(interviewNumber(state))];
+        return { temps: { VAR_0x8004: ids ? this.localIdOf(ids[0]) ?? 0 : 0, VAR_0x8005: ids ? this.localIdOf(ids[1]) ?? 0 : 0 } };
+      }
+      default:
+        return {};
+    }
+  }
 
   /** El Pokémon elegido con chooseboxmon (VAR_0x8004, o del PC con PC_MON_CHOSEN). */
   private chosenLoc(temps: Readonly<Record<string, number>>): StorageLoc | null {

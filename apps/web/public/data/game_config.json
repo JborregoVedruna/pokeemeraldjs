@@ -928,6 +928,43 @@
     ],
     "callChanceAbility": "lightning_rod"
   },
+  "interviewers": {
+    "localIds": {
+      "1": [
+        "LOCALID_ROUTE111_GABBY_1",
+        "LOCALID_ROUTE111_TY_1"
+      ],
+      "2": [
+        "LOCALID_ROUTE118_GABBY_1",
+        "LOCALID_ROUTE118_TY_1"
+      ],
+      "3": [
+        "LOCALID_ROUTE120_GABBY_1",
+        "LOCALID_ROUTE120_TY_1"
+      ],
+      "4": [
+        "LOCALID_ROUTE111_GABBY_2",
+        "LOCALID_ROUTE111_TY_2"
+      ],
+      "5": [
+        "LOCALID_ROUTE118_GABBY_2",
+        "LOCALID_ROUTE118_TY_2"
+      ],
+      "6": [
+        "LOCALID_ROUTE120_GABBY_2",
+        "LOCALID_ROUTE120_TY_2"
+      ],
+      "7": [
+        "LOCALID_ROUTE111_GABBY_3",
+        "LOCALID_ROUTE111_TY_3"
+      ],
+      "8": [
+        "LOCALID_ROUTE118_GABBY_3",
+        "LOCALID_ROUTE118_TY_3"
+      ]
+    },
+    "easyChatType": 10
+  },
   "cableCar": {
     "up": {
       "map": "MAP_MT_CHIMNEY_CABLE_CAR_STATION",
@@ -2872,6 +2909,12 @@
       "IsEnoughForCostInVar0x8005": "money.enough_for_0x8005",
       "SubtractMoneyFromVar0x8005": "money.subtract_0x8005",
       "HealPlayerParty": "party.heal",
+      "GabbyAndTyBeforeInterview": "interviewers.before",
+      "GabbyAndTyAfterInterview": "interviewers.after",
+      "GabbyAndTyGetBattleNum": "interviewers.battle_num",
+      "GabbyAndTyGetLastQuote": "interviewers.last_quote",
+      "GabbyAndTyGetLastBattleTrivia": "interviewers.last_trivia",
+      "GetGabbyAndTyLocalIds": "interviewers.local_ids",
       "Special_HasMoveToRelearn": "move_relearner.has_move",
       "TeachMoveRelearnerMove": "move_relearner.teach",
       "CableCarWarp": "cable_car.warp",

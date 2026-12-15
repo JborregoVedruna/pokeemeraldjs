@@ -10,11 +10,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 16 (por tandas; ver CLAUDE.md).
-  // Gabby y Ty (entrevistas de la televisión).
-  'FASE 16 tanda 6': [
-    'GabbyAndTyAfterInterview', 'GabbyAndTyBeforeInterview', 'GabbyAndTyGetBattleNum', 'GabbyAndTyGetLastBattleTrivia',
-    'GabbyAndTyGetLastQuote', 'GetGabbyAndTyLocalIds',
-  ],
   // Entrevistas del club de fans y del museo.
   'FASE 18': ['InterviewAfter', 'InterviewBefore'],
   // Salón de la Fama en el PC y Latios/Latias errantes.
