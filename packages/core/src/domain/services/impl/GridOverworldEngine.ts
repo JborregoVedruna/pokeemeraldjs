@@ -48,7 +48,7 @@ const elevationsCompatible = (from: number, to: number): boolean =>
 
 const encounterMethodFor = (tile: MapTile, surfing: boolean): EncounterMethod | null => {
   if (surfing) return tile.behavior === 'deep_water' || tile.behavior === 'dive_water' ? 'water' : null;
-  if (tile.behavior === 'tall_grass' || tile.behavior === 'long_grass' || tile.behavior === 'cave') return 'land';
+  if (tile.behavior === 'tall_grass' || tile.behavior === 'ash_grass' || tile.behavior === 'long_grass' || tile.behavior === 'cave') return 'land';
   return null;
 };
 

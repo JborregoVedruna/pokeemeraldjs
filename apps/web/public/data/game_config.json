@@ -2833,7 +2833,16 @@
       },
       "defaultHole": 567
     },
-    "bikeMusic": "mus_cycling"
+    "bikeMusic": "mus_cycling",
+    "ashGrass": {
+      "cleared": {
+        "522": 530
+      },
+      "defaultCleared": 518,
+      "item": "soot_sack",
+      "variable": "VAR_ASH_GATHER_COUNT",
+      "max": 9999
+    }
   },
   "regionalDexSize": 0,
   "pokedex": {

@@ -300,6 +300,7 @@ export class ScriptRunner {
    * agujero, pone a 0 la variable de caída (y el script ON_FRAME del mapa hace caer).
    */
   async afterStep(previousBikeSpeed: number): Promise<void> {
+    if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
     if (this.session.stepCallback !== 'STEP_CB_CRACKED_FLOOR') return;
     const config = (await this.gameConfig()).field.crackedFloor;
     if (!config) return;
@@ -325,6 +326,26 @@ export class ScriptRunner {
     }
     if (behavior === 'cracked_floor' && !this.session.crackedPending.some((p) => p.x === player.position.x && p.y === player.position.y)) {
       this.session.crackedPending.push({ x: player.position.x, y: player.position.y });
+    }
+  }
+
+  /** Ceniza (AshGrassPerStepCallback): la hierba pisada queda limpia y el Saco Hollín recoge la ceniza. */
+  private async ashStep(): Promise<void> {
+    const ash = (await this.gameConfig()).field.ashGrass;
+    if (!ash) return;
+    let player = this.session.requirePlayer();
+    const map = this.session.effectiveMap();
+    if (map.tileAt(player.position).behavior !== 'ash_grass') return;
+    const current = this.metatileAt(player.position.x, player.position.y);
+    const metatile = current !== undefined ? ash.cleared[String(current)] ?? ash.defaultCleared : ash.defaultCleared;
+    const change: MetatileChange = { x: player.position.x, y: player.position.y, metatile, impassable: false };
+    this.session.tileOverrides.set(`${change.x},${change.y}`, change);
+    const raw = this.session.requireMap();
+    await this.presenter.setMetatiles([{ ...change, above: raw.data.metatiles?.[String(metatile)]?.above ?? false }]);
+    if (player.inventory.quantityOf(ItemId(ash.item)) > 0) {
+      const count = player.getVar(ash.variable);
+      if (count < ash.max) player = player.setVar(ash.variable, count + 1);
+      this.session.player = player;
     }
   }
 

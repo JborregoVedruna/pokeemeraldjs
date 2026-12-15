@@ -6,6 +6,8 @@
 export const TILE_BEHAVIORS = [
   'normal',
   'tall_grass',
+  /** Hierba con ceniza (MB_ASHGRASS): tiene encuentros y se limpia al pisarla (STEP_CB_ASH). */
+  'ash_grass',
   'long_grass',
   'sand',
   'deep_sand',
@@ -101,6 +103,6 @@ export type Collision = (typeof Collision)[keyof typeof Collision];
 export type Elevation = number;
 
 export const isEncounterTile = (b: TileBehavior): boolean =>
-  b === 'tall_grass' || b === 'long_grass' || b === 'cave' || b === 'deep_water' || b === 'shallow_water';
+  b === 'tall_grass' || b === 'ash_grass' || b === 'long_grass' || b === 'cave' || b === 'deep_water' || b === 'shallow_water';
 
 export const isLedge = (b: TileBehavior): boolean => b.startsWith('ledge_');

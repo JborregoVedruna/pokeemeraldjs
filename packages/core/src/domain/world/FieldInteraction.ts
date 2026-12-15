@@ -44,5 +44,5 @@ export const encounterMethodHere = (player: PlayerState, map: WorldMap): 'land' 
   if (!map.contains(player.position)) return null;
   const behavior = map.tileAt(player.position).behavior;
   if (player.data.movementMode === 'surf') return behavior === 'deep_water' || behavior === 'dive_water' ? 'water' : null;
-  return behavior === 'tall_grass' || behavior === 'long_grass' || behavior === 'cave' ? 'land' : null;
+  return behavior === 'tall_grass' || behavior === 'ash_grass' || behavior === 'long_grass' || behavior === 'cave' ? 'land' : null;
 };

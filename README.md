@@ -1044,6 +1044,10 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   (`chosen_mon.is_egg`), `ShakeCamera` (`camera.shake`: la cámara va de un lado a otro como `Task_ShakeCamera`, con
   `SE_M_STRENGTH`) y `ShouldTryGetTrainerScript` (siempre FALSE: los combates contra dos entrenadores ya lanzan sus dos
   scripts). Los `special` que faltan están por tanda en `data-pipeline/test/specialsCoverage.test.ts`.
+- **Tanda 2**: la hierba con ceniza (`MB_ASHGRASS` → `ash_grass`) tiene encuentros (antes la Ruta 113 no tenía) y, con
+  el paso `STEP_CB_ASH` (`AshGrassPerStepCallback`), al pisarla queda limpia y, con el Saco Hollín, suma ceniza a
+  `VAR_ASH_GATHER_COUNT` (hasta 9999; `GameConfig.field.ashGrass`). El desierto (Gafas Aislantes y tormenta de arena),
+  la ceniza de la Ruta 113 y las aguas termales ya funcionan con sus scripts y las casillas de clima.
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

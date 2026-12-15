@@ -101,6 +101,11 @@ export interface FieldConfig {
   readonly crackedFloor?: { readonly variable: string; readonly holes: Readonly<Record<string, number>>; readonly defaultHole: number };
   /** Bici: música mientras se va en bici (MUS_CYCLING). */
   readonly bikeMusic?: string;
+  /**
+   * Ceniza (STEP_CB_ASH, AshGrassPerStepCallback de field_tasks.c): al pisar hierba con ceniza pasa a la hierba
+   * limpia de `cleared` (la de su metatile o la de por defecto) y, con `item` en la mochila, `variable` suma 1 (hasta `max`).
+   */
+  readonly ashGrass?: { readonly cleared: Readonly<Record<string, number>>; readonly defaultCleared: number; readonly item: string; readonly variable: string; readonly max: number };
 }
 
 /**

@@ -324,6 +324,7 @@ const diveLinks = (raw: RawMap, resolveMap: (m: string) => string): { diveMap?: 
 const toBehavior = (mb: string): TileBehavior => {
   const direct: Record<string, TileBehavior> = {
     MB_TALL_GRASS: 'tall_grass',
+    MB_ASHGRASS: 'ash_grass',
     MB_LONG_GRASS: 'long_grass',
     MB_SAND: 'sand',
     MB_DEEP_SAND: 'deep_sand',

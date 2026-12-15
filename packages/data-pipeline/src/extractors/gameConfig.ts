@@ -323,6 +323,14 @@ export const gameConfigExtractor: Extractor = {
           defaultHole: metatile('METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole'),
         },
         bikeMusic: 'mus_cycling',
+        // Ceniza (AshGrassPerStepCallback): la de Fallarbor pasa a su hierba; las demás, a la de Lavaridge.
+        ashGrass: {
+          cleared: { [String(metatile('METATILE_Fallarbor_AshGrass'))]: metatile('METATILE_Fallarbor_NormalGrass') },
+          defaultCleared: metatile('METATILE_Lavaridge_NormalGrass'),
+          item: 'soot_sack',
+          variable: 'VAR_ASH_GATHER_COUNT',
+          max: 9999,
+        },
       },
       // REGIONAL_DEX_COUNT - 1 sin los singulares (Jirachi y Deoxys): GetPokedexRatingText.
       regionalDexSize: ctx.state.pokedex?.ratingMax ?? 0,
