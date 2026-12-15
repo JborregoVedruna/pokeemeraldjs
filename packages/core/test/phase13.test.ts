@@ -1,6 +1,6 @@
+import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_GAME_CONFIG,
   RouletteGame,
   ScriptEngine,
   SeededRandom,
@@ -293,7 +293,7 @@ const SCRIPTS: ScriptData = {
 };
 
 const CONFIG: GameConfig = {
-  ...EMPTY_GAME_CONFIG,
+  ...TEST_BASE_CONFIG,
   maxCoins: 9999,
   wallpapers: WALLPAPERS,
   gameCorner: {
@@ -306,7 +306,7 @@ const CONFIG: GameConfig = {
     sounds: { bet: '', stop: '', coin: '', jackpot: '', win: '', tooBad: '', reelTime: '', explosion: '', ball: '', bounce: '', boo: '', select: '' },
   },
   specials: {
-    ...EMPTY_GAME_CONFIG.specials,
+    ...TEST_BASE_CONFIG.specials,
     flagSpecials: {
       SetTestFlag: { flag: 'FLAG_TEST', action: 'set' },
       ClearTestFlag: { flag: 'FLAG_TEST', action: 'clear' },

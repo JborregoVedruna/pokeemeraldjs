@@ -1,3 +1,4 @@
+import type { SpecialAction } from '../scripting/SpecialActions';
 import type { FishingRules } from '../world/Fishing';
 import type { MetatileChange } from '../world/WorldMap';
 import type { TimesOfDay } from '../world/TimeOfDay';
@@ -295,6 +296,11 @@ export interface GameConfig {
   readonly pokedex: { readonly regionalName: string; readonly regionalSize: number; readonly nationalSize: number; readonly nationalFlag: string };
   /** `special` de los scripts que se resuelven solo con datos. */
   readonly specials: {
+    /**
+     * Qué acción genérica del motor hace cada `special` de los scripts del juego (`SpecialAction`): así el
+     * motor no conoce los nombres de las funciones del original.
+     */
+    readonly actions: Readonly<Record<string, SpecialAction>>;
     /** Sin efecto en el motor (cosas internas del original). */
     readonly ignored: readonly string[];
     /** Escriben un texto según el género del jugador en STR_VAR_n (0 = STR_VAR_1). */
@@ -396,7 +402,7 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
   field: { scripts: {}, fieldMoveTargets: {}, flashSound: '', strengthFlag: '', flashFlag: '', clearOnMapChange: { flags: [], prefixes: [] }, pushableGraphics: [], pushSound: '', surfMusic: '', darkFlashLevel: 0, flyDestinations: [], flyMapTypes: [] },
   regionalDexSize: 0,
   pokedex: { regionalName: '', regionalSize: 0, nationalSize: 0, nationalFlag: '' },
-  specials: { ignored: [], genderedStrings: {}, menus: {}, metatileTables: {}, metatileRemaps: {}, frontMetatile: {}, conditionals: {}, mapLocalIds: {}, respawnResets: {}, narrations: {} },
+  specials: { actions: {}, ignored: [], genderedStrings: {}, menus: {}, metatileTables: {}, metatileRemaps: {}, frontMetatile: {}, conditionals: {}, mapLocalIds: {}, respawnResets: {}, narrations: {} },
 };
 
 export const genderedValue = (text: GenderedText, gender: 'male' | 'female'): string => text[gender];

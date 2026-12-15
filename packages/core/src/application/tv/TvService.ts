@@ -1,3 +1,4 @@
+import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { monAt, type StorageLoc } from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
 import type { PlayerState } from '../../domain/player/PlayerState';
@@ -131,16 +132,16 @@ export class TvService {
     return 1;
   }
 
-  async run(special: string, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<TvOutcome> {
+  async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<TvOutcome> {
     const config = await this.gameConfig();
     const tv = config.tv;
     let player = this.session.requirePlayer();
     const none: TvOutcome = { temps: {}, strVars: {}, messageOpen: false };
     const result = (value: number): TvOutcome => ({ ...none, temps: { [resultVar ?? 'VAR_RESULT']: value } });
     switch (special) {
-      case 'CheckForPlayersHouseNews':
+      case 'tv.player_house_news':
         return result(this.playersHouseNews(player, config));
-      case 'GetMomOrDadStringForTVMessage': {
+      case 'tv.parent_string': {
         // En casa siempre es mamá; fuera, se elige al azar y se recuerda en una variable temporal.
         const atHome = player.mapId === genderedValue(tv.playersHouse, player.data.gender);
         let which = atHome ? 1 : temps[tv.momOrDadVar] ?? 0;
@@ -148,15 +149,15 @@ export class TvService {
         else if (which > 2) which = which % 2 === 0 ? 1 : 2;
         return { temps: { [tv.momOrDadVar]: which }, strVars: { 0: which === 1 ? tv.mom : tv.dad }, messageOpen: false };
       }
-      case 'TurnOffTVScreen':
+      case 'tv.screen_off':
         await this.setScreens(tv.screenOff, true);
         return none;
-      case 'TurnOnTVScreen':
+      case 'tv.screen_on':
         await this.setScreens(tv.screenOn, true);
         return none;
-      case 'GetRandomActiveShowIdx':
+      case 'tv.random_show':
         return result(activeShowIndex(this.shows(player), (n) => this.random.nextInt(n)) ?? 0xff);
-      case 'DoTVShow': {
+      case 'tv.show': {
         // Un programa sale página a página; VAR_RESULT = 1 en la última (DoTVShow + TVShowDone).
         const index = temps['VAR_0x8004'] ?? 0;
         const show = this.shows(player)[index];
@@ -171,11 +172,11 @@ export class TvService {
         return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
       }
       // Noticias Pokémon (después de la Liga) y "En busca de entrenadores" (Gabby y Ty): sin emisión aún.
-      case 'DoPokeNews':
+      case 'tv.news':
         return { ...none, temps: { VAR_RESULT: 0 } };
-      case 'DoTVShowInSearchOfTrainers':
+      case 'tv.trainer_search_show':
         return { ...none, temps: { VAR_RESULT: 1 } };
-      case 'IsGabbyAndTyShowOnTheAir':
+      case 'tv.reporters_on_air':
         return result(0);
       default:
         return none;

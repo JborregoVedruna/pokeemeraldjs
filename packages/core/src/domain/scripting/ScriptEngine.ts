@@ -1,4 +1,5 @@
 import { trainerStars } from '../player/TrainerCard';
+import type { SpecialAction } from './SpecialActions';
 import type { PokedexSummary } from '../pokedex/Pokedex';
 import type { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
@@ -39,7 +40,7 @@ export type AudioAction = 'music' | 'default_music' | 'sound' | 'fanfare' | 'wai
 
 export type ScriptEffect =
   /** Guardería y crianza (daycare.c): special que necesita los catálogos; `resultVar` = la variable del specialvar. */
-  | { readonly kind: 'daycare'; readonly special: string; readonly resultVar: string | null }
+  | { readonly kind: 'daycare'; readonly action: SpecialAction; readonly resultVar: string | null }
   | {
       readonly kind: 'message';
       readonly pages: readonly string[];
@@ -99,11 +100,11 @@ export type ScriptEffect =
   /** Valoración de la Pokédex del profesor (ShowPokedexRatingMessage) para tantos capturados. */
   | { readonly kind: 'pokedex_rating'; readonly caught: number }
   /** Sistema de frases (easy_chat.c): pantalla o perfil. */
-  | { readonly kind: 'easy_chat'; readonly special: string; readonly type: number }
+  | { readonly kind: 'easy_chat'; readonly action: 'easy_chat.screen' | 'easy_chat.profile'; readonly type: number }
   /** Frase de moda (`TrendyPhrase`): la acción que el juego asocia al special. */
   | { readonly kind: 'trendy_phrase'; readonly action: TrendyPhraseAction }
   /** Televisión (tv.c): `resultVar` es la variable del specialvar (null en los special). */
-  | { readonly kind: 'tv'; readonly special: string; readonly resultVar: string | null }
+  | { readonly kind: 'tv'; readonly action: SpecialAction; readonly resultVar: string | null }
   /** Sucesos diarios pendientes (dotimebasedevents). */
   | { readonly kind: 'time_events' }
   /** Reloj de pared: verlo o ponerlo en hora (el motor usa la hora del sistema). */
@@ -203,36 +204,22 @@ export interface ScriptStep {
   readonly effect: ScriptEffect | null;
 }
 
-/** Efectos de campo de los movimientos (FLDEFF_USE_*). */
-const TV_SPECIALS: ReadonlySet<string> = new Set([
-  'CheckForPlayersHouseNews', 'GetMomOrDadStringForTVMessage', 'TurnOffTVScreen', 'TurnOnTVScreen', 'GetRandomActiveShowIdx',
-  'DoTVShow', 'DoPokeNews', 'DoTVShowInSearchOfTrainers', 'IsGabbyAndTyShowOnTheAir',
-]);
+/** Acciones de la televisión (las resuelve TvService). */
+const isTvAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('tv.');
 
 /** OBJ_EVENT_MON y OBJ_EVENT_MON_SHINY (include/constants/event_objects.h): gráfico de mapa de un Pokémon. */
 export const OBJ_EVENT_MON = 1 << 14;
 export const OBJ_EVENT_MON_SHINY = 1 << 13;
 
-/** Specials de la guardería y la crianza (daycare.c, egg_hatch.c) que resuelve el ScriptRunner. */
-export const DAYCARE_SPECIALS: ReadonlySet<string> = new Set([
-  'GetDaycareMonNicknames', 'GetDaycareState', 'RejectEggFromDayCare', 'GiveEggFromDaycare', 'StoreSelectedPokemonInDaycare',
-  'GetDaycareCostAndPrepareString', 'GetNumLevelsGainedFromDaycare', 'TakePokemonFromDaycare', 'ShowDaycareLevelMenu',
-  'SetDaycareCompatibilityString', 'EggHatch', 'CheckDaycareMonReceivedMail', 'GetSelectedMonNicknameAndSpecies',
-]);
+/** Acciones de la guardería y la crianza (las resuelve DaycareService). */
+export const isDaycareAction = (action: SpecialAction | undefined): action is SpecialAction =>
+  !!action && (action.startsWith('daycare.') || action === 'egg.hatch');
 
-/** specialvar que se resuelven como consulta en el propio specialvar. */
-const SPECIALVAR_QUERIES: ReadonlySet<string> = new Set([
-  'ScriptGetPokedexInfo', 'CountPlayerTrainerStars', 'HasAllHoennMons', 'GetPlayerFacingDirection', 'IsStarterInParty',
-  'IsPokerusInParty', 'PlayerHasBerries', 'CanWaterBerryPlot', 'GetInGameTradeSpeciesInfo', 'GetTradeSpecies',
-]);
-
-/** specialvar de cuentas del equipo y del dinero (se resuelven en el propio specialvar). */
-const PARTY_COUNTS: ReadonlySet<string> = new Set([
-  'CalculatePlayerPartyCount', 'CountPartyNonEggMons', 'CountPartyAliveNonEggMons', 'CountPartyAliveNonEggMons_IgnoreVar0x8004Slot', 'IsEnoughForCostInVar0x8005',
-]);
-
-const EASY_CHAT_SPECIALS: ReadonlySet<string> = new Set([
-  'ShowEasyChatScreen', 'ShowEasyChatProfile',
+/** Acciones que solo se resuelven como consulta dentro del propio specialvar. */
+const SPECIALVAR_QUERIES: ReadonlySet<SpecialAction> = new Set<SpecialAction>([
+  'pokedex.info', 'trainer_card.stars', 'pokedex.regional_complete', 'player.facing', 'party.has_starter',
+  'party.has_pokerus', 'berry.has_any', 'berry.can_water', 'trade.requested_species', 'trade.chosen_species',
+  'party.count', 'party.count_non_egg', 'party.count_alive', 'party.count_alive_except_0x8004', 'money.enough_for_0x8005',
 ]);
 
 /** Valor propio de una tabla por nombre (sin mirar el prototipo: un special llamado "toString" no cuenta). */
@@ -252,16 +239,9 @@ const FIELD_EFFECTS: Readonly<Record<string, FieldEffect>> = {
 
 export type BerryTreeAction = 'data' | 'name' | 'count' | 'choose' | 'plant' | 'pick' | 'remove' | 'water' | 'water_anim';
 
-const BERRY_SPECIALS: Readonly<Record<string, BerryTreeAction>> = {
-  ObjectEventInteractionGetBerryTreeData: 'data',
-  ObjectEventInteractionGetBerryName: 'name',
-  ObjectEventInteractionGetBerryCountString: 'count',
-  Bag_ChooseBerry: 'choose',
-  ObjectEventInteractionPlantBerryTree: 'plant',
-  ObjectEventInteractionPickBerryTree: 'pick',
-  ObjectEventInteractionRemoveBerryTree: 'remove',
-  ObjectEventInteractionWaterBerryTree: 'water',
-  DoWateringBerryTreeAnim: 'water_anim',
+const BERRY_ACTIONS: Partial<Record<SpecialAction, BerryTreeAction>> = {
+  'berry.data': 'data', 'berry.name': 'name', 'berry.count': 'count', 'berry.choose': 'choose', 'berry.plant': 'plant',
+  'berry.pick': 'pick', 'berry.remove': 'remove', 'berry.water': 'water', 'berry.water_anim': 'water_anim',
 };
 
 /** Casilla "delante" del jugador para los specials de PC: arriba, o en diagonal arriba si mira de lado. */
@@ -307,6 +287,11 @@ export class ScriptEngine {
     /** Lo propio del juego (iniciales, rival, specials que solo necesitan datos…). */
     private readonly config: GameConfig = EMPTY_GAME_CONFIG,
   ) {}
+
+  /** La acción genérica de un special del juego (o undefined si el juego no le asocia ninguna). */
+  specialAction(name: string): SpecialAction | undefined {
+    return ownValue(this.config.specials.actions, name);
+  }
 
   /** DECOR_MUDKIP_DOLL (o su número) -> mudkip_doll. */
   private decorationId(arg: ScriptArg | undefined): string {
@@ -462,7 +447,8 @@ export class ScriptEngine {
       // specialvar VAR_RESULT, X: como special X (que deja su resultado en VAR_RESULT), salvo los
       // que solo se resuelven aquí como consulta.
       const sv = cmd?.op === 'specialvar' ? cmd.args[1] : undefined;
-      if (cmd && typeof sv === 'string' && cmd.args[0] === 'VAR_RESULT' && !SPECIALVAR_QUERIES.has(sv) && !PARTY_COUNTS.has(sv) && !this.config.specials.conditionals[sv] && !TV_SPECIALS.has(sv) && !this.config.specials.mapLocalIds[sv]) {
+      const svAction = typeof sv === 'string' ? this.specialAction(sv) : undefined;
+      if (cmd && typeof sv === 'string' && cmd.args[0] === 'VAR_RESULT' && !(svAction && SPECIALVAR_QUERIES.has(svAction)) && !this.config.specials.conditionals[sv] && !isTvAction(svAction) && !this.config.specials.mapLocalIds[sv]) {
         temps['VAR_RESULT'] = 0;
         cmd = { op: 'special', args: [sv] };
       }
@@ -536,27 +522,28 @@ export class ScriptEngine {
             setVar(a0, hit ? 1 : 0);
             continue;
           }
-          if (typeof a1 === 'string' && TV_SPECIALS.has(a1) && typeof a0 === 'string') return finish({ kind: 'tv', special: a1, resultVar: a0 });
-          if (typeof a1 === 'string' && DAYCARE_SPECIALS.has(a1) && typeof a0 === 'string') return finish({ kind: 'daycare', special: a1, resultVar: a0 });
+          const action1 = typeof a1 === 'string' ? this.specialAction(a1) : undefined;
+          if (isTvAction(action1) && typeof a0 === 'string') return finish({ kind: 'tv', action: action1, resultVar: a0 });
+          if (isDaycareAction(action1) && typeof a0 === 'string') return finish({ kind: 'daycare', action: action1, resultVar: a0 });
           // Cuentas del equipo (party_menu.c / field_specials.c): los huevos no cuentan como luchadores.
           {
             const party = player.data.party;
             const alive = (m: PokemonData): boolean => !m.isEgg && m.currentHp > 0;
-            const counts: Record<string, () => number> = {
-              CalculatePlayerPartyCount: () => party.length,
-              CountPartyNonEggMons: () => party.filter((m) => !m.isEgg).length,
-              CountPartyAliveNonEggMons: () => party.filter(alive).length,
-              CountPartyAliveNonEggMons_IgnoreVar0x8004Slot: () => party.filter((m, i) => alive(m) && i !== value('VAR_0x8004')).length,
-              IsEnoughForCostInVar0x8005: () => (player.data.money >= value('VAR_0x8005') ? 1 : 0),
+            const counts: Partial<Record<SpecialAction, () => number>> = {
+              'party.count': () => party.length,
+              'party.count_non_egg': () => party.filter((m) => !m.isEgg).length,
+              'party.count_alive': () => party.filter(alive).length,
+              'party.count_alive_except_0x8004': () => party.filter((m, i) => alive(m) && i !== value('VAR_0x8004')).length,
+              'money.enough_for_0x8005': () => (player.data.money >= value('VAR_0x8005') ? 1 : 0),
             };
-            const count = typeof a1 === 'string' ? counts[a1] : undefined;
+            const count = action1 ? counts[action1] : undefined;
             if (count) {
               setVar(a0, count());
               continue;
             }
           }
           // Pokédex (birch_pc.c, pokedex.c): 0x8004 = 0 regional, 1 nacional; devuelve si la nacional está activa.
-          if (a1 === 'ScriptGetPokedexInfo') {
+          if (action1 === 'pokedex.info') {
             const dex = env.pokedex?.();
             const count = value('VAR_0x8004') === 0 ? dex?.regional : dex?.national;
             setVar('VAR_0x8005', count?.seen ?? 0);
@@ -564,42 +551,42 @@ export class ScriptEngine {
             setVar(a0, this.config.pokedex.nationalFlag && player.hasFlag(this.config.pokedex.nationalFlag) ? 1 : 0);
             continue;
           }
-          if (a1 === 'CountPlayerTrainerStars') {
+          if (action1 === 'trainer_card.stars') {
             const dex = env.pokedex?.();
             setVar(a0, dex ? trainerStars(player, this.config, dex) : 0);
             continue;
           }
-          if (a1 === 'HasAllHoennMons') {
+          if (action1 === 'pokedex.regional_complete') {
             setVar(a0, env.pokedex?.().regionalComplete ? 1 : 0);
             continue;
           }
           // Specials genéricos que solo consultan el estado.
-          if (a1 === 'GetPlayerFacingDirection') {
+          if (action1 === 'player.facing') {
             // DIR_SOUTH = 1, DIR_NORTH, DIR_WEST, DIR_EAST.
             setVar(a0, { down: 1, up: 2, left: 3, right: 4 }[player.facing]);
             continue;
           }
-          if (a1 === 'IsStarterInParty') {
+          if (action1 === 'party.has_starter') {
             const starter = this.config.starters[value(this.config.vars.starterMon)] ?? '';
             const id = starter.replace(/^SPECIES_/, '').toLowerCase();
             setVar(a0, id && player.data.party.some((m) => m.speciesId === id) ? 1 : 0);
             continue;
           }
           // Intercambios (trade.c): especie pedida (y nombres en STR_VAR_1/2) y la del Pokémon elegido.
-          if (a1 === 'GetInGameTradeSpeciesInfo') {
+          if (action1 === 'trade.requested_species') {
             const trade = this.config.inGameTrades[value('VAR_0x8005')];
             strVars[0] = trade ? env.speciesName(`SPECIES_${trade.requestedSpecies.toUpperCase()}`) : '';
             strVars[1] = trade ? env.speciesName(`SPECIES_${trade.species.toUpperCase()}`) : '';
             setVar(a0, trade ? env.speciesNumber?.(trade.requestedSpecies) ?? 0 : 0);
             continue;
           }
-          if (a1 === 'GetTradeSpecies') {
+          if (action1 === 'trade.chosen_species') {
             const loc = chosenLoc();
             const mon = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
             setVar(a0, mon ? env.speciesNumber?.(mon.speciesId) ?? 0 : 0);
             continue;
           }
-          if (a1 === 'IsPokerusInParty') {
+          if (action1 === 'party.has_pokerus') {
             setVar(a0, player.data.party.some((m) => (m.pokerus?.daysLeft ?? 0) > 0) ? 1 : 0);
             continue;
           }
@@ -610,8 +597,8 @@ export class ScriptEngine {
             continue;
           }
           // Specials que solo consultan el estado (bayas); el resto devuelve 0.
-          if (a1 === 'PlayerHasBerries') setVar(a0, player.inventory.pocket('berries').length > 0 ? 1 : 0);
-          else if (a1 === 'CanWaterBerryPlot') setVar(a0, 1);
+          if (action1 === 'berry.has_any') setVar(a0, player.inventory.pocket('berries').length > 0 ? 1 : 0);
+          else if (action1 === 'berry.can_water') setVar(a0, 1);
           else setVar(a0, 0);
           continue;
         }
@@ -787,6 +774,8 @@ export class ScriptEngine {
           return finish({ kind: 'give_item', item: String(itemArg(a0)), quantity: Math.max(1, value(a1) || 1) });
         case 'special':
           if (typeof a0 !== 'string') continue;
+          // La acción genérica que el juego asocia a este special (GameConfig.specials.actions).
+          const action = this.specialAction(a0);
           {
             // Specials que el juego describe con datos (game_config.json).
             const specials = this.config.specials;
@@ -819,83 +808,95 @@ export class ScriptEngine {
           }
           // Bicis (field_specials.c): qué bici se lleva (acrobática 1, carrera 2), cambiar la registrada
           // y el reto del Camino Bici.
-          if (a0 === 'GetPlayerAvatarBike') {
+          if (action === 'bike.current') {
             const mode = player.data.movementMode;
             temps['VAR_RESULT'] = mode === 'acro_bike' ? 1 : mode === 'mach_bike' ? 2 : 0;
             continue;
           }
-          if (a0 === 'SwapRegisteredBike') {
+          if (action === 'bike.swap_registered') {
             const { mach, acro } = this.config.bikes.items;
             const reg = player.data.registeredItem;
             if (reg === mach || reg === acro) player = player.with({ registeredItem: reg === mach ? acro : mach });
             continue;
           }
-          const cycling = ({ Special_BeginCyclingRoadChallenge: 'begin', FinishCyclingRoadChallenge: 'finish', GetRecordedCyclingRoadResults: 'record', UpdateCyclingRoadState: 'update' } as const)[a0 as 'UpdateCyclingRoadState'];
-          if (cycling) return finish({ kind: 'cycling_road', action: cycling });
+          if (action?.startsWith('cycling_road.')) return finish({ kind: 'cycling_road', action: action.slice('cycling_road.'.length) as 'begin' | 'finish' | 'record' | 'update' });
           // Specials del motor (funciones genéricas que el juego invoca por nombre).
           const respawn = this.config.specials.respawnResets[a0];
           if (respawn) {
             if (player.data.respawn === respawn.from) player = player.with({ respawn: respawn.to });
             continue;
           }
-          if (DAYCARE_SPECIALS.has(a0)) return finish({ kind: 'daycare', special: a0, resultVar: null });
+          if (isDaycareAction(action)) return finish({ kind: 'daycare', action, resultVar: null });
           // SubtractMoneyFromVar0x8005: paga lo que dice VAR_0x8005 (la guardería).
-          if (a0 === 'SubtractMoneyFromVar0x8005') {
+          // GetMonsStateToDoubles: 0 = dos que pueden luchar, 1 = un solo Pokémon, 2 = uno solo que puede luchar.
+          if (action === 'party.double_battle_state') {
+            const party = player.data.party;
+            const usable = party.filter((m) => !m.isEgg && m.currentHp > 0).length;
+            temps['VAR_RESULT'] = party.length === 1 ? 1 : usable > 1 ? 0 : 2;
+            continue;
+          }
+          // HasAtLeastOneBerry: alguna baya en la mochila.
+          if (action === 'berry.has_any') {
+            temps['VAR_RESULT'] = player.inventory.pocket('berries').length > 0 ? 1 : 0;
+            continue;
+          }
+          if (action === 'money.subtract_0x8005') {
             player = player.with({ money: Math.max(0, player.data.money - value('VAR_0x8005')) });
             continue;
           }
-          if (a0 === 'Special_ViewWallClock' || a0 === 'StartWallClock') return finish({ kind: 'wall_clock', set: a0 === 'StartWallClock' });
-          if (TV_SPECIALS.has(a0)) return finish({ kind: 'tv', special: a0, resultVar: null });
-          if (EASY_CHAT_SPECIALS.has(a0)) return finish({ kind: 'easy_chat', special: a0, type: value('VAR_0x8004') });
-          if (a0 === 'ShowPokedexRatingMessage') return finish({ kind: 'pokedex_rating', caught: value('VAR_0x8004') });
-          if (a0 === 'EnableNationalPokedex') {
+          if (action === 'clock.view' || action === 'clock.set') return finish({ kind: 'wall_clock', set: action === 'clock.set' });
+          if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
+          if (action === 'easy_chat.screen' || action === 'easy_chat.profile') return finish({ kind: 'easy_chat', action, type: value('VAR_0x8004') });
+          if (action === 'pokedex.rating') return finish({ kind: 'pokedex_rating', caught: value('VAR_0x8004') });
+          if (action === 'pokedex.enable_national') {
             if (this.config.pokedex.nationalFlag) player = player.setFlag(this.config.pokedex.nationalFlag);
             continue;
           }
-          if (a0 === 'ChooseStarter') return finish({ kind: 'choose_starter', species: this.config.starters });
-          if (a0 === 'ShowPokemonStorageSystemPC') return finish({ kind: 'pokemon_storage' });
-          if (a0 === 'PlayerPC' || a0 === 'BedroomPC') return finish({ kind: 'player_pc', bedroom: a0 === 'BedroomPC' });
-          if (a0 === 'FieldShowRegionMap') return finish({ kind: 'region_map' });
-          if (a0 === 'OpenPokenavForTutorial') return finish({ kind: 'pokenav' });
+          if (action === 'starter.choose') return finish({ kind: 'choose_starter', species: this.config.starters });
+          if (action === 'pc.storage') return finish({ kind: 'pokemon_storage' });
+          if (action === 'pc.player' || action === 'pc.bedroom') return finish({ kind: 'player_pc', bedroom: action === 'pc.bedroom' });
+          if (action === 'region_map.show') return finish({ kind: 'region_map' });
+          if (action === 'pokenav.tutorial') return finish({ kind: 'pokenav' });
           // ---- árboles de bayas (berry.c)
-          if (a0 in BERRY_SPECIALS) return finish({ kind: 'berry_tree', action: BERRY_SPECIALS[a0] as BerryTreeAction });
-          if (a0 === 'HealPlayerParty') return finish({ kind: 'heal_party' });
-          if (a0 === 'RockSmashWildEncounter') return finish({ kind: 'wild_encounter', method: 'rock_smash' });
+          const berry = action ? BERRY_ACTIONS[action] : undefined;
+          if (berry) return finish({ kind: 'berry_tree', action: berry });
+          if (action === 'party.heal') return finish({ kind: 'heal_party' });
+          if (action === 'wild.rock_smash') return finish({ kind: 'wild_encounter', method: 'rock_smash' });
           // Personaje que cambia de papel y frase de moda: el juego dice qué acción hace cada special.
           const npcAction = ownValue(this.config.rotatingNpc.specials, a0);
           if (npcAction) return finish({ kind: 'rotating_npc', action: npcAction });
           const trendyAction = ownValue(this.config.easyChat.trendyPhrase.specials, a0);
           if (trendyAction) return finish({ kind: 'trendy_phrase', action: trendyAction });
           // ---- Menú con desplazamiento (ShowScrollableMultichoice: la lista SCROLL_MULTI_* de VAR_0x8004)
-          if (a0 === 'ShowScrollableMultichoice') {
+          if (action === 'menu.scrollable') {
             const options = this.config.specials.scrollableMultichoices?.[String(value('VAR_0x8004'))] ?? [];
             if (options.length > 0) return finish({ kind: 'multichoice', options, cancellable: true, initial: 0 });
             temps['VAR_RESULT'] = 0;
             continue;
           }
           // ---- Polvo de bayas (berry_powder.c): se consigue en el Machaca Bayas, que es solo por cable.
-          if (a0 === 'HasEnoughBerryPowder') {
+          if (action === 'berry_powder.has_enough') {
             temps['VAR_RESULT'] = (player.data.berryPowder ?? 0) >= value('VAR_0x8004') ? 1 : 0;
             continue;
           }
-          if (a0 === 'TakeBerryPowder') {
+          if (action === 'berry_powder.take') {
             const cost = value('VAR_0x8004');
             const have = player.data.berryPowder ?? 0;
             if (have >= cost) player = player.with({ berryPowder: have - cost });
             continue;
           }
-          if (a0 === 'DisplayBerryPowderVendorMenu' || a0 === 'PrintPlayerBerryPowderAmount') return finish({ kind: 'powder_box', amount: player.data.berryPowder ?? 0 });
-          if (a0 === 'RemoveBerryPowderVendorMenu') return finish({ kind: 'powder_box', amount: null });
-          if (a0 === 'ShowBerryCrushRankings') return finish({ kind: 'berry_crush_rankings' });
+          if (action === 'berry_powder.show' || action === 'berry_powder.show') return finish({ kind: 'powder_box', amount: player.data.berryPowder ?? 0 });
+          if (action === 'berry_powder.hide') return finish({ kind: 'powder_box', amount: null });
+          if (action === 'berry_crush.rankings') return finish({ kind: 'berry_crush_rankings' });
           // ---- La frase de Walda (walda_phrase.c)
-          if (a0 === 'TryBufferWaldaPhrase') {
+          if (action === 'wallpaper_phrase.buffer') {
             const phrase = player.data.walda?.phrase ?? '';
             if (phrase) strVars[0] = phrase;
             temps['VAR_RESULT'] = phrase ? 1 : 0;
             continue;
           }
-          if (a0 === 'DoWaldaNamingScreen') return finish({ kind: 'walda_naming' });
-          if (a0 === 'TryGetWallpaperWithWaldaPhrase') {
+          if (action === 'wallpaper_phrase.naming') return finish({ kind: 'walda_naming' });
+          if (action === 'wallpaper_phrase.unlock') {
             const current = player.data.walda ?? { phrase: '', colors: [0, 0] as const, iconId: 0, patternId: 0, unlocked: false };
             const wallpaper = waldaWallpaper(this.config.wallpapers.walda, current.phrase, player.data.trainerId);
             player = player.with({ walda: wallpaper ? { ...current, ...wallpaper, unlocked: true } : { ...current, unlocked: false } });
@@ -903,17 +904,17 @@ export class ScriptEngine {
             continue;
           }
           // ---- Casino (GetSlotMachineId, PlayRoulette, BufferTMHMMoveName)
-          if (a0 === 'GetSlotMachineId') {
+          if (action === 'slots.machine_luck') {
             // Los días de servicio dependen de las noticias de la TV (FASE 22): de momento nunca.
             const gc = this.config.gameCorner;
             temps['VAR_RESULT'] = gc ? slotMachineLuck(gc.slots, value('VAR_0x8004'), player.data.trendyPhrases?.[0] ?? null, false) : 0;
             continue;
           }
-          if (a0 === 'PlayRoulette') {
+          if (action === 'roulette.play') {
             const v = value('VAR_0x8004');
             return finish({ kind: 'roulette', table: v & 1, specialRate: ((v >> (this.config.gameCorner?.specialRateBit ?? 7)) & 1) === 1 });
           }
-          if (a0 === 'BufferTMHMMoveName') {
+          if (action === 'tm.buffer_move_name') {
             const item = this.constantName('ITEM_', value('VAR_0x8004'));
             const move = item ? env.tmMoveName?.(item.replace(/^ITEM_/, '').toLowerCase()) ?? null : null;
             if (move) strVars[1] = move;
@@ -921,33 +922,33 @@ export class ScriptEngine {
             continue;
           }
           // ShowFieldMessageStringVar4: el texto preparado en gStringVar4 (STR_VAR_4 aquí: el cuarto hueco).
-          if (a0 === 'ShowFieldMessageStringVar4') {
+          if (action === 'message.string_var_4') {
             return finish({ kind: 'message', pages: formatScriptText(strVars[3] ?? '', { playerName: player.data.name, rivalName: genderedValue(this.config.rivalName, player.data.gender), strVars }), style: 'default', ask: 'none', waitForButton: false });
           }
           // ---- el Pokémon elegido (GetSelectedBoxMonFromPcOrParty: del equipo o, con PC_MON_CHOSEN, del PC)
           {
             const loc = chosenLoc();
             const chosen = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
-            if (a0 === 'ScriptGetPartyMonSpecies') {
+            if (action === 'chosen_mon.species') {
               temps['VAR_RESULT'] = chosen ? env.speciesNumber?.(chosen.speciesId) ?? 0 : 0;
               continue;
             }
-            if (a0 === 'BufferMonNickname') {
+            if (action === 'chosen_mon.nickname') {
               strVars[0] = chosen ? chosen.nickname ?? env.speciesName(`SPECIES_${String(chosen.speciesId).toUpperCase()}`) : '';
               continue;
             }
-            if (a0 === 'IsMonOTIDNotPlayers') {
+            if (action === 'chosen_mon.ot_id_not_player') {
               temps['VAR_RESULT'] = chosen && (chosen.originalTrainer?.id ?? player.data.trainerId) !== player.data.trainerId ? 1 : 0;
               continue;
             }
-            if (a0 === 'MonOTNameNotPlayer') {
+            if (action === 'chosen_mon.ot_name_not_player') {
               temps['VAR_RESULT'] = chosen && (chosen.originalTrainer?.name ?? player.data.name) !== player.data.name ? 1 : 0;
               continue;
             }
-            if (a0 === 'TryPutNameRaterShowOnTheAir') return finish({ kind: 'name_rater_show', previous: strVars[2] ?? '', mon: chosenLoc() });
-            if (a0 === 'ChoosePartyMon') return finish({ kind: 'choose_party_mon', mode: 'normal', move: null });
-            if (a0 === 'CreateInGameTradePokemon') return finish({ kind: 'ingame_trade', trade: value('VAR_0x8005'), mon: chosenLoc() });
-            if (a0 === 'DoInGameTradeScene') return finish({ kind: 'trade_scene' });
+            if (action === 'name_rater.show') return finish({ kind: 'name_rater_show', previous: strVars[2] ?? '', mon: chosenLoc() });
+            if (action === 'party.choose_mon') return finish({ kind: 'choose_party_mon', mode: 'normal', move: null });
+            if (action === 'trade.create') return finish({ kind: 'ingame_trade', trade: value('VAR_0x8005'), mon: chosenLoc() });
+            if (action === 'trade.scene') return finish({ kind: 'trade_scene' });
           }
           // ---- el primer Pokémon que no es huevo (GetLeadMonIndex)
           {
@@ -969,44 +970,44 @@ export class ScriptEngine {
               temps['VAR_RESULT'] = player.mapId !== notAt ? 1 : 0;
               continue;
             }
-            if (a0 === 'GetBattleOutcome') {
+            if (action === 'battle.outcome') {
               temps['VAR_RESULT'] = env.battleOutcome ?? 0;
               continue;
             }
-            if (a0 === 'GetLeadMonFriendshipScore') {
+            if (action === 'lead_mon.friendship') {
               // GetMonFriendshipScore: 0 (nada) … 6 (al máximo).
               const f = lead?.friendship ?? 0;
               temps['VAR_RESULT'] = f >= 255 ? 6 : f >= 200 ? 5 : f >= 150 ? 4 : f >= 100 ? 3 : f >= 50 ? 2 : f >= 1 ? 1 : 0;
               continue;
             }
-            const conditionCheck = ({ CheckLeadMonCool: 'cool', CheckLeadMonBeauty: 'beauty', CheckLeadMonCute: 'cute', CheckLeadMonSmart: 'smart', CheckLeadMonTough: 'tough' } as const)[a0 as 'CheckLeadMonCool'];
+            const conditionCheck = ({ 'lead_mon.cool': 'cool', 'lead_mon.beauty': 'beauty', 'lead_mon.cute': 'cute', 'lead_mon.smart': 'smart', 'lead_mon.tough': 'tough' } as const)[(action ?? '') as 'lead_mon.cool'];
             if (conditionCheck) {
               temps['VAR_RESULT'] = (lead?.condition?.[conditionCheck] ?? 0) >= 200 ? 1 : 0;
               continue;
             }
-            if (a0 === 'IsLeadMonNicknamedOrNotEnglish') {
+            if (action === 'lead_mon.nicknamed') {
               temps['VAR_RESULT'] = lead?.nickname ? 1 : 0;
               continue;
             }
-            if (a0 === 'LeadMonHasEffortRibbon') {
+            if (action === 'lead_mon.has_effort_ribbon') {
               temps['VAR_RESULT'] = lead?.ribbons?.includes('effort') ? 1 : 0;
               continue;
             }
-            if (a0 === 'Special_AreLeadMonEVsMaxedOut') {
+            if (action === 'lead_mon.evs_maxed') {
               const evs = lead ? Object.values(lead.evs).reduce((a, b) => a + b, 0) : 0;
               temps['VAR_RESULT'] = evs >= MAX_TOTAL_EVS ? 1 : 0;
               continue;
             }
-            if (a0 === 'GiveLeadMonEffortRibbon' && lead) {
+            if (action === 'lead_mon.give_effort_ribbon' && lead) {
               player = player.with({ party: player.data.party.map((m, i) => (i === 0 ? { ...m, ribbons: [...(m.ribbons ?? []), 'effort'] } : m)) }).incrementStat('received_ribbons');
               if (this.config.flags.ribbonGet) player = player.setFlag(this.config.flags.ribbonGet);
               continue;
             }
-            if (a0 === 'GetPCBoxToSendMon') {
+            if (action === 'pc.box_to_send') {
               temps['VAR_RESULT'] = value(this.config.vars.pcBoxToSendMon);
               continue;
             }
-            if (a0 === 'ShouldShowBoxWasFullMessage') {
+            if (action === 'pc.box_full_message') {
               const shown = this.config.flags.boxFullShown;
               const show = !!shown && !player.hasFlag(shown) && (player.data.currentBox ?? 0) !== value(this.config.vars.pcBoxToSendMon);
               if (show && shown) player = player.setFlag(shown);
@@ -1014,7 +1015,7 @@ export class ScriptEngine {
               continue;
             }
           }
-          if (a0 === 'ChangePokemonNickname') {
+          if (action === 'chosen_mon.rename') {
             return finish({ kind: 'nickname', mon: chosenLoc() });
           }
           return finish({ kind: 'unsupported', op: 'special', detail: String(a0) });

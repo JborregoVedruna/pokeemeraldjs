@@ -1,5 +1,6 @@
+import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_GAME_CONFIG, MapId, PlayerState, ScriptEngine, formatScriptText, parseMovementStep, type GameConfig, type ScriptData, type ScriptEffect, type ScriptRun } from '../src';
+import { MapId, PlayerState, ScriptEngine, formatScriptText, parseMovementStep, type GameConfig, type ScriptData, type ScriptEffect, type ScriptRun } from '../src';
 
 // Datos de prueba propios (no son textos del juego).
 const DATA: ScriptData = {
@@ -161,12 +162,12 @@ const player = (patch: Partial<PlayerState['data']> = {}) =>
 
 /** Configuración de un juego inventado: el motor no conoce nada de Esmeralda. */
 const CONFIG: GameConfig = {
-  ...EMPTY_GAME_CONFIG,
+  ...TEST_BASE_CONFIG,
   starters: ['SPECIES_ALPHA', 'SPECIES_BETA'],
   rivalName: { male: 'RIVALA', female: 'RIVALO' },
   flags: { pokenav: '', pokedex: '', gameClear: '', badges: ['FLAG_BADGE01_GET', 'FLAG_TEST_BADGE_2'] },
   specials: {
-    ...EMPTY_GAME_CONFIG.specials,
+    ...TEST_BASE_CONFIG.specials,
     genderedStrings: { Test_RivalChild: { strVar: 0, male: 'hija', female: 'hijo' }, GetPlayerBigGuyGirlString: { strVar: 0, male: 'big guy', female: 'big girl' } },
     metatileTables: {
       Test_OpenRoomDoors: {

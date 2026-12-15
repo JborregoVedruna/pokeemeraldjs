@@ -1,0 +1,59 @@
+/**
+ * Acciones genéricas que un script puede pedir con `special` / `specialvar`.
+ *
+ * `core` no conoce los nombres de los `special` de ningún juego: cada juego dice en su configuración
+ * (`GameConfig.specials.actions`) qué acción hace cada uno de sus `special` (en Esmeralda, p. ej.,
+ * `GetDaycareState` → `daycare.state`). Las tablas de datos (`genderedStrings`, `menus`, `metatileTables`…) y las
+ * funcionalidades con su propia tabla (`rotatingNpc.specials`, `easyChat.trendyPhrase.specials`) siguen aparte.
+ *
+ * Convención de nombres: `<sistema>.<qué hace>`. Los registros que se nombran por número (VAR_0x8004…) son
+ * los argumentos que fija el script antes del `special`.
+ */
+export const SPECIAL_ACTIONS = [
+  // ---- equipo y dinero (specialvar)
+  'party.count', 'party.count_non_egg', 'party.count_alive', 'party.count_alive_except_0x8004', 'money.enough_for_0x8005',
+  'money.subtract_0x8005', 'party.double_battle_state', 'party.heal', 'party.choose_mon', 'party.has_starter', 'party.has_pokerus',
+  // ---- consultas del jugador
+  'player.facing', 'pokedex.info', 'pokedex.regional_complete', 'pokedex.rating', 'pokedex.enable_national',
+  'trainer_card.stars', 'battle.outcome',
+  // ---- bicis y Camino Bici
+  'bike.current', 'bike.swap_registered', 'cycling_road.begin', 'cycling_road.finish', 'cycling_road.record', 'cycling_road.update',
+  // ---- pantallas y menús del motor
+  'clock.view', 'clock.set', 'starter.choose', 'pc.storage', 'pc.player', 'pc.bedroom', 'region_map.show', 'pokenav.tutorial',
+  'menu.scrollable', 'message.string_var_4', 'easy_chat.screen', 'easy_chat.profile',
+  // ---- guardería y huevos
+  'daycare.mon_nicknames', 'daycare.state', 'daycare.reject_egg', 'daycare.give_egg', 'daycare.store_mon', 'daycare.cost',
+  'daycare.levels_gained', 'daycare.take_mon', 'daycare.level_menu', 'daycare.compatibility', 'daycare.mail_check',
+  'daycare.selected_mon_name', 'egg.hatch',
+  // ---- televisión
+  'tv.player_house_news', 'tv.parent_string', 'tv.screen_off', 'tv.screen_on', 'tv.random_show', 'tv.show', 'tv.news',
+  'tv.trainer_search_show', 'tv.reporters_on_air',
+  // ---- bayas, polvo de bayas
+  'berry.data', 'berry.name', 'berry.count', 'berry.choose', 'berry.plant', 'berry.pick', 'berry.remove', 'berry.water',
+  'berry.water_anim', 'berry.has_any', 'berry.can_water',
+  'berry_powder.has_enough', 'berry_powder.take', 'berry_powder.show', 'berry_powder.hide', 'berry_crush.rankings',
+  // ---- encuentros
+  'wild.rock_smash',
+  // ---- frase del fondo de pantalla del PC
+  'wallpaper_phrase.buffer', 'wallpaper_phrase.naming', 'wallpaper_phrase.unlock',
+  // ---- casino y MT
+  'slots.machine_luck', 'roulette.play', 'tm.buffer_move_name',
+  // ---- Pokémon elegido (VAR_0x8004, o del PC)
+  'chosen_mon.species', 'chosen_mon.nickname', 'chosen_mon.ot_id_not_player', 'chosen_mon.ot_name_not_player',
+  'chosen_mon.rename', 'name_rater.show',
+  // ---- intercambios con personajes
+  'trade.requested_species', 'trade.chosen_species', 'trade.create', 'trade.scene',
+  // ---- primer Pokémon del equipo
+  'lead_mon.friendship', 'lead_mon.cool', 'lead_mon.beauty', 'lead_mon.cute', 'lead_mon.smart', 'lead_mon.tough',
+  'lead_mon.nicknamed', 'lead_mon.has_effort_ribbon', 'lead_mon.evs_maxed', 'lead_mon.give_effort_ribbon',
+  // ---- PC de Pokémon
+  'pc.box_to_send', 'pc.box_full_message',
+  // ---- aprender movimientos (tutores, recordador)
+  'move_tutor.choose_mon', 'move_relearner.choose_mon', 'move_relearner.teach', 'move_relearner.count',
+  // ---- combates especiales
+  'battle.multi_partner',
+] as const;
+
+export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];
+
+export const isSpecialAction = (value: string): value is SpecialAction => (SPECIAL_ACTIONS as readonly string[]).includes(value);

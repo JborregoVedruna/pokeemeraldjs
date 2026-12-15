@@ -1,3 +1,4 @@
+import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
 import {
   DataNotFoundError,
@@ -193,7 +194,7 @@ const data: IDataRepositoryPort = {
   getHealLocations: async () => [{ id: 'HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F', mapId: 'Route101', x: 5, y: 10 }],
   getRegionMap: async () => REGION_MAP,
   getGameConfig: async () => ({
-    ...EMPTY_GAME_CONFIG,
+    ...TEST_BASE_CONFIG,
     flags: { pokenav: 'FLAG_SYS_POKENAV_GET', pokedex: '', gameClear: '', badges: [] },
     regionalDexSize: 10,
     playerHome: { male: 'HEAL_LOCATION_TEST_HOME', female: 'HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F' },

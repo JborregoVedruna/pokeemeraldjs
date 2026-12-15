@@ -6,6 +6,7 @@ import { writeJson } from '../lib/io';
 import { constToId } from '../lib/names';
 import { breedingSpecialMoves } from '../lib/breeding';
 import { evalExpr } from '../lib/c/preprocessor';
+import { EMERALD_SPECIAL_ACTIONS } from './emeraldSpecials';
 import { parseMetatileRemap } from '../lib/metatileSpecials';
 import { exportGameCornerAssets, gameCornerRules } from '../lib/gameCorner';
 
@@ -315,6 +316,7 @@ export const gameConfigExtractor: Extractor = {
       // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
       pokedex: { regionalName: 'HOENN', regionalSize: ctx.state.pokedex?.regionalSize ?? 0, nationalSize: ctx.state.pokedex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
       specials: {
+        actions: EMERALD_SPECIAL_ACTIONS,
         ignored: [
           // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
           'SetMauvilleOldManObjEventGfx',

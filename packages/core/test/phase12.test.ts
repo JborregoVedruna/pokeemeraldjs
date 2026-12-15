@@ -1,3 +1,4 @@
+import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
 import {
   DataNotFoundError,
@@ -102,7 +103,7 @@ describe('Pokédex', () => {
   });
 
   it('las estrellas de la ficha: logros por flag y la Pokédex regional completa', () => {
-    const config: GameConfig = { ...EMPTY_GAME_CONFIG, trainerCard: { starFlags: ['FLAG_HOF'] } };
+    const config: GameConfig = { ...TEST_BASE_CONFIG, trainerCard: { starFlags: ['FLAG_HOF'] } };
     const player = makePlayer({ x: 0, y: 0 }, 'down', [], { flags: ['FLAG_HOF'] });
     const done = pokedexSummary(markCaught(markCaught(player, 'zigzagoon'), 'wurmple'), CATALOG_SPECIES, 2);
     expect(trainerStars(player, config, done)).toBe(2);
@@ -211,7 +212,7 @@ describe('Fase 12: sistema de frases y televisión', () => {
     },
   });
   const config: GameConfig = {
-    ...EMPTY_GAME_CONFIG,
+    ...TEST_BASE_CONFIG,
     easyChat: {
       ...EMPTY_GAME_CONFIG.easyChat,
       seenGroups: ['pokemon'], trendyGroup: 'trendy', profileFlag: 'FLAG_CHAT', types: { profile: 0, trendyPhrase: 9, questionnaire: 20 },
@@ -231,22 +232,22 @@ describe('Fase 12: sistema de frases y televisión', () => {
     const s = session();
     const flow = new EasyChatFlow(s, repo, presenter, new SeededRandom(1));
     answer = null;
-    expect((await flow.run('ShowEasyChatScreen', 0)).temps).toEqual({ VAR_RESULT: 0 });
+    expect((await flow.run('easy_chat.screen', 0)).temps).toEqual({ VAR_RESULT: 0 });
     answer = [512, 513, EC_EMPTY_WORD, EC_EMPTY_WORD];
-    expect((await flow.run('ShowEasyChatScreen', 0)).temps).toEqual({ VAR_RESULT: 1 });
+    expect((await flow.run('easy_chat.screen', 0)).temps).toEqual({ VAR_RESULT: 1 });
     expect(s.requirePlayer().data.easyChat?.profile).toEqual(answer);
     expect(s.requirePlayer().hasFlag('FLAG_CHAT')).toBe(true);
     // Un tipo que el motor no sabe guardar no abre la pantalla.
-    expect((await flow.run('ShowEasyChatScreen', 5)).temps).toEqual({ VAR_RESULT: 0 });
+    expect((await flow.run('easy_chat.screen', 5)).temps).toEqual({ VAR_RESULT: 0 });
   });
 
   it('cuestionario: la frase del Regalo Misterioso devuelve 2 en VAR_0x8004', async () => {
     const s = session();
     const flow = new EasyChatFlow(s, repo, presenter, new SeededRandom(1));
     answer = [...EASY_CHAT.mysteryGiftPhrase];
-    expect((await flow.run('ShowEasyChatScreen', 20)).temps).toEqual({ VAR_RESULT: 1, VAR_0x8004: 2 });
+    expect((await flow.run('easy_chat.screen', 20)).temps).toEqual({ VAR_RESULT: 1, VAR_0x8004: 2 });
     answer = [512, 512, 512, 512];
-    expect((await flow.run('ShowEasyChatScreen', 20)).temps['VAR_0x8004']).toBe(0);
+    expect((await flow.run('easy_chat.screen', 20)).temps['VAR_0x8004']).toBe(0);
     expect(s.requirePlayer().data.easyChat?.questionnaire).toEqual([512, 512, 512, 512]);
   });
 
@@ -254,7 +255,7 @@ describe('Fase 12: sistema de frases y televisión', () => {
     const s = session();
     const flow = new EasyChatFlow(s, repo, presenter, new SeededRandom(1));
     answer = [1536, 512];
-    const out = await flow.run('ShowEasyChatScreen', 9);
+    const out = await flow.run('easy_chat.screen', 9);
     expect(out.temps).toEqual({ VAR_RESULT: 1, VAR_0x8004: 1 });
     expect(out.strVars[1]).toBe('END HELLO');
     expect(s.requirePlayer().data.trendyPhrases?.[0]?.words).toEqual([1536, 512]);
@@ -265,12 +266,12 @@ describe('Fase 12: sistema de frases y televisión', () => {
 
   it('televisión: noticias de casa según la flag de la película y sin programas → 255', async () => {
     const tv = new TvService(session(), repo, presenter, new SeededRandom(1));
-    expect((await tv.run('CheckForPlayersHouseNews', {}, 'VAR_RESULT')).temps).toEqual({ VAR_RESULT: 1 });
+    expect((await tv.run('tv.player_house_news', {}, 'VAR_RESULT')).temps).toEqual({ VAR_RESULT: 1 });
     const withMovie = new TvService(session(['FLAG_MOVIE']), repo, presenter, new SeededRandom(1));
-    expect((await withMovie.run('CheckForPlayersHouseNews', {}, 'VAR_RESULT')).temps).toEqual({ VAR_RESULT: 2 });
-    expect((await tv.run('GetRandomActiveShowIdx', {}, 'VAR_0x8004')).temps).toEqual({ VAR_0x8004: 255 });
+    expect((await withMovie.run('tv.player_house_news', {}, 'VAR_RESULT')).temps).toEqual({ VAR_RESULT: 2 });
+    expect((await tv.run('tv.random_show', {}, 'VAR_0x8004')).temps).toEqual({ VAR_0x8004: 255 });
     // En casa del jugador siempre es mamá.
-    expect((await tv.run('GetMomOrDadStringForTVMessage', {}, null)).strVars).toEqual({ 0: 'MOM' });
+    expect((await tv.run('tv.parent_string', {}, null)).strVars).toEqual({ 0: 'MOM' });
   });
 });
 
@@ -300,7 +301,7 @@ describe('Fase 12: objetos que suben de nivel y evolucionan', () => {
     getNewGameFlags: async () => [],
     getHealLocations: async () => [],
     getRegionMap: async () => Promise.reject(new DataNotFoundError('region_map', '')),
-    getGameConfig: async () => EMPTY_GAME_CONFIG,
+    getGameConfig: async () => TEST_BASE_CONFIG,
     getMatchCall: async () => Promise.reject(new DataNotFoundError('match_call', '')),
     getEasyChat: async () => EASY_CHAT,
     getDecorations: async () => ({ decorations: [], capacity: {} }),
@@ -400,7 +401,7 @@ describe('Pesca', () => {
       getMap: async () => map,
       getNewGameFlags: async () => [],
       getHealLocations: async () => [],
-      getGameConfig: async () => EMPTY_GAME_CONFIG,
+      getGameConfig: async () => TEST_BASE_CONFIG,
       getEasyChat: async () => EASY_CHAT,
       getDecorations: async () => ({ decorations: [], capacity: {} }),
       getBerries: async () => ({ berries: [], initialTrees: [] }),
@@ -452,7 +453,7 @@ describe('Cuerda Huida', () => {
       getMap: async (id: string) => maps.get(id) ?? Promise.reject(new DataNotFoundError('map', id)),
       getNewGameFlags: async () => [],
       getHealLocations: async () => [],
-      getGameConfig: async () => EMPTY_GAME_CONFIG,
+      getGameConfig: async () => TEST_BASE_CONFIG,
       getEasyChat: async () => EASY_CHAT,
       getDecorations: async () => ({ decorations: [], capacity: {} }),
       getBerries: async () => ({ berries: [], initialTrees: [] }),

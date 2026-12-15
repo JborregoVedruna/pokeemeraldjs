@@ -1,3 +1,4 @@
+import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
 import {
   Collision,
@@ -48,7 +49,7 @@ const knowing = (moves: readonly string[], patch: Partial<PokemonData> = {}): Po
 };
 
 const CONFIG: GameConfig = {
-  ...EMPTY_GAME_CONFIG,
+  ...TEST_BASE_CONFIG,
   fieldMoves: {
     FIELD_MOVE_CUT: { move: 'cut', unlockFlag: 'FLAG_BADGE_A' },
     FIELD_MOVE_FLASH: { move: 'flash', unlockFlag: null },

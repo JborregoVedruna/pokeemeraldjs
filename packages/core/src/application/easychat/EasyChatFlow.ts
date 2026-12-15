@@ -1,3 +1,4 @@
+import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { newRotatingNpc } from '../../domain/npc/RotatingNpc';
 import { EC_EMPTY_WORD, availableGroups, phraseText, samePhrase, type EasyChatData, type EasyChatWord } from '../../domain/easychat/EasyChat';
@@ -58,13 +59,13 @@ export class EasyChatFlow {
     return trends;
   }
 
-  async run(special: string, type: number): Promise<EasyChatOutcome> {
+  async run(special: SpecialAction, type: number): Promise<EasyChatOutcome> {
     const { data, config } = await this.load();
     const none: EasyChatOutcome = { temps: {}, strVars: {}, messageOpen: false };
     switch (special) {
-      case 'ShowEasyChatScreen':
+      case 'easy_chat.screen':
         return this.screen(type, data, config);
-      case 'ShowEasyChatProfile': {
+      case 'easy_chat.profile': {
         // 0 = perfil (los demás tipos son de combates por cable).
         if (type !== 0) return none;
         const profile = this.session.requirePlayer().data.easyChat?.profile ?? [];

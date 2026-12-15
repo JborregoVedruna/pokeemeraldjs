@@ -1,3 +1,4 @@
+import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import {
   DAYCARE_MON_COUNT,
   DEFAULT_BREEDING_RULES,
@@ -118,7 +119,7 @@ export class DaycareService {
     return player.with({ daycare });
   }
 
-  async run(special: string, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<DaycareOutcome> {
+  async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<DaycareOutcome> {
     const catalog = await this.catalog();
     const { config, rules } = await this.breeding();
     let player = this.session.requirePlayer();
@@ -132,10 +133,10 @@ export class DaycareService {
     const slot = (index: number): DaycareSlot | undefined => daycare.slots[index];
 
     switch (special) {
-      case 'GetDaycareState':
+      case 'daycare.state':
         return result(daycareState(daycare, await this.eggPending(player)));
       // gStringVar1/2 = los motes; gStringVar3 = el entrenador del primero.
-      case 'GetDaycareMonNicknames': {
+      case 'daycare.mon_nicknames': {
         const strVars: Record<number, string> = {};
         const first = slot(0);
         const second = slot(1);
@@ -146,11 +147,11 @@ export class DaycareService {
         if (second) strVars[1] = await this.nameOf(second.mon);
         return { ...none, strVars };
       }
-      case 'GetSelectedMonNicknameAndSpecies': {
+      case 'daycare.selected_mon_name': {
         const mon = Storage.monAt(player, selectedLoc);
         return mon ? result(await this.speciesNumber(mon), { 0: await this.nameOf(mon) }) : result(0);
       }
-      case 'StoreSelectedPokemonInDaycare': {
+      case 'daycare.store_mon': {
         // Con PC_MON_CHOSEN sale de la caja (RemoveSelectedPcMon); si no, del equipo.
         const mon = Storage.monAt(player, selectedLoc);
         if (!mon || daycare.slots.length >= DAYCARE_MON_COUNT) return none;
@@ -165,19 +166,19 @@ export class DaycareService {
         return none;
       }
       // gStringVar1 = mote, gStringVar2 = coste; VAR_0x8005 = coste.
-      case 'GetDaycareCostAndPrepareString': {
+      case 'daycare.cost': {
         const s = slot(selected);
         if (!s) return none;
         const cost = daycareCost(s, catalog);
         return { temps: { VAR_0x8005: cost }, strVars: { 0: await this.nameOf(s.mon), 1: String(cost) }, messageOpen: false };
       }
-      case 'GetNumLevelsGainedFromDaycare': {
+      case 'daycare.levels_gained': {
         const s = slot(selected);
         if (!s) return result(0);
         const levels = levelsGained(s, catalog);
         return result(levels, { 0: await this.nameOf(s.mon), 1: String(levels) });
       }
-      case 'TakePokemonFromDaycare': {
+      case 'daycare.take_mon': {
         const taken = withdrawFromDaycare(daycare, selected, catalog);
         if (!taken || player.data.party.length >= 6) return result(0);
         const updated = player.withParty([...player.data.party, taken.mon].map((p) => PokemonInstance.create(p)));
@@ -186,7 +187,7 @@ export class DaycareService {
         return result(await this.speciesNumber(taken.mon), { 0: await this.nameOf(taken.mon) });
       }
       // Menú con los dos y su nivel tras los pasos, y SALIR (sDaycareListMenuLevelTemplate).
-      case 'ShowDaycareLevelMenu': {
+      case 'daycare.level_menu': {
         const lv = (await this.text('gText_Lv')) || 'Lv';
         const options: string[] = [];
         // DaycarePrintMonNickname: el mote con su símbolo de sexo (AppendMonGenderSymbol).
@@ -197,15 +198,15 @@ export class DaycareService {
         return result(index >= 0 && index < daycare.slots.length ? index : EXITED_LEVEL_MENU);
       }
       // gStringVar4 = el texto de compatibilidad; VAR_RESULT = la puntuación (como en expansion).
-      case 'SetDaycareCompatibilityString': {
+      case 'daycare.compatibility': {
         const score = compatibility(daycare.slots, catalog);
         const key = config?.texts.compatibility[compatibilityTextIndex(score)];
         return { temps: { VAR_RESULT: score }, strVars: { 3: await this.text(key) }, messageOpen: false };
       }
-      case 'RejectEggFromDayCare':
+      case 'daycare.reject_egg':
         this.session.player = this.clearEgg(player, config);
         return none;
-      case 'GiveEggFromDaycare': {
+      case 'daycare.give_egg': {
         const egg = createDaycareEgg(daycare.slots, { name: player.data.name, id: player.data.trainerId }, catalog, this.random, rules);
         if (egg && player.data.party.length < 6) {
           const updated = player.withParty([...player.data.party, egg].map((p) => PokemonInstance.create(p)));
@@ -215,9 +216,9 @@ export class DaycareService {
         return none;
       }
       // Sin correo en la guardería todavía (el correo llega con las cartas de la FASE MULTIJUGADOR).
-      case 'CheckDaycareMonReceivedMail':
+      case 'daycare.mail_check':
         return result(0);
-      case 'EggHatch':
+      case 'egg.hatch':
         return this.hatch(selected, config);
       default:
         return none;

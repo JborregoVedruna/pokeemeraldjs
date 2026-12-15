@@ -116,7 +116,7 @@ export class ScriptRunner {
     const { hatchIndex } = await this.daycare.step();
     if (hatchIndex === null) return false;
     this.session.scriptTemps = { ...this.session.scriptTemps, VAR_0x8004: hatchIndex };
-    await this.run((await this.gameConfig()).breeding?.hatchScript ?? 'EventScript_EggHatch');
+    await this.run((await this.gameConfig()).breeding?.hatchScript ?? '');
     return true;
   }
 
@@ -909,16 +909,16 @@ export class ScriptRunner {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
         // Los specials con menú o escena cierran antes el mensaje abierto.
-        if (messageOpen && (effect.special === 'ShowDaycareLevelMenu' || effect.special === 'EggHatch')) await this.presenter.closeMessage();
-        const outcome = await this.daycare.run(effect.special, run.temps, effect.resultVar);
+        if (messageOpen && (effect.action === 'daycare.level_menu' || effect.action === 'egg.hatch')) await this.presenter.closeMessage();
+        const outcome = await this.daycare.run(effect.action, run.temps, effect.resultVar);
         const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
-        const closed = effect.special === 'ShowDaycareLevelMenu' || effect.special === 'EggHatch';
+        const closed = effect.action === 'daycare.level_menu' || effect.action === 'egg.hatch';
         return { run: patched, pendingMoves: [], messageOpen: closed ? false : messageOpen };
       }
       case 'tv': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
-        const outcome = await this.tv.run(effect.special, run.temps, effect.resultVar);
+        const outcome = await this.tv.run(effect.action, run.temps, effect.resultVar);
         if (outcome.messageOpen && messageOpen) await this.presenter.closeMessage();
         const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
         return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || messageOpen };
@@ -943,11 +943,11 @@ export class ScriptRunner {
       case 'easy_chat': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
-        const keepMessage = effect.special === 'ShowEasyChatProfile';
-        if (messageOpen && (keepMessage || effect.special === 'ShowEasyChatScreen')) await this.presenter.closeMessage();
-        const outcome = await this.easyChat.run(effect.special, effect.type);
+        const keepMessage = effect.action === 'easy_chat.profile';
+        if (messageOpen && (keepMessage || effect.action === 'easy_chat.screen')) await this.presenter.closeMessage();
+        const outcome = await this.easyChat.run(effect.action, effect.type);
         const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
-        return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || (messageOpen && !keepMessage && effect.special !== 'ShowEasyChatScreen') };
+        return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || (messageOpen && !keepMessage && effect.action !== 'easy_chat.screen') };
       }
       case 'trendy_phrase': {
         if (opts.silent) return same;

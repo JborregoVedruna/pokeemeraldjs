@@ -1,0 +1,68 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
+
+/**
+ * Cobertura de los `special` de los scripts exportados (CLAUDE.md, FASE 15 tanda 5): cada `special` /
+ * `specialvar` tiene una acción del motor, está en una de las tablas de datos de GameConfig.specials (o en las
+ * de RotatingNpc / TrendyPhrase), se ignora a propósito, o está aquí abajo como pendiente de su fase.
+ * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
+ */
+const PENDING: Readonly<Record<string, readonly string[]>> = {
+  // Revanchas de entrenadores (FASE 15, tanda 6).
+  'FASE 15 tanda 6': ['IsTrainerReadyForRematch', 'IsTrainerRegistered', 'ShouldTryRematchBattle'],
+  // Entrevistas del club de fans y del museo.
+  'FASE 18': ['InterviewAfter', 'InterviewBefore'],
+  // Salón de la Fama en el PC y Latios/Latias errantes.
+  'FASE 22': ['AccessHallOfFamePC', 'InitRoamer'],
+  // Vestíbulos del Frente Batalla.
+  'FASE 23': ['SaveGame'],
+  // Cable, Salón Unión, mezcla de registros y Regalo Misterioso.
+  'FASE MULTIJUGADOR': [
+    'CloseLink', 'DoCableClubWarp', 'LoadPlayerBag', 'RunUnionRoom', 'Script_ResetUnionRoomTrade', 'SetCableClubWarp',
+    'TryBattleLinkup', 'TryBecomeLinkLeader', 'TryJoinLinkGroup', 'TryRecordMixLinkup', 'TryTradeLinkup',
+    'ValidateMixingGameLanguage', 'ValidateSavedWonderCard',
+  ],
+};
+
+const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../../../apps/web/public/data/${name}`, import.meta.url), 'utf8')) as T;
+
+interface ScriptsJson {
+  readonly labels: Readonly<Record<string, { readonly kind: string; readonly commands?: readonly { readonly op: string; readonly args: readonly unknown[] }[] }>>;
+}
+
+describe('cobertura de los special de los scripts', () => {
+  const config = read<GameConfig>('game_config.json');
+  const scripts = read<ScriptsJson>('scripts.json');
+  const used = new Set<string>();
+  for (const label of Object.values(scripts.labels)) {
+    for (const cmd of label.commands ?? []) {
+      const name = cmd.op === 'special' ? cmd.args[0] : cmd.op === 'specialvar' ? cmd.args[1] : undefined;
+      if (typeof name === 'string') used.add(name);
+    }
+  }
+  const sp = config.specials;
+  const tables: readonly Readonly<Record<string, unknown>>[] = [
+    sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
+    sp.mapLocalIds, sp.constantResults ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
+    config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
+  ];
+  const pending = new Set(Object.values(PENDING).flat());
+  const handled = (name: string): boolean => sp.ignored.includes(name) || tables.some((t) => Object.hasOwn(t, name));
+
+  it('todo special tiene acción, tabla, está ignorado o pendiente de su fase', () => {
+    const missing = [...used].filter((n) => !handled(n) && !pending.has(n)).sort();
+    expect(missing).toEqual([]);
+  });
+
+  it('los pendientes siguen usándose y no tienen ya acción (si no, hay que quitarlos de la lista)', () => {
+    const stale = [...pending].filter((n) => !used.has(n) || handled(n)).sort();
+    expect(stale).toEqual([]);
+  });
+
+  it('cada special de la tabla apunta a una acción que existe en el motor', () => {
+    const known = new Set<string>(SPECIAL_ACTIONS);
+    const unknown = Object.entries(sp.actions).filter(([, action]) => !known.has(action));
+    expect(unknown).toEqual([]);
+  });
+});
