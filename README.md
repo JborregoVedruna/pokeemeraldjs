@@ -858,7 +858,7 @@ Pendiente en fases posteriores:
   ni la pregunta de cambiar de Pokémon): llegan con la FASE 15.
 - Los concursos de tamaño (`CompareSeedotSize`/`CompareLotadSize`) son de la casa de Arrecípolis: llegan con la FASE 21.
 
-## Combate avanzado (FASE 15) — en curso
+## Combate avanzado (FASE 15) — hecha
 
 Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 
@@ -998,6 +998,22 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   quiere; si no, habla de un combate o de otra cosa. Lo mismo al llamarle desde el POKéNAV. La llamada sale en el
   cuadro de mensajes normal (el recuadro propio del MATCH CALL con el icono del POKéNAV queda para la FASE 25 de
   pulido). Las revanchas de los líderes de gimnasio son tras terminar el juego (FASE 22).
+- **Tanda 8 — opciones de combate y animaciones**:
+  - **ESCENA DE COMBATE**: con las animaciones activadas, cada movimiento se anima con lo que el pipeline saca de su
+    script de `data/battle_anim_scripts.s` (`battleAnims`: `battle_anims.json`, los gráficos de cada `ANIM_TAG_*` en
+    `assets/battle_anims/` y sus efectos de sonido en el audio): los sprites del original (golpes sobre el objetivo,
+    proyectiles del atacante al objetivo, los de estado sobre quien los usa), sus sonidos, el atacante que se lanza
+    y el objetivo que tiembla (`battle/MoveAnimation.ts`). Desactivadas, solo el texto y el daño. **Es una
+    aproximación**: el original tiene el código de cada animación en C (cientos de funciones de sprite y tareas
+    visuales); el intérprete fiel de los scripts queda para la FASE 26.
+  - **ESTILO DE COMBATE CAMBIO** (por defecto): contra un entrenador en individuales, cuando el rival va a sacar al
+    siguiente y el Pokémon del jugador sigue en pie con otro que puede luchar, "X va a sacar a Y. ¿Cambias de
+    Pokémon?" (`STRINGID_ENEMYABOUTTOSWITCHPKMN`); con SÍ se elige del equipo y se cambia gratis antes de que salga
+    el rival (fase `awaiting_shift`, `BattleEngine.submitShift`, comando `battle.shift`). FIJO no pregunta. La opción
+    llega al motor por `GameSession.battleStyle`.
+  - **Plegaria Vital**: el jugador elige a qué debilitado revive (el equipo en modo
+    `PARTY_ACTION_CHOOSE_FAINTED_MON`: no deja elegir a uno en pie, un huevo ni los del compañero, ni salir sin
+    elegir; `battle.revive_choice` y `BattleEngine.revive`); el rival revive al primero.
 - **Tanda 7 — cartas y BUZÓN** (`application/mail/MailService.ts`, `GameConfig.mail` con las 12 cartas de
   `IS_ITEM_MAIL`): al DAR una carta (desde la mochila o desde OBJETO > DAR del equipo) se escribe su mensaje de 9
   palabras con el sistema de frases (`EASY_CHAT_TYPE_MAIL`) y el Pokémon la lleva con el mensaje, el autor y su especie
