@@ -1,0 +1,42 @@
+{
+  "id": "se_sliding_door",
+  "voicegroup": "rs_sfx_2",
+  "volume": 95,
+  "priority": 4,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      500000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 12,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        0,
+        48,
+        127,
+        12
+      ],
+      [
+        12,
+        2,
+        0
+      ]
+    ]
+  ]
+}

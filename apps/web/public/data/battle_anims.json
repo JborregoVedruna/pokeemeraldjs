@@ -1369,7 +1369,7 @@
         }
       ],
       "sounds": [
-        "se_fall sound_pan_target",
+        "se_fall",
         "se_shiny"
       ],
       "lunge": false,
@@ -2622,7 +2622,7 @@
         }
       ],
       "sounds": [
-        "se_m_vital_throw2 sound_pan_target"
+        "se_m_vital_throw2"
       ],
       "lunge": true,
       "shake": true
@@ -4897,7 +4897,7 @@
         }
       ],
       "sounds": [
-        "se_m_vital_throw sound_pan_target",
+        "se_m_vital_throw",
         "se_m_comet_punch"
       ],
       "lunge": true,
@@ -5250,7 +5250,7 @@
         }
       ],
       "sounds": [
-        "se_m_vital_throw2 sound_pan_target"
+        "se_m_vital_throw2"
       ],
       "lunge": false,
       "shake": false
@@ -6515,7 +6515,7 @@
         }
       ],
       "sounds": [
-        "se_m_sacred_fire2 sound_pan_target",
+        "se_m_sacred_fire2",
         "se_m_earthquake"
       ],
       "lunge": false,
@@ -9232,6 +9232,17 @@
       "lunge": false,
       "shake": true
     },
+    "return": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [],
+      "lunge": true,
+      "shake": true
+    },
     "revelation_dance": {
       "sprites": [
         {
@@ -9494,7 +9505,7 @@
         "se_m_mega_kick",
         "se_m_rock_throw",
         "se_m_swagger",
-        "se_m_rock_throw sound_pan_target"
+        "se_m_explosion"
       ],
       "lunge": false,
       "shake": false
@@ -10961,7 +10972,6 @@
         }
       ],
       "sounds": [
-        "se_m_rock_throw sound_pan_target",
         "se_m_rock_throw",
         "se_m_comet_punch"
       ],
@@ -11469,8 +11479,7 @@
       ],
       "sounds": [
         "se_m_bubble3",
-        "se_m_bubble",
-        "se_m_bubble sound_pan_target"
+        "se_m_bubble"
       ],
       "lunge": false,
       "shake": false

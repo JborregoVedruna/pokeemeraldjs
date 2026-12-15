@@ -11,11 +11,23 @@
     "frameHeight": 16,
     "frames": 4
   },
+  "cable_car": {
+    "sprite": "field_props/cable_car.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 1
+  },
   "cuttable_tree": {
     "sprite": "field_props/cuttable_tree.png",
     "frameWidth": 16,
     "frameHeight": 16,
     "frames": 4
+  },
+  "fossil": {
+    "sprite": "field_props/fossil.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
   },
   "item_ball": {
     "sprite": "field_props/item_ball.png",
@@ -43,6 +55,12 @@
   },
   "pikachu_doll": {
     "sprite": "field_props/pikachu_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1
+  },
+  "pushable_boulder": {
+    "sprite": "field_props/pushable_boulder.png",
     "frameWidth": 16,
     "frameHeight": 16,
     "frames": 1

@@ -1,0 +1,417 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 11,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 6,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "LavaridgeTown_HerbShop"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_oldale"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1279,
+        1279,
+        1297,
+        1303,
+        1307,
+        1297,
+        1297,
+        1279,
+        1279,
+        1279,
+        1297,
+        1295,
+        1295,
+        1313,
+        1319,
+        1323,
+        1339,
+        1313,
+        1295,
+        1295,
+        1295,
+        1313,
+        1581,
+        1357,
+        1357,
+        1357,
+        1357,
+        1355,
+        1265,
+        1249,
+        1249,
+        1249,
+        1249,
+        1349,
+        1349,
+        1349,
+        1349,
+        1349,
+        1371,
+        1281,
+        1233,
+        1233,
+        1233,
+        1573,
+        1265,
+        1249,
+        1249,
+        1249,
+        1249,
+        1249,
+        1267,
+        1233,
+        1233,
+        1233,
+        1127,
+        1281,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1577,
+        1471,
+        1231,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1229,
+        1205,
+        1219,
+        1221,
+        1233,
+        1069,
+        1071,
+        1233,
+        1233,
+        1233,
+        1233,
+        1219,
+        1221
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1582,
+        1358,
+        1358,
+        1358,
+        1358,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1472,
+        1232,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1230,
+        1206,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavaridgeTown"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavaridgeTown"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavaridgeTown_HerbShop_EventScript_Clerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavaridgeTown_HerbShop_EventScript_OldMan"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "old_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavaridgeTown_HerbShop_EventScript_ExpertM"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "expert_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-shop",
+      "image": "../tilesets/building-shop.png",
+      "imagewidth": 512,
+      "imageheight": 816,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1602,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

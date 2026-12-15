@@ -9,6 +9,19 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
+  // FASE 16 (por tandas; ver CLAUDE.md).
+  'FASE 16 tanda 1': ['IsSelectedMonEgg', 'ShakeCamera', 'ShouldTryGetTrainerScript'],
+  'FASE 16 tanda 3': ['CableCar', 'CableCarWarp'],
+  'FASE 16 tanda 4': ['Special_HasMoveToRelearn', 'TeachMoveRelearnerMove'],
+  'FASE 16 tanda 5': [
+    'DoMirageTowerCeilingCrumble', 'SetMirageTowerVisibility', 'StartMirageTowerDisintegration', 'StartMirageTowerFossilFallAndSink',
+    'StartMirageTowerShake', 'StartPlayerDescendMirageTower',
+  ],
+  // Gabby y Ty (entrevistas de la televisión).
+  'FASE 16 tanda 6': [
+    'GabbyAndTyAfterInterview', 'GabbyAndTyBeforeInterview', 'GabbyAndTyGetBattleNum', 'GabbyAndTyGetLastBattleTrivia',
+    'GabbyAndTyGetLastQuote', 'GetGabbyAndTyLocalIds',
+  ],
   // Entrevistas del club de fans y del museo.
   'FASE 18': ['InterviewAfter', 'InterviewBefore'],
   // Salón de la Fama en el PC y Latios/Latias errantes.

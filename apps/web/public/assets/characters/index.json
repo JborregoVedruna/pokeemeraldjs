@@ -20,6 +20,11 @@
       "frameWidth": 16,
       "frameHeight": 16
     },
+    "azurill": {
+      "sheet": "characters/azurill.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
     "beauty": {
       "sheet": "characters/beauty.png",
       "frameWidth": 16,
@@ -140,6 +145,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "flannery": {
+      "sheet": "characters/flannery.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "gameboy_kid": {
       "sheet": "characters/gameboy_kid.png",
       "frameWidth": 16,
@@ -170,6 +180,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "hot_springs_old_woman": {
+      "sheet": "characters/hot_springs_old_woman.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "kecleon": {
       "sheet": "characters/kecleon.png",
       "frameWidth": 16,
@@ -189,6 +204,16 @@
       "sheet": "characters/little_girl.png",
       "frameWidth": 16,
       "frameHeight": 16
+    },
+    "magma_member_f": {
+      "sheet": "characters/magma_member_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "magma_member_m": {
+      "sheet": "characters/magma_member_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32
     },
     "man_1": {
       "sheet": "characters/man_1.png",
@@ -222,6 +247,11 @@
     },
     "mart_employee": {
       "sheet": "characters/mart_employee.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "maxie": {
+      "sheet": "characters/maxie.png",
       "frameWidth": 16,
       "frameHeight": 32
     },
@@ -300,6 +330,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "picnicker": {
+      "sheet": "characters/picnicker.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "pikachu": {
       "sheet": "characters/pikachu.png",
       "frameWidth": 16,
@@ -313,6 +348,11 @@
     "pokefan_m": {
       "sheet": "characters/pokefan_m.png",
       "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "poochyena": {
+      "sheet": "characters/poochyena.png",
+      "frameWidth": 32,
       "frameHeight": 32
     },
     "prof_birch": {

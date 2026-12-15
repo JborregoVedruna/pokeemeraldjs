@@ -110,6 +110,28 @@
     }
   },
   {
+    "id": "HEAL_LOCATION_LAVARIDGE_TOWN",
+    "mapId": "LavaridgeTown_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "LavaridgeTown",
+      "x": 9,
+      "y": 7
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_FALLARBOR_TOWN",
+    "mapId": "FallarborTown_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "FallarborTown",
+      "x": 14,
+      "y": 8
+    }
+  },
+  {
     "id": "HEAL_LOCATION_VERDANTURF_TOWN",
     "mapId": "VerdanturfTown_PokemonCenter_1F",
     "x": 7,

@@ -900,6 +900,49 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_ANGELINA",
+    "trainerClass": "PICNICKER",
+    "name": "ANGELINA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "lombre",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "marill",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_ANGELO",
     "trainerClass": "BUG MANIAC",
     "name": "ANGELO",
@@ -1299,6 +1342,165 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_AUTUMN",
+    "trainerClass": "PICNICKER",
+    "name": "AUTUMN",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "shroomish",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BEAU",
+    "trainerClass": "CAMPER",
+    "name": "BEAU",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "baltoy",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "rapid_spin",
+          "mud_slap",
+          "psybeam",
+          "rock_tomb"
+        ]
+      },
+      {
+        "speciesId": "sandshrew",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "poison_sting",
+          "sand_attack",
+          "scratch",
+          "dig"
+        ]
+      },
+      {
+        "speciesId": "baltoy",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "rapid_spin",
+          "mud_slap",
+          "psybeam",
+          "rock_tomb"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BECKY",
+    "trainerClass": "PICNICKER",
+    "name": "BECKY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "sand_attack",
+          "poison_sting",
+          "slash",
+          "dig"
+        ]
+      },
+      {
+        "speciesId": "marill",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "rollout",
+          "bubble_beam",
+          "tail_whip",
+          "defense_curl"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_BEN",
     "trainerClass": "YOUNGSTER",
     "name": "BEN",
@@ -1548,6 +1750,221 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_BERNIE_1",
+    "trainerClass": "KINDLER",
+    "name": "BERNIE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "slugma",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "wingull",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BERNIE_2",
+    "trainerClass": "KINDLER",
+    "name": "BERNIE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "slugma",
+        "level": 26,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "wingull",
+        "level": 26,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BERNIE_3",
+    "trainerClass": "KINDLER",
+    "name": "BERNIE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "slugma",
+        "level": 29,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "pelipper",
+        "level": 29,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BERNIE_4",
+    "trainerClass": "KINDLER",
+    "name": "BERNIE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "slugma",
+        "level": 32,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "pelipper",
+        "level": 32,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BERNIE_5",
+    "trainerClass": "KINDLER",
+    "name": "BERNIE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magcargo",
+        "level": 35,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "pelipper",
+        "level": 35,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_BETH",
     "trainerClass": "SWIMMER♀",
     "name": "BETH",
@@ -1622,6 +2039,37 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_BIANCA",
+    "trainerClass": "PICNICKER",
+    "name": "BIANCA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "shroomish",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_BILLY",
     "trainerClass": "YOUNGSTER",
     "name": "BILLY",
@@ -1659,6 +2107,49 @@
     "doubleBattle": false,
     "baseReward": 4,
     "sprite": "trainers/youngster.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BRANDEN",
+    "trainerClass": "CAMPER",
+    "name": "BRANDEN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "taillow",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "nuzleaf",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
@@ -2661,6 +3152,430 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_BRICE",
+    "trainerClass": "HIKER",
+    "name": "BRICE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "machop",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BROOKE_1",
+    "trainerClass": "COOLTRAINER",
+    "name": "BROOKE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "wingull",
+        "level": 17,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 17,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "roselia",
+        "level": 17,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [
+      "super_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BROOKE_2",
+    "trainerClass": "COOLTRAINER",
+    "name": "BROOKE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "wingull",
+        "level": 26,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 26,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      },
+      {
+        "speciesId": "roselia",
+        "level": 26,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      }
+    ],
+    "items": [
+      "hyper_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BROOKE_3",
+    "trainerClass": "COOLTRAINER",
+    "name": "BROOKE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "pelipper",
+        "level": 29,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 29,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      },
+      {
+        "speciesId": "roselia",
+        "level": 29,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      }
+    ],
+    "items": [
+      "hyper_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BROOKE_4",
+    "trainerClass": "COOLTRAINER",
+    "name": "BROOKE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "pelipper",
+        "level": 32,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 32,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      },
+      {
+        "speciesId": "roselia",
+        "level": 32,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      }
+    ],
+    "items": [
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BROOKE_5",
+    "trainerClass": "COOLTRAINER",
+    "name": "BROOKE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "pelipper",
+        "level": 34,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 34,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      },
+      {
+        "speciesId": "roselia",
+        "level": 34,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      }
+    ],
+    "items": [
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BRYAN",
+    "trainerClass": "RUIN MANIAC",
+    "name": "BRYAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "sandslash",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/ruin_maniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BRYANT",
+    "trainerClass": "KINDLER",
+    "name": "BRYANT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "slugma",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_CALVIN_1",
     "trainerClass": "YOUNGSTER",
     "name": "CALVIN",
@@ -2907,6 +3822,49 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_CAROL",
+    "trainerClass": "PICNICKER",
+    "name": "CAROL",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "taillow",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "lombre",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_CAROLINA",
     "trainerClass": "COOLTRAINER",
     "name": "CAROLINA",
@@ -3009,6 +3967,80 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_CELIA",
+    "trainerClass": "PICNICKER",
+    "name": "CELIA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "marill",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "lombre",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_CELINA",
+    "trainerClass": "AROMA LADY",
+    "name": "CELINA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "roselia",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/aroma_lady.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_CHANDLER",
     "trainerClass": "TUBER",
     "name": "CHANDLER",
@@ -3077,6 +4109,37 @@
     "doubleBattle": false,
     "baseReward": 1,
     "sprite": "trainers/tuber_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_CHARLOTTE",
+    "trainerClass": "PICNICKER",
+    "name": "CHARLOTTE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "nuzleaf",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_girl",
@@ -3287,6 +4350,104 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_CLAUDE",
+    "trainerClass": "FISHERMAN",
+    "name": "CLAUDE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magikarp",
+        "level": 16,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "goldeen",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "barboach",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/fisherman.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_COBY",
+    "trainerClass": "BIRD KEEPER",
+    "name": "COBY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "skarmory",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "swellow",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/bird_keeper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -3580,6 +4741,37 @@
           "spAttack": 24,
           "spDefense": 24,
           "speed": 24
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/black_belt.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DAISUKE",
+    "trainerClass": "BLACK BELT",
+    "name": "DAISUKE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "machop",
+        "level": 19,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
         }
       }
     ],
@@ -4051,6 +5243,312 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_DIANA_1",
+    "trainerClass": "PICNICKER",
+    "name": "DIANA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "shroomish",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "oddish",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "swablu",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DIANA_2",
+    "trainerClass": "PICNICKER",
+    "name": "DIANA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "shroomish",
+        "level": 25,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "gloom",
+        "level": 25,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "swablu",
+        "level": 25,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DIANA_3",
+    "trainerClass": "PICNICKER",
+    "name": "DIANA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "breloom",
+        "level": 28,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "gloom",
+        "level": 28,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "swablu",
+        "level": 28,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DIANA_4",
+    "trainerClass": "PICNICKER",
+    "name": "DIANA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "breloom",
+        "level": 31,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "gloom",
+        "level": 31,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "swablu",
+        "level": 31,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DIANA_5",
+    "trainerClass": "PICNICKER",
+    "name": "DIANA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "breloom",
+        "level": 40,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "vileplume",
+        "level": 40,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "altaria",
+        "level": 40,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DILLON",
+    "trainerClass": "YOUNGSTER",
+    "name": "DILLON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "aron",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/youngster.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_DOMINIK",
     "trainerClass": "SWIMMER♂",
     "name": "DOMINIK",
@@ -4125,6 +5623,43 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_DREW",
+    "trainerClass": "CAMPER",
+    "name": "DREW",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 23,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "dig",
+          "sand_attack",
+          "poison_sting",
+          "slash"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_DUNCAN",
     "trainerClass": "SAILOR",
     "name": "DUNCAN",
@@ -4165,6 +5700,191 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DUSTY_1",
+    "trainerClass": "RUIN MANIAC",
+    "name": "DUSTY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandslash",
+        "level": 23,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        },
+        "moves": [
+          "dig",
+          "slash",
+          "sand_attack",
+          "poison_sting"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/ruin_maniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DUSTY_2",
+    "trainerClass": "RUIN MANIAC",
+    "name": "DUSTY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandslash",
+        "level": 27,
+        "ivs": {
+          "hp": 7,
+          "attack": 7,
+          "defense": 7,
+          "spAttack": 7,
+          "spDefense": 7,
+          "speed": 7
+        },
+        "moves": [
+          "dig",
+          "slash",
+          "sand_attack",
+          "poison_sting"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/ruin_maniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DUSTY_3",
+    "trainerClass": "RUIN MANIAC",
+    "name": "DUSTY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandslash",
+        "level": 30,
+        "ivs": {
+          "hp": 8,
+          "attack": 8,
+          "defense": 8,
+          "spAttack": 8,
+          "spDefense": 8,
+          "speed": 8
+        },
+        "moves": [
+          "dig",
+          "slash",
+          "sand_attack",
+          "poison_sting"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/ruin_maniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DUSTY_4",
+    "trainerClass": "RUIN MANIAC",
+    "name": "DUSTY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandslash",
+        "level": 33,
+        "ivs": {
+          "hp": 9,
+          "attack": 9,
+          "defense": 9,
+          "spAttack": 9,
+          "spDefense": 9,
+          "speed": 9
+        },
+        "moves": [
+          "dig",
+          "slash",
+          "sand_attack",
+          "poison_sting"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/ruin_maniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DUSTY_5",
+    "trainerClass": "RUIN MANIAC",
+    "name": "DUSTY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandslash",
+        "level": 36,
+        "ivs": {
+          "hp": 10,
+          "attack": 10,
+          "defense": 10,
+          "spAttack": 10,
+          "spDefense": 10,
+          "speed": 10
+        },
+        "moves": [
+          "dig",
+          "slash",
+          "sand_attack",
+          "poison_sting"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/ruin_maniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -5056,6 +6776,880 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_ERIC",
+    "trainerClass": "HIKER",
+    "name": "ERIC",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 20,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "baltoy",
+        "level": 20,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_ETHAN_1",
+    "trainerClass": "CAMPER",
+    "name": "ETHAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "zigzagoon",
+        "level": 20,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "taillow",
+        "level": 20,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_ETHAN_2",
+    "trainerClass": "CAMPER",
+    "name": "ETHAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "zigzagoon",
+        "level": 26,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "taillow",
+        "level": 26,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_ETHAN_3",
+    "trainerClass": "CAMPER",
+    "name": "ETHAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "linoone",
+        "level": 29,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "swellow",
+        "level": 29,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_ETHAN_4",
+    "trainerClass": "CAMPER",
+    "name": "ETHAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 31,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "swellow",
+        "level": 31,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "linoone",
+        "level": 31,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_ETHAN_5",
+    "trainerClass": "CAMPER",
+    "name": "ETHAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "swellow",
+        "level": 34,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "sandslash",
+        "level": 34,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "linoone",
+        "level": 34,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_FLANNERY_1",
+    "trainerClass": "LEADER",
+    "name": "FLANNERY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 24,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        },
+        "moves": [
+          "overheat",
+          "take_down",
+          "magnitude",
+          "sunny_day"
+        ]
+      },
+      {
+        "speciesId": "slugma",
+        "level": 24,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        },
+        "moves": [
+          "overheat",
+          "smog",
+          "light_screen",
+          "sunny_day"
+        ]
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 26,
+        "ivs": {
+          "hp": 30,
+          "attack": 30,
+          "defense": 30,
+          "spAttack": 30,
+          "spDefense": 30,
+          "speed": 30
+        },
+        "moves": [
+          "overheat",
+          "tackle",
+          "sunny_day",
+          "attract"
+        ]
+      },
+      {
+        "speciesId": "torkoal",
+        "level": 29,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 30,
+          "attack": 30,
+          "defense": 30,
+          "spAttack": 30,
+          "spDefense": 30,
+          "speed": 30
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "body_slam",
+          "attract"
+        ]
+      }
+    ],
+    "items": [
+      "hyper_potion",
+      "hyper_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 25,
+    "sprite": "trainers/leader_flannery.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_gym_leader",
+    "victoryMusic": "mus_victory_gym_leader"
+  },
+  {
+    "id": "TRAINER_FLANNERY_2",
+    "trainerClass": "LEADER",
+    "name": "FLANNERY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "magcargo",
+        "level": 38,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "attract",
+          "light_screen",
+          "rock_slide"
+        ]
+      },
+      {
+        "speciesId": "ponyta",
+        "level": 36,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "flamethrower",
+          "attract",
+          "solar_beam",
+          "bounce"
+        ]
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 38,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "earthquake",
+          "attract"
+        ]
+      },
+      {
+        "speciesId": "torkoal",
+        "level": 40,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "explosion",
+          "attract"
+        ]
+      }
+    ],
+    "items": [
+      "full_restore",
+      "full_restore",
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 25,
+    "sprite": "trainers/leader_flannery.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_gym_leader",
+    "victoryMusic": "mus_victory_gym_leader"
+  },
+  {
+    "id": "TRAINER_FLANNERY_3",
+    "trainerClass": "LEADER",
+    "name": "FLANNERY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "growlithe",
+        "level": 41,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "helping_hand",
+          "flamethrower",
+          "roar",
+          "sunny_day"
+        ]
+      },
+      {
+        "speciesId": "magcargo",
+        "level": 43,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "attract",
+          "light_screen",
+          "rock_slide"
+        ]
+      },
+      {
+        "speciesId": "ponyta",
+        "level": 41,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "flamethrower",
+          "attract",
+          "solar_beam",
+          "bounce"
+        ]
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 43,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "earthquake",
+          "attract"
+        ]
+      },
+      {
+        "speciesId": "torkoal",
+        "level": 45,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "explosion",
+          "attract"
+        ]
+      }
+    ],
+    "items": [
+      "full_restore",
+      "full_restore",
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 25,
+    "sprite": "trainers/leader_flannery.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_gym_leader",
+    "victoryMusic": "mus_victory_gym_leader"
+  },
+  {
+    "id": "TRAINER_FLANNERY_4",
+    "trainerClass": "LEADER",
+    "name": "FLANNERY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "houndour",
+        "level": 46,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "roar",
+          "solar_beam",
+          "taunt",
+          "sunny_day"
+        ]
+      },
+      {
+        "speciesId": "growlithe",
+        "level": 46,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "helping_hand",
+          "flamethrower",
+          "sunny_day",
+          "roar"
+        ]
+      },
+      {
+        "speciesId": "magcargo",
+        "level": 48,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "attract",
+          "light_screen",
+          "rock_slide"
+        ]
+      },
+      {
+        "speciesId": "rapidash",
+        "level": 46,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "flamethrower",
+          "attract",
+          "solar_beam",
+          "bounce"
+        ]
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 48,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "earthquake",
+          "attract"
+        ]
+      },
+      {
+        "speciesId": "torkoal",
+        "level": 50,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "explosion",
+          "attract"
+        ]
+      }
+    ],
+    "items": [
+      "full_restore",
+      "full_restore",
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 25,
+    "sprite": "trainers/leader_flannery.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_gym_leader",
+    "victoryMusic": "mus_victory_gym_leader"
+  },
+  {
+    "id": "TRAINER_FLANNERY_5",
+    "trainerClass": "LEADER",
+    "name": "FLANNERY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "arcanine",
+        "level": 51,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "helping_hand",
+          "flamethrower",
+          "sunny_day",
+          "roar"
+        ]
+      },
+      {
+        "speciesId": "magcargo",
+        "level": 53,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "attract",
+          "light_screen",
+          "rock_slide"
+        ]
+      },
+      {
+        "speciesId": "houndoom",
+        "level": 51,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "roar",
+          "solar_beam",
+          "taunt",
+          "sunny_day"
+        ]
+      },
+      {
+        "speciesId": "rapidash",
+        "level": 51,
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "flamethrower",
+          "attract",
+          "solar_beam",
+          "bounce"
+        ]
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 53,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "earthquake",
+          "attract"
+        ]
+      },
+      {
+        "speciesId": "torkoal",
+        "level": 55,
+        "heldItemId": "white_herb",
+        "ivs": {
+          "hp": 31,
+          "attack": 31,
+          "defense": 31,
+          "spAttack": 31,
+          "spDefense": 31,
+          "speed": 31
+        },
+        "moves": [
+          "overheat",
+          "sunny_day",
+          "explosion",
+          "attract"
+        ]
+      }
+    ],
+    "items": [
+      "full_restore",
+      "full_restore",
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 25,
+    "sprite": "trainers/leader_flannery.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_gym_leader",
+    "victoryMusic": "mus_victory_gym_leader"
+  },
+  {
     "id": "TRAINER_FOSTER",
     "trainerClass": "RUIN MANIAC",
     "name": "FOSTER",
@@ -5224,6 +7818,111 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_twins",
     "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_GRUNT_JAGGED_PASS",
+    "trainerClass": "TEAM MAGMA",
+    "name": "GRUNT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "poochyena",
+        "level": 22,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 22,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/magma_grunt_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_magma",
+    "battleMusic": "mus_vs_aqua_magma"
+  },
+  {
+    "id": "TRAINER_GRUNT_MT_CHIMNEY_1",
+    "trainerClass": "TEAM MAGMA",
+    "name": "GRUNT",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 20,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/magma_grunt_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_magma",
+    "battleMusic": "mus_vs_aqua_magma"
+  },
+  {
+    "id": "TRAINER_GRUNT_MT_CHIMNEY_2",
+    "trainerClass": "TEAM MAGMA",
+    "name": "GRUNT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "zubat",
+        "level": 20,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/magma_grunt_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_magma",
+    "battleMusic": "mus_vs_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MUSEUM_1",
@@ -5651,6 +8350,92 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_HAYDEN",
+    "trainerClass": "KINDLER",
+    "name": "HAYDEN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_HEIDI",
+    "trainerClass": "PICNICKER",
+    "name": "HEIDI",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "dig",
+          "sand_attack",
+          "poison_sting",
+          "slash"
+        ]
+      },
+      {
+        "speciesId": "baltoy",
+        "level": 22,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "rapid_spin",
+          "mud_slap",
+          "psybeam",
+          "rock_tomb"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_HUEY",
     "trainerClass": "SAILOR",
     "name": "HUEY",
@@ -5722,6 +8507,49 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_swimmer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_IRENE",
+    "trainerClass": "PICNICKER",
+    "name": "IRENE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "shroomish",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "marill",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -6934,6 +9762,37 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_JAYLEN",
+    "trainerClass": "YOUNGSTER",
+    "name": "JAYLEN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "trapinch",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/youngster.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_JEROME",
     "trainerClass": "SWIMMER♂",
     "name": "JEROME",
@@ -7354,6 +10213,290 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_JOHN_AND_JAY_1",
+    "trainerClass": "OLD COUPLE",
+    "name": "JOHN & JAY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 39,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        },
+        "moves": [
+          "psychic",
+          "fire_punch",
+          "psych_up",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 39,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        },
+        "moves": [
+          "focus_punch",
+          "rock_tomb",
+          "rest",
+          "belly_drum"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 10,
+    "sprite": "trainers/old_couple.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_JOHN_AND_JAY_2",
+    "trainerClass": "OLD COUPLE",
+    "name": "JOHN & JAY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 43,
+        "ivs": {
+          "hp": 25,
+          "attack": 25,
+          "defense": 25,
+          "spAttack": 25,
+          "spDefense": 25,
+          "speed": 25
+        },
+        "moves": [
+          "psychic",
+          "fire_punch",
+          "psych_up",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 43,
+        "ivs": {
+          "hp": 25,
+          "attack": 25,
+          "defense": 25,
+          "spAttack": 25,
+          "spDefense": 25,
+          "speed": 25
+        },
+        "moves": [
+          "focus_punch",
+          "rock_tomb",
+          "rest",
+          "belly_drum"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 10,
+    "sprite": "trainers/old_couple.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_JOHN_AND_JAY_3",
+    "trainerClass": "OLD COUPLE",
+    "name": "JOHN & JAY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 46,
+        "ivs": {
+          "hp": 26,
+          "attack": 26,
+          "defense": 26,
+          "spAttack": 26,
+          "spDefense": 26,
+          "speed": 26
+        },
+        "moves": [
+          "psychic",
+          "fire_punch",
+          "psych_up",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 46,
+        "ivs": {
+          "hp": 26,
+          "attack": 26,
+          "defense": 26,
+          "spAttack": 26,
+          "spDefense": 26,
+          "speed": 26
+        },
+        "moves": [
+          "focus_punch",
+          "rock_tomb",
+          "rest",
+          "belly_drum"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 10,
+    "sprite": "trainers/old_couple.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_JOHN_AND_JAY_4",
+    "trainerClass": "OLD COUPLE",
+    "name": "JOHN & JAY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 49,
+        "ivs": {
+          "hp": 27,
+          "attack": 27,
+          "defense": 27,
+          "spAttack": 27,
+          "spDefense": 27,
+          "speed": 27
+        },
+        "moves": [
+          "psychic",
+          "fire_punch",
+          "psych_up",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 49,
+        "ivs": {
+          "hp": 27,
+          "attack": 27,
+          "defense": 27,
+          "spAttack": 27,
+          "spDefense": 27,
+          "speed": 27
+        },
+        "moves": [
+          "focus_punch",
+          "rock_tomb",
+          "rest",
+          "belly_drum"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint"
+    ],
+    "doubleBattle": true,
+    "baseReward": 10,
+    "sprite": "trainers/old_couple.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_JOHN_AND_JAY_5",
+    "trainerClass": "OLD COUPLE",
+    "name": "JOHN & JAY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 52,
+        "ivs": {
+          "hp": 29,
+          "attack": 29,
+          "defense": 29,
+          "spAttack": 29,
+          "spDefense": 29,
+          "speed": 29
+        },
+        "moves": [
+          "psychic",
+          "fire_punch",
+          "psych_up",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 52,
+        "ivs": {
+          "hp": 29,
+          "attack": 29,
+          "defense": 29,
+          "spAttack": 29,
+          "spDefense": 29,
+          "speed": 29
+        },
+        "moves": [
+          "focus_punch",
+          "rock_tomb",
+          "rest",
+          "belly_drum"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": true,
+    "baseReward": 10,
+    "sprite": "trainers/old_couple.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_JOSE",
     "trainerClass": "BUG CATCHER",
     "name": "JOSE",
@@ -7514,6 +10657,68 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_JULIO",
+    "trainerClass": "TRIATHLETE",
+    "name": "JULIO",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magnemite",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/cycling_triathlete_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_KAI",
+    "trainerClass": "FISHERMAN",
+    "name": "KAI",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "barboach",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/fisherman.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -8065,6 +11270,451 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_LAO_1",
+    "trainerClass": "NINJA BOY",
+    "name": "LAO",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "koffing",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "smog",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "smog",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge",
+          "self_destruct"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [],
+    "doubleBattle": false,
+    "baseReward": 3,
+    "sprite": "trainers/ninja_boy.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LAO_2",
+    "trainerClass": "NINJA BOY",
+    "name": "LAO",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "koffing",
+        "level": 24,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 24,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 24,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 26,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "tackle",
+          "sludge"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [],
+    "doubleBattle": false,
+    "baseReward": 3,
+    "sprite": "trainers/ninja_boy.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LAO_3",
+    "trainerClass": "NINJA BOY",
+    "name": "LAO",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "koffing",
+        "level": 27,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 27,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 27,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 29,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        },
+        "moves": [
+          "tackle",
+          "sludge"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [],
+    "doubleBattle": false,
+    "baseReward": 3,
+    "sprite": "trainers/ninja_boy.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LAO_4",
+    "trainerClass": "NINJA BOY",
+    "name": "LAO",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "koffing",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 32,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        },
+        "moves": [
+          "tackle",
+          "sludge"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [],
+    "doubleBattle": false,
+    "baseReward": 3,
+    "sprite": "trainers/ninja_boy.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LAO_5",
+    "trainerClass": "NINJA BOY",
+    "name": "LAO",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "koffing",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "koffing",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        },
+        "moves": [
+          "poison_gas",
+          "tackle",
+          "sludge",
+          "self_destruct"
+        ]
+      },
+      {
+        "speciesId": "weezing",
+        "level": 35,
+        "heldItemId": "smoke_ball",
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        },
+        "moves": [
+          "tackle",
+          "sludge"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [],
+    "doubleBattle": false,
+    "baseReward": 3,
+    "sprite": "trainers/ninja_boy.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LARRY",
+    "trainerClass": "CAMPER",
+    "name": "LARRY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "nuzleaf",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_LAURA",
     "trainerClass": "BATTLE GIRL",
     "name": "LAURA",
@@ -8093,6 +11743,92 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LAWRENCE",
+    "trainerClass": "CAMPER",
+    "name": "LAWRENCE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "baltoy",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "sandshrew",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LENNY",
+    "trainerClass": "HIKER",
+    "name": "LENNY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "machop",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -8385,6 +12121,49 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_LUCAS_1",
+    "trainerClass": "HIKER",
+    "name": "LUCAS",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_LUIS",
     "trainerClass": "SWIMMER♂",
     "name": "LUIS",
@@ -8413,6 +12192,47 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_swimmer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_LUNG",
+    "trainerClass": "NINJA BOY",
+    "name": "LUNG",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "koffing",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "ninjask",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [],
+    "doubleBattle": false,
+    "baseReward": 3,
+    "sprite": "trainers/ninja_boy.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -8938,6 +12758,227 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_MADELINE_1",
+    "trainerClass": "PARASOL LADY",
+    "name": "MADELINE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "ember",
+          "tackle",
+          "magnitude",
+          "sunny_day"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/parasol_lady.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_MADELINE_2",
+    "trainerClass": "PARASOL LADY",
+    "name": "MADELINE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 29,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        },
+        "moves": [
+          "ember",
+          "tackle",
+          "magnitude",
+          "sunny_day"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/parasol_lady.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_MADELINE_3",
+    "trainerClass": "PARASOL LADY",
+    "name": "MADELINE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 32,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        },
+        "moves": [
+          "ember",
+          "take_down",
+          "magnitude",
+          "sunny_day"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/parasol_lady.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_MADELINE_4",
+    "trainerClass": "PARASOL LADY",
+    "name": "MADELINE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "roselia",
+        "level": 34,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        },
+        "moves": [
+          "leech_seed",
+          "mega_drain",
+          "grass_whistle",
+          "sunny_day"
+        ]
+      },
+      {
+        "speciesId": "numel",
+        "level": 34,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        },
+        "moves": [
+          "flamethrower",
+          "take_down",
+          "magnitude",
+          "sunny_day"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/parasol_lady.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_MADELINE_5",
+    "trainerClass": "PARASOL LADY",
+    "name": "MADELINE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "roselia",
+        "level": 37,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        },
+        "moves": [
+          "leech_seed",
+          "giga_drain",
+          "solar_beam",
+          "sunny_day"
+        ]
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 37,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        },
+        "moves": [
+          "flamethrower",
+          "take_down",
+          "earthquake",
+          "sunny_day"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/parasol_lady.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_MARC",
     "trainerClass": "HIKER",
     "name": "MARC",
@@ -9235,6 +13276,66 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_swimmer",
     "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_MAXIE_MT_CHIMNEY",
+    "trainerClass": "MAGMA LEADER",
+    "name": "MAXIE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "mightyena",
+        "level": 24,
+        "ivs": {
+          "hp": 18,
+          "attack": 18,
+          "defense": 18,
+          "spAttack": 18,
+          "spDefense": 18,
+          "speed": 18
+        }
+      },
+      {
+        "speciesId": "zubat",
+        "level": 24,
+        "ivs": {
+          "hp": 18,
+          "attack": 18,
+          "defense": 18,
+          "spAttack": 18,
+          "spDefense": 18,
+          "speed": 18
+        }
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 25,
+        "ivs": {
+          "hp": 18,
+          "attack": 18,
+          "defense": 18,
+          "spAttack": 18,
+          "spDefense": 18,
+          "speed": 18
+        }
+      }
+    ],
+    "items": [
+      "super_potion",
+      "super_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 20,
+    "sprite": "trainers/magma_leader_maxie.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_magma",
+    "battleMusic": "mus_vs_aqua_magma_leader"
   },
   {
     "id": "TRAINER_MAY_ROUTE_103_MUDKIP",
@@ -9672,6 +13773,37 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_MELISSA",
+    "trainerClass": "BEAUTY",
+    "name": "MELISSA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "marill",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 20,
+    "sprite": "trainers/beauty.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_MEL_AND_PAUL",
     "trainerClass": "YOUNG COUPLE",
     "name": "MEL & PAUL",
@@ -9973,6 +14105,49 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_NANCY",
+    "trainerClass": "PICNICKER",
+    "name": "NANCY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "marill",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "lombre",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_NED",
     "trainerClass": "FISHERMAN",
     "name": "NED",
@@ -9988,6 +14163,277 @@
           "spAttack": 1,
           "spDefense": 1,
           "speed": 1
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/fisherman.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_NICOLAS_1",
+    "trainerClass": "DRAGON TAMER",
+    "name": "NICOLAS",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "altaria",
+        "level": 37,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "altaria",
+        "level": 37,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/dragon_tamer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_NICOLAS_2",
+    "trainerClass": "DRAGON TAMER",
+    "name": "NICOLAS",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "altaria",
+        "level": 41,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      },
+      {
+        "speciesId": "altaria",
+        "level": 41,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/dragon_tamer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_NICOLAS_3",
+    "trainerClass": "DRAGON TAMER",
+    "name": "NICOLAS",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "altaria",
+        "level": 44,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      },
+      {
+        "speciesId": "altaria",
+        "level": 44,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/dragon_tamer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_NICOLAS_4",
+    "trainerClass": "DRAGON TAMER",
+    "name": "NICOLAS",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "bagon",
+        "level": 46,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      },
+      {
+        "speciesId": "altaria",
+        "level": 46,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      },
+      {
+        "speciesId": "altaria",
+        "level": 46,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/dragon_tamer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_NICOLAS_5",
+    "trainerClass": "DRAGON TAMER",
+    "name": "NICOLAS",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "altaria",
+        "level": 49,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      },
+      {
+        "speciesId": "altaria",
+        "level": 49,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      },
+      {
+        "speciesId": "shelgon",
+        "level": 49,
+        "heldItemId": "dragon_fang",
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/dragon_tamer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_NOLAN",
+    "trainerClass": "FISHERMAN",
+    "name": "NOLAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "barboach",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
         }
       }
     ],
@@ -11628,6 +16074,298 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_SAWYER_1",
+    "trainerClass": "HIKER",
+    "name": "SAWYER",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SAWYER_2",
+    "trainerClass": "HIKER",
+    "name": "SAWYER",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 26,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 26,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SAWYER_3",
+    "trainerClass": "HIKER",
+    "name": "SAWYER",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "machop",
+        "level": 28,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 28,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 28,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SAWYER_4",
+    "trainerClass": "HIKER",
+    "name": "SAWYER",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "machop",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SAWYER_5",
+    "trainerClass": "HIKER",
+    "name": "SAWYER",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "machoke",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "camerupt",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "golem",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHANE",
+    "trainerClass": "CAMPER",
+    "name": "SHANE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "nuzleaf",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_SHAWN",
     "trainerClass": "GUITARIST",
     "name": "SHAWN",
@@ -11668,6 +16406,336 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHAYLA",
+    "trainerClass": "AROMA LADY",
+    "name": "SHAYLA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "shroomish",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "roselia",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/aroma_lady.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHEILA",
+    "trainerClass": "BEAUTY",
+    "name": "SHEILA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "shroomish",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 20,
+    "sprite": "trainers/beauty.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHELBY_1",
+    "trainerClass": "EXPERT",
+    "name": "SHELBY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "meditite",
+        "level": 21,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        }
+      },
+      {
+        "speciesId": "makuhita",
+        "level": 21,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/expert_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHELBY_2",
+    "trainerClass": "EXPERT",
+    "name": "SHELBY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "meditite",
+        "level": 30,
+        "ivs": {
+          "hp": 25,
+          "attack": 25,
+          "defense": 25,
+          "spAttack": 25,
+          "spDefense": 25,
+          "speed": 25
+        }
+      },
+      {
+        "speciesId": "makuhita",
+        "level": 30,
+        "ivs": {
+          "hp": 25,
+          "attack": 25,
+          "defense": 25,
+          "spAttack": 25,
+          "spDefense": 25,
+          "speed": 25
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/expert_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHELBY_3",
+    "trainerClass": "EXPERT",
+    "name": "SHELBY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 33,
+        "ivs": {
+          "hp": 26,
+          "attack": 26,
+          "defense": 26,
+          "spAttack": 26,
+          "spDefense": 26,
+          "speed": 26
+        }
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 33,
+        "ivs": {
+          "hp": 26,
+          "attack": 26,
+          "defense": 26,
+          "spAttack": 26,
+          "spDefense": 26,
+          "speed": 26
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/expert_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHELBY_4",
+    "trainerClass": "EXPERT",
+    "name": "SHELBY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 36,
+        "ivs": {
+          "hp": 27,
+          "attack": 27,
+          "defense": 27,
+          "spAttack": 27,
+          "spDefense": 27,
+          "speed": 27
+        }
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 36,
+        "ivs": {
+          "hp": 27,
+          "attack": 27,
+          "defense": 27,
+          "spAttack": 27,
+          "spDefense": 27,
+          "speed": 27
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/expert_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHELBY_5",
+    "trainerClass": "EXPERT",
+    "name": "SHELBY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "medicham",
+        "level": 39,
+        "ivs": {
+          "hp": 29,
+          "attack": 29,
+          "defense": 29,
+          "spAttack": 29,
+          "spDefense": 29,
+          "speed": 29
+        }
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 39,
+        "ivs": {
+          "hp": 29,
+          "attack": 29,
+          "defense": 29,
+          "spAttack": 29,
+          "spDefense": 29,
+          "speed": 29
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/expert_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SHIRLEY",
+    "trainerClass": "BEAUTY",
+    "name": "SHIRLEY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 21,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 20,
+    "sprite": "trainers/beauty.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -11712,6 +16780,309 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_girl",
     "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_SOPHIE",
+    "trainerClass": "PICNICKER",
+    "name": "SOPHIE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "marill",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "lombre",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/picnicker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_STEVE_1",
+    "trainerClass": "POKéMANIAC",
+    "name": "STEVE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "aron",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/pokemaniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_STEVE_2",
+    "trainerClass": "POKéMANIAC",
+    "name": "STEVE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "lairon",
+        "level": 27,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/pokemaniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_STEVE_3",
+    "trainerClass": "POKéMANIAC",
+    "name": "STEVE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "lairon",
+        "level": 29,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "rhyhorn",
+        "level": 29,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/pokemaniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_STEVE_4",
+    "trainerClass": "POKéMANIAC",
+    "name": "STEVE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "lairon",
+        "level": 32,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "rhyhorn",
+        "level": 32,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/pokemaniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_STEVE_5",
+    "trainerClass": "POKéMANIAC",
+    "name": "STEVE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "aggron",
+        "level": 35,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "rhydon",
+        "level": 35,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/pokemaniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TABITHA_MT_CHIMNEY",
+    "trainerClass": "MAGMA ADMIN",
+    "name": "TABITHA",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 18,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      },
+      {
+        "speciesId": "poochyena",
+        "level": 20,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 22,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      },
+      {
+        "speciesId": "zubat",
+        "level": 22,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/magma_admin.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_magma",
+    "battleMusic": "mus_vs_aqua_magma"
   },
   {
     "id": "TRAINER_TAKAO",
@@ -12344,6 +17715,663 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_swimmer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TORI_AND_TIA",
+    "trainerClass": "TWINS",
+    "name": "TORI & TIA",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "spinda",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "spinda",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 3,
+    "sprite": "trainers/twins.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_twins",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TRAVIS",
+    "trainerClass": "CAMPER",
+    "name": "TRAVIS",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TRENT_1",
+    "trainerClass": "HIKER",
+    "name": "TRENT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 16,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "geodude",
+        "level": 17,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "geodude",
+        "level": 16,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TRENT_2",
+    "trainerClass": "HIKER",
+    "name": "TRENT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 24,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "geodude",
+        "level": 24,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "geodude",
+        "level": 24,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 24,
+        "ivs": {
+          "hp": 1,
+          "attack": 1,
+          "defense": 1,
+          "spAttack": 1,
+          "spDefense": 1,
+          "speed": 1
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TRENT_3",
+    "trainerClass": "HIKER",
+    "name": "TRENT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 27,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "geodude",
+        "level": 27,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 27,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 27,
+        "ivs": {
+          "hp": 2,
+          "attack": 2,
+          "defense": 2,
+          "spAttack": 2,
+          "spDefense": 2,
+          "speed": 2
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TRENT_4",
+    "trainerClass": "HIKER",
+    "name": "TRENT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "geodude",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 30,
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TRENT_5",
+    "trainerClass": "HIKER",
+    "name": "TRENT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "graveler",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "graveler",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      },
+      {
+        "speciesId": "golem",
+        "level": 33,
+        "ivs": {
+          "hp": 4,
+          "attack": 4,
+          "defense": 4,
+          "spAttack": 4,
+          "spDefense": 4,
+          "speed": 4
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TYRA_AND_IVY",
+    "trainerClass": "SR. AND JR.",
+    "name": "TYRA & IVY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "roselia",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "growth",
+          "stun_spore",
+          "mega_drain",
+          "leech_seed"
+        ]
+      },
+      {
+        "speciesId": "graveler",
+        "level": 20,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        },
+        "moves": [
+          "defense_curl",
+          "rollout",
+          "mud_sport",
+          "rock_throw"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 4,
+    "sprite": "trainers/sr_and_jr.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_twins",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TYRON",
+    "trainerClass": "CAMPER",
+    "name": "TYRON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "sandshrew",
+        "level": 19,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 4,
+    "sprite": "trainers/camper.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_VICKY",
+    "trainerClass": "WINSTRATE",
+    "name": "VICKY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "meditite",
+        "level": 18,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        },
+        "moves": [
+          "high_jump_kick",
+          "meditate",
+          "confusion",
+          "detect"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/expert_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_VICTOR",
+    "trainerClass": "WINSTRATE",
+    "name": "VICTOR",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "taillow",
+        "level": 16,
+        "heldItemId": "oran_berry",
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      },
+      {
+        "speciesId": "zigzagoon",
+        "level": 16,
+        "heldItemId": "oran_berry",
+        "ivs": {
+          "hp": 3,
+          "attack": 3,
+          "defense": 3,
+          "spAttack": 3,
+          "spDefense": 3,
+          "speed": 3
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/pokefan_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_twins",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_VICTORIA",
+    "trainerClass": "WINSTRATE",
+    "name": "VICTORIA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "roselia",
+        "level": 17,
+        "heldItemId": "oran_berry",
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/pokefan_f.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_twins",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_VIVI",
+    "trainerClass": "WINSTRATE",
+    "name": "VIVI",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "marill",
+        "level": 15,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "shroomish",
+        "level": 15,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "numel",
+        "level": 15,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/lass.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_female",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -13005,6 +19033,301 @@
     "victoryMusic": "mus_victory_gym_leader"
   },
   {
+    "id": "TRAINER_WILTON_1",
+    "trainerClass": "COOLTRAINER",
+    "name": "WILTON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "electrike",
+        "level": 17,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "wailmer",
+        "level": 17,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "makuhita",
+        "level": 17,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [
+      "super_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_WILTON_2",
+    "trainerClass": "COOLTRAINER",
+    "name": "WILTON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "electrike",
+        "level": 26,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      },
+      {
+        "speciesId": "wailmer",
+        "level": 26,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      },
+      {
+        "speciesId": "makuhita",
+        "level": 26,
+        "ivs": {
+          "hp": 13,
+          "attack": 13,
+          "defense": 13,
+          "spAttack": 13,
+          "spDefense": 13,
+          "speed": 13
+        }
+      }
+    ],
+    "items": [
+      "hyper_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_WILTON_3",
+    "trainerClass": "COOLTRAINER",
+    "name": "WILTON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "manectric",
+        "level": 29,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      },
+      {
+        "speciesId": "wailmer",
+        "level": 29,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      },
+      {
+        "speciesId": "makuhita",
+        "level": 29,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      }
+    ],
+    "items": [
+      "hyper_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_WILTON_4",
+    "trainerClass": "COOLTRAINER",
+    "name": "WILTON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "manectric",
+        "level": 32,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      },
+      {
+        "speciesId": "wailmer",
+        "level": 32,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      },
+      {
+        "speciesId": "makuhita",
+        "level": 32,
+        "ivs": {
+          "hp": 15,
+          "attack": 15,
+          "defense": 15,
+          "spAttack": 15,
+          "spDefense": 15,
+          "speed": 15
+        }
+      }
+    ],
+    "items": [
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_WILTON_5",
+    "trainerClass": "COOLTRAINER",
+    "name": "WILTON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "manectric",
+        "level": 35,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      },
+      {
+        "speciesId": "wailmer",
+        "level": 35,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      },
+      {
+        "speciesId": "hariyama",
+        "level": 35,
+        "ivs": {
+          "hp": 17,
+          "attack": 17,
+          "defense": 17,
+          "spAttack": 17,
+          "spDefense": 17,
+          "speed": 17
+        }
+      }
+    ],
+    "items": [
+      "full_restore"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_WINSTON_1",
     "trainerClass": "RICH BOY",
     "name": "WINSTON",
@@ -13178,6 +19501,49 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_rich",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_WYATT",
+    "trainerClass": "POKéMANIAC",
+    "name": "WYATT",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "aron",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "speciesId": "aron",
+        "level": 18,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 15,
+    "sprite": "trainers/pokemaniac.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_suspicious",
     "battleMusic": "mus_vs_trainer"
   }
 ]

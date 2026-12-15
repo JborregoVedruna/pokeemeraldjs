@@ -891,6 +891,60 @@
     "flingPower": 30
   },
   {
+    "id": "yellow_flute",
+    "name": "Yellow Flute",
+    "pocket": "items",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A glass flute that snaps Pokémon out of confusion.",
+    "icon": "items/yellow_flute.png",
+    "flingPower": 30
+  },
+  {
+    "id": "red_flute",
+    "name": "Red Flute",
+    "pocket": "items",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A glass flute that snaps Pokémon out of attraction.",
+    "icon": "items/red_flute.png",
+    "flingPower": 30
+  },
+  {
+    "id": "black_flute",
+    "name": "Black Flute",
+    "pocket": "items",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A glass flute that keeps away wild Pokémon.",
+    "icon": "items/black_flute.png",
+    "holdParam": 50,
+    "flingPower": 30
+  },
+  {
+    "id": "white_flute",
+    "name": "White Flute",
+    "pocket": "items",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A glass flute that lures wild Pokémon.",
+    "icon": "items/white_flute.png",
+    "holdParam": 150,
+    "flingPower": 30
+  },
+  {
     "id": "repel",
     "name": "Repel",
     "pocket": "items",
@@ -1108,6 +1162,19 @@
     },
     "description": "Use to flee from any battle with a wild Pokémon.",
     "icon": "items/poke_toy.png",
+    "flingPower": 30
+  },
+  {
+    "id": "heart_scale",
+    "name": "Heart Scale",
+    "pocket": "items",
+    "price": 100,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A lovely scale. It is coveted by collectors.",
+    "icon": "items/heart_scale.png",
     "flingPower": 30
   },
   {
@@ -7117,6 +7184,19 @@
     "flingPower": 10
   },
   {
+    "id": "tm_roar",
+    "name": "TM05",
+    "pocket": "tm_hm",
+    "price": 1000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "roar"
+    },
+    "description": "A roar that makes the foe switch or ends the battle.",
+    "icon": "items/tm_roar.png"
+  },
+  {
     "id": "tm_bulk_up",
     "name": "TM08",
     "pocket": "tm_hm",
@@ -7193,6 +7273,32 @@
     },
     "description": "A powerful electric attack that may cause paralysis.",
     "icon": "items/tm_thunderbolt.png"
+  },
+  {
+    "id": "tm_return",
+    "name": "TM27",
+    "pocket": "tm_hm",
+    "price": 1000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "return"
+    },
+    "description": "The more the user likes you, the more powerful this move.",
+    "icon": "items/tm_return.png"
+  },
+  {
+    "id": "tm_dig",
+    "name": "TM28",
+    "pocket": "tm_hm",
+    "price": 2000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "dig"
+    },
+    "description": "Digs underground the 1st turn, then strikes next turn.",
+    "icon": "items/tm_dig.png"
   },
   {
     "id": "tm_psychic",
@@ -7323,6 +7429,19 @@
     },
     "description": "Slams into the foe. This may raise Defense.",
     "icon": "items/tm_steel_wing.png"
+  },
+  {
+    "id": "tm_overheat",
+    "name": "TM50",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "overheat"
+    },
+    "description": "Enables full-power attack, but harshly lowers Sp. Atk.",
+    "icon": "items/tm_overheat.png"
   },
   {
     "id": "hm_cut",
@@ -7611,6 +7730,19 @@
     "reusable": true
   },
   {
+    "id": "soot_sack",
+    "name": "Soot Sack",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A sack used to gather and hold volcanic ash.",
+    "icon": "items/soot_sack.png",
+    "reusable": true
+  },
+  {
     "id": "letter",
     "name": "Letter",
     "pocket": "key_items",
@@ -7634,6 +7766,19 @@
     },
     "description": "A package that contains Devon's machine parts.",
     "icon": "items/devon_parts.png",
+    "reusable": true
+  },
+  {
+    "id": "go_goggles",
+    "name": "Go-Goggles",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Nifty goggles that protect eyes from desert sandstorms.",
+    "icon": "items/go_goggles.png",
     "reusable": true
   },
   {
@@ -7738,6 +7883,19 @@
     },
     "description": "A rock that allows a certain Pokémon to change Formes.",
     "icon": "items/meteorite.png",
+    "reusable": true
+  },
+  {
+    "id": "magma_emblem",
+    "name": "Magma Emblem",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A medal-like item in the same shape as Team Magma's mark.",
+    "icon": "items/magma_emblem.png",
     "reusable": true
   },
   {

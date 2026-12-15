@@ -17702,6 +17702,34 @@
     "traits": []
   },
   {
+    "id": "return",
+    "name": "Return",
+    "type": "normal",
+    "category": "physical",
+    "power": 1,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "return",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "An attack that increases in power with friendship.",
+    "traits": []
+  },
+  {
     "id": "revelation_dance",
     "name": "Revelation Dance",
     "type": "normal",

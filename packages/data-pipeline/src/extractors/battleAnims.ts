@@ -111,7 +111,8 @@ export const battleAnimsExtractor: Extractor = {
           if (!t || anim.sprites.length >= MAX_SPRITES || anim.sprites.some((s) => s.tag === t.tag)) continue;
           anim.sprites.push({ tag: t.tag, on: battler === 'ANIM_ATTACKER' ? 'attacker' : 'target' });
         } else if (/^(playsewithpan|loopsewithpan|playse|panse|playsewithpan_)/.test(op) || op === 'createsoundtask') {
-          const se = args.find((a) => /^SE_/.test(a));
+          // Algunos scripts no separan los argumentos con coma: solo cuenta la primera palabra.
+          const se = args.map((a) => a.split(/\s+/)[0] ?? '').find((a) => /^SE_/.test(a));
           if (se && anim.sounds.length < MAX_SOUNDS && !anim.sounds.includes(se.toLowerCase())) anim.sounds.push(se.toLowerCase());
         } else if (op === 'createvisualtask' && args[0] === 'AnimTask_ShakeMon' && args[2] === 'ANIM_TARGET') anim.shake = true;
         else if (op === 'createvisualtask' && /AnimTask_TranslateMon|AnimTask_HorizontalShake/.test(args[0] ?? '') && args[2] === 'ANIM_ATTACKER') anim.lunge = true;
