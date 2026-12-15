@@ -13,6 +13,8 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   IsEnoughForCostInVar0x8005: 'money.enough_for_0x8005',
   SubtractMoneyFromVar0x8005: 'money.subtract_0x8005',
   HealPlayerParty: 'party.heal',
+  CableCarWarp: 'cable_car.warp',
+  CableCar: 'cable_car.ride',
   IsSelectedMonEgg: 'chosen_mon.is_egg',
   ShakeCamera: 'camera.shake',
   IsTrainerReadyForRematch: 'trainer.rematch_ready',

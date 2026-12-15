@@ -254,6 +254,8 @@ export interface IScriptPresenterPort {
    * devuelve sus índices o null si se cancela.
    */
   chooseHalfParty(max: number): Promise<number[] | null>;
+  /** Escena del teleférico (cable_car.c): `down` = de bajada. */
+  playCableCar(down: boolean): Promise<void>;
   /** ShakeCamera: mueve la cámara ±vertical/±horizontal píxeles, `shakes` veces, cada `delay` fotogramas. */
   shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void>;
   /** Leer una carta (ReadMail): hasta que se pulse A o B. */

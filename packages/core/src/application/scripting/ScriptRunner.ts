@@ -1013,6 +1013,17 @@ export class ScriptRunner {
       case 'delay':
         if (!opts.silent) await this.presenter.delay(effect.frames * FRAME_MS);
         return same;
+      case 'cable_car': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const cableCar = (await this.gameConfig()).cableCar;
+        if (!cableCar) return same;
+        await this.presenter.playCableCar(effect.down);
+        const to = effect.down ? cableCar.down : cableCar.up;
+        await this.warp(to.map, null, to.x, to.y);
+        return { run, pendingMoves: [], messageOpen: false };
+      }
       case 'camera_shake':
         if (opts.silent) return same;
         this.audio.playSound('se_m_strength');

@@ -48,6 +48,7 @@ const noopRenderer: IRendererPort = {
   battleChooseFainted: async () => 0,
   readMail: async () => {},
   shakeCamera: async () => {},
+  playCableCar: async () => {},
   choose: async () => 0,
   chooseFromList: async () => -1,
   chooseQuantity: async () => 0,

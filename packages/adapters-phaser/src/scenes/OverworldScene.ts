@@ -776,6 +776,43 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     return readMail(this.game, view);
   }
 
+  /**
+   * Teleférico (cable_car.c): fundido, las montañas y la cabina cruzando la pantalla en diagonal durante 570 fotogramas
+   * (subiendo hacia arriba a la izquierda, bajando al revés), y fundido de salida.
+   */
+  async playCableCar(down: boolean): Promise<void> {
+    const camera = this.cameras.main;
+    await new Promise<void>((resolve) => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
+      camera.fadeOut(250, 0, 0, 0);
+    });
+    const load: string[] = [];
+    for (const name of ['mountains', 'trees', 'ground', 'car']) if (!this.textures.exists(`cable_car:${name}`)) {
+      this.load.image(`cable_car:${name}`, `cable_car/${name}.png`);
+      load.push(name);
+    }
+    if (load.length > 0) await new Promise<void>((resolve) => {
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+      this.load.start();
+    });
+    const depth = 900;
+    const layers = ['mountains', 'trees', 'ground'].filter((n) => this.textures.exists(`cable_car:${n}`))
+      .map((n, i) => this.add.image(0, 0, `cable_car:${n}`).setOrigin(0).setScrollFactor(0).setDepth(depth + i));
+    const car = this.add.image(0, 0, 'cable_car:car').setScrollFactor(0).setDepth(depth + 5);
+    const frames = 570;
+    const start = down ? { x: 40, y: 40 } : { x: 200, y: 120 };
+    const end = down ? { x: 40 + 0.14 * frames, y: 40 + 0.067 * frames } : { x: 200 - 0.14 * frames, y: 120 - 0.067 * frames };
+    car.setPosition(start.x, start.y);
+    camera.fadeIn(250, 0, 0, 0);
+    await new Promise<void>((resolve) => this.tweens.add({ targets: car, x: end.x, y: end.y, duration: (frames * 1000) / 60, onComplete: () => resolve() }));
+    await new Promise<void>((resolve) => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
+      camera.fadeOut(250, 0, 0, 0);
+    });
+    for (const l of layers) l.destroy();
+    car.destroy();
+  }
+
   /** Task_ShakeCamera (field_specials.c): cada `delay` fotogramas la cámara pasa al otro lado, `shakes` veces. */
   async shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void> {
     const camera = this.cameras.main;

@@ -158,6 +158,8 @@ export const gameConfigExtractor: Extractor = {
       breeding,
       unforgettableMoves,
       rematch: rematchConfig(source),
+      // Teleférico (CableCarWarp de field_specials.c): VAR_0x8004 = 0 sube al Monte Cenizo; si no, baja a la Ruta 112.
+      cableCar: { up: { map: 'MAP_MT_CHIMNEY_CABLE_CAR_STATION', x: 6, y: 4 }, down: { map: 'MAP_ROUTE112_CABLE_CAR_STATION', x: 6, y: 4 } },
       // Cartas (include/constants/items.h: ITEM_*_MAIL; MAIL_WORDS_COUNT; MAIL_COUNT - PARTY_SIZE en el PC;
       // EASY_CHAT_TYPE_MAIL).
       mail: {

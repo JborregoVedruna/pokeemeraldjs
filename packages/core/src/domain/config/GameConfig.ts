@@ -300,6 +300,8 @@ export interface GameConfig {
   };
   /** Ficha de entrenador: flags de los logros que dan una estrella (además de la Pokédex regional). */
   readonly trainerCard: { readonly starFlags: readonly string[] };
+  /** Teleférico: a dónde llega subiendo (VAR_0x8004 = 0) y bajando. */
+  readonly cableCar?: { readonly up: { readonly map: string; readonly x: number; readonly y: number }; readonly down: { readonly map: string; readonly x: number; readonly y: number } };
   /** Cartas y BUZÓN (sin esto, no hay cartas). */
   readonly mail?: MailConfig;
   /** Revanchas de entrenadores (gRematchTable) y las llamadas del MATCH CALL (sin tabla, no hay revanchas). */

@@ -43,6 +43,8 @@ export const SPECIAL_ACTIONS = [
   'chosen_mon.rename', 'chosen_mon.is_egg', 'name_rater.show',
   // ---- cámara (VAR_0x8004 vertical, VAR_0x8005 horizontal, VAR_0x8006 sacudidas, VAR_0x8007 espera)
   'camera.shake',
+  // ---- teleférico (VAR_0x8004 = 0 sube; si no, baja)
+  'cable_car.warp', 'cable_car.ride',
   // ---- intercambios con personajes
   'trade.requested_species', 'trade.chosen_species', 'trade.create', 'trade.scene',
   // ---- primer Pokémon del equipo

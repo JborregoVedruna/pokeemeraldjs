@@ -110,6 +110,10 @@ export class PhaserRenderer implements IRendererPort {
     return readMail(this.game, view);
   }
 
+  async playCableCar(down: boolean): Promise<void> {
+    await this.overworld()?.playCableCar(down);
+  }
+
   async shakeCamera(shake: Parameters<OverworldScene['shakeCamera']>[0]): Promise<void> {
     await this.overworld()?.shakeCamera(shake);
   }

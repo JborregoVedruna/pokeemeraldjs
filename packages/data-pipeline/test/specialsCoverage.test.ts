@@ -10,7 +10,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 16 (por tandas; ver CLAUDE.md).
-  'FASE 16 tanda 3': ['CableCar', 'CableCarWarp'],
   'FASE 16 tanda 4': ['Special_HasMoveToRelearn', 'TeachMoveRelearnerMove'],
   'FASE 16 tanda 5': [
     'DoMirageTowerCeilingCrumble', 'SetMirageTowerVisibility', 'StartMirageTowerDisintegration', 'StartMirageTowerFossilFallAndSink',

@@ -168,6 +168,8 @@ export type ScriptEffect =
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
   | { readonly kind: 'heal_party' }
   | { readonly kind: 'delay'; readonly frames: number }
+  /** Teleférico (CableCar): la escena del viaje y la llegada a la otra estación. */
+  | { readonly kind: 'cable_car'; readonly down: boolean }
   /** ShakeCamera: la cámara se mueve ±vertical/±horizontal `shakes` veces, cada `delay` fotogramas (con SE_M_STRENGTH). */
   | { readonly kind: 'camera_shake'; readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }
   | { readonly kind: 'fade'; readonly to: 'black' | 'clear' }
@@ -862,6 +864,9 @@ export class ScriptEngine {
           // Combates con pareja (SavePlayerParty, ChooseHalfPartyForBattle, LoadPlayerParty…): el equipo entero no se
           // toca; solo se recuerda qué mitad lucha.
           if (action === 'party.save' || action === 'party.reduce_selected') continue;
+          // CableCarWarp solo prepara el destino, que depende de VAR_0x8004 como el viaje (CableCar).
+          if (action === 'cable_car.warp') continue;
+          if (action === 'cable_car.ride') return finish({ kind: 'cable_car', down: value('VAR_0x8004') !== 0 });
           if (action === 'camera.shake') {
             return finish({ kind: 'camera_shake', vertical: value('VAR_0x8004'), horizontal: value('VAR_0x8005'), shakes: value('VAR_0x8006'), delay: Math.max(1, value('VAR_0x8007')) });
           }

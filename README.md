@@ -1048,6 +1048,11 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   el paso `STEP_CB_ASH` (`AshGrassPerStepCallback`), al pisarla queda limpia y, con el Saco Hollín, suma ceniza a
   `VAR_ASH_GATHER_COUNT` (hasta 9999; `GameConfig.field.ashGrass`). El desierto (Gafas Aislantes y tormenta de arena),
   la ceniza de la Ruta 113 y las aguas termales ya funcionan con sus scripts y las casillas de clima.
+- **Tanda 3**: el teleférico (`CableCar` → `cable_car.ride`, `CableCarWarp` → `cable_car.warp`; `GameConfig.cableCar`):
+  fundido, las montañas, los árboles y el suelo de `graphics/cable_car` y la cabina cruzando en diagonal durante los
+  570 fotogramas del original (subiendo o bajando según `VAR_0x8004`) y la llegada a la otra estación. La escena es
+  más sencilla que la del original (sin los postes, el cable que se mueve ni la ceniza que cae). La historia del Monte
+  Cenizo y de la Cascada Meteoro va con sus scripts, sin `special` nuevos.
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

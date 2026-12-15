@@ -928,6 +928,18 @@
     ],
     "callChanceAbility": "lightning_rod"
   },
+  "cableCar": {
+    "up": {
+      "map": "MAP_MT_CHIMNEY_CABLE_CAR_STATION",
+      "x": 6,
+      "y": 4
+    },
+    "down": {
+      "map": "MAP_ROUTE112_CABLE_CAR_STATION",
+      "x": 6,
+      "y": 4
+    }
+  },
   "mail": {
     "items": [
       "orange_mail",
@@ -2860,6 +2872,8 @@
       "IsEnoughForCostInVar0x8005": "money.enough_for_0x8005",
       "SubtractMoneyFromVar0x8005": "money.subtract_0x8005",
       "HealPlayerParty": "party.heal",
+      "CableCarWarp": "cable_car.warp",
+      "CableCar": "cable_car.ride",
       "IsSelectedMonEgg": "chosen_mon.is_egg",
       "ShakeCamera": "camera.shake",
       "IsTrainerReadyForRematch": "trainer.rematch_ready",
