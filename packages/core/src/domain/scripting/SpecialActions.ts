@@ -52,8 +52,8 @@ export const SPECIAL_ACTIONS = [
   'lead_mon.nicknamed', 'lead_mon.has_effort_ribbon', 'lead_mon.evs_maxed', 'lead_mon.give_effort_ribbon',
   // ---- PC de Pokémon
   'pc.box_to_send', 'pc.box_full_message',
-  // ---- aprender movimientos (tutores, recordador)
-  'move_tutor.choose_mon', 'move_relearner.choose_mon', 'move_relearner.teach', 'move_relearner.count',
+  // ---- Recordador de Movimientos (el Pokémon elegido con chooseboxmon)
+  'move_relearner.has_move', 'move_relearner.teach',
   // ---- revanchas (el entrenador del último trainerbattle, o VAR_0x8004)
   'trainer.rematch_ready', 'trainer.should_rematch', 'trainer.registered',
   // ---- combates con pareja: guardar el equipo, elegir la mitad y volver a cargarlo

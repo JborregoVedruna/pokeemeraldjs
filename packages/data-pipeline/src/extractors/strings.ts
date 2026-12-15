@@ -52,7 +52,8 @@ export const stringsExtractor: Extractor = {
     for (const file of readdirSync(textDir).filter((f) => f.endsWith('.inc')).sort()) {
       const lines = ctx.source.read(`data/text/${file}`).split('\n');
       for (let i = 0; i < lines.length; i++) {
-        const label = /^(g\w+)::\s*$/.exec(lines[i] ?? '')?.[1];
+        // gText_* y los del Recordador de Movimientos (MoveRelearner_Text_*: "level up move"…).
+        const label = /^((?:g|MoveRelearner_)\w+)::\s*$/.exec(lines[i] ?? '')?.[1];
         if (!label || label in strings) continue;
         const parts: string[] = [];
         for (let k = i + 1; k < lines.length; k++) {

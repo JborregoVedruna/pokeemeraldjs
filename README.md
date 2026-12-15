@@ -1053,6 +1053,12 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   570 fotogramas del original (subiendo o bajando según `VAR_0x8004`) y la llegada a la otra estación. La escena es
   más sencilla que la del original (sin los postes, el cable que se mueve ni la ceniza que cae). La historia del Monte
   Cenizo y de la Cascada Meteoro va con sus scripts, sin `special` nuevos.
+- **Tanda 4**: el Recordador de Movimientos de Fallarbor (`Special_HasMoveToRelearn` → `move_relearner.has_move`,
+  `TeachMoveRelearnerMove` → `move_relearner.teach`; `setmoverelearnerstate` se ignora porque Esmeralda solo enseña los
+  de subir de nivel): los movimientos de subir de nivel de su especie hasta su nivel que no sabe
+  (`GetRelearnerLevelUpMoves` con `P_PRE_EVO_MOVES` y `P_ENABLE_ALL_LEVEL_UP_MOVES` a FALSE), "¿Enseñarle X?" y el
+  flujo común de aprender (con la ficha para olvidar); salir pregunta "¿Dejar de enseñarle…?". La lista es la del
+  motor (nombre, PP y descripción), no la pantalla propia de `move_relearner.c`.
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

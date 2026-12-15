@@ -168,6 +168,8 @@ export type ScriptEffect =
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
   | { readonly kind: 'heal_party' }
   | { readonly kind: 'delay'; readonly frames: number }
+  /** Recordador de Movimientos: ¿hay algo que recordar? (query) o enseñar uno (teach); VAR_RESULT = sí/no. */
+  | { readonly kind: 'move_relearner'; readonly action: 'query' | 'teach' }
   /** Teleférico (CableCar): la escena del viaje y la llegada a la otra estación. */
   | { readonly kind: 'cable_car'; readonly down: boolean }
   /** ShakeCamera: la cámara se mueve ±vertical/±horizontal `shakes` veces, cada `delay` fotogramas (con SE_M_STRENGTH). */
@@ -783,6 +785,9 @@ export class ScriptEngine {
         }
         case 'setstepcallback':
           return finish({ kind: 'step_callback', callback: String(a0) });
+        // El Recordador de Esmeralda solo enseña los de subir de nivel (MOVE_RELEARNER_LEVEL_UP_MOVES).
+        case 'setmoverelearnerstate':
+          continue;
         case 'setholewarp':
           return finish({ kind: 'hole_warp', mapConstant: String(a0) });
         case 'warphole':
@@ -866,6 +871,9 @@ export class ScriptEngine {
           if (action === 'party.save' || action === 'party.reduce_selected') continue;
           // CableCarWarp solo prepara el destino, que depende de VAR_0x8004 como el viaje (CableCar).
           if (action === 'cable_car.warp') continue;
+          if (action === 'move_relearner.has_move' || action === 'move_relearner.teach') {
+            return finish({ kind: 'move_relearner', action: action === 'move_relearner.teach' ? 'teach' : 'query' });
+          }
           if (action === 'cable_car.ride') return finish({ kind: 'cable_car', down: value('VAR_0x8004') !== 0 });
           if (action === 'camera.shake') {
             return finish({ kind: 'camera_shake', vertical: value('VAR_0x8004'), horizontal: value('VAR_0x8005'), shakes: value('VAR_0x8006'), delay: Math.max(1, value('VAR_0x8007')) });
