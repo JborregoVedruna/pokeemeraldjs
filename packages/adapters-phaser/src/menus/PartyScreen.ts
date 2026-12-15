@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { errorText, fieldMovesOf, text as tr, type PokemonData } from '@pokejs/core';
+import { errorText, fieldMovesOf, isMailItem, text as tr, type PokemonData } from '@pokejs/core';
 import { GLYPH_BASE } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
 import { chooseItemToGive } from './BagScreen';
 import { runGbaMenu } from './GbaMenu';
 import { runSummary } from './SummaryScreen';
+import { giveMailTo, mailMenu } from './mailFlows';
 import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
 /** Lo que exporta el pipeline en data/party_menu.json (colores de las cajas). */
@@ -476,7 +477,9 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
       const labels = actions.map((a) =>
         a.kind === 'field'
           ? ctx.catalog.moves.get(config.fieldMoves[a.move]?.move as never)?.name ?? a.move.toUpperCase()
-          : tr({ summary: 'party.summary', switch: 'party.switch', item: 'party.item', cancel: 'gText_Cancel2' }[a.kind]),
+          : a.kind === 'item' && isMailItem(config.mail, mon.heldItemId)
+            ? tr('party.mail')
+            : tr({ summary: 'party.summary', switch: 'party.switch', item: 'party.item', cancel: 'gText_Cancel2' }[a.kind]),
       );
       // sDoWhatWithMonMsgWindowTemplate y la ventana de acciones (19, 19 - 2n, 10 × 2n); los movimientos en azul.
       view.showMessage(tr('gText_DoWhatWithPokemon'), 16);
@@ -499,7 +502,9 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
         continue;
       }
       if (action.kind === 'item') {
-        await heldItemMenu(ctx, view, index, mon);
+        // Con una carta, el menú es CARTA (LEER / QUITAR) en vez de OBJETO.
+        if (isMailItem(config.mail, mon.heldItemId)) await mailMenu(ctx, index, mon, (text) => view.showMessage(text, 20));
+        else await heldItemMenu(ctx, view, index, mon);
         party = await redraw();
         continue;
       }
@@ -625,6 +630,7 @@ const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mo
     view.clear();
     const itemId = await chooseItemToGive(ctx);
     if (!itemId) return;
+    if (isMailItem((await ctx.app.queries.gameConfig()).mail, itemId)) return void (await giveMailTo(ctx, index, itemId));
     const previous = mon.heldItemId;
     const result = await ctx.app.commands.dispatch({ type: 'party.give_item', partyIndex: index, itemId });
     if (!result.ok) return void (await ctx.say(errorText(result.error)));

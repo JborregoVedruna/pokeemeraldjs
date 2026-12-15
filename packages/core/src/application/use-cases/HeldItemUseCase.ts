@@ -1,3 +1,4 @@
+import { isMailItem } from '../../domain/items/Mail';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import { ItemId } from '../../domain/items/Item';
 import type { GameSession } from '../session/GameSession';
@@ -22,6 +23,10 @@ export class HeldItemUseCase {
     if (!mon || mon.data.isEgg) return err(domainError('party.bad_index', 'Posición del equipo no válida'));
     const item = await this.data.getItem(ItemId(itemId)).catch(() => null);
     if (!item) return err(domainError('item.unknown', 'Objeto desconocido.'));
+    // Cartas: se escriben y se dan con MailService; con una carta puesta, hay que quitarla antes.
+    const mail = (await this.data.getGameConfig().catch(() => null))?.mail;
+    if (isMailItem(mail, mon.data.heldItemId)) return err(domainError('mail.remove_first', 'gText_RemoveMailBeforeItem'));
+    if (isMailItem(mail, itemId)) return err(domainError('mail.write_first', 'gText_CantWriteMail'));
     const removed = player.inventory.remove(item.pocket, item.id, 1);
     if (!removed.ok) return removed;
     let inventory = removed.value;
@@ -42,6 +47,7 @@ export class HeldItemUseCase {
     const mon = player.party[partyIndex];
     const held = mon?.data.heldItemId;
     if (!mon || !held) return err(domainError('storage.no_item', 'No lleva ningún objeto'));
+    if (isMailItem((await this.data.getGameConfig().catch(() => null))?.mail, held)) return err(domainError('mail.use_mail_menu', 'gText_DoWhatWithMail'));
     const item = await this.data.getItem(ItemId(held)).catch(() => null);
     const added = item ? player.inventory.add(item.pocket, item.id, 1) : null;
     if (!added?.ok) return err(domainError('storage.bag_full', 'No hay sitio en la MOCHILA'));

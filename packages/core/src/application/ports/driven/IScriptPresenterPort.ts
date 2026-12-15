@@ -32,6 +32,16 @@ import type { Direction } from '../../../domain/world/Direction';
 import type { MapObjectEvent, MetatileChange } from '../../../domain/world/WorldMap';
 import type { TilePositionData } from '../../../domain/world/TilePosition';
 
+/** Una carta para leer (mail.c): su tipo, las palabras ya en texto ('' = hueco), quién la escribió y el Pokémon. */
+export interface MailView {
+  readonly itemId: string;
+  readonly words: readonly string[];
+  readonly author: string;
+  readonly species: string;
+  /** El fondo de barras es azul o rojo según el sexo del jugador (sBgColors). */
+  readonly playerGender: 'male' | 'female';
+}
+
 /** Petición de la pantalla del sistema de frases. */
 export interface EasyChatRequest {
   readonly title: string;
@@ -244,6 +254,8 @@ export interface IScriptPresenterPort {
    * devuelve sus índices o null si se cancela.
    */
   chooseHalfParty(max: number): Promise<number[] | null>;
+  /** Leer una carta (ReadMail): hasta que se pulse A o B. */
+  readMail(view: MailView): Promise<void>;
   moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void>;
   /** Muestra/oculta un objeto; para mostrar uno que no existía hace falta su evento. */
   setObjectVisible(target: number, visible: boolean, event: MapObjectEvent | null): Promise<void>;

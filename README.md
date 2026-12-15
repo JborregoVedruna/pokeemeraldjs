@@ -998,6 +998,18 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   quiere; si no, habla de un combate o de otra cosa. Lo mismo al llamarle desde el POKéNAV. La llamada sale en el
   cuadro de mensajes normal (el recuadro propio del MATCH CALL con el icono del POKéNAV queda para la FASE 25 de
   pulido). Las revanchas de los líderes de gimnasio son tras terminar el juego (FASE 22).
+- **Tanda 7 — cartas y BUZÓN** (`application/mail/MailService.ts`, `GameConfig.mail` con las 12 cartas de
+  `IS_ITEM_MAIL`): al DAR una carta (desde la mochila o desde OBJETO > DAR del equipo) se escribe su mensaje de 9
+  palabras con el sistema de frases (`EASY_CHAT_TYPE_MAIL`) y el Pokémon la lleva con el mensaje, el autor y su especie
+  (`PokemonData.mail`); si ya lleva un objeto, "no puede llevar la carta", y con una carta puesta no se le puede dar
+  otro objeto. En el equipo, el menú dice CARTA (LEER / QUITAR): al quitarla se pregunta si mandarla al PC (con su
+  mensaje; "el BUZÓN está lleno" con 10) o, si no, "se perderá el mensaje" y vuelve a la MOCHILA. El BUZÓN del PC del
+  jugador lista las cartas por quien las escribió: LEER, A LA MOCHILA (sin mensaje) o DAR a un Pokémon sin objeto.
+  USAR una carta desde la mochila enseña el papel en blanco.
+- **Leer una carta** (`menus/MailScreen.ts`, mail.c): el pipeline exporta `mail.json` y el fondo de cada carta
+  (`assets/mail/<tipo>_male.png` / `_female.png`: las barras de `sBgColors` del color del jugador con el dibujo
+  encima); el mensaje sale en sus líneas (`sMailLayouts_Tall`: 2, 2, 2, 2 y 1 palabras) con el color de cada carta,
+  la firma "From NOMBRE" centrada y el icono del Pokémon en las cartas Bead y Dream. Se cierra con A o B.
 - **Tanda 5 — pantalla de nombre** (`overworld/NameEntry.ts`): el cursor rojo se coloca como `SetCursorPos` (centro
   en `sPageColumnXPos + 38`, `fila × 16 + 88`; antes salía 4 px arriba porque `cursor.png` mide 16×24 y se recortaba
   con el origen en el centro de la imagen entera); las teclas se escriben con los textos del original

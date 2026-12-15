@@ -1,4 +1,5 @@
 import { PokenavService } from './pokenav/PokenavService';
+import { MailService } from './mail/MailService';
 import { EvolutionService } from './pokemon/EvolutionService';
 import { waterScriptFor } from '../domain/world/FieldInteraction';
 import type { GameConfig } from '../domain/config/GameConfig';
@@ -79,6 +80,8 @@ export interface GameApplication {
   readonly events: IEventPublisherPort;
   /** POKéNAV: mapa de la región y MATCH CALL (para la interfaz externa). */
   readonly pokenav: PokenavService;
+  /** Cartas: escribirlas y darlas, quitarlas, leerlas y el BUZÓN. */
+  readonly mail: MailService;
 }
 
 /** Composition root del hexágono: conecta puertos, servicios y casos de uso. */
@@ -293,5 +296,6 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   };
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
-  return { commands: bus, queries, session, events: ports.events, pokenav };
+  const mail = new MailService(session, ports.data, ports.events);
+  return { commands: bus, queries, session, events: ports.events, pokenav, mail };
 };

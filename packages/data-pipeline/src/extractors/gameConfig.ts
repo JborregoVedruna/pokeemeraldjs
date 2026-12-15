@@ -158,6 +158,15 @@ export const gameConfigExtractor: Extractor = {
       breeding,
       unforgettableMoves,
       rematch: rematchConfig(source),
+      // Cartas (include/constants/items.h: ITEM_*_MAIL; MAIL_WORDS_COUNT; MAIL_COUNT - PARTY_SIZE en el PC;
+      // EASY_CHAT_TYPE_MAIL).
+      mail: {
+        // IS_ITEM_MAIL (include/mail.h).
+        items: [...(/#define IS_ITEM_MAIL[\s\S]*?\)\)\s*\n/.exec(source.read('include/mail.h'))?.[0] ?? '').matchAll(/ITEM_(\w+_MAIL)\b/g)].map((m) => (m[1] ?? '').toLowerCase()),
+        words: Number(/#define\s+MAIL_WORDS_COUNT\s+(\d+)/.exec(source.read('include/constants/global.h'))?.[1] ?? 9),
+        pcSlots: 10,
+        easyChatType: Number(/#define\s+EASY_CHAT_TYPE_MAIL\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 4),
+      },
       // P_ASK_MOVE_CONFIRMATION (include/config/pokemon.h): "¿Dejar de aprenderlo?" al decir que no.
       moveLearning: { askStopConfirmation: source.number('P_ASK_MOVE_CONFIRMATION') !== 0 },
       fieldMoves,

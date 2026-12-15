@@ -1,5 +1,6 @@
 import type { SpecialAction } from '../scripting/SpecialActions';
 import type { RematchConfig } from '../trainer/Rematch';
+import type { MailConfig } from '../items/Mail';
 import type { FishingRules } from '../world/Fishing';
 import type { MetatileChange } from '../world/WorldMap';
 import type { TimesOfDay } from '../world/TimeOfDay';
@@ -294,6 +295,8 @@ export interface GameConfig {
   };
   /** Ficha de entrenador: flags de los logros que dan una estrella (además de la Pokédex regional). */
   readonly trainerCard: { readonly starFlags: readonly string[] };
+  /** Cartas y BUZÓN (sin esto, no hay cartas). */
+  readonly mail?: MailConfig;
   /** Revanchas de entrenadores (gRematchTable) y las llamadas del MATCH CALL (sin tabla, no hay revanchas). */
   readonly rematch?: RematchConfig & {
     /** Flag del MATCH CALL (FLAG_HAS_MATCH_CALL): sin ella no se registra ni llama nadie. */

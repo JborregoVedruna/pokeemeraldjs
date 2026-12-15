@@ -1,4 +1,4 @@
-import type { EasyChatRequest, ForgetMoveRequest, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { EasyChatRequest, ForgetMoveRequest, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -22,7 +22,7 @@ import { SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
-import { chooseMoveToForget, openMenu } from '../scenes/MenuScene';
+import { chooseMoveToForget, openMenu, readMail } from '../scenes/MenuScene';
 
 const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
   boot: SCENE_KEYS.boot,
@@ -99,6 +99,11 @@ export class PhaserRenderer implements IRendererPort {
   /** Elegir la mitad del equipo (combates con pareja). */
   chooseHalfParty(max: number): Promise<number[] | null> {
     return openMenu(this.game, { kind: 'chooseHalfParty', max });
+  }
+
+  /** Leer una carta. */
+  readMail(view: MailView): Promise<void> {
+    return readMail(this.game, view);
   }
 
   // ---------------------------------------- presentador de scripts (en el mapa)

@@ -1,0 +1,185 @@
+{
+  "window": {
+    "x": 16,
+    "y": 24
+  },
+  "lines": [
+    {
+      "words": 2,
+      "x": 0,
+      "height": 16
+    },
+    {
+      "words": 2,
+      "x": 0,
+      "height": 16
+    },
+    {
+      "words": 2,
+      "x": 0,
+      "height": 16
+    },
+    {
+      "words": 2,
+      "x": 0,
+      "height": 16
+    },
+    {
+      "words": 1,
+      "x": 0,
+      "height": 16
+    }
+  ],
+  "mails": {
+    "orange_mail": {
+      "image": "mail/orange",
+      "text": {
+        "fg": 5395026,
+        "shadow": 13553358
+      },
+      "signatureY": 7,
+      "signatureWidth": 88,
+      "wordsY": 11,
+      "wordsX": 30,
+      "icon": null
+    },
+    "harbor_mail": {
+      "image": "mail/harbor",
+      "text": {
+        "fg": 16777215,
+        "shadow": 9211020
+      },
+      "signatureY": 10,
+      "signatureWidth": 96,
+      "wordsY": 9,
+      "wordsX": 30,
+      "icon": null
+    },
+    "glitter_mail": {
+      "image": "mail/glitter",
+      "text": {
+        "fg": 5395026,
+        "shadow": 13553358
+      },
+      "signatureY": 12,
+      "signatureWidth": 104,
+      "wordsY": 5,
+      "wordsX": 30,
+      "icon": null
+    },
+    "mech_mail": {
+      "image": "mail/mech",
+      "text": {
+        "fg": 16777215,
+        "shadow": 9211020
+      },
+      "signatureY": 5,
+      "signatureWidth": 96,
+      "wordsY": 8,
+      "wordsX": 30,
+      "icon": null
+    },
+    "wood_mail": {
+      "image": "mail/wood",
+      "text": {
+        "fg": 16777215,
+        "shadow": 9211020
+      },
+      "signatureY": 10,
+      "signatureWidth": 96,
+      "wordsY": 9,
+      "wordsX": 30,
+      "icon": null
+    },
+    "wave_mail": {
+      "image": "mail/wave",
+      "text": {
+        "fg": 5395026,
+        "shadow": 13553358
+      },
+      "signatureY": 9,
+      "signatureWidth": 112,
+      "wordsY": 5,
+      "wordsX": 30,
+      "icon": null
+    },
+    "bead_mail": {
+      "image": "mail/bead",
+      "text": {
+        "fg": 16777215,
+        "shadow": 9211020
+      },
+      "signatureY": 12,
+      "signatureWidth": 104,
+      "wordsY": 9,
+      "wordsX": 30,
+      "icon": {
+        "x": 96,
+        "y": 128
+      }
+    },
+    "shadow_mail": {
+      "image": "mail/shadow",
+      "text": {
+        "fg": 16777215,
+        "shadow": 9211020
+      },
+      "signatureY": 13,
+      "signatureWidth": 104,
+      "wordsY": 13,
+      "wordsX": 30,
+      "icon": null
+    },
+    "tropic_mail": {
+      "image": "mail/tropic",
+      "text": {
+        "fg": 5395026,
+        "shadow": 13553358
+      },
+      "signatureY": 9,
+      "signatureWidth": 96,
+      "wordsY": 9,
+      "wordsX": 30,
+      "icon": null
+    },
+    "dream_mail": {
+      "image": "mail/dream",
+      "text": {
+        "fg": 5395026,
+        "shadow": 13553358
+      },
+      "signatureY": 9,
+      "signatureWidth": 96,
+      "wordsY": 9,
+      "wordsX": 30,
+      "icon": {
+        "x": 40,
+        "y": 128
+      }
+    },
+    "fab_mail": {
+      "image": "mail/fab",
+      "text": {
+        "fg": 5395026,
+        "shadow": 13553358
+      },
+      "signatureY": 17,
+      "signatureWidth": 104,
+      "wordsY": 15,
+      "wordsX": 30,
+      "icon": null
+    },
+    "retro_mail": {
+      "image": "mail/retro",
+      "text": {
+        "fg": 5395026,
+        "shadow": 13553358
+      },
+      "signatureY": 9,
+      "signatureWidth": 96,
+      "wordsY": 5,
+      "wordsX": 30,
+      "icon": null
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { MailService } from '../mail/MailService';
 import { text as t, texts } from '../../shared/Texts';
 import type { Item } from '../../domain/items/Item';
 import type { PlayerState } from '../../domain/player/PlayerState';
@@ -52,6 +53,18 @@ abstract class PcFlow {
 
   protected item(id: string): Promise<Item | null> {
     return this.deps.repository.getItem(ItemId(id)).catch(() => null);
+  }
+
+  protected async monRow(mon: PokemonData): Promise<ListRow> {
+    const name = await this.nameOf(mon);
+    const held = mon.heldItemId ? ' ◆' : '';
+    return { label: `${name}${held}`, value: t('ui.level', { level: mon.level }), description: t('ui.hp_of', { hp: mon.currentHp, maxHp: mon.stats.hp }) };
+  }
+
+  protected async nameOf(mon: PokemonData): Promise<string> {
+    if (mon.nickname) return mon.nickname;
+    const species = await this.deps.repository.getSpecies(mon.speciesId).catch(() => null);
+    return species?.name.toUpperCase() ?? String(mon.speciesId).toUpperCase();
   }
 }
 
@@ -459,17 +472,6 @@ export class PokemonStorageFlow extends PcFlow {
     return items[index] ?? null;
   }
 
-  private async monRow(mon: PokemonData): Promise<ListRow> {
-    const name = await this.nameOf(mon);
-    const held = mon.heldItemId ? ' ◆' : '';
-    return { label: `${name}${held}`, value: t('ui.level', { level: mon.level }), description: t('ui.hp_of', { hp: mon.currentHp, maxHp: mon.stats.hp }) };
-  }
-
-  private async nameOf(mon: PokemonData): Promise<string> {
-    if (mon.nickname) return mon.nickname;
-    const species = await this.deps.repository.getSpecies(mon.speciesId).catch(() => null);
-    return species?.name.toUpperCase() ?? String(mon.speciesId).toUpperCase();
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -483,11 +485,48 @@ export class PlayerPcFlow extends PcFlow {
       const choice = await this.deps.presenter.choose('', texts(options), { cancellable: true });
       const option = options[choice];
       if (option === 'pc.item_storage') await this.itemStorage();
-      // Las cartas se escriben con el sistema de frases (Easy Chat); sin él, el buzón siempre está vacío.
-      else if (option === 'player_pc.sText_Mailbox') await this.say(t('gText_NoMailHere'));
+      else if (option === 'player_pc.sText_Mailbox') await this.mailbox();
       // Las decoraciones llegan con las bases secretas (FASE 17).
       else if (option === 'pc.decoration') await this.say(t('gText_NoDecorations'));
       else return;
+    }
+  }
+
+  /**
+   * BUZÓN (PlayerPC_Mailbox): la lista de cartas por quien las escribió; cada una se puede LEER, pasar A LA MOCHILA
+   * ("Se perderá el mensaje. ¿Seguro?") o DAR a un Pokémon del equipo sin objeto.
+   */
+  private async mailbox(): Promise<void> {
+    const mail = new MailService(this.deps.session, this.deps.repository, this.deps.events);
+    for (;;) {
+      const list = mail.mailbox();
+      if (list.length === 0) {
+        await this.say(t('gText_NoMailHere'));
+        return;
+      }
+      const rows = [...list.map((m) => ({ label: m.author })), { label: t('gText_Cancel') }];
+      const pick = await this.deps.presenter.chooseFromList({ title: t('player_pc.sText_Mailbox'), rows, cancellable: true });
+      const chosen = list[pick];
+      if (pick < 0 || !chosen) return;
+      await this.prompt(t('gText_WhatToDoWithVar1sMail', { STR_VAR_1: chosen.author }));
+      const options = texts(['pc.mail_read', 'pc.mail_move_to_bag', 'gMenuText_Give', 'gText_Cancel2']);
+      const option = await this.deps.presenter.choose('', options, { cancellable: true });
+      if (option === 0) {
+        await this.deps.presenter.closeMessage();
+        await this.deps.presenter.readMail(await mail.view(chosen));
+      } else if (option === 1) {
+        if (!(await this.ask(t('gText_MessageWillBeLost')))) continue;
+        const moved = await mail.mailboxToBag(pick);
+        await this.say(t(moved.ok ? 'gText_MailToBagMessageErased' : moved.error.message));
+      } else if (option === 2) {
+        const party = this.player.data.party;
+        if (party.length === 0) continue;
+        const rows = await Promise.all(party.map((p) => this.monRow(p)));
+        const target = await this.deps.presenter.chooseFromList({ title: t('pc.party'), rows, cancellable: true });
+        if (target < 0) continue;
+        const given = await mail.mailboxGive(pick, target);
+        await this.say(t(given.ok ? 'gText_MailTransferredFromMailbox' : given.error.message));
+      }
     }
   }
 

@@ -928,6 +928,25 @@
     ],
     "callChanceAbility": "lightning_rod"
   },
+  "mail": {
+    "items": [
+      "orange_mail",
+      "harbor_mail",
+      "glitter_mail",
+      "mech_mail",
+      "wood_mail",
+      "wave_mail",
+      "bead_mail",
+      "shadow_mail",
+      "tropic_mail",
+      "dream_mail",
+      "fab_mail",
+      "retro_mail"
+    ],
+    "words": 9,
+    "pcSlots": 10,
+    "easyChatType": 4
+  },
   "moveLearning": {
     "askStopConfirmation": false
   },

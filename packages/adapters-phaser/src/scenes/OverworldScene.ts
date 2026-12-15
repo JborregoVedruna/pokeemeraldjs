@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import type { ForgetMoveRequest, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { ForgetMoveRequest, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
-import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu } from './MenuScene';
+import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail } from './MenuScene';
 import {
   text as tr,
   FRAMES_PER_TILE,
@@ -769,6 +769,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   /** Elegir la mitad del equipo (combates con pareja). */
   chooseHalfParty(max: number): Promise<number[] | null> {
     return openMenu(this.game, { kind: 'chooseHalfParty', max });
+  }
+
+  /** Leer una carta. */
+  readMail(view: MailView): Promise<void> {
+    return readMail(this.game, view);
   }
 
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {

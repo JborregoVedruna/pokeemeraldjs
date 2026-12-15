@@ -1,5 +1,6 @@
 import type { RotatingNpcState } from '../npc/RotatingNpc';
 import type { RematchState } from '../trainer/Rematch';
+import type { MailMessage } from '../items/Mail';
 import type { TrendyPhrase } from '../easychat/TrendyPhrase';
 import type { TvShow } from '../tv/TvShow';
 import type { Direction } from '../world/Direction';
@@ -89,6 +90,8 @@ export interface PlayerStateData {
   readonly berryPowder?: number;
   /** Revanchas de entrenadores: quién la quiere y el contador de pasos (trainerRematches). */
   readonly rematch?: RematchState;
+  /** BUZÓN del PC: las cartas guardadas con su mensaje. */
+  readonly mailbox?: readonly MailMessage[];
   readonly berryCrushRecords?: readonly number[];
   /** Fichas del Casino (COINS; como mucho config.maxCoins). */
   readonly coins?: number;

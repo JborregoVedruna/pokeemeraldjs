@@ -1,3 +1,4 @@
+import type { MailMessage } from '../items/Mail';
 import type { Brand } from '../../shared/Brand';
 import type { AbilityId } from './Ability';
 import type { Nature } from './Nature';
@@ -34,6 +35,8 @@ export interface PokemonData {
   readonly status: MajorStatus;
   readonly moves: readonly MoveSlot[];
   readonly heldItemId: string | null;
+  /** Mensaje de la carta que lleva (si el objeto es una carta). */
+  readonly mail?: MailMessage | null;
   readonly friendship: number;
   readonly originalTrainer: { readonly name: string; readonly id: number } | null;
   readonly caughtBall: string | null;

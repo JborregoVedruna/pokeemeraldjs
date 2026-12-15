@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, EasyChatRequest, ForgetMoveRequest, GameApplication, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, EasyChatRequest, ForgetMoveRequest, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -19,6 +19,7 @@ import { runProfessorIntro } from '../menus/ProfessorIntro';
 import type { GameDefinition } from '../game/GameDefinition';
 import { loadGameStrings, type MenuContext } from '../menus/ui';
 import { runSummary } from '../menus/SummaryScreen';
+import { runReadMail } from '../menus/MailScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -36,7 +37,9 @@ export type MenuRequest =
   /** La ficha para olvidar un movimiento (SUMMARY_MODE_SELECT_MOVE): devuelve el hueco (0..3) o 4. */
   | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest }
   /** Elegir la mitad del equipo para un combate con pareja: índices en orden o null. */
-  | { readonly kind: 'chooseHalfParty'; readonly max: number };
+  | { readonly kind: 'chooseHalfParty'; readonly max: number }
+  /** Leer una carta (mail.c). */
+  | { readonly kind: 'readMail'; readonly view: MailView; readonly hasText?: boolean };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -208,6 +211,9 @@ export class MenuScene extends Phaser.Scene {
         case 'chooseHalfParty':
           result = await chooseHalfParty(ctx, this.request.max);
           break;
+        case 'readMail':
+          await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
+          break;
       }
     } catch (e) {
       console.error('[menú]', e);
@@ -288,4 +294,14 @@ export const chooseMoveToForget = (game: Phaser.Game, request: ForgetMoveRequest
     return menu.runNested((ctx) => forgetMoveScreen(ctx, request));
   }
   return openMenu(game, { kind: 'forgetMove', request });
+};
+
+/** Leer una carta: dentro del menú abierto (el BUZÓN, la mochila) o como menú nuevo. */
+export const readMail = (game: Phaser.Game, view: MailView): Promise<void> => {
+  const manager = game.scene;
+  if (manager.isActive(SCENE_KEYS.menu)) {
+    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
+    return menu.runNested((ctx) => runReadMail(ctx, view));
+  }
+  return openMenu(game, { kind: 'readMail', view });
 };

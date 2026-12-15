@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { chooseMoveToReplace, errorText, learnedMoveText, text as tr, type InventoryData, type Item, type MartSellController, type MoveLearnDialog, type PokemonData } from '@pokejs/core';
+import { chooseMoveToReplace, errorText, isMailItem, learnedMoveText, text as tr, type InventoryData, type Item, type MartSellController, type MoveLearnDialog, type PokemonData } from '@pokejs/core';
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
@@ -9,6 +9,8 @@ import { MoneyBox } from '../overworld/MoneyBox';
 import { choosePartyMon } from './PartyScreen';
 import { MENU_DEPTH, destroyAll, monName, type MenuContext } from './ui';
 import { runSummary } from './SummaryScreen';
+import { runReadMail } from './MailScreen';
+import { giveMailTo } from './mailFlows';
 
 /** Bolsillos en el orden de la mochila (POCKET_*) y su imagen de la mochila (sBagSpriteAnimTable). */
 const POCKETS: readonly { readonly id: keyof InventoryData; readonly frame: number }[] = [
@@ -299,7 +301,10 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
       }
       if (action === 'give') {
         const target = await choosePartyMon(ctx, { prompt: tr('gText_GiveToWhichPokemon') });
-        if (target >= 0) {
+        // Las cartas se escriben antes de darlas.
+        if (target >= 0 && isMailItem((await ctx.app.queries.gameConfig()).mail, String(stack.itemId))) {
+          await giveMailTo(ctx, target, String(stack.itemId));
+        } else if (target >= 0) {
           const mon = ctx.app.queries.player()?.party[target];
           const before = mon?.heldItemId ?? null;
           const result = await ctx.app.commands.dispatch({ type: 'party.give_item', partyIndex: target, itemId: String(stack.itemId) });
@@ -316,6 +321,11 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
       }
       if (!usable) {
         await ctx.say(tr('error.item.cant_use'));
+        continue;
+      }
+      // USAR una carta (ItemUseOutOfBattle_Mail): se ve el papel en blanco.
+      if (isMailItem((await ctx.app.queries.gameConfig()).mail, String(item.id))) {
+        await runReadMail(ctx, { itemId: String(item.id), words: [], author: '', species: '', playerGender: player.gender }, false);
         continue;
       }
       view.clear();
