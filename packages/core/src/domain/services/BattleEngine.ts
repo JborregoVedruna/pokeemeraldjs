@@ -25,6 +25,8 @@ export interface BattleSetup {
   readonly initialWeather: WeatherState;
   /** Por defecto true. */
   readonly canEscape?: boolean;
+  /** ESTILO DE COMBATE CAMBIO: preguntar si cambiar cuando el rival entrenador va a sacar a otro (individuales). */
+  readonly shiftStyle?: boolean;
   /** Id de entrenador del jugador (los Pokémon de otro entrenador ganan ×1,5 de experiencia). */
   readonly playerTrainerId?: number;
 }
@@ -55,4 +57,6 @@ export interface BattleEngine {
    * (Cmd_yesnoboxlearnmove: el nuevo con todos sus PP). Vale en cualquier fase, también al acabar el combate.
    */
   learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition>;
+  /** Fase awaiting_shift: el jugador cambia (partyIndex) o no (null) y el rival saca al suyo. */
+  submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition>;
 }

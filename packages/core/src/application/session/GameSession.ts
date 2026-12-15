@@ -47,6 +47,8 @@ export class GameSession {
   holeWarp: string | null = null;
   /** Resultado del último combate (GetBattleOutcome). */
   lastBattleOutcome: string | null = null;
+  /** OPCIONES > ESTILO DE COMBATE: CAMBIO pregunta si cambiar cuando el rival saca a otro; FIJO, no. */
+  battleStyle: 'shift' | 'set' = 'shift';
   /** Índices del equipo elegidos para un combate con pareja (ChooseHalfPartyForBattle), en orden; null = sin elegir. */
   halfParty: readonly number[] | null = null;
   /** Mapa del que se vino por el último warp (gLastUsedWarp). */

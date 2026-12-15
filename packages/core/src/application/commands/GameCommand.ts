@@ -19,6 +19,8 @@ export type GameCommand =
   | { readonly type: 'ui.close_menu'; readonly menu: GameMenu }
   | { readonly type: 'battle.submit_actions'; readonly actions: readonly BattleAction[] }
   | { readonly type: 'battle.replace'; readonly partyIndex: number }
+  /** ESTILO CAMBIO: cambiar (índice) o no (null) cuando el rival va a sacar a otro. */
+  | { readonly type: 'battle.shift'; readonly partyIndex: number | null }
   | { readonly type: 'item.register'; readonly itemId: ItemId }
   /** Tirar objetos de la mochila (TIRAR): no se pueden tirar los objetos clave. */
   | { readonly type: 'item.toss'; readonly itemId: ItemId; readonly quantity: number }

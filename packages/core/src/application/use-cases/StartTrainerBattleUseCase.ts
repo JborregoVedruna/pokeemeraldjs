@@ -70,6 +70,7 @@ export class StartTrainerBattleUseCase {
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       canEscape: false,
       playerTrainerId: player.data.trainerId,
+      shiftStyle: this.session.battleStyle === 'shift',
     });
     const state = transition.state;
     this.session.battle = state;

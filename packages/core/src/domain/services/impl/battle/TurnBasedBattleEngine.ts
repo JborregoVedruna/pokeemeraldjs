@@ -118,6 +118,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       ...(setup.playerTrainerId !== undefined ? { playerTrainerId: setup.playerTrainerId } : {}),
     };
     const draft = new BattleDraft(state);
+    if (setup.shiftStyle) draft.setField('shiftStyle', 1);
     draft.emit({ type: 'battle.started', battleId: state.id, state });
     draft.message(setup.kind === 'wild' ? 'wild_appeared' : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
       pokemon: this.moves.nameOf(draft, OPPONENT),
@@ -321,6 +322,32 @@ export class TurnBasedBattleEngine implements BattleEngine {
       return ok({ state: draft.toState(), events: draft.events });
     }
     this.awaitActions(draft);
+    return ok({ state: draft.toState(), events: draft.events });
+  }
+
+  submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition> {
+    if (state.phase !== 'awaiting_shift') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
+    const draft = new BattleDraft({ ...state, phase: 'resolving_turn' });
+    if (partyIndex !== null) {
+      const mon = state.sides.player.party[partyIndex];
+      if (!mon || !canBattle(mon) || state.sides.player.active.some((b) => b?.pokemonUid === mon.uid)) {
+        return err(domainError('battle.invalid_replacement', 'Ese Pokémon no puede combatir'));
+      }
+      this.sendOut(draft, { side: 'player', slot: 0 }, mon.uid);
+      this.switchInEffects(draft, [{ side: 'player', slot: 0 }]);
+    }
+    // El rival saca al que había elegido.
+    const nextUid = String(draft.field['shiftNext'] ?? '');
+    draft.setField('shiftNext', undefined);
+    const next = draft.parties.opponent.find((p) => String(p.uid) === nextUid && canBattle(p)) ?? draft.parties.opponent.find((p) => canBattle(p));
+    if (next) {
+      const trainer = draft.side('opponent').trainer;
+      draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
+      this.sendOut(draft, { side: 'opponent', slot: 0 }, next.uid);
+      this.switchInEffects(draft, [{ side: 'opponent', slot: 0 }]);
+    }
+    this.checkFaints(draft);
+    if (draft.phase !== 'finished') this.awaitActions(draft);
     return ok({ state: draft.toState(), events: draft.events });
   }
 
@@ -953,6 +980,22 @@ export class TurnBasedBattleEngine implements BattleEngine {
   }
 
   private advance(draft: BattleDraft): void {
+    // ESTILO CAMBIO (individuales contra entrenador): antes de que el rival saque al siguiente, si el del jugador sigue
+    // en pie y tiene otro que puede luchar, se le pregunta si cambia (STRINGID_ENEMYABOUTTOSWITCHPKMN).
+    const foeRef: BattlerRef = { side: 'opponent', slot: 0 };
+    if (!draft.isDouble && draft.kind === 'trainer' && draft.fieldNum('shiftStyle') > 0 && !draft.battler(foeRef)) {
+      const mine = draft.pokemon({ side: 'player', slot: 0 });
+      const bench = draft.parties.player.some((p) => canBattle(p) && !draft.active.player.some((b) => b?.pokemonUid === p.uid));
+      const chosen = this.ai.chooseReplacement(draft, foeRef);
+      const next = (chosen ? draft.pokemonByUid('opponent', chosen) : null) ?? draft.parties.opponent.find((p) => canBattle(p));
+      if (next && mine && mine.currentHp > 0 && bench) {
+        draft.setField('shiftNext', String(next.uid));
+        draft.phase = 'awaiting_shift';
+        draft.turn++;
+        draft.emit({ type: 'battle.shift_offer', battleId: draft.id, pokemon: next });
+        return;
+      }
+    }
     // El rival entrenador saca al siguiente en cuanto se debilita el suyo (en dobles, uno por hueco).
     const slots = draft.isDouble ? [0, 1] : [0];
     for (const slot of slots) {

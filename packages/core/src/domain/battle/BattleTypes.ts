@@ -78,6 +78,8 @@ export type BattlePhase =
   /** Ida y Vuelta, Relevo…: el jugador elige quién entra a mitad de turno (BattleState.pending). */
   | 'awaiting_switch'
   | 'awaiting_move_learn'
+  /** ESTILO DE COMBATE CAMBIO: el rival va a sacar a otro y el jugador puede cambiar antes (field.shiftNext). */
+  | 'awaiting_shift'
   | 'finished';
 
 export type BattleOutcome =

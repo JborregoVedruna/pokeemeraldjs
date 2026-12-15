@@ -74,6 +74,8 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
       const applyOptions = (o: GameOptions): void => {
         handle.audio.setVolume('music', o.music ? 1 : 0);
         handle.audio.setVolume('sfx', o.sounds ? 1 : 0);
+        // ESTILO DE COMBATE: el motor pregunta si cambiar cuando el rival va a sacar a otro (CAMBIO).
+        if (options.app) options.app.session.battleStyle = o.battleStyle;
       };
       applyOptions(loadOptions());
       onOptionsChange(applyOptions);

@@ -274,6 +274,28 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     if (state.phase === 'awaiting_actions') void this.chooseActions();
     else if (state.phase === 'awaiting_replacement' || state.phase === 'awaiting_switch') void this.chooseReplacement();
+    else if (state.phase === 'awaiting_shift') void this.offerShift();
+  }
+
+  /**
+   * ESTILO CAMBIO (BattleScript_HandleFaintedMonSingles): "X va a sacar a Y. ¿Cambias de Pokémon?"; con SÍ se elige
+   * del equipo (B no cambia) y el rival saca al suyo después.
+   */
+  private async offerShift(): Promise<void> {
+    const token = ++this.menuToken;
+    const state = this.state;
+    const trainer = state?.sides.opponent.trainer;
+    const nextUid = String(state?.field?.['shiftNext'] ?? '');
+    const next = state?.sides.opponent.party.find((p) => String(p.uid) === nextUid);
+    const ask = tr('STRINGID_ENEMYABOUTTOSWITCHPKMN', {
+      B_TRAINER1_NAME_WITH_CLASS: trainer ? [trainer.trainerClass, trainer.name].filter(Boolean).join(' ') : '',
+      B_BUFF2: next ? this.nameOfMon(next) : '',
+    }).split('\n');
+    const yes = await this.battleAsk(ask);
+    if (token !== this.menuToken) return;
+    const index = yes ? await this.choosePartyMember(false) : null;
+    if (token !== this.menuToken) return;
+    await this.submit({ type: 'battle.shift', partyIndex: index });
   }
 
   private audio(): IAudioPort | null {
@@ -366,6 +388,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       }
       // Lo resuelve el caso de uso del turno con battleMessage / battleAsk y la ficha para olvidar.
       case 'battle.move_learn_prompt':
+        return;
+      // La pregunta la hace offerShift al llegar la fase awaiting_shift.
+      case 'battle.shift_offer':
         return;
       case 'battle.capture_attempted':
         return this.throwBall(event.shakes, event.success);

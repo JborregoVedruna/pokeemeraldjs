@@ -23,7 +23,9 @@ import type { MoveId } from '../../domain/pokemon/Move';
 
 export type BattleTurnInput =
   | { readonly kind: 'actions'; readonly actions: readonly BattleAction[] }
-  | { readonly kind: 'replacement'; readonly partyIndex: number };
+  | { readonly kind: 'replacement'; readonly partyIndex: number }
+  /** ESTILO CAMBIO: cambiar (índice) o no (null) antes de que el rival saque a otro. */
+  | { readonly kind: 'shift'; readonly partyIndex: number | null };
 
 
 /** Tope de dinero (MAX_MONEY). */
@@ -69,7 +71,9 @@ export class ExecuteBattleTurnUseCase {
     }
     const result: Result<BattleTransition> = input.kind === 'actions'
       ? this.engine.submitActions(state, input.actions)
-      : this.engine.submitReplacement(state, input.partyIndex);
+      : input.kind === 'shift'
+        ? this.engine.submitShift(state, input.partyIndex)
+        : this.engine.submitReplacement(state, input.partyIndex);
     if (!result.ok) return result;
 
     let next = result.value.state;
