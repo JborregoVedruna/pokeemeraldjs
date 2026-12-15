@@ -776,6 +776,20 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     return readMail(this.game, view);
   }
 
+  /** Task_ShakeCamera (field_specials.c): cada `delay` fotogramas la cámara pasa al otro lado, `shakes` veces. */
+  async shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void> {
+    const camera = this.cameras.main;
+    let h = shake.horizontal;
+    let v = shake.vertical;
+    for (let i = 0; i < shake.shakes; i++) {
+      h = -h;
+      v = -v;
+      camera.setFollowOffset(-h, -v);
+      await new Promise<void>((resolve) => this.time.delayedCall((shake.delay * 1000) / 60, () => resolve()));
+    }
+    camera.setFollowOffset(0, 0);
+  }
+
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {
     return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength, options.naming) : Promise.resolve(options.initial);
   }

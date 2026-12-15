@@ -2835,11 +2835,11 @@
     },
     "bikeMusic": "mus_cycling"
   },
-  "regionalDexSize": 212,
+  "regionalDexSize": 0,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 214,
-    "nationalSize": 1025,
+    "regionalSize": 0,
+    "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "specials": {
@@ -2851,6 +2851,8 @@
       "IsEnoughForCostInVar0x8005": "money.enough_for_0x8005",
       "SubtractMoneyFromVar0x8005": "money.subtract_0x8005",
       "HealPlayerParty": "party.heal",
+      "IsSelectedMonEgg": "chosen_mon.is_egg",
+      "ShakeCamera": "camera.shake",
       "IsTrainerReadyForRematch": "trainer.rematch_ready",
       "ShouldTryRematchBattle": "trainer.should_rematch",
       "IsTrainerRegistered": "trainer.registered",
@@ -3750,6 +3752,7 @@
       }
     },
     "constantResults": {
+      "ShouldTryGetTrainerScript": 0,
       "IsWirelessAdapterConnected": 0,
       "IsEnigmaBerryValid": 0,
       "ShouldDistributeEonTicket": 0,

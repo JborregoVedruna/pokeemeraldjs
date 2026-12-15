@@ -62,6 +62,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     chooseMoveToForget: (r) => renderer?.chooseMoveToForget(r) ?? Promise.resolve(4),
     chooseHalfParty: (max) => renderer?.chooseHalfParty(max) ?? Promise.resolve(null),
     readMail: (v) => renderer?.readMail(v) ?? Promise.resolve(),
+    shakeCamera: (s) => renderer?.shakeCamera(s) ?? Promise.resolve(),
     fadeOut: (ms) => renderer?.fadeOut(ms) ?? Promise.resolve(),
     fadeIn: (ms) => renderer?.fadeIn(ms) ?? Promise.resolve(),
     showMessage: (pages, o) => renderer?.showMessage(pages, o) ?? Promise.resolve(true),

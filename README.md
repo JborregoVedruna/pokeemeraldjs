@@ -1035,6 +1035,16 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   "?": el pipeline exporta `ui/keypad_icons.png` y `ui.json → keypadIcons` (`sKeypadIcons` de `text.c`) y `GbaText`
   los dibuja con sus colores sobre un hueco de su ancho. Test: `adapters-phaser/test/namingScreen.test.ts`.
 
+## Historia II, hasta la 5ª medalla (FASE 16) — en curso
+
+Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
+
+- **Tanda 1**: los 38 mapas de la FASE 16 en el pipeline (Rutas 111–114 y sus casas, Fallarbor, Senda Ígnea, Cascada
+  Meteoro, Monte Cenizo, Camino Abrupto, Lavacalda, Torre Espejismo y el gimnasio de Petalburg). `IsSelectedMonEgg`
+  (`chosen_mon.is_egg`), `ShakeCamera` (`camera.shake`: la cámara va de un lado a otro como `Task_ShakeCamera`, con
+  `SE_M_STRENGTH`) y `ShouldTryGetTrainerScript` (siempre FALSE: los combates contra dos entrenadores ya lanzan sus dos
+  scripts). Los `special` que faltan están por tanda en `data-pipeline/test/specialsCoverage.test.ts`.
+
 ## Revisión de arquitectura y extras (2026-12-09)
 
 - **Extras de OPCIONES** revisados (paginación con L/R, avance rápido x1–x20 con Mayús izq. y Bloq Mayús —también

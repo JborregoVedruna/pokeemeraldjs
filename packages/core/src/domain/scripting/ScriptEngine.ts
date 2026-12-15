@@ -168,6 +168,8 @@ export type ScriptEffect =
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
   | { readonly kind: 'heal_party' }
   | { readonly kind: 'delay'; readonly frames: number }
+  /** ShakeCamera: la cámara se mueve ±vertical/±horizontal `shakes` veces, cada `delay` fotogramas (con SE_M_STRENGTH). */
+  | { readonly kind: 'camera_shake'; readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }
   | { readonly kind: 'fade'; readonly to: 'black' | 'clear' }
   | { readonly kind: 'wait_state' }
   | { readonly kind: 'unsupported'; readonly op: string; readonly detail: string };
@@ -860,6 +862,9 @@ export class ScriptEngine {
           // Combates con pareja (SavePlayerParty, ChooseHalfPartyForBattle, LoadPlayerParty…): el equipo entero no se
           // toca; solo se recuerda qué mitad lucha.
           if (action === 'party.save' || action === 'party.reduce_selected') continue;
+          if (action === 'camera.shake') {
+            return finish({ kind: 'camera_shake', vertical: value('VAR_0x8004'), horizontal: value('VAR_0x8005'), shakes: value('VAR_0x8006'), delay: Math.max(1, value('VAR_0x8007')) });
+          }
           // Revanchas (battle_setup.c, field_specials.c): del último trainerbattle, o el de VAR_0x8004.
           if (action === 'trainer.rematch_ready' || action === 'trainer.should_rematch' || action === 'trainer.registered') {
             const config = this.config.rematch;
@@ -964,6 +969,10 @@ export class ScriptEngine {
           {
             const loc = chosenLoc();
             const chosen = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
+            if (action === 'chosen_mon.is_egg') {
+              temps['VAR_RESULT'] = chosen?.isEgg ? 1 : 0;
+              continue;
+            }
             if (action === 'chosen_mon.species') {
               temps['VAR_RESULT'] = chosen ? env.speciesNumber?.(chosen.speciesId) ?? 0 : 0;
               continue;

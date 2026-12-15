@@ -40,7 +40,9 @@ export const SPECIAL_ACTIONS = [
   'slots.machine_luck', 'roulette.play', 'tm.buffer_move_name',
   // ---- Pokémon elegido (VAR_0x8004, o del PC)
   'chosen_mon.species', 'chosen_mon.nickname', 'chosen_mon.ot_id_not_player', 'chosen_mon.ot_name_not_player',
-  'chosen_mon.rename', 'name_rater.show',
+  'chosen_mon.rename', 'chosen_mon.is_egg', 'name_rater.show',
+  // ---- cámara (VAR_0x8004 vertical, VAR_0x8005 horizontal, VAR_0x8006 sacudidas, VAR_0x8007 espera)
+  'camera.shake',
   // ---- intercambios con personajes
   'trade.requested_species', 'trade.chosen_species', 'trade.create', 'trade.scene',
   // ---- primer Pokémon del equipo

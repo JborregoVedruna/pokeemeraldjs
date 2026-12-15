@@ -992,6 +992,11 @@ export class ScriptRunner {
       case 'delay':
         if (!opts.silent) await this.presenter.delay(effect.frames * FRAME_MS);
         return same;
+      case 'camera_shake':
+        if (opts.silent) return same;
+        this.audio.playSound('se_m_strength');
+        await this.presenter.shakeCamera(effect);
+        return same;
       case 'fade':
         if (opts.silent) return same;
         if (effect.to === 'black' && !this.screenFaded) await this.presenter.fadeOut(250);

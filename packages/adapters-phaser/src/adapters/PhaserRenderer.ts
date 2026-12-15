@@ -110,6 +110,10 @@ export class PhaserRenderer implements IRendererPort {
     return readMail(this.game, view);
   }
 
+  async shakeCamera(shake: Parameters<OverworldScene['shakeCamera']>[0]): Promise<void> {
+    await this.overworld()?.shakeCamera(shake);
+  }
+
   // ---------------------------------------- presentador de scripts (en el mapa)
 
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {

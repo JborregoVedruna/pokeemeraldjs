@@ -379,6 +379,8 @@ export const gameConfigExtractor: Extractor = {
         // Sin cable, adaptador inalámbrico ni lector de tarjetas: siempre 0. El mantillo depende de OW_BERRY_MULCH_USAGE
         // (si se activa, la mochila decide y no es una constante).
         constantResults: {
+          // Los combates contra dos entrenadores a la vez ya lanzan los dos scripts: nunca hace falta el segundo.
+          ShouldTryGetTrainerScript: 0,
           IsWirelessAdapterConnected: 0,
           IsEnigmaBerryValid: 0,
           ShouldDistributeEonTicket: 0,
