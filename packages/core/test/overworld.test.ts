@@ -213,6 +213,16 @@ describe('OverworldEngine', () => {
       expect(sighting?.trainer.trainerId).toBe('TRAINER_T');
     });
 
+    it('TRAINER_TYPE_SEE_ALL_DIRECTIONS / BURIED: ve en las cuatro direcciones', () => {
+      const all = syntheticMap(
+        { events: [{ kind: 'trainer', localId: 1, at: { x: 2, y: 2 }, graphicsId: 'youngster', facing: 'down', scriptId: 'S', trainerId: 'TRAINER_T', sightRange: 2, seesAllDirections: true }] } as Partial<WorldMapData>,
+        {},
+      );
+      expect(engine.findSpottingTrainer(makePlayer({ x: 2, y: 0 }, 'down'), all, never)?.direction).toBe('up');
+      expect(engine.findSpottingTrainer(makePlayer({ x: 0, y: 2 }, 'right'), all, never)?.direction).toBe('left');
+      expect(engine.findSpottingTrainer(makePlayer({ x: 3, y: 3 }, 'up'), all, never)).toBeNull();
+    });
+
     it('no ve más allá de su alcance, de lado ni a través de obstáculos', () => {
       expect(engine.findSpottingTrainer(makePlayer({ x: 2, y: 4 }, 'up'), withTrainer(), never)).toBeNull();
       expect(engine.findSpottingTrainer(makePlayer({ x: 3, y: 2 }, 'up'), withTrainer(), never)).toBeNull();

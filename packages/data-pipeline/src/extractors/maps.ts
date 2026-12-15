@@ -188,6 +188,8 @@ export const mapsExtractor: Extractor = {
             facing: facingFrom(o.movement_type),
             scriptId: o.script && o.script !== '0x0' ? o.script : null,
             ...(isTrainer ? { sightRange: Number(o.trainer_sight_or_berry_tree_id) || 0 } : {}),
+            // TRAINER_TYPE_SEE_ALL_DIRECTIONS y TRAINER_TYPE_BURIED ven en las cuatro direcciones.
+            ...(o.trainer_type === 'TRAINER_TYPE_SEE_ALL_DIRECTIONS' || o.trainer_type === 'TRAINER_TYPE_BURIED' ? { seesAllDirections: true } : {}),
             ...(isTrainer && trainerId ? { trainerId } : {}),
             ...(o.flag && o.flag !== '0' ? { hideFlag: o.flag } : {}),
             ...(movementOf(o.movement_type) ? { movement: movementOf(o.movement_type) as NpcMovement } : {}),

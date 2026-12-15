@@ -1829,6 +1829,7 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_B1F_EventScript_Jace",
       "sightRange": 1,
+      "seesAllDirections": true,
       "range": {
         "x": 1,
         "y": 1
@@ -1846,6 +1847,7 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_B1F_EventScript_Keegan",
       "sightRange": 1,
+      "seesAllDirections": true,
       "range": {
         "x": 1,
         "y": 1
@@ -1863,6 +1865,7 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_B1F_EventScript_Jeff",
       "sightRange": 1,
+      "seesAllDirections": true,
       "range": {
         "x": 1,
         "y": 1
@@ -1880,6 +1883,7 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_B1F_EventScript_Eli",
       "sightRange": 1,
+      "seesAllDirections": true,
       "range": {
         "x": 1,
         "y": 1

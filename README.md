@@ -1074,9 +1074,13 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   entrenadores", `DoTVShowInSearchOfTrainers`): dónde fue la entrevista, cómo fue el combate (de un turno, con Balls, con
   curas, perdiendo a uno o con los dos Pokémon y el último movimiento) y la frase; después sale de antena.
 - Comandos de script nuevos de estos mapas: `trainerbattle_lavaridge` (un combate individual con el local id delante y
-  su script de después; los entrenadores que salen de la arena del gimnasio de Lavacalda aún no hacen la animación),
+  su script de después),
   `giveegg` (el huevo de Wynaut de Lavacalda: `CreateEgg`, al nivel de eclosión y sin contar en la Pokédex) y
   `fadenewbgm` (cambia la música).
+- **Entrenadores que ven en todas direcciones** (`TRAINER_TYPE_SEE_ALL_DIRECTIONS` y `TRAINER_TYPE_BURIED`,
+  `seesAllDirections` en el mapa): miran al sur, al norte, al oeste y al este, en ese orden. Los del gimnasio de Lavacalda
+  quedan enterrados (`setobjectmovementtype … MOVEMENT_TYPE_BURIED`: no se ven) y, al ver al jugador, salen de la arena
+  con un salto en el sitio (`SE_M_DIG`) antes de acercarse (la nube de ceniza del original no se dibuja).
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

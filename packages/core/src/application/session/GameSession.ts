@@ -40,6 +40,8 @@ export class GameSession {
   playClockStartedAt: number | null = null;
   /** Bici Carrera: pasos seguidos en la misma dirección (0-2). */
   bikeSpeed = 0;
+  /** Objetos enterrados (MOVEMENT_TYPE_BURIED) de este mapa: salen al ver al jugador. */
+  buriedObjects = new Set<number>();
   /** Lo que pasa en cada paso en este mapa (setstepcallback): p. ej. STEP_CB_CRACKED_FLOOR. */
   stepCallback: string | null = null;
   /** Suelo agrietado pisado que se hundirá al salir de él. */

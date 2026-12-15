@@ -10270,6 +10270,7 @@
       "facing": "down",
       "scriptId": "Route113_EventScript_Lao",
       "sightRange": 1,
+      "seesAllDirections": true,
       "trainerId": "TRAINER_LAO_1"
     },
     {
@@ -10283,6 +10284,7 @@
       "facing": "down",
       "scriptId": "Route113_EventScript_Lung",
       "sightRange": 1,
+      "seesAllDirections": true,
       "trainerId": "TRAINER_LUNG"
     },
     {

@@ -265,21 +265,29 @@ export class GridOverworldEngine implements OverworldEngine {
     const target = player.position;
     for (const event of objects) {
       if (event.kind !== 'trainer' || !event.trainerId || !event.sightRange || isDefeated(event.trainerId)) continue;
-      const { dx, dy } = DIRECTION_DELTA[event.facing];
-      const ox = target.x - event.at.x;
-      const oy = target.y - event.at.y;
-      // El jugador debe estar justo en la dirección a la que mira, dentro del alcance.
-      const distance = dx !== 0 ? ox * dx : oy * dy;
-      const aligned = dx !== 0 ? oy === 0 : ox === 0;
-      if (!aligned || distance < 1 || distance > event.sightRange) continue;
-      let clear = true;
-      for (let i = 1; i < distance && clear; i++) {
-        const x = event.at.x + dx * i;
-        const y = event.at.y + dy * i;
-        const pos = TilePosition.of(x, y);
-        clear = map.contains(pos) && map.tileAt(pos).collision === Collision.Passable && !occupied(x, y);
+      // GetTrainerApproachDistance: los normales miran a donde miran; los que ven en todas direcciones, en el orden
+      // sur, norte, oeste, este.
+      const directions: readonly Direction[] = event.seesAllDirections ? ['down', 'up', 'left', 'right'] : [event.facing];
+      for (const direction of directions) {
+        const { dx, dy } = DIRECTION_DELTA[direction];
+        const ox = target.x - event.at.x;
+        const oy = target.y - event.at.y;
+        // El jugador debe estar justo en esa dirección, dentro del alcance.
+        const distance = dx !== 0 ? ox * dx : oy * dy;
+        const aligned = dx !== 0 ? oy === 0 : ox === 0;
+        if (!aligned || distance < 1 || distance > event.sightRange) continue;
+        let clear = true;
+        for (let i = 1; i < distance && clear; i++) {
+          const x = event.at.x + dx * i;
+          const y = event.at.y + dy * i;
+          const pos = TilePosition.of(x, y);
+          clear = map.contains(pos) && map.tileAt(pos).collision === Collision.Passable && !occupied(x, y);
+        }
+        if (clear) {
+          found.push({ trainer: { ...event, trainerId: event.trainerId }, distance, direction });
+          break;
+        }
       }
-      if (clear) found.push({ trainer: { ...event, trainerId: event.trainerId }, distance, direction: event.facing });
     }
     return found.sort((a, b) => a.trainer.localId - b.trainer.localId);
   }

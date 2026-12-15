@@ -1855,7 +1855,8 @@
       "graphicsId": "man_5",
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Cole",
-      "sightRange": 1
+      "sightRange": 1,
+      "seesAllDirections": true
     },
     {
       "kind": "trainer",
@@ -1868,7 +1869,8 @@
       "graphicsId": "man_3",
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Gerald",
-      "sightRange": 1
+      "sightRange": 1,
+      "seesAllDirections": true
     },
     {
       "kind": "trainer",
@@ -1881,7 +1883,8 @@
       "graphicsId": "man_5",
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Axle",
-      "sightRange": 1
+      "sightRange": 1,
+      "seesAllDirections": true
     },
     {
       "kind": "trainer",
@@ -1894,7 +1897,8 @@
       "graphicsId": "girl_3",
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Danielle",
-      "sightRange": 1
+      "sightRange": 1,
+      "seesAllDirections": true
     },
     {
       "kind": "npc",

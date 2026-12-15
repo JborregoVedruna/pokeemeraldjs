@@ -168,6 +168,8 @@ export type ScriptEffect =
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
   | { readonly kind: 'heal_party' }
   | { readonly kind: 'delay'; readonly frames: number }
+  /** setobjectmovementtype MOVEMENT_TYPE_BURIED: el objeto queda escondido (enterrado) hasta que sale. */
+  | { readonly kind: 'object_buried'; readonly target: ObjectRef }
   /** Reporteros de la televisión: lo resuelve el runner con el último combate (BattleSummary). */
   | { readonly kind: 'interviewers'; readonly action: SpecialAction; readonly resultVar: string }
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
@@ -1411,6 +1413,8 @@ export class ScriptEngine {
         case 'setobjectmovementtype': {
           const face = /^MOVEMENT_TYPE_FACE_(UP|DOWN|LEFT|RIGHT)$/.exec(String(a1));
           if (face?.[1]) return finish({ kind: 'object_home_facing', target: target(a0), direction: face[1].toLowerCase() as Direction });
+          // MOVEMENT_TYPE_BURIED: escondido bajo la arena hasta que ve al jugador.
+          if (a1 === 'MOVEMENT_TYPE_BURIED') return finish({ kind: 'object_buried', target: target(a0) });
           continue;
         }
         case 'incrementgamestat':

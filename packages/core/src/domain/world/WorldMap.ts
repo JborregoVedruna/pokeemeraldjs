@@ -60,6 +60,8 @@ export interface MapObjectEvent {
   readonly scriptId: string | null;
   readonly trainerId?: string;
   readonly sightRange?: number;
+  /** TRAINER_TYPE_SEE_ALL_DIRECTIONS / TRAINER_TYPE_BURIED: ve en las cuatro direcciones (sur, norte, oeste, este). */
+  readonly seesAllDirections?: boolean;
   /** Flag que, si está activada, oculta el objeto (campo "flag" de map.json). */
   readonly hideFlag?: string;
   /** Movimiento autónomo (si no tiene, se queda quieto mirando a `facing`). */

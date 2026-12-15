@@ -247,6 +247,7 @@ export class ScriptRunner {
     this.session.resetObjects(map, arrived);
     // Lo que pasa al pisar (setstepcallback) y los agujeros (setholewarp) son de cada mapa.
     this.session.stepCallback = null;
+    this.session.buriedObjects.clear();
     this.session.crackedPending = [];
     this.session.holeWarp = null;
     this.session.bikeSpeed = 0;
@@ -456,6 +457,14 @@ export class ScriptRunner {
   private async approach(sighting: TrainerSighting, data: Trainer): Promise<void> {
     const { trainer, distance, direction } = sighting;
     if (data.encounterMusic) this.audio.playMusic(data.encounterMusic);
+    // Enterrado (TRSEE_REVEAL_BURIED / BURIED_POP_OUT / BURIED_JUMP): sale de la arena dando un salto en el sitio.
+    if (this.session.buriedObjects.delete(trainer.localId)) {
+      const state = this.session.objects.get(trainer.localId);
+      if (state) state.visible = true;
+      await this.presenter.setObjectVisible(trainer.localId, true, state?.event ?? null);
+      this.audio.playSound('se_m_dig');
+      await this.presenter.moveObject(trainer.localId, [{ kind: 'jump', direction, distance: 0 }]);
+    }
     await this.presenter.moveObject(trainer.localId, [{ kind: 'emote', emote: 'exclamation' }]);
     const steps: MovementStep[] = Array.from({ length: distance - 1 }, () => ({ kind: 'walk', direction, speed: 'normal' }));
     if (steps.length > 0) {
@@ -638,6 +647,16 @@ export class ScriptRunner {
         }
         this.setFacing(target, effect.direction);
         if (!opts.silent) await this.presenter.faceObject(target, effect.direction);
+        return same;
+      }
+      case 'object_buried': {
+        // Escondido bajo la arena (no se dibuja) hasta que vea al jugador (RevealBuriedTrainer).
+        const target = this.resolve(effect.target);
+        if (target === null || target === 'player') return same;
+        this.session.buriedObjects.add(target);
+        const state = this.session.objects.get(target);
+        if (state) state.visible = false;
+        if (!opts.silent) await this.presenter.setObjectVisible(target, false, state?.event ?? null);
         return same;
       }
       case 'object_home_facing': {
