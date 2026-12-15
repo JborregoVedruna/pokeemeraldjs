@@ -82,7 +82,11 @@ export class TvService {
     const news = this.playersHouseNews(player, config);
     if (news === tv.houseNews.lati && player.mapId === genderedValue(tv.playersHouse, player.data.gender)) {
       await this.setScreens(tv.screenOn, false);
-    } else if (news !== tv.houseNews.movie && tv.startFlag && player.hasFlag(tv.startFlag) && activeShowIndex(this.shows(player), () => 0) !== null) {
+    } else if (
+      news !== tv.houseNews.movie && tv.startFlag && player.hasFlag(tv.startFlag)
+      // Algún programa, o el de los reporteros (IsGabbyAndTyShowOnTheAir).
+      && (activeShowIndex(this.shows(player), () => 0) !== null || player.data.interviewers?.onAir === true)
+    ) {
       if (tv.watchFlag) player = player.clearFlag(tv.watchFlag);
       await this.setScreens(tv.screenOn, false);
     }
@@ -109,7 +113,8 @@ export class TvService {
     const move = async (id: string | null): Promise<string> => (id ? (await this.repository.getMove(id as never).catch(() => null))?.name ?? id.toUpperCase() : '');
     const section = state.mapSec ? region?.sections[region.aliases[state.mapSec] ?? state.mapSec]?.name ?? '' : '';
     const states = [0, ...(state.battleNum > 1 ? [1] : []), 2];
-    const c = state.current;
+    // Lo que se emite: la copia que hizo GabbyAndTyAfterInterview (no lo del combate siguiente).
+    const c = state.aired;
     states.push(!c.damaged ? 4 : c.threwBall ? 5 : c.healed ? 6 : c.fainted ? 7 : 3, 8);
     const pages: string[] = [];
     for (const s of states) {
