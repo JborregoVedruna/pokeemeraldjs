@@ -56,7 +56,8 @@ export const trainersExtractor: Extractor = {
     for (const map of INITIAL_SCOPE.maps) {
       const file = join(root, SOURCE_PATHS.mapsDir, map, 'scripts.inc');
       if (!existsSync(file)) continue;
-      for (const m of readFileSync(file, 'utf8').matchAll(/(?:trainerbattle\w*|multi_2_vs_\d)\s+(TRAINER_\w+)(?:\s*,[^\n]*?(TRAINER_\w+))?/g)) {
+      // trainerbattle_lavaridge lleva delante el local id del entrenador.
+      for (const m of readFileSync(file, 'utf8').matchAll(/(?:trainerbattle\w*|multi_2_vs_\d)\s+(?:LOCALID_\w+\s*,\s*)?(TRAINER_\w+)(?:\s*,[^\n]*?(TRAINER_\w+))?/g)) {
         if (m[1]) wanted.add(m[1]);
         if (m[2] && m[2] !== 'TRAINER_NONE') wanted.add(m[2]);
       }

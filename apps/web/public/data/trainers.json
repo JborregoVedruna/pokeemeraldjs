@@ -1373,6 +1373,37 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_AXLE",
+    "trainerClass": "KINDLER",
+    "name": "AXLE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 23,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_BEAU",
     "trainerClass": "CAMPER",
     "name": "BEAU",
@@ -4451,6 +4482,37 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_COLE",
+    "trainerClass": "KINDLER",
+    "name": "COLE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 23,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_CORY_1",
     "trainerClass": "SAILOR",
     "name": "CORY",
@@ -4895,6 +4957,43 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_DANIELLE",
+    "trainerClass": "BATTLE GIRL",
+    "name": "DANIELLE",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "meditite",
+        "level": 23,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        },
+        "moves": [
+          "bide",
+          "detect",
+          "confusion",
+          "fire_punch"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 6,
+    "sprite": "trainers/battle_girl.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_intense",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -6421,6 +6520,37 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_ELI",
+    "trainerClass": "HIKER",
+    "name": "ELI",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "numel",
+        "level": 23,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 10,
+    "sprite": "trainers/hiker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_ELIJAH",
     "trainerClass": "BIRD KEEPER",
     "name": "ELIJAH",
@@ -7757,6 +7887,47 @@
           "slack_off",
           "counter",
           "shadow_ball"
+        ]
+      }
+    ],
+    "items": [
+      "hyper_potion"
+    ],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 12,
+    "sprite": "trainers/cooltrainer_m.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_cool",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_GERALD",
+    "trainerClass": "COOLTRAINER",
+    "name": "GERALD",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "kecleon",
+        "level": 23,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        },
+        "moves": [
+          "flamethrower",
+          "fury_swipes",
+          "feint_attack",
+          "bind"
         ]
       }
     ],
@@ -9319,6 +9490,37 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_JACE",
+    "trainerClass": "KINDLER",
+    "name": "JACE",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "slugma",
+        "level": 23,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_JACLYN",
     "trainerClass": "PSYCHIC",
     "name": "JACLYN",
@@ -9790,6 +9992,49 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_JEFF",
+    "trainerClass": "KINDLER",
+    "name": "JEFF",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "slugma",
+        "level": 22,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "slugma",
+        "level": 22,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -10967,6 +11212,37 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_girl",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_KEEGAN",
+    "trainerClass": "KINDLER",
+    "name": "KEEGAN",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "slugma",
+        "level": 23,
+        "ivs": {
+          "hp": 14,
+          "attack": 14,
+          "defense": 14,
+          "spAttack": 14,
+          "spDefense": 14,
+          "speed": 14
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": false,
+    "baseReward": 8,
+    "sprite": "trainers/kindler.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_hiker",
     "battleMusic": "mus_vs_trainer"
   },
   {

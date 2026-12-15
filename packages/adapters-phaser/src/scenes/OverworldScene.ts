@@ -832,10 +832,22 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     const actor = this.mapObjects.get(target);
     const player = this.player;
     if (!actor || !player) return;
-    while (actor.y < player.y) {
-      actor.y = Math.min(player.y, actor.y + pixelsPerFrame);
+    const nextFrames = this.frameClock();
+    while (actor.y < player.y) actor.y = Math.min(player.y, actor.y + pixelsPerFrame * (await nextFrames()));
+  }
+
+  /**
+   * Reloj de fotogramas para las animaciones por fotograma del original: espera al siguiente y dice cuántos
+   * fotogramas de 1/60 s han pasado de verdad (un temporizador tarda algo más de 16 ms y la animación se alargaría).
+   */
+  private frameClock(): () => Promise<number> {
+    let last = this.time.now;
+    return async () => {
       await this.wait(FRAME_MS);
-    }
+      const frames = Math.max(1, Math.round((this.time.now - last) / FRAME_MS));
+      last += frames * FRAME_MS;
+      return frames;
+    };
   }
 
   /**
@@ -859,11 +871,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     canvas.drawFrame(key, frame.name, 0, 0);
     const view = this.cameras.main.worldView;
     const image = this.add.image(view.x + sprite.x, view.y + sprite.fromY, canvasKey).setOrigin(0, 0.5).setDepth(10_000);
+    const nextFrames = this.frameClock();
     let y = sprite.fromY;
     while (y < sprite.toY) {
-      y = Math.min(sprite.toY, y + sprite.pixelsPerFrame);
+      y = Math.min(sprite.toY, y + sprite.pixelsPerFrame * (await nextFrames()));
       image.setPosition(this.cameras.main.worldView.x + sprite.x, this.cameras.main.worldView.y + y);
-      await this.wait(FRAME_MS);
     }
     // Orden aleatorio de los píxeles (Shuffle de disintegrateRand).
     const total = Math.min(sprite.disintegratePixels, info.frameWidth * info.frameHeight);
@@ -873,13 +885,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       [order[i], order[j]] = [order[j] as number, order[i] as number];
     }
     const ctx = canvas.getContext();
-    for (let i = 0; i < order.length; ) {
-      for (let k = 0; k < sprite.disintegratePerFrame && i < order.length; k++, i++) {
+    for (let i = 0, frames = 1; i < order.length; frames = await nextFrames()) {
+      for (let k = 0; k < sprite.disintegratePerFrame * frames && i < order.length; k++, i++) {
         const p = order[i] as number;
         ctx.clearRect(p % info.frameWidth, Math.floor(p / info.frameWidth), 1, 1);
       }
       canvas.refresh();
-      await this.wait(FRAME_MS);
     }
     image.destroy();
     this.textures.remove(canvasKey);

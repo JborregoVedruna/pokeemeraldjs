@@ -167,6 +167,8 @@ export class GameSession {
         ...rest,
         at: { x: state.x, y: state.y },
         facing: state.facing,
+        // Enterrado (MOVEMENT_TYPE_BURIED): está, pero no se dibuja hasta que sale.
+        ...(this.buriedObjects.has(e.localId) ? { invisible: true } : {}),
         ...(e.berryTreeId !== undefined ? { berryTree: tree && tree.stage > 0 ? { item: tree.item, stage: tree.stage } : null } : {}),
       }];
     });

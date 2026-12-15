@@ -459,9 +459,7 @@ export class ScriptRunner {
     if (data.encounterMusic) this.audio.playMusic(data.encounterMusic);
     // Enterrado (TRSEE_REVEAL_BURIED / BURIED_POP_OUT / BURIED_JUMP): sale de la arena dando un salto en el sitio.
     if (this.session.buriedObjects.delete(trainer.localId)) {
-      const state = this.session.objects.get(trainer.localId);
-      if (state) state.visible = true;
-      await this.presenter.setObjectVisible(trainer.localId, true, state?.event ?? null);
+      await this.presenter.setObjectVisible(trainer.localId, true, this.session.objects.get(trainer.localId)?.event ?? null);
       this.audio.playSound('se_m_dig');
       await this.presenter.moveObject(trainer.localId, [{ kind: 'jump', direction, distance: 0 }]);
     }
@@ -610,7 +608,13 @@ export class ScriptRunner {
         return { ...same, pendingMoves: [] };
       case 'object_visible': {
         const target = this.resolve(effect.target);
-        if (target === null || target === 'player') return same;
+        if (target === null) return same;
+        // hideobjectat / showobjectat LOCALID_PLAYER: solo se deja de dibujar (el jugador que cae con la Torre
+        // Espejismo lo hace su copia).
+        if (target === 'player') {
+          if (!opts.silent) await this.presenter.moveObject('player', [{ kind: 'visibility', visible: effect.visible }]);
+          return same;
+        }
         const state = this.session.objects.get(target);
         if (!state) return same;
         state.visible = effect.visible;
@@ -650,13 +654,12 @@ export class ScriptRunner {
         return same;
       }
       case 'object_buried': {
-        // Escondido bajo la arena (no se dibuja) hasta que vea al jugador (RevealBuriedTrainer).
+        // Escondido bajo la arena hasta que vea al jugador (RevealBuriedTrainer): sigue en el mapa (ve al jugador y
+        // ocupa su casilla), pero no se dibuja (GameSession.effectiveMap lo marca como invisible).
         const target = this.resolve(effect.target);
         if (target === null || target === 'player') return same;
         this.session.buriedObjects.add(target);
-        const state = this.session.objects.get(target);
-        if (state) state.visible = false;
-        if (!opts.silent) await this.presenter.setObjectVisible(target, false, state?.event ?? null);
+        if (!opts.silent) await this.presenter.setObjectVisible(target, false, this.session.objects.get(target)?.event ?? null);
         return same;
       }
       case 'object_home_facing': {

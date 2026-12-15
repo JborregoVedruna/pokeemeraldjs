@@ -1856,7 +1856,8 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Cole",
       "sightRange": 1,
-      "seesAllDirections": true
+      "seesAllDirections": true,
+      "trainerId": "TRAINER_COLE"
     },
     {
       "kind": "trainer",
@@ -1870,7 +1871,8 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Gerald",
       "sightRange": 1,
-      "seesAllDirections": true
+      "seesAllDirections": true,
+      "trainerId": "TRAINER_GERALD"
     },
     {
       "kind": "trainer",
@@ -1884,7 +1886,8 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Axle",
       "sightRange": 1,
-      "seesAllDirections": true
+      "seesAllDirections": true,
+      "trainerId": "TRAINER_AXLE"
     },
     {
       "kind": "trainer",
@@ -1898,7 +1901,8 @@
       "facing": "down",
       "scriptId": "LavaridgeTown_Gym_1F_EventScript_Danielle",
       "sightRange": 1,
-      "seesAllDirections": true
+      "seesAllDirections": true,
+      "trainerId": "TRAINER_DANIELLE"
     },
     {
       "kind": "npc",

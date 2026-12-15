@@ -9,6 +9,21 @@ import { constToId } from '../lib/names';
 import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset } from '../lib/tileset';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 
+const allMapScriptsCache = new Map<string, string>();
+/** Todos los scripts.inc de data/maps juntos (para las etiquetas que están en el fichero de otro mapa). */
+function allMapScripts(dir: string): string {
+  let text = allMapScriptsCache.get(dir);
+  if (text === undefined) {
+    text = readdirSync(dir)
+      .map((m) => join(dir, m, 'scripts.inc'))
+      .filter((f) => existsSync(f))
+      .map((f) => readFileSync(f, 'utf8'))
+      .join('\n\n');
+    allMapScriptsCache.set(dir, text);
+  }
+  return text;
+}
+
 // ---- formatos JSON de pokeemerald (data/maps/*/map.json, layouts.json, wild_encounters.json) ----
 interface RawMap {
   id: string; name: string; layout: string; music: string; weather: string; region_map_section?: string; show_map_name?: boolean; map_type?: string; battle_scene?: string; requires_flash?: boolean; allow_escaping?: boolean; allow_cycling?: boolean; allow_running?: boolean;
@@ -168,11 +183,14 @@ export const mapsExtractor: Extractor = {
       const scriptsFile = join(ctx.source.root, SOURCE_PATHS.mapsDir, name, 'scripts.inc');
       const scriptsText = existsSync(scriptsFile) ? readFileSync(scriptsFile, 'utf8') : '';
       const trainerOf = (label: string): string | undefined => {
-        const start = scriptsText.indexOf(`${label}::`);
+        // Algunos mapas tienen sus scripts en el fichero de otro (el sótano del gimnasio de Lavacalda, en el del 1F).
+        const text = scriptsText.includes(`${label}::`) ? scriptsText : allMapScripts(join(ctx.source.root, SOURCE_PATHS.mapsDir));
+        const start = text.indexOf(`${label}::`);
         if (start < 0) return undefined;
-        const end = scriptsText.indexOf('\n\n', start);
-        const body = scriptsText.slice(start, end < 0 ? undefined : end);
-        return /^\s*trainerbattle\w*\s+(TRAINER_\w+)/m.exec(body)?.[1];
+        const end = text.indexOf('\n\n', start);
+        const body = text.slice(start, end < 0 ? undefined : end);
+        // trainerbattle_lavaridge lleva delante el local id del entrenador.
+        return /^\s*trainerbattle\w*\s+(?:LOCALID_\w+\s*,\s*)?(TRAINER_\w+)/m.exec(body)?.[1];
       };
       const events: MapEvent[] = [
         ...raw.object_events.map((o, index): MapEvent => {

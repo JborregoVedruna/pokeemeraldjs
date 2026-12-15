@@ -1083,6 +1083,12 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `seesAllDirections` en el mapa): miran al sur, al norte, al oeste y al este, en ese orden. Los del gimnasio de Lavacalda
   quedan enterrados (`setobjectmovementtype … MOVEMENT_TYPE_BURIED`: no se ven) y, al ver al jugador, salen de la arena
   con un salto en el sitio (`SE_M_DIG`) antes de acercarse (la nube de ceniza del original no se dibuja).
+  Siguen en el mapa aunque no se dibujen (ven al jugador y ocupan su casilla). El pipeline reconoce
+  `trainerbattle_lavaridge` (local id delante) al sacar el entrenador de cada objeto y al elegir qué entrenadores
+  exportar, y busca el script en los ficheros de otros mapas (los del sótano están en el del 1F).
+- `hideobjectat` / `showobjectat LOCALID_PLAYER` esconden y muestran al jugador (la llegada a la Ruta 111 tras la
+  Torre Espejismo). Las animaciones por fotograma (el jugador que baja, el fósil) cuentan los fotogramas de 1/60 s
+  que pasan de verdad, para durar lo mismo que en el original.
 
 ## Revisión de arquitectura y extras (2026-12-09)
 
