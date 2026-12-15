@@ -1070,8 +1070,9 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   objetos y si lanzó Balls); la entrevista lo guarda y cuenta (`GabbyAndTyBeforeInterview`), la frase se escribe con el
   sistema de frases (`EASY_CHAT_TYPE_GABBY_AND_TY`), el programa queda en antena (`GabbyAndTyAfterInterview`,
   `IsGabbyAndTyShowOnTheAir`) y los scripts preguntan el número de entrevista, la última frase, la curiosidad del
-  combate y dónde están los reporteros (`GetGabbyAndTyLocalIds`). **Falta**: emitir su programa en la televisión
-  (`DoTVShowInSearchOfTrainers`, con sus textos según lo que pasó), que sigue diciendo que no hay nada.
+  combate y dónde están los reporteros (`GetGabbyAndTyLocalIds`). Su programa sale en la televisión ("En busca de
+  entrenadores", `DoTVShowInSearchOfTrainers`): dónde fue la entrevista, cómo fue el combate (de un turno, con Balls, con
+  curas, perdiendo a uno o con los dos Pokémon y el último movimiento) y la frase; después sale de antena.
 - Comandos de script nuevos de estos mapas: `trainerbattle_lavaridge` (un combate individual con el local id delante y
   su script de después; los entrenadores que salen de la arena del gimnasio de Lavacalda aún no hacen la animación),
   `giveegg` (el huevo de Wynaut de Lavacalda: `CreateEgg`, al nivel de eclosión y sin contar en la Pokédex) y

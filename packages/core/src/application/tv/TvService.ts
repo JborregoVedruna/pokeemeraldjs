@@ -4,6 +4,8 @@ import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/
 import type { PlayerState } from '../../domain/player/PlayerState';
 import { activeShowIndex, addTvShow, tvShowPages, type TvShow } from '../../domain/tv/TvShow';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
+import { rawText } from '../../shared/Texts';
+import { wordText } from '../../domain/easychat/EasyChat';
 import type { MetatileChange } from '../../domain/world/WorldMap';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -93,6 +95,34 @@ export class TvService {
   }
 
   /** Páginas de un programa con sus textos del juego (grupos sTV*TextGroup de scripts.json). */
+  /**
+   * "En busca de entrenadores" (DoTVShowInSearchOfTrainers): dónde fue la entrevista (y si no es la primera), cómo fue
+   * el combate (de un turno, con Balls, con curas, perdiendo a uno o el resumen con los dos Pokémon y el último
+   * movimiento) y la frase; después el programa sale de antena. VAR_RESULT = 1 al acabar.
+   */
+  private async reportersShow(player: PlayerState): Promise<TvOutcome> {
+    const state = player.data.interviewers;
+    if (!state?.onAir) return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
+    const config = await this.gameConfig();
+    const [region, easyChat] = await Promise.all([this.repository.getRegionMap().catch(() => null), this.repository.getEasyChat?.().catch(() => null)]);
+    const species = async (id: string | null): Promise<string> => (id ? (await this.repository.getSpecies(id as never).catch(() => null))?.name ?? id.toUpperCase() : '');
+    const move = async (id: string | null): Promise<string> => (id ? (await this.repository.getMove(id as never).catch(() => null))?.name ?? id.toUpperCase() : '');
+    const section = state.mapSec ? region?.sections[region.aliases[state.mapSec] ?? state.mapSec]?.name ?? '' : '';
+    const states = [0, ...(state.battleNum > 1 ? [1] : []), 2];
+    const c = state.current;
+    states.push(!c.damaged ? 4 : c.threwBall ? 5 : c.healed ? 6 : c.fainted ? 7 : 3, 8);
+    const pages: string[] = [];
+    for (const s of states) {
+      const strVars = s === 0 ? [section, '', ''] : s === 3 ? [await species(state.mon1), await move(state.lastMove), await species(state.mon2)]
+        : s === 8 ? [easyChat && state.quote !== 0xffff ? wordText(easyChat, state.quote) : '', await species(state.mon1), await species(state.mon2)] : ['', '', ''];
+      pages.push(...formatScriptText(rawText(`gTVInSearchOfTrainersText0${s}`) ?? '', { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars }));
+    }
+    await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
+    // TakeGabbyAndTyOffTheAir.
+    this.session.player = player.with({ interviewers: { ...state, onAir: false } });
+    return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: true };
+  }
+
   private async pages(show: TvShow, player: PlayerState): Promise<string[]> {
     const scripts = await this.repository.getScripts().catch(() => null);
     if (!scripts) return [];
@@ -175,7 +205,7 @@ export class TvService {
       case 'tv.news':
         return { ...none, temps: { VAR_RESULT: 0 } };
       case 'tv.trainer_search_show':
-        return { ...none, temps: { VAR_RESULT: 1 } };
+        return this.reportersShow(player);
       case 'tv.reporters_on_air':
         return result(player.data.interviewers?.onAir ? 1 : 0);
       default:
