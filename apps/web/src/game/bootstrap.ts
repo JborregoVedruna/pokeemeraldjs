@@ -58,6 +58,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     playSequence: (e) => renderer?.playSequence(e) ?? Promise.resolve(),
     battleMessage: (pages) => renderer?.battleMessage(pages) ?? Promise.resolve(),
     battleAsk: (pages) => renderer?.battleAsk(pages) ?? Promise.resolve(false),
+    battleChooseFainted: () => renderer?.battleChooseFainted() ?? Promise.resolve(0),
     chooseMoveToForget: (r) => renderer?.chooseMoveToForget(r) ?? Promise.resolve(4),
     chooseHalfParty: (max) => renderer?.chooseHalfParty(max) ?? Promise.resolve(null),
     readMail: (v) => renderer?.readMail(v) ?? Promise.resolve(),

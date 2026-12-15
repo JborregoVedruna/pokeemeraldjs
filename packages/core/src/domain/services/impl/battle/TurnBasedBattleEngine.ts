@@ -325,6 +325,15 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return ok({ state: draft.toState(), events: draft.events });
   }
 
+  revive(state: BattleState, partyIndex: number): Result<BattleTransition> {
+    const mon = state.sides.player.party[partyIndex];
+    const owners = state.sides.player.trainerB ? state.sides.player.owners : undefined;
+    if (!mon || mon.isEgg || mon.currentHp > 0 || (owners && owners[partyIndex] !== 0)) return err(domainError('battle.invalid_revive', 'Ese Pokémon no está debilitado'));
+    const draft = new BattleDraft(state);
+    draft.updatePokemon('player', mon.uid, { currentHp: Math.max(1, Math.floor(mon.stats.hp / 2)), status: { kind: 'none' } });
+    return ok({ state: draft.toState(), events: draft.events });
+  }
+
   submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition> {
     if (state.phase !== 'awaiting_shift') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     const draft = new BattleDraft({ ...state, phase: 'resolving_turn' });

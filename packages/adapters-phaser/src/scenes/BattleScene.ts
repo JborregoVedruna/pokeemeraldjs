@@ -392,6 +392,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       // La pregunta la hace offerShift al llegar la fase awaiting_shift.
       case 'battle.shift_offer':
         return;
+      // La elección la hace el caso de uso del turno (battleChooseFainted).
+      case 'battle.revive_choice':
+        return;
       case 'battle.capture_attempted':
         return this.throwBall(event.shakes, event.success);
       case 'item.used': {
@@ -711,6 +714,19 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const index = await this.choosePartyMember(true);
     if (token !== this.menuToken || index === null) return;
     await this.submit({ type: 'battle.replace', partyIndex: index });
+  }
+
+  /** Plegaria Vital: elegir un debilitado del jugador (no se puede salir sin elegir). */
+  async chooseFainted(): Promise<number> {
+    const side = this.state?.sides.player;
+    const party = side?.party ?? [];
+    const partner = side?.trainerB && side.owners
+      ? { uids: party.filter((_, i) => side.owners?.[i] === 1).map((p) => String(p.uid)), name: side.trainerB.name }
+      : undefined;
+    return openMenu(this.game, {
+      kind: 'battleParty',
+      request: { party, activeUid: null, mustChoose: true, fainted: true, double: this.state?.format === 'double', ...(partner ? { partner } : {}) },
+    });
   }
 
   /** El equipo del original en combate, con los PS y estados del combate. */

@@ -34,6 +34,8 @@ export interface IRendererPort extends IScriptPresenterPort {
   battleMessage(pages: readonly string[]): Promise<void>;
   /** Pregunta sí/no del combate (la última página lleva el cuadro SÍ/NO). */
   battleAsk(pages: readonly string[]): Promise<boolean>;
+  /** Plegaria Vital: el equipo para elegir un debilitado (PARTY_ACTION_CHOOSE_FAINTED_MON); su índice. */
+  battleChooseFainted(): Promise<number>;
   fadeOut(durationMs: number): Promise<void>;
   fadeIn(durationMs: number): Promise<void>;
 }

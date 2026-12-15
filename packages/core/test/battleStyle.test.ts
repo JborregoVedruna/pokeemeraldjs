@@ -45,4 +45,13 @@ describe('estilo de combate', () => {
     const t = engine.submitActions(set.state, [fight]);
     expect(t.ok && t.value.state.phase).toBe('awaiting_actions');
   });
+
+  it('Plegaria Vital: el jugador elige a un debilitado y vuelve con la mitad de PS (no a uno en pie)', () => {
+    const party = [makePokemon('charmander', 40, ['scratch']), makePokemon('squirtle', 40, ['tackle'], { currentHp: 0 })];
+    const { state } = engine.start(setup(party, foes(), false));
+    expect(engine.revive(state, 0).ok).toBe(false);
+    const r = engine.revive(state, 1);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.state.sides.player.party[1]!.currentHp).toBe(Math.floor(party[1]!.stats.hp / 2));
+  });
 });

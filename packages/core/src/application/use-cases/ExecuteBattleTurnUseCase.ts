@@ -94,10 +94,10 @@ export class ExecuteBattleTurnUseCase {
     // Aprender movimientos a mitad de la secuencia (BattleScript_AskToLearnMove): se para en cada aviso.
     let start = 0;
     for (const [i, event] of events.entries()) {
-      if (event.type !== 'battle.move_learn_prompt') continue;
+      if (event.type !== 'battle.move_learn_prompt' && event.type !== 'battle.revive_choice') continue;
       await this.renderer.playSequence(events.slice(start, i));
       start = i + 1;
-      next = await this.learnInBattle(next, event.pokemonUid, event.moveId);
+      next = event.type === 'battle.revive_choice' ? await this.reviveInBattle(next) : await this.learnInBattle(next, event.pokemonUid, event.moveId);
       this.session.battle = next;
     }
     await this.renderer.playSequence(events.slice(start));
@@ -140,6 +140,18 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.battleMessage(learnedMoveText('battle', name, move.name.toUpperCase()));
     await this.renderer.updateBattle(learned.value.state, { inventory: this.session.requirePlayer().data.inventory });
     return learned.value.state;
+  }
+
+  /** Plegaria Vital del jugador: elige un debilitado (el menú no deja salir sin elegir) y vuelve con la mitad de PS. */
+  private async reviveInBattle(state: BattleState): Promise<BattleState> {
+    const index = await this.renderer.battleChooseFainted();
+    const revived = this.engine.revive(state, index);
+    if (!revived.ok) return state;
+    const mon = revived.value.state.sides.player.party[index];
+    const species = mon ? await this.data.getSpecies(mon.speciesId).catch(() => null) : null;
+    await this.renderer.battleMessage(textPages('STRINGID_PKMNREVIVEDREADYTOFIGHT', { B_BUFF1: mon?.nickname ?? species?.name.toUpperCase() ?? '' }));
+    await this.renderer.updateBattle(revived.value.state, { inventory: this.session.requirePlayer().data.inventory });
+    return revived.value.state;
   }
 
   /** Día de Pago: al ganar se recoge el dinero esparcido (BattleScript_PayDayMoneyAndPickUpItems). */

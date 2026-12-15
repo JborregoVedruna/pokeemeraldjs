@@ -59,4 +59,6 @@ export interface BattleEngine {
   learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition>;
   /** Fase awaiting_shift: el jugador cambia (partyIndex) o no (null) y el rival saca al suyo. */
   submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition>;
+  /** Plegaria Vital: revive con la mitad de los PS al debilitado elegido del jugador. */
+  revive(state: BattleState, partyIndex: number): Result<BattleTransition>;
 }

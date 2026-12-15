@@ -2247,9 +2247,15 @@ export class MoveExecutor {
         return;
       }
       case 'revival_blessing': {
-        // Plegaria Vital: revive al primero debilitado del equipo con la mitad de los PS.
-        const fainted = draft.parties[userRef.side].find((p) => p.currentHp === 0 && !p.isEgg);
+        // Plegaria Vital: revive a un debilitado del equipo con la mitad de los PS. El jugador lo elige
+        // (PARTY_ACTION_CHOOSE_FAINTED_MON: battle.revive_choice y BattleEngine.revive); el rival, el primero.
+        const owners = draft.side(userRef.side).trainerB ? draft.side(userRef.side).owners : undefined;
+        const fainted = draft.parties[userRef.side].find((p, i) => p.currentHp === 0 && !p.isEgg && (!owners || owners[i] === userRef.slot));
         if (!fainted) return fail();
+        if (userRef.side === 'player' && userRef.slot === 0 || userRef.side === 'player' && !owners) {
+          draft.emit({ type: 'battle.revive_choice', battleId: draft.id, at: userRef });
+          return;
+        }
         draft.updatePokemon(userRef.side, fainted.uid, { currentHp: Math.max(1, Math.floor(fainted.stats.hp / 2)), status: { kind: 'none' } });
         draft.message('STRINGID_PKMNREVIVEDREADYTOFIGHT', { buff1: fainted.nickname ?? this.catalog.species.get(fainted.speciesId)?.name ?? '' });
         return;

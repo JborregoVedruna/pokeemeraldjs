@@ -535,6 +535,8 @@ export interface BattlePartyRequest {
   readonly mustChoose: boolean;
   /** Para usar un objeto: solo elegir (sin el menú CAMBIAR / DATOS). */
   readonly forItem?: boolean;
+  /** Plegaria Vital (PARTY_ACTION_CHOOSE_FAINTED_MON): solo se elige un debilitado propio. */
+  readonly fainted?: boolean;
   /** Combate con pareja: los Pokémon del compañero (no se pueden sacar) y su nombre. */
   readonly partner?: { readonly uids: readonly string[]; readonly name: string };
 }
@@ -581,6 +583,14 @@ export const choosePartyInBattle = async (ctx: MenuContext, request: BattleParty
       const mon = party[index];
       if (!mon) continue;
       if (request.forItem) return index;
+      // Vivo, huevo o del compañero: no se puede (SE_FAILURE).
+      if (request.fainted) {
+        if (mon.currentHp > 0 || mon.isEgg || request.partner?.uids.includes(String(mon.uid))) {
+          ctx.sound('error');
+          continue;
+        }
+        return index;
+      }
       const labels = [tr(request.mustChoose ? 'party.send_out' : 'party.shift'), tr('party.summary'), tr('gText_Cancel2')];
       view.showMessage(tr('gText_DoWhatWithPokemon'), 16);
       const picked = await runGbaMenu(ctx, labels, { left: 19, top: 19 - labels.length * 2, width: 10, height: labels.length * 2, depth: MENU_DEPTH + 30 });

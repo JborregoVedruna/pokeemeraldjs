@@ -87,6 +87,10 @@ export class PhaserRenderer implements IRendererPort {
     await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleMessage(pages);
   }
 
+  async battleChooseFainted(): Promise<number> {
+    return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.chooseFainted()) ?? 0;
+  }
+
   async battleAsk(pages: readonly string[]): Promise<boolean> {
     return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleAsk(pages)) ?? false;
   }
