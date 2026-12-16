@@ -1144,7 +1144,7 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   (`STEP_CB_SECRET_BASE`): los globos y la bola de barro revientan al pisarlos (tres metatiles cada 7 fotogramas, con su
   sonido), la puerta rompible se abre al entrar de frente o de espaldas, las alfombras musicales tocan su nota, la de
   purpurina brilla, la de salto hace saltar dos veces y la de giro hace girar al jugador y lo devuelve a la casilla de
-  la que venía. Mirar el adorno de arena lo derrumba (`FLDEFF_SAND_PILLAR`, columna de arena y base rota); los escudos
+  la que venía (que cuenta como pisada: si es otra alfombra o un globo, también actúa). Mirar el adorno de arena lo derrumba (`FLDEFF_SAND_PILLAR`, columna de arena y base rota); los escudos
   y televisores (`InteractWithShieldOrTVDecoration`) dicen su texto. Los `CheckInteractedWithFriends*` solo cuentan
   para el programa de TV de la base de un amigo (FASE MULTIJUGADOR) y se ignoran. Partida `17b-secret-base`.
 - **Tanda 5 (tiendas de adornos)**: `pokemartdecoration` y `pokemartdecoration2` (`MartFlow.runDecorations`): COMPRAR /

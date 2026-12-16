@@ -436,9 +436,10 @@ export class SecretBaseService {
    * Al pisar una casilla de la base (SecretBasePerStepCallback y los movimientos forzados de las alfombras): los globos
    * y la bola de barro revientan, la puerta rompible se abre, las alfombras suenan, brillan, hacen saltar o girar.
    */
-  async afterStep(): Promise<void> {
+  async afterStep(depth = 0): Promise<void> {
     const fx = (await this.gameConfig()).secretBases?.decorationEffects;
-    if (!fx) return;
+    // `depth`: casillas a las que la alfombra de giro empuja seguidas (tope por si dos alfombras se devuelven sin fin).
+    if (!fx || depth > 8) return;
     const player = this.session.requirePlayer();
     const { x, y } = player.position;
     const map = this.session.effectiveMap();
@@ -491,6 +492,8 @@ export class SecretBaseService {
         return;
       case 'secret_base_spin_mat':
         await this.spinMat(fx.spinMat.sound);
+        // La casilla a la que retrocede cuenta como pisada (otra alfombra, un globo…), como en el original.
+        await this.afterStep(depth + 1);
         return;
       default:
         return;
