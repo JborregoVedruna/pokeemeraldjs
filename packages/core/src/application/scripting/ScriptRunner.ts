@@ -404,7 +404,7 @@ export class ScriptRunner {
             await frames(6);
             const changes: MetatileChange[] = [];
             rows.forEach((row, y) => {
-              for (let x = 0; x < rows.length; x++) changes.push({ x: elevator.window.x + x, y: elevator.window.y + y, metatile: row[step % row.length] ?? 0, impassable: true });
+              for (let x = 0; x < rows.length; x++) changes.push({ x: elevator.lightsAt.x + x, y: elevator.lightsAt.y + y, metatile: row[step % row.length] ?? 0, impassable: true });
             });
             await this.setTilesNow(changes);
           }

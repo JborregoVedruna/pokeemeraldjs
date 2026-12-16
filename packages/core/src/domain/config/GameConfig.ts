@@ -219,7 +219,7 @@ export interface GameConfig {
   readonly elevator?: {
     readonly tripLength: readonly number[];
     readonly lightCycles: readonly number[];
-    readonly window: { readonly x: number; readonly y: number };
+    readonly lightsAt: { readonly x: number; readonly y: number };
     readonly ascending: readonly (readonly number[])[];
     readonly descending: readonly (readonly number[])[];
     readonly startSound: string;

@@ -490,7 +490,7 @@ export const gameConfigExtractor: Extractor = {
         return {
           tripLength: nums('sElevatorTripLength'),
           lightCycles: nums('sElevatorLightCycles'),
-          window: { x: 1, y: 0 },
+          lightsAt: { x: 1, y: 0 },
           ascending: tiles('sElevatorWindowTiles_Ascending'),
           descending: tiles('sElevatorWindowTiles_Descending'),
           startSound: 'se_elevator',
