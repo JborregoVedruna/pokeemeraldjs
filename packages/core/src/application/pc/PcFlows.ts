@@ -21,6 +21,8 @@ interface PcDeps {
   readonly events: IEventPublisherPort;
   /** Fondos de las cajas (menú FONDO). */
   readonly wallpapers?: WallpaperRules;
+  /** El PC de adornos de la habitación (decoration.c, DoPlayerRoomDecorationMenu). */
+  readonly decorationMenu?: () => Promise<void>;
 }
 
 /** Utilidades comunes a los dos PC: mensajes, nombres y guardar cambios. */
@@ -486,8 +488,10 @@ export class PlayerPcFlow extends PcFlow {
       const option = options[choice];
       if (option === 'pc.item_storage') await this.itemStorage();
       else if (option === 'player_pc.sText_Mailbox') await this.mailbox();
-      // Las decoraciones llegan con las bases secretas (FASE 17).
-      else if (option === 'pc.decoration') await this.say(t('gText_NoDecorations'));
+      else if (option === 'pc.decoration') {
+        if (this.deps.decorationMenu) await this.deps.decorationMenu();
+        else await this.say(t('gText_NoDecorations'));
+      }
       else return;
     }
   }

@@ -9,14 +9,14 @@ import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
+import { Collision } from '../../domain/world/TileBehavior';
+import { DecorationService } from '../decoration/DecorationService';
 
 /** Lo que el servicio le pide al intérprete (los warps los hace él, con sus fundidos y scripts de mapa). */
 export interface SecretBaseHost {
   warp(mapId: string, warpId: number | null, x: number | null, y: number | null): Promise<void>;
   /** La animación de "X usó el movimiento" del Pokémon del equipo (antes de Poder Secreto). */
   showFieldMoveMon(partySlot: number): Promise<void>;
-  /** La pantalla de adornos del PC (decoration.c); la hace la tanda de decorar. */
-  decorationMenu(): Promise<void>;
 }
 
 export interface SecretBaseOutcome {
@@ -39,6 +39,8 @@ export class SecretBaseService {
    * el waitstate, después de los setvar que siguen al special (VAR_SECRET_BASE_INITIALIZED…).
    */
   private pending: (() => Promise<void>) | null = null;
+  /** Casillas que cambian los adornos puestos (para devolverlas a como estaban al guardar uno). */
+  private decorationKeys = new Set<string>();
 
   /** Hace el cambio de mapa pendiente (el intérprete lo llama en waitstate y al acabar el script). */
   async flushPending(): Promise<void> {
@@ -113,15 +115,71 @@ export class SecretBaseService {
         if (entrance) await this.setTiles([{ x: e.at.x, y: e.at.y, metatile: entrance.open, impassable: true }], false);
       }
     }
+    this.decorationKeys.clear();
     const own = this.isPlayersBaseMap(map, cfg);
-    if (!own) return;
+    if (!own) {
+      // La habitación del jugador: sus muñecos y cojines (los objetos con FLAG_DECORATION_N fuera de una base).
+      if (map.data.mapType !== 'secret_base' && this.hasDecorationObjects(map, cfg)) {
+        const data = await this.decorationData();
+        if (data) this.showDecorationSprites(map, player.data.roomDecorations ?? [], data, cfg, false);
+      }
+      return;
+    }
     const data = await this.decorationData();
-    if (data) await this.setTiles(this.decorationTiles(map, own.decorations, data), false);
+    if (data) await this.applyDecorationTiles(map, own.decorations, data, false);
     if (player.getVar(cfg.initializedVar) === 1) {
       const pc = this.findMetatile(map, cfg.metatiles.pc);
       if (pc) await this.setTiles([{ ...pc, metatile: cfg.metatiles.ground, impassable: true }], false);
     }
     if (data) this.showDecorationSprites(map, own.decorations, data, cfg, false);
+  }
+
+  private hasDecorationObjects(map: WorldMap, cfg: SecretBasesConfig): boolean {
+    return map.data.events.some((e) => (e.kind === 'npc' || e.kind === 'trainer') && 'hideFlag' in e && !!e.hideFlag && cfg.decorationFlags.includes(e.hideFlag));
+  }
+
+  /** Pone los metatiles de los adornos y recuerda qué casillas tocan. */
+  private async applyDecorationTiles(map: WorldMap, placed: readonly PlacedDecoration[], data: DecorationData, draw: boolean): Promise<void> {
+    const changes = this.decorationTiles(map, placed, data);
+    for (const c of changes) this.decorationKeys.add(`${c.x},${c.y}`);
+    await this.setTiles(changes, draw);
+  }
+
+  /**
+   * Vuelve a pintar los adornos tras colocar o guardar uno (ClearRearrangementNonSprites + ShowDecorationOnMap): las
+   * casillas que tenían adorno vuelven a las del mapa y se ponen los que quedan; luego los muñecos y cojines.
+   */
+  private async redrawDecorations(isPlayerRoom: boolean): Promise<void> {
+    const cfg = (await this.gameConfig()).secretBases;
+    const data = await this.decorationData();
+    if (!cfg || !data) return;
+    const map = this.session.requireMap();
+    const player = this.session.requirePlayer();
+    if (!isPlayerRoom) {
+      const reverts: (MetatileChange & { above: boolean })[] = [];
+      for (const key of this.decorationKeys) {
+        this.session.tileOverrides.delete(key);
+        const [x = 0, y = 0] = key.split(',').map(Number);
+        const metatile = map.data.metatileIds?.[y * map.data.width + x];
+        const tile = map.data.tiles[y * map.data.width + x];
+        if (metatile === undefined || !tile) continue;
+        reverts.push({ x, y, metatile, impassable: tile.collision === Collision.Blocked, elevation: tile.elevation, above: map.data.metatiles?.[String(metatile)]?.above ?? false });
+      }
+      this.decorationKeys.clear();
+      if (reverts.length > 0) await this.presenter.setMetatiles(reverts);
+      await this.applyDecorationTiles(map, player.data.secretBase?.decorations ?? [], data, true);
+    }
+    const placed = isPlayerRoom ? player.data.roomDecorations ?? [] : player.data.secretBase?.decorations ?? [];
+    this.showDecorationSprites(map, placed, data, cfg, true);
+  }
+
+  /** El PC de adornos de la base o de la habitación (ShowSecretBaseDecorationMenu / DoPlayerRoomDecorationMenu). */
+  async openDecorationMenu(isPlayerRoom: boolean): Promise<void> {
+    const cfg = (await this.gameConfig()).secretBases;
+    const data = await this.decorationData();
+    if (!cfg || !data) return;
+    const service = new DecorationService(this.session, this.presenter, this.audio, data, cfg, { redrawDecorations: () => this.redrawDecorations(isPlayerRoom) });
+    await this.presenter.runDecorationMenu(service.controller(isPlayerRoom));
   }
 
   /** Dónde está un metatile en el mapa original (FindMetatileIdMapCoords). */
@@ -173,9 +231,11 @@ export class SecretBaseService {
   private showDecorationSprites(map: WorldMap, placed: readonly PlacedDecoration[], data: DecorationData, cfg: SecretBasesConfig, draw: boolean): void {
     let player = this.session.requirePlayer();
     const objects = map.data.events.filter((e) => (e.kind === 'npc' || e.kind === 'trainer') && 'hideFlag' in e && e.hideFlag && cfg.decorationFlags.includes(e.hideFlag));
+    const wasVisible = new Set<number>();
     for (const o of objects) {
       if (o.kind !== 'npc' && o.kind !== 'trainer') continue;
       const state = this.session.objects.get(o.localId);
+      if (state?.visible) wasVisible.add(o.localId);
       if (state) state.visible = false;
       if (o.hideFlag) player = player.setFlag(o.hideFlag);
     }
@@ -196,8 +256,14 @@ export class SecretBaseService {
         state.y = p.y;
       }
       this.session.player = player;
-      if (draw && state) void this.presenter.setObjectVisible(object.localId, true, { ...state.event, at: { x: p.x, y: p.y } });
+      if (draw && state) {
+        // Se vuelve a crear con el gráfico nuevo (VAR_OBJ_GFX_ID) en su casilla.
+        void this.presenter.setObjectVisible(object.localId, false, null);
+        void this.presenter.setObjectVisible(object.localId, true, { ...state.event, at: { x: p.x, y: p.y } });
+      }
+      wasVisible.delete(object.localId);
     }
+    if (draw) for (const id of wasVisible) void this.presenter.setObjectVisible(id, false, null);
     this.session.player = player;
   }
 
@@ -298,7 +364,7 @@ export class SecretBaseService {
         return out;
       }
       case 'decoration.menu':
-        await this.host.decorationMenu();
+        await this.openDecorationMenu(false);
         return out;
       default:
         return out;

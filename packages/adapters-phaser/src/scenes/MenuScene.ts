@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -21,6 +21,7 @@ import { loadGameStrings, type MenuContext } from '../menus/ui';
 import { runSummary } from '../menus/SummaryScreen';
 import { runReadMail } from '../menus/MailScreen';
 import { runMoveRelearnerScreen } from '../menus/MoveRelearnerScreen';
+import { runDecorationMenu } from '../menus/DecorationScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -35,6 +36,8 @@ export type MenuRequest =
   | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
   | { readonly kind: 'battleBag' }
   | { readonly kind: 'storage'; readonly controller: StorageController }
+  /** El PC de adornos (decoration.c). */
+  | { readonly kind: 'decoration'; readonly controller: DecorationController }
   /** La ficha para olvidar un movimiento (SUMMARY_MODE_SELECT_MOVE): devuelve el hueco (0..3) o 4. */
   | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest }
   /** Elegir la mitad del equipo para un combate con pareja: índices en orden o null. */
@@ -207,6 +210,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'storage':
           await runStorage(ctx, this.request.controller);
+          break;
+        case 'decoration':
+          await runDecorationMenu(ctx, this.request.controller);
           break;
         case 'forgetMove':
           result = await forgetMoveScreen(ctx, this.request.request);

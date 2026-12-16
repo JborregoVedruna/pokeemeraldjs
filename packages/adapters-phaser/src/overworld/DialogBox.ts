@@ -80,6 +80,9 @@ export class DialogBox {
   }
 
   /** Recibe una pulsación. Devuelve true si la ha consumido. */
+  /** Hay un texto fijo de `showInstant` (no espera botones: los deja pasar al menú). */
+  private instant = false;
+
   handle(button: PadButton, source: InputSource = 'pad'): boolean {
     if (this.capture?.(button)) return true;
     if (this.nameEntry) {
@@ -105,7 +108,7 @@ export class DialogBox {
       this.dialogMenu.handle(button);
       return true;
     }
-    if (!this.isActive || this.passThrough) return false;
+    if (!this.isActive || this.passThrough || this.instant) return false;
     if (button === 'a' || button === 'b') {
       if (this.typing) this.finishTyping();
       else if (this.waitingA) {
@@ -120,6 +123,7 @@ export class DialogBox {
 
   /** Escribe las páginas una a una esperando A; con `yesno` pregunta en la última y devuelve la respuesta. */
   async show(pages: readonly string[], ask: 'none' | 'yesno', waitForButton = true): Promise<boolean> {
+    this.instant = false;
     this.open();
     for (let i = 0; i < pages.length; i++) {
       // En el cuadro caben dos líneas: si la página tiene más (una línea larga que no cabe, o
@@ -291,6 +295,7 @@ export class DialogBox {
   }
 
   close(): void {
+    this.instant = false;
     this.typing?.timer.remove();
     this.typing = null;
     this.waitingA = null;
@@ -309,6 +314,18 @@ export class DialogBox {
   /** CreateYesNoMenu de los scripts (yesnobox 20, 8): ventana 21,9 de 5×4; B es NO. */
   private async yesNo(): Promise<boolean> {
     return (await this.runMenu([tr('gText_Yes'), tr('gText_No')], { left: 21, top: 9, width: 5, height: 4 }, true)) === 0;
+  }
+
+  /** Texto fijo al instante, sin esperar (las descripciones de un menú: AddTextPrinterParameterized2 sin velocidad). */
+  showInstant(page: string): void {
+    this.open();
+    this.instant = true;
+    const typing = this.typing;
+    this.typing = null;
+    typing?.timer.remove();
+    typing?.resolve();
+    this.text.setText(this.wrap(page).slice(0, 2).join('\n'));
+    this.arrow.setVisible(false);
   }
 
   private type(full: string, alreadyShown = 0): Promise<void> {

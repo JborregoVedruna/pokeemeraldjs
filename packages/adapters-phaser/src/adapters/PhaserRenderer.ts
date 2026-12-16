@@ -1,4 +1,4 @@
-import type { EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { DecorationController, DecorationSpotRequest, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -228,6 +228,20 @@ export class PhaserRenderer implements IRendererPort {
   /** Pantalla del PC de Pokémon del original. */
   async runPokemonStorage(controller: StorageController): Promise<void> {
     await openMenu(this.game, { kind: 'storage', controller });
+  }
+
+  /** El PC de adornos (decoration.c). */
+  async runDecorationMenu(controller: DecorationController): Promise<void> {
+    await openMenu(this.game, { kind: 'decoration', controller });
+  }
+
+  /** Elegir sitio para un adorno en el mapa. */
+  pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null> {
+    return this.overworld()?.pickDecorationSpot(request) ?? Promise.resolve(null);
+  }
+
+  async endDecorationSpot(): Promise<void> {
+    await this.overworld()?.endDecorationSpot();
   }
 
   /** Mochila en modo venta. */

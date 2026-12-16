@@ -106,6 +106,9 @@ const noopRenderer: IRendererPort = {
   playSequence: async () => {},
   fadeOut: async () => {},
   fadeIn: async () => {},
+  runDecorationMenu: async () => {},
+  pickDecorationSpot: async () => null,
+  endDecorationSpot: async () => {},
 };
 /** Registro de lo que ha sonado. */
 const heard: string[] = [];

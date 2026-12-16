@@ -4,7 +4,7 @@ import type { Decoration, DecorationData, DecorationPermission } from '@pokejs/c
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { spriteRgba } from '../lib/gbaGraphics';
+import { crop, loadPalette, spriteRgba } from '../lib/gbaGraphics';
 import { encodeRgba } from '../lib/png';
 import { constToId } from '../lib/names';
 import { objectEventGfxIds } from '../lib/objectEvents';
@@ -90,6 +90,19 @@ export const decorationsExtractor: Extractor = {
       const label = names[i] ?? '';
       categoryNames[cat] = new RegExp(`${label}\\[\\]\\s*=\\s*_\\("([^"]*)"\\)`).exec(strings)?.[1] ?? cat.toUpperCase();
     });
+    // Interfaz del PC de adornos: las bolas de "en uso" (MENU_INFO_ICON_BALL_RED / _BLUE de menu_info.png, con la
+    // paleta de la ventana de adornos) y el cursor de GUARDAR (put_away_cursor.png, con la paleta de Brendan o May).
+    const ui = (name: string, img: { width: number; height: number; rgba: Uint8Array }): void => {
+      const file = join(ctx.assetsDir, 'decorations', 'ui', `${name}.png`);
+      writeBinary(file, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(file);
+    };
+    const menuInfo = spriteRgba(join(source.root, 'graphics/interface/menu_info.png'), loadPalette(join(source.root, 'graphics/decorations/decoration_menu.pal')), 0x0f);
+    ui('ball_red', crop(menuInfo, (0xae % 16) * 8, Math.floor(0xae / 16) * 8, 8, 8));
+    ui('ball_blue', crop(menuInfo, (0xaf % 16) * 8, Math.floor(0xaf / 16) * 8, 8, 8));
+    for (const who of ['brendan', 'may']) {
+      ui(`put_away_cursor_${who}`, spriteRgba(join(source.root, 'graphics/decorations/put_away_cursor.png'), loadPalette(join(source.root, `graphics/decorations/${who}.pal`)), 0xff, true));
+    }
     const data: DecorationData = { decorations, capacity, categoryNames };
     const out = join(ctx.dataDir, 'decorations.json');
     writeJson(out, data);

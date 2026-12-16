@@ -25,6 +25,12 @@ export const fieldPropsExtractor: Extractor = {
       const map = JSON.parse(readFileSync(join(mapsDir, file), 'utf8')) as { events: { graphicsId?: string }[] };
       for (const e of map.events) if (e.graphicsId && !SKIP.has(e.graphicsId)) used.add(e.graphicsId);
     }
+    // Los muñecos y cojines de las bases secretas (decorations.json) y el jugador decorando (decoration.c).
+    for (const id of ['brendan_decorating', 'may_decorating']) used.add(id);
+    const decorationsFile = join(ctx.dataDir, 'decorations.json');
+    if (existsSync(decorationsFile)) {
+      for (const d of (JSON.parse(readFileSync(decorationsFile, 'utf8')) as { decorations: { graphicsId?: string }[] }).decorations) if (d.graphicsId) used.add(d.graphicsId);
+    }
 
     const pointers = source.read('src/data/object_events/object_event_graphics_info_pointers.h');
     const infos = source.read('src/data/object_events/object_event_graphics_info.h');

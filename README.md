@@ -1125,9 +1125,21 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   arbusto, con su sonido) y abre la entrada; se entra, se avanza y "¿Hacer aquí tu base?": sí deja al jugador delante
   del PC, no la deshace. La entrada queda abierta en el mapa y se entra empujando hacia arriba contra ella; se sale por
   la alfombra. El PC de la base parpadea al encenderse y su menú: PACK UP (mudarse: sin base y fuera, con la entrada
-  cerrada) y DECORATION (tanda 3). El warp de la base espera al `waitstate` como el original. `GameConfig.behaviorScripts`
+  cerrada) y DECORATION. El warp de la base espera al `waitstate` como el original. `GameConfig.behaviorScripts`
   da los scripts de las casillas que el motor no conoce (el PC de la base). Lo de otros jugadores (sus bases, combates y
   REGISTRO) llega por mezcla de registros (FASE MULTIJUGADOR).
+- **Tanda 3 (decorar)**: el PC de adornos de `decoration.c` (`DecorationService` en `core`, `DecorationScreen` en el
+  adaptador): DECORAR / GUARDAR / TIRAR / CANCELAR con su descripción en el cuadro, las categorías con "tenidos/caben"
+  (en la habitación solo MUÑECO y COJÍN en color), la lista de cada una con la bola roja (en la base) o azul (en la
+  habitación), el resumen y la descripción. Colocar se hace en el mapa: el adorno parpadea donde va, con el jugador
+  decorando al lado y la cámara siguiéndolo; las reglas de `CanPlaceDecoration` (suelo, detrás con la fila de arriba en
+  la pared, pared, muñecos solo sobre lo que los aguanta y con objetos libres, nada de capa alta donde estaba el
+  jugador) están en `domain/decoration/Decorating.ts`, con "¿Ponerlo aquí?" y "¿Dejar de decorar?". GUARDAR usa el
+  cursor de caja (devolver al PC lo que hay debajo, con los muñecos que tenga encima un mueble; sobre el PC o con B,
+  "¿Dejar de guardar?"); TIRAR pide confirmación y no deja tirar lo que está puesto. Al cerrar el menú de la base se
+  vuelve al menú del PC (`SecretBase_EventScript_PCCancel`). El PC de la habitación (DECORACIÓN) abre el mismo menú
+  y los muñecos y cojines de la habitación se ven al entrar. Los muñecos, cojines y el jugador decorando se exportan
+  como `field_props`; las bolas y el cursor de caja en `assets/decorations/ui`.
 - De paso: los `dofieldeffect` se exportaban como número (`FLDEFF_*` se conserva ahora por nombre), y Corte, Golpe Roca,
   Fuerza, Surf, Cascada, Buceo y la cura del Centro no hacían su efecto desde los scripts.
 

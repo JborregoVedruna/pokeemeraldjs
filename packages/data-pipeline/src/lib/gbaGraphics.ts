@@ -113,12 +113,15 @@ export const paletteMask = (opts: TilemapOptions & { readonly colorIndex: number
 };
 
 /** Sprite (PNG indexado) a RGBA con su paleta (o la indicada), índice 0 transparente. */
-export const spriteRgba = (file: string, palette?: readonly Rgb[]): RgbaImage => {
+/** `indexMask` 0x0f: PNG de 8 bits con varias filas de paleta, de las que el original usa solo el color (menu_info.png). */
+/** Los PNG en escala de grises los convierte gbagfx invertidos (índice = máximo − gris): `invertGray` lo imita. */
+export const spriteRgba = (file: string, palette?: readonly Rgb[], indexMask = 0xff, invertGray = false): RgbaImage => {
   const { header, pixels } = decodeIndexed(readFileSync(file));
   const pal = palette ?? pngPalette(file);
   const rgba = new Uint8Array(header.width * header.height * 4);
   for (let i = 0; i < header.width * header.height; i++) {
-    const v = pixels[i] ?? 0;
+    const raw = pixels[i] ?? 0;
+    const v = (invertGray && header.colorType === 0 ? (1 << header.bitDepth) - 1 - raw : raw) & indexMask;
     if (v === 0) continue;
     const c = pal[v] ?? [0, 0, 0];
     rgba.set([c[0], c[1], c[2], 255], i * 4);

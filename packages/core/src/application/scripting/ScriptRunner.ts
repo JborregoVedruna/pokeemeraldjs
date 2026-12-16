@@ -117,7 +117,6 @@ export class ScriptRunner {
         await this.presenter.showFieldMoveMon(mon.speciesId);
         await cry;
       },
-      decorationMenu: () => this.decorationMenu(),
     });
   }
 
@@ -170,10 +169,6 @@ export class ScriptRunner {
     return true;
   }
 
-  /** El menú de adornos del PC (decoration.c). */
-  private async decorationMenu(): Promise<void> {
-    // La pantalla llega con la tanda de decorar.
-  }
 
   /** Guardería y huevos. */
   private readonly daycare: DaycareService;
@@ -978,7 +973,7 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers };
+        const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers, decorationMenu: () => this.secretBases.openDecorationMenu(true) };
         if (effect.kind === 'pokemon_storage') await new PokemonStorageFlow(deps).run();
         else await new PlayerPcFlow(deps).run(effect.bedroom);
         return same;
@@ -1203,7 +1198,11 @@ export class ScriptRunner {
         const closes = ['secret_base.enter', 'secret_base.enter_new', 'secret_base.clear_and_leave', 'secret_base.move_out', 'decoration.menu'].includes(effect.action);
         if (closes && messageOpen) await this.presenter.closeMessage();
         const outcome = await this.secretBases.run(effect.action, run.temps, effect.resultVar);
-        const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
+        const engine = await this.engineReady();
+        const patched = engine.patch(run, { temps: outcome.temps, strVars: outcome.strVars });
+        // DecorationMenuAction_Cancel: el menú de adornos de la base acaba volviendo al menú del PC.
+        const after = effect.action === 'decoration.menu' ? (await this.gameConfig()).secretBases?.scripts.pcCancel : undefined;
+        if (after) return { run: engine.start(after, run.triggeredBy, patched.temps), pendingMoves: [], messageOpen: false };
         return { run: patched, pendingMoves: [], messageOpen: closes ? false : messageOpen };
       }
       case 'field_animation': {

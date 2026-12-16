@@ -20,6 +20,7 @@ export * from './easychat/TrendyPhrase';
 export * from './tv/TvShow';
 export * from './tv/Interviewers';
 export * from './decoration/Decoration';
+export * from './decoration/Decorating';
 export * from './secretbase/SecretBase';
 export * from './npc/RotatingNpc';
 export * from './gamecorner/SlotMachine';

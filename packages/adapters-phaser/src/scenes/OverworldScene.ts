@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { DecorationController, DecorationSpotRequest, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelearner } from './MenuScene';
 import {
@@ -319,11 +319,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (event.invisible) return;
     this.mapObjects.get(event.localId)?.destroy();
     const { x, y } = toPixel(event.at);
+    // Los objetos con gráfico variable (var_N) pueden ser inanimados: los muñecos y cojines de las bases secretas.
+    const propId = this.resolveGfx(event.graphicsId);
     const actor: Actor =
       event.berryTreeId !== undefined
         ? this.berryTreeSprite(x, y, event.berryTree ?? null)
-        : this.props?.[event.graphicsId] && this.textures.exists(propTexture(event.graphicsId))
-        ? this.add.sprite(x, y, propTexture(event.graphicsId), 0).setData('prop', event.graphicsId)
+        : this.props?.[propId] && this.textures.exists(propTexture(propId))
+        ? this.add.sprite(x, y, propTexture(propId), 0).setData('prop', propId)
         : this.textures.exists(charTexture(this.resolveGfx(event.graphicsId)))
         ? this.add.sprite(x, y, charTexture(this.resolveGfx(event.graphicsId)), characterFrame(event.facing))
         : event.kind === 'item_ball' || isPropGraphic(event.graphicsId)
@@ -962,7 +964,170 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       return;
     }
     if (actor) actor.setVisible(true);
-    else if (event) this.addMapObject(event);
+    else if (event) {
+      // El gráfico puede haber cambiado (VAR_OBJ_GFX_ID: los muñecos de las bases): que esté cargado.
+      await this.ensureProp(this.resolveGfx(event.graphicsId));
+      if (!this.mapObjects.has(target)) this.addMapObject(event);
+    }
+  }
+
+  /** Carga la hoja de un objeto inanimado (field_props) si hace falta. */
+  private async ensureProp(id: string): Promise<boolean> {
+    const info = this.props?.[id];
+    if (!info) return false;
+    if (!this.textures.exists(propTexture(id))) {
+      await this.loadOnce(() => this.load.spritesheet(propTexture(id), info.sprite, { frameWidth: info.frameWidth, frameHeight: info.frameHeight })).catch(() => undefined);
+    }
+    return this.textures.exists(propTexture(id));
+  }
+
+  /** El PC de adornos (decoration.c): el menú encima del mapa. */
+  async runDecorationMenu(controller: DecorationController): Promise<void> {
+    await openMenu(this.game, { kind: 'decoration', controller });
+  }
+
+  /** Lo que se ve mientras se elige sitio para un adorno (cursor, jugador decorando y lo que sigue la cámara). */
+  private decorating: {
+    readonly objects: { destroy(): void }[];
+    readonly cursor: Phaser.GameObjects.Container;
+    readonly avatar: Phaser.GameObjects.Image;
+    readonly target: Phaser.GameObjects.Zone;
+    readonly request: DecorationSpotRequest;
+    at: { x: number; y: number };
+    blinking: boolean;
+  } | null = null;
+
+  /** Un tile de 16×16 del tileset del mapa como fotograma (para dibujar un adorno flotando). */
+  private tilesetFrame(gid: number): { key: string; frame: string } | null {
+    const tileset = this.tilemap?.tilesets[0];
+    if (!tileset) return null;
+    const key = tileset.image?.key;
+    const coords = tileset.getTileTextureCoordinates(gid) as { x: number; y: number } | null;
+    if (!key || !coords) return null;
+    const texture = this.textures.get(key);
+    const frame = `decor:${gid}`;
+    if (!texture.has(frame)) texture.add(frame, 0, coords.x, coords.y, TILE_SIZE, TILE_SIZE);
+    return { key, frame };
+  }
+
+  /** Coloca el cursor, el jugador decorando y lo que sigue la cámara en una casilla (esquina inferior izquierda). */
+  private placeDecorating(x: number, y: number): void {
+    const d = this.decorating;
+    if (!d) return;
+    const w = d.request.decoration?.width ?? 1;
+    const h = d.request.decoration?.height ?? 1;
+    d.cursor.setPosition(x * TILE_SIZE, (y - h + 1) * TILE_SIZE);
+    // SetUpPlacingDecorationPlayerAvatar: el jugador en la casilla de la derecha (8 px menos con los de 3 de ancho).
+    d.avatar.setPosition((x + w) * TILE_SIZE + TILE_SIZE / 2 - (w === 3 ? 8 : 0), (y + 1) * TILE_SIZE + 2);
+    d.target.setPosition(x * TILE_SIZE + TILE_SIZE / 2, (y + 1) * TILE_SIZE - CHARACTER_FRAME.height / 2);
+  }
+
+  async pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null> {
+    const dialog = this.dialog;
+    const map = this.shownMap;
+    if (!dialog || !map) return null;
+    if (!this.decorating) {
+      const objects: { destroy(): void }[] = [];
+      const cursor = this.add.container(0, 0).setDepth(DEPTH.overhead + 5);
+      objects.push(cursor);
+      const deco = request.decoration;
+      if (request.mode === 'put_away') {
+        // El cursor de caja (put_away_cursor.png con la paleta del jugador).
+        const key = `decor:put_away_${this.gender}`;
+        await this.loadOnce(() => {
+          if (!this.textures.exists(key)) this.load.image(key, `decorations/ui/put_away_cursor_${this.gender === 'female' ? 'may' : 'brendan'}.png`);
+        }).catch(() => undefined);
+        if (this.textures.exists(key)) cursor.add(this.add.image(0, 0, key).setOrigin(0));
+      } else if (deco?.graphicsId && (await this.ensureProp(deco.graphicsId))) {
+        // Muñecos y cojines: su sprite, apoyado en la casilla de abajo.
+        cursor.add(this.add.image((deco.width * TILE_SIZE) / 2, deco.height * TILE_SIZE, propTexture(deco.graphicsId), 0).setOrigin(0.5, 1));
+      } else if (deco?.metatiles) {
+        // Los metatiles del adorno (SetDecorSelectionMetatiles): la capa de abajo y la de arriba de cada uno.
+        deco.metatiles.forEach((metatile, i) => {
+          const px = (i % deco.width) * TILE_SIZE;
+          const py = Math.floor(i / deco.width) * TILE_SIZE;
+          for (const gid of [metatile * 2 + 1, metatile * 2 + 2]) {
+            const f = this.tilesetFrame(gid);
+            if (f) cursor.add(this.add.image(px, py, f.key, f.frame).setOrigin(0));
+          }
+        });
+      }
+      const avatarId = request.playerGraphics;
+      await this.ensureProp(avatarId);
+      const avatar = this.add.image(0, 0, this.textures.exists(propTexture(avatarId)) ? propTexture(avatarId) : PLAYER_TEXTURE, 0).setOrigin(0.5, 1).setDepth(DEPTH.overhead + 6);
+      const target = this.add.zone(0, 0, 1, 1);
+      objects.push(avatar, target);
+      this.decorating = { objects, cursor, avatar, target, request, at: { ...request.start }, blinking: true };
+      // Parpadeo del cursor (InitializePuttingAwayCursorSprite2: 15 de cada 32 fotogramas visible).
+      let frame = 0;
+      const blink = this.time.addEvent({
+        delay: FRAME_MS,
+        loop: true,
+        callback: () => {
+          const d = this.decorating;
+          if (!d) return;
+          frame = (frame + 1) & 31;
+          d.cursor.setVisible(!d.blinking || frame < 15);
+        },
+      });
+      objects.push({ destroy: () => blink.remove(false) });
+      const cam = this.cameras.main;
+      cam.stopFollow();
+      this.placeDecorating(request.start.x, request.start.y);
+      cam.startFollow(target, true, 1, 1);
+    }
+    const d = this.decorating;
+    d.blinking = true;
+    const w = request.decoration?.width ?? 1;
+    const h = request.decoration?.height ?? 1;
+    // ApplyCursorMovement_IsInvalid: el adorno entero dentro del mapa.
+    const valid = (x: number, y: number): boolean => x >= 0 && y - h + 1 >= 0 && x + w - 1 < map.data.width && y < map.data.height;
+    return new Promise<TilePositionData | null>((resolve) => {
+      const taps: Direction[] = [];
+      let moving: { dx: number; dy: number; frame: number } | null = null;
+      let done = false;
+      const finish = (value: TilePositionData | null): void => {
+        done = true;
+        dialog.capture = null;
+        this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
+        d.blinking = false;
+        resolve(value);
+      };
+      dialog.capture = (button) => {
+        if (done) return false;
+        if (button === 'up' || button === 'down' || button === 'left' || button === 'right') taps.push(button);
+        else if (button === 'a' && !moving) finish({ ...d.at });
+        else if (button === 'b' && !moving) finish(null);
+        return true;
+      };
+      // Task_SelectLocation: 2 px por fotograma, 8 fotogramas por casilla, mientras se mantenga la dirección.
+      const onUpdate = (): void => {
+        if (done) return;
+        if (moving) {
+          moving.frame++;
+          const t = moving.frame / 8;
+          this.placeDecorating(d.at.x - moving.dx + moving.dx * t, d.at.y - moving.dy + moving.dy * t);
+          if (moving.frame >= 8) moving = null;
+          return;
+        }
+        // Las pulsaciones sueltas van en orden; si no hay ninguna, la dirección que se mantiene.
+        const dir = taps.shift() ?? this.keyboard?.heldDirection() ?? null;
+        if (!dir) return;
+        const delta = DELTA[dir];
+        if (!valid(d.at.x + delta.x, d.at.y + delta.y)) return;
+        d.at = { x: d.at.x + delta.x, y: d.at.y + delta.y };
+        moving = { dx: delta.x, dy: delta.y, frame: 0 };
+      };
+      this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+    });
+  }
+
+  async endDecorationSpot(): Promise<void> {
+    const d = this.decorating;
+    this.decorating = null;
+    if (!d) return;
+    for (const o of d.objects) o.destroy();
+    if (this.player) this.cameras.main.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
   }
 
   async setObjectPosition(target: PresenterTarget, position: TilePositionData, facing: Direction): Promise<void> {
@@ -1258,7 +1423,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       }
     }
     const props = this.props;
-    const used = new Set(map.data.events.flatMap((e) => ('graphicsId' in e && props[e.graphicsId] ? [e.graphicsId] : [])));
+    const used = new Set(map.data.events.flatMap((e) => {
+      if (!('graphicsId' in e)) return [];
+      const id = this.resolveGfx(e.graphicsId);
+      return props[id] ? [id] : [];
+    }));
     await this.loadOnce(() => {
       for (const id of used) {
         const info = props[id];

@@ -201,6 +201,8 @@ export const gameConfigExtractor: Extractor = {
           scripts: {
             checkEntrance: 'SecretBase_EventScript_CheckEntrance',
             enter: 'SecretBase_EventScript_Enter',
+            // DecorationMenuAction_Cancel: al cerrar el menú de adornos se vuelve al menú del PC.
+            pcCancel: 'SecretBase_EventScript_PCCancel',
             // FieldCallback_SecretBaseCave / Tree / Shrub, por tipo de base.
             useSecretPower: {
               [types['SECRET_BASE_RED_CAVE'] ?? 1]: cave, [types['SECRET_BASE_BROWN_CAVE'] ?? 2]: cave, [types['SECRET_BASE_BLUE_CAVE'] ?? 3]: cave,

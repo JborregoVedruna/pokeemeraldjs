@@ -179,6 +179,58 @@ export interface FlyMapRequest {
 /** El jugador o un objeto del mapa por su local id. */
 export type PresenterTarget = 'player' | number;
 
+/** Una categoría del menú de adornos: su nombre, cuántos se tienen y caben, y si no se puede usar aquí. */
+export interface DecorationCategoryView {
+  readonly id: string;
+  readonly name: string;
+  readonly owned: number;
+  readonly capacity: number;
+  /** En la habitación solo se colocan muñecos y cojines (el resto sale en gris al DECORAR). */
+  readonly disabled: boolean;
+}
+
+/** Un adorno de la lista: dónde está puesto (bola roja en la base, azul en la habitación) y su descripción. */
+export interface DecorationItemView {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly use: 'base' | 'room' | null;
+}
+
+/**
+ * El PC de adornos (decoration.c): la pantalla pregunta y el controlador hace. `checkPlace`/`checkToss`/
+ * `checkPutAway` devuelven el mensaje de por qué no (o null); `place` y `putAway` se juegan en el mapa (la pantalla
+ * se esconde mientras tanto).
+ */
+export interface DecorationController {
+  readonly isPlayerRoom: boolean;
+  /** Descripción de cada opción del menú (DECORAR, GUARDAR, TIRAR, CANCELAR). */
+  menuDescriptions(): readonly string[];
+  categories(): readonly DecorationCategoryView[];
+  items(category: string): readonly DecorationItemView[];
+  /** null si se puede (DECORAR / TIRAR sin adornos: gText_NoDecorations). */
+  checkAny(): string | null;
+  checkPlace(category: string, index: number): string | null;
+  place(category: string, index: number): Promise<void>;
+  /** La pregunta de tirar (o el error si está en uso) y si se puede. */
+  checkToss(category: string, index: number): { readonly ok: boolean; readonly message: string };
+  /** Lo tira y devuelve el mensaje de que se tiró. */
+  toss(category: string, index: number): string;
+  checkPutAway(): string | null;
+  putAway(): Promise<void>;
+}
+
+/** Lo que se ve al elegir sitio para un adorno (colocar) o qué guardar (cursor de caja). */
+export interface DecorationSpotRequest {
+  readonly mode: 'place' | 'put_away';
+  /** El adorno que se coloca: sus metatiles (o su sprite) y su tamaño. */
+  readonly decoration?: { readonly metatiles?: readonly number[]; readonly graphicsId?: string; readonly width: number; readonly height: number };
+  /** Casilla inicial del cursor (esquina inferior izquierda del adorno). */
+  readonly start: TilePositionData;
+  /** El sprite del jugador decorando (brendan_decorating / may_decorating). */
+  readonly playerGraphics: string;
+}
+
 /** Un movimiento de la lista del Recordador con lo que enseña su ventana de combate. */
 export interface MoveRelearnerMove {
   readonly name: string;
@@ -292,6 +344,14 @@ export interface IScriptPresenterPort {
    * recibe la interfaz de la pantalla (sus mensajes, el sí/no y la ficha para olvidar) y devuelve true para cerrarla.
    */
   runMoveRelearner(view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void>;
+  /** El PC de adornos (decoration.c): el menú encima del mapa. */
+  runDecorationMenu(controller: DecorationController): Promise<void>;
+  /**
+   * Elegir sitio en el mapa (Task_SelectLocation): la cámara sigue al cursor (el adorno parpadeando o la caja de
+   * GUARDAR) y el jugador se ve decorando; A devuelve la casilla y B null. La vista sigue hasta `endDecorationSpot`.
+   */
+  pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null>;
+  endDecorationSpot(): Promise<void>;
   /** Baja el objeto `pixelsPerFrame` píxeles por fotograma hasta que llega a la altura del jugador. */
   descendObject(target: number, pixelsPerFrame: number): Promise<void>;
   /** Un sprite suelto cae por la pantalla y se deshace (el fósil de la Torre Espejismo). */

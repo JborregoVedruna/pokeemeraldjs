@@ -3122,6 +3122,267 @@
       "kind": "text",
       "text": "Discovered a small cavern!"
     },
+    "SecretBase_EventScript_PCCancel": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "SecretBase_EventScript_PCShowMainMenu"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_EventScript_PCShowMainMenu": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "SecretBase_Text_WhatWouldYouLikeToDo"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_SECRET_BASE_REGISTRY_ENABLED",
+            "SecretBase_EventScript_PCMainMenuWithRegister"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "SecretBase_EventScript_PCMainMenuWithoutRegister"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_EventScript_PCMainMenuWithoutRegister": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "multichoice",
+          "args": [
+            0,
+            0,
+            "MULTI_BASE_PC_NO_REGISTRY",
+            0
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "SecretBase_EventScript_PCDecorationMenu"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "SecretBase_EventScript_PCPackUp"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "SecretBase_EventScript_PCTurnOff"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            127,
+            "SecretBase_EventScript_PCTurnOff"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_EventScript_PCTurnOff": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "DoSecretBasePCTurnOffEffect"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_EventScript_PCPackUp": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "SecretBase_Text_AllDecorationsWillBeReturned",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "SecretBase_EventScript_PCShowMainMenu"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "MoveOutOfSecretBase"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_Text_AllDecorationsWillBeReturned": {
+      "kind": "text",
+      "text": "All decorations and furniture in your\\nSECRET BASE will be returned to your PC.\\pIs that okay?"
+    },
+    "SecretBase_EventScript_PCDecorationMenu": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ShowSecretBaseDecorationMenu"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_EventScript_PCMainMenuWithRegister": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "multichoice",
+          "args": [
+            0,
+            0,
+            "MULTI_BASE_PC_WITH_REGISTRY",
+            0
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "SecretBase_EventScript_PCDecorationMenu"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "SecretBase_EventScript_PCPackUp"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "SecretBase_EventScript_PCRegistryMenu"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            3,
+            "SecretBase_EventScript_PCTurnOff"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            127,
+            "SecretBase_EventScript_PCTurnOff"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_EventScript_PCRegistryMenu": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ShowSecretBaseRegistryMenu"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_Text_WhatWouldYouLikeToDo": {
+      "kind": "text",
+      "text": "What would you like to do?"
+    },
     "SecretBase_EventScript_Enter": {
       "kind": "script",
       "commands": [
@@ -3828,10 +4089,6 @@
       "kind": "text",
       "text": "Moving completed.\\pWould you like to use the SECRET POWER?"
     },
-    "SecretBase_Text_AllDecorationsWillBeReturned": {
-      "kind": "text",
-      "text": "All decorations and furniture in your\\nSECRET BASE will be returned to your PC.\\pIs that okay?"
-    },
     "SecretBase_Text_WouldYouLikeToMoveBases": {
       "kind": "text",
       "text": "You may only make one SECRET BASE.\\pWould you like to move from the SECRET\\nBASE near {STR_VAR_1}?"
@@ -3951,244 +4208,6 @@
           "args": []
         }
       ]
-    },
-    "SecretBase_EventScript_PCShowMainMenu": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "message",
-          "args": [
-            "SecretBase_Text_WhatWouldYouLikeToDo"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "goto_if_set",
-          "args": [
-            "FLAG_SECRET_BASE_REGISTRY_ENABLED",
-            "SecretBase_EventScript_PCMainMenuWithRegister"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SecretBase_EventScript_PCMainMenuWithoutRegister"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SecretBase_EventScript_PCMainMenuWithoutRegister": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "multichoice",
-          "args": [
-            0,
-            0,
-            "MULTI_BASE_PC_NO_REGISTRY",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "SecretBase_EventScript_PCDecorationMenu"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "SecretBase_EventScript_PCPackUp"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "SecretBase_EventScript_PCTurnOff"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "SecretBase_EventScript_PCTurnOff"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SecretBase_EventScript_PCTurnOff": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "DoSecretBasePCTurnOffEffect"
-          ]
-        },
-        {
-          "op": "closemessage",
-          "args": []
-        },
-        {
-          "op": "releaseall",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SecretBase_EventScript_PCPackUp": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "SecretBase_Text_AllDecorationsWillBeReturned",
-            "MSGBOX_YESNO"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            "NO",
-            "SecretBase_EventScript_PCShowMainMenu"
-          ]
-        },
-        {
-          "op": "closemessage",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "MoveOutOfSecretBase"
-          ]
-        },
-        {
-          "op": "releaseall",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SecretBase_EventScript_PCDecorationMenu": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "ShowSecretBaseDecorationMenu"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SecretBase_EventScript_PCMainMenuWithRegister": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "multichoice",
-          "args": [
-            0,
-            0,
-            "MULTI_BASE_PC_WITH_REGISTRY",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "SecretBase_EventScript_PCDecorationMenu"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "SecretBase_EventScript_PCPackUp"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "SecretBase_EventScript_PCRegistryMenu"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            3,
-            "SecretBase_EventScript_PCTurnOff"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "SecretBase_EventScript_PCTurnOff"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SecretBase_EventScript_PCRegistryMenu": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "ShowSecretBaseRegistryMenu"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SecretBase_Text_WhatWouldYouLikeToDo": {
-      "kind": "text",
-      "text": "What would you like to do?"
     },
     "SecretBase_Text_BootUpPC": {
       "kind": "text",

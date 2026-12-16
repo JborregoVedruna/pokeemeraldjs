@@ -100,13 +100,13 @@ export const scriptsExtractor: Extractor = {
         field?: { scripts?: Record<string, string> };
         breeding?: { hatchScript?: string };
         behaviorScripts?: Record<string, { script: string }>;
-        secretBases?: { scripts: { checkEntrance: string; enter: string; useSecretPower: Record<string, string> } };
+        secretBases?: { scripts: { checkEntrance: string; enter: string; pcCancel?: string; useSecretPower: Record<string, string> } };
       };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
       // Casillas con script del juego y bases secretas (los lanza el motor).
       for (const entry of Object.values(config.behaviorScripts ?? {})) roots.add(entry.script);
       const sb = config.secretBases?.scripts;
-      if (sb) for (const label of [sb.checkEntrance, sb.enter, ...Object.values(sb.useSecretPower)]) roots.add(label);
+      if (sb) for (const label of [sb.checkEntrance, sb.enter, ...(sb.pcCancel ? [sb.pcCancel] : []), ...Object.values(sb.useSecretPower)]) roots.add(label);
       if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
     }
 

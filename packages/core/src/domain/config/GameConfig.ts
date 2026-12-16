@@ -496,7 +496,13 @@ export interface SecretBasesConfig {
    * Scripts que lanza el motor: al mirar un hueco (CheckEntrance), al entrar en la base del jugador (Enter) y Poder
    * Secreto desde el equipo, por tipo de base (FieldCallback_SecretBase*).
    */
-  readonly scripts: { readonly checkEntrance: string; readonly enter: string; readonly useSecretPower: Readonly<Record<string, string>> };
+  readonly scripts: {
+    readonly checkEntrance: string;
+    readonly enter: string;
+    /** El script al cerrar el menú de adornos (vuelve al menú del PC de la base). */
+    readonly pcCancel?: string;
+    readonly useSecretPower: Readonly<Record<string, string>>;
+  };
   /** VAR_SECRET_BASE_INITIALIZED: con 1, al cargar la base el PC se ve como suelo (la primera entrada). */
   readonly initializedVar: string;
   /** FLAG_DECORATION_1…: los objetos de la base que son muñecos y cojines. */

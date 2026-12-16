@@ -75,7 +75,8 @@ export class KeyboardInput {
     return (this.keys?.isDown('b') ?? false) || (this.keys?.isRunHeld() ?? false) || (this.pad?.isDown('b') ?? false);
   }
 
-  private heldDirection(): Direction | null {
+  /** La dirección que se mantiene pulsada ahora (teclado o mando). */
+  heldDirection(): Direction | null {
     for (const d of DIRECTIONS) {
       if (this.keys?.isDown(d) || this.pad?.isDown(d)) return d;
     }

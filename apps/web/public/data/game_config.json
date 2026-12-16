@@ -1161,6 +1161,7 @@
     "scripts": {
       "checkEntrance": "SecretBase_EventScript_CheckEntrance",
       "enter": "SecretBase_EventScript_Enter",
+      "pcCancel": "SecretBase_EventScript_PCCancel",
       "useSecretPower": {
         "1": "SecretBase_EventScript_CaveUseSecretPower",
         "2": "SecretBase_EventScript_CaveUseSecretPower",
