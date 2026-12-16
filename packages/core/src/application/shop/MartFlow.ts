@@ -8,6 +8,8 @@ import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IScriptPresenterPort, MartAsk, MartBuyController, MartSellController } from '../ports/driven/IScriptPresenterPort';
+import type { Decoration, DecorationData } from '../../domain/decoration/Decoration';
+import { canAddDecoration } from '../../domain/decoration/Decorating';
 
 /** MAX_BAG_ITEM_CAPACITY de pokeemerald-expansion. */
 const MAX_BAG_ITEM_CAPACITY = 999;
@@ -62,6 +64,58 @@ export class MartFlow {
       else break;
     }
     await this.presenter.showMoney(null);
+  }
+
+  /**
+   * Tiendas de adornos (CreateDecorationShop1Menu / 2Menu de shop.c): COMPRAR / SALIR, un adorno cada vez con su precio,
+   * y lo comprado va al PC de casa (si cabe en su categoría). La 2 cambia algunas frases del dependiente.
+   */
+  async runDecorations(constants: readonly string[], type: 1 | 2): Promise<void> {
+    const data = await this.repository.getDecorations().catch(() => null);
+    const stock = constants.flatMap((c) => data?.decorations.find((d) => d.constant === c) ?? []);
+    let first = true;
+    for (;;) {
+      if (!first) await this.presenter.showMessage([text(type === 2 ? 'gText_CanIHelpWithAnythingElse' : 'gText_AnythingElseICanHelp')], { ask: 'none', waitForButton: false });
+      first = false;
+      // Ventana COMPRAR/SALIR (WIN_BUY_QUIT: 2,1 de 9×4).
+      const choice = await this.presenter.choose('', texts(['gText_ShopBuy', 'gText_ShopQuit']), { cancellable: true, window: { left: 2, top: 1, width: 9, height: 4 } });
+      if (choice !== 0 || !data || !this.presenter.runMartBuy) break;
+      await this.presenter.closeMessage();
+      await this.presenter.runMartBuy(this.decorationController(stock, type, data));
+    }
+    await this.presenter.showMoney(null);
+  }
+
+  private decorationController(stock: readonly Decoration[], type: 1 | 2, data: DecorationData): MartBuyController {
+    const categoryName = (d: Decoration): string => data.categoryNames?.[d.category] ?? d.category.toUpperCase();
+    return {
+      rows: stock.map((d) => ({ itemId: d.id, label: d.name, price: money(d.price), description: d.description, ...(d.icon ? { icon: d.icon } : {}) })),
+      money: () => this.player.data.money,
+      inBag: () => 0,
+      ask: (index): MartAsk => {
+        const d = stock[index];
+        if (!d) return { message: '', max: 0, unitPrice: 0 };
+        if (this.player.data.money < d.price) return { message: TEXT.notEnoughMoney(), max: 0, unitPrice: d.price };
+        const key = type === 1 ? 'gText_Var1IsItThatllBeVar2' : 'gText_YouWantedVar1ThatllBeVar2';
+        return { message: text(key, { STR_VAR_1: d.name, STR_VAR_2: d.price }), max: 1, unitPrice: d.price, single: true };
+      },
+      confirmText: (index) => {
+        const d = stock[index];
+        return d ? text(type === 1 ? 'gText_Var1IsItThatllBeVar2' : 'gText_YouWantedVar1ThatllBeVar2', { STR_VAR_1: d.name, STR_VAR_2: d.price }) : '';
+      },
+      buy: async (index) => {
+        const d = stock[index];
+        if (!d) return { ok: false, messages: [] };
+        const owned = this.player.data.decorations ?? [];
+        if (this.player.data.money < d.price) return { ok: false, messages: [TEXT.notEnoughMoney()] };
+        if (!canAddDecoration(owned, data, d.id)) return { ok: false, messages: [text('gText_SpaceForVar1Full', { STR_VAR_1: categoryName(d) })] };
+        const player = this.player.with({ money: this.player.data.money - d.price, decorations: [...owned, d.id] });
+        this.session.player = player;
+        this.events.publish({ type: 'player.updated', player: player.toJSON() });
+        this.audio.playSound((await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio.shop);
+        return { ok: true, messages: [text(type === 1 ? 'gText_ThankYouIllSendItHome' : 'gText_ThanksIllSendItHome')] };
+      },
+    };
   }
 
   private async load(constants: readonly string[]): Promise<Item[]> {

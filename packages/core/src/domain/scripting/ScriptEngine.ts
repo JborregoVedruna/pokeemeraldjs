@@ -107,7 +107,8 @@ export type ScriptEffect =
   /** Mapa de la región (mapas de pared y POKéNAV). */
   | { readonly kind: 'region_map' }
   /** pokemart: tienda con esos objetos (ITEM_*), en orden. */
-  | { readonly kind: 'shop'; readonly items: readonly string[] }
+  /** `decor`: tienda de adornos (MART_TYPE_DECOR / _DECOR2, con los textos del dependiente de cada una). */
+  | { readonly kind: 'shop'; readonly items: readonly string[]; readonly decor?: 1 | 2 }
   /** Escena contada con mensajes, un grito y una fanfarria (specials.narrations de la configuración). */
   | { readonly kind: 'narration'; readonly pages: readonly string[]; readonly cry: string | null; readonly fanfare: string | null }
   /** Valoración de la Pokédex del profesor (ShowPokedexRatingMessage) para tantos capturados. */
@@ -718,16 +719,16 @@ export class ScriptEngine {
           return finish({ kind: 'multichoice', options, cancellable: !ignoreB, initial });
         }
         // ---- tiendas
-        case 'pokemart': {
+        case 'pokemart':
+        case 'pokemartdecoration':
+        case 'pokemartdecoration2': {
           const list = typeof a0 === 'string' ? this.data.labels[a0] : undefined;
           const items = list?.kind === 'script'
-            ? list.commands.filter((c) => c.op === 'hword').map((c) => c.args[0]).filter((i): i is string => typeof i === 'string' && i !== 'ITEM_NONE')
+            ? list.commands.filter((c) => c.op === 'hword').map((c) => c.args[0]).filter((i): i is string => typeof i === 'string' && i !== 'ITEM_NONE' && i !== 'DECOR_NONE')
             : [];
-          return finish({ kind: 'shop', items });
+          if (cmd.op === 'pokemart') return finish({ kind: 'shop', items });
+          return finish({ kind: 'shop', items, decor: cmd.op === 'pokemartdecoration' ? 1 : 2 });
         }
-        // Tiendas de decoración (floristería, tienda de Lilycove): llegan con las bases secretas (FASE 17).
-        case 'pokemartdecoration':
-        case 'pokemartdecoration2':
         case 'hword':
           continue;
         // ---- objetos

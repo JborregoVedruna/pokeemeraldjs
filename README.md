@@ -1111,7 +1111,7 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   Torre Espejismo). Las animaciones por fotograma (el jugador que baja, el fósil) cuentan los fotogramas de 1/60 s
   que pasan de verdad, para durar lo mismo que en el original.
 
-## Bases secretas (FASE 17) — en curso
+## Bases secretas (FASE 17) — hecha
 
 - **Tanda 1 (datos)**: los 24 mapas de base (`SecretBase_*`, con los scripts compartidos de `SecretBase`); los huecos de
   las rutas como eventos `secret_base` con su `baseId`; comportamientos de casilla propios (`secret_base_spot`,
@@ -1147,6 +1147,12 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   la que venía. Mirar el adorno de arena lo derrumba (`FLDEFF_SAND_PILLAR`, columna de arena y base rota); los escudos
   y televisores (`InteractWithShieldOrTVDecoration`) dicen su texto. Los `CheckInteractedWithFriends*` solo cuentan
   para el programa de TV de la base de un amigo (FASE MULTIJUGADOR) y se ignoran. Partida `17b-secret-base`.
+- **Tanda 5 (tiendas de adornos)**: `pokemartdecoration` y `pokemartdecoration2` (`MartFlow.runDecorations`): COMPRAR /
+  SALIR, la pantalla de compra con el precio, la descripción y el icono de cada adorno, uno cada vez ("¿Es este?" /
+  "¿Querías…?", según la tienda), y lo comprado va al PC de casa si cabe en su categoría ("El sitio para … está lleno").
+  Los adornos sin icono propio lo tienen ahora: sus metatiles con el tileset de la cueva roja (como el original) o el
+  sprite de los muñecos y cojines. Probado en los puestos de Slateport; las de Fortree, Lilycove y la floristería de la
+  Ruta 104 usan lo mismo cuando se exporten sus mapas (FASE 18).
 - De paso: los `dofieldeffect` se exportaban como número (`FLDEFF_*` se conserva ahora por nombre), y Corte, Golpe Roca,
   Fuerza, Surf, Cascada, Buceo y la cura del Centro no hacían su efecto desde los scripts.
 

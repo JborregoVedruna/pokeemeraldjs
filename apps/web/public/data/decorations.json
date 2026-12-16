@@ -13,7 +13,8 @@
       "height": 1,
       "metatiles": [
         647
-      ]
+      ],
+      "icon": "decorations/small_desk.png"
     },
     {
       "id": "pokemon_desk",
@@ -28,7 +29,8 @@
       "height": 1,
       "metatiles": [
         655
-      ]
+      ],
+      "icon": "decorations/pokemon_desk.png"
     },
     {
       "id": "heavy_desk",
@@ -202,7 +204,8 @@
       "height": 1,
       "metatiles": [
         696
-      ]
+      ],
+      "icon": "decorations/small_chair.png"
     },
     {
       "id": "pokemon_chair",
@@ -217,7 +220,8 @@
       "height": 1,
       "metatiles": [
         697
-      ]
+      ],
+      "icon": "decorations/pokemon_chair.png"
     },
     {
       "id": "heavy_chair",
@@ -232,7 +236,8 @@
       "height": 1,
       "metatiles": [
         698
-      ]
+      ],
+      "icon": "decorations/heavy_chair.png"
     },
     {
       "id": "pretty_chair",
@@ -247,7 +252,8 @@
       "height": 1,
       "metatiles": [
         704
-      ]
+      ],
+      "icon": "decorations/pretty_chair.png"
     },
     {
       "id": "comfort_chair",
@@ -262,7 +268,8 @@
       "height": 1,
       "metatiles": [
         705
-      ]
+      ],
+      "icon": "decorations/comfort_chair.png"
     },
     {
       "id": "ragged_chair",
@@ -277,7 +284,8 @@
       "height": 1,
       "metatiles": [
         706
-      ]
+      ],
+      "icon": "decorations/ragged_chair.png"
     },
     {
       "id": "brick_chair",
@@ -292,7 +300,8 @@
       "height": 1,
       "metatiles": [
         712
-      ]
+      ],
+      "icon": "decorations/brick_chair.png"
     },
     {
       "id": "camp_chair",
@@ -307,7 +316,8 @@
       "height": 1,
       "metatiles": [
         713
-      ]
+      ],
+      "icon": "decorations/camp_chair.png"
     },
     {
       "id": "hard_chair",
@@ -322,7 +332,8 @@
       "height": 1,
       "metatiles": [
         714
-      ]
+      ],
+      "icon": "decorations/hard_chair.png"
     },
     {
       "id": "red_plant",
@@ -496,7 +507,8 @@
       "height": 1,
       "metatiles": [
         824
-      ]
+      ],
+      "icon": "decorations/red_balloon.png"
     },
     {
       "id": "blue_balloon",
@@ -511,7 +523,8 @@
       "height": 1,
       "metatiles": [
         828
-      ]
+      ],
+      "icon": "decorations/blue_balloon.png"
     },
     {
       "id": "yellow_balloon",
@@ -526,7 +539,8 @@
       "height": 1,
       "metatiles": [
         832
-      ]
+      ],
+      "icon": "decorations/yellow_balloon.png"
     },
     {
       "id": "red_tent",
@@ -639,7 +653,8 @@
       "height": 1,
       "metatiles": [
         563
-      ]
+      ],
+      "icon": "decorations/fence_length.png"
     },
     {
       "id": "fence_width",
@@ -654,7 +669,8 @@
       "height": 1,
       "metatiles": [
         556
-      ]
+      ],
+      "icon": "decorations/fence_width.png"
     },
     {
       "id": "tire",
@@ -721,7 +737,8 @@
       "height": 1,
       "metatiles": [
         552
-      ]
+      ],
+      "icon": "decorations/mud_ball.png"
     },
     {
       "id": "breakable_door",
@@ -771,7 +788,8 @@
       "metatiles": [
         726,
         734
-      ]
+      ],
+      "icon": "decorations/silver_shield.png"
     },
     {
       "id": "gold_shield",
@@ -787,7 +805,8 @@
       "metatiles": [
         814,
         822
-      ]
+      ],
+      "icon": "decorations/gold_shield.png"
     },
     {
       "id": "glass_ornament",
@@ -819,7 +838,8 @@
       "height": 1,
       "metatiles": [
         756
-      ]
+      ],
+      "icon": "decorations/tv.png"
     },
     {
       "id": "round_tv",
@@ -834,7 +854,8 @@
       "height": 1,
       "metatiles": [
         757
-      ]
+      ],
+      "icon": "decorations/round_tv.png"
     },
     {
       "id": "cute_tv",
@@ -849,7 +870,8 @@
       "height": 1,
       "metatiles": [
         758
-      ]
+      ],
+      "icon": "decorations/cute_tv.png"
     },
     {
       "id": "glitter_mat",
@@ -864,7 +886,8 @@
       "height": 1,
       "metatiles": [
         608
-      ]
+      ],
+      "icon": "decorations/glitter_mat.png"
     },
     {
       "id": "jump_mat",
@@ -879,7 +902,8 @@
       "height": 1,
       "metatiles": [
         609
-      ]
+      ],
+      "icon": "decorations/jump_mat.png"
     },
     {
       "id": "spin_mat",
@@ -894,7 +918,8 @@
       "height": 1,
       "metatiles": [
         610
-      ]
+      ],
+      "icon": "decorations/spin_mat.png"
     },
     {
       "id": "c_low_note_mat",
@@ -909,7 +934,8 @@
       "height": 1,
       "metatiles": [
         632
-      ]
+      ],
+      "icon": "decorations/c_low_note_mat.png"
     },
     {
       "id": "d_note_mat",
@@ -924,7 +950,8 @@
       "height": 1,
       "metatiles": [
         633
-      ]
+      ],
+      "icon": "decorations/d_note_mat.png"
     },
     {
       "id": "e_note_mat",
@@ -939,7 +966,8 @@
       "height": 1,
       "metatiles": [
         634
-      ]
+      ],
+      "icon": "decorations/e_note_mat.png"
     },
     {
       "id": "f_note_mat",
@@ -954,7 +982,8 @@
       "height": 1,
       "metatiles": [
         635
-      ]
+      ],
+      "icon": "decorations/f_note_mat.png"
     },
     {
       "id": "g_note_mat",
@@ -969,7 +998,8 @@
       "height": 1,
       "metatiles": [
         636
-      ]
+      ],
+      "icon": "decorations/g_note_mat.png"
     },
     {
       "id": "a_note_mat",
@@ -984,7 +1014,8 @@
       "height": 1,
       "metatiles": [
         637
-      ]
+      ],
+      "icon": "decorations/a_note_mat.png"
     },
     {
       "id": "b_note_mat",
@@ -999,7 +1030,8 @@
       "height": 1,
       "metatiles": [
         638
-      ]
+      ],
+      "icon": "decorations/b_note_mat.png"
     },
     {
       "id": "c_high_note_mat",
@@ -1014,7 +1046,8 @@
       "height": 1,
       "metatiles": [
         691
-      ]
+      ],
+      "icon": "decorations/c_high_note_mat.png"
     },
     {
       "id": "surf_mat",
@@ -1197,7 +1230,8 @@
       "height": 1,
       "metatiles": [
         816
-      ]
+      ],
+      "icon": "decorations/ball_poster.png"
     },
     {
       "id": "green_poster",
@@ -1212,7 +1246,8 @@
       "height": 1,
       "metatiles": [
         817
-      ]
+      ],
+      "icon": "decorations/green_poster.png"
     },
     {
       "id": "red_poster",
@@ -1227,7 +1262,8 @@
       "height": 1,
       "metatiles": [
         818
-      ]
+      ],
+      "icon": "decorations/red_poster.png"
     },
     {
       "id": "blue_poster",
@@ -1242,7 +1278,8 @@
       "height": 1,
       "metatiles": [
         819
-      ]
+      ],
+      "icon": "decorations/blue_poster.png"
     },
     {
       "id": "cute_poster",
@@ -1257,7 +1294,8 @@
       "height": 1,
       "metatiles": [
         820
-      ]
+      ],
+      "icon": "decorations/cute_poster.png"
     },
     {
       "id": "pika_poster",
@@ -1273,7 +1311,8 @@
       "metatiles": [
         796,
         797
-      ]
+      ],
+      "icon": "decorations/pika_poster.png"
     },
     {
       "id": "long_poster",
@@ -1289,7 +1328,8 @@
       "metatiles": [
         798,
         799
-      ]
+      ],
+      "icon": "decorations/long_poster.png"
     },
     {
       "id": "sea_poster",
@@ -1305,7 +1345,8 @@
       "metatiles": [
         804,
         805
-      ]
+      ],
+      "icon": "decorations/sea_poster.png"
     },
     {
       "id": "sky_poster",
@@ -1321,7 +1362,8 @@
       "metatiles": [
         806,
         807
-      ]
+      ],
+      "icon": "decorations/sky_poster.png"
     },
     {
       "id": "kiss_poster",
@@ -1337,7 +1379,8 @@
       "metatiles": [
         812,
         813
-      ]
+      ],
+      "icon": "decorations/kiss_poster.png"
     },
     {
       "id": "pichu_doll",
@@ -1351,7 +1394,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "pichu_doll",
-      "graphicsNum": 142
+      "graphicsNum": 142,
+      "icon": "field_props/pichu_doll.png"
     },
     {
       "id": "pikachu_doll",
@@ -1365,7 +1409,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "pikachu_doll",
-      "graphicsNum": 143
+      "graphicsNum": 143,
+      "icon": "field_props/pikachu_doll.png"
     },
     {
       "id": "marill_doll",
@@ -1379,7 +1424,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "marill_doll",
-      "graphicsNum": 144
+      "graphicsNum": 144,
+      "icon": "field_props/marill_doll.png"
     },
     {
       "id": "togepi_doll",
@@ -1393,7 +1439,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "togepi_doll",
-      "graphicsNum": 145
+      "graphicsNum": 145,
+      "icon": "field_props/togepi_doll.png"
     },
     {
       "id": "cyndaquil_doll",
@@ -1407,7 +1454,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "cyndaquil_doll",
-      "graphicsNum": 146
+      "graphicsNum": 146,
+      "icon": "field_props/cyndaquil_doll.png"
     },
     {
       "id": "chikorita_doll",
@@ -1421,7 +1469,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "chikorita_doll",
-      "graphicsNum": 147
+      "graphicsNum": 147,
+      "icon": "field_props/chikorita_doll.png"
     },
     {
       "id": "totodile_doll",
@@ -1435,7 +1484,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "totodile_doll",
-      "graphicsNum": 148
+      "graphicsNum": 148,
+      "icon": "field_props/totodile_doll.png"
     },
     {
       "id": "jigglypuff_doll",
@@ -1449,7 +1499,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "jigglypuff_doll",
-      "graphicsNum": 149
+      "graphicsNum": 149,
+      "icon": "field_props/jigglypuff_doll.png"
     },
     {
       "id": "meowth_doll",
@@ -1463,7 +1514,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "meowth_doll",
-      "graphicsNum": 150
+      "graphicsNum": 150,
+      "icon": "field_props/meowth_doll.png"
     },
     {
       "id": "clefairy_doll",
@@ -1477,7 +1529,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "clefairy_doll",
-      "graphicsNum": 151
+      "graphicsNum": 151,
+      "icon": "field_props/clefairy_doll.png"
     },
     {
       "id": "ditto_doll",
@@ -1491,7 +1544,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "ditto_doll",
-      "graphicsNum": 152
+      "graphicsNum": 152,
+      "icon": "field_props/ditto_doll.png"
     },
     {
       "id": "smoochum_doll",
@@ -1505,7 +1559,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "smoochum_doll",
-      "graphicsNum": 153
+      "graphicsNum": 153,
+      "icon": "field_props/smoochum_doll.png"
     },
     {
       "id": "treecko_doll",
@@ -1519,7 +1574,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "treecko_doll",
-      "graphicsNum": 154
+      "graphicsNum": 154,
+      "icon": "field_props/treecko_doll.png"
     },
     {
       "id": "torchic_doll",
@@ -1533,7 +1589,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "torchic_doll",
-      "graphicsNum": 155
+      "graphicsNum": 155,
+      "icon": "field_props/torchic_doll.png"
     },
     {
       "id": "mudkip_doll",
@@ -1547,7 +1604,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "mudkip_doll",
-      "graphicsNum": 156
+      "graphicsNum": 156,
+      "icon": "field_props/mudkip_doll.png"
     },
     {
       "id": "duskull_doll",
@@ -1561,7 +1619,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "duskull_doll",
-      "graphicsNum": 157
+      "graphicsNum": 157,
+      "icon": "field_props/duskull_doll.png"
     },
     {
       "id": "wynaut_doll",
@@ -1575,7 +1634,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "wynaut_doll",
-      "graphicsNum": 158
+      "graphicsNum": 158,
+      "icon": "field_props/wynaut_doll.png"
     },
     {
       "id": "baltoy_doll",
@@ -1589,7 +1649,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "baltoy_doll",
-      "graphicsNum": 159
+      "graphicsNum": 159,
+      "icon": "field_props/baltoy_doll.png"
     },
     {
       "id": "kecleon_doll",
@@ -1603,7 +1664,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "kecleon_doll",
-      "graphicsNum": 160
+      "graphicsNum": 160,
+      "icon": "field_props/kecleon_doll.png"
     },
     {
       "id": "azurill_doll",
@@ -1617,7 +1679,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "azurill_doll",
-      "graphicsNum": 161
+      "graphicsNum": 161,
+      "icon": "field_props/azurill_doll.png"
     },
     {
       "id": "skitty_doll",
@@ -1631,7 +1694,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "skitty_doll",
-      "graphicsNum": 162
+      "graphicsNum": 162,
+      "icon": "field_props/skitty_doll.png"
     },
     {
       "id": "swablu_doll",
@@ -1645,7 +1709,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "swablu_doll",
-      "graphicsNum": 163
+      "graphicsNum": 163,
+      "icon": "field_props/swablu_doll.png"
     },
     {
       "id": "gulpin_doll",
@@ -1659,7 +1724,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "gulpin_doll",
-      "graphicsNum": 164
+      "graphicsNum": 164,
+      "icon": "field_props/gulpin_doll.png"
     },
     {
       "id": "lotad_doll",
@@ -1673,7 +1739,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "lotad_doll",
-      "graphicsNum": 165
+      "graphicsNum": 165,
+      "icon": "field_props/lotad_doll.png"
     },
     {
       "id": "seedot_doll",
@@ -1687,7 +1754,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "seedot_doll",
-      "graphicsNum": 166
+      "graphicsNum": 166,
+      "icon": "field_props/seedot_doll.png"
     },
     {
       "id": "pika_cushion",
@@ -1701,7 +1769,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "pika_cushion",
-      "graphicsNum": 167
+      "graphicsNum": 167,
+      "icon": "field_props/pika_cushion.png"
     },
     {
       "id": "round_cushion",
@@ -1715,7 +1784,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "round_cushion",
-      "graphicsNum": 168
+      "graphicsNum": 168,
+      "icon": "field_props/round_cushion.png"
     },
     {
       "id": "kiss_cushion",
@@ -1729,7 +1799,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "kiss_cushion",
-      "graphicsNum": 169
+      "graphicsNum": 169,
+      "icon": "field_props/kiss_cushion.png"
     },
     {
       "id": "zigzag_cushion",
@@ -1743,7 +1814,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "zigzag_cushion",
-      "graphicsNum": 170
+      "graphicsNum": 170,
+      "icon": "field_props/zigzag_cushion.png"
     },
     {
       "id": "spin_cushion",
@@ -1757,7 +1829,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "spin_cushion",
-      "graphicsNum": 171
+      "graphicsNum": 171,
+      "icon": "field_props/spin_cushion.png"
     },
     {
       "id": "diamond_cushion",
@@ -1771,7 +1844,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "diamond_cushion",
-      "graphicsNum": 172
+      "graphicsNum": 172,
+      "icon": "field_props/diamond_cushion.png"
     },
     {
       "id": "ball_cushion",
@@ -1785,7 +1859,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "ball_cushion",
-      "graphicsNum": 173
+      "graphicsNum": 173,
+      "icon": "field_props/ball_cushion.png"
     },
     {
       "id": "grass_cushion",
@@ -1799,7 +1874,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "grass_cushion",
-      "graphicsNum": 174
+      "graphicsNum": 174,
+      "icon": "field_props/grass_cushion.png"
     },
     {
       "id": "fire_cushion",
@@ -1813,7 +1889,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "fire_cushion",
-      "graphicsNum": 175
+      "graphicsNum": 175,
+      "icon": "field_props/fire_cushion.png"
     },
     {
       "id": "water_cushion",
@@ -1827,7 +1904,8 @@
       "width": 1,
       "height": 1,
       "graphicsId": "water_cushion",
-      "graphicsNum": 176
+      "graphicsNum": 176,
+      "icon": "field_props/water_cushion.png"
     },
     {
       "id": "snorlax_doll",

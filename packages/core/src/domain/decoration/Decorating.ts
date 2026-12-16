@@ -119,3 +119,10 @@ export const canPlaceDecoration = (d: Decoration, x: number, y: number, map: Pla
       return false;
   }
 };
+
+/** DecorationAdd: cabe si en su categoría hay menos de los que caben (gDecorationInventories[cat].size). */
+export const canAddDecoration = (owned: readonly string[], data: DecorationData, id: string): boolean => {
+  const d = data.decorations.find((x) => x.id === id);
+  if (!d) return false;
+  return ownedInCategory(owned, data, d.category).length < (data.capacity[d.category] ?? 0);
+};

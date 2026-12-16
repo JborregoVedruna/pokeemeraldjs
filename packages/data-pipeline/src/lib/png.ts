@@ -150,6 +150,21 @@ export const decodeIndexed = (file: Buffer): { header: PngHeader; pixels: Uint8A
   return { header, pixels };
 };
 
+/** Lee un PNG RGBA de 8 bits sin filtros (los que escribe `encodeRgba`). */
+export const decodeOwnRgba = (file: Buffer): { width: number; height: number; rgba: Uint8Array } => {
+  const chunks = readChunks(file);
+  const { width, height, colorType, bitDepth } = readHeader(chunks);
+  if (colorType !== 6 || bitDepth !== 8) throw new Error(`Solo PNG RGBA de 8 bits (colorType=${colorType})`);
+  const raw = inflateSync(Buffer.concat(chunks.filter((c) => c.type === 'IDAT').map((c) => c.data)));
+  const stride = width * 4;
+  const rgba = new Uint8Array(stride * height);
+  for (let y = 0; y < height; y++) {
+    if (raw[y * (stride + 1)] !== 0) throw new Error('PNG con filtros: no es de los que escribe encodeRgba');
+    rgba.set(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), y * stride);
+  }
+  return { width, height, rgba };
+};
+
 /** Codifica RGBA de 8 bits por canal (filtro 0). */
 export const encodeRgba = (width: number, height: number, rgba: Uint8Array): Buffer => {
   const stride = width * 4;

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { canPlaceDecoration, decorationIndexAt, decorationUses, type Decoration, type DecorationData, type PlacementMap, type TileBehavior } from '../src/domain';
+import { canAddDecoration, canPlaceDecoration, decorationIndexAt, decorationUses, type Decoration, type DecorationData, type PlacementMap, type TileBehavior } from '../src/domain';
 
 const deco = (id: string, permission: NonNullable<Decoration['permission']>, width = 1, height = 1, category = 'desk'): Decoration => ({
   id, constant: id.toUpperCase(), num: 0, name: id, category, price: 0, description: '', permission, width, height, metatiles: Array.from({ length: width * height }, (_, i) => 100 + i),
 });
 const data: DecorationData = {
   decorations: [deco('small_desk', 'solid_floor'), deco('big_desk', 'solid_floor', 3, 2), deco('pika_doll', 'sprite', 1, 1, 'doll'), deco('poster', 'wall'), deco('plant', 'behind_floor', 1, 2)],
-  capacity: {},
+  capacity: { desk: 2, doll: 1 },
 };
 const find = (id: string): Decoration => data.decorations.find((d) => d.id === id)!;
 
@@ -53,5 +53,11 @@ describe('Decorar (decoration.c)', () => {
 
   it('las plantas altas pueden apoyar la fila de arriba en la pared', () => {
     expect(canPlaceDecoration(find('plant'), 3, 1, room(), { x: 0, y: 4 }, 1)).toBe(true);
+  });
+
+  it('lo comprado solo cabe si queda sitio en su categoría (DecorationAdd)', () => {
+    expect(canAddDecoration(['small_desk'], data, 'big_desk')).toBe(true);
+    expect(canAddDecoration(['small_desk', 'big_desk'], data, 'small_desk')).toBe(false);
+    expect(canAddDecoration(['pika_doll'], data, 'pika_doll')).toBe(false);
   });
 });

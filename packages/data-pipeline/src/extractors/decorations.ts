@@ -1,11 +1,11 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Decoration, DecorationData, DecorationPermission } from '@pokejs/core';
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { crop, loadPalette, spriteRgba } from '../lib/gbaGraphics';
-import { encodeRgba } from '../lib/png';
+import { decodeOwnRgba, encodeRgba } from '../lib/png';
 import { constToId } from '../lib/names';
 import { objectEventGfxIds } from '../lib/objectEvents';
 
@@ -37,6 +37,31 @@ export const decorationsExtractor: Extractor = {
     const gfxIds = objectEventGfxIds(source.read('include/constants/event_objects.h'));
     const gfxNums = new Map(gfxIds.map((name, i) => [name, i]));
     const outputs: string[] = [];
+    // Los adornos sin icono propio se ven con sus metatiles (AddDecorationIconObjectFromObjectEvent, con el tileset de
+    // la cueva roja que ya exportan los mapas) o con su sprite (los muñecos y cojines, de field_props).
+    const tilesetFile = join(ctx.assetsDir, 'tilesets', 'secretbase-secretbaseredcave.png');
+    const tileset = existsSync(tilesetFile) ? decodeOwnRgba(readFileSync(tilesetFile)) : null;
+    if (!tileset) warnings.push('Sin el tileset de las bases (exporta antes los mapas): adornos sin icono');
+    const metatileIcon = (metatiles: readonly number[], w: number, h: number): Uint8Array | null => {
+      if (!tileset) return null;
+      const out = new Uint8Array(w * 16 * h * 16 * 4);
+      metatiles.forEach((m, i) => {
+        // Cada metatile son dos tiles del tileset compuesto: la capa de abajo (2·m) y la de arriba (2·m + 1).
+        for (const idx of [m * 2, m * 2 + 1]) {
+          const sx = (idx % 32) * 16;
+          const sy = Math.floor(idx / 32) * 16;
+          for (let y = 0; y < 16; y++) {
+            for (let x = 0; x < 16; x++) {
+              const s = ((sy + y) * tileset.width + sx + x) * 4;
+              if ((tileset.rgba[s + 3] ?? 0) === 0) continue;
+              const d = ((Math.floor(i / w) * 16 + y) * w * 16 + (i % w) * 16 + x) * 4;
+              out.set(tileset.rgba.subarray(s, s + 4), d);
+            }
+          }
+        }
+      });
+      return out;
+    };
     const decorations: Decoration[] = [];
     for (const { key, body } of designatedEntries(text, 'DECOR_[A-Z0-9_]+')) {
       if (key === 'DECOR_NONE') continue;
@@ -57,6 +82,18 @@ export const decorationsExtractor: Extractor = {
         writeBinary(file, encodeRgba(img.width, img.height, img.rgba));
         outputs.push(file);
         icon = `decorations/${id}.png`;
+      } else if (sprite) {
+        icon = `field_props/${sprite}.png`;
+      } else if (shape && metatiles.length > 0 && metatiles.every((m) => m >= 0)) {
+        const w = Number(shape[1]);
+        const h = Number(shape[2]);
+        const rgba = metatileIcon(metatiles, w, h);
+        if (rgba) {
+          const file = join(ctx.assetsDir, 'decorations', `${id}.png`);
+          writeBinary(file, encodeRgba(w * 16, h * 16, rgba));
+          outputs.push(file);
+          icon = `decorations/${id}.png`;
+        }
       }
       decorations.push({
         id,

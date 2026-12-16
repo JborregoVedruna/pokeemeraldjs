@@ -995,7 +995,9 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        await new MartFlow(this.session, this.repository, this.presenter, this.audio, this.events).run(effect.items);
+        const mart = new MartFlow(this.session, this.repository, this.presenter, this.audio, this.events);
+        if (effect.decor) await mart.runDecorations(effect.items, effect.decor);
+        else await mart.run(effect.items);
         return same;
       }
       case 'weather':
