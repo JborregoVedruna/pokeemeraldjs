@@ -153,6 +153,14 @@ export class GameSession {
   }
 
   /**
+   * Visibilidad de los objetos según los flags actuales. En el original los objetos del mapa se crean después de
+   * ON_TRANSITION: lo que ese script pone o quita (la madre delante de casa en Littleroot…) decide si aparecen.
+   */
+  refreshObjectVisibility(player: PlayerState): void {
+    for (const state of this.objects.values()) state.visible = isObjectVisible(state.event, player);
+  }
+
+  /**
    * Mapa "efectivo" para reglas y dibujo: los objetos en su posición actual,
    * sin los ocultos y sin flag de ocultación (su visibilidad ya está resuelta).
    */

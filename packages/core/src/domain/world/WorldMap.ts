@@ -132,6 +132,8 @@ export interface MetatileChange {
 export interface WorldMapData {
   /** Metatile de cada casilla (bits 0-9 de map.bin), para los specials que lo leen. */
   readonly metatileIds?: readonly number[];
+  /** Los 2×2 metatiles del borde (border.bin) que se ven fuera del mapa, por filas. */
+  readonly border?: readonly number[];
   readonly id: MapId;
   readonly name: string;
   readonly width: number;

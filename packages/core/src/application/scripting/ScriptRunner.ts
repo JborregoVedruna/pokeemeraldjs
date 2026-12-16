@@ -322,7 +322,10 @@ export class ScriptRunner {
     await this.berries.update();
     this.session.scriptTemps = {};
     const scripts = (await this.load()).mapScripts[map.id];
-    if (scripts?.onTransition) await this.execute(scripts.onTransition, null, { silent: true });
+    if (scripts?.onTransition) {
+      await this.execute(scripts.onTransition, null, { silent: true });
+      this.session.refreshObjectVisibility(this.session.requirePlayer());
+    }
     // ON_LOAD: preparan la disposición del mapa (puertas abiertas, casillas cambiadas…).
     if (scripts?.onLoad) await this.execute(scripts.onLoad, null, { silent: true });
     // ON_RESUME: también al cargar el mapa (y al volver de un combate): pasos especiales, agujeros…

@@ -33,7 +33,7 @@ interface RawMap {
   coord_events: { type: string; x: number; y: number; var?: string; var_value?: string; script?: string; weather?: string }[];
   bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string; secret_base_id?: string }[];
 }
-interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string }
+interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string; border_filepath?: string }
 interface RawMonSlot { min_level: number; max_level: number; species: string }
 interface RawEncounters {
   wild_encounter_groups: {
@@ -117,6 +117,10 @@ export const mapsExtractor: Extractor = {
 
       // map.bin: u16 por celda (bits 0-9 metatile, 10-11 colisión, 12-15 elevación).
       const blocks = readFileSync(join(root, layout.blockdata_filepath));
+      // border.bin: los 2×2 metatiles que se repiten fuera del mapa (GetBorderBlockAt de fieldmap.c).
+      const borderFile = layout.border_filepath ? join(root, layout.border_filepath) : null;
+      const borderBlocks = borderFile && existsSync(borderFile) ? readFileSync(borderFile) : null;
+      const border = borderBlocks && borderBlocks.length >= 8 ? [0, 1, 2, 3].map((i) => borderBlocks.readUInt16LE(i * 2) & 0x3ff) : null;
       const tiles: MapTile[] = [];
       const metatileIds: number[] = [];
       const below: number[] = [];
@@ -286,6 +290,7 @@ export const mapsExtractor: Extractor = {
         music: raw.music ? raw.music.toLowerCase() : null,
         ...(Object.keys(metatiles).length > 0 ? { metatiles } : {}),
         metatileIds,
+        ...(border ? { border } : {}),
         regionName: raw.region_map_section ? (regionNames.get(raw.region_map_section) ?? null) : null,
         showMapName: raw.show_map_name ?? false,
         ...(raw.region_map_section ? { regionMapSection: raw.region_map_section } : {}),

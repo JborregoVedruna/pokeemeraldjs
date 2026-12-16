@@ -1111,6 +1111,16 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   Torre Espejismo). Las animaciones por fotograma (el jugador que baja, el fósil) cuentan los fotogramas de 1/60 s
   que pasan de verdad, para durar lo mismo que en el original.
 
+## Arreglos del principio del juego (2026-12-16)
+
+- **La madre con las Deportivas**: no salía a la calle a darlas. Los objetos del mapa se ocultaban según los flags
+  antes de `ON_TRANSITION`; en el original se crean después, y ese script es el que la pone delante de casa. Ahora la
+  visibilidad se recalcula tras `ON_TRANSITION` (`GameSession.refreshObjectVisibility`).
+- **Mote al capturar**: tras la captura se pregunta "¿Quieres ponerle un mote a X?" y se abre la pantalla de nombre
+  (también si va al PC, antes del aviso de que se ha enviado).
+- **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
+  metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
+
 ## Historia III: hasta la 6ª medalla (FASE 18) — en curso
 
 - **Tanda 1 (mapas y datos)**: 64 mapas nuevos en `INITIAL_SCOPE`: Rutas 118–123 (la 122 para llegar al Monte Pírico

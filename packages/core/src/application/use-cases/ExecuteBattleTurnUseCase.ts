@@ -300,6 +300,29 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.setMode('overworld');
     await this.renderer.showMap(this.session.effectiveMap(), this.session.requirePlayer());
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
+    // Cmd_trygivecaughtmonnick: "¿Quieres ponerle un mote a X?" y la pantalla de nombre.
+    const caughtUid = outcome?.kind === 'caught' ? outcome.pokemonUid : null;
+    if (caughtUid !== null) {
+      const player = this.session.requirePlayer();
+      const inParty = player.data.party.find((p) => p.uid === caughtUid);
+      const mon = inParty ?? caughtToBox;
+      const species = mon ? await this.data.getSpecies(mon.speciesId).catch(() => null) : null;
+      if (mon && species) {
+        const name = species.name.toUpperCase();
+        const yes = await this.renderer.showMessage(textPages('battle.give_nickname', { name }), { ask: 'yesno' });
+        await this.renderer.closeMessage();
+        const nickname = yes ? (await this.renderer.askText('', { initial: '', maxLength: 12, naming: { kind: 'mon', speciesId: mon.speciesId, speciesName: name, gender: mon.gender } })).trim() : '';
+        if (nickname && nickname !== name) {
+          const rename = (p: PokemonData): PokemonData => (p.uid === caughtUid ? { ...p, nickname } : p);
+          const renamed = player.withParty(player.data.party.map((p) => PokemonInstance.create(rename(p))));
+          let next = renamed.ok ? renamed.value : player;
+          if (!inParty) next = next.with({ boxes: next.data.boxes.map((box) => box.map((p) => (p ? rename(p) : p))) });
+          this.session.player = next;
+          if (sentToPc) sentToPc = { ...sentToPc, name: nickname };
+          this.events.publish({ type: 'party.changed', party: next.data.party });
+        }
+      }
+    }
     if (sentToPc) {
       const player = this.session.requirePlayer();
       const pc = storageName(await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG), (f) => player.hasFlag(f));

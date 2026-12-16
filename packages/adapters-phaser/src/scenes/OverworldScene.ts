@@ -130,6 +130,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private chars: CharacterIndex | null = null;
   /** Mapas conectados dibujados alrededor del actual (como el original, que los muestra). */
   private neighbors: Phaser.Tilemaps.Tilemap[] = [];
+  /** El borde del layout repetido alrededor del mapa (debajo del mapa y de los conectados). */
+  private borderMap: Phaser.Tilemaps.Tilemap | null = null;
   /** Zona por la que puede moverse la cámara: el mapa y sus conexiones. */
   private viewBounds = { x: 0, y: 0, width: 0, height: 0 };
   private gender: 'male' | 'female' = 'male';
@@ -235,7 +237,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.setSurfing(state.data.movementMode === 'surf');
     this.setBike(state.data.movementMode === 'mach_bike' || state.data.movementMode === 'acro_bike' ? state.data.movementMode : null);
     this.placePlayer(state.position.toJSON(), state.facing);
-    await this.drawNeighbors(map);
+    const covered = await this.drawNeighbors(map);
+    this.drawBorder(map, tilesetInfo.name, imageKey, covered);
     this.setupCamera(map.data.width * TILE_SIZE, map.data.height * TILE_SIZE);
     this.applyFlash(map.data.flashLevel ?? 0, false);
     this.weather?.set(map.data.weather ?? 'none');
@@ -307,6 +310,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private clearMap(): void {
     for (const n of this.neighbors) n.destroy();
     this.neighbors = [];
+    this.borderMap?.destroy();
+    this.borderMap = null;
     this.tilemap?.destroy();
     this.layers = { below: null, above: null };
     this.tilemap = null;
@@ -436,8 +441,40 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.cameras.main.setBounds(bx, by, Math.max(w, SCREEN_WIDTH), Math.max(h, SCREEN_HEIGHT));
   }
 
+  /**
+   * Fuera del mapa se ve su borde (border.bin): los 2×2 metatiles repetidos según la casilla (GetBorderBlockAt), en
+   * vez de negro. Va por debajo del mapa y de los mapas conectados, que lo tapan donde los hay.
+   */
+  private drawBorder(map: WorldMap, tilesetName: string, imageKey: string, covered: readonly { x: number; y: number; w: number; h: number }[]): void {
+    const border = map.data.border;
+    if (!border || border.length < 4) return;
+    // Lo que la cámara puede llegar a enseñar fuera del mapa: media pantalla y una casilla más.
+    const mx = Math.ceil(SCREEN_WIDTH / 2 / TILE_SIZE) + 2;
+    const my = Math.ceil(SCREEN_HEIGHT / 2 / TILE_SIZE) + 2;
+    const w = map.data.width + mx * 2;
+    const h = map.data.height + my * 2;
+    const tm = this.make.tilemap({ tileWidth: TILE_SIZE, tileHeight: TILE_SIZE, width: w, height: h });
+    const ts = tm.addTilesetImage(tilesetName, imageKey, TILE_SIZE, TILE_SIZE, 0, 0, 1);
+    if (!ts) return;
+    const below = tm.createBlankLayer('border_below', ts, -mx * TILE_SIZE, -my * TILE_SIZE)?.setDepth(DEPTH.ground - 1);
+    const above = tm.createBlankLayer('border_above', ts, -mx * TILE_SIZE, -my * TILE_SIZE)?.setDepth(DEPTH.overhead - 1);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const mapX = x - mx;
+        const mapY = y - my;
+        if (mapX >= 0 && mapY >= 0 && mapX < map.data.width && mapY < map.data.height) continue;
+        if (covered.some((r) => mapX >= r.x && mapY >= r.y && mapX < r.x + r.w && mapY < r.y + r.h)) continue;
+        const metatile = border[(mapX & 1) + (mapY & 1) * 2] ?? 0;
+        below?.putTileAt(metatile * 2 + 1, x, y);
+        above?.putTileAt(metatile * 2 + 2, x, y);
+      }
+    }
+    this.borderMap = tm;
+  }
+
   /** Dibuja los mapas conectados (MapConnection) pegados a cada borde del actual. */
-  private async drawNeighbors(map: WorldMap): Promise<void> {
+  private async drawNeighbors(map: WorldMap): Promise<{ x: number; y: number; w: number; h: number }[]> {
+    const covered: { x: number; y: number; w: number; h: number }[] = [];
     const width = map.data.width * TILE_SIZE;
     const height = map.data.height * TILE_SIZE;
     this.viewBounds = { x: 0, y: 0, width, height };
@@ -470,6 +507,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         tm.createLayer('below', ts, at.x, at.y)?.setDepth(DEPTH.ground);
         tm.createLayer('above', ts, at.x, at.y)?.setDepth(DEPTH.overhead);
         this.neighbors.push(tm);
+        covered.push({ x: at.x / TILE_SIZE, y: at.y / TILE_SIZE, w: tiled.data.width, h: tiled.data.height });
         // La cámara puede asomarse al mapa vecino (lo justo para seguir centrada en el jugador).
         const v = this.viewBounds;
         const x1 = v.x + v.width;
@@ -485,6 +523,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         /* mapa vecino aún no exportado: ese borde se queda como estaba */
       }
     }
+    return covered;
   }
 
   // ----------------------------------------------------------- animaciones
