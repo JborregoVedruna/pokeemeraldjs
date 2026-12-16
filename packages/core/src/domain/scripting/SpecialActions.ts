@@ -67,6 +67,7 @@ export const SPECIAL_ACTIONS = [
   'secret_base.clear_and_leave', 'secret_base.move_out', 'secret_base.move_out_outside', 'secret_base.map_name',
   'secret_base.decoration_sprites', 'secret_base.pc_turn_off', 'secret_base.shield_or_tv',
   'rotating_gate.init', 'rotating_gate.show',
+  'fan_club.is_fan', 'fan_club.count', 'fan_club.lose_from_play_time', 'fan_club.buffer_trainer_name',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',
   // ---- adornos (decoration.c): el menú del PC (DECORAR, GUARDAR, TIRAR)

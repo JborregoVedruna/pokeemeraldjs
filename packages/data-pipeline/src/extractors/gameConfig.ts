@@ -460,6 +460,17 @@ export const gameConfigExtractor: Extractor = {
       regionalDexSize: ctx.state.pokedex?.ratingMax ?? 0,
       // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
       pokedex: { regionalName: 'HOENN', regionalSize: ctx.state.pokedex?.regionalSize ?? 0, nationalSize: ctx.state.pokedex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
+      // Club de fans de Lilycove (field_specials.c): VAR_FANCLUB_FAN_COUNTER guarda un bit por miembro (desde
+      // FANCLUB_MEMBER1); de quién hablan los que no son fans (BufferFanClubTrainerName, sin registros de cable).
+      fanClub: {
+        counterVar: 'VAR_FANCLUB_FAN_COUNTER',
+        timerVar: 'VAR_FANCLUB_LOSE_FAN_TIMER',
+        firstMemberBit: 8,
+        members: 8,
+        trainerNames: ['sText_Wallace', 'sText_Wallace', 'sText_Winona', 'sText_Steven', 'sText_Wallace', 'sText_Phoebe', 'sText_Glacia', 'sText_Wallace'].map((s) => `field_specials.${s}`),
+        // PlayerLoseRandomTrainerFan: el orden en que se pierden los fans.
+        loseOrder: [0, 5, 6, 3, 2, 4, 7, 1],
+      },
       // Lotería (lottery_corner.c): GetLotteryNumber = VAR_LOTTERY_RND_H << 16 | VAR_LOTTERY_RND_L; sLotteryPrizes por
       // dígitos acertados (2 a 5).
       lottery: {

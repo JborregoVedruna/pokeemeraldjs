@@ -68,6 +68,10 @@ export const stringsExtractor: Extractor = {
     for (const m of ctx.source.read('src/data/types_info.h').matchAll(/\[(TYPE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*_\("([^"]*)"\)/g)) {
       strings[`gTypesInfo_${(m[1] ?? '').replace(/^TYPE_/, '')}`] = m[2] ?? '';
     }
+    // Nombres fijos de field_specials.c (los entrenadores de los que hablan en el club de fans de Lilycove).
+    for (const m of ctx.source.read('src/field_specials.c').matchAll(/static const u8 (sText_\w+)\[\]\s*=\s*_\("([^"]*)"\);/g)) {
+      strings[`field_specials.${m[1] ?? ''}`] = m[2] ?? '';
+    }
     // gStdStrings (src/data/script_menu.h) por su número (bufferstdstring): "gStdStrings_14" -> "ITEMS".
     const stdNums = new Map([...ctx.source.read('include/constants/script_menu.h').matchAll(/#define\s+(STDSTRING_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
     const stdTable = /gStdStrings\[\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/data/script_menu.h'))?.[1] ?? '';

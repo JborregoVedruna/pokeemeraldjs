@@ -969,6 +969,37 @@ export class ScriptEngine {
             continue;
           }
           if (action === 'clock.view' || action === 'clock.set') return finish({ kind: 'wall_clock', set: action === 'clock.set' });
+          // ---- club de fans de Lilycove (field_specials.c)
+          const fanClub = this.config.fanClub;
+          if (fanClub && String(action ?? '').startsWith('fan_club.')) {
+            const bits = player.getVar(fanClub.counterVar);
+            const isFan = (member: number): boolean => ((bits >> (fanClub.firstMemberBit + member)) & 1) === 1;
+            const fans = Array.from({ length: fanClub.members }, (_, i) => i).filter(isFan).length;
+            const name = String(action as unknown);
+            if (name === 'fan_club.is_fan') temps['VAR_RESULT'] = (bits >> value('VAR_0x8004')) & 1;
+            else if (name === 'fan_club.count') temps['VAR_RESULT'] = fans;
+            else if (name === 'fan_club.buffer_trainer_name') {
+              strVars[0] = gameText(fanClub.trainerNames[value('VAR_0x8004') - fanClub.firstMemberBit] ?? fanClub.trainerNames[0] ?? '');
+            } else if (name === 'fan_club.lose_from_play_time') {
+              // TryLoseFansFromPlayTime: con 5 fans o más, se pierde uno cada 12 horas de juego (nunca el último).
+              const hours = Math.floor(player.data.playTimeMs / 3_600_000);
+              let timer = player.getVar(fanClub.timerVar);
+              let current = bits;
+              const count = (b: number): number => Array.from({ length: fanClub.members }, (_, i) => (b >> (fanClub.firstMemberBit + i)) & 1).reduce((a, c) => a + c, 0);
+              for (let i = 0; i < fanClub.members && hours < 999; i++) {
+                if (count(current) < 5) {
+                  timer = hours;
+                  break;
+                }
+                if (hours - timer < 12) break;
+                const lose = [...fanClub.loseOrder].reverse().find((m) => ((current >> (fanClub.firstMemberBit + m)) & 1) === 1);
+                if (lose !== undefined) current &= ~(1 << (fanClub.firstMemberBit + lose));
+                timer += 12;
+              }
+              player = player.setVar(fanClub.counterVar, current).setVar(fanClub.timerVar, timer);
+            }
+            continue;
+          }
           // ---- lotería (lottery_corner.c) y el último dígito del ID (el de las bayas de la Ruta 120)
           if ((action as string | undefined) === 'player.trainer_id_ones_digit') {
             temps['VAR_RESULT'] = (player.data.trainerId & 0xffff) % 10;

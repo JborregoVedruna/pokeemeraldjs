@@ -3243,6 +3243,32 @@
     "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
+  "fanClub": {
+    "counterVar": "VAR_FANCLUB_FAN_COUNTER",
+    "timerVar": "VAR_FANCLUB_LOSE_FAN_TIMER",
+    "firstMemberBit": 8,
+    "members": 8,
+    "trainerNames": [
+      "field_specials.sText_Wallace",
+      "field_specials.sText_Wallace",
+      "field_specials.sText_Winona",
+      "field_specials.sText_Steven",
+      "field_specials.sText_Wallace",
+      "field_specials.sText_Phoebe",
+      "field_specials.sText_Glacia",
+      "field_specials.sText_Wallace"
+    ],
+    "loseOrder": [
+      0,
+      5,
+      6,
+      3,
+      2,
+      4,
+      7,
+      1
+    ]
+  },
   "lottery": {
     "lowVar": "VAR_LOTTERY_RND_L",
     "highVar": "VAR_LOTTERY_RND_H",
@@ -3724,6 +3750,10 @@
       "RotatingGate_InitPuzzle": "rotating_gate.init",
       "GetNumMovesSelectedMonHas": "move_deleter.count",
       "RetrieveLotteryNumber": "lottery.number",
+      "IsFanClubMemberFanOfPlayer": "fan_club.is_fan",
+      "GetNumFansOfPlayerInTrainerFanClub": "fan_club.count",
+      "TryLoseFansFromPlayTime": "fan_club.lose_from_play_time",
+      "BufferFanClubTrainerName": "fan_club.buffer_trainer_name",
       "BufferLottoTicketNumber": "lottery.buffer_number",
       "PickLotteryCornerTicket": "lottery.pick",
       "GetPlayerTrainerIdOnesDigit": "player.trainer_id_ones_digit",

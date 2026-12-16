@@ -215,6 +215,15 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** Club de fans de Lilycove: un bit por miembro en `counterVar` y el temporizador para perder fans. */
+  readonly fanClub?: {
+    readonly counterVar: string;
+    readonly timerVar: string;
+    readonly firstMemberBit: number;
+    readonly members: number;
+    readonly trainerNames: readonly string[];
+    readonly loseOrder: readonly number[];
+  };
   /** Lotería de los grandes almacenes (lottery_corner.c): el número del día en dos variables y los premios por dígitos. */
   readonly lottery?: { readonly lowVar: string; readonly highVar: string; readonly prizes: readonly string[] };
   /** Puertas giratorias (rotating_gate.c). */

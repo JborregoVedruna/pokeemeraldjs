@@ -14,8 +14,8 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // 5) Lilycove: grandes almacenes (ascensor y lotería), Olvida-movimientos, club de fans y sus entrevistas de TV, y la
   // dama de Lilycove (concurso de preguntas y favores; la de concursos es de la FASE 20).
   'FASE 18': [
-    'InterviewAfter', 'InterviewBefore', 'BufferFanClubTrainerName', 'GetNumFansOfPlayerInTrainerFanClub', 'IsFanClubMemberFanOfPlayer',
-    'PutFanClubSpecialOnTheAir', 'ShouldHideFanClubInterviewer', 'TryLoseFansFromPlayTime', 'TryPutTrainerFanClubOnAir',
+    'InterviewAfter', 'InterviewBefore', 
+    'PutFanClubSpecialOnTheAir', 'ShouldHideFanClubInterviewer', 'TryPutTrainerFanClubOnAir',
     'Script_GetLilycoveLadyId', 'SetLilycoveLadyGfx',
     'BufferFavorLadyItemName', 'BufferFavorLadyPlayerName', 'BufferFavorLadyRequest', 'DidFavorLadyLikeItem', 'FavorLadyGetPrize',
     'GetFavorLadyState', 'HasAnotherPlayerGivenFavorLadyItem', 'IsFavorLadyThresholdMet', 'Script_DoesFavorLadyLikeItem',
