@@ -14,8 +14,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // 5) Lilycove: grandes almacenes (ascensor y lotería), Olvida-movimientos, club de fans y sus entrevistas de TV, y la
   // dama de Lilycove (concurso de preguntas y favores; la de concursos es de la FASE 20).
   'FASE 18': [
-    'BufferLottoTicketNumber', 'DoLotteryCornerComputerEffect', 'EndLotteryCornerComputerEffect', 'PickLotteryCornerTicket',
-    'RetrieveLotteryNumber', 'TryPutLotteryWinnerReportOnAir', 'GetPlayerTrainerIdOnesDigit', 'ScriptCheckFreePokemonStorageSpace',
     'InterviewAfter', 'InterviewBefore', 'BufferFanClubTrainerName', 'GetNumFansOfPlayerInTrainerFanClub', 'IsFanClubMemberFanOfPlayer',
     'PutFanClubSpecialOnTheAir', 'ShouldHideFanClubInterviewer', 'TryLoseFansFromPlayTime', 'TryPutTrainerFanClubOnAir',
     'Script_GetLilycoveLadyId', 'SetLilycoveLadyGfx',
@@ -29,7 +27,7 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'SetQuizLadyState_Complete', 'SetQuizLadyState_GivePrize',
   ],
   // Zona Safari.
-  'FASE 19': ['EnterSafariMode'],
+  'FASE 19': ['EnterSafariMode', 'ScriptCheckFreePokemonStorageSpace'],
   // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.
   'FASE 20': [
     'BufferContestWinnerMonName', 'CountPlayerMuseumPaintings', 'DoBerryBlending', 'DoContestHallWarp', 'GetContestLadyCategory',
@@ -42,6 +40,8 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   'FASE 22': [
     'AccessHallOfFamePC', 'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',
     'GetLilycoveSSTidalSelection', 'ScriptMenu_CreateLilycoveSSTidalMultichoice', 'Special_ShowDiploma',
+    // Noticias de la televisión: el ganador de la lotería.
+    'TryPutLotteryWinnerReportOnAir',
   ],
   // Vestíbulos del Frente Batalla.
   'FASE 23': ['SaveGame'],

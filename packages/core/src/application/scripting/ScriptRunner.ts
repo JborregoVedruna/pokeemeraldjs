@@ -381,6 +381,10 @@ export class ScriptRunner {
     if (prefix) player = player.with({ flags: player.data.flags.filter((f) => !f.startsWith(prefix)) });
     if (player.data.trendyPhrases?.length) player = player.with({ trendyPhrases: updateTrendyPhrasesPerDay(player.data.trendyPhrases, days, this.random) });
     player = player.with({ party: pokerusDaysPassed(player.data.party, days), lastDailyUpdate: today });
+    // SetRandomLotteryNumber: un número de lotería nuevo cada día (VAR_LOTTERY_RND_L / _H).
+    if (config.lottery) {
+      player = player.setVar(config.lottery.lowVar, this.random.nextInt(65_536)).setVar(config.lottery.highVar, this.random.nextInt(65_536));
+    }
     // UpdateWeatherPerDay: la etapa de los ciclos de tiempo avanza un paso por día.
     const cycleLength = Math.max(1, ...Object.values(config.weatherCycles ?? {}).map((c) => c.length));
     player = player.with({ weatherCycleStage: ((player.data.weatherCycleStage ?? 0) + days) % cycleLength });

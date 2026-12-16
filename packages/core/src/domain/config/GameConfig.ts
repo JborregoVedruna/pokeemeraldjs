@@ -215,6 +215,8 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** Lotería de los grandes almacenes (lottery_corner.c): el número del día en dos variables y los premios por dígitos. */
+  readonly lottery?: { readonly lowVar: string; readonly highVar: string; readonly prizes: readonly string[] };
   /** Puertas giratorias (rotating_gate.c). */
   readonly rotatingGates?: import('../world/RotatingGates').RotatingGatesConfig & { readonly sound?: string };
   /** Tiempo que cambia cada día (sWeatherCycleRoute119…): nombre del ciclo -> el tiempo de cada etapa. */

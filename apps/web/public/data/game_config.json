@@ -3243,6 +3243,16 @@
     "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
+  "lottery": {
+    "lowVar": "VAR_LOTTERY_RND_L",
+    "highVar": "VAR_LOTTERY_RND_H",
+    "prizes": [
+      "pp_up",
+      "exp_share",
+      "max_revive",
+      "master_ball"
+    ]
+  },
   "rotatingGates": {
     "puzzles": {
       "FortreeCity_Gym": [
@@ -3713,6 +3723,10 @@
       "InteractWithShieldOrTVDecoration": "secret_base.shield_or_tv",
       "RotatingGate_InitPuzzle": "rotating_gate.init",
       "GetNumMovesSelectedMonHas": "move_deleter.count",
+      "RetrieveLotteryNumber": "lottery.number",
+      "BufferLottoTicketNumber": "lottery.buffer_number",
+      "PickLotteryCornerTicket": "lottery.pick",
+      "GetPlayerTrainerIdOnesDigit": "player.trainer_id_ones_digit",
       "MoveDeleterChooseMoveToForget": "move_deleter.choose",
       "BufferMoveDeleterNicknameAndMove": "move_deleter.buffer",
       "IsLastMonThatKnowsSurf": "move_deleter.last_surf",
@@ -3851,7 +3865,9 @@
       "CheckInteractedWithFriendsFurnitureMiddle",
       "CheckInteractedWithFriendsFurnitureTop",
       "ShowDeptStoreElevatorFloorSelect",
-      "CloseDeptStoreElevatorWindow"
+      "CloseDeptStoreElevatorWindow",
+      "DoLotteryCornerComputerEffect",
+      "EndLotteryCornerComputerEffect"
     ],
     "genderedStrings": {
       "GetRivalSonDaughterString": {

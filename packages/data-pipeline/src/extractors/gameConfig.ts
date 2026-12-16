@@ -460,6 +460,13 @@ export const gameConfigExtractor: Extractor = {
       regionalDexSize: ctx.state.pokedex?.ratingMax ?? 0,
       // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
       pokedex: { regionalName: 'HOENN', regionalSize: ctx.state.pokedex?.regionalSize ?? 0, nationalSize: ctx.state.pokedex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
+      // Lotería (lottery_corner.c): GetLotteryNumber = VAR_LOTTERY_RND_H << 16 | VAR_LOTTERY_RND_L; sLotteryPrizes por
+      // dígitos acertados (2 a 5).
+      lottery: {
+        lowVar: 'VAR_LOTTERY_RND_L',
+        highVar: 'VAR_LOTTERY_RND_H',
+        prizes: [...(/sLotteryPrizes\[\]\s*=\s*\{([^}]*)\}/.exec(source.read('src/lottery_corner.c'))?.[1] ?? '').matchAll(/ITEM_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase()),
+      },
       // Puertas giratorias (rotating_gate.c): los puzles de cada mapa y las tablas de brazos y giros.
       rotatingGates: (() => {
         const src = source.read('src/rotating_gate.c');
@@ -521,6 +528,8 @@ export const gameConfigExtractor: Extractor = {
           'CheckInteractedWithFriendsFurnitureTop',
           // La ventanita con la planta actual del ascensor de Lilycove (la planta se elige en el menú igualmente).
           'ShowDeptStoreElevatorFloorSelect', 'CloseDeptStoreElevatorWindow',
+          // El parpadeo del ordenador de la lotería mientras se busca el número.
+          'DoLotteryCornerComputerEffect', 'EndLotteryCornerComputerEffect',
         ],
         genderedStrings: {
           GetRivalSonDaughterString: { strVar: 0, male: 'daughter', female: 'son' },

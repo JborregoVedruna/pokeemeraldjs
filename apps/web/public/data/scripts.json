@@ -180977,7 +180977,9 @@
     "SPECIES_CYNDAQUIL": 155,
     "SPECIES_VIGOROTH": 288,
     "ITEM_AMULET_COIN": 466,
-    "ITEM_SS_TICKET": 727
+    "ITEM_SS_TICKET": 727,
+    "ITEM_MAX_REVIVE": 34,
+    "ITEM_MASTER_BALL": 4
   },
   "stdScripts": {
     "STD_OBTAIN_ITEM": "Std_ObtainItem",

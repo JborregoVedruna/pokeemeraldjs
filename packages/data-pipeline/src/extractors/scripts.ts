@@ -197,6 +197,11 @@ export const scriptsExtractor: Extractor = {
         }
       }
     }
+    // Los premios de la lotería los pone el motor en VAR_0x8005 (PickLotteryCornerTicket) y el script los da por número.
+    for (const m of (/sLotteryPrizes\[\]\s*=\s*\{([^}]*)\}/.exec(source.read('src/lottery_corner.c'))?.[1] ?? '').matchAll(/ITEM_\w+/g)) {
+      const n = known.get(m[0]);
+      if (n !== undefined) constants[m[0]] = n;
+    }
     const data: ScriptData = { labels, mapScripts, multichoices, constants, stdScripts, textGroups };
     const out = join(ctx.dataDir, 'scripts.json');
     writeJson(out, data);

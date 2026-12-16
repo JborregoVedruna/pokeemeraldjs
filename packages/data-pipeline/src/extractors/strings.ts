@@ -68,6 +68,14 @@ export const stringsExtractor: Extractor = {
     for (const m of ctx.source.read('src/data/types_info.h').matchAll(/\[(TYPE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*_\("([^"]*)"\)/g)) {
       strings[`gTypesInfo_${(m[1] ?? '').replace(/^TYPE_/, '')}`] = m[2] ?? '';
     }
+    // gStdStrings (src/data/script_menu.h) por su número (bufferstdstring): "gStdStrings_14" -> "ITEMS".
+    const stdNums = new Map([...ctx.source.read('include/constants/script_menu.h').matchAll(/#define\s+(STDSTRING_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+    const stdTable = /gStdStrings\[\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/data/script_menu.h'))?.[1] ?? '';
+    for (const m of stdTable.matchAll(/\[(STDSTRING_\w+)\]\s*=\s*(?:COMPOUND_STRING\("([^"]*)"\)|(gText_\w+))/g)) {
+      const n = stdNums.get(m[1] ?? '');
+      const value = m[2] ?? (m[3] ? strings[m[3]] : undefined);
+      if (n !== undefined && value !== undefined) strings[`gStdStrings_${n}`] = value;
+    }
     const out = join(ctx.dataDir, 'strings-en.json');
     writeJson(out, Object.fromEntries(Object.entries(strings).sort(([a], [b]) => a.localeCompare(b))));
     return { name: 'strings', outputs: [out], count: Object.keys(strings).length, warnings: [] };

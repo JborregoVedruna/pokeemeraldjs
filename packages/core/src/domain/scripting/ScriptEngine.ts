@@ -7,6 +7,7 @@ import type { Direction } from '../world/Direction';
 import { parseMovementStep, type MovementStep } from './Movement';
 import type { ScriptArg, ScriptCommand, ScriptData } from './ScriptData';
 import { formatScriptText } from './ScriptText';
+import { text as gameText } from '../../shared/Texts';
 import { ItemId } from '../items/Item';
 import { MAX_STACK } from '../items/Inventory';
 import type { RotatingNpcAction } from '../npc/RotatingNpc';
@@ -968,6 +969,53 @@ export class ScriptEngine {
             continue;
           }
           if (action === 'clock.view' || action === 'clock.set') return finish({ kind: 'wall_clock', set: action === 'clock.set' });
+          // ---- lotería (lottery_corner.c) y el último dígito del ID (el de las bayas de la Ruta 120)
+          if ((action as string | undefined) === 'player.trainer_id_ones_digit') {
+            temps['VAR_RESULT'] = (player.data.trainerId & 0xffff) % 10;
+            continue;
+          }
+          const lottery = this.config.lottery;
+          if (lottery && (action as string | undefined) === 'lottery.number') {
+            temps['VAR_RESULT'] = player.getVar(lottery.lowVar) & 0xffff;
+            continue;
+          }
+          if ((action as string | undefined) === 'lottery.buffer_number') {
+            strVars[0] = String(value('VAR_RESULT') % 100000).padStart(5, '0');
+            continue;
+          }
+          if (lottery && (action as string | undefined) === 'lottery.pick') {
+            // PickLotteryCornerTicket: el Pokémon (no huevo) cuyo ID coincide en más cifras finales (2 o más).
+            const win = value('VAR_RESULT') & 0xffff;
+            const matching = (otId: number): number => {
+              let a = win;
+              let b = otId & 0xffff;
+              let n = 0;
+              for (let i = 0; i < 5 && a % 10 === b % 10; i++, a = Math.floor(a / 10), b = Math.floor(b / 10)) n++;
+              return n;
+            };
+            let best = 0;
+            let where = 0;
+            let name = '';
+            const consider = (mon: PokemonData | null | undefined, inPc: boolean): void => {
+              if (!mon || mon.isEgg) return;
+              const digits = matching(mon.originalTrainer?.id ?? player.data.trainerId);
+              if (digits > best && digits > 1) {
+                best = digits;
+                where = inPc ? 1 : 0;
+                name = mon.nickname ?? env.speciesName(`SPECIES_${String(mon.speciesId).toUpperCase()}`);
+              }
+            };
+            for (const mon of player.data.party) consider(mon, false);
+            for (const box of player.data.boxes) for (const mon of box) consider(mon, true);
+            const tier = best > 0 ? best - 1 : 0;
+            temps['VAR_0x8004'] = tier;
+            if (tier > 0) {
+              temps['VAR_0x8005'] = this.data.constants?.[`ITEM_${(lottery.prizes[tier - 1] ?? '').toUpperCase()}`] ?? 0;
+              temps['VAR_0x8006'] = where;
+              strVars[0] = name;
+            }
+            continue;
+          }
           if (String(action ?? '').startsWith('move_deleter.')) return finish({ kind: 'move_deleter', action: action as unknown as SpecialAction });
           if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
           if (isSecretBaseAction(action)) return finish({ kind: 'secret_base', action, resultVar: null });
@@ -1275,6 +1323,12 @@ export class ScriptEngine {
           return finish({ kind: 'object_visible', target: target(a0), visible: true, permanent: false });
         case 'pokenavcall':
           return finish({ kind: 'message', pages: text(a0), style: 'default', ask: 'none' });
+        // bufferstdstring STR_VAR_n, STDSTRING_*: uno de los textos fijos del juego (gStdStrings).
+        case 'bufferstdstring': {
+          const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
+          strVars[n] = gameText(`gStdStrings_${value(a1)}`);
+          continue;
+        }
         case 'bufferitemname': {
           const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
           const item = String(itemArg(a1) ?? '');
