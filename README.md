@@ -1145,6 +1145,19 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   hace girar si no choca con la pared; si no, bloquea), su orientación en la sesión (`RotatingGate_InitPuzzle`), y el
   adaptador las dibuja (`RotatingGate_InitPuzzleAndGraphics`, sprites de `graphics/rotating_gates`) y las gira 90°
   con su sonido. La tienda de adornos de Fortree y el Kecleon que corta el paso funcionan con lo que ya había.
+- **Tanda 4 (Ruta 121 y Monte Pírico)**: sin código nuevo: los orbes, el Team Magma y el Team Aqua, la anciana de la
+  cima y la niebla funcionan con lo que había.
+- **Tanda 5 (Lilycove)**: el Olvida-movimientos (la ficha en modo elegir movimiento, Surf protegido si nadie más lo
+  sabe), el ascensor de los grandes almacenes (`specials.dynamicWarpVars` para la planta, sacudida al moverse), la
+  lotería (número del día en `VAR_LOTTERY_RND_L/H`, premio por cifras del ID que coinciden: `GameConfig.lottery`),
+  `bufferstdstring` (los textos de `gStdStrings`), el último dígito del ID (las bayas de la Ruta 120) y el club de fans
+  (`GameConfig.fanClub`: quién es fan, cuántos hay, perderlos con el tiempo y de quién hablan los demás). **Falta**: las
+  entrevistas de TV (`InterviewBefore/After`, el reportero del club de fans de Slateport y el de Lilycove tras la Liga)
+  y la dama de Lilycove (preguntas y favores); siguen en `specialsCoverage.test.ts` como pendientes de la FASE 18.
+  Ignorados a propósito: la ventanita "planta actual" del ascensor y el parpadeo del ordenador de la lotería.
+- **Tanda 6 (Guarida Aqua)**: sin código nuevo (casillas de teletransporte como warps, entrenadores, Electrode).
+- **Tanda 7 (partidas)**: `18b-fortree`, `18c-gym-winona` y `18d-lilycove`. Sin probar en el navegador (el servidor
+  de desarrollo estaba parado).
 
 ## Bases secretas (FASE 17) — hecha
 
