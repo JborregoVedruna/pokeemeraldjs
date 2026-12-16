@@ -856,7 +856,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
    * Efecto de campo animado en una casilla (field_effects/index.json): invisible durante `delayFrames`, luego su
    * animación (cada fotograma con su duración) y desaparece. La promesa se cumple al aparecer.
    */
-  async playFieldEffect(name: string, at: { readonly x: number; readonly y: number }, delayFrames: number): Promise<void> {
+  async playFieldEffect(name: string, at: { readonly x: number; readonly y: number }, delayFrames: number, options: { readonly flipX?: boolean } = {}): Promise<void> {
     if (!this.cache.json.exists('field_effects')) await this.loadOnce(() => this.load.json('field_effects', 'field_effects/index.json')).catch(() => undefined);
     const info = (this.cache.json.get('field_effects') as Record<string, { sheet: string; frameWidth: number; frameHeight: number; durations: number[] }> | undefined)?.[name];
     if (!info) return;
@@ -865,7 +865,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (!this.textures.exists(key)) return;
     await this.wait(delayFrames * FRAME_MS);
     // En el centro de la casilla (SetSpritePosToOffsetMapCoords(…, 8, 8)), por delante de quien la pisa.
-    const sprite = this.add.sprite(at.x * TILE_SIZE + TILE_SIZE / 2, at.y * TILE_SIZE + TILE_SIZE / 2, key, 0).setDepth(DEPTH.actors + (at.y + 1) * TILE_SIZE + 1);
+    const sprite = this.add.sprite(at.x * TILE_SIZE + TILE_SIZE / 2, at.y * TILE_SIZE + TILE_SIZE / 2, key, 0).setDepth(DEPTH.actors + (at.y + 1) * TILE_SIZE + 1).setFlipX(options.flipX === true);
     void (async () => {
       for (let f = 0; f < info.durations.length; f++) {
         sprite.setFrame(f);

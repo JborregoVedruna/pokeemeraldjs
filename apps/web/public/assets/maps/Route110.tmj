@@ -10,7 +10,7 @@
   "tilewidth": 16,
   "tileheight": 16,
   "nextlayerid": 4,
-  "nextobjectid": 67,
+  "nextobjectid": 69,
   "properties": [
     {
       "name": "mapId",
@@ -9655,6 +9655,30 @@
         },
         {
           "id": 52,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 256,
+          "y": 400,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 53,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 272,
+          "y": 400,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 54,
           "name": "sign",
           "type": "sign",
           "x": 240,
@@ -9672,7 +9696,7 @@
           ]
         },
         {
-          "id": 53,
+          "id": 55,
           "name": "sign",
           "type": "sign",
           "x": 144,
@@ -9690,7 +9714,7 @@
           ]
         },
         {
-          "id": 54,
+          "id": 56,
           "name": "sign",
           "type": "sign",
           "x": 224,
@@ -9708,7 +9732,7 @@
           ]
         },
         {
-          "id": 55,
+          "id": 57,
           "name": "sign",
           "type": "sign",
           "x": 320,
@@ -9726,7 +9750,7 @@
           ]
         },
         {
-          "id": 56,
+          "id": 58,
           "name": "sign",
           "type": "sign",
           "x": 112,
@@ -9744,7 +9768,7 @@
           ]
         },
         {
-          "id": 57,
+          "id": 59,
           "name": "sign",
           "type": "sign",
           "x": 48,
@@ -9762,7 +9786,7 @@
           ]
         },
         {
-          "id": 58,
+          "id": 60,
           "name": "sign",
           "type": "sign",
           "x": 528,
@@ -9780,7 +9804,7 @@
           ]
         },
         {
-          "id": 59,
+          "id": 61,
           "name": "sign",
           "type": "sign",
           "x": 592,
@@ -9798,7 +9822,7 @@
           ]
         },
         {
-          "id": 60,
+          "id": 62,
           "name": "sign",
           "type": "sign",
           "x": 128,
@@ -9816,7 +9840,7 @@
           ]
         },
         {
-          "id": 61,
+          "id": 63,
           "name": "sign",
           "type": "sign",
           "x": 512,
@@ -9834,7 +9858,7 @@
           ]
         },
         {
-          "id": 62,
+          "id": 64,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 560,
@@ -9846,7 +9870,7 @@
           "properties": []
         },
         {
-          "id": 63,
+          "id": 65,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 528,
@@ -9858,7 +9882,7 @@
           "properties": []
         },
         {
-          "id": 64,
+          "id": 66,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 64,
@@ -9870,7 +9894,7 @@
           "properties": []
         },
         {
-          "id": 65,
+          "id": 67,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 592,
@@ -9882,7 +9906,7 @@
           "properties": []
         },
         {
-          "id": 66,
+          "id": 68,
           "name": "sign",
           "type": "sign",
           "x": 208,

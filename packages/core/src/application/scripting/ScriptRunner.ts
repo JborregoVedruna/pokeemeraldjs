@@ -56,6 +56,7 @@ import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { PresenterTarget } from '../ports/driven/IScriptPresenterPort';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
+import { SecretBaseService } from '../secretbase/SecretBaseService';
 import type { MoveLearnDialog, MoveLearnStyle } from '../pokemon/MoveLearnFlow';
 
 type HealPoint = { readonly mapId: string; readonly x: number; readonly y: number };
@@ -107,6 +108,71 @@ export class ScriptRunner {
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
+    this.secretBases = new SecretBaseService(session, repository, presenter, audio, {
+      warp: (mapId, warpId, x, y) => this.warp(mapId, warpId, x, y),
+      showFieldMoveMon: async (slot) => {
+        const mon = this.session.requirePlayer().data.party[slot];
+        if (!mon) return;
+        const cry = this.audio.playCry(mon.speciesId);
+        await this.presenter.showFieldMoveMon(mon.speciesId);
+        await cry;
+      },
+      decorationMenu: () => this.decorationMenu(),
+    });
+  }
+
+  /** Bases secretas. */
+  private readonly secretBases: SecretBaseService;
+
+  /**
+   * Al pulsar A sin nada del motor delante: las casillas con script que da el juego (behaviorScripts) y los huecos
+   * de base secreta (BG_EVENT_SECRET_BASE: mirando hacia arriba, si no es ya la base del jugador). True si lanzó algo.
+   */
+  async interactFallback(): Promise<boolean> {
+    if (this.running) return false;
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
+    const map = this.session.effectiveMap();
+    const front = player.position.step(player.facing);
+    if (!map.contains(front)) return false;
+    const behavior = config.behaviorScripts?.[map.tileAt(front).behavior];
+    if (behavior && (!behavior.facing || behavior.facing === player.facing)) {
+      await this.run(behavior.script, null);
+      return true;
+    }
+    const spot = map.data.events.find((e) => e.kind === 'secret_base' && e.at.x === front.x && e.at.y === front.y);
+    if (spot?.kind === 'secret_base' && player.facing === 'up' && config.secretBases) {
+      // TrySetCurSecretBase: la base del jugador no vuelve a preguntar (se entra empujando contra ella).
+      this.session.currentSecretBaseId = spot.baseId;
+      if (player.data.secretBase?.baseId === spot.baseId) return false;
+      this.session.scriptTemps = { ...this.session.scriptTemps, VAR_0x8004: spot.baseId };
+      await this.run(config.secretBases.scripts.checkEntrance, null);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * TryDoorWarp con MetatileBehavior_IsOpenSecretBaseDoor: empujar hacia arriba contra la entrada abierta de la base
+   * del jugador (WarpIntoSecretBase: SecretBase_EventScript_Enter). True si entra.
+   */
+  async tryEnterSecretBase(direction: Direction): Promise<boolean> {
+    if (this.running || direction !== 'up') return false;
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
+    const map = this.session.effectiveMap();
+    const front = player.position.step('up');
+    if (!config.secretBases || !map.contains(front) || map.tileAt(front).behavior !== 'secret_base_door') return false;
+    const spot = map.data.events.find((e) => e.kind === 'secret_base' && e.at.x === front.x && e.at.y === front.y);
+    if (spot?.kind !== 'secret_base' || player.data.secretBase?.baseId !== spot.baseId) return false;
+    this.session.currentSecretBaseId = spot.baseId;
+    await this.run(config.secretBases.scripts.enter, null);
+    return true;
+  }
+
+  /** El menú de adornos del PC (decoration.c). */
+  private async decorationMenu(): Promise<void> {
+    // La pantalla llega con la tanda de decorar.
   }
 
   /** Guardería y huevos. */
@@ -266,6 +332,8 @@ export class ScriptRunner {
     if (scripts?.onLoad) await this.execute(scripts.onLoad, null, { silent: true });
     // ON_RESUME: también al cargar el mapa (y al volver de un combate): pasos especiales, agujeros…
     if (scripts?.onResume) await this.execute(scripts.onResume, null, { silent: true });
+    // Bases secretas: la entrada abierta de la base del jugador y, dentro, sus adornos y su PC.
+    await this.secretBases.onMapLoaded(map);
     // Un setweather de ON_TRANSITION se aplica al cargar el mapa, sin doweather (como pokeemerald).
     if (this.session.queuedWeather !== null) {
       this.session.weather = this.session.queuedWeather;
@@ -562,6 +630,7 @@ export class ScriptRunner {
       }
       await Promise.all(pendingMoves);
       if (messageOpen) await this.presenter.closeMessage();
+      if (!opts.silent) await this.secretBases.flushPending();
       if (!opts.silent) await this.ensureVisible();
     } finally {
       this.running = wasRunning;
@@ -1127,6 +1196,23 @@ export class ScriptRunner {
         const closed = effect.action === 'daycare.level_menu' || effect.action === 'egg.hatch';
         return { run: patched, pendingMoves: [], messageOpen: closed ? false : messageOpen };
       }
+      case 'secret_base': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        // Los que cambian de mapa o abren el menú de adornos cierran antes el mensaje.
+        const closes = ['secret_base.enter', 'secret_base.enter_new', 'secret_base.clear_and_leave', 'secret_base.move_out', 'decoration.menu'].includes(effect.action);
+        if (closes && messageOpen) await this.presenter.closeMessage();
+        const outcome = await this.secretBases.run(effect.action, run.temps, effect.resultVar);
+        const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
+        return { run: patched, pendingMoves: [], messageOpen: closes ? false : messageOpen };
+      }
+      case 'field_animation': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        // El mensaje se queda (el PC de la base parpadea con "… encendió el PC." a la vista).
+        await this.secretBases.fieldAnimation(effect.name, effect.partySlot);
+        return { run, pendingMoves: [], messageOpen };
+      }
       case 'tv': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
@@ -1206,6 +1292,8 @@ export class ScriptRunner {
         return { run: resumed, pendingMoves: [], messageOpen: false, suspend: true };
       }
       case 'wait_state':
+        // El cambio de mapa de las bases secretas espera aquí (EnterSecretBase solo crea su tarea).
+        if (!opts.silent) await this.secretBases.flushPending();
         return same;
       case 'unsupported':
         this.events.publish({ type: 'script.unsupported', op: effect.op, detail: effect.detail });
@@ -1843,6 +1931,19 @@ export class ScriptRunner {
       case 'FIELD_MOVE_STRENGTH': {
         const boulder = frontObject(config.field.fieldMoveTargets[fieldMove]);
         return boulder !== null && !player.hasFlag(config.field.strengthFlag) ? runScript(scripts.strength, boulder) : cantUse;
+      }
+      case 'FIELD_MOVE_SECRET_POWER': {
+        // SetUpFieldMove_SecretPower: sin base, mirando hacia arriba a un hueco; el script según el tipo.
+        const secretBases = config.secretBases;
+        if (!secretBases || player.data.secretBase || player.facing !== 'up') return cantUse;
+        const front = player.position.step('up');
+        const spot = map.data.events.find((e) => e.kind === 'secret_base' && e.at.x === front.x && e.at.y === front.y);
+        const current = map.data.metatileIds?.[front.y * map.data.width + front.x];
+        const metatile = this.session.tileOverrides.get(`${front.x},${front.y}`)?.metatile ?? current;
+        const entrance = secretBases.entrances.find((e) => e.closed === metatile);
+        if (spot?.kind !== 'secret_base' || !entrance) return cantUse;
+        this.session.currentSecretBaseId = spot.baseId;
+        return runScript(secretBases.scripts.useSecretPower[String(entrance.type)]);
       }
       case 'FIELD_MOVE_FLASH': {
         if (!map.data.requiresFlash || player.hasFlag(config.field.flashFlag)) return cantUse;

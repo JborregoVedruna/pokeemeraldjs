@@ -14,6 +14,7 @@ import type { BerryTrees } from '../berries/BerryTree';
 import type { WaldaState } from '../storage/Wallpaper';
 import { err, ok, domainError, type Result } from '../../shared/Result';
 import type { DaycareData } from '../breeding/Daycare';
+import type { PlacedDecoration, SecretBaseState } from '../secretbase/SecretBase';
 
 /** Estadísticas de partida que lleva el motor (como gSaveBlock1Ptr->gameStats). */
 export type GameStat = 'steps' | 'total_battles' | 'wild_battles' | 'trainer_battles' | 'pokemon_captures' | (string & {});
@@ -100,6 +101,10 @@ export interface PlayerStateData {
   readonly coins?: number;
   /** Adornos que tiene el jugador (ids de decorations.json; se repiten si hay varios). */
   readonly decorations?: readonly string[];
+  /** Su base secreta (null o ausente: no tiene). */
+  readonly secretBase?: SecretBaseState | null;
+  /** Adornos puestos en su habitación (muñecos y cojines; DECOR_MAX_PLAYERS_HOUSE). */
+  readonly roomDecorations?: readonly PlacedDecoration[];
   /** Guardería de la Ruta 117 (daycare.c): los Pokémon que hay y el contador del ciclo de huevo. */
   readonly daycare?: DaycareData;
 }

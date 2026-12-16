@@ -28,7 +28,13 @@ export const fieldEmotesExtractor: Extractor = {
     // (gFieldEffectObjectTemplate_Ash: 16×16, paleta FLDEFF_PAL_TAG_GENERAL_1, sAnim_Ash).
     const fieldPal = (n: string): string => join(root, 'graphics/field_effects/palettes', `${n}.pal`);
     const effects: Record<string, { sheet: string; frameWidth: number; frameHeight: number; durations: number[] }> = {};
-    for (const [name, palette, size, durations] of [['ash', 'general_1', 16, [12, 12, 8, 12, 12]]] as const) {
+    // Poder Secreto (fldeff_misc.c): la roca que se rompe, la enredadera que cae y el arbusto que se aparta.
+    for (const [name, palette, size, durations] of [
+      ['ash', 'general_1', 16, [12, 12, 8, 12, 12]],
+      ['secret_power_cave', 'secret_power_cave', 16, [8, 8, 8, 8, 8]],
+      ['secret_power_tree', 'secret_power_plant', 16, [8, 8, 8, 8, 8]],
+      ['secret_power_shrub', 'secret_power_plant', 16, [8, 8, 8, 8, 8]],
+    ] as const) {
       if (!existsSync(pic(name)) || !existsSync(fieldPal(palette))) continue;
       const img = spriteRgba(pic(name), loadPalette(fieldPal(palette)));
       const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);

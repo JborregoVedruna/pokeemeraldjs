@@ -61,6 +61,13 @@ export const SPECIAL_ACTIONS = [
   'trainer.rematch_ready', 'trainer.should_rematch', 'trainer.registered',
   // ---- combates con pareja: guardar el equipo, elegir la mitad y volver a cargarlo
   'party.save', 'party.choose_half', 'party.reduce_selected', 'party.load',
+  // ---- bases secretas (secret_base.c): el hueco de delante (VAR_0x8007), si tiene base, hacerla suya, entrar,
+  // dejarla (o mudarse desde dentro o desde fuera), el nombre del sitio, los muñecos y cojines y el PC
+  'secret_base.type_in_front', 'secret_base.has_base', 'secret_base.set', 'secret_base.enter', 'secret_base.enter_new',
+  'secret_base.clear_and_leave', 'secret_base.move_out', 'secret_base.move_out_outside', 'secret_base.map_name',
+  'secret_base.decoration_sprites', 'secret_base.pc_turn_off',
+  // ---- adornos (decoration.c): el menú del PC (DECORAR, GUARDAR, TIRAR)
+  'decoration.menu',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];

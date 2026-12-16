@@ -147,7 +147,22 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "holds_small_decoration"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "holds_small_decoration"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -177,7 +192,22 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "holds_large_decoration"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "holds_large_decoration"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -186,27 +216,7 @@
     },
     {
       "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
@@ -226,33 +236,23 @@
     },
     {
       "collision": 0,
-      "elevation": 0,
-      "behavior": "normal"
+      "elevation": 3,
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_large_decoration"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_large_decoration"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -282,22 +282,22 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,

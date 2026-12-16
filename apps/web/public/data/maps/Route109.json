@@ -1062,7 +1062,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_wall"
     },
     {
       "collision": 0,
@@ -1072,7 +1072,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_wall"
     },
     {
       "collision": 1,

@@ -5087,12 +5087,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 0,
@@ -20964,6 +20964,22 @@
       }
     },
     {
+      "kind": "secret_base",
+      "at": {
+        "x": 16,
+        "y": 25
+      },
+      "baseId": 181
+    },
+    {
+      "kind": "secret_base",
+      "at": {
+        "x": 17,
+        "y": 25
+      },
+      "baseId": 191
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 15,
@@ -21106,6 +21122,98 @@
       "above": false
     },
     "9": {
+      "behavior": "normal",
+      "above": true
+    },
+    "38": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "39": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "46": {
+      "behavior": "normal",
+      "above": true
+    },
+    "47": {
+      "behavior": "normal",
+      "above": true
+    },
+    "54": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "55": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "62": {
+      "behavior": "normal",
+      "above": false
+    },
+    "63": {
+      "behavior": "normal",
+      "above": false
+    },
+    "416": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "417": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "424": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "425": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "432": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "433": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "440": {
+      "behavior": "normal",
+      "above": true
+    },
+    "441": {
+      "behavior": "normal",
+      "above": false
+    },
+    "520": {
+      "behavior": "normal",
+      "above": false
+    },
+    "528": {
+      "behavior": "normal",
+      "above": false
+    },
+    "536": {
+      "behavior": "normal",
+      "above": false
+    },
+    "625": {
+      "behavior": "normal",
+      "above": false
+    },
+    "632": {
+      "behavior": "normal",
+      "above": true
+    },
+    "633": {
+      "behavior": "normal",
+      "above": true
+    },
+    "640": {
       "behavior": "normal",
       "above": true
     }

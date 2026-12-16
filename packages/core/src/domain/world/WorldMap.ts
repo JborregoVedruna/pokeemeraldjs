@@ -98,12 +98,25 @@ export interface MapWeatherTriggerEvent {
   readonly weather: string;
 }
 
-export type MapEvent = MapObjectEvent | MapTriggerEvent | MapSignEvent | MapWeatherTriggerEvent;
+/**
+ * Hueco donde se puede hacer una base secreta (bg_events de tipo secret_base): se usa Poder Secreto mirando hacia
+ * él (hacia arriba) y, si es la base del jugador, se entra empujando contra la entrada abierta.
+ */
+export interface MapSecretBaseEvent {
+  readonly kind: 'secret_base';
+  readonly at: TilePositionData;
+  /** SECRET_BASE_*_N: el mapa de la base es baseId / 10 (su grupo); las unidades distinguen el sitio. */
+  readonly baseId: number;
+}
+
+export type MapEvent = MapObjectEvent | MapTriggerEvent | MapSignEvent | MapWeatherTriggerEvent | MapSecretBaseEvent;
 
 /** Representación serializable producida por el data-pipeline. */
 export interface MetatileInfo {
   readonly behavior: TileBehavior;
   readonly above: boolean;
+  /** METATILE_LAYER_TYPE_* (0 normal, 1 cubierto, 2 partido): los adornos que no son de suelo pisable lo usan. */
+  readonly layer?: number;
 }
 
 /** Cambio de una casilla por un script (setmetatile): nuevo metatile y si se puede pisar. */
@@ -112,6 +125,8 @@ export interface MetatileChange {
   readonly y: number;
   readonly metatile: number;
   readonly impassable: boolean;
+  /** Elevación nueva (MapGridSetMetatileEntryAt: la tarima y el tobogán de las bases secretas). */
+  readonly elevation?: number;
 }
 
 export interface WorldMapData {

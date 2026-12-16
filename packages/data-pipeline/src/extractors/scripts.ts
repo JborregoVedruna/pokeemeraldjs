@@ -50,7 +50,8 @@ export const scriptsExtractor: Extractor = {
 
     // 1) Leer todas las etiquetas de los mapas exportados y de los scripts/textos comunes.
     const files = [
-      ...INITIAL_SCOPE.maps.map((m) => `${SOURCE_PATHS.mapsDir}/${m}/scripts.inc`),
+      // Los mapas que comparten scripts (las bases secretas) no tienen scripts.inc propio.
+      ...INITIAL_SCOPE.maps.map((m) => `${SOURCE_PATHS.mapsDir}/${m}/scripts.inc`).filter((f) => existsSync(join(source.root, f))),
       // Scripts comunes que no están en data/scripts (Common_EventScript_NameReceivedPartyMon…).
       'data/event_scripts.s',
       ...readdirSync(join(source.root, 'data/scripts')).filter((f) => f.endsWith('.inc')).map((f) => `data/scripts/${f}`),
@@ -71,7 +72,9 @@ export const scriptsExtractor: Extractor = {
     const roots = new Set<string>();
     const mapScripts: Record<string, MapScripts> = {};
     for (const map of INITIAL_SCOPE.maps) {
-      const table = raw.get(`${map}_MapScripts`);
+      // Los mapas que comparten scripts (las bases secretas: shared_scripts_map "SecretBase") usan la tabla de ese.
+      const shared = (JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${map}/map.json`)) as { shared_scripts_map?: string }).shared_scripts_map;
+      const table = raw.get(`${shared ?? map}_MapScripts`);
       const ms = table ? parseMapScripts(table, raw) : emptyMapScripts();
       mapScripts[map] = ms;
       for (const s of [ms.onTransition, ms.onLoad, ms.onResume, ...ms.onFrame.map((e) => e.script), ...ms.onWarpInto.map((e) => e.script)]) {
@@ -93,8 +96,17 @@ export const scriptsExtractor: Extractor = {
     // Scripts del agua que lanza el motor según game_config.json (Surf, Cascada, Buceo…).
     const configFile = join(ctx.dataDir, 'game_config.json');
     if (existsSync(configFile)) {
-      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { field?: { scripts?: Record<string, string> }; breeding?: { hatchScript?: string } };
+      const config = JSON.parse(readFileSync(configFile, 'utf8')) as {
+        field?: { scripts?: Record<string, string> };
+        breeding?: { hatchScript?: string };
+        behaviorScripts?: Record<string, { script: string }>;
+        secretBases?: { scripts: { checkEntrance: string; enter: string; useSecretPower: Record<string, string> } };
+      };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
+      // Casillas con script del juego y bases secretas (los lanza el motor).
+      for (const entry of Object.values(config.behaviorScripts ?? {})) roots.add(entry.script);
+      const sb = config.secretBases?.scripts;
+      if (sb) for (const label of [sb.checkEntrance, sb.enter, ...Object.values(sb.useSecretPower)]) roots.add(label);
       if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
     }
 
@@ -280,7 +292,7 @@ const splitArgs = (rest: string): string[] => {
 const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabel>): ScriptArg => {
   if (/^-?(0x[0-9a-fA-F]+|\d+)$/.test(token)) return Number(token);
   if (labels.has(token)) return token;
-  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_)/.test(token)) return token;
+  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
   // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
   const alias = defines.get(token);
   if (alias && /^VAR_\w+$/.test(alias)) return alias;

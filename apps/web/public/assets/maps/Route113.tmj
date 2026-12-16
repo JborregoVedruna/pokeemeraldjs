@@ -10,7 +10,7 @@
   "tilewidth": 16,
   "tileheight": 16,
   "nextlayerid": 4,
-  "nextobjectid": 46,
+  "nextobjectid": 47,
   "properties": [
     {
       "name": "mapId",
@@ -5021,6 +5021,18 @@
         },
         {
           "id": 39,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 784,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 40,
           "name": "sign",
           "type": "sign",
           "x": 1360,
@@ -5038,7 +5050,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 41,
           "name": "sign",
           "type": "sign",
           "x": 192,
@@ -5056,7 +5068,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 42,
           "name": "sign",
           "type": "sign",
           "x": 928,
@@ -5074,7 +5086,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 43,
           "name": "sign",
           "type": "sign",
           "x": 496,
@@ -5092,7 +5104,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 44,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 1056,
@@ -5104,7 +5116,7 @@
           "properties": []
         },
         {
-          "id": 44,
+          "id": 45,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 352,
@@ -5116,7 +5128,7 @@
           "properties": []
         },
         {
-          "id": 45,
+          "id": 46,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 1168,

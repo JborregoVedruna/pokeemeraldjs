@@ -118,6 +118,10 @@ export type ScriptEffect =
   | { readonly kind: 'trendy_phrase'; readonly action: TrendyPhraseAction }
   /** Televisión (tv.c): `resultVar` es la variable del specialvar (null en los special). */
   | { readonly kind: 'tv'; readonly action: SpecialAction; readonly resultVar: string | null }
+  /** Bases secretas y adornos (secret_base.c, decoration.c). */
+  | { readonly kind: 'secret_base'; readonly action: SpecialAction; readonly resultVar: string | null }
+  /** Animación de un efecto de campo con su sonido (Poder Secreto, el PC de la base al encenderse…). */
+  | { readonly kind: 'field_animation'; readonly name: string; readonly partySlot: number }
   /** Sucesos diarios pendientes (dotimebasedevents). */
   | { readonly kind: 'time_events' }
   /** Reloj de pared: verlo o ponerlo en hora (el motor usa la hora del sistema). */
@@ -239,6 +243,7 @@ export interface ScriptStep {
 
 /** Acciones de la televisión (las resuelve TvService). */
 const isTvAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('tv.');
+const isSecretBaseAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('secret_base.') || action === 'decoration.menu';
 
 /** OBJ_EVENT_MON y OBJ_EVENT_MON_SHINY (include/constants/event_objects.h): gráfico de mapa de un Pokémon. */
 export const OBJ_EVENT_MON = 1 << 14;
@@ -939,6 +944,7 @@ export class ScriptEngine {
           }
           if (action === 'clock.view' || action === 'clock.set') return finish({ kind: 'wall_clock', set: action === 'clock.set' });
           if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
+          if (isSecretBaseAction(action)) return finish({ kind: 'secret_base', action, resultVar: null });
           if (action === 'easy_chat.screen' || action === 'easy_chat.profile') return finish({ kind: 'easy_chat', action, type: value('VAR_0x8004') });
           if (action === 'pokedex.rating') return finish({ kind: 'pokedex_rating', caught: value('VAR_0x8004') });
           if (action === 'pokedex.enable_national') {
@@ -1378,6 +1384,10 @@ export class ScriptEngine {
           if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'fanfare', id: this.config.audio.heal || null });
           if (typeof a0 === 'string' && a0 in FIELD_EFFECTS) {
             return finish({ kind: 'field_effect', effect: FIELD_EFFECTS[a0] as FieldEffect, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
+          }
+          // Efectos con animación que describe el juego (Poder Secreto, encender el PC de la base).
+          if (typeof a0 === 'string' && (this.config.secretBases?.fieldEffects[a0] || a0 === 'FLDEFF_PCTURN_ON')) {
+            return finish({ kind: 'field_animation', name: a0, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           }
           continue;
         case 'waitfieldeffect':

@@ -1,9 +1,13 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Decoration, DecorationData } from '@pokejs/core';
+import type { Decoration, DecorationData, DecorationPermission } from '@pokejs/core';
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
-import { writeJson } from '../lib/io';
+import { writeBinary, writeJson } from '../lib/io';
+import { spriteRgba } from '../lib/gbaGraphics';
+import { encodeRgba } from '../lib/png';
 import { constToId } from '../lib/names';
+import { objectEventGfxIds } from '../lib/objectEvents';
 
 /**
  * Adornos (gDecorations de src/data/decoration/header.h) -> data/decorations.json, con lo
@@ -16,18 +20,59 @@ export const decorationsExtractor: Extractor = {
     const warnings: string[] = [];
     const text = source.read('src/data/decoration/header.h');
     const nums = new Map([...source.read('include/constants/decorations.h').matchAll(/#define\s+(DECOR_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+    // Metatiles de los adornos: DECOR_TILE(X) es METATILE_SecretBase_X (src/data/decoration/tiles.h).
+    const metatileIds = new Map([...source.read('include/constants/metatile_labels.h').matchAll(/#define\s+(METATILE_\w+)\s+(0x[0-9a-fA-F]+|\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+    const gfx = new Map<string, string[]>();
+    for (const m of source.read('src/data/decoration/tiles.h').matchAll(/const u16 (DecorGfx_\w+)\[\]\s*=\s*\{([\s\S]*?)\};/g)) {
+      gfx.set(m[1] ?? '', (m[2] ?? '').split(',').map((t) => t.trim()).filter(Boolean));
+    }
+    // Elevaciones de la tarima y el tobogán (sDecorationStandElevations / sDecorationSlideElevation de decoration.c).
+    const decorationC = source.read('src/decoration.c');
+    const numbers = (name: string): number[] =>
+      (new RegExp(`${name}\\[\\]\\s*=\\s*\\{([^}]*)\\}`).exec(decorationC)?.[1] ?? '').split(',').map((n) => n.trim()).filter(Boolean).map(Number);
+    const elevations: Record<string, number[]> = { DECOR_STAND: numbers('sDecorationStandElevations'), DECOR_SLIDE: numbers('sDecorationSlideElevation') };
+    // Iconos propios (gDecorIcon_* de src/data/graphics/decorations.h) -> assets/decorations/<id>.png.
+    const iconFiles = new Map([...source.read('src/data/graphics/decorations.h').matchAll(/const u32 (gDecorIcon_\w+)\[\]\s*=\s*INCGFX_U32\("([^"]+)"/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    // Número de cada OBJ_EVENT_GFX_* (lo que se guarda en VAR_OBJ_GFX_ID_* para los muñecos y cojines).
+    const gfxIds = objectEventGfxIds(source.read('include/constants/event_objects.h'));
+    const gfxNums = new Map(gfxIds.map((name, i) => [name, i]));
+    const outputs: string[] = [];
     const decorations: Decoration[] = [];
     for (const { key, body } of designatedEntries(text, 'DECOR_[A-Z0-9_]+')) {
       if (key === 'DECOR_NONE') continue;
       const f = parseFields(body);
+      const id = constToId(key, 'DECOR_');
+      const permission = constToId(f.get('permission') ?? 'DECORPERM_SOLID_FLOOR', 'DECORPERM_');
+      const shape = /DECORSHAPE_(\d)x(\d)/.exec(f.get('shape') ?? '');
+      const tiles = gfx.get(f.get('tiles') ?? '') ?? [];
+      const sprite = tiles[0]?.startsWith('OBJ_EVENT_GFX_') ? constToId(tiles[0], 'OBJ_EVENT_GFX_') : undefined;
+      const metatiles = sprite ? [] : tiles.map((t) => metatileIds.get(`METATILE_SecretBase_${/DECOR_TILE\((\w+)\)/.exec(t)?.[1] ?? ''}`) ?? -1);
+      if (metatiles.some((m) => m < 0)) warnings.push(`${key}: metatiles sin resolver`);
+      const iconPic = /icon\s*=\s*\{\s*(gDecorIcon_\w+)/.exec(body)?.[1];
+      const iconSource = iconPic ? iconFiles.get(iconPic) : undefined;
+      let icon: string | undefined;
+      if (iconSource && existsSync(join(source.root, iconSource))) {
+        const img = spriteRgba(join(source.root, iconSource));
+        const file = join(ctx.assetsDir, 'decorations', `${id}.png`);
+        writeBinary(file, encodeRgba(img.width, img.height, img.rgba));
+        outputs.push(file);
+        icon = `decorations/${id}.png`;
+      }
       decorations.push({
-        id: constToId(key, 'DECOR_'),
+        id,
         constant: key,
         num: nums.get(key) ?? 0,
         name: stringLiterals(f.get('name') ?? '""'),
         category: constToId(f.get('category') ?? 'DECORCAT_DESK', 'DECORCAT_'),
         price: Number(f.get('price') ?? 0) || 0,
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
+        // DECORPERM_NA_WALL: en la pared.
+        permission: (permission === 'na_wall' ? 'wall' : permission) as DecorationPermission,
+        width: Number(shape?.[1] ?? 1),
+        height: Number(shape?.[2] ?? 1),
+        ...(sprite ? { graphicsId: sprite, ...(gfxNums.has(tiles[0] ?? '') ? { graphicsNum: gfxNums.get(tiles[0] ?? '') ?? 0 } : {}) } : { metatiles }),
+        ...(elevations[key]?.length ? { elevations: elevations[key] } : {}),
+        ...(icon ? { icon } : {}),
       });
     }
     const global = source.read('include/global.h');
@@ -48,6 +93,6 @@ export const decorationsExtractor: Extractor = {
     const data: DecorationData = { decorations, capacity, categoryNames };
     const out = join(ctx.dataDir, 'decorations.json');
     writeJson(out, data);
-    return { name: 'decorations', outputs: [out], count: decorations.length, warnings };
+    return { name: 'decorations', outputs: [out, ...outputs], count: decorations.length, warnings };
   },
 };

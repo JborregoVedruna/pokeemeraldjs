@@ -10,7 +10,7 @@
   "tilewidth": 16,
   "tileheight": 16,
   "nextlayerid": 4,
-  "nextobjectid": 38,
+  "nextobjectid": 45,
   "properties": [
     {
       "name": "mapId",
@@ -7498,6 +7498,90 @@
         },
         {
           "id": 33,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 144,
+          "y": 752,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 34,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 480,
+          "y": 816,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 35,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 176,
+          "y": 992,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 36,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 304,
+          "y": 1120,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 37,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 176,
+          "y": 432,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 38,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 192,
+          "y": 432,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 39,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 512,
+          "y": 912,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 40,
           "name": "sign",
           "type": "sign",
           "x": 112,
@@ -7515,7 +7599,7 @@
           ]
         },
         {
-          "id": 34,
+          "id": 41,
           "name": "sign",
           "type": "sign",
           "x": 496,
@@ -7533,7 +7617,7 @@
           ]
         },
         {
-          "id": 35,
+          "id": 42,
           "name": "sign",
           "type": "sign",
           "x": 400,
@@ -7551,7 +7635,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 43,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 320,
@@ -7563,7 +7647,7 @@
           "properties": []
         },
         {
-          "id": 37,
+          "id": 44,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 112,

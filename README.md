@@ -1035,7 +1035,7 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   "?": el pipeline exporta `ui/keypad_icons.png` y `ui.json → keypadIcons` (`sKeypadIcons` de `text.c`) y `GbaText`
   los dibuja con sus colores sobre un hueco de su ancho. Test: `adapters-phaser/test/namingScreen.test.ts`.
 
-## Historia II, hasta la 5ª medalla (FASE 16) — en curso
+## Historia II, hasta la 5ª medalla (FASE 16) — hecha
 
 Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 
@@ -1110,6 +1110,26 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - `hideobjectat` / `showobjectat LOCALID_PLAYER` esconden y muestran al jugador (la llegada a la Ruta 111 tras la
   Torre Espejismo). Las animaciones por fotograma (el jugador que baja, el fósil) cuentan los fotogramas de 1/60 s
   que pasan de verdad, para durar lo mismo que en el original.
+
+## Bases secretas (FASE 17) — en curso
+
+- **Tanda 1 (datos)**: los 24 mapas de base (`SecretBase_*`, con los scripts compartidos de `SecretBase`); los huecos de
+  las rutas como eventos `secret_base` con su `baseId`; comportamientos de casilla propios (`secret_base_spot`,
+  `secret_base_door`, `secret_base_pc` y los de los adornos; `MB_SECRET_BASE_BREAKABLE_DOOR` ya no se toma por una
+  puerta); dentro de una base se exportan todos los metatiles de su tileset con su tipo de capa. `decorations.json`
+  completo: permiso (suelo, suelo pisable, detrás, pared o sprite), tamaño, metatiles o gráfico (con su número para
+  `VAR_OBJ_GFX_ID_*`), elevaciones de la tarima y el tobogán, y los 42 iconos propios (`assets/decorations`).
+- **Tanda 2 (Poder Secreto y la base)**: `SecretBaseService` y `GameConfig.secretBases` (grupos, entradas, metatiles,
+  scripts y animaciones): mirar un hueco hacia arriba lanza `SecretBase_EventScript_CheckEntrance`; Poder Secreto (desde
+  el script o desde el equipo) muestra al Pokémon, su animación (roca, enredadera —invertida a la derecha del árbol— o
+  arbusto, con su sonido) y abre la entrada; se entra, se avanza y "¿Hacer aquí tu base?": sí deja al jugador delante
+  del PC, no la deshace. La entrada queda abierta en el mapa y se entra empujando hacia arriba contra ella; se sale por
+  la alfombra. El PC de la base parpadea al encenderse y su menú: PACK UP (mudarse: sin base y fuera, con la entrada
+  cerrada) y DECORATION (tanda 3). El warp de la base espera al `waitstate` como el original. `GameConfig.behaviorScripts`
+  da los scripts de las casillas que el motor no conoce (el PC de la base). Lo de otros jugadores (sus bases, combates y
+  REGISTRO) llega por mezcla de registros (FASE MULTIJUGADOR).
+- De paso: los `dofieldeffect` se exportaban como número (`FLDEFF_*` se conserva ahora por nombre), y Corte, Golpe Roca,
+  Fuerza, Surf, Cascada, Buceo y la cura del Centro no hacían su efecto desde los scripts.
 
 ## Revisión de arquitectura y extras (2026-12-09)
 

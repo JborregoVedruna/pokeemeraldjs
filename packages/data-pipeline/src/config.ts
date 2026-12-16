@@ -214,5 +214,7 @@ export const INITIAL_SCOPE = {
     'MirageTower_2F',
     'MirageTower_3F',
     'MirageTower_4F',
+    // FASE 17: las bases secretas (4 de cada tipo: cuevas roja, marrón, azul y amarilla, árbol y arbusto).
+    ...['RedCave', 'BrownCave', 'BlueCave', 'YellowCave', 'Tree', 'Shrub'].flatMap((kind) => [1, 2, 3, 4].map((n) => `SecretBase_${kind}${n}`)),
   ],
 } as const;

@@ -7,7 +7,13 @@
       "name": "SMALL DESK",
       "category": "desk",
       "price": 3000,
-      "description": "A small desk built for one."
+      "description": "A small desk built for one.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        647
+      ]
     },
     {
       "id": "pokemon_desk",
@@ -16,7 +22,13 @@
       "name": "POKéMON DESK",
       "category": "desk",
       "price": 3000,
-      "description": "A small desk built in the shape of a POKé BALL."
+      "description": "A small desk built in the shape of a POKé BALL.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        655
+      ]
     },
     {
       "id": "heavy_desk",
@@ -25,7 +37,19 @@
       "name": "HEAVY DESK",
       "category": "desk",
       "price": 6000,
-      "description": "A large desk made of steel. Put some decorations on it."
+      "description": "A large desk made of steel. Put some decorations on it.",
+      "permission": "solid_floor",
+      "width": 3,
+      "height": 2,
+      "metatiles": [
+        656,
+        657,
+        658,
+        664,
+        665,
+        666
+      ],
+      "icon": "decorations/heavy_desk.png"
     },
     {
       "id": "ragged_desk",
@@ -34,7 +58,19 @@
       "name": "RAGGED DESK",
       "category": "desk",
       "price": 6000,
-      "description": "A large desk made of wood. Put some decorations on it."
+      "description": "A large desk made of wood. Put some decorations on it.",
+      "permission": "solid_floor",
+      "width": 3,
+      "height": 2,
+      "metatiles": [
+        659,
+        660,
+        661,
+        667,
+        668,
+        669
+      ],
+      "icon": "decorations/ragged_desk.png"
     },
     {
       "id": "comfort_desk",
@@ -43,7 +79,19 @@
       "name": "COMFORT DESK",
       "category": "desk",
       "price": 6000,
-      "description": "A large desk made of leaves. Put some decorations on it."
+      "description": "A large desk made of leaves. Put some decorations on it.",
+      "permission": "solid_floor",
+      "width": 3,
+      "height": 2,
+      "metatiles": [
+        662,
+        663,
+        675,
+        670,
+        671,
+        683
+      ],
+      "icon": "decorations/comfort_desk.png"
     },
     {
       "id": "pretty_desk",
@@ -52,7 +100,22 @@
       "name": "PRETTY DESK",
       "category": "desk",
       "price": 9000,
-      "description": "A huge desk made of glass. Holds lots of decorations."
+      "description": "A huge desk made of glass. Holds lots of decorations.",
+      "permission": "solid_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        701,
+        702,
+        703,
+        709,
+        710,
+        711,
+        717,
+        718,
+        719
+      ],
+      "icon": "decorations/pretty_desk.png"
     },
     {
       "id": "brick_desk",
@@ -61,7 +124,22 @@
       "name": "BRICK DESK",
       "category": "desk",
       "price": 9000,
-      "description": "A huge desk made of brick. Holds lots of decorations."
+      "description": "A huge desk made of brick. Holds lots of decorations.",
+      "permission": "solid_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        672,
+        673,
+        674,
+        680,
+        681,
+        682,
+        688,
+        689,
+        690
+      ],
+      "icon": "decorations/brick_desk.png"
     },
     {
       "id": "camp_desk",
@@ -70,7 +148,22 @@
       "name": "CAMP DESK",
       "category": "desk",
       "price": 9000,
-      "description": "A huge desk made of logs. Put lots of decorations on it."
+      "description": "A huge desk made of logs. Put lots of decorations on it.",
+      "permission": "solid_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        676,
+        677,
+        678,
+        684,
+        685,
+        686,
+        692,
+        693,
+        694
+      ],
+      "icon": "decorations/camp_desk.png"
     },
     {
       "id": "hard_desk",
@@ -79,7 +172,22 @@
       "name": "HARD DESK",
       "category": "desk",
       "price": 9000,
-      "description": "A huge desk made of rocks. Holds many decorations."
+      "description": "A huge desk made of rocks. Holds many decorations.",
+      "permission": "solid_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        679,
+        699,
+        700,
+        687,
+        707,
+        708,
+        695,
+        715,
+        716
+      ],
+      "icon": "decorations/hard_desk.png"
     },
     {
       "id": "small_chair",
@@ -88,7 +196,13 @@
       "name": "SMALL CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made for one."
+      "description": "A small chair made for one.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        696
+      ]
     },
     {
       "id": "pokemon_chair",
@@ -97,7 +211,13 @@
       "name": "POKéMON CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair built in the shape of a POKé BALL."
+      "description": "A small chair built in the shape of a POKé BALL.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        697
+      ]
     },
     {
       "id": "heavy_chair",
@@ -106,7 +226,13 @@
       "name": "HEAVY CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made of steel."
+      "description": "A small chair made of steel.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        698
+      ]
     },
     {
       "id": "pretty_chair",
@@ -115,7 +241,13 @@
       "name": "PRETTY CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made of glass."
+      "description": "A small chair made of glass.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        704
+      ]
     },
     {
       "id": "comfort_chair",
@@ -124,7 +256,13 @@
       "name": "COMFORT CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made of leaves."
+      "description": "A small chair made of leaves.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        705
+      ]
     },
     {
       "id": "ragged_chair",
@@ -133,7 +271,13 @@
       "name": "RAGGED CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made of wood."
+      "description": "A small chair made of wood.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        706
+      ]
     },
     {
       "id": "brick_chair",
@@ -142,7 +286,13 @@
       "name": "BRICK CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made of brick."
+      "description": "A small chair made of brick.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        712
+      ]
     },
     {
       "id": "camp_chair",
@@ -151,7 +301,13 @@
       "name": "CAMP CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made of logs."
+      "description": "A small chair made of logs.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        713
+      ]
     },
     {
       "id": "hard_chair",
@@ -160,7 +316,13 @@
       "name": "HARD CHAIR",
       "category": "chair",
       "price": 2000,
-      "description": "A small chair made of rock."
+      "description": "A small chair made of rock.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        714
+      ]
     },
     {
       "id": "red_plant",
@@ -169,7 +331,15 @@
       "name": "RED PLANT",
       "category": "plant",
       "price": 3000,
-      "description": "A vivid red potted plant."
+      "description": "A vivid red potted plant.",
+      "permission": "behind_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        720,
+        728
+      ],
+      "icon": "decorations/red_plant.png"
     },
     {
       "id": "tropical_plant",
@@ -178,7 +348,15 @@
       "name": "TROPICAL PLANT",
       "category": "plant",
       "price": 3000,
-      "description": "A flowering tropical plant in a pot."
+      "description": "A flowering tropical plant in a pot.",
+      "permission": "behind_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        722,
+        730
+      ],
+      "icon": "decorations/tropical_plant.png"
     },
     {
       "id": "pretty_flowers",
@@ -187,7 +365,15 @@
       "name": "PRETTY FLOWERS",
       "category": "plant",
       "price": 3000,
-      "description": "A pot of cute flowers."
+      "description": "A pot of cute flowers.",
+      "permission": "behind_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        724,
+        732
+      ],
+      "icon": "decorations/pretty_flowers.png"
     },
     {
       "id": "colorful_plant",
@@ -196,7 +382,17 @@
       "name": "COLORFUL PLANT",
       "category": "plant",
       "price": 5000,
-      "description": "A large pot with many colorful flowers."
+      "description": "A large pot with many colorful flowers.",
+      "permission": "behind_floor",
+      "width": 2,
+      "height": 2,
+      "metatiles": [
+        736,
+        738,
+        744,
+        745
+      ],
+      "icon": "decorations/colorful_plant.png"
     },
     {
       "id": "big_plant",
@@ -205,7 +401,17 @@
       "name": "BIG PLANT",
       "category": "plant",
       "price": 5000,
-      "description": "A large, umbrella- shaped plant in a big pot."
+      "description": "A large, umbrella- shaped plant in a big pot.",
+      "permission": "behind_floor",
+      "width": 2,
+      "height": 2,
+      "metatiles": [
+        740,
+        742,
+        748,
+        749
+      ],
+      "icon": "decorations/big_plant.png"
     },
     {
       "id": "gorgeous_plant",
@@ -214,7 +420,17 @@
       "name": "GORGEOUS PLANT",
       "category": "plant",
       "price": 5000,
-      "description": "A large, impressive plant in a big pot."
+      "description": "A large, impressive plant in a big pot.",
+      "permission": "behind_floor",
+      "width": 2,
+      "height": 2,
+      "metatiles": [
+        752,
+        754,
+        760,
+        761
+      ],
+      "icon": "decorations/gorgeous_plant.png"
     },
     {
       "id": "red_brick",
@@ -223,7 +439,15 @@
       "name": "RED BRICK",
       "category": "ornament",
       "price": 500,
-      "description": "A red-colored brick. Decorations can be placed on top."
+      "description": "A red-colored brick. Decorations can be placed on top.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        549,
+        557
+      ],
+      "icon": "decorations/red_brick.png"
     },
     {
       "id": "yellow_brick",
@@ -232,7 +456,15 @@
       "name": "YELLOW BRICK",
       "category": "ornament",
       "price": 500,
-      "description": "A yellow-colored brick. Put some decorations on top."
+      "description": "A yellow-colored brick. Put some decorations on top.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        550,
+        558
+      ],
+      "icon": "decorations/yellow_brick.png"
     },
     {
       "id": "blue_brick",
@@ -241,7 +473,15 @@
       "name": "BLUE BRICK",
       "category": "ornament",
       "price": 500,
-      "description": "A blue-colored brick. Put some decorations on top."
+      "description": "A blue-colored brick. Put some decorations on top.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        551,
+        559
+      ],
+      "icon": "decorations/blue_brick.png"
     },
     {
       "id": "red_balloon",
@@ -250,7 +490,13 @@
       "name": "RED BALLOON",
       "category": "ornament",
       "price": 500,
-      "description": "A red balloon filled with water. Bursts if stepped on."
+      "description": "A red balloon filled with water. Bursts if stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        824
+      ]
     },
     {
       "id": "blue_balloon",
@@ -259,7 +505,13 @@
       "name": "BLUE BALLOON",
       "category": "ornament",
       "price": 500,
-      "description": "A blue balloon filled with water. Bursts if stepped on."
+      "description": "A blue balloon filled with water. Bursts if stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        828
+      ]
     },
     {
       "id": "yellow_balloon",
@@ -268,7 +520,13 @@
       "name": "YELLOW BALLOON",
       "category": "ornament",
       "price": 500,
-      "description": "A yellow balloon filled with water. Pops if stepped on."
+      "description": "A yellow balloon filled with water. Pops if stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        832
+      ]
     },
     {
       "id": "red_tent",
@@ -277,7 +535,22 @@
       "name": "RED TENT",
       "category": "ornament",
       "price": 10000,
-      "description": "A large red tent. You can hide inside it."
+      "description": "A large red tent. You can hide inside it.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        560,
+        561,
+        562,
+        568,
+        569,
+        570,
+        576,
+        577,
+        571
+      ],
+      "icon": "decorations/red_tent.png"
     },
     {
       "id": "blue_tent",
@@ -286,7 +559,22 @@
       "name": "BLUE TENT",
       "category": "ornament",
       "price": 10000,
-      "description": "A large blue tent. You can hide inside it."
+      "description": "A large blue tent. You can hide inside it.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        584,
+        585,
+        616,
+        592,
+        593,
+        624,
+        600,
+        601,
+        617
+      ],
+      "icon": "decorations/blue_tent.png"
     },
     {
       "id": "solid_board",
@@ -295,7 +583,15 @@
       "name": "SOLID BOARD",
       "category": "ornament",
       "price": 3000,
-      "description": "Place over a hole to cross to the other side."
+      "description": "Place over a hole to cross to the other side.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        564,
+        572
+      ],
+      "icon": "decorations/solid_board.png"
     },
     {
       "id": "slide",
@@ -304,7 +600,31 @@
       "name": "SLIDE",
       "category": "ornament",
       "price": 8000,
-      "description": "Use to slide down from the platform."
+      "description": "Use to slide down from the platform.",
+      "permission": "pass_floor",
+      "width": 2,
+      "height": 4,
+      "metatiles": [
+        565,
+        566,
+        573,
+        574,
+        611,
+        612,
+        623,
+        631
+      ],
+      "elevations": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        4,
+        3,
+        0
+      ],
+      "icon": "decorations/slide.png"
     },
     {
       "id": "fence_length",
@@ -313,7 +633,13 @@
       "name": "FENCE LENGTH",
       "category": "ornament",
       "price": 500,
-      "description": "A small fence that blocks passage."
+      "description": "A small fence that blocks passage.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        563
+      ]
     },
     {
       "id": "fence_width",
@@ -322,7 +648,13 @@
       "name": "FENCE WIDTH",
       "category": "ornament",
       "price": 500,
-      "description": "A small fence that blocks passage."
+      "description": "A small fence that blocks passage.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        556
+      ]
     },
     {
       "id": "tire",
@@ -331,7 +663,17 @@
       "name": "TIRE",
       "category": "ornament",
       "price": 800,
-      "description": "An old large tire. Decorations can be placed on top."
+      "description": "An old large tire. Decorations can be placed on top.",
+      "permission": "solid_floor",
+      "width": 2,
+      "height": 2,
+      "metatiles": [
+        640,
+        641,
+        648,
+        649
+      ],
+      "icon": "decorations/tire.png"
     },
     {
       "id": "stand",
@@ -340,7 +682,31 @@
       "name": "STAND",
       "category": "ornament",
       "price": 7000,
-      "description": "A large pedestal with steps."
+      "description": "A large pedestal with steps.",
+      "permission": "pass_floor",
+      "width": 4,
+      "height": 2,
+      "metatiles": [
+        618,
+        619,
+        620,
+        621,
+        626,
+        627,
+        628,
+        629
+      ],
+      "elevations": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        3,
+        3,
+        0
+      ],
+      "icon": "decorations/stand.png"
     },
     {
       "id": "mud_ball",
@@ -349,7 +715,13 @@
       "name": "MUD BALL",
       "category": "ornament",
       "price": 200,
-      "description": "A large ball of mud. Crumbles if stepped on."
+      "description": "A large ball of mud. Crumbles if stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        552
+      ]
     },
     {
       "id": "breakable_door",
@@ -358,7 +730,15 @@
       "name": "BREAKABLE DOOR",
       "category": "ornament",
       "price": 3000,
-      "description": "A weird door that people can walk right through."
+      "description": "A weird door that people can walk right through.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        567,
+        575
+      ],
+      "icon": "decorations/breakable_door.png"
     },
     {
       "id": "sand_ornament",
@@ -367,7 +747,15 @@
       "name": "SAND ORNAMENT",
       "category": "ornament",
       "price": 3000,
-      "description": "An ornament made of sand. Crumbles if touched."
+      "description": "An ornament made of sand. Crumbles if touched.",
+      "permission": "behind_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        645,
+        653
+      ],
+      "icon": "decorations/sand_ornament.png"
     },
     {
       "id": "silver_shield",
@@ -376,7 +764,14 @@
       "name": "SILVER SHIELD",
       "category": "ornament",
       "price": 0,
-      "description": "Awarded for 50 straight wins at the BATTLE TOWER."
+      "description": "Awarded for 50 straight wins at the BATTLE TOWER.",
+      "permission": "behind_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        726,
+        734
+      ]
     },
     {
       "id": "gold_shield",
@@ -385,7 +780,14 @@
       "name": "GOLD SHIELD",
       "category": "ornament",
       "price": 0,
-      "description": "Awarded for 100 straight wins at the BATTLE TOWER."
+      "description": "Awarded for 100 straight wins at the BATTLE TOWER.",
+      "permission": "behind_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        814,
+        822
+      ]
     },
     {
       "id": "glass_ornament",
@@ -394,7 +796,15 @@
       "name": "GLASS ORNAMENT",
       "category": "ornament",
       "price": 0,
-      "description": "A glass replica of a famous sculpture at the ART MUSEUM."
+      "description": "A glass replica of a famous sculpture at the ART MUSEUM.",
+      "permission": "behind_floor",
+      "width": 1,
+      "height": 2,
+      "metatiles": [
+        642,
+        650
+      ],
+      "icon": "decorations/glass_ornament.png"
     },
     {
       "id": "tv",
@@ -403,7 +813,13 @@
       "name": "TV",
       "category": "ornament",
       "price": 3000,
-      "description": "A small, gray- colored toy TV."
+      "description": "A small, gray- colored toy TV.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        756
+      ]
     },
     {
       "id": "round_tv",
@@ -412,7 +828,13 @@
       "name": "ROUND TV",
       "category": "ornament",
       "price": 4000,
-      "description": "A toy TV modeled in the image of a SEEDOT."
+      "description": "A toy TV modeled in the image of a SEEDOT.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        757
+      ]
     },
     {
       "id": "cute_tv",
@@ -421,7 +843,13 @@
       "name": "CUTE TV",
       "category": "ornament",
       "price": 4000,
-      "description": "A toy TV modeled in the image of a SKITTY."
+      "description": "A toy TV modeled in the image of a SKITTY.",
+      "permission": "solid_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        758
+      ]
     },
     {
       "id": "glitter_mat",
@@ -430,7 +858,13 @@
       "name": "GLITTER MAT",
       "category": "mat",
       "price": 2000,
-      "description": "An odd mat that glitters if stepped on."
+      "description": "An odd mat that glitters if stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        608
+      ]
     },
     {
       "id": "jump_mat",
@@ -439,7 +873,13 @@
       "name": "JUMP MAT",
       "category": "mat",
       "price": 2000,
-      "description": "A trick mat that jumps when it is stepped on."
+      "description": "A trick mat that jumps when it is stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        609
+      ]
     },
     {
       "id": "spin_mat",
@@ -448,7 +888,13 @@
       "name": "SPIN MAT",
       "category": "mat",
       "price": 2000,
-      "description": "A trick mat that spins around when stepped on."
+      "description": "A trick mat that spins around when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        610
+      ]
     },
     {
       "id": "c_low_note_mat",
@@ -457,7 +903,13 @@
       "name": "C Low NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays a low C note when stepped on."
+      "description": "A mat that plays a low C note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        632
+      ]
     },
     {
       "id": "d_note_mat",
@@ -466,7 +918,13 @@
       "name": "D NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays a D note when stepped on."
+      "description": "A mat that plays a D note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        633
+      ]
     },
     {
       "id": "e_note_mat",
@@ -475,7 +933,13 @@
       "name": "E NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays an E note when stepped on."
+      "description": "A mat that plays an E note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        634
+      ]
     },
     {
       "id": "f_note_mat",
@@ -484,7 +948,13 @@
       "name": "F NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays an F note when stepped on."
+      "description": "A mat that plays an F note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        635
+      ]
     },
     {
       "id": "g_note_mat",
@@ -493,7 +963,13 @@
       "name": "G NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays a G note when stepped on."
+      "description": "A mat that plays a G note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        636
+      ]
     },
     {
       "id": "a_note_mat",
@@ -502,7 +978,13 @@
       "name": "A NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays an A note when stepped on."
+      "description": "A mat that plays an A note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        637
+      ]
     },
     {
       "id": "b_note_mat",
@@ -511,7 +993,13 @@
       "name": "B NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays a B note when stepped on."
+      "description": "A mat that plays a B note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        638
+      ]
     },
     {
       "id": "c_high_note_mat",
@@ -520,7 +1008,13 @@
       "name": "C High NOTE MAT",
       "category": "mat",
       "price": 500,
-      "description": "A mat that plays a high C note when stepped on."
+      "description": "A mat that plays a high C note when stepped on.",
+      "permission": "pass_floor",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        691
+      ]
     },
     {
       "id": "surf_mat",
@@ -529,7 +1023,22 @@
       "name": "SURF MAT",
       "category": "mat",
       "price": 4000,
-      "description": "A mat designed with a SURF image. Put items on top."
+      "description": "A mat designed with a SURF image. Put items on top.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        578,
+        579,
+        580,
+        586,
+        587,
+        588,
+        594,
+        595,
+        596
+      ],
+      "icon": "decorations/surf_mat.png"
     },
     {
       "id": "thunder_mat",
@@ -538,7 +1047,22 @@
       "name": "THUNDER MAT",
       "category": "mat",
       "price": 4000,
-      "description": "A mat designed with a THUNDER image. Put items on top."
+      "description": "A mat designed with a THUNDER image. Put items on top.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        581,
+        582,
+        583,
+        589,
+        590,
+        591,
+        597,
+        598,
+        599
+      ],
+      "icon": "decorations/thunder_mat.png"
     },
     {
       "id": "fire_blast_mat",
@@ -547,7 +1071,22 @@
       "name": "FIRE BLAST MAT",
       "category": "mat",
       "price": 4000,
-      "description": "A mat designed with a FIRE BLAST image. Put items on top."
+      "description": "A mat designed with a FIRE BLAST image. Put items on top.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        613,
+        614,
+        615
+      ],
+      "icon": "decorations/fire_blast_mat.png"
     },
     {
       "id": "powder_snow_mat",
@@ -556,7 +1095,22 @@
       "name": "POWDER SNOW MAT",
       "category": "mat",
       "price": 4000,
-      "description": "A mat with a POWDER SNOW image design. Put items on top."
+      "description": "A mat with a POWDER SNOW image design. Put items on top.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        768,
+        769,
+        770,
+        776,
+        777,
+        778,
+        784,
+        785,
+        786
+      ],
+      "icon": "decorations/powder_snow_mat.png"
     },
     {
       "id": "attract_mat",
@@ -565,7 +1119,22 @@
       "name": "ATTRACT MAT",
       "category": "mat",
       "price": 4000,
-      "description": "A mat designed with an ATTRACT image. Put items on top."
+      "description": "A mat designed with an ATTRACT image. Put items on top.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        771,
+        772,
+        773,
+        779,
+        780,
+        781,
+        787,
+        788,
+        789
+      ],
+      "icon": "decorations/attract_mat.png"
     },
     {
       "id": "fissure_mat",
@@ -574,7 +1143,22 @@
       "name": "FISSURE MAT",
       "category": "mat",
       "price": 4000,
-      "description": "A mat designed with a FISSURE image. Put items on top."
+      "description": "A mat designed with a FISSURE image. Put items on top.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        774,
+        775,
+        792,
+        782,
+        783,
+        800,
+        790,
+        791,
+        808
+      ],
+      "icon": "decorations/fissure_mat.png"
     },
     {
       "id": "spikes_mat",
@@ -583,7 +1167,22 @@
       "name": "SPIKES MAT",
       "category": "mat",
       "price": 4000,
-      "description": "A mat designed with a SPIKES image. Put items on top."
+      "description": "A mat designed with a SPIKES image. Put items on top.",
+      "permission": "pass_floor",
+      "width": 3,
+      "height": 3,
+      "metatiles": [
+        793,
+        794,
+        795,
+        801,
+        802,
+        803,
+        809,
+        810,
+        811
+      ],
+      "icon": "decorations/spikes_mat.png"
     },
     {
       "id": "ball_poster",
@@ -592,7 +1191,13 @@
       "name": "BALL POSTER",
       "category": "poster",
       "price": 1000,
-      "description": "A small poster printed with POKé BALLS."
+      "description": "A small poster printed with POKé BALLS.",
+      "permission": "wall",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        816
+      ]
     },
     {
       "id": "green_poster",
@@ -601,7 +1206,13 @@
       "name": "GREEN POSTER",
       "category": "poster",
       "price": 1000,
-      "description": "A small poster with a TREECKO print."
+      "description": "A small poster with a TREECKO print.",
+      "permission": "wall",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        817
+      ]
     },
     {
       "id": "red_poster",
@@ -610,7 +1221,13 @@
       "name": "RED POSTER",
       "category": "poster",
       "price": 1000,
-      "description": "A small poster with a TORCHIC print."
+      "description": "A small poster with a TORCHIC print.",
+      "permission": "wall",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        818
+      ]
     },
     {
       "id": "blue_poster",
@@ -619,7 +1236,13 @@
       "name": "BLUE POSTER",
       "category": "poster",
       "price": 1000,
-      "description": "A small poster with a MUDKIP print."
+      "description": "A small poster with a MUDKIP print.",
+      "permission": "wall",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        819
+      ]
     },
     {
       "id": "cute_poster",
@@ -628,7 +1251,13 @@
       "name": "CUTE POSTER",
       "category": "poster",
       "price": 1000,
-      "description": "A small poster with an AZURILL print."
+      "description": "A small poster with an AZURILL print.",
+      "permission": "wall",
+      "width": 1,
+      "height": 1,
+      "metatiles": [
+        820
+      ]
     },
     {
       "id": "pika_poster",
@@ -637,7 +1266,14 @@
       "name": "PIKA POSTER",
       "category": "poster",
       "price": 1500,
-      "description": "A large poster with a PIKACHU and PICHU print."
+      "description": "A large poster with a PIKACHU and PICHU print.",
+      "permission": "wall",
+      "width": 2,
+      "height": 1,
+      "metatiles": [
+        796,
+        797
+      ]
     },
     {
       "id": "long_poster",
@@ -646,7 +1282,14 @@
       "name": "LONG POSTER",
       "category": "poster",
       "price": 1500,
-      "description": "A large poster with a SEVIPER print."
+      "description": "A large poster with a SEVIPER print.",
+      "permission": "wall",
+      "width": 2,
+      "height": 1,
+      "metatiles": [
+        798,
+        799
+      ]
     },
     {
       "id": "sea_poster",
@@ -655,7 +1298,14 @@
       "name": "SEA POSTER",
       "category": "poster",
       "price": 1500,
-      "description": "A large poster with a RELICANTH print."
+      "description": "A large poster with a RELICANTH print.",
+      "permission": "wall",
+      "width": 2,
+      "height": 1,
+      "metatiles": [
+        804,
+        805
+      ]
     },
     {
       "id": "sky_poster",
@@ -664,7 +1314,14 @@
       "name": "SKY POSTER",
       "category": "poster",
       "price": 1500,
-      "description": "A large poster with a WINGULL print."
+      "description": "A large poster with a WINGULL print.",
+      "permission": "wall",
+      "width": 2,
+      "height": 1,
+      "metatiles": [
+        806,
+        807
+      ]
     },
     {
       "id": "kiss_poster",
@@ -673,7 +1330,14 @@
       "name": "KISS POSTER",
       "category": "poster",
       "price": 1500,
-      "description": "A large poster with a SMOOCHUM print."
+      "description": "A large poster with a SMOOCHUM print.",
+      "permission": "wall",
+      "width": 2,
+      "height": 1,
+      "metatiles": [
+        812,
+        813
+      ]
     },
     {
       "id": "pichu_doll",
@@ -682,7 +1346,12 @@
       "name": "PICHU DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A PICHU doll. Place it on a mat or a desk."
+      "description": "A PICHU doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "pichu_doll",
+      "graphicsNum": 142
     },
     {
       "id": "pikachu_doll",
@@ -691,7 +1360,12 @@
       "name": "PIKACHU DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A PIKACHU doll. Place it on a mat or a desk."
+      "description": "A PIKACHU doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "pikachu_doll",
+      "graphicsNum": 143
     },
     {
       "id": "marill_doll",
@@ -700,7 +1374,12 @@
       "name": "MARILL DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A MARILL doll. Place it on a mat or a desk."
+      "description": "A MARILL doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "marill_doll",
+      "graphicsNum": 144
     },
     {
       "id": "togepi_doll",
@@ -709,7 +1388,12 @@
       "name": "TOGEPI DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A TOGEPI doll. Place it on a mat or a desk."
+      "description": "A TOGEPI doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "togepi_doll",
+      "graphicsNum": 145
     },
     {
       "id": "cyndaquil_doll",
@@ -718,7 +1402,12 @@
       "name": "CYNDAQUIL DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A CYNDAQUIL doll. Place it on a mat or a desk."
+      "description": "A CYNDAQUIL doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "cyndaquil_doll",
+      "graphicsNum": 146
     },
     {
       "id": "chikorita_doll",
@@ -727,7 +1416,12 @@
       "name": "CHIKORITA DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A CHIKORITA doll. Place it on a mat or a desk."
+      "description": "A CHIKORITA doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "chikorita_doll",
+      "graphicsNum": 147
     },
     {
       "id": "totodile_doll",
@@ -736,7 +1430,12 @@
       "name": "TOTODILE DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A TOTODILE doll. Place it on a mat or a desk."
+      "description": "A TOTODILE doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "totodile_doll",
+      "graphicsNum": 148
     },
     {
       "id": "jigglypuff_doll",
@@ -745,7 +1444,12 @@
       "name": "JIGGLYPUFF DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A JIGGLYPUFF doll. Place it on a mat or a desk."
+      "description": "A JIGGLYPUFF doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "jigglypuff_doll",
+      "graphicsNum": 149
     },
     {
       "id": "meowth_doll",
@@ -754,7 +1458,12 @@
       "name": "MEOWTH DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A MEOWTH doll. Place it on a mat or a desk."
+      "description": "A MEOWTH doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "meowth_doll",
+      "graphicsNum": 150
     },
     {
       "id": "clefairy_doll",
@@ -763,7 +1472,12 @@
       "name": "CLEFAIRY DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A CLEFAIRY doll. Place it on a mat or a desk."
+      "description": "A CLEFAIRY doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "clefairy_doll",
+      "graphicsNum": 151
     },
     {
       "id": "ditto_doll",
@@ -772,7 +1486,12 @@
       "name": "DITTO DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A DITTO doll. Place it on a mat or a desk."
+      "description": "A DITTO doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "ditto_doll",
+      "graphicsNum": 152
     },
     {
       "id": "smoochum_doll",
@@ -781,7 +1500,12 @@
       "name": "SMOOCHUM DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A SMOOCHUM doll. Place it on a mat or a desk."
+      "description": "A SMOOCHUM doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "smoochum_doll",
+      "graphicsNum": 153
     },
     {
       "id": "treecko_doll",
@@ -790,7 +1514,12 @@
       "name": "TREECKO DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A TREECKO doll. Place it on a mat or a desk."
+      "description": "A TREECKO doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "treecko_doll",
+      "graphicsNum": 154
     },
     {
       "id": "torchic_doll",
@@ -799,7 +1528,12 @@
       "name": "TORCHIC DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A TORCHIC doll. Place it on a mat or a desk."
+      "description": "A TORCHIC doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "torchic_doll",
+      "graphicsNum": 155
     },
     {
       "id": "mudkip_doll",
@@ -808,7 +1542,12 @@
       "name": "MUDKIP DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A MUDKIP doll. Place it on a mat or a desk."
+      "description": "A MUDKIP doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "mudkip_doll",
+      "graphicsNum": 156
     },
     {
       "id": "duskull_doll",
@@ -817,7 +1556,12 @@
       "name": "DUSKULL DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A DUSKULL doll. Place it on a mat or a desk."
+      "description": "A DUSKULL doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "duskull_doll",
+      "graphicsNum": 157
     },
     {
       "id": "wynaut_doll",
@@ -826,7 +1570,12 @@
       "name": "WYNAUT DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A WYNAUT doll. Place it on a mat or a desk."
+      "description": "A WYNAUT doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "wynaut_doll",
+      "graphicsNum": 158
     },
     {
       "id": "baltoy_doll",
@@ -835,7 +1584,12 @@
       "name": "BALTOY DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A BALTOY doll. Place it on a mat or a desk."
+      "description": "A BALTOY doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "baltoy_doll",
+      "graphicsNum": 159
     },
     {
       "id": "kecleon_doll",
@@ -844,7 +1598,12 @@
       "name": "KECLEON DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A KECLEON doll. Place it on a mat or a desk."
+      "description": "A KECLEON doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "kecleon_doll",
+      "graphicsNum": 160
     },
     {
       "id": "azurill_doll",
@@ -853,7 +1612,12 @@
       "name": "AZURILL DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "An AZURILL doll. Place it on a mat or a desk."
+      "description": "An AZURILL doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "azurill_doll",
+      "graphicsNum": 161
     },
     {
       "id": "skitty_doll",
@@ -862,7 +1626,12 @@
       "name": "SKITTY DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A SKITTY doll. Place it on a mat or a desk."
+      "description": "A SKITTY doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "skitty_doll",
+      "graphicsNum": 162
     },
     {
       "id": "swablu_doll",
@@ -871,7 +1640,12 @@
       "name": "SWABLU DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A SWABLU doll. Place it on a mat or a desk."
+      "description": "A SWABLU doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "swablu_doll",
+      "graphicsNum": 163
     },
     {
       "id": "gulpin_doll",
@@ -880,7 +1654,12 @@
       "name": "GULPIN DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A GULPIN doll. Place it on a mat or a desk."
+      "description": "A GULPIN doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "gulpin_doll",
+      "graphicsNum": 164
     },
     {
       "id": "lotad_doll",
@@ -889,7 +1668,12 @@
       "name": "LOTAD DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A LOTAD doll. Place it on a mat or a desk."
+      "description": "A LOTAD doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "lotad_doll",
+      "graphicsNum": 165
     },
     {
       "id": "seedot_doll",
@@ -898,7 +1682,12 @@
       "name": "SEEDOT DOLL",
       "category": "doll",
       "price": 3000,
-      "description": "A SEEDOT doll. Place it on a mat or a desk."
+      "description": "A SEEDOT doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "seedot_doll",
+      "graphicsNum": 166
     },
     {
       "id": "pika_cushion",
@@ -907,7 +1696,12 @@
       "name": "PIKA CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A PIKACHU cushion. Place it on a mat or a desk."
+      "description": "A PIKACHU cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "pika_cushion",
+      "graphicsNum": 167
     },
     {
       "id": "round_cushion",
@@ -916,7 +1710,12 @@
       "name": "ROUND CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A MARILL cushion. Place it on a mat or a desk."
+      "description": "A MARILL cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "round_cushion",
+      "graphicsNum": 168
     },
     {
       "id": "kiss_cushion",
@@ -925,7 +1724,12 @@
       "name": "KISS CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A SMOOCHUM cushion. Place it on a mat or a desk."
+      "description": "A SMOOCHUM cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "kiss_cushion",
+      "graphicsNum": 169
     },
     {
       "id": "zigzag_cushion",
@@ -934,7 +1738,12 @@
       "name": "ZIGZAG CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A ZIGZAGOON cushion. Place it on a mat or a desk."
+      "description": "A ZIGZAGOON cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "zigzag_cushion",
+      "graphicsNum": 170
     },
     {
       "id": "spin_cushion",
@@ -943,7 +1752,12 @@
       "name": "SPIN CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A SPINDA cushion. Place it on a mat or a desk."
+      "description": "A SPINDA cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "spin_cushion",
+      "graphicsNum": 171
     },
     {
       "id": "diamond_cushion",
@@ -952,7 +1766,12 @@
       "name": "DIAMOND CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A SABLEYE cushion. Place it on a mat or a desk."
+      "description": "A SABLEYE cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "diamond_cushion",
+      "graphicsNum": 172
     },
     {
       "id": "ball_cushion",
@@ -961,7 +1780,12 @@
       "name": "BALL CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A BALL cushion. Place it on a mat or a desk."
+      "description": "A BALL cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "ball_cushion",
+      "graphicsNum": 173
     },
     {
       "id": "grass_cushion",
@@ -970,7 +1794,12 @@
       "name": "GRASS CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A grass-mark cushion. Place it on a mat or a desk."
+      "description": "A grass-mark cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "grass_cushion",
+      "graphicsNum": 174
     },
     {
       "id": "fire_cushion",
@@ -979,7 +1808,12 @@
       "name": "FIRE CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A fire-mark cushion. Place it on a mat or a desk."
+      "description": "A fire-mark cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "fire_cushion",
+      "graphicsNum": 175
     },
     {
       "id": "water_cushion",
@@ -988,7 +1822,12 @@
       "name": "WATER CUSHION",
       "category": "cushion",
       "price": 2000,
-      "description": "A water-mark cushion. Place it on a mat or a desk."
+      "description": "A water-mark cushion. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 1,
+      "graphicsId": "water_cushion",
+      "graphicsNum": 176
     },
     {
       "id": "snorlax_doll",
@@ -997,7 +1836,13 @@
       "name": "SNORLAX DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_snorlax_doll",
+      "graphicsNum": 177,
+      "icon": "decorations/snorlax_doll.png"
     },
     {
       "id": "rhydon_doll",
@@ -1006,7 +1851,13 @@
       "name": "RHYDON DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_rhydon_doll",
+      "graphicsNum": 178,
+      "icon": "decorations/rhydon_doll.png"
     },
     {
       "id": "lapras_doll",
@@ -1015,7 +1866,13 @@
       "name": "LAPRAS DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_lapras_doll",
+      "graphicsNum": 179,
+      "icon": "decorations/lapras_doll.png"
     },
     {
       "id": "venusaur_doll",
@@ -1024,7 +1881,13 @@
       "name": "VENUSAUR DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_venusaur_doll",
+      "graphicsNum": 180,
+      "icon": "decorations/venusaur_doll.png"
     },
     {
       "id": "charizard_doll",
@@ -1033,7 +1896,13 @@
       "name": "CHARIZARD DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_charizard_doll",
+      "graphicsNum": 181,
+      "icon": "decorations/charizard_doll.png"
     },
     {
       "id": "blastoise_doll",
@@ -1042,7 +1911,13 @@
       "name": "BLASTOISE DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_blastoise_doll",
+      "graphicsNum": 182,
+      "icon": "decorations/blastoise_doll.png"
     },
     {
       "id": "wailmer_doll",
@@ -1051,7 +1926,13 @@
       "name": "WAILMER DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_wailmer_doll",
+      "graphicsNum": 183,
+      "icon": "decorations/wailmer_doll.png"
     },
     {
       "id": "regirock_doll",
@@ -1060,7 +1941,13 @@
       "name": "REGIROCK DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_regirock_doll",
+      "graphicsNum": 184,
+      "icon": "decorations/regirock_doll.png"
     },
     {
       "id": "regice_doll",
@@ -1069,7 +1956,13 @@
       "name": "REGICE DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_regice_doll",
+      "graphicsNum": 185,
+      "icon": "decorations/regice_doll.png"
     },
     {
       "id": "registeel_doll",
@@ -1078,7 +1971,13 @@
       "name": "REGISTEEL DOLL",
       "category": "doll",
       "price": 10000,
-      "description": "A large doll. Place it on a mat or a desk."
+      "description": "A large doll. Place it on a mat or a desk.",
+      "permission": "sprite",
+      "width": 1,
+      "height": 2,
+      "graphicsId": "big_registeel_doll",
+      "graphicsNum": 186,
+      "icon": "decorations/registeel_doll.png"
     }
   ],
   "capacity": {

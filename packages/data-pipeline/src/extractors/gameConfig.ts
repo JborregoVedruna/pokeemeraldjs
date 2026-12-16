@@ -166,6 +166,62 @@ export const gameConfigExtractor: Extractor = {
       },
       // Teleférico (CableCarWarp de field_specials.c): VAR_0x8004 = 0 sube al Monte Cenizo; si no, baja a la Ruta 112.
       // CableCarWarp: el id de mapa (nombre de carpeta), como los warps de los scripts.
+      // Bases secretas (secret_base.c y fldeff_misc.c).
+      secretBases: (() => {
+        const ids = indexMapIds(source.root);
+        const secretBaseC = source.read('src/secret_base.c');
+        // sSecretBaseEntrancePositions: mapa, warp de llegada y casilla delante del PC de cada grupo (en su orden).
+        const block = /sSecretBaseEntrancePositions\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(secretBaseC)?.[1] ?? '';
+        const groups = [...block.matchAll(/MAP_NUM\((MAP_\w+)\)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)].map((m) => ({
+          map: ids.get(m[1] ?? '') ?? (m[1] ?? ''),
+          warpId: Number(m[2]),
+          pcX: Number(m[3]),
+          pcY: Number(m[4]),
+        }));
+        // sSecretBaseEntranceMetatiles con el tipo de base de cada entrada (GetSecretBaseTypeInFrontOfPlayer).
+        const types: Record<string, number> = Object.fromEntries([...source.read('include/constants/secret_bases.h').matchAll(/#define\s+(SECRET_BASE_(?:RED|BROWN|BLUE|YELLOW)_CAVE|SECRET_BASE_TREE|SECRET_BASE_SHRUB)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+        const entrances = [
+          { closed: 'General_SecretBase_TreeLeft', open: 'General_SecretBase_VineLeft', type: 'SECRET_BASE_TREE' },
+          { closed: 'General_SecretBase_TreeRight', open: 'General_SecretBase_VineRight', type: 'SECRET_BASE_TREE', flipX: true },
+          { closed: 'General_RedCaveIndent', open: 'General_RedCaveOpen', type: 'SECRET_BASE_RED_CAVE' },
+          { closed: 'General_YellowCaveIndent', open: 'General_YellowCaveOpen', type: 'SECRET_BASE_YELLOW_CAVE' },
+          { closed: 'General_BlueCaveIndent', open: 'General_BlueCaveOpen', type: 'SECRET_BASE_BLUE_CAVE' },
+          { closed: 'Fallarbor_BrownCaveIndent', open: 'Fallarbor_BrownCaveOpen', type: 'SECRET_BASE_BROWN_CAVE' },
+          { closed: 'Fortree_SecretBase_Shrub', open: 'Fortree_SecretBase_ShrubOpen', type: 'SECRET_BASE_SHRUB' },
+        ].map((e) => ({ closed: metatile(`METATILE_${e.closed}`), open: metatile(`METATILE_${e.open}`), type: types[e.type] ?? 0, ...(e.flipX ? { flipX: true } : {}) }));
+        const cave = 'SecretBase_EventScript_CaveUseSecretPower';
+        const decorationFlags = [...source.read('include/constants/flags.h').matchAll(/#define\s+(FLAG_DECORATION_\d+)\s/g)].map((m) => m[1] ?? '');
+        const num = (name: string): number => Number(new RegExp(`#define\\s+${name}\\s+(\\d+)`).exec(source.read('include/constants/global.h'))?.[1] ?? 0);
+        return {
+          groups,
+          entrances,
+          metatiles: { pc: metatile('METATILE_SecretBase_PC'), pcOn: metatile('METATILE_SecretBase_PC_On'), registerPc: metatile('METATILE_SecretBase_RegisterPC'), ground: metatile('METATILE_SecretBase_Ground') },
+          maxDecorations: num('DECOR_MAX_SECRET_BASE'),
+          maxRoomDecorations: num('DECOR_MAX_PLAYERS_HOUSE'),
+          scripts: {
+            checkEntrance: 'SecretBase_EventScript_CheckEntrance',
+            enter: 'SecretBase_EventScript_Enter',
+            // FieldCallback_SecretBaseCave / Tree / Shrub, por tipo de base.
+            useSecretPower: {
+              [types['SECRET_BASE_RED_CAVE'] ?? 1]: cave, [types['SECRET_BASE_BROWN_CAVE'] ?? 2]: cave, [types['SECRET_BASE_BLUE_CAVE'] ?? 3]: cave,
+              [types['SECRET_BASE_YELLOW_CAVE'] ?? 4]: cave, [types['SECRET_BASE_TREE'] ?? 5]: 'SecretBase_EventScript_TreeUseSecretPower',
+              [types['SECRET_BASE_SHRUB'] ?? 6]: 'SecretBase_EventScript_ShrubUseSecretPower',
+            },
+          },
+          initializedVar: 'VAR_SECRET_BASE_INITIALIZED',
+          decorationFlags,
+          // SpriteCB_*EntranceInit/Open: sonido, fotograma en que se abre la entrada y duración (40).
+          fieldEffects: {
+            FLDEFF_USE_SECRET_POWER_CAVE: { sprite: 'secret_power_cave', sound: 'se_m_rock_throw', toggleAt: 20, duration: 40 },
+            FLDEFF_USE_SECRET_POWER_TREE: { sprite: 'secret_power_tree', sound: 'se_m_scratch', toggleAt: 40, duration: 40 },
+            FLDEFF_USE_SECRET_POWER_SHRUB: { sprite: 'secret_power_shrub', sound: 'se_m_poison_powder', toggleAt: 20, duration: 40 },
+          },
+        };
+      })(),
+      // Casillas con script que el motor no trae (GetInteractedMetatileScript de field_control_avatar.c).
+      behaviorScripts: {
+        secret_base_pc: { script: 'SecretBase_EventScript_PC' },
+      },
       cableCar: (() => {
         const ids = indexMapIds(source.root);
         const id = (c: string): string => ids.get(c) ?? c;
@@ -363,8 +419,9 @@ export const gameConfigExtractor: Extractor = {
           'ResetTVShowState', 'IncrementDailyPickedBerries', 'IncrementDailyPlantedBerries',
           // Tutorial de Wally: su equipo se presta y se devuelve (la captura se narra).
           'SavePlayerParty', 'LoadWallyZigzagoon', 'LoadPlayerParty',
-          // Muebles de la habitación (llegan con las bases secretas y la decoración, FASE 17).
-          'InitSecretBaseDecorationSprites',
+          // Base secreta: el aspecto del dueño (solo bases de otros, que llegan por mezcla de registros) y los
+          // contadores del programa de TV de bases de amigos (InitSecretBaseVars).
+          'SetSecretBaseOwnerGfxId', 'InitSecretBaseVars',
         ],
         genderedStrings: {
           GetRivalSonDaughterString: { strVar: 0, male: 'daughter', female: 'son' },
@@ -423,6 +480,8 @@ export const gameConfigExtractor: Extractor = {
         // Sin cable, adaptador inalámbrico ni lector de tarjetas: siempre 0. El mantillo depende de OW_BERRY_MULCH_USAGE
         // (si se activa, la mochila decide y no es una constante).
         constantResults: {
+          // Solo existe la base del jugador (las de otros llegan por mezcla de registros).
+          IsCurSecretBaseOwnedByAnotherPlayer: 0,
           // Los combates contra dos entrenadores a la vez ya lanzan los dos scripts: nunca hace falta el segundo.
           ShouldTryGetTrainerScript: 0,
           IsWirelessAdapterConnected: 0,

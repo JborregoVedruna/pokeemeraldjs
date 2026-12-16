@@ -42,6 +42,8 @@ export class GameSession {
   playClockStartedAt: number | null = null;
   /** Bici Carrera: pasos seguidos en la misma dirección (0-2). */
   bikeSpeed = 0;
+  /** sCurSecretBaseId: el hueco de base secreta con el que se está tratando (el de delante al usar Poder Secreto). */
+  currentSecretBaseId: number | null = null;
   /** Objetos enterrados (MOVEMENT_TYPE_BURIED) de este mapa: salen al ver al jugador. */
   buriedObjects = new Set<number>();
   /** Lo que pasa en cada paso en este mapa (setstepcallback): p. ej. STEP_CB_CRACKED_FLOOR. */
@@ -182,7 +184,12 @@ export class GameSession {
       const tile = tiles[i];
       if (!tile) continue;
       const info = map.data.metatiles?.[String(change.metatile)];
-      tiles[i] = { ...tile, collision: change.impassable ? Collision.Blocked : Collision.Passable, behavior: info?.behavior ?? tile.behavior };
+      tiles[i] = {
+        ...tile,
+        collision: change.impassable ? Collision.Blocked : Collision.Passable,
+        behavior: info?.behavior ?? tile.behavior,
+        ...(change.elevation !== undefined ? { elevation: change.elevation } : {}),
+      };
     }
     return new WorldMap({ ...map.data, events, tiles, tileOverrides: [...this.tileOverrides.values()], ...flash });
   }

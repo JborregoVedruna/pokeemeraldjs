@@ -965,6 +965,254 @@
     },
     "easyChatType": 10
   },
+  "secretBases": {
+    "groups": [
+      {
+        "map": "SecretBase_RedCave1",
+        "warpId": 0,
+        "pcX": 1,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_RedCave2",
+        "warpId": 0,
+        "pcX": 5,
+        "pcY": 9
+      },
+      {
+        "map": "SecretBase_RedCave3",
+        "warpId": 0,
+        "pcX": 1,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_RedCave4",
+        "warpId": 0,
+        "pcX": 7,
+        "pcY": 13
+      },
+      {
+        "map": "SecretBase_BrownCave1",
+        "warpId": 0,
+        "pcX": 2,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_BrownCave2",
+        "warpId": 0,
+        "pcX": 9,
+        "pcY": 2
+      },
+      {
+        "map": "SecretBase_BrownCave3",
+        "warpId": 0,
+        "pcX": 13,
+        "pcY": 4
+      },
+      {
+        "map": "SecretBase_BrownCave4",
+        "warpId": 0,
+        "pcX": 1,
+        "pcY": 2
+      },
+      {
+        "map": "SecretBase_BlueCave1",
+        "warpId": 0,
+        "pcX": 1,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_BlueCave2",
+        "warpId": 0,
+        "pcX": 1,
+        "pcY": 2
+      },
+      {
+        "map": "SecretBase_BlueCave3",
+        "warpId": 0,
+        "pcX": 3,
+        "pcY": 15
+      },
+      {
+        "map": "SecretBase_BlueCave4",
+        "warpId": 0,
+        "pcX": 3,
+        "pcY": 14
+      },
+      {
+        "map": "SecretBase_YellowCave1",
+        "warpId": 0,
+        "pcX": 9,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_YellowCave2",
+        "warpId": 0,
+        "pcX": 8,
+        "pcY": 7
+      },
+      {
+        "map": "SecretBase_YellowCave3",
+        "warpId": 0,
+        "pcX": 3,
+        "pcY": 6
+      },
+      {
+        "map": "SecretBase_YellowCave4",
+        "warpId": 0,
+        "pcX": 5,
+        "pcY": 9
+      },
+      {
+        "map": "SecretBase_Tree1",
+        "warpId": 0,
+        "pcX": 2,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_Tree2",
+        "warpId": 0,
+        "pcX": 5,
+        "pcY": 6
+      },
+      {
+        "map": "SecretBase_Tree3",
+        "warpId": 0,
+        "pcX": 15,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_Tree4",
+        "warpId": 0,
+        "pcX": 4,
+        "pcY": 10
+      },
+      {
+        "map": "SecretBase_Shrub1",
+        "warpId": 0,
+        "pcX": 3,
+        "pcY": 3
+      },
+      {
+        "map": "SecretBase_Shrub2",
+        "warpId": 0,
+        "pcX": 1,
+        "pcY": 2
+      },
+      {
+        "map": "SecretBase_Shrub3",
+        "warpId": 0,
+        "pcX": 7,
+        "pcY": 8
+      },
+      {
+        "map": "SecretBase_Shrub4",
+        "warpId": 0,
+        "pcX": 9,
+        "pcY": 6
+      }
+    ],
+    "entrances": [
+      {
+        "closed": 38,
+        "open": 54,
+        "type": 5
+      },
+      {
+        "closed": 39,
+        "open": 55,
+        "type": 5,
+        "flipX": true
+      },
+      {
+        "closed": 416,
+        "open": 417,
+        "type": 1
+      },
+      {
+        "closed": 424,
+        "open": 425,
+        "type": 4
+      },
+      {
+        "closed": 432,
+        "open": 433,
+        "type": 3
+      },
+      {
+        "closed": 520,
+        "open": 528,
+        "type": 2
+      },
+      {
+        "closed": 625,
+        "open": 632,
+        "type": 6
+      }
+    ],
+    "metatiles": {
+      "pc": 544,
+      "pcOn": 548,
+      "registerPc": 545,
+      "ground": 522
+    },
+    "maxDecorations": 16,
+    "maxRoomDecorations": 12,
+    "scripts": {
+      "checkEntrance": "SecretBase_EventScript_CheckEntrance",
+      "enter": "SecretBase_EventScript_Enter",
+      "useSecretPower": {
+        "1": "SecretBase_EventScript_CaveUseSecretPower",
+        "2": "SecretBase_EventScript_CaveUseSecretPower",
+        "3": "SecretBase_EventScript_CaveUseSecretPower",
+        "4": "SecretBase_EventScript_CaveUseSecretPower",
+        "5": "SecretBase_EventScript_TreeUseSecretPower",
+        "6": "SecretBase_EventScript_ShrubUseSecretPower"
+      }
+    },
+    "initializedVar": "VAR_SECRET_BASE_INITIALIZED",
+    "decorationFlags": [
+      "FLAG_DECORATION_1",
+      "FLAG_DECORATION_2",
+      "FLAG_DECORATION_3",
+      "FLAG_DECORATION_4",
+      "FLAG_DECORATION_5",
+      "FLAG_DECORATION_6",
+      "FLAG_DECORATION_7",
+      "FLAG_DECORATION_8",
+      "FLAG_DECORATION_9",
+      "FLAG_DECORATION_10",
+      "FLAG_DECORATION_11",
+      "FLAG_DECORATION_12",
+      "FLAG_DECORATION_13",
+      "FLAG_DECORATION_14"
+    ],
+    "fieldEffects": {
+      "FLDEFF_USE_SECRET_POWER_CAVE": {
+        "sprite": "secret_power_cave",
+        "sound": "se_m_rock_throw",
+        "toggleAt": 20,
+        "duration": 40
+      },
+      "FLDEFF_USE_SECRET_POWER_TREE": {
+        "sprite": "secret_power_tree",
+        "sound": "se_m_scratch",
+        "toggleAt": 40,
+        "duration": 40
+      },
+      "FLDEFF_USE_SECRET_POWER_SHRUB": {
+        "sprite": "secret_power_shrub",
+        "sound": "se_m_poison_powder",
+        "toggleAt": 20,
+        "duration": 40
+      }
+    }
+  },
+  "behaviorScripts": {
+    "secret_base_pc": {
+      "script": "SecretBase_EventScript_PC"
+    }
+  },
   "cableCar": {
     "up": {
       "map": "MtChimney_CableCarStation",
@@ -2922,6 +3170,18 @@
       "Special_HasMoveToRelearn": "move_relearner.has_move",
       "TeachMoveRelearnerMove": "move_relearner.teach",
       "CableCarWarp": "cable_car.warp",
+      "GetSecretBaseTypeInFrontOfPlayer": "secret_base.type_in_front",
+      "CheckPlayerHasSecretBase": "secret_base.has_base",
+      "SetPlayerSecretBase": "secret_base.set",
+      "EnterSecretBase": "secret_base.enter",
+      "EnterNewlyCreatedSecretBase": "secret_base.enter_new",
+      "ClearAndLeaveSecretBase": "secret_base.clear_and_leave",
+      "MoveOutOfSecretBase": "secret_base.move_out",
+      "MoveOutOfSecretBaseFromOutside": "secret_base.move_out_outside",
+      "GetSecretBaseNearbyMapName": "secret_base.map_name",
+      "InitSecretBaseDecorationSprites": "secret_base.decoration_sprites",
+      "DoSecretBasePCTurnOffEffect": "secret_base.pc_turn_off",
+      "ShowSecretBaseDecorationMenu": "decoration.menu",
       "CableCar": "cable_car.ride",
       "IsSelectedMonEgg": "chosen_mon.is_egg",
       "ShakeCamera": "camera.shake",
@@ -3045,7 +3305,8 @@
       "SavePlayerParty",
       "LoadWallyZigzagoon",
       "LoadPlayerParty",
-      "InitSecretBaseDecorationSprites"
+      "SetSecretBaseOwnerGfxId",
+      "InitSecretBaseVars"
     ],
     "genderedStrings": {
       "GetRivalSonDaughterString": {
@@ -3979,6 +4240,7 @@
       }
     },
     "constantResults": {
+      "IsCurSecretBaseOwnedByAnotherPlayer": 0,
       "ShouldTryGetTrainerScript": 0,
       "IsWirelessAdapterConnected": 0,
       "IsEnigmaBerryValid": 0,

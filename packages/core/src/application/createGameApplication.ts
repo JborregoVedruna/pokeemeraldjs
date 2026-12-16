@@ -128,10 +128,15 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const bikeSpeed = session.bikeSpeed;
     lastMoveAt = ports.clock.now();
     const stepsBefore = session.requirePlayer().stat('steps');
+    const before = session.requirePlayer().position;
+    const mapBefore = session.requirePlayer().mapId;
     const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false });
     if (!moved.ok) return moved;
     await scripts.afterStep(bikeSpeed);
     const { encounter, script, enteredMap } = moved.value;
+    // Chocar hacia arriba contra la entrada abierta de la base secreta del jugador: se entra (TryDoorWarp).
+    const now = session.requirePlayer();
+    if (!enteredMap && now.mapId === mapBefore && now.position.equals(before) && (await scripts.tryEnterSecretBase(c.direction))) return ok(undefined);
     if (script) {
       await scripts.run(script);
       return ok(undefined);
@@ -183,6 +188,11 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (event?.type === 'script.triggered') {
       ports.events.publish(event);
       await scripts.run(event.scriptId, event.localId ?? null);
+      await scripts.checkFrameScripts();
+      return ok(undefined);
+    }
+    // Casillas con script del juego y huecos de base secreta.
+    if (await scripts.interactFallback()) {
       await scripts.checkFrameScripts();
       return ok(undefined);
     }

@@ -5462,12 +5462,12 @@
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 0,
@@ -7337,7 +7337,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_wall"
     },
     {
       "collision": 1,
@@ -7347,7 +7347,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_wall"
     },
     {
       "collision": 1,
@@ -9452,7 +9452,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 1,
@@ -10357,7 +10357,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 1,
@@ -11567,7 +11567,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 1,
@@ -12462,7 +12462,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 1,
@@ -14102,7 +14102,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "secret_base_spot"
     },
     {
       "collision": 1,
@@ -16772,6 +16772,62 @@
       }
     },
     {
+      "kind": "secret_base",
+      "at": {
+        "x": 9,
+        "y": 47
+      },
+      "baseId": 41
+    },
+    {
+      "kind": "secret_base",
+      "at": {
+        "x": 30,
+        "y": 51
+      },
+      "baseId": 51
+    },
+    {
+      "kind": "secret_base",
+      "at": {
+        "x": 11,
+        "y": 62
+      },
+      "baseId": 61
+    },
+    {
+      "kind": "secret_base",
+      "at": {
+        "x": 19,
+        "y": 70
+      },
+      "baseId": 71
+    },
+    {
+      "kind": "secret_base",
+      "at": {
+        "x": 11,
+        "y": 27
+      },
+      "baseId": 182
+    },
+    {
+      "kind": "secret_base",
+      "at": {
+        "x": 12,
+        "y": 27
+      },
+      "baseId": 192
+    },
+    {
+      "kind": "secret_base",
+      "at": {
+        "x": 32,
+        "y": 57
+      },
+      "baseId": 73
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 7,
@@ -16826,6 +16882,98 @@
     "9": {
       "behavior": "normal",
       "above": true
+    },
+    "38": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "39": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "46": {
+      "behavior": "normal",
+      "above": true
+    },
+    "47": {
+      "behavior": "normal",
+      "above": true
+    },
+    "54": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "55": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "62": {
+      "behavior": "normal",
+      "above": false
+    },
+    "63": {
+      "behavior": "normal",
+      "above": false
+    },
+    "416": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "417": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "424": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "425": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "432": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "433": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "440": {
+      "behavior": "normal",
+      "above": true
+    },
+    "441": {
+      "behavior": "normal",
+      "above": false
+    },
+    "520": {
+      "behavior": "secret_base_spot",
+      "above": false
+    },
+    "528": {
+      "behavior": "secret_base_door",
+      "above": false
+    },
+    "536": {
+      "behavior": "normal",
+      "above": false
+    },
+    "625": {
+      "behavior": "normal",
+      "above": false
+    },
+    "632": {
+      "behavior": "normal",
+      "above": false
+    },
+    "633": {
+      "behavior": "normal",
+      "above": false
+    },
+    "640": {
+      "behavior": "normal",
+      "above": false
     }
   },
   "metatileIds": [

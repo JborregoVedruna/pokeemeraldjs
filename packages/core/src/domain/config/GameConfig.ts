@@ -1,3 +1,4 @@
+import type { Direction } from '../world/Direction';
 import type { SpecialAction } from '../scripting/SpecialActions';
 import type { RematchConfig } from '../trainer/Rematch';
 import type { MailConfig } from '../items/Mail';
@@ -204,6 +205,13 @@ export interface GameConfig {
   readonly moveLearning?: { readonly askStopConfirmation: boolean };
   /** Movimientos de campo: movimiento que hay que conocer y flag que lo desbloquea (null = siempre). */
   readonly fieldMoves: Readonly<Record<string, { readonly move: string; readonly unlockFlag: string | null }>>;
+  /**
+   * Casillas con script que el motor no trae de serie (el PC de la base secreta…): comportamiento -> script y hacia
+   * dónde hay que mirar (GetInteractedMetatileScript).
+   */
+  readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
+  /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  readonly secretBases?: SecretBasesConfig;
   /** Región del juego (condiciones IF_REGION de las evoluciones) y horas de cada parte del día. */
   readonly region: string;
   readonly timesOfDay: TimesOfDay;
@@ -469,3 +477,33 @@ export const storageName = (config: GameConfig, hasFlag: (flag: string) => boole
 /** ¿Se borra esta flag al cambiar de mapa? */
 export const clearedOnMapChange = (config: GameConfig, flag: string): boolean =>
   config.field.clearOnMapChange.flags.includes(flag) || config.field.clearOnMapChange.prefixes.some((p) => flag.startsWith(p));
+
+/** Lo que el motor necesita saber de las bases secretas de un juego. */
+export interface SecretBasesConfig {
+  /** Por grupo (baseId / 10): el mapa de la base, el warp por el que se entra y la casilla delante del PC. */
+  readonly groups: readonly { readonly map: string; readonly warpId: number; readonly pcX: number; readonly pcY: number }[];
+  /**
+   * Metatiles de las entradas, cerrada y abierta (sSecretBaseEntranceMetatiles), con el tipo de base que dan
+   * (SECRET_BASE_RED_CAVE = 1 … SHRUB = 6) y si la animación de Poder Secreto va invertida (el árbol por la derecha).
+   */
+  readonly entrances: readonly { readonly closed: number; readonly open: number; readonly type: number; readonly flipX?: boolean }[];
+  /** Metatiles del PC, del PC de registro y del suelo (para esconder el PC al entrar la primera vez). */
+  readonly metatiles: { readonly pc: number; readonly pcOn?: number; readonly registerPc: number; readonly ground: number };
+  /** DECOR_MAX_SECRET_BASE y DECOR_MAX_PLAYERS_HOUSE. */
+  readonly maxDecorations: number;
+  readonly maxRoomDecorations: number;
+  /**
+   * Scripts que lanza el motor: al mirar un hueco (CheckEntrance), al entrar en la base del jugador (Enter) y Poder
+   * Secreto desde el equipo, por tipo de base (FieldCallback_SecretBase*).
+   */
+  readonly scripts: { readonly checkEntrance: string; readonly enter: string; readonly useSecretPower: Readonly<Record<string, string>> };
+  /** VAR_SECRET_BASE_INITIALIZED: con 1, al cargar la base el PC se ve como suelo (la primera entrada). */
+  readonly initializedVar: string;
+  /** FLAG_DECORATION_1…: los objetos de la base que son muñecos y cojines. */
+  readonly decorationFlags: readonly string[];
+  /**
+   * Animaciones de Poder Secreto (FLDEFF_USE_SECRET_POWER_*): el efecto de campo (field_effects/index.json), su
+   * sonido, en qué fotograma se abre la entrada y cuánto dura.
+   */
+  readonly fieldEffects: Readonly<Record<string, { readonly sprite: string; readonly sound: string; readonly toggleAt: number; readonly duration: number }>>;
+}

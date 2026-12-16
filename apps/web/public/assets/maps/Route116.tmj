@@ -10,7 +10,7 @@
   "tilewidth": 16,
   "tileheight": 16,
   "nextlayerid": 4,
-  "nextobjectid": 42,
+  "nextobjectid": 46,
   "properties": [
     {
       "name": "mapId",
@@ -5159,6 +5159,54 @@
         },
         {
           "id": 35,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 1136,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 36,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 1264,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 37,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 896,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 38,
+          "name": "secret_base",
+          "type": "secret_base",
+          "x": 880,
+          "y": 240,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 39,
           "name": "sign",
           "type": "sign",
           "x": 80,
@@ -5176,7 +5224,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 40,
           "name": "sign",
           "type": "sign",
           "x": 768,
@@ -5194,7 +5242,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 41,
           "name": "sign",
           "type": "sign",
           "x": 640,
@@ -5212,7 +5260,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 42,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -5230,7 +5278,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 43,
           "name": "sign",
           "type": "sign",
           "x": 464,
@@ -5248,7 +5296,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 44,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 352,
@@ -5260,7 +5308,7 @@
           "properties": []
         },
         {
-          "id": 41,
+          "id": 45,
           "name": "hidden_item",
           "type": "hidden_item",
           "x": 1120,

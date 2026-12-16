@@ -31,7 +31,7 @@ interface RawMap {
   object_events: { local_id?: string; graphics_id: string; x: number; y: number; movement_type: string; trainer_type: string; trainer_sight_or_berry_tree_id: string; script: string; flag?: string; movement_range_x?: number; movement_range_y?: number }[];
   warp_events: { x: number; y: number; dest_map: string; dest_warp_id: string }[];
   coord_events: { type: string; x: number; y: number; var?: string; var_value?: string; script?: string; weather?: string }[];
-  bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string }[];
+  bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string; secret_base_id?: string }[];
 }
 interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string }
 interface RawMonSlot { min_level: number; max_level: number; species: string }
@@ -57,6 +57,8 @@ export const mapsExtractor: Extractor = {
     const layouts = (JSON.parse(source.read(SOURCE_PATHS.layoutsJson)) as { layouts: RawLayout[] }).layouts;
     const encounters = JSON.parse(source.read(SOURCE_PATHS.wildEncounters)) as RawEncounters;
     const behaviors = behaviorNames(source.read(SOURCE_PATHS.metatileBehaviors));
+    // SECRET_BASE_<TIPO><N>_<M> -> su número (include/constants/secret_bases.h).
+    const secretBaseIds = new Map([...source.read('include/constants/secret_bases.h').matchAll(/#define\s+(SECRET_BASE_\w+_\d+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
     const catalog = new TilesetCatalog(source);
     const composed = new Map<string, { key: string; tileset: ComposedTileset }>();
 
@@ -153,6 +155,15 @@ export const mapsExtractor: Extractor = {
         if (id !== undefined) scriptMetatiles.add(id);
       }
       for (const c of cutGrass) scriptMetatiles.add(c.metatile);
+      // Bases secretas: las entradas abiertas y cerradas en los mapas con huecos (sSecretBaseEntranceMetatiles) y,
+      // dentro de una base, todos los metatiles de su tileset secundario (los adornos y el PC), con su capa.
+      const isSecretBase = raw.map_type === 'MAP_TYPE_SECRET_BASE';
+      if (raw.bg_events.some((b) => b.type === 'secret_base')) {
+        for (const label of SECRET_BASE_ENTRANCE_METATILES) {
+          const id = metatileLabels.get(label);
+          if (id !== undefined) scriptMetatiles.add(id);
+        }
+      }
       const metatiles: Record<string, MetatileInfo> = {};
       for (const base of scriptMetatiles) {
         // Las puertas ocupan dos filas: también el metatile de debajo (METATILE_ROW_WIDTH = 8).
@@ -160,6 +171,14 @@ export const mapsExtractor: Extractor = {
           if (id >= tileset.metatileCount) continue;
           const mb = behaviors[(tileset.attributes[id] ?? 0) & 0xff] ?? 'MB_NORMAL';
           metatiles[String(id)] = { behavior: toBehavior(mb), above: tileset.hasAbove[id] ?? false };
+        }
+      }
+      if (isSecretBase) {
+        for (let id = NUM_METATILES_IN_PRIMARY; id < tileset.metatileCount; id++) {
+          const attr = tileset.attributes[id] ?? 0;
+          const mb = behaviors[attr & 0xff] ?? 'MB_NORMAL';
+          // Atributos de metatile: comportamiento en los bits 0-7 y tipo de capa en los 12-15.
+          metatiles[String(id)] = { behavior: toBehavior(mb), above: tileset.hasAbove[id] ?? false, layer: (attr >> 12) & 0xf };
         }
       }
 
@@ -227,6 +246,9 @@ export const mapsExtractor: Extractor = {
         ...raw.coord_events
           .filter((c) => c.type === 'weather' && c.weather)
           .map((c): MapEvent => ({ kind: 'weather_trigger', at: { x: c.x, y: c.y }, weather: constToId(c.weather ?? '', 'COORD_EVENT_WEATHER_') })),
+        ...raw.bg_events
+          .filter((b) => b.type === 'secret_base' && b.secret_base_id && secretBaseIds.has(b.secret_base_id))
+          .map((b): MapEvent => ({ kind: 'secret_base', at: { x: b.x, y: b.y }, baseId: secretBaseIds.get(b.secret_base_id ?? '') ?? 0 })),
         ...raw.bg_events
           .filter((b) => b.type === 'sign' || b.type === 'hidden_item')
           .map((b): MapEvent => ({
@@ -387,6 +409,33 @@ const toBehavior = (mb: string): TileBehavior => {
   };
   const hit = direct[mb];
   if (hit) return hit;
+  // Bases secretas (antes que las reglas generales: MB_SECRET_BASE_BREAKABLE_DOOR no es una puerta de warp).
+  if (/^MB_SECRET_BASE_SPOT_\w+_OPEN$/.test(mb)) return 'secret_base_door';
+  if (/^MB_SECRET_BASE_SPOT_/.test(mb)) return 'secret_base_spot';
+  const secretBase: Record<string, TileBehavior> = {
+    MB_SECRET_BASE_PC: 'secret_base_pc',
+    MB_SECRET_BASE_REGISTER_PC: 'secret_base_register_pc',
+    MB_SECRET_BASE_WALL: 'secret_base_wall',
+    MB_SECRET_BASE_NORTH_WALL: 'secret_base_north_wall',
+    MB_SECRET_BASE_SCENERY: 'secret_base_scenery',
+    MB_SECRET_BASE_TRAINER_SPOT: 'secret_base_trainer_spot',
+    MB_SECRET_BASE_DECORATION: 'secret_base_decoration',
+    MB_SECRET_BASE_DECORATION_BASE: 'secret_base_decoration_base',
+    MB_HOLDS_SMALL_DECORATION: 'holds_small_decoration',
+    MB_HOLDS_LARGE_DECORATION: 'holds_large_decoration',
+    MB_SECRET_BASE_BALLOON: 'secret_base_balloon',
+    MB_SECRET_BASE_IMPASSABLE: 'secret_base_impassable',
+    MB_SECRET_BASE_GLITTER_MAT: 'secret_base_glitter_mat',
+    MB_SECRET_BASE_JUMP_MAT: 'secret_base_jump_mat',
+    MB_SECRET_BASE_SPIN_MAT: 'secret_base_spin_mat',
+    MB_SECRET_BASE_SOUND_MAT: 'secret_base_sound_mat',
+    MB_SECRET_BASE_BREAKABLE_DOOR: 'secret_base_breakable_door',
+    MB_SECRET_BASE_SAND_ORNAMENT: 'secret_base_sand_ornament',
+    MB_SECRET_BASE_HOLE: 'secret_base_hole',
+    MB_SECRET_BASE_TV_SHIELD: 'secret_base_tv_shield',
+    MB_SECRET_BASE_POSTER: 'secret_base_poster',
+  };
+  if (secretBase[mb]) return secretBase[mb];
   // Agua en la que se bucea (MetatileBehavior_IsDiveable) y fondo marino.
   if (mb === 'MB_DEEP_WATER' || mb === 'MB_INTERIOR_DEEP_WATER' || mb === 'MB_SOOTOPOLIS_DEEP_WATER') return 'dive_water';
   if (mb === 'MB_NO_SURFACING' || mb === 'MB_SEAWEED_NO_SURFACING') return 'no_surfacing';
@@ -411,6 +460,19 @@ const facingFrom = (movementType: string): Direction => {
     default: return 'down';
   }
 };
+
+/** Entradas de las bases secretas, cerradas y abiertas (sSecretBaseEntranceMetatiles de secret_base.c). */
+const SECRET_BASE_ENTRANCE_METATILES = [
+  'METATILE_General_SecretBase_TreeLeft', 'METATILE_General_SecretBase_VineLeft',
+  'METATILE_General_SecretBase_TreeRight', 'METATILE_General_SecretBase_VineRight',
+  'METATILE_General_RedCaveIndent', 'METATILE_General_RedCaveOpen',
+  'METATILE_General_YellowCaveIndent', 'METATILE_General_YellowCaveOpen',
+  'METATILE_General_BlueCaveIndent', 'METATILE_General_BlueCaveOpen',
+  'METATILE_Fallarbor_BrownCaveIndent', 'METATILE_Fallarbor_BrownCaveOpen',
+  'METATILE_Fortree_SecretBase_Shrub', 'METATILE_Fortree_SecretBase_ShrubOpen',
+];
+/** Primer metatile del tileset secundario (NUM_METATILES_IN_PRIMARY). */
+const NUM_METATILES_IN_PRIMARY = 512;
 
 /** Metatiles que ponen specials en C (no aparecen en los scripts). */
 /** Pantallas de PC encendida/apagada (DoPCTurnOnEffect): pueden aparecer en cualquier interior. */

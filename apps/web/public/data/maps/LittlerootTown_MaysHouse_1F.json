@@ -357,7 +357,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -382,7 +382,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -412,7 +412,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -437,7 +437,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -467,32 +467,32 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "holds_small_decoration"
     },
     {
       "collision": 0,
@@ -773,7 +773,7 @@
       "above": false
     },
     "667": {
-      "behavior": "normal",
+      "behavior": "holds_small_decoration",
       "above": false
     }
   },
