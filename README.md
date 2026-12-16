@@ -1118,6 +1118,8 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   visibilidad se recalcula tras `ON_TRANSITION` (`GameSession.refreshObjectVisibility`).
 - **Mote al capturar**: tras la captura se pregunta "¿Quieres ponerle un mote a X?" y se abre la pantalla de nombre
   (también si va al PC, antes del aviso de que se ha enviado).
+- **Poké Ball lanzada**: se ve el sprite de la bola que se lanza (`assets/balls/<bola>.png`, cerrada y abierta al
+  atrapar o al escaparse el Pokémon) en vez de un círculo dibujado.
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
 

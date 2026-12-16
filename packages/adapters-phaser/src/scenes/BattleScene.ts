@@ -396,7 +396,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'battle.revive_choice':
         return;
       case 'battle.capture_attempted':
-        return this.throwBall(event.shakes, event.success);
+        return this.throwBall(String(event.ballId), event.shakes, event.success);
       case 'item.used': {
         const item = this.catalog?.items.get(event.itemId);
         if (item?.effect.kind === 'poke_ball') return;
@@ -1047,14 +1047,31 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await this.huds.get(key)?.animateExp(Math.max(0, ratio(before)), ratio(after));
   }
 
-  private async throwBall(shakes: number, success: boolean): Promise<void> {
+  /** El sprite de la bola lanzada (graphics/balls/<bola>.png: fotogramas de 16×16, el 0 cerrada y el 2 abierta). */
+  private async ballSprite(ballId: string): Promise<string | null> {
+    const file = ballId.replace(/_ball$/, '');
+    const key = `battle:ball:${file}`;
+    if (this.textures.exists(key)) return key;
+    await new Promise<void>((resolve) => {
+      this.load.spritesheet(key, `balls/${file}.png`, { frameWidth: 16, frameHeight: 16 });
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+      this.load.start();
+    });
+    return this.textures.exists(key) ? key : null;
+  }
+
+  private async throwBall(ballId: string, shakes: number, success: boolean): Promise<void> {
     const target = this.sprites.get(keyOf(OPPONENT));
     const spot = (this.state?.format === 'double' ? DOUBLES_SPOT : SINGLES_SPOT)[keyOf(OPPONENT)] ?? TRAINER_SPOT;
-    const ball = this.add.image(20, TEXT_Y - 10, BALL_TEXTURE).setDepth(DEPTH.ui - 1);
+    const sheet = await this.ballSprite(ballId);
+    const ball = this.add.image(20, TEXT_Y - 10, sheet ?? BALL_TEXTURE, 0).setDepth(DEPTH.ui - 1);
     this.audio()?.playSfx('ball_throw');
     await this.say(tr('battle.threw_ball'));
     await this.tween({ targets: ball, x: spot.x, y: spot.y - 16, duration: 450, ease: 'Quad.easeOut' });
+    // Se abre al golpear, absorbe al Pokémon y se cierra antes de caer.
+    if (sheet) ball.setFrame(2);
     if (target) await this.tween({ targets: target, scale: 0, alpha: 0, duration: 250 });
+    if (sheet) ball.setFrame(0);
     await this.tween({ targets: ball, y: spot.y + 24, duration: 250, ease: 'Bounce.easeOut' });
     for (let i = 0; i < Math.min(3, shakes); i++) {
       await this.wait(250);
@@ -1066,8 +1083,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       ball.setTint(0xb0b0b0);
       return;
     }
-    ball.destroy();
+    if (sheet) ball.setFrame(2);
     if (target) await this.tween({ targets: target, scale: 1, alpha: 1, duration: 200 });
+    ball.destroy();
   }
 
   // --------------------------------------------------------------- texto
