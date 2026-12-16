@@ -236,6 +236,10 @@ export interface GameConfig {
   readonly timesOfDay: TimesOfDay;
   /** Televisión (tv.c): casa del jugador, flags, metatiles de la pantalla y textos de mamá/papá. */
   readonly tv: {
+    /** TVSHOW_* por número (lo que llega en VAR_0x8005 a InterviewBefore / InterviewAfter). */
+    readonly showKinds?: Readonly<Record<string, string>>;
+    /** Pantallas de frases que escriben en la entrevista: EASY_CHAT_TYPE_INTERVIEW (4 palabras) y _FAN_CLUB (una). */
+    readonly interviewEasyChat?: { readonly interview: number; readonly fanClub: number };
     readonly playersHouse: GenderedText;
     readonly latiFlag: string;
     readonly movieFlag: string;

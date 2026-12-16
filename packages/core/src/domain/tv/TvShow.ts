@@ -11,17 +11,96 @@ export interface TvShow {
   readonly data: Readonly<Record<string, string | number>>;
 }
 
-/** Una página de un programa: el texto (etiqueta del juego) y sus STR_VAR_1..3. */
+/** Una página de un programa: el texto (etiqueta del juego) y sus STR_VAR_1..3, o un texto ya hecho (la frase del jugador). */
 export interface TvShowPage {
   readonly label: string;
   readonly strVars: readonly string[];
+  readonly text?: string;
 }
 
 /** Lo que necesitan los guiones: los grupos de textos del juego y nombres de especie. */
 export interface TvShowContext {
   readonly groups: Readonly<Record<string, readonly string[]>>;
   readonly speciesName: (speciesId: string) => string;
+  /** Random() % n del original (los guiones eligen al azar qué páginas salen). */
+  readonly random?: (n: number) => number;
+  /** Una palabra del sistema de frases (CopyEasyChatWord). */
+  readonly word?: (word: number) => string;
 }
+
+/** Las palabras de un programa (guardadas como "w0,w1,…"). */
+export const showWords = (show: TvShow): number[] => String(show.data['words'] ?? '').split(',').filter((w) => w !== '').map(Number);
+
+const EMPTY_WORD = 0xffff;
+
+/** ConvertEasyChatWordsToString(words, columnas, filas): cada fila en su línea, sin los huecos. */
+const phrase = (words: readonly number[], ctx: TvShowContext, columns: number, rows: number): string =>
+  Array.from({ length: rows }, (_, r) => words.slice(r * columns, r * columns + columns).filter((w) => w !== EMPTY_WORD).map((w) => ctx.word?.(w) ?? '').filter(Boolean).join(' ')).join('\n');
+
+/** GetRandomWordFromShow: desde una palabra al azar, la primera que no está vacía (de las 6 del programa). */
+const randomWord = (words: readonly number[], ctx: TvShowContext): string => {
+  const slots = Array.from({ length: 6 }, (_, i) => words[i] ?? EMPTY_WORD);
+  if (slots.every((w) => w === EMPTY_WORD)) return '';
+  let i = (ctx.random ?? (() => 0))(6);
+  while (slots[i % 6] === EMPTY_WORD) i++;
+  return ctx.word?.(slots[i % 6] ?? EMPTY_WORD) ?? '';
+};
+
+/** La carta al club de fans (DoTVShowPokemonFanClubLetter): la frase una o dos veces, comentarios y una nota de 70 a 100. */
+const fanClubLetterShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): TvShowPage[] => {
+  const group = ctx.groups['sTVFanClubTextGroup'] ?? [];
+  const rnd = ctx.random ?? (() => 0);
+  const words = showWords(show);
+  const vars = [String(show.data['playerName'] ?? ''), ctx.speciesName(String(show.data['species'] ?? '')), ''];
+  const pages: TvShowPage[] = [];
+  const page = (i: number): void => void pages.push({ label: group[i] ?? '', strVars: [...vars] });
+  const letter = (): void => void pages.push({ label: '', strVars: [...vars], text: phrase(words, ctx, 2, 2) });
+  page(0);
+  letter();
+  page(1);
+  const r = rnd(4) + 1;
+  let state = r === 1 ? 2 : r + 2;
+  if (state === 2) {
+    page(2);
+    letter();
+    page(3);
+    state = 3 + rnd(3) + 1;
+  }
+  vars[2] = randomWord(words, ctx);
+  page(state);
+  vars[2] = String(rnd(0x1f) + 0x46);
+  page(7);
+  return pages.filter((p) => p.label || p.text);
+};
+
+/** Lo que pasó hace poco (DoTVShowRecentHappenings): la frase y uno de tres comentarios. */
+const recentHappeningsShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): TvShowPage[] => {
+  const group = ctx.groups['sTVRecentHappeninssTextGroup'] ?? [];
+  const words = showWords(show);
+  const vars = [String(show.data['playerName'] ?? ''), '', randomWord(words, ctx)];
+  const state = 1 + (ctx.random ?? (() => 0))(3) + 1;
+  return [
+    { label: group[0] ?? '', strVars: vars },
+    { label: '', strVars: vars, text: phrase(words, ctx, 2, 2) },
+    { label: group[1] ?? '', strVars: vars },
+    { label: group[state] ?? '', strVars: vars },
+    { label: group[5] ?? '', strVars: vars },
+  ].filter((p) => p.label || p.text);
+};
+
+/** Opiniones del club de fans (DoTVShowPokemonFanClubOpinions): la pregunta que se hizo y las dos respuestas. */
+const fanClubOpinionsShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): TvShowPage[] => {
+  const group = ctx.groups['sTVFanClubOpinionsTextGroup'] ?? [];
+  const words = showWords(show);
+  const name = String(show.data['playerName'] ?? '');
+  const species = ctx.speciesName(String(show.data['species'] ?? ''));
+  const asked = Number(show.data['questionAsked'] ?? 0);
+  return [
+    { label: group[0] ?? '', strVars: [name, species, String(show.data['nickname'] ?? '') || species] },
+    { label: group[asked + 1] ?? '', strVars: [name, species, ctx.word?.(words[0] ?? EMPTY_WORD) ?? ''] },
+    { label: group[4] ?? '', strVars: [name, species, ctx.word?.(words[1] ?? EMPTY_WORD) ?? ''] },
+  ].filter((p) => p.label);
+};
 
 /** Huecos que caben en la tele (TV_SHOWS_COUNT - 1: el último es el de mezcla de registros). */
 export const TV_SHOW_SLOTS = 24;
@@ -63,6 +142,9 @@ const nameRaterShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): 
 /** Programas que sabe emitir el motor: tipo -> páginas del guion. Cada fase añade los suyos. */
 export const TV_SHOW_SCRIPTS: Record<string, (show: TvShow, player: PlayerState, ctx: TvShowContext) => readonly TvShowPage[]> = {
   name_rater_show: nameRaterShow,
+  fan_club_letter: fanClubLetterShow,
+  recent_happenings: recentHappeningsShow,
+  pkmn_fan_club_opinions: fanClubOpinionsShow,
 };
 
 export const tvShowPages = (show: TvShow, player: PlayerState, ctx: TvShowContext): readonly TvShowPage[] =>

@@ -330,6 +330,11 @@ export const gameConfigExtractor: Extractor = {
       trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'] },
       // tv.c: CheckForPlayersHouseNews, UpdateTVScreensOnMap, GetMomOrDadStringForTVMessage.
       tv: {
+        showKinds: Object.fromEntries([...source.read('include/constants/tv.h').matchAll(/#define\s+TVSHOW_(\w+)\s+(\d+)/g)].map((m) => [m[2] ?? '', (m[1] ?? '').toLowerCase()])),
+        interviewEasyChat: {
+          interview: Number(/#define\s+EASY_CHAT_TYPE_INTERVIEW\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 5),
+          fanClub: Number(/#define\s+EASY_CHAT_TYPE_FAN_CLUB\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 7),
+        },
         playersHouse: { male: 'LittlerootTown_BrendansHouse_1F', female: 'LittlerootTown_MaysHouse_1F' },
         latiFlag: 'FLAG_SYS_TV_LATIAS_LATIOS',
         movieFlag: 'FLAG_SYS_TV_HOME',

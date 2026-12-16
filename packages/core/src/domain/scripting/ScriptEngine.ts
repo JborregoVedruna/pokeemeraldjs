@@ -115,7 +115,7 @@ export type ScriptEffect =
   /** Valoración de la Pokédex del profesor (ShowPokedexRatingMessage) para tantos capturados. */
   | { readonly kind: 'pokedex_rating'; readonly caught: number }
   /** Sistema de frases (easy_chat.c): pantalla o perfil. */
-  | { readonly kind: 'easy_chat'; readonly action: 'easy_chat.screen' | 'easy_chat.profile'; readonly type: number }
+  | { readonly kind: 'easy_chat'; readonly action: 'easy_chat.screen' | 'easy_chat.profile'; readonly type: number; readonly index?: number }
   /** Frase de moda (`TrendyPhrase`): la acción que el juego asocia al special. */
   | { readonly kind: 'trendy_phrase'; readonly action: TrendyPhraseAction }
   /** Televisión (tv.c): `resultVar` es la variable del specialvar (null en los special). */
@@ -1051,7 +1051,7 @@ export class ScriptEngine {
           if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
           if (isSecretBaseAction(action)) return finish({ kind: 'secret_base', action, resultVar: null });
           if (action === 'rotating_gate.init' || action === 'rotating_gate.show') return finish({ kind: 'rotating_gate', show: action === 'rotating_gate.show' });
-          if (action === 'easy_chat.screen' || action === 'easy_chat.profile') return finish({ kind: 'easy_chat', action, type: value('VAR_0x8004') });
+          if (action === 'easy_chat.screen' || action === 'easy_chat.profile') return finish({ kind: 'easy_chat', action, type: value('VAR_0x8004'), index: value('VAR_0x8006') });
           if (action === 'pokedex.rating') return finish({ kind: 'pokedex_rating', caught: value('VAR_0x8004') });
           if (action === 'pokedex.enable_national') {
             if (this.config.pokedex.nationalFlag) player = player.setFlag(this.config.pokedex.nationalFlag);

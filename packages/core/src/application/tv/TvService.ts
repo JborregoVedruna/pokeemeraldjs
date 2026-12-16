@@ -2,6 +2,7 @@ import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { monAt, type StorageLoc } from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
 import type { PlayerState } from '../../domain/player/PlayerState';
+import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { activeShowIndex, addTvShow, tvShowPages, type TvShow } from '../../domain/tv/TvShow';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { rawText } from '../../shared/Texts';
@@ -133,11 +134,15 @@ export class TvService {
     if (!scripts) return [];
     const config = await this.gameConfig();
     const species = await this.repository.getAllSpecies().catch(() => new Map());
+    const easyChat = await this.repository.getEasyChat().catch(() => null);
     const ctx = {
       groups: scripts.textGroups ?? {},
       speciesName: (id: string) => (species.get(id as never) as { name?: string } | undefined)?.name ?? id.toUpperCase(),
+      random: (n: number) => this.random.nextInt(Math.max(1, n)),
+      word: (w: number) => (easyChat ? wordText(easyChat, w) : ''),
     };
     return tvShowPages(show, player, ctx).flatMap((page) => {
+      if (page.text !== undefined) return [page.text];
       const entry = scripts.labels[page.label];
       if (entry?.kind !== 'text') return [];
       return formatScriptText(entry.text, { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars: page.strVars });
@@ -165,6 +170,50 @@ export class TvService {
       this.session.player = player;
     }
     return 1;
+  }
+
+  /** GetLeadMonIndex: el primer Pokémon del equipo que no es un huevo. */
+  private leadMon(player: PlayerState): PokemonData | undefined {
+    return player.data.party.find((p) => !p.isEgg) ?? player.data.party[0];
+  }
+
+  /**
+   * InterviewBefore: si ya hay un programa de ese tipo en antena, VAR_RESULT = TRUE (ya entrevistado); si no, se
+   * prepara uno nuevo (el inactivo de ese tipo se sustituye) con sus palabras vacías y los nombres del Pokémon.
+   */
+  private async interviewBefore(player: PlayerState, config: GameConfig, temps: Readonly<Record<string, number>>): Promise<TvOutcome> {
+    const kind = config.tv.showKinds?.[String(temps['VAR_0x8005'] ?? 0)] ?? '';
+    const words: Record<string, number> = { fan_club_letter: 6, recent_happenings: 6, pkmn_fan_club_opinions: 2, fan_club_special: 1 };
+    if (!kind || words[kind] === undefined) return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
+    if (this.shows(player).some((s) => s.kind === kind && s.active)) return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
+    this.session.player = player.with({ tv: { ...player.data.tv, shows: this.shows(player).filter((s) => s.kind !== kind) } });
+    this.session.interviewDraft = { kind, words: Array.from({ length: words[kind] ?? 1 }, () => 0xffff) };
+    const strVars: Record<number, string> = {};
+    const lead = this.leadMon(player);
+    if (lead && (kind === 'fan_club_letter' || kind === 'pkmn_fan_club_opinions')) {
+      const species = (await this.repository.getSpecies(lead.speciesId).catch(() => null))?.name ?? String(lead.speciesId).toUpperCase();
+      strVars[0] = species;
+      if (kind === 'pkmn_fan_club_opinions') strVars[1] = lead.nickname ?? species;
+    }
+    // VAR_0x8006 = el hueco del programa (las pantallas de frases escriben en el borrador).
+    return { temps: { VAR_RESULT: 0, VAR_0x8006: 0 }, strVars, messageOpen: false };
+  }
+
+  /** InterviewAfter: el programa grabado sale en antena con el nombre del jugador y su Pokémon. */
+  private interviewAfter(player: PlayerState, config: GameConfig, temps: Readonly<Record<string, number>>): void {
+    const draft = this.session.interviewDraft;
+    const kind = config.tv.showKinds?.[String(temps['VAR_0x8005'] ?? 0)] ?? '';
+    if (!draft || draft.kind !== kind) return;
+    const lead = this.leadMon(player);
+    const data: Record<string, string | number> = { playerName: player.data.name, words: draft.words.join(',') };
+    if (kind === 'fan_club_letter' || kind === 'pkmn_fan_club_opinions') data['species'] = String(lead?.speciesId ?? '');
+    if (kind === 'pkmn_fan_club_opinions') {
+      data['nickname'] = lead?.nickname ?? '';
+      data['questionAsked'] = temps['VAR_0x8007'] ?? 0;
+      data['friendshipHighNybble'] = (lead?.friendship ?? 0) >> 4;
+    }
+    this.session.interviewDraft = null;
+    this.session.player = player.with({ tv: { ...player.data.tv, shows: addTvShow(this.shows(player), { kind, active: true, data }) } });
   }
 
   async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<TvOutcome> {
@@ -211,6 +260,33 @@ export class TvService {
         return { ...none, temps: { VAR_RESULT: 0 } };
       case 'tv.trainer_search_show':
         return this.reportersShow(player);
+      case 'tv.interview_before':
+        return this.interviewBefore(player, config, temps);
+      case 'tv.interview_after':
+        this.interviewAfter(player, config, temps);
+        return none;
+      case 'tv.hide_fan_club_interviewer':
+        // ShouldHideFanClubInterviewer: sin hueco, con el especial aún en antena o sin registros de combates por cable
+        // (llegan con la FASE MULTIJUGADOR), el entrevistador no está.
+        return result(1);
+      case 'tv.fan_club_special_on_air': {
+        // PutFanClubSpecialOnTheAir: la nota (VAR_0x8005 × 10) y el ídolo (STR_VAR_1) en el programa grabado.
+        const draft = this.session.interviewDraft;
+        if (!draft) return none;
+        const show: TvShow = { kind: draft.kind, active: true, data: { playerName: player.data.name, score: (temps['VAR_0x8005'] ?? 0) * 10, words: draft.words.join(',') } };
+        this.session.interviewDraft = null;
+        this.session.player = player.with({ tv: { ...player.data.tv, shows: addTvShow(this.shows(player).filter((s) => s.kind !== draft.kind), show) } });
+        return none;
+      }
+      case 'tv.trainer_fan_club_on_air': {
+        // TryPutTrainerFanClubOnAir: el programa del club con las dos primeras palabras del perfil; no se activa hasta
+        // pasarlo por mezcla de registros (FASE MULTIJUGADOR).
+        if (this.shows(player).some((s) => s.kind === 'trainer_fan_club')) return none;
+        const profile = player.data.easyChat?.profile ?? [];
+        const show: TvShow = { kind: 'trainer_fan_club', active: false, data: { playerName: player.data.name, words: [profile[0] ?? 0xffff, profile[1] ?? 0xffff].join(',') } };
+        this.session.player = player.with({ tv: { ...player.data.tv, shows: addTvShow(this.shows(player), show) } });
+        return none;
+      }
       case 'tv.reporters_on_air':
         return result(player.data.interviewers?.onAir ? 1 : 0);
       default:

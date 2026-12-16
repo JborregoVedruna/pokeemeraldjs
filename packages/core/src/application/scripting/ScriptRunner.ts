@@ -1350,7 +1350,7 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         const keepMessage = effect.action === 'easy_chat.profile';
         if (messageOpen && (keepMessage || effect.action === 'easy_chat.screen')) await this.presenter.closeMessage();
-        const outcome = await this.easyChat.run(effect.action, effect.type);
+        const outcome = await this.easyChat.run(effect.action, effect.type, effect.index ?? 0);
         const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
         return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || (messageOpen && !keepMessage && effect.action !== 'easy_chat.screen') };
       }
