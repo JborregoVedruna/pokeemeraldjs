@@ -182,6 +182,8 @@ export type ScriptEffect =
   | { readonly kind: 'interviewers'; readonly action: SpecialAction; readonly resultVar: string }
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
+  /** Puertas giratorias: preparar el puzle del mapa o dibujarlo. */
+  | { readonly kind: 'rotating_gate'; readonly show: boolean }
   /** ¿Hay en el equipo un Pokémon (no huevo) de ese tipo? VAR_RESULT. */
   | { readonly kind: 'party_has_type'; readonly type: string }
   /** `random N`: VAR_RESULT al azar entre 0 y N-1 (lo pone el runner con su azar). */
@@ -956,6 +958,7 @@ export class ScriptEngine {
           if (action === 'clock.view' || action === 'clock.set') return finish({ kind: 'wall_clock', set: action === 'clock.set' });
           if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
           if (isSecretBaseAction(action)) return finish({ kind: 'secret_base', action, resultVar: null });
+          if (action === 'rotating_gate.init' || action === 'rotating_gate.show') return finish({ kind: 'rotating_gate', show: action === 'rotating_gate.show' });
           if (action === 'easy_chat.screen' || action === 'easy_chat.profile') return finish({ kind: 'easy_chat', action, type: value('VAR_0x8004') });
           if (action === 'pokedex.rating') return finish({ kind: 'pokedex_rating', caught: value('VAR_0x8004') });
           if (action === 'pokedex.enable_national') {

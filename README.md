@@ -1138,6 +1138,13 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `specials.partyHasType` (la chica de la MT Gigadrenado de la Ruta 123). Los Kecleon invisibles de las Rutas 119 y 120
   (Detector Devon), el Instituto Meteorológico (Castform), la Losa Ardiente y el rival de la Ruta 119 funcionan con lo
   que ya había (objetos invisibles, `set_visible`, `ON_RESUME` tras el combate).
+  Música: la Ruta 118 suena como la 110 al oeste y como la 119 al este (`field.splitMusic`, `MUS_ROUTE118`) y el
+  Instituto Meteorológico tomado por el Team Aqua suena como el Monte Cenizo (`field.locationMusic`).
+- **Tanda 3 (Fortree y el gimnasio de Alana)**: puertas giratorias (`rotating_gate.c`): las tablas (puzles, brazos,
+  giros y barridos) en `GameConfig.rotatingGates`, las reglas en `domain/world/RotatingGates.ts` (empujar un brazo la
+  hace girar si no choca con la pared; si no, bloquea), su orientación en la sesión (`RotatingGate_InitPuzzle`), y el
+  adaptador las dibuja (`RotatingGate_InitPuzzleAndGraphics`, sprites de `graphics/rotating_gates`) y las gira 90°
+  con su sonido. La tienda de adornos de Fortree y el Kecleon que corta el paso funcionan con lo que ya había.
 
 ## Bases secretas (FASE 17) — hecha
 

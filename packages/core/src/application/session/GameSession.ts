@@ -52,6 +52,8 @@ export class GameSession {
   crackedPending: { x: number; y: number }[] = [];
   /** Mapa al que se cae por los agujeros (setholewarp). */
   holeWarp: string | null = null;
+  /** Puertas giratorias del mapa (RotatingGate_InitPuzzle): su orientación actual (en el original, VAR_TEMP_0…). */
+  rotatingGates: { readonly mapId: string; orientations: number[] } | null = null;
   /** Resultado del último combate (GetBattleOutcome). */
   lastBattleOutcome: string | null = null;
   /** OPCIONES > ESTILO DE COMBATE: CAMBIO pregunta si cambiar cuando el rival saca a otro; FIJO, no. */

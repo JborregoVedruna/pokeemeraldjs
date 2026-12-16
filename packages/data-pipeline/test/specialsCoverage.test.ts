@@ -14,7 +14,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // 5) Lilycove: grandes almacenes (ascensor y lotería), Olvida-movimientos, club de fans y sus entrevistas de TV, y la
   // dama de Lilycove (concurso de preguntas y favores; la de concursos es de la FASE 20).
   'FASE 18': [
-    'RotatingGate_InitPuzzle', 'RotatingGate_InitPuzzleAndGraphics',
     'CloseDeptStoreElevatorWindow', 'GetDeptStoreDefaultFloorChoice', 'MoveElevator', 'SetDeptStoreFloor', 'ShowDeptStoreElevatorFloorSelect',
     'BufferLottoTicketNumber', 'DoLotteryCornerComputerEffect', 'EndLotteryCornerComputerEffect', 'PickLotteryCornerTicket',
     'RetrieveLotteryNumber', 'TryPutLotteryWinnerReportOnAir', 'GetPlayerTrainerIdOnesDigit', 'ScriptCheckFreePokemonStorageSpace',

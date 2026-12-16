@@ -429,6 +429,10 @@ export const gameConfigExtractor: Extractor = {
         pushableGraphics: ['pushable_boulder'],
         pushSound: 'se_m_strength',
         surfMusic: 'mus_surf',
+        // GetCurrLocationDefaultMusic: la Ruta 118 suena como la 110 al oeste de x = 24 y como la 119 al este.
+        splitMusic: { mus_route118: { x: 24, west: 'mus_route110', east: 'mus_route119' } },
+        // GetLocationMusic: el Instituto Meteorológico tomado por el Team Aqua (VAR_WEATHER_INSTITUTE_STATE = 0).
+        locationMusic: [{ maps: ['Route119_WeatherInstitute_1F', 'Route119_WeatherInstitute_2F'], zeroVar: 'VAR_WEATHER_INSTITUTE_STATE', music: 'mus_mt_chimney' }],
         // gMaxFlashLevel (field_screen_effect.c).
         darkFlashLevel: 8,
         flyDestinations,
@@ -456,6 +460,38 @@ export const gameConfigExtractor: Extractor = {
       regionalDexSize: ctx.state.pokedex?.ratingMax ?? 0,
       // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
       pokedex: { regionalName: 'HOENN', regionalSize: ctx.state.pokedex?.regionalSize ?? 0, nationalSize: ctx.state.pokedex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
+      // Puertas giratorias (rotating_gate.c): los puzles de cada mapa y las tablas de brazos y giros.
+      rotatingGates: (() => {
+        const src = source.read('src/rotating_gate.c');
+        const enumNames = (re: RegExp): string[] => [...(re.exec(src)?.[0] ?? '').matchAll(/\b(GATE_SHAPE_\w+|GATE_ORIENTATION_\w+)\b/g)].map((m) => m[1] ?? '');
+        const shapes = enumNames(/enum\s*\{[^}]*GATE_SHAPE_L1[\s\S]*?\};/);
+        const ids = indexMapIds(source.root);
+        const puzzles: Record<string, { x: number; y: number; shape: number; orientation: number }[]> = {};
+        for (const [table, mapConst] of [['sRotatingGate_FortreePuzzleConfig', 'MAP_FORTREE_CITY_GYM'], ['sRotatingGate_TrickHousePuzzleConfig', 'MAP_ROUTE110_TRICK_HOUSE_PUZZLE6']] as const) {
+          const body = new RegExp(`${table}\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\r?\\n\\};`).exec(src)?.[1] ?? '';
+          puzzles[ids.get(mapConst) ?? mapConst] = [...body.matchAll(/\{\s*(\d+),\s*(\d+),\s*(GATE_SHAPE_\w+),\s*GATE_ORIENTATION_(\d+)\s*\}/g)].map((m) => ({
+            x: Number(m[1]), y: Number(m[2]), shape: shapes.indexOf(m[3] ?? ''), orientation: Number(m[4]) / 90,
+          }));
+        }
+        const ARMS = ['NORTH', 'EAST', 'SOUTH', 'WEST'];
+        const rotTable = (name: string): number[] =>
+          [...(new RegExp(`${name}\\[4 \\* 4\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(src)?.[1] ?? '').matchAll(/GATE_ROT_NONE|GATE_ROT_(A?CW)\(GATE_ARM_(\w+),\s*(\d)\)/g)].map((m) =>
+            m[1] ? ((m[1] === 'CW' ? 2 : 1) << 4) | (ARMS.indexOf(m[2] ?? '') << 1) | Number(m[3]) : 255,
+          );
+        const coords = (name: string): [number, number][] =>
+          [...(new RegExp(`${name}\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(src)?.[1] ?? '').matchAll(/\{\s*(-?\d+),\s*(-?\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])]);
+        const layoutBody = /sRotatingGate_ArmLayout\[\]\[4 \* 2\]\s*=\s*\{([\s\S]*?)\r?\n\};/.exec(src)?.[1] ?? '';
+        const armLayout = [...layoutBody.replace(/\/\/[^\n]*/g, '').matchAll(/\{([^{}]*)\}/g)].map((m) => [...(m[1] ?? '').matchAll(/\d+/g)].map((n) => Number(n[0])));
+        return {
+          puzzles,
+          armLayout,
+          rotationInfo: { up: rotTable('sRotatingGate_RotationInfoNorth'), down: rotTable('sRotatingGate_RotationInfoSouth'), left: rotTable('sRotatingGate_RotationInfoWest'), right: rotTable('sRotatingGate_RotationInfoEast') },
+          armPositions: { clockwise: coords('sRotatingGate_ArmPositionsClockwiseRotation'), anticlockwise: coords('sRotatingGate_ArmPositionsAntiClockwiseRotation') },
+          // Las L1 y T1 son de 32×32 (sSpriteTemplate_RotatingGateRegular); el resto, de 64×64.
+          sprites: ['l1', 'l2', 'l3', 'l4', 't1', 't2', 't3', 't4'].map((n) => ({ sheet: `rotating_gates/${n}.png`, size: n === 'l1' || n === 't1' ? 32 : 64 })),
+          sound: 'se_rotating_gate',
+        };
+      })(),
       // sWeatherCycleRoute119 / 123 (field_weather_effect.c): el tiempo de cada etapa del ciclo diario.
       weatherCycles: Object.fromEntries(
         [...source.read('src/field_weather_effect.c').matchAll(/sWeatherCycle(\w+)\[WEATHER_CYCLE_LENGTH\]\s*=\s*\{([^}]*)\}/g)].map((m) => [

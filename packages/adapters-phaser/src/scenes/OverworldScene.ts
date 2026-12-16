@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { DecorationController, DecorationSpotRequest, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelearner } from './MenuScene';
 import {
@@ -130,6 +130,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private chars: CharacterIndex | null = null;
   /** Mapas conectados dibujados alrededor del actual (como el original, que los muestra). */
   private neighbors: Phaser.Tilemaps.Tilemap[] = [];
+  /** Puertas giratorias dibujadas (y el mapa al que pertenecen, para volver a dibujarlas tras un combate). */
+  private gates: { mapId: string; views: { x: number; y: number; sheet: string; size: number; orientation: number }[]; images: Phaser.GameObjects.Image[] } | null = null;
   /** El borde del layout repetido alrededor del mapa (debajo del mapa y de los conectados). */
   private borderMap: Phaser.Tilemaps.Tilemap | null = null;
   /** Zona por la que puede moverse la cámara: el mapa y sus conexiones. */
@@ -239,6 +241,15 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.placePlayer(state.position.toJSON(), state.facing);
     const covered = await this.drawNeighbors(map);
     this.drawBorder(map, tilesetInfo.name, imageKey, covered);
+    // Las puertas giratorias siguen ahí al volver a dibujar el mismo mapa (tras un combate).
+    if (this.gates) {
+      const views = this.gates.views;
+      if (this.gates.mapId === map.id) await this.showRotatingGates(views);
+      else {
+        for (const img of this.gates.images) img.destroy();
+        this.gates = null;
+      }
+    }
     this.setupCamera(map.data.width * TILE_SIZE, map.data.height * TILE_SIZE);
     this.applyFlash(map.data.flashLevel ?? 0, false);
     this.weather?.set(map.data.weather ?? 'none');
@@ -1018,6 +1029,32 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       await this.loadOnce(() => this.load.spritesheet(propTexture(id), info.sprite, { frameWidth: info.frameWidth, frameHeight: info.frameHeight })).catch(() => undefined);
     }
     return this.textures.exists(propTexture(id));
+  }
+
+  /** RotatingGate_CreateGate: cada puerta centrada en la esquina de su casilla, girada según su orientación. */
+  async showRotatingGates(gates: readonly RotatingGateView[]): Promise<void> {
+    const mapId = this.shownMap?.id;
+    if (!mapId) return;
+    for (const img of this.gates?.images ?? []) img.destroy();
+    await this.loadOnce(() => {
+      for (const g of gates) if (g.sheet && !this.textures.exists(`gate:${g.sheet}`)) this.load.image(`gate:${g.sheet}`, g.sheet);
+    }).catch(() => undefined);
+    const images = gates.map((g) =>
+      this.add.image(g.x * TILE_SIZE, g.y * TILE_SIZE, `gate:${g.sheet}`).setAngle(g.orientation * 90).setDepth(DEPTH.ground + 1),
+    );
+    this.gates = { mapId, views: gates.map((g) => ({ ...g })), images };
+  }
+
+  /** SpriteCallback_RotatingGate: 90° en un sentido (más deprisa corriendo o en bici). */
+  async rotateGate(index: number, rotation: 'clockwise' | 'anticlockwise', fast: boolean): Promise<void> {
+    const img = this.gates?.images[index];
+    const view = this.gates?.views[index];
+    if (!img || !view) return;
+    view.orientation = (view.orientation + (rotation === 'clockwise' ? 1 : 3)) % 4;
+    this.tweens.killTweensOf(img);
+    await new Promise<void>((resolve) => {
+      this.tweens.add({ targets: img, angle: img.angle + (rotation === 'clockwise' ? 90 : -90), duration: fast ? 133 : 266, onComplete: () => resolve() });
+    });
   }
 
   /** El PC de adornos (decoration.c): el menú encima del mapa. */

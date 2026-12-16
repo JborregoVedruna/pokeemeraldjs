@@ -9,3 +9,4 @@ export * from './FieldProps';
 export * from './FieldInteraction';
 export * from './TimeOfDay';
 export * from './Fishing';
+export * from './RotatingGates';

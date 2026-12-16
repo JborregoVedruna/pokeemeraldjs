@@ -272,13 +272,27 @@ export class ScriptRunner {
   private pendingCry: Promise<void> | null = null;
 
   /** Vuelve a sonar la música del mapa actual (al entrar en él o al acabar un combate). */
+  /** La música del sitio (GetCurrLocationDefaultMusic): la del mapa, salvo las de un lugar y las partidas en dos. */
+  private locationMusic(): string | null {
+    const map = this.session.currentMap;
+    const player = this.session.player;
+    if (!map) return null;
+    const field = this.config?.field;
+    const special = field?.locationMusic?.find((m) => m.maps.includes(map.id) && (player?.getVar(m.zeroVar) ?? 0) === 0);
+    if (special) return special.music;
+    const music = map.data.music ?? null;
+    const split = music ? field?.splitMusic?.[music] : undefined;
+    if (split && player) return player.position.x < split.x ? split.west : split.east;
+    return music;
+  }
+
   playMapMusic(): void {
     // Haciendo Surf suena su música en vez de la del mapa (como en el original).
     const mode = this.session.player?.data.movementMode;
     const surfMusic = mode === 'surf' ? this.config?.field.surfMusic : undefined;
     // En bici suena la música de la bici (Overworld_SetSavedMusic(MUS_CYCLING) de bike.c).
     const bikeMusic = mode && isOnBike(mode) ? this.config?.field.bikeMusic : undefined;
-    const music = surfMusic || bikeMusic || this.session.currentMap?.data.music;
+    const music = surfMusic || bikeMusic || this.locationMusic();
     if (music) this.audio.playMusic(music);
     else this.audio.stopMusic(500);
   }
@@ -313,6 +327,7 @@ export class ScriptRunner {
     this.session.crackedPending = [];
     this.session.holeWarp = null;
     this.session.bikeSpeed = 0;
+    if (this.session.rotatingGates?.mapId !== map.id) this.session.rotatingGates = null;
     // Mapas a oscuras: sin Destello, el máximo de oscuridad (SetDefaultFlashLevel de overworld.c).
     if (map.data.requiresFlash) this.session.flashLevel = config.field.flashFlag && arrived.hasFlag(config.field.flashFlag) ? 1 : config.field.darkFlashLevel;
     this.dailyEvents(config);
@@ -1154,6 +1169,19 @@ export class ScriptRunner {
         const to = effect.down ? cableCar.down : cableCar.up;
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'rotating_gate': {
+        // RotatingGate_InitPuzzle / _InitPuzzleAndGraphics (las puertas se dibujan aunque el script sea silencioso).
+        const cfg = (await this.gameConfig()).rotatingGates;
+        const mapId = this.session.requireMap().id;
+        const puzzle = cfg?.puzzles[mapId];
+        if (!cfg || !puzzle) return same;
+        if (!effect.show || this.session.rotatingGates?.mapId !== mapId) this.session.rotatingGates = { mapId, orientations: puzzle.map((g) => g.orientation) };
+        if (effect.show) {
+          const orientations = this.session.rotatingGates.orientations;
+          await this.presenter.showRotatingGates(puzzle.map((g, i) => ({ x: g.x, y: g.y, sheet: cfg.sprites[g.shape]?.sheet ?? '', size: cfg.sprites[g.shape]?.size ?? 32, orientation: orientations[i] ?? g.orientation })));
+        }
+        return same;
       }
       case 'party_has_type': {
         let found = false;

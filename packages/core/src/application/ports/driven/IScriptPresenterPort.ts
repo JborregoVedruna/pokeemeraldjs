@@ -179,6 +179,15 @@ export interface FlyMapRequest {
 /** El jugador o un objeto del mapa por su local id. */
 export type PresenterTarget = 'player' | number;
 
+/** Una puerta giratoria: su centro (esquina de casillas), su dibujo y su orientación (0..3, de 90° en 90°). */
+export interface RotatingGateView {
+  readonly x: number;
+  readonly y: number;
+  readonly sheet: string;
+  readonly size: number;
+  readonly orientation: number;
+}
+
 /** Una categoría del menú de adornos: su nombre, cuántos se tienen y caben, y si no se puede usar aquí. */
 export interface DecorationCategoryView {
   readonly id: string;
@@ -352,6 +361,10 @@ export interface IScriptPresenterPort {
    */
   pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null>;
   endDecorationSpot(): Promise<void>;
+  /** Dibuja las puertas giratorias del mapa (RotatingGate_InitPuzzleAndGraphics). */
+  showRotatingGates(gates: readonly RotatingGateView[]): Promise<void>;
+  /** Gira una puerta 90° (SpriteCallback_RotatingGate); `fast` al correr o en bici. */
+  rotateGate(index: number, rotation: 'clockwise' | 'anticlockwise', fast: boolean): Promise<void>;
   /** Baja el objeto `pixelsPerFrame` píxeles por fotograma hasta que llega a la altura del jugador. */
   descendObject(target: number, pixelsPerFrame: number): Promise<void>;
   /** Un sprite suelto cae por la pantalla y se deshace (el fósil de la Torre Espejismo). */

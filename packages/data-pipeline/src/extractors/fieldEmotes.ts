@@ -62,6 +62,15 @@ export const fieldEmotesExtractor: Extractor = {
       outputs.push(out);
       effects['sand_pillar'] = { sheet: 'field_effects/sand_pillar.png', frameWidth: 16, frameHeight: 32, durations: [6, 6, 6] };
     }
+    // Puertas giratorias (rotating_gate.c): un dibujo por forma, con la paleta OBJ_EVENT_PAL_TAG_NPC_1.
+    for (const n of ['l1', 'l2', 'l3', 'l4', 't1', 't2', 't3', 't4']) {
+      const file = join(root, 'graphics/rotating_gates', `${n}.png`);
+      if (!existsSync(file) || !existsSync(pal('npc_1'))) continue;
+      const img = spriteRgba(file, loadPalette(pal('npc_1')));
+      const out = join(ctx.assetsDir, 'rotating_gates', `${n}.png`);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    }
     const index = join(ctx.assetsDir, 'field_effects', 'index.json');
     writeJson(index, effects);
     outputs.push(index);

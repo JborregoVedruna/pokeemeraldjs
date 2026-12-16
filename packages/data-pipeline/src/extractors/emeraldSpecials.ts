@@ -36,6 +36,8 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   DoSecretBasePCTurnOffEffect: 'secret_base.pc_turn_off',
   ShowSecretBaseDecorationMenu: 'decoration.menu',
   InteractWithShieldOrTVDecoration: 'secret_base.shield_or_tv',
+  RotatingGate_InitPuzzle: 'rotating_gate.init',
+  RotatingGate_InitPuzzleAndGraphics: 'rotating_gate.show',
   CableCar: 'cable_car.ride',
   IsSelectedMonEgg: 'chosen_mon.is_egg',
   ShakeCamera: 'camera.shake',

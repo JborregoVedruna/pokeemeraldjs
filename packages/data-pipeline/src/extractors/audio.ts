@@ -71,6 +71,15 @@ export const audioExtractor: Extractor = {
         } else if (value && typeof value === 'object') for (const v of Object.values(value)) collect(v);
       };
       collect((config as { secretBases?: unknown }).secretBases);
+      collect((config as { rotatingGates?: unknown }).rotatingGates);
+      // Músicas partidas (MUS_ROUTE118): no son canciones, suenan sus dos mitades.
+      const split = (config as { field?: { splitMusic?: Record<string, { west: string; east: string }>; locationMusic?: { music: string }[] } }).field;
+      for (const [id, s] of Object.entries(split?.splitMusic ?? {})) {
+        wanted.delete(id);
+        wanted.add(s.west);
+        wanted.add(s.east);
+      }
+      for (const m of split?.locationMusic ?? []) wanted.add(m.music);
     }
     // Música y sonidos del comienzo (título, presentación de Birch, camión).
     const introFile = join(ctx.dataDir, 'intro.json');

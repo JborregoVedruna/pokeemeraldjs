@@ -1,4 +1,4 @@
-import type { DecorationController, DecorationSpotRequest, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -242,6 +242,14 @@ export class PhaserRenderer implements IRendererPort {
 
   async endDecorationSpot(): Promise<void> {
     await this.overworld()?.endDecorationSpot();
+  }
+
+  async showRotatingGates(gates: readonly RotatingGateView[]): Promise<void> {
+    await this.overworld()?.showRotatingGates(gates);
+  }
+
+  async rotateGate(index: number, rotation: 'clockwise' | 'anticlockwise', fast: boolean): Promise<void> {
+    await this.overworld()?.rotateGate(index, rotation, fast);
   }
 
   /** Mochila en modo venta. */

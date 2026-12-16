@@ -90,6 +90,10 @@ export interface FieldConfig {
   readonly pushSound: string;
   /** Música mientras se hace Surf y nivel de oscuridad de los mapas que piden Destello. */
   readonly surfMusic: string;
+  /** Música partida en dos (MUS_ROUTE118 de GetCurrLocationDefaultMusic): a la izquierda de `x`, `west`; si no, `east`. */
+  readonly splitMusic?: Readonly<Record<string, { readonly x: number; readonly west: string; readonly east: string }>>;
+  /** Música de un lugar mientras una variable vale 0 (IsInfiltratedWeatherInstitute de GetLocationMusic). */
+  readonly locationMusic?: readonly { readonly maps: readonly string[]; readonly zeroVar: string; readonly music: string }[];
   readonly darkFlashLevel: number;
   /** Destinos de Vuelo: nombre, flag de visitado y lugar de curación (HEAL_LOCATION_*) al que se llega. */
   readonly flyDestinations: readonly { readonly name: string; readonly section?: string; readonly visitedFlag: string; readonly healLocation: string; readonly femaleHealLocation?: string }[];
@@ -211,6 +215,8 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** Puertas giratorias (rotating_gate.c). */
+  readonly rotatingGates?: import('../world/RotatingGates').RotatingGatesConfig & { readonly sound?: string };
   /** Tiempo que cambia cada día (sWeatherCycleRoute119…): nombre del ciclo -> el tiempo de cada etapa. */
   readonly weatherCycles?: Readonly<Record<string, readonly string[]>>;
   readonly secretBases?: SecretBasesConfig;

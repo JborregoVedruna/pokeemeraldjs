@@ -1,3 +1,4 @@
+import { checkRotatingGates, rotateOrientation } from '../../domain/world/RotatingGates';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -70,6 +71,26 @@ export class MovePlayerUseCase {
     const pushable = field.strengthFlag && player.hasFlag(field.strengthFlag)
       ? objects.filter((e) => e.kind === 'npc' && field.pushableGraphics.includes(e.graphicsId)).map((e) => ({ localId: e.localId, at: TilePosition.fromJSON(e.at) }))
       : [];
+
+    // Puertas giratorias (CheckForRotatingGatePuzzleCollision): al empujar un brazo la puerta gira y se pasa; si no
+    // puede girar, la casilla está bloqueada. Solo al andar en la dirección a la que ya se mira.
+    const gates = this.session.rotatingGates;
+    const gateCfg = this.config.rotatingGates;
+    const puzzle = gates && gateCfg ? gateCfg.puzzles[gates.mapId] : undefined;
+    if (gates && gateCfg && puzzle && gates.mapId === map.id && player.facing === input.direction) {
+      const dest = player.position.step(input.direction);
+      const blockedAt = (x: number, y: number): boolean => {
+        const pos = TilePosition.of(x, y);
+        return !map.contains(pos) || map.tileAt(pos).collision === Collision.Blocked;
+      };
+      const check = checkRotatingGates(gateCfg, puzzle, gates.orientations, input.direction, dest.x, dest.y, blockedAt);
+      if (check.kind === 'blocked') occupied.push(dest);
+      else if (check.kind === 'rotate') {
+        gates.orientations[check.gate] = rotateOrientation(gates.orientations[check.gate] ?? 0, check.rotation);
+        if (gateCfg.sound) this.audio?.playSound(gateCfg.sound);
+        void this.renderer.rotateGate(check.gate, check.rotation, input.running || player.data.movementMode !== 'walk');
+      }
+    }
 
     const result = this.overworld.step(
       { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false },

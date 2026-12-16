@@ -3091,6 +3091,23 @@
     ],
     "pushSound": "se_m_strength",
     "surfMusic": "mus_surf",
+    "splitMusic": {
+      "mus_route118": {
+        "x": 24,
+        "west": "mus_route110",
+        "east": "mus_route119"
+      }
+    },
+    "locationMusic": [
+      {
+        "maps": [
+          "Route119_WeatherInstitute_1F",
+          "Route119_WeatherInstitute_2F"
+        ],
+        "zeroVar": "VAR_WEATHER_INSTITUTE_STATE",
+        "music": "mus_mt_chimney"
+      }
+    ],
     "darkFlashLevel": 8,
     "flyDestinations": [
       {
@@ -3226,6 +3243,429 @@
     "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
+  "rotatingGates": {
+    "puzzles": {
+      "FortreeCity_Gym": [
+        {
+          "x": 6,
+          "y": 7,
+          "shape": 5,
+          "orientation": 1
+        },
+        {
+          "x": 9,
+          "y": 15,
+          "shape": 5,
+          "orientation": 2
+        },
+        {
+          "x": 3,
+          "y": 19,
+          "shape": 5,
+          "orientation": 1
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "shape": 4,
+          "orientation": 1
+        },
+        {
+          "x": 9,
+          "y": 12,
+          "shape": 4,
+          "orientation": 0
+        },
+        {
+          "x": 6,
+          "y": 23,
+          "shape": 4,
+          "orientation": 0
+        },
+        {
+          "x": 12,
+          "y": 22,
+          "shape": 4,
+          "orientation": 0
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "shape": 3,
+          "orientation": 2
+        }
+      ],
+      "Route110_TrickHousePuzzle6": [
+        {
+          "x": 14,
+          "y": 5,
+          "shape": 4,
+          "orientation": 1
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "shape": 1,
+          "orientation": 2
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "shape": 3,
+          "orientation": 1
+        },
+        {
+          "x": 14,
+          "y": 8,
+          "shape": 4,
+          "orientation": 1
+        },
+        {
+          "x": 3,
+          "y": 10,
+          "shape": 2,
+          "orientation": 3
+        },
+        {
+          "x": 9,
+          "y": 14,
+          "shape": 0,
+          "orientation": 1
+        },
+        {
+          "x": 3,
+          "y": 15,
+          "shape": 6,
+          "orientation": 0
+        },
+        {
+          "x": 2,
+          "y": 17,
+          "shape": 1,
+          "orientation": 2
+        },
+        {
+          "x": 12,
+          "y": 18,
+          "shape": 6,
+          "orientation": 3
+        },
+        {
+          "x": 5,
+          "y": 18,
+          "shape": 3,
+          "orientation": 1
+        },
+        {
+          "x": 10,
+          "y": 19,
+          "shape": 2,
+          "orientation": 2
+        }
+      ]
+    },
+    "armLayout": [
+      [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ]
+    ],
+    "rotationInfo": {
+      "up": [
+        255,
+        255,
+        255,
+        255,
+        39,
+        38,
+        18,
+        19,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "down": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        23,
+        22,
+        34,
+        35,
+        255,
+        255,
+        255,
+        255
+      ],
+      "left": [
+        255,
+        17,
+        255,
+        255,
+        255,
+        16,
+        255,
+        255,
+        255,
+        36,
+        255,
+        255,
+        255,
+        37,
+        255,
+        255
+      ],
+      "right": [
+        255,
+        255,
+        33,
+        255,
+        255,
+        255,
+        32,
+        255,
+        255,
+        255,
+        20,
+        255,
+        255,
+        255,
+        21,
+        255
+      ]
+    },
+    "armPositions": {
+      "clockwise": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -2,
+          -1
+        ]
+      ],
+      "anticlockwise": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ]
+    },
+    "sprites": [
+      {
+        "sheet": "rotating_gates/l1.png",
+        "size": 32
+      },
+      {
+        "sheet": "rotating_gates/l2.png",
+        "size": 64
+      },
+      {
+        "sheet": "rotating_gates/l3.png",
+        "size": 64
+      },
+      {
+        "sheet": "rotating_gates/l4.png",
+        "size": 64
+      },
+      {
+        "sheet": "rotating_gates/t1.png",
+        "size": 32
+      },
+      {
+        "sheet": "rotating_gates/t2.png",
+        "size": 64
+      },
+      {
+        "sheet": "rotating_gates/t3.png",
+        "size": 64
+      },
+      {
+        "sheet": "rotating_gates/t4.png",
+        "size": 64
+      }
+    ],
+    "sound": "se_rotating_gate"
+  },
   "weatherCycles": {
     "route119_cycle": [
       "sunny",
@@ -3271,6 +3711,8 @@
       "DoSecretBasePCTurnOffEffect": "secret_base.pc_turn_off",
       "ShowSecretBaseDecorationMenu": "decoration.menu",
       "InteractWithShieldOrTVDecoration": "secret_base.shield_or_tv",
+      "RotatingGate_InitPuzzle": "rotating_gate.init",
+      "RotatingGate_InitPuzzleAndGraphics": "rotating_gate.show",
       "CableCar": "cable_car.ride",
       "IsSelectedMonEgg": "chosen_mon.is_egg",
       "ShakeCamera": "camera.shake",
