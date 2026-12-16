@@ -456,6 +456,13 @@ export const gameConfigExtractor: Extractor = {
       regionalDexSize: ctx.state.pokedex?.ratingMax ?? 0,
       // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
       pokedex: { regionalName: 'HOENN', regionalSize: ctx.state.pokedex?.regionalSize ?? 0, nationalSize: ctx.state.pokedex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
+      // sWeatherCycleRoute119 / 123 (field_weather_effect.c): el tiempo de cada etapa del ciclo diario.
+      weatherCycles: Object.fromEntries(
+        [...source.read('src/field_weather_effect.c').matchAll(/sWeatherCycle(\w+)\[WEATHER_CYCLE_LENGTH\]\s*=\s*\{([^}]*)\}/g)].map((m) => [
+          `${(m[1] ?? '').toLowerCase()}_cycle`,
+          [...(m[2] ?? '').matchAll(/WEATHER_(\w+)/g)].map((w) => (w[1] ?? '').toLowerCase()),
+        ]),
+      ),
       specials: {
         actions: EMERALD_SPECIAL_ACTIONS,
         ignored: [
@@ -501,6 +508,10 @@ export const gameConfigExtractor: Extractor = {
         },
         // Torre Espejismo (mirage_tower.c): aparece 1 de cada 2 veces (siempre con FLAG_FORCE_MIRAGE_TOWER_VISIBLE)
         // hasta que se coge el fósil.
+        // SetRoute119Weather / SetRoute123Weather (field_specials.c): el tiempo del ciclo de cada ruta.
+        weatherCycles: { SetRoute119Weather: 'route119_cycle', SetRoute123Weather: 'route123_cycle' },
+        // IsGrassTypeInParty: ¿hay un Pokémon (no huevo) de ese tipo en el equipo?
+        partyHasType: { IsGrassTypeInParty: 'grass' },
         randomFlags: {
           SetMirageTowerVisibility: { flag: 'FLAG_MIRAGE_TOWER_VISIBLE', chance: 2, forceFlag: 'FLAG_FORCE_MIRAGE_TOWER_VISIBLE', unlessVar: 'VAR_MIRAGE_TOWER_STATE' },
         },

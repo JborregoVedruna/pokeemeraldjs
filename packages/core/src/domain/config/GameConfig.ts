@@ -211,6 +211,8 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** Tiempo que cambia cada día (sWeatherCycleRoute119…): nombre del ciclo -> el tiempo de cada etapa. */
+  readonly weatherCycles?: Readonly<Record<string, readonly string[]>>;
   readonly secretBases?: SecretBasesConfig;
   /** Región del juego (condiciones IF_REGION de las evoluciones) y horas de cada parte del día. */
   readonly region: string;
@@ -400,6 +402,10 @@ export interface GameConfig {
      * quitan si `unlessVar` ya no vale 0 (el evento está hecho).
      */
     readonly randomFlags?: Readonly<Record<string, { readonly flag: string; readonly chance: number; readonly forceFlag?: string; readonly unlessVar?: string }>>;
+    /** Specials que ponen el tiempo de un ciclo (SetRoute119Weather -> route119_cycle). */
+    readonly weatherCycles?: Readonly<Record<string, string>>;
+    /** Specials que miran si hay un Pokémon de un tipo en el equipo (IsGrassTypeInParty -> grass): VAR_RESULT. */
+    readonly partyHasType?: Readonly<Record<string, string>>;
     /** Sacudidas de la pantalla con parámetros fijos (StartScreenShake de los derrumbes). */
     readonly cameraShakes?: Readonly<Record<string, { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }>>;
     /** Un objeto del mapa que baja (en píxeles por fotograma) hasta la altura del jugador (el jugador que cae con la torre). */

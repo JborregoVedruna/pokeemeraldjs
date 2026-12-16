@@ -345,6 +345,13 @@ export class ScriptRunner {
    * Sucesos diarios (DoDailyEvents de clock.c) al cambiar de día: se borran las flags
    * diarias, cambian las frases de moda y avanza el Pokérus.
    */
+  /** Un tiempo de ciclo (route119_cycle…) es el de la etapa de hoy (GetWeatherCycle… de field_weather_effect.c). */
+  private async resolveWeather(weather: string): Promise<string> {
+    const cycle = (await this.gameConfig()).weatherCycles?.[weather];
+    if (!cycle?.length) return weather;
+    return cycle[(this.session.requirePlayer().data.weatherCycleStage ?? 0) % cycle.length] ?? weather;
+  }
+
   private dailyEvents(config: GameConfig): void {
     const now = new Date(this.clock?.now() ?? Date.now());
     const today = Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
@@ -359,6 +366,9 @@ export class ScriptRunner {
     if (prefix) player = player.with({ flags: player.data.flags.filter((f) => !f.startsWith(prefix)) });
     if (player.data.trendyPhrases?.length) player = player.with({ trendyPhrases: updateTrendyPhrasesPerDay(player.data.trendyPhrases, days, this.random) });
     player = player.with({ party: pokerusDaysPassed(player.data.party, days), lastDailyUpdate: today });
+    // UpdateWeatherPerDay: la etapa de los ciclos de tiempo avanza un paso por día.
+    const cycleLength = Math.max(1, ...Object.values(config.weatherCycles ?? {}).map((c) => c.length));
+    player = player.with({ weatherCycleStage: ((player.data.weatherCycleStage ?? 0) + days) % cycleLength });
     // ResetMauvilleOldManFlag: el personaje que cambia de papel vuelve a cantar, enseñar, intercambiar o grabar.
     if (player.data.rotatingNpc) player = player.with({ rotatingNpc: resetRotatingNpcDaily(player.data.rotatingNpc) });
     this.session.player = this.tv.daily(player, days);
@@ -1004,7 +1014,7 @@ export class ScriptRunner {
         return same;
       }
       case 'weather':
-        if (effect.action === 'set') this.session.queuedWeather = effect.weather;
+        if (effect.action === 'set') this.session.queuedWeather = effect.weather ? await this.resolveWeather(effect.weather) : effect.weather;
         else if (effect.action === 'reset') this.session.queuedWeather = this.session.requireMap().data.weather ?? 'none';
         else {
           this.session.weather = this.session.queuedWeather ?? this.session.weather;
@@ -1144,6 +1154,16 @@ export class ScriptRunner {
         const to = effect.down ? cableCar.down : cableCar.up;
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'party_has_type': {
+        let found = false;
+        for (const mon of this.session.requirePlayer().data.party) {
+          if (mon.isEgg) continue;
+          const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
+          if (species?.types.some((t) => t === effect.type)) found = true;
+        }
+        const patched = (await this.engineReady()).patch(run, { temps: { ...run.temps, VAR_RESULT: found ? 1 : 0 } });
+        return { ...same, run: patched };
       }
       case 'random_result': {
         const patched = (await this.engineReady()).patch(run, { temps: { ...run.temps, VAR_RESULT: this.random.nextInt(effect.max) } });

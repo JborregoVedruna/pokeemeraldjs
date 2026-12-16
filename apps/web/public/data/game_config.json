@@ -3219,12 +3219,26 @@
       }
     }
   },
-  "regionalDexSize": 212,
+  "regionalDexSize": 0,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 214,
-    "nationalSize": 1025,
+    "regionalSize": 0,
+    "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
+  },
+  "weatherCycles": {
+    "route119_cycle": [
+      "sunny",
+      "rain",
+      "rain_thunderstorm",
+      "rain"
+    ],
+    "route123_cycle": [
+      "sunny",
+      "sunny",
+      "rain",
+      "sunny"
+    ]
   },
   "specials": {
     "actions": {
@@ -3455,6 +3469,13 @@
           }
         ]
       }
+    },
+    "weatherCycles": {
+      "SetRoute119Weather": "route119_cycle",
+      "SetRoute123Weather": "route123_cycle"
+    },
+    "partyHasType": {
+      "IsGrassTypeInParty": "grass"
     },
     "randomFlags": {
       "SetMirageTowerVisibility": {

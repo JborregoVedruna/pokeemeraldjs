@@ -182,6 +182,8 @@ export type ScriptEffect =
   | { readonly kind: 'interviewers'; readonly action: SpecialAction; readonly resultVar: string }
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
+  /** ¿Hay en el equipo un Pokémon (no huevo) de ese tipo? VAR_RESULT. */
+  | { readonly kind: 'party_has_type'; readonly type: string }
   /** `random N`: VAR_RESULT al azar entre 0 y N-1 (lo pone el runner con su azar). */
   | { readonly kind: 'random_result'; readonly max: number }
   /** Recordador de Movimientos: ¿hay algo que recordar? (query) o enseñar uno (teach); VAR_RESULT = sí/no. */
@@ -860,6 +862,10 @@ export class ScriptEngine {
               const { dx, dy } = frontOffset(player.facing);
               return finish({ kind: 'set_metatiles', tiles: [{ x: player.position.x + dx, y: player.position.y + dy, metatile, impassable: true }], sound: null });
             }
+            const cycle = specials.weatherCycles?.[a0];
+            if (cycle) return finish({ kind: 'weather', action: 'set', weather: cycle });
+            const hasType = specials.partyHasType?.[a0];
+            if (hasType) return finish({ kind: 'party_has_type', type: hasType });
             const random = specials.randomFlags?.[a0];
             if (random) {
               if (random.unlessVar && value(random.unlessVar) !== 0) {

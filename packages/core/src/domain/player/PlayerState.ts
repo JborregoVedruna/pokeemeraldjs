@@ -82,6 +82,8 @@ export interface PlayerStateData {
   readonly tv?: { readonly shows?: readonly TvShow[] };
   /** Último día (desde 1970) en que se aplicaron los sucesos diarios. */
   readonly lastDailyUpdate?: number;
+  /** gSaveBlock1Ptr->weatherCycleStage: avanza uno por día (UpdateWeatherPerDay) y elige el tiempo de los ciclos. */
+  readonly weatherCycleStage?: number;
   /** El personaje que cambia de papel (`RotatingNpc`). */
   readonly rotatingNpc?: RotatingNpcState;
   /** Destino de los warps MAP_DYNAMIC (setdynamicwarp): mapa (MAP_*) y warp o casilla. */

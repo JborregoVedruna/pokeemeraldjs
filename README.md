@@ -1132,6 +1132,12 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   Los `special` que faltan están en `specialsCoverage.test.ts` por fase y tanda (los de concursos, licuadora y la dama
   de concursos a la FASE 20; el S.S. Tidal, el diploma y el tiempo anormal a la FASE 22; los de cable a la FASE
   MULTIJUGADOR). Nuevo comando `random` (VAR_RESULT al azar). Partida `18-route118`.
+- **Tanda 2 (Rutas 118–123 e Instituto Meteorológico)**: tiempo que cambia cada día en las Rutas 119 y 123
+  (`GameConfig.weatherCycles` sacado de `sWeatherCycleRoute119/123`, `weatherCycleStage` que avanza con los días como
+  `UpdateWeatherPerDay`, y los `special` en la tabla `specials.weatherCycles`); `IsGrassTypeInParty` con la tabla genérica
+  `specials.partyHasType` (la chica de la MT Gigadrenado de la Ruta 123). Los Kecleon invisibles de las Rutas 119 y 120
+  (Detector Devon), el Instituto Meteorológico (Castform), la Losa Ardiente y el rival de la Ruta 119 funcionan con lo
+  que ya había (objetos invisibles, `set_visible`, `ON_RESUME` tras el combate).
 
 ## Bases secretas (FASE 17) — hecha
 
