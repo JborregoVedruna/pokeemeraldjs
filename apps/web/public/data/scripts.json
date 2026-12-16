@@ -25923,7 +25923,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "DEPT_STORE_FLOORNUM_1F"
+            4
           ]
         },
         {
@@ -25938,7 +25938,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_1F",
+            4,
             "LilycoveCity_DepartmentStoreElevator_EventScript_ExitFloorSelect"
           ]
         },
@@ -25952,7 +25952,7 @@
           "op": "setvar",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_1F"
+            4
           ]
         },
         {
@@ -26022,7 +26022,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "DEPT_STORE_FLOORNUM_2F"
+            5
           ]
         },
         {
@@ -26037,7 +26037,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_2F",
+            5,
             "LilycoveCity_DepartmentStoreElevator_EventScript_ExitFloorSelect"
           ]
         },
@@ -26051,7 +26051,7 @@
           "op": "setvar",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_2F"
+            5
           ]
         },
         {
@@ -26073,7 +26073,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "DEPT_STORE_FLOORNUM_3F"
+            6
           ]
         },
         {
@@ -26088,7 +26088,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_3F",
+            6,
             "LilycoveCity_DepartmentStoreElevator_EventScript_ExitFloorSelect"
           ]
         },
@@ -26102,7 +26102,7 @@
           "op": "setvar",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_3F"
+            6
           ]
         },
         {
@@ -26124,7 +26124,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "DEPT_STORE_FLOORNUM_4F"
+            7
           ]
         },
         {
@@ -26139,7 +26139,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_4F",
+            7,
             "LilycoveCity_DepartmentStoreElevator_EventScript_ExitFloorSelect"
           ]
         },
@@ -26153,7 +26153,7 @@
           "op": "setvar",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_4F"
+            7
           ]
         },
         {
@@ -26175,7 +26175,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "DEPT_STORE_FLOORNUM_5F"
+            8
           ]
         },
         {
@@ -26190,7 +26190,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_5F",
+            8,
             "LilycoveCity_DepartmentStoreElevator_EventScript_ExitFloorSelect"
           ]
         },
@@ -26204,7 +26204,7 @@
           "op": "setvar",
           "args": [
             "VAR_DEPT_STORE_FLOOR",
-            "DEPT_STORE_FLOORNUM_5F"
+            8
           ]
         },
         {

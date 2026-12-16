@@ -14,10 +14,8 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // 5) Lilycove: grandes almacenes (ascensor y lotería), Olvida-movimientos, club de fans y sus entrevistas de TV, y la
   // dama de Lilycove (concurso de preguntas y favores; la de concursos es de la FASE 20).
   'FASE 18': [
-    'CloseDeptStoreElevatorWindow', 'GetDeptStoreDefaultFloorChoice', 'MoveElevator', 'SetDeptStoreFloor', 'ShowDeptStoreElevatorFloorSelect',
     'BufferLottoTicketNumber', 'DoLotteryCornerComputerEffect', 'EndLotteryCornerComputerEffect', 'PickLotteryCornerTicket',
     'RetrieveLotteryNumber', 'TryPutLotteryWinnerReportOnAir', 'GetPlayerTrainerIdOnesDigit', 'ScriptCheckFreePokemonStorageSpace',
-    'BufferMoveDeleterNicknameAndMove', 'GetNumMovesSelectedMonHas', 'IsLastMonThatKnowsSurf', 'MoveDeleterChooseMoveToForget', 'MoveDeleterForgetMove',
     'InterviewAfter', 'InterviewBefore', 'BufferFanClubTrainerName', 'GetNumFansOfPlayerInTrainerFanClub', 'IsFanClubMemberFanOfPlayer',
     'PutFanClubSpecialOnTheAir', 'ShouldHideFanClubInterviewer', 'TryLoseFansFromPlayTime', 'TryPutTrainerFanClubOnAir',
     'Script_GetLilycoveLadyId', 'SetLilycoveLadyGfx',
@@ -82,7 +80,7 @@ describe('cobertura de los special de los scripts', () => {
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
     sp.mapLocalIds, sp.constantResults ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
-    sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
+    sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];
   const pending = new Set(Object.values(PENDING).flat());

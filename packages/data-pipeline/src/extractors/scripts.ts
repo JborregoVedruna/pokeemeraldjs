@@ -41,6 +41,8 @@ export const scriptsExtractor: Extractor = {
     // Enumeraciones usadas como valores en comparaciones (PC_LOCATION_*).
     for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'PC_LOCATION_OTHER')) defines.set(k, String(v));
     for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'SCROLL_MULTI_NONE')) defines.set(k, String(v));
+    // Plantas de los grandes almacenes de Lilycove (VAR_DEPT_STORE_FLOOR, enum DeptStoreFloorNumber).
+    for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'DEPT_STORE_FLOORNUM_B4F')) defines.set(k, String(v));
     // Intercambios dentro del juego (INGAME_TRADE_*) y modos de chooseboxmon (SELECT_PC_MON_*).
     for (const [k, v] of source.enumValues(source.read('include/constants/trade.h'), 'INGAME_TRADE_SEEDOT')) defines.set(k, String(v));
     for (const [k, v] of source.enumValues(source.read('include/constants/party_menu.h'), 'SELECT_PC_MON_NORMAL')) defines.set(k, String(v));

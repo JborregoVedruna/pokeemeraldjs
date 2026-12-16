@@ -1170,6 +1170,52 @@ export class ScriptRunner {
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
       }
+      case 'move_deleter': {
+        const index = run.temps['VAR_0x8004'] ?? 0;
+        const slot = run.temps['VAR_0x8005'] ?? 0;
+        const player = this.session.requirePlayer();
+        const mon = player.data.party[index];
+        const engine = await this.engineReady();
+        if (!mon) return same;
+        const setResult = (value: number): ScriptRun => engine.patch(run, { temps: { ...run.temps, VAR_RESULT: value } });
+        switch (effect.action) {
+          case 'move_deleter.count':
+            return { ...same, run: setResult(mon.moves.length) };
+          case 'move_deleter.choose': {
+            // MoveDeleterChooseMoveToForget: la ficha en modo elegir movimiento (sin movimiento nuevo); B = MAX_MON_MOVES.
+            if (opts.silent) return same;
+            if (messageOpen) await this.presenter.closeMessage();
+            const chosen = await this.presenter.chooseMoveToForget({ mon, moveId: '' as MoveId, unforgettable: [] });
+            const value = chosen >= 0 && chosen < mon.moves.length ? chosen : 4;
+            return { run: engine.patch(run, { temps: { ...run.temps, VAR_0x8005: value } }), pendingMoves: [], messageOpen: false };
+          }
+          case 'move_deleter.buffer': {
+            const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
+            const moveId = mon.moves[slot]?.moveId;
+            const move = moveId ? await this.repository.getMove(moveId).catch(() => null) : null;
+            const strVars = [...run.strVars];
+            strVars[0] = mon.nickname ?? species?.name.toUpperCase() ?? String(mon.speciesId);
+            strVars[1] = move?.name ?? '';
+            return { ...same, run: engine.patch(run, { strVars }) };
+          }
+          case 'move_deleter.last_surf': {
+            // IsLastMonThatKnowsSurf: Surf no se puede borrar si nadie más del equipo ni del PC lo sabe.
+            const surf = (await this.gameConfig()).fieldMoves['FIELD_MOVE_SURF']?.move ?? 'surf';
+            if (String(mon.moves[slot]?.moveId) !== surf) return { ...same, run: setResult(0) };
+            const knows = (p: PokemonData | null | undefined): boolean => !!p && p.moves.some((m) => String(m.moveId) === surf);
+            const others = player.data.party.some((p, i) => i !== index && knows(p)) || player.data.boxes.some((box) => box.some(knows));
+            return { ...same, run: setResult(others ? 0 : 1) };
+          }
+          case 'move_deleter.forget': {
+            const moves = mon.moves.filter((_, i) => i !== slot);
+            const updated = player.withParty(player.data.party.map((p, i) => PokemonInstance.create(i === index ? { ...p, moves } : p)));
+            if (updated.ok) this.session.player = updated.value;
+            return same;
+          }
+          default:
+            return same;
+        }
+      }
       case 'rotating_gate': {
         // RotatingGate_InitPuzzle / _InitPuzzleAndGraphics (las puertas se dibujan aunque el script sea silencioso).
         const cfg = (await this.gameConfig()).rotatingGates;

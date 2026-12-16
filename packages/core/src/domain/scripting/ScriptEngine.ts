@@ -182,6 +182,8 @@ export type ScriptEffect =
   | { readonly kind: 'interviewers'; readonly action: SpecialAction; readonly resultVar: string }
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
+  /** El Olvida-movimientos (party_menu.c): con el Pokémon de VAR_0x8004 y el hueco de VAR_0x8005. */
+  | { readonly kind: 'move_deleter'; readonly action: SpecialAction }
   /** Puertas giratorias: preparar el puzle del mapa o dibujarlo. */
   | { readonly kind: 'rotating_gate'; readonly show: boolean }
   /** ¿Hay en el equipo un Pokémon (no huevo) de ese tipo? VAR_RESULT. */
@@ -866,6 +868,16 @@ export class ScriptEngine {
             }
             const cycle = specials.weatherCycles?.[a0];
             if (cycle) return finish({ kind: 'weather', action: 'set', weather: cycle });
+            const warpVar = specials.dynamicWarpVars?.[a0];
+            if (warpVar) {
+              const target = player.data.dynamicWarp?.mapConstant;
+              const v = target !== undefined ? warpVar.values[target] : undefined;
+              if (v !== undefined) {
+                if (isTempVar(warpVar.variable)) temps[warpVar.variable] = v;
+                else player = player.setVar(warpVar.variable, v);
+              }
+              continue;
+            }
             const hasType = specials.partyHasType?.[a0];
             if (hasType) return finish({ kind: 'party_has_type', type: hasType });
             const random = specials.randomFlags?.[a0];
@@ -956,6 +968,7 @@ export class ScriptEngine {
             continue;
           }
           if (action === 'clock.view' || action === 'clock.set') return finish({ kind: 'wall_clock', set: action === 'clock.set' });
+          if (String(action ?? '').startsWith('move_deleter.')) return finish({ kind: 'move_deleter', action: action as unknown as SpecialAction });
           if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
           if (isSecretBaseAction(action)) return finish({ kind: 'secret_base', action, resultVar: null });
           if (action === 'rotating_gate.init' || action === 'rotating_gate.show') return finish({ kind: 'rotating_gate', show: action === 'rotating_gate.show' });

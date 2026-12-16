@@ -412,6 +412,8 @@ export interface GameConfig {
     readonly weatherCycles?: Readonly<Record<string, string>>;
     /** Specials que miran si hay un Pokémon de un tipo en el equipo (IsGrassTypeInParty -> grass): VAR_RESULT. */
     readonly partyHasType?: Readonly<Record<string, string>>;
+    /** Specials que ponen una variable según el destino del warp dinámico (SetDeptStoreFloor…). */
+    readonly dynamicWarpVars?: Readonly<Record<string, { readonly variable: string; readonly values: Readonly<Record<string, number>> }>>;
     /** Sacudidas de la pantalla con parámetros fijos (StartScreenShake de los derrumbes). */
     readonly cameraShakes?: Readonly<Record<string, { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }>>;
     /** Un objeto del mapa que baja (en píxeles por fotograma) hasta la altura del jugador (el jugador que cae con la torre). */

@@ -3712,6 +3712,11 @@
       "ShowSecretBaseDecorationMenu": "decoration.menu",
       "InteractWithShieldOrTVDecoration": "secret_base.shield_or_tv",
       "RotatingGate_InitPuzzle": "rotating_gate.init",
+      "GetNumMovesSelectedMonHas": "move_deleter.count",
+      "MoveDeleterChooseMoveToForget": "move_deleter.choose",
+      "BufferMoveDeleterNicknameAndMove": "move_deleter.buffer",
+      "IsLastMonThatKnowsSurf": "move_deleter.last_surf",
+      "MoveDeleterForgetMove": "move_deleter.forget",
       "RotatingGate_InitPuzzleAndGraphics": "rotating_gate.show",
       "CableCar": "cable_car.ride",
       "IsSelectedMonEgg": "chosen_mon.is_egg",
@@ -3844,7 +3849,9 @@
       "CheckInteractedWithFriendsSandOrnament",
       "CheckInteractedWithFriendsFurnitureBottom",
       "CheckInteractedWithFriendsFurnitureMiddle",
-      "CheckInteractedWithFriendsFurnitureTop"
+      "CheckInteractedWithFriendsFurnitureTop",
+      "ShowDeptStoreElevatorFloorSelect",
+      "CloseDeptStoreElevatorWindow"
     ],
     "genderedStrings": {
       "GetRivalSonDaughterString": {
@@ -3919,6 +3926,29 @@
     "partyHasType": {
       "IsGrassTypeInParty": "grass"
     },
+    "dynamicWarpVars": {
+      "SetDeptStoreFloor": {
+        "variable": "VAR_DEPT_STORE_FLOOR",
+        "values": {
+          "LilycoveCity_DepartmentStore_1F": 4,
+          "LilycoveCity_DepartmentStore_2F": 5,
+          "LilycoveCity_DepartmentStore_3F": 6,
+          "LilycoveCity_DepartmentStore_4F": 7,
+          "LilycoveCity_DepartmentStore_5F": 8,
+          "LilycoveCity_DepartmentStoreRooftop": 15
+        }
+      },
+      "GetDeptStoreDefaultFloorChoice": {
+        "variable": "VAR_RESULT",
+        "values": {
+          "LilycoveCity_DepartmentStore_5F": 0,
+          "LilycoveCity_DepartmentStore_4F": 1,
+          "LilycoveCity_DepartmentStore_3F": 2,
+          "LilycoveCity_DepartmentStore_2F": 3,
+          "LilycoveCity_DepartmentStore_1F": 4
+        }
+      }
+    },
     "randomFlags": {
       "SetMirageTowerVisibility": {
         "flag": "FLAG_MIRAGE_TOWER_VISIBLE",
@@ -3937,6 +3967,12 @@
       "DoMirageTowerCeilingCrumble": {
         "vertical": 1,
         "horizontal": 2,
+        "shakes": 16,
+        "delay": 3
+      },
+      "MoveElevator": {
+        "vertical": 1,
+        "horizontal": 0,
         "shakes": 16,
         "delay": 3
       }

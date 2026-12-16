@@ -519,6 +519,8 @@ export const gameConfigExtractor: Extractor = {
           'CheckInteractedWithFriendsDollDecor', 'CheckInteractedWithFriendsCushionDecor', 'CheckInteractedWithFriendsPosterDecor',
           'CheckInteractedWithFriendsSandOrnament', 'CheckInteractedWithFriendsFurnitureBottom', 'CheckInteractedWithFriendsFurnitureMiddle',
           'CheckInteractedWithFriendsFurnitureTop',
+          // La ventanita con la planta actual del ascensor de Lilycove (la planta se elige en el menú igualmente).
+          'ShowDeptStoreElevatorFloorSelect', 'CloseDeptStoreElevatorWindow',
         ],
         genderedStrings: {
           GetRivalSonDaughterString: { strVar: 0, male: 'daughter', female: 'son' },
@@ -548,6 +550,12 @@ export const gameConfigExtractor: Extractor = {
         weatherCycles: { SetRoute119Weather: 'route119_cycle', SetRoute123Weather: 'route123_cycle' },
         // IsGrassTypeInParty: ¿hay un Pokémon (no huevo) de ese tipo en el equipo?
         partyHasType: { IsGrassTypeInParty: 'grass' },
+        // SetDeptStoreFloor / GetDeptStoreDefaultFloorChoice: la planta (enum DeptStoreFloorNumber) y la opción del menú
+        // del ascensor según el destino del warp dinámico.
+        dynamicWarpVars: {
+          SetDeptStoreFloor: { variable: 'VAR_DEPT_STORE_FLOOR', values: { LilycoveCity_DepartmentStore_1F: 4, LilycoveCity_DepartmentStore_2F: 5, LilycoveCity_DepartmentStore_3F: 6, LilycoveCity_DepartmentStore_4F: 7, LilycoveCity_DepartmentStore_5F: 8, LilycoveCity_DepartmentStoreRooftop: 15 } },
+          GetDeptStoreDefaultFloorChoice: { variable: 'VAR_RESULT', values: { LilycoveCity_DepartmentStore_5F: 0, LilycoveCity_DepartmentStore_4F: 1, LilycoveCity_DepartmentStore_3F: 2, LilycoveCity_DepartmentStore_2F: 3, LilycoveCity_DepartmentStore_1F: 4 } },
+        },
         randomFlags: {
           SetMirageTowerVisibility: { flag: 'FLAG_MIRAGE_TOWER_VISIBLE', chance: 2, forceFlag: 'FLAG_FORCE_MIRAGE_TOWER_VISIBLE', unlessVar: 'VAR_MIRAGE_TOWER_STATE' },
         },
@@ -555,6 +563,8 @@ export const gameConfigExtractor: Extractor = {
         cameraShakes: {
           StartMirageTowerShake: { vertical: 2, horizontal: 2, shakes: 24, delay: 2 },
           DoMirageTowerCeilingCrumble: { vertical: 1, horizontal: 2, shakes: 16, delay: 3 },
+          // MoveElevator (field_specials.c): el ascensor de los grandes almacenes de Lilycove tiembla mientras sube o baja.
+          MoveElevator: { vertical: 1, horizontal: 0, shakes: 16, delay: 3 },
         },
         // PlayerDescendMirageTower: la copia del jugador baja 4 píxeles por fotograma hasta donde está el jugador.
         objectDescents: {
