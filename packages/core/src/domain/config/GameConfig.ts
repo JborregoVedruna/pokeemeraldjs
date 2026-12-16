@@ -215,6 +215,13 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** La dama de Lilycove (lilycove_lady.c): gráfico por tipo, umbral de regalos, favores y preguntas. */
+  readonly lilycoveLady?: {
+    readonly gfx: readonly number[];
+    readonly threshold: number;
+    readonly favors: readonly { readonly request: string; readonly items: readonly string[]; readonly prize: string }[];
+    readonly quiz: readonly { readonly question: readonly number[]; readonly answer: number; readonly prize: string }[];
+  };
   /** Ascensor de los grandes almacenes (MoveElevator, ShowDeptStoreElevatorFloorSelect). */
   readonly elevator?: {
     readonly tripLength: readonly number[];

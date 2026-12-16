@@ -1077,6 +1077,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
   }
 
+  /** La mochila del original en modo dama de Lilycove. */
+  async chooseBagItem(mode: 'favor_lady' | 'quiz_lady'): Promise<string | null> {
+    return (await openMenu(this.game, { kind: 'ladyBag', mode })) as string | null;
+  }
+
   /** El PC de adornos (decoration.c): el menú encima del mapa. */
   async runDecorationMenu(controller: DecorationController): Promise<void> {
     await openMenu(this.game, { kind: 'decoration', controller });

@@ -113,6 +113,7 @@ const noopRenderer: IRendererPort = {
   rotateGate: async () => {},
   showTextWindow: async () => {},
   closeTextWindow: async () => {},
+  chooseBagItem: async () => null,
 };
 /** Registro de lo que ha sonado. */
 const heard: string[] = [];

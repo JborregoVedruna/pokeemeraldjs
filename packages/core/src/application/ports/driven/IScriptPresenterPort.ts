@@ -51,6 +51,12 @@ export interface EasyChatRequest {
   /** Frase inicial (un número de palabra por hueco). */
   readonly words: readonly number[];
   readonly groups: readonly EasyChatGroup[];
+  /**
+   * Concurso de preguntas de la dama de Lilycove (EASY_CHAT_TYPE_QUIZ_*): 'take' enseña la pregunta fija y deja
+   * escribir la respuesta (una palabra: `words`); 'make' deja escribir la pregunta y la respuesta (`words` = pregunta
+   * + respuesta) y no acepta sin las dos (con los avisos "Create a quiz!" / "Select the answer!").
+   */
+  readonly quiz?: { readonly mode: 'take' | 'make'; readonly question: readonly number[]; readonly createText: string; readonly selectAnswerText: string };
 }
 
 /** Fila de una lista (tienda, PC…): texto, columna derecha (precio, cantidad) y descripción. */
@@ -361,6 +367,8 @@ export interface IScriptPresenterPort {
    */
   pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null>;
   endDecorationSpot(): Promise<void>;
+  /** La mochila para darle o enseñarle un objeto a la dama de Lilycove (ITEMMENULOCATION_FAVOR_LADY / _QUIZ_LADY). */
+  chooseBagItem(mode: 'favor_lady' | 'quiz_lady'): Promise<string | null>;
   /** Una ventana con marco y líneas de texto centradas (la planta del ascensor…), hasta `closeTextWindow`. */
   showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number }[]): Promise<void>;
   closeTextWindow(): Promise<void>;

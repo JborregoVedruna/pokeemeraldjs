@@ -3,6 +3,7 @@ import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
 import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type MetatileRemap } from '../../domain/config/GameConfig';
 import { text, textPages } from '../../shared/Texts';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
+import { LilycoveLadyService } from '../lilycove/LilycoveLadyService';
 import { BerryService } from '../berries/BerryService';
 import { EasyChatFlow } from '../easychat/EasyChatFlow';
 import { RotatingNpcService } from '../npc/RotatingNpcService';
@@ -109,6 +110,7 @@ export class ScriptRunner {
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
+    this.lilycoveLady = new LilycoveLadyService(session, repository, presenter, random, (id) => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0);
     this.secretBases = new SecretBaseService(session, repository, presenter, audio, {
       warp: (mapId, warpId, x, y) => this.warp(mapId, warpId, x, y),
       showFieldMoveMon: async (slot) => {
@@ -120,6 +122,9 @@ export class ScriptRunner {
       },
     });
   }
+
+  /** La dama de Lilycove. */
+  private readonly lilycoveLady: LilycoveLadyService;
 
   /** Bases secretas. */
   private readonly secretBases: SecretBaseService;
@@ -1299,6 +1304,20 @@ export class ScriptRunner {
         const to = effect.down ? cableCar.down : cableCar.up;
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
+      }
+      case 'lilycove_lady': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        // Las pantallas (mochila, preguntas) cierran antes el mensaje.
+        if (messageOpen && /open_bag|show_question|get_answer|set_custom/.test(effect.action)) await this.presenter.closeMessage();
+        await this.load();
+        const outcome = await this.lilycoveLady.run(effect.action, run.temps, run.selectedItem, effect.resultVar);
+        const patched = (await this.engineReady()).patch(run, {
+          temps: { ...run.temps, ...outcome.temps },
+          strVars: outcome.strVars,
+          ...(outcome.selectedItem !== undefined ? { selectedItem: outcome.selectedItem } : {}),
+        });
+        return { run: patched, pendingMoves: [], messageOpen: /open_bag|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
       case 'field_special':
         return { ...same, run: await this.fieldSpecial(effect.action, run, opts.silent ?? false) };

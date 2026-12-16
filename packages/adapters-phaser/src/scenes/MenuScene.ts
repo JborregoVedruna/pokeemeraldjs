@@ -8,7 +8,7 @@ import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
 import { runEasyChat } from '../menus/EasyChatScreen';
-import { chooseBattleItem, runMartSell } from '../menus/BagScreen';
+import { chooseBattleItem, chooseLadyItem, runMartSell } from '../menus/BagScreen';
 import { chooseHalfParty, choosePartyInBattle, type BattlePartyRequest } from '../menus/PartyScreen';
 import { runShopBuy } from '../menus/ShopBuyScreen';
 import { runStorage } from '../menus/StorageScreen';
@@ -35,6 +35,8 @@ export type MenuRequest =
   | { readonly kind: 'martSell'; readonly controller: MartSellController }
   | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
   | { readonly kind: 'battleBag' }
+  /** La mochila para la dama de Lilycove: el objeto elegido o null. */
+  | { readonly kind: 'ladyBag'; readonly mode: 'favor_lady' | 'quiz_lady' }
   | { readonly kind: 'storage'; readonly controller: StorageController }
   /** El PC de adornos (decoration.c). */
   | { readonly kind: 'decoration'; readonly controller: DecorationController }
@@ -57,7 +59,7 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
         ? number
         : R extends { kind: 'battleParty' }
           ? number
-          : R extends { kind: 'battleBag' }
+          : R extends { kind: 'battleBag' | 'ladyBag' }
             ? string | null
             : R extends { kind: 'forgetMove' }
               ? number
@@ -207,6 +209,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'battleBag':
           result = await chooseBattleItem(ctx, battleBagCursor);
+          break;
+        case 'ladyBag':
+          result = await chooseLadyItem(ctx, this.request.mode);
           break;
         case 'storage':
           await runStorage(ctx, this.request.controller);

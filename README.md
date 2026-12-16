@@ -1123,7 +1123,7 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
 
-## Historia III: hasta la 6ª medalla (FASE 18) — en curso
+## Historia III: hasta la 6ª medalla (FASE 18) — hecha
 
 - **Tanda 1 (mapas y datos)**: 64 mapas nuevos en `INITIAL_SCOPE`: Rutas 118–123 (la 122 para llegar al Monte Pírico
   surfeando y la 123 que la une con la 118, con la casa del Maestro de Bayas), Instituto Meteorológico, Losa Ardiente,
@@ -1153,8 +1153,19 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `bufferstdstring` (los textos de `gStdStrings`), el último dígito del ID (las bayas de la Ruta 120) y el club de fans
   (`GameConfig.fanClub`: quién es fan, cuántos hay, perderlos con el tiempo y de quién hablan los demás). **Falta**: las
   entrevistas de TV (`InterviewBefore/After`, el reportero del club de fans de Slateport y el de Lilycove tras la Liga)
-  y la dama de Lilycove (preguntas y favores); siguen en `specialsCoverage.test.ts` como pendientes de la FASE 18.
-  Ignorados a propósito: la ventanita "planta actual" del ascensor y el parpadeo del ordenador de la lotería.
+  y la dama de Lilycove: hechas después (ver abajo).
+- **Entrevistas de la tele** (`InterviewBefore/After`): el reportero del club de fans de Slateport (carta al club u
+  opiniones, según el mote) y el del museo (lo que pasó hace poco) graban un programa con la frase del jugador
+  (`session.interviewDraft`, pantallas de frases `EASY_CHAT_TYPE_INTERVIEW` y `_FAN_CLUB`), y sus guiones salen en la tele
+  con el mismo azar que el original. El especial del club de fans de Lilycove y el programa del club pasan por los
+  registros de cable (FASE MULTIJUGADOR), como en el original.
+- **La dama de Lilycove** (`LilycoveLadyService`, `GameConfig.lilycoveLady`): su tipo sale del ID del jugador; la de
+  favores pide un objeto de un tipo (la mochila en modo dama: DAR) y al quinto (o con el mejor) da su premio; la de
+  preguntas hace las suyas o las del jugador (la pantalla de frases en modo pregunta: la pregunta fija y el hueco de la
+  respuesta, o escribir pregunta y respuesta con los avisos del original; la mochila en modo CONFIRMAR para el premio).
+  La de concursos es de la FASE 20.
+- **Igual que el original** (antes eran simplificaciones): la ventana "Now on:" del ascensor y su viaje (la cámara
+  vibra, las luces de la ventanilla, sus sonidos), el parpadeo del ordenador de la lotería y el azar al perder fans.
 - **Tanda 6 (Guarida Aqua)**: sin código nuevo (casillas de teletransporte como warps, entrenadores, Electrode).
 - **Tanda 7 (partidas)**: `18b-fortree`, `18c-gym-winona` y `18d-lilycove`. Sin probar en el navegador (el servidor
   de desarrollo estaba parado).

@@ -31,6 +31,32 @@ export interface PlayerLocation {
 }
 
 /** Snapshot serializable de todo el progreso del jugador. */
+/** La dama de Lilycove: 0 preguntas, 1 favores, 2 concursos (LILYCOVE_LADY_*); estados 0 lista, 1 hecho, 2 premio. */
+export interface LilycoveLadyState {
+  readonly id: number;
+  readonly favor?: {
+    readonly state: number;
+    readonly favorId: number;
+    readonly bestItem: string;
+    readonly itemId: string | null;
+    readonly playerName: string;
+    readonly likedItem: boolean;
+    readonly numItemsGiven: number;
+  };
+  readonly quiz?: {
+    readonly state: number;
+    readonly question: readonly number[];
+    readonly correctAnswer: number;
+    readonly playerAnswer: number;
+    readonly prize: string | null;
+    readonly questionId: number;
+    readonly prevQuestionId: number;
+    readonly playerName: string;
+    readonly playerTrainerId: number;
+    readonly waitingForChallenger: boolean;
+  };
+}
+
 export interface PlayerStateData {
   readonly name: string;
   readonly gender: 'male' | 'female';
@@ -84,6 +110,8 @@ export interface PlayerStateData {
   readonly lastDailyUpdate?: number;
   /** gSaveBlock1Ptr->weatherCycleStage: avanza uno por día (UpdateWeatherPerDay) y elige el tiempo de los ciclos. */
   readonly weatherCycleStage?: number;
+  /** La dama de Lilycove (gSaveBlock1Ptr->lilycoveLady): su tipo y el estado de su favor o su concurso de preguntas. */
+  readonly lilycoveLady?: LilycoveLadyState;
   /** El personaje que cambia de papel (`RotatingNpc`). */
   readonly rotatingNpc?: RotatingNpcState;
   /** Destino de los warps MAP_DYNAMIC (setdynamicwarp): mapa (MAP_*) y warp o casilla. */

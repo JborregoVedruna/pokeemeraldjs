@@ -185,6 +185,8 @@ export type ScriptEffect =
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
   /** Especiales con animación o azar que hace el runner (ascensor, ordenador de la lotería, perder fans). */
   | { readonly kind: 'field_special'; readonly action: SpecialAction }
+  /** La dama de Lilycove (lilycove_lady.c). */
+  | { readonly kind: 'lilycove_lady'; readonly action: string; readonly resultVar: string | null }
   /** El Olvida-movimientos (party_menu.c): con el Pokémon de VAR_0x8004 y el hueco de VAR_0x8005. */
   | { readonly kind: 'move_deleter'; readonly action: SpecialAction }
   /** Puertas giratorias: preparar el puzle del mapa o dibujarlo. */
@@ -580,6 +582,7 @@ export class ScriptEngine {
           }
           const action1 = typeof a1 === 'string' ? this.specialAction(a1) : undefined;
           if (isTvAction(action1) && typeof a0 === 'string') return finish({ kind: 'tv', action: action1, resultVar: a0 });
+          if (String(action1 ?? '').startsWith('lilycove_lady.') && typeof a0 === 'string') return finish({ kind: 'lilycove_lady', action: String(action1), resultVar: a0 });
           if (isDaycareAction(action1) && typeof a0 === 'string') return finish({ kind: 'daycare', action: action1, resultVar: a0 });
           // Cuentas del equipo (party_menu.c / field_specials.c): los huevos no cuentan como luchadores.
           {
@@ -1039,6 +1042,7 @@ export class ScriptEngine {
             }
             continue;
           }
+          if (String(action ?? '').startsWith('lilycove_lady.')) return finish({ kind: 'lilycove_lady', action: String(action), resultVar: null });
           if (String(action ?? '').startsWith('move_deleter.')) return finish({ kind: 'move_deleter', action: action as unknown as SpecialAction });
           if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
           if (isSecretBaseAction(action)) return finish({ kind: 'secret_base', action, resultVar: null });

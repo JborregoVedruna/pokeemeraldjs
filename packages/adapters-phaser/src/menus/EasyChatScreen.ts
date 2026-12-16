@@ -60,6 +60,14 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
   const words = [...request.words];
   const textOf = new Map(request.groups.flatMap((g) => g.words.map((w) => [w.word, w.text] as const)));
   const columns = Math.max(1, request.columns);
+  // Concurso de preguntas: 'take' con la pregunta fija encima y un hueco (la respuesta); 'make' con la pregunta y, al
+  // final, el hueco de la respuesta.
+  const quiz = request.quiz;
+  const answerIndex = quiz ? words.length - 1 : -1;
+  const questionLines = quiz?.mode === 'take'
+    ? Array.from({ length: Math.ceil(quiz.question.length / 2) }, (_, r) => quiz.question.slice(r * 2, r * 2 + 2).filter((w) => w !== EC_EMPTY_WORD).map((w) => textOf.get(w) ?? '').join(' '))
+    : [];
+  const slotTop = quiz?.mode === 'take' ? 30 + questionLines.length * 14 : 22;
   const slotRows = Math.ceil(words.length / columns);
   const slotWidth = Math.floor(216 / columns);
   const buttons = [tr('easy_chat.del'), tr('easy_chat.ok'), tr('easy_chat.cancel')];
@@ -68,10 +76,15 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
   const draw = (): void => {
     destroyAll(objects);
     const o: { destroy(): void }[] = [background(scene, 0x88b0e0, 0x98c0e8), lightText(scene, 8, 6, request.title || tr('easy_chat.title'))];
-    o.push(frame(scene, 4, 22, 232, slotRows * 18 + 14));
+    if (questionLines.length > 0) {
+      o.push(frame(scene, 4, 22, 232, questionLines.length * 14 + 6));
+      questionLines.forEach((line, r) => o.push(text(scene, 12, 25 + r * 14, line, FONT, MENU_DEPTH + 2)));
+    }
+    o.push(frame(scene, 4, slotTop, 232, slotRows * 18 + 14));
     words.forEach((w, i) => {
       const x = 14 + (i % columns) * slotWidth;
-      const y = 30 + Math.floor(i / columns) * 18;
+      const y = slotTop + 8 + Math.floor(i / columns) * 18;
+      if (i === answerIndex) o.push(text(scene, x - 10 + slotWidth, y, tr('easy_chat.quiz_answer'), SMALL, MENU_DEPTH + 2));
       const g = scene.add.graphics().setDepth(MENU_DEPTH + 1).setScrollFactor(0);
       g.lineStyle(1, i === index ? 0xf85838 : 0x9ab0d8).strokeRect(x - 2, y - 2, slotWidth - 6, 15);
       o.push(g, text(scene, x + 2, y, w === EC_EMPTY_WORD ? '' : textOf.get(w) ?? '?', FONT, MENU_DEPTH + 2));
@@ -104,7 +117,9 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
           const target = [...words.keys()].reverse().find((i) => words[i] !== EC_EMPTY_WORD);
           if (target !== undefined) words[target] = EC_EMPTY_WORD;
         } else if (index === words.length + 1) {
-          if (words.every((w) => w === EC_EMPTY_WORD)) ctx.sound('error');
+          if (quiz?.mode === 'make' && words.slice(0, answerIndex).every((w) => w === EC_EMPTY_WORD)) await ctx.say(quiz.createText);
+          else if (quiz && words[answerIndex] === EC_EMPTY_WORD) await ctx.say(quiz.selectAnswerText);
+          else if (words.every((w) => w === EC_EMPTY_WORD)) ctx.sound('error');
           else return words;
         } else if (index === words.length + 2) {
           if (await ctx.say(tr('easy_chat.quit_confirm'), true)) return null;

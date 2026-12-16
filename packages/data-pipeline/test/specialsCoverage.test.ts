@@ -9,23 +9,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // FASE 16 (por tandas; ver CLAUDE.md).
-  // FASE 18 por tandas: 2) tiempo de las Rutas 119 y 123; 3) puertas giratorias del gimnasio de Fortree;
-  // 5) Lilycove: grandes almacenes (ascensor y lotería), Olvida-movimientos, club de fans y sus entrevistas de TV, y la
-  // dama de Lilycove (concurso de preguntas y favores; la de concursos es de la FASE 20).
-  'FASE 18': [
-    
-    
-    'Script_GetLilycoveLadyId', 'SetLilycoveLadyGfx',
-    'BufferFavorLadyItemName', 'BufferFavorLadyPlayerName', 'BufferFavorLadyRequest', 'DidFavorLadyLikeItem', 'FavorLadyGetPrize',
-    'GetFavorLadyState', 'HasAnotherPlayerGivenFavorLadyItem', 'IsFavorLadyThresholdMet', 'Script_DoesFavorLadyLikeItem',
-    'Script_FavorLadyOpenBagMenu', 'SetFavorLadyState_Complete',
-    'BufferQuizAuthorNameAndCheckIfLady', 'BufferQuizCorrectAnswer', 'BufferQuizPrizeItem', 'BufferQuizPrizeName', 'ClearQuizLadyPlayerAnswer',
-    'ClearQuizLadyQuestionAndAnswer', 'GetQuizAuthor', 'GetQuizLadyState', 'IsQuizAnswerCorrect', 'IsQuizLadyWaitingForChallenger',
-    'QuizLadyGetPlayerAnswer', 'QuizLadyPickNewQuestion', 'QuizLadyRecordCustomQuizData', 'QuizLadySetCustomQuestion',
-    'QuizLadySetWaitingForChallenger', 'QuizLadyShowQuizQuestion', 'QuizLadyTakePrizeForCustomQuiz', 'Script_QuizLadyOpenBagMenu',
-    'SetQuizLadyState_Complete', 'SetQuizLadyState_GivePrize',
-  ],
   // Zona Safari.
   'FASE 19': ['EnterSafariMode', 'ScriptCheckFreePokemonStorageSpace'],
   // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.

@@ -3308,6 +3308,376 @@
       1
     ]
   },
+  "lilycoveLady": {
+    "gfx": [
+      26,
+      20,
+      10
+    ],
+    "threshold": 5,
+    "favors": [
+      {
+        "request": "lilycove_lady.favor_0",
+        "items": [
+          "repel",
+          "super_repel",
+          "max_repel",
+          "antidote",
+          "paralyze_heal",
+          "burn_heal",
+          "belue_berry",
+          "awakening",
+          "ice_heal",
+          "revive",
+          "max_revive",
+          "energy_powder"
+        ],
+        "prize": "luxury_ball"
+      },
+      {
+        "request": "lilycove_lady.favor_1",
+        "items": [
+          "fluffy_tail",
+          "pearl",
+          "big_pearl",
+          "hard_stone",
+          "smoke_ball",
+          "shoal_shell",
+          "tiny_mushroom",
+          "big_mushroom",
+          "pecha_berry",
+          "aspear_berry",
+          "oran_berry",
+          "grepa_berry",
+          "magost_berry",
+          "watmel_berry",
+          "poke_ball",
+          "ultra_ball"
+        ],
+        "prize": "nugget"
+      },
+      {
+        "request": "lilycove_lady.favor_2",
+        "items": [
+          "revival_herb",
+          "potion",
+          "fresh_water",
+          "soda_pop",
+          "lemonade",
+          "hard_stone",
+          "light_ball",
+          "lava_cookie",
+          "chesto_berry",
+          "nanab_berry",
+          "wepear_berry",
+          "kelpsy_berry",
+          "nomel_berry",
+          "durin_berry"
+        ],
+        "prize": "protein"
+      },
+      {
+        "request": "lilycove_lady.favor_3",
+        "items": [
+          "heal_powder",
+          "x_speed",
+          "x_attack",
+          "x_defense",
+          "blue_flute",
+          "yellow_flute",
+          "red_flute",
+          "black_flute",
+          "white_flute",
+          "nugget",
+          "sun_stone",
+          "stardust",
+          "star_piece",
+          "pearl",
+          "big_pearl",
+          "twisted_spoon",
+          "silver_powder",
+          "bright_powder",
+          "luxury_ball",
+          "premier_ball"
+        ],
+        "prize": "heart_scale"
+      },
+      {
+        "request": "lilycove_lady.favor_4",
+        "items": [
+          "energy_root",
+          "full_restore",
+          "max_potion",
+          "dire_hit",
+          "x_accuracy",
+          "guard_spec",
+          "watmel_berry",
+          "leftovers",
+          "tiny_mushroom",
+          "heart_scale"
+        ],
+        "prize": "rare_candy"
+      },
+      {
+        "request": "lilycove_lady.favor_5",
+        "items": [
+          "quick_claw",
+          "poison_barb",
+          "sharp_beak",
+          "dragon_fang",
+          "tamato_berry",
+          "durin_berry",
+          "petaya_berry",
+          "salac_berry",
+          "stardust",
+          "star_piece"
+        ],
+        "prize": "pp_max"
+      }
+    ],
+    "quiz": [
+      {
+        "question": [
+          4123,
+          5667,
+          6162,
+          4140,
+          526,
+          3075,
+          6667,
+          528,
+          525
+        ],
+        "answer": 528,
+        "prize": "glitter_mail"
+      },
+      {
+        "question": [
+          4123,
+          4115,
+          4128,
+          6671,
+          524,
+          3075,
+          529,
+          515,
+          1024
+        ],
+        "answer": 1024,
+        "prize": "bead_mail"
+      },
+      {
+        "question": [
+          3599,
+          4120,
+          526,
+          516,
+          3075,
+          65535,
+          530,
+          1105,
+          1123
+        ],
+        "answer": 530,
+        "prize": "tropic_mail"
+      },
+      {
+        "question": [
+          4123,
+          4107,
+          3597,
+          5146,
+          6173,
+          3075,
+          5150,
+          6694,
+          6179
+        ],
+        "answer": 6694,
+        "prize": "max_ether"
+      },
+      {
+        "question": [
+          4123,
+          6173,
+          4120,
+          2562,
+          8212,
+          3075,
+          520,
+          6180,
+          6172
+        ],
+        "answer": 520,
+        "prize": "max_ether"
+      },
+      {
+        "question": [
+          4123,
+          4096,
+          7193,
+          65535,
+          3075,
+          65535,
+          1095,
+          1117,
+          1068
+        ],
+        "answer": 1117,
+        "prize": "max_ether"
+      },
+      {
+        "question": [
+          4123,
+          4148,
+          7697,
+          4107,
+          6664,
+          3075,
+          1099,
+          1094,
+          1034
+        ],
+        "answer": 1034,
+        "prize": "watmel_berry"
+      },
+      {
+        "question": [
+          4123,
+          4096,
+          65535,
+          1574,
+          3075,
+          65535,
+          1090,
+          1041,
+          1104
+        ],
+        "answer": 1041,
+        "prize": "belue_berry"
+      },
+      {
+        "question": [
+          4123,
+          4096,
+          7193,
+          1084,
+          3075,
+          65535,
+          1057,
+          1124,
+          1077
+        ],
+        "answer": 1124,
+        "prize": "durin_berry"
+      },
+      {
+        "question": [
+          4123,
+          4611,
+          4144,
+          519,
+          3075,
+          65535,
+          528,
+          526,
+          525
+        ],
+        "answer": 526,
+        "prize": "luxury_ball"
+      },
+      {
+        "question": [
+          4123,
+          5667,
+          2565,
+          526,
+          3075,
+          65535,
+          6693,
+          6170,
+          6171
+        ],
+        "answer": 6693,
+        "prize": "tm_hyper_beam"
+      },
+      {
+        "question": [
+          4123,
+          6179,
+          5635,
+          2562,
+          6162,
+          3075,
+          6677,
+          6691,
+          6171
+        ],
+        "answer": 6171,
+        "prize": "big_pearl"
+      },
+      {
+        "question": [
+          4128,
+          526,
+          4112,
+          4163,
+          7695,
+          3075,
+          6172,
+          6692,
+          6166
+        ],
+        "answer": 6692,
+        "prize": "star_piece"
+      },
+      {
+        "question": [
+          1094,
+          4107,
+          1568,
+          1564,
+          4123,
+          3075,
+          1056,
+          1062,
+          65535
+        ],
+        "answer": 1056,
+        "prize": "rare_candy"
+      },
+      {
+        "question": [
+          1024,
+          4107,
+          1593,
+          1564,
+          4123,
+          3075,
+          1038,
+          1040,
+          65535
+        ],
+        "answer": 1040,
+        "prize": "rare_candy"
+      },
+      {
+        "question": [
+          1055,
+          4107,
+          1593,
+          1564,
+          4123,
+          3075,
+          1093,
+          1024,
+          65535
+        ],
+        "answer": 1024,
+        "prize": "premier_ball"
+      }
+    ]
+  },
   "elevator": {
     "tripLength": [
       8,
@@ -3903,6 +4273,39 @@
       "MoveElevator": "elevator.move",
       "IsFanClubMemberFanOfPlayer": "fan_club.is_fan",
       "InterviewBefore": "tv.interview_before",
+      "Script_GetLilycoveLadyId": "lilycove_lady.id",
+      "SetLilycoveLadyGfx": "lilycove_lady.gfx",
+      "GetFavorLadyState": "lilycove_lady.favor_state",
+      "BufferFavorLadyRequest": "lilycove_lady.favor_request",
+      "HasAnotherPlayerGivenFavorLadyItem": "lilycove_lady.favor_other_player",
+      "BufferFavorLadyItemName": "lilycove_lady.favor_item_name",
+      "BufferFavorLadyPlayerName": "lilycove_lady.favor_player_name",
+      "DidFavorLadyLikeItem": "lilycove_lady.favor_did_like",
+      "Script_FavorLadyOpenBagMenu": "lilycove_lady.favor_open_bag",
+      "Script_DoesFavorLadyLikeItem": "lilycove_lady.favor_does_like",
+      "IsFavorLadyThresholdMet": "lilycove_lady.favor_threshold",
+      "FavorLadyGetPrize": "lilycove_lady.favor_prize",
+      "SetFavorLadyState_Complete": "lilycove_lady.favor_complete",
+      "GetQuizLadyState": "lilycove_lady.quiz_state",
+      "GetQuizAuthor": "lilycove_lady.quiz_author",
+      "BufferQuizAuthorNameAndCheckIfLady": "lilycove_lady.quiz_author_is_lady",
+      "IsQuizLadyWaitingForChallenger": "lilycove_lady.quiz_waiting",
+      "QuizLadyShowQuizQuestion": "lilycove_lady.quiz_show_question",
+      "QuizLadyGetPlayerAnswer": "lilycove_lady.quiz_get_answer",
+      "IsQuizAnswerCorrect": "lilycove_lady.quiz_is_correct",
+      "BufferQuizCorrectAnswer": "lilycove_lady.quiz_correct_answer",
+      "BufferQuizPrizeName": "lilycove_lady.quiz_prize_name",
+      "BufferQuizPrizeItem": "lilycove_lady.quiz_prize_item",
+      "SetQuizLadyState_Complete": "lilycove_lady.quiz_complete",
+      "SetQuizLadyState_GivePrize": "lilycove_lady.quiz_give_prize",
+      "ClearQuizLadyPlayerAnswer": "lilycove_lady.quiz_clear_answer",
+      "Script_QuizLadyOpenBagMenu": "lilycove_lady.quiz_open_bag",
+      "QuizLadyPickNewQuestion": "lilycove_lady.quiz_pick_new",
+      "ClearQuizLadyQuestionAndAnswer": "lilycove_lady.quiz_clear_question",
+      "QuizLadySetCustomQuestion": "lilycove_lady.quiz_set_custom",
+      "QuizLadyTakePrizeForCustomQuiz": "lilycove_lady.quiz_take_prize",
+      "QuizLadyRecordCustomQuizData": "lilycove_lady.quiz_record",
+      "QuizLadySetWaitingForChallenger": "lilycove_lady.quiz_set_waiting",
       "InterviewAfter": "tv.interview_after",
       "ShouldHideFanClubInterviewer": "tv.hide_fan_club_interviewer",
       "PutFanClubSpecialOnTheAir": "tv.fan_club_special_on_air",

@@ -85,6 +85,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     rotateGate: (i, r, f) => renderer?.rotateGate(i, r, f) ?? Promise.resolve(),
     showTextWindow: (r, l) => renderer?.showTextWindow(r, l) ?? Promise.resolve(),
     closeTextWindow: () => renderer?.closeTextWindow() ?? Promise.resolve(),
+    chooseBagItem: (m) => renderer?.chooseBagItem(m) ?? Promise.resolve(null),
     chooseFlyDestination: (r) => renderer?.chooseFlyDestination?.(r) ?? Promise.resolve(-1),
     showMoney: (a) => renderer?.showMoney(a) ?? Promise.resolve(),
     showCoins: (a) => renderer?.showCoins(a) ?? Promise.resolve(),

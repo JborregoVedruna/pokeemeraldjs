@@ -72,6 +72,10 @@ export const stringsExtractor: Extractor = {
     for (const m of ctx.source.read('src/field_specials.c').matchAll(/static const u8 (sText_\w+)\[\]\s*=\s*_\("([^"]*)"\);/g)) {
       strings[`field_specials.${m[1] ?? ''}`] = m[2] ?? '';
     }
+    // Lo que pide la dama de Lilycove en cada favor (sFavorLady[].request).
+    [...(/sFavorLady\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(ctx.source.read('src/data/lilycove_lady.h').replace(/\r/g, ''))?.[1] ?? '').matchAll(/\.request\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)].forEach((m, i) => {
+      strings[`lilycove_lady.favor_${i}`] = m[1] ?? '';
+    });
     // gStdStrings (src/data/script_menu.h) por su número (bufferstdstring): "gStdStrings_14" -> "ITEMS".
     const stdNums = new Map([...ctx.source.read('include/constants/script_menu.h').matchAll(/#define\s+(STDSTRING_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
     const stdTable = /gStdStrings\[\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/data/script_menu.h'))?.[1] ?? '';

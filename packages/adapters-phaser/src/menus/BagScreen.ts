@@ -32,7 +32,7 @@ interface BagColors {
   readonly grayCursor: TextColors;
 }
 
-type Mode = 'field' | 'give' | 'sell' | 'battle';
+type Mode = 'field' | 'give' | 'sell' | 'battle' | 'favor_lady' | 'quiz_lady';
 
 /** Qué acciones ofrece el menú contextual de cada bolsillo (sContextMenuItems_*); null es ACTION_DUMMY. */
 type Action = 'use' | 'give' | 'toss' | 'register' | 'deselect' | 'cancel' | 'check_tag';
@@ -258,6 +258,15 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
         if (usable && picked === 0) return String(stack.itemId);
         continue;
       }
+      if (mode === 'favor_lady' || mode === 'quiz_lady') {
+        // sContextMenuItems_FavorLady (DAR / SALIR) y _QuizLady (CONFIRMAR / SALIR); los objetos importantes, solo SALIR.
+        view.describe(item, tr('gText_Var1IsSelected', { STR_VAR_1: item.name }));
+        const allowed = item.pocket !== 'key_items';
+        const labels = allowed ? [tr(mode === 'favor_lady' ? 'gMenuText_Give2' : 'gMenuText_Confirm'), tr('gText_Cancel2')] : [tr('gText_Cancel2')];
+        const picked = await runGbaMenu(ctx, labels, { left: 22, top: allowed ? 15 : 17, width: 7, height: labels.length * 2, depth: MENU_DEPTH + 30 });
+        if (allowed && picked === 0) return String(stack.itemId);
+        continue;
+      }
       if (mode === 'sell' && seller) {
         await sellItem(ctx, view, seller, item, stack.quantity);
         continue;
@@ -351,6 +360,12 @@ export const runBag = async (ctx: MenuContext, remembered: { pocket: number; ind
 /** Elegir un objeto para dar desde el equipo (CB2_SelectBagItemToGive): su id o null. */
 export const chooseItemToGive = async (ctx: MenuContext): Promise<string | null> => {
   const result = await runBagScreen(ctx, 'give', { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] });
+  return typeof result === 'string' ? result : null;
+};
+
+/** Mochila para la dama de Lilycove (ITEMMENULOCATION_FAVOR_LADY / _QUIZ_LADY): el id del objeto, o null. */
+export const chooseLadyItem = async (ctx: MenuContext, mode: 'favor_lady' | 'quiz_lady'): Promise<string | null> => {
+  const result = await runBagScreen(ctx, mode, { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] });
   return typeof result === 'string' ? result : null;
 };
 

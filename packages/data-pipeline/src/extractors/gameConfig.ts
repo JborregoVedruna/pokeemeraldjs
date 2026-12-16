@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { objectEventGfxIds } from '../lib/objectEvents';
 import { join } from 'node:path';
 import type { GameConfig, MetatileChange } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -476,6 +477,28 @@ export const gameConfigExtractor: Extractor = {
         // PlayerLoseRandomTrainerFan: el orden en que se pierden los fans.
         loseOrder: [0, 5, 6, 3, 2, 4, 7, 1],
       },
+      // La dama de Lilycove (lilycove_lady.c y src/data/lilycove_lady.h): su tipo sale del ID del jugador (% 6 >> 1), sus
+      // gráficos, los favores (lo que pide, lo que le gusta y el premio) y las preguntas (palabras, respuesta y premio).
+      lilycoveLady: (() => {
+        const data = source.read('src/data/lilycove_lady.h').replace(/\r/g, '');
+        const ec = source.read('include/constants/easy_chat.h');
+        const groupsEc = new Map([...ec.matchAll(/#define\s+(EC_GROUP_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+        const maskBits = Number(/#define\s+EC_MASK_BITS\s+(\d+)/.exec(ec)?.[1] ?? 9);
+        const words = new Map([...ec.matchAll(/#define\s+(EC_WORD_\w+)\s+\(\((EC_GROUP_\w+)\s*<<\s*EC_MASK_BITS\)\s*\|\s*(\d+)\)/g)].map((m) => [m[1] ?? '', ((groupsEc.get(m[2] ?? '') ?? 0) << maskBits) | Number(m[3])]));
+        const word = (name: string): number => (name === 'EC_EMPTY_WORD' ? 0xffff : words.get(name) ?? 0xffff);
+        const item = (name: string): string => name.replace(/^ITEM_/, '').toLowerCase();
+        const gfxIds = objectEventGfxIds(source.read('include/constants/event_objects.h'));
+        const gfx = [...(/sLilycoveLadyGfxId\[\]\s*=\s*\{([\s\S]*?)\};/.exec(data)?.[1] ?? '').matchAll(/OBJ_EVENT_GFX_\w+/g)].map((m) => gfxIds.indexOf(m[0]));
+        const questionWords = (name: string): number[] => [...(new RegExp(`${name}\\[QUIZ_QUESTION_LEN\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(data)?.[1] ?? '').matchAll(/EC_\w+/g)].map((m) => word(m[0]));
+        const quiz = [...(/sQuizLadyQuestions\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').matchAll(/\.question\s*=\s*(\w+),\s*\.answer\s*=\s*(EC_\w+),\s*\.prize\s*=\s*(ITEM_\w+)/g)].map((m) => ({
+          question: questionWords(m[1] ?? ''), answer: word(m[2] ?? ''), prize: item(m[3] ?? ''),
+        }));
+        const accepted = (name: string): string[] => [...(new RegExp(`${name}\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(data)?.[1] ?? '').matchAll(/ITEM_\w+/g)].map((m) => m[0]).filter((i) => i !== 'ITEM_NONE').map(item);
+        const favors = [...(/sFavorLady\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').matchAll(/\.acceptedItems\s*=\s*(\w+),\s*\.prize\s*=\s*(ITEM_\w+)/g)].map((m, i) => ({
+          request: `lilycove_lady.favor_${i}`, items: accepted(m[1] ?? ''), prize: item(m[2] ?? ''),
+        }));
+        return { gfx, threshold: source.number('LILYCOVE_LADY_GIFT_THRESHOLD') || 5, favors, quiz };
+      })(),
       // Ascensor (field_specials.c): la ventana "Now on:" (sWindowTemplate_ElevatorFloor), el viaje (sElevatorTripLength
       // vaivenes de la cámara cada 3 fotogramas) y las luces de la ventanilla (sElevatorLightCycles pasos cada 6).
       elevator: (() => {
