@@ -244,6 +244,14 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.endDecorationSpot();
   }
 
+  async showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number }[]): Promise<void> {
+    await this.overworld()?.showTextWindow(rect, lines);
+  }
+
+  async closeTextWindow(): Promise<void> {
+    await this.overworld()?.closeTextWindow();
+  }
+
   async showRotatingGates(gates: readonly RotatingGateView[]): Promise<void> {
     await this.overworld()?.showRotatingGates(gates);
   }

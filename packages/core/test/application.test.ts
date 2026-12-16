@@ -111,6 +111,8 @@ const noopRenderer: IRendererPort = {
   endDecorationSpot: async () => {},
   showRotatingGates: async () => {},
   rotateGate: async () => {},
+  showTextWindow: async () => {},
+  closeTextWindow: async () => {},
 };
 /** Registro de lo que ha sonado. */
 const heard: string[] = [];

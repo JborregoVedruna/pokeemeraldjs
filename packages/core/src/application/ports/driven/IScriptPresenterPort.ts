@@ -361,6 +361,9 @@ export interface IScriptPresenterPort {
    */
   pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null>;
   endDecorationSpot(): Promise<void>;
+  /** Una ventana con marco y líneas de texto centradas (la planta del ascensor…), hasta `closeTextWindow`. */
+  showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number }[]): Promise<void>;
+  closeTextWindow(): Promise<void>;
   /** Dibuja las puertas giratorias del mapa (RotatingGate_InitPuzzleAndGraphics). */
   showRotatingGates(gates: readonly RotatingGateView[]): Promise<void>;
   /** Gira una puerta 90° (SpriteCallback_RotatingGate); `fast` al correr o en bici. */

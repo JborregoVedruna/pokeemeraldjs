@@ -39,6 +39,7 @@ import { KeyboardInput } from '../input/KeyboardInput';
 import { DialogBox } from '../overworld/DialogBox';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
+import { measureText } from '../gba/GbaFonts';
 import { WeatherLayer } from '../overworld/WeatherLayer';
 import { CableCarBackground, type CableCarTilemaps } from '../overworld/CableCarBackground';
 import { CableCarSprites, CABLE_CAR_FRAMES } from '../overworld/CableCarSprites';
@@ -1029,6 +1030,25 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       await this.loadOnce(() => this.load.spritesheet(propTexture(id), info.sprite, { frameWidth: info.frameWidth, frameHeight: info.frameHeight })).catch(() => undefined);
     }
     return this.textures.exists(propTexture(id));
+  }
+
+  /** Ventana de texto fija (la planta del ascensor): con el marco del original y cada línea centrada en su ancho. */
+  private textWindow: { destroy(): void }[] = [];
+
+  async showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number }[]): Promise<void> {
+    await this.closeTextWindow();
+    const depth = DEPTH.ui - 40;
+    const objects: { destroy(): void }[] = [new GbaWindow(this, rect, { depth })];
+    for (const line of lines) {
+      const x = rect.left * 8 + Math.floor((rect.width * 8 - measureText('normal', line.text)) / 2);
+      objects.push(new GbaText(this, x, rect.top * 8 + line.y, line.text, { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 1));
+    }
+    this.textWindow = objects;
+  }
+
+  async closeTextWindow(): Promise<void> {
+    for (const o of this.textWindow) o.destroy();
+    this.textWindow = [];
   }
 
   /** RotatingGate_CreateGate: cada puerta centrada en la esquina de su casilla, girada según su orientación. */

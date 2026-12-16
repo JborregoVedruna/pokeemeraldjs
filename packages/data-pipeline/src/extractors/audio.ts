@@ -72,6 +72,7 @@ export const audioExtractor: Extractor = {
       };
       collect((config as { secretBases?: unknown }).secretBases);
       collect((config as { rotatingGates?: unknown }).rotatingGates);
+      collect((config as { elevator?: unknown }).elevator);
       // Músicas partidas (MUS_ROUTE118): no son canciones, suenan sus dos mitades.
       const split = (config as { field?: { splitMusic?: Record<string, { west: string; east: string }>; locationMusic?: { music: string }[] } }).field;
       for (const [id, s] of Object.entries(split?.splitMusic ?? {})) {

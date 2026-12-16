@@ -476,6 +476,39 @@ export const gameConfigExtractor: Extractor = {
         // PlayerLoseRandomTrainerFan: el orden en que se pierden los fans.
         loseOrder: [0, 5, 6, 3, 2, 4, 7, 1],
       },
+      // Ascensor (field_specials.c): la ventana "Now on:" (sWindowTemplate_ElevatorFloor), el viaje (sElevatorTripLength
+      // vaivenes de la cámara cada 3 fotogramas) y las luces de la ventanilla (sElevatorLightCycles pasos cada 6).
+      elevator: (() => {
+        const src = source.read('src/field_specials.c');
+        const nums = (name: string): number[] => [...(new RegExp(`${name}\\[MAX_ELEVATOR_TRIP\\]\\s*=\\s*\\{([^}]*)\\}`).exec(src)?.[1] ?? '').matchAll(/\d+/g)].map((m) => Number(m[0]));
+        const tiles = (name: string): number[][] =>
+          [...(new RegExp(`${name}\\[ELEVATOR_WINDOW_HEIGHT\\]\\[ELEVATOR_LIGHT_STAGES\\]\\s*=\\s*\\{([\\s\\S]*?)\\n\\};`).exec(src.replace(/\r/g, ''))?.[1] ?? '').matchAll(/\{([^{}]*)\}/g)].map((m) =>
+            [...(m[1] ?? '').matchAll(/METATILE_\w+/g)].map((t) => metatile(t[0])),
+          );
+        const floorNum = (f: string): number => Number(source.enumValues(source.read('include/constants/field_specials.h'), 'DEPT_STORE_FLOORNUM_B4F').get(`DEPT_STORE_FLOORNUM_${f}`) ?? 0);
+        const floors = ['B4F', 'B3F', 'B2F', 'B1F', '1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F', '11F', 'ROOFTOP'];
+        return {
+          tripLength: nums('sElevatorTripLength'),
+          lightCycles: nums('sElevatorLightCycles'),
+          window: { x: 1, y: 0 },
+          ascending: tiles('sElevatorWindowTiles_Ascending'),
+          descending: tiles('sElevatorWindowTiles_Descending'),
+          startSound: 'se_elevator',
+          arriveSound: 'se_ding_dong',
+          floorWindow: { left: 21, top: 1, width: 8, height: 4 },
+          nowOn: 'gText_ElevatorNowOn',
+          floorNames: Object.fromEntries(floors.map((f) => [String(floorNum(f)), f === 'ROOFTOP' ? 'gText_Rooftop' : `gText_${f}`])),
+        };
+      })(),
+      // El ordenador de la lotería (LotteryCornerComputerEffect): parpadea cada 6 fotogramas, 5 veces.
+      lotteryComputer: {
+        tiles: [
+          { x: 11, y: 1, normal: metatile('METATILE_Shop_Laptop1_Normal'), flash: metatile('METATILE_Shop_Laptop1_Flash') },
+          { x: 11, y: 2, normal: metatile('METATILE_Shop_Laptop2_Normal'), flash: metatile('METATILE_Shop_Laptop2_Flash') },
+        ],
+        period: 6,
+        flickers: 5,
+      },
       // Lotería (lottery_corner.c): GetLotteryNumber = VAR_LOTTERY_RND_H << 16 | VAR_LOTTERY_RND_L; sLotteryPrizes por
       // dígitos acertados (2 a 5).
       lottery: {
@@ -542,10 +575,6 @@ export const gameConfigExtractor: Extractor = {
           'CheckInteractedWithFriendsDollDecor', 'CheckInteractedWithFriendsCushionDecor', 'CheckInteractedWithFriendsPosterDecor',
           'CheckInteractedWithFriendsSandOrnament', 'CheckInteractedWithFriendsFurnitureBottom', 'CheckInteractedWithFriendsFurnitureMiddle',
           'CheckInteractedWithFriendsFurnitureTop',
-          // La ventanita con la planta actual del ascensor de Lilycove (la planta se elige en el menú igualmente).
-          'ShowDeptStoreElevatorFloorSelect', 'CloseDeptStoreElevatorWindow',
-          // El parpadeo del ordenador de la lotería mientras se busca el número.
-          'DoLotteryCornerComputerEffect', 'EndLotteryCornerComputerEffect',
         ],
         genderedStrings: {
           GetRivalSonDaughterString: { strVar: 0, male: 'daughter', female: 'son' },
@@ -588,8 +617,6 @@ export const gameConfigExtractor: Extractor = {
         cameraShakes: {
           StartMirageTowerShake: { vertical: 2, horizontal: 2, shakes: 24, delay: 2 },
           DoMirageTowerCeilingCrumble: { vertical: 1, horizontal: 2, shakes: 16, delay: 3 },
-          // MoveElevator (field_specials.c): el ascensor de los grandes almacenes de Lilycove tiembla mientras sube o baja.
-          MoveElevator: { vertical: 1, horizontal: 0, shakes: 16, delay: 3 },
         },
         // PlayerDescendMirageTower: la copia del jugador baja 4 píxeles por fotograma hasta donde está el jugador.
         objectDescents: {

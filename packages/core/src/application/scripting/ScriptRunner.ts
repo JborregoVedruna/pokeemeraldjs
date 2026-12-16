@@ -2,6 +2,7 @@ import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, l
 import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
 import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type MetatileRemap } from '../../domain/config/GameConfig';
 import { text, textPages } from '../../shared/Texts';
+import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { BerryService } from '../berries/BerryService';
 import { EasyChatFlow } from '../easychat/EasyChatFlow';
 import { RotatingNpcService } from '../npc/RotatingNpcService';
@@ -360,6 +361,131 @@ export class ScriptRunner {
    * Sucesos diarios (DoDailyEvents de clock.c) al cambiar de día: se borran las flags
    * diarias, cambian las frases de moda y avanza el Pokérus.
    */
+  /** El parpadeo del ordenador de la lotería en marcha (se para con EndLotteryCornerComputerEffect). */
+  private lotteryFlicker: { stop: boolean } | null = null;
+
+  private async setTilesNow(changes: readonly MetatileChange[]): Promise<void> {
+    const map = this.session.requireMap();
+    for (const c of changes) this.session.tileOverrides.set(`${c.x},${c.y}`, c);
+    await this.presenter.setMetatiles(changes.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+  }
+
+  /**
+   * Especiales con animación o azar: el ascensor de los grandes almacenes (ventana "Now on:", viaje con la cámara que
+   * vibra y las luces de la ventanilla), el ordenador de la lotería que parpadea y perder fans con el tiempo de juego.
+   */
+  private async fieldSpecial(action: SpecialAction, run: ScriptRun, silent: boolean): Promise<ScriptRun> {
+    const config = await this.gameConfig();
+    const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
+    const elevator = config.elevator;
+    switch (action as string) {
+      case 'elevator.show_floor': {
+        // ShowDeptStoreElevatorFloorSelect: "Now on:" y la planta (VAR_0x8005), centrados en 64 píxeles.
+        if (!elevator || silent) return run;
+        const floor = elevator.floorNames[String(run.temps['VAR_0x8005'] ?? 0)] ?? '';
+        await this.presenter.showTextWindow(elevator.floorWindow, [{ text: text(elevator.nowOn), y: 1 }, { text: text(floor), y: 17 }]);
+        return run;
+      }
+      case 'elevator.close_window':
+        if (!silent) await this.presenter.closeTextWindow();
+        return run;
+      case 'elevator.move': {
+        // MoveElevator: VAR_0x8005 planta de salida y VAR_0x8006 de llegada.
+        if (!elevator || silent) return run;
+        const from = run.temps['VAR_0x8005'] ?? 0;
+        const to = run.temps['VAR_0x8006'] ?? 0;
+        const descending = from > to;
+        const delta = Math.min(Math.abs(from - to), elevator.tripLength.length - 1);
+        this.audio.playSound(elevator.startSound);
+        const rows = descending ? elevator.descending : elevator.ascending;
+        // Task_MoveElevatorWindowLights: cada 6 fotogramas la ventanilla pasa a la etapa siguiente de las luces.
+        const lights = (async () => {
+          for (let step = 1; step <= (elevator.lightCycles[delta] ?? 0); step++) {
+            await frames(6);
+            const changes: MetatileChange[] = [];
+            rows.forEach((row, y) => {
+              for (let x = 0; x < rows.length; x++) changes.push({ x: elevator.window.x + x, y: elevator.window.y + y, metatile: row[step % row.length] ?? 0, impassable: true });
+            });
+            await this.setTilesNow(changes);
+          }
+        })();
+        // Task_MoveElevator: la cámara sube y baja 1 píxel cada 3 fotogramas.
+        await this.presenter.shakeCamera({ vertical: 1, horizontal: 0, shakes: elevator.tripLength[delta] ?? 0, delay: 3 });
+        this.audio.playSound(elevator.arriveSound);
+        await lights;
+        return run;
+      }
+      case 'lottery.computer_on': {
+        const pc = config.lotteryComputer;
+        if (!pc || silent || this.lotteryFlicker) return run;
+        const flicker = { stop: false };
+        this.lotteryFlicker = flicker;
+        void (async () => {
+          let on = false;
+          for (let i = 0; i < pc.flickers && !flicker.stop; i++) {
+            await frames(pc.period);
+            if (flicker.stop) break;
+            on = !on;
+            await this.setTilesNow(pc.tiles.map((t) => ({ x: t.x, y: t.y, metatile: on ? t.flash : t.normal, impassable: true })));
+          }
+          if (this.lotteryFlicker === flicker) this.lotteryFlicker = null;
+        })();
+        return run;
+      }
+      case 'lottery.computer_off': {
+        const pc = config.lotteryComputer;
+        if (this.lotteryFlicker) this.lotteryFlicker.stop = true;
+        this.lotteryFlicker = null;
+        if (pc && !silent) await this.setTilesNow(pc.tiles.map((t) => ({ x: t.x, y: t.y, metatile: t.normal, impassable: true })));
+        return run;
+      }
+      case 'fan_club.lose_from_play_time': {
+        // TryLoseFansFromPlayTime + PlayerLoseRandomTrainerFan: con 5 fans o más, uno cada 12 horas de juego; cada fan
+        // del orden del original se va con 1/2 de probabilidad (si no se va ninguno, el último fan recorrido).
+        const club = config.fanClub;
+        if (!club) return run;
+        let player = this.session.requirePlayer();
+        const hours = Math.floor(player.data.playTimeMs / 3_600_000);
+        let bits = player.getVar(club.counterVar);
+        let timer = player.getVar(club.timerVar);
+        const bit = (m: number): number => 1 << (club.firstMemberBit + m);
+        const count = (): number => Array.from({ length: club.members }, (_, m) => ((bits & bit(m)) !== 0 ? 1 : 0) as number).reduce((a, b) => a + b, 0);
+        const loseOne = (): void => {
+          if (count() === 1) return;
+          let idx = 0;
+          for (let i = 0; i < club.loseOrder.length; i++) {
+            const m = club.loseOrder[i] ?? 0;
+            if ((bits & bit(m)) === 0) continue;
+            idx = i;
+            if (this.random.nextInt(2) === 1) {
+              bits ^= bit(m);
+              return;
+            }
+          }
+          const m = club.loseOrder[idx] ?? 0;
+          if ((bits & bit(m)) !== 0) bits ^= bit(m);
+        };
+        if (hours < 999) {
+          for (let i = 0; ; i++) {
+            if (count() < 5) {
+              timer = hours;
+              break;
+            }
+            if (i === club.members) break;
+            if (hours - timer < 12) break;
+            loseOne();
+            timer += 12;
+          }
+        }
+        player = player.setVar(club.counterVar, bits).setVar(club.timerVar, timer);
+        this.session.player = player;
+        return run;
+      }
+      default:
+        return run;
+    }
+  }
+
   /** Un tiempo de ciclo (route119_cycle…) es el de la etapa de hoy (GetWeatherCycle… de field_weather_effect.c). */
   private async resolveWeather(weather: string): Promise<string> {
     const cycle = (await this.gameConfig()).weatherCycles?.[weather];
@@ -1174,6 +1300,8 @@ export class ScriptRunner {
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
       }
+      case 'field_special':
+        return { ...same, run: await this.fieldSpecial(effect.action, run, opts.silent ?? false) };
       case 'move_deleter': {
         const index = run.temps['VAR_0x8004'] ?? 0;
         const slot = run.temps['VAR_0x8005'] ?? 0;

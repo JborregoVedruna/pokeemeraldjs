@@ -3308,6 +3308,113 @@
       1
     ]
   },
+  "elevator": {
+    "tripLength": [
+      8,
+      16,
+      24,
+      32,
+      38,
+      46,
+      52,
+      56,
+      57
+    ],
+    "lightCycles": [
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      27
+    ],
+    "window": {
+      "x": 1,
+      "y": 0
+    },
+    "ascending": [
+      [
+        809,
+        810,
+        811
+      ],
+      [
+        817,
+        818,
+        819
+      ],
+      [
+        825,
+        826,
+        827
+      ]
+    ],
+    "descending": [
+      [
+        809,
+        811,
+        810
+      ],
+      [
+        817,
+        819,
+        818
+      ],
+      [
+        825,
+        827,
+        826
+      ]
+    ],
+    "startSound": "se_elevator",
+    "arriveSound": "se_ding_dong",
+    "floorWindow": {
+      "left": 21,
+      "top": 1,
+      "width": 8,
+      "height": 4
+    },
+    "nowOn": "gText_ElevatorNowOn",
+    "floorNames": {
+      "0": "gText_B4F",
+      "1": "gText_B3F",
+      "2": "gText_B2F",
+      "3": "gText_B1F",
+      "4": "gText_1F",
+      "5": "gText_2F",
+      "6": "gText_3F",
+      "7": "gText_4F",
+      "8": "gText_5F",
+      "9": "gText_6F",
+      "10": "gText_7F",
+      "11": "gText_8F",
+      "12": "gText_9F",
+      "13": "gText_10F",
+      "14": "gText_11F",
+      "15": "gText_Rooftop"
+    }
+  },
+  "lotteryComputer": {
+    "tiles": [
+      {
+        "x": 11,
+        "y": 1,
+        "normal": 669,
+        "flash": 600
+      },
+      {
+        "x": 11,
+        "y": 2,
+        "normal": 677,
+        "flash": 608
+      }
+    ],
+    "period": 6,
+    "flickers": 5
+  },
   "lottery": {
     "lowVar": "VAR_LOTTERY_RND_L",
     "highVar": "VAR_LOTTERY_RND_H",
@@ -3789,6 +3896,11 @@
       "RotatingGate_InitPuzzle": "rotating_gate.init",
       "GetNumMovesSelectedMonHas": "move_deleter.count",
       "RetrieveLotteryNumber": "lottery.number",
+      "DoLotteryCornerComputerEffect": "lottery.computer_on",
+      "EndLotteryCornerComputerEffect": "lottery.computer_off",
+      "ShowDeptStoreElevatorFloorSelect": "elevator.show_floor",
+      "CloseDeptStoreElevatorWindow": "elevator.close_window",
+      "MoveElevator": "elevator.move",
       "IsFanClubMemberFanOfPlayer": "fan_club.is_fan",
       "InterviewBefore": "tv.interview_before",
       "InterviewAfter": "tv.interview_after",
@@ -3937,11 +4049,7 @@
       "CheckInteractedWithFriendsSandOrnament",
       "CheckInteractedWithFriendsFurnitureBottom",
       "CheckInteractedWithFriendsFurnitureMiddle",
-      "CheckInteractedWithFriendsFurnitureTop",
-      "ShowDeptStoreElevatorFloorSelect",
-      "CloseDeptStoreElevatorWindow",
-      "DoLotteryCornerComputerEffect",
-      "EndLotteryCornerComputerEffect"
+      "CheckInteractedWithFriendsFurnitureTop"
     ],
     "genderedStrings": {
       "GetRivalSonDaughterString": {
@@ -4057,12 +4165,6 @@
       "DoMirageTowerCeilingCrumble": {
         "vertical": 1,
         "horizontal": 2,
-        "shakes": 16,
-        "delay": 3
-      },
-      "MoveElevator": {
-        "vertical": 1,
-        "horizontal": 0,
         "shakes": 16,
         "delay": 3
       }

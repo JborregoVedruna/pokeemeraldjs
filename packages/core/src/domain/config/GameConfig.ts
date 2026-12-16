@@ -215,6 +215,21 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** Ascensor de los grandes almacenes (MoveElevator, ShowDeptStoreElevatorFloorSelect). */
+  readonly elevator?: {
+    readonly tripLength: readonly number[];
+    readonly lightCycles: readonly number[];
+    readonly window: { readonly x: number; readonly y: number };
+    readonly ascending: readonly (readonly number[])[];
+    readonly descending: readonly (readonly number[])[];
+    readonly startSound: string;
+    readonly arriveSound: string;
+    readonly floorWindow: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+    readonly nowOn: string;
+    readonly floorNames: Readonly<Record<string, string>>;
+  };
+  /** El ordenador de la lotería que parpadea (LotteryCornerComputerEffect). */
+  readonly lotteryComputer?: { readonly tiles: readonly { readonly x: number; readonly y: number; readonly normal: number; readonly flash: number }[]; readonly period: number; readonly flickers: number };
   /** Club de fans de Lilycove: un bit por miembro en `counterVar` y el temporizador para perder fans. */
   readonly fanClub?: {
     readonly counterVar: string;

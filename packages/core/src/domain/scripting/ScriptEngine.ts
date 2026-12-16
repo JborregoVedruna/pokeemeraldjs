@@ -183,6 +183,8 @@ export type ScriptEffect =
   | { readonly kind: 'interviewers'; readonly action: SpecialAction; readonly resultVar: string }
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
+  /** Especiales con animación o azar que hace el runner (ascensor, ordenador de la lotería, perder fans). */
+  | { readonly kind: 'field_special'; readonly action: SpecialAction }
   /** El Olvida-movimientos (party_menu.c): con el Pokémon de VAR_0x8004 y el hueco de VAR_0x8005. */
   | { readonly kind: 'move_deleter'; readonly action: SpecialAction }
   /** Puertas giratorias: preparar el puzle del mapa o dibujarlo. */
@@ -969,6 +971,13 @@ export class ScriptEngine {
             continue;
           }
           if (action === 'clock.view' || action === 'clock.set') return finish({ kind: 'wall_clock', set: action === 'clock.set' });
+          // ---- ascensor, ordenador de la lotería y perder fans: con animación o azar, los hace el runner
+          {
+            const name = String(action ?? '');
+            if (name.startsWith('elevator.') || name.startsWith('lottery.computer_') || name === 'fan_club.lose_from_play_time') {
+              return finish({ kind: 'field_special', action: name as SpecialAction });
+            }
+          }
           // ---- club de fans de Lilycove (field_specials.c)
           const fanClub = this.config.fanClub;
           if (fanClub && String(action ?? '').startsWith('fan_club.')) {
@@ -980,23 +989,6 @@ export class ScriptEngine {
             else if (name === 'fan_club.count') temps['VAR_RESULT'] = fans;
             else if (name === 'fan_club.buffer_trainer_name') {
               strVars[0] = gameText(fanClub.trainerNames[value('VAR_0x8004') - fanClub.firstMemberBit] ?? fanClub.trainerNames[0] ?? '');
-            } else if (name === 'fan_club.lose_from_play_time') {
-              // TryLoseFansFromPlayTime: con 5 fans o más, se pierde uno cada 12 horas de juego (nunca el último).
-              const hours = Math.floor(player.data.playTimeMs / 3_600_000);
-              let timer = player.getVar(fanClub.timerVar);
-              let current = bits;
-              const count = (b: number): number => Array.from({ length: fanClub.members }, (_, i) => (b >> (fanClub.firstMemberBit + i)) & 1).reduce((a, c) => a + c, 0);
-              for (let i = 0; i < fanClub.members && hours < 999; i++) {
-                if (count(current) < 5) {
-                  timer = hours;
-                  break;
-                }
-                if (hours - timer < 12) break;
-                const lose = [...fanClub.loseOrder].reverse().find((m) => ((current >> (fanClub.firstMemberBit + m)) & 1) === 1);
-                if (lose !== undefined) current &= ~(1 << (fanClub.firstMemberBit + lose));
-                timer += 12;
-              }
-              player = player.setVar(fanClub.counterVar, current).setVar(fanClub.timerVar, timer);
             }
             continue;
           }
