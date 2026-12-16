@@ -66,6 +66,28 @@
     }
   },
   {
+    "id": "HEAL_LOCATION_FORTREE_CITY",
+    "mapId": "FortreeCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "FortreeCity",
+      "x": 5,
+      "y": 7
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_LILYCOVE_CITY",
+    "mapId": "LilycoveCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "LilycoveCity",
+      "x": 24,
+      "y": 15
+    }
+  },
+  {
     "id": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE",
     "mapId": "LittlerootTown_BrendansHouse_1F",
     "x": 2,

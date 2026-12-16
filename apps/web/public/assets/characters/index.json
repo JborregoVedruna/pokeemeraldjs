@@ -15,6 +15,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "artist": {
+      "sheet": "characters/artist.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "azumarill": {
       "sheet": "characters/azumarill.png",
       "frameWidth": 16,
@@ -175,6 +180,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "hex_maniac": {
+      "sheet": "characters/hex_maniac.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "hiker": {
       "sheet": "characters/hiker.png",
       "frameWidth": 16,
@@ -187,6 +197,11 @@
     },
     "kecleon": {
       "sheet": "characters/kecleon.png",
+      "frameWidth": 16,
+      "frameHeight": 16
+    },
+    "kecleon_bridge_shadow": {
+      "sheet": "characters/kecleon_bridge_shadow.png",
       "frameWidth": 16,
       "frameHeight": 16
     },
@@ -410,6 +425,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "rooftop_sale_woman": {
+      "sheet": "characters/rooftop_sale_woman.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "roxanne": {
       "sheet": "characters/roxanne.png",
       "frameWidth": 16,
@@ -437,6 +457,11 @@
     },
     "scientist_1": {
       "sheet": "characters/scientist_1.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "scientist_2": {
+      "sheet": "characters/scientist_2.png",
       "frameWidth": 16,
       "frameHeight": 32
     },
@@ -514,6 +539,11 @@
       "sheet": "characters/wingull.png",
       "frameWidth": 16,
       "frameHeight": 16
+    },
+    "winona": {
+      "sheet": "characters/winona.png",
+      "frameWidth": 16,
+      "frameHeight": 32
     },
     "woman_1": {
       "sheet": "characters/woman_1.png",

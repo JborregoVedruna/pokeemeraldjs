@@ -34,5 +34,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `16d-gym-norman` | Gimnasio de Petalburg, en la entrada, con 4 medallas (Norman acepta el combate; `VAR_PETALBURG_GYM_STATE` = 6). | Norman (NORMAL): swampert, golem, starmie |
 | `17-route111-secret-power` | Ruta 111, debajo de un hueco de cueva amarilla (FASE 17). Swampert sabe Poder Secreto; con la MT43 y varios adornos (escritorios, muñecos, cojín, alfombra, cartel, planta). | Alana (VOLADOR): swampert, golem, starmie |
 | `17b-secret-base` | Dentro de la base secreta de la Ruta 111 (cueva amarilla), delante del PC (FASE 17). Con globos, bola de barro, alfombras (salto, giro, purpurina y notas), puerta rompible, adorno de arena, escudo de plata, TV y un escritorio puestos, y más adornos en el PC. | Alana (VOLADOR): swampert, golem, starmie |
+| `18-route118` | Ruta 118, a la salida de Mauville (FASE 18), con 5 medallas (Norman derrotado) y Surf. | Alana (VOLADOR): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

@@ -1142,6 +1142,10 @@ export class ScriptRunner {
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
       }
+      case 'random_result': {
+        const patched = (await this.engineReady()).patch(run, { temps: { ...run.temps, VAR_RESULT: this.random.nextInt(effect.max) } });
+        return { ...same, run: patched };
+      }
       case 'random_flag': {
         const player = this.session.requirePlayer();
         this.session.player = this.random.nextInt(Math.max(1, effect.chance)) === 0 ? player.setFlag(effect.flag) : player.clearFlag(effect.flag);

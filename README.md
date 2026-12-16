@@ -1111,6 +1111,16 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   Torre Espejismo). Las animaciones por fotograma (el jugador que baja, el fósil) cuentan los fotogramas de 1/60 s
   que pasan de verdad, para durar lo mismo que en el original.
 
+## Historia III: hasta la 6ª medalla (FASE 18) — en curso
+
+- **Tanda 1 (mapas y datos)**: 64 mapas nuevos en `INITIAL_SCOPE`: Rutas 118–123 (la 122 para llegar al Monte Pírico
+  surfeando y la 123 que la une con la 118, con la casa del Maestro de Bayas), Instituto Meteorológico, Losa Ardiente,
+  Fortree con su gimnasio, Monte Pírico, Lilycove (grandes almacenes, museo, motel, club de fans, Olvida-movimientos,
+  puerto y vestíbulo de concursos) y la Guarida Aqua. Sin la Zona Safari (FASE 19) ni el Salón de Concursos (FASE 20).
+  Los `special` que faltan están en `specialsCoverage.test.ts` por fase y tanda (los de concursos, licuadora y la dama
+  de concursos a la FASE 20; el S.S. Tidal, el diploma y el tiempo anormal a la FASE 22; los de cable a la FASE
+  MULTIJUGADOR). Nuevo comando `random` (VAR_RESULT al azar). Partida `18-route118`.
+
 ## Bases secretas (FASE 17) — hecha
 
 - **Tanda 1 (datos)**: los 24 mapas de base (`SecretBase_*`, con los scripts compartidos de `SecretBase`); los huecos de

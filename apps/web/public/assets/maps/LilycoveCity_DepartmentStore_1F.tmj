@@ -1,0 +1,702 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 18,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 12,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "LilycoveCity_DepartmentStore_1F"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_lilycove"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 18,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1297,
+        1273,
+        1275,
+        1277,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1297,
+        1563,
+        1555,
+        1565,
+        1313,
+        1289,
+        1291,
+        1293,
+        1313,
+        1313,
+        1337,
+        1313,
+        1313,
+        1313,
+        1313,
+        1339,
+        1313,
+        1313,
+        1313,
+        1551,
+        1185,
+        1567,
+        1265,
+        1309,
+        1343,
+        1311,
+        1249,
+        1249,
+        1353,
+        1449,
+        1329,
+        1331,
+        1329,
+        1355,
+        1265,
+        1249,
+        1249,
+        1249,
+        1249,
+        1249,
+        1281,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1369,
+        1347,
+        1345,
+        1347,
+        1345,
+        1371,
+        1281,
+        1233,
+        1233,
+        1233,
+        1245,
+        1233,
+        1471,
+        1231,
+        1233,
+        1233,
+        1233,
+        1233,
+        1251,
+        1249,
+        1249,
+        1249,
+        1249,
+        1249,
+        1267,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1219,
+        1221,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1245,
+        1233,
+        1471,
+        1231,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1241,
+        1233,
+        1241,
+        1241,
+        1219,
+        1221,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1069,
+        1071,
+        1233,
+        1233,
+        1233,
+        1233,
+        1257,
+        1233,
+        1257,
+        1257
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 18,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1556,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1450,
+        1330,
+        1332,
+        1330,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1472,
+        1232,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1472,
+        1232,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1242,
+        0,
+        1242,
+        1242,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 128,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 144,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 256,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_2F"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "warp",
+          "type": "warp",
+          "x": 32,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStoreElevator"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 128,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_1F_EventScript_Greeter"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "beauty"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_1F_EventScript_LotteryClerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "beauty"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 224,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_1F_EventScript_PokefanF"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pokefan_f"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_1F_EventScript_LittleGirl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "little_girl"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_1F_EventScript_PokefanM"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pokefan_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_1F_EventScript_Azumarill"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "azumarill"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "sign",
+          "type": "sign",
+          "x": 0,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_DepartmentStore_1F_EventScript_FloorNamesSign"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-shop",
+      "image": "../tilesets/building-shop.png",
+      "imagewidth": 512,
+      "imageheight": 816,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1602,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

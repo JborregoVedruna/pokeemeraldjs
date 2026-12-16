@@ -10,10 +10,43 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 16 (por tandas; ver CLAUDE.md).
-  // Entrevistas del club de fans y del museo.
-  'FASE 18': ['InterviewAfter', 'InterviewBefore'],
-  // Salón de la Fama en el PC y Latios/Latias errantes.
-  'FASE 22': ['AccessHallOfFamePC', 'InitRoamer'],
+  // FASE 18 por tandas: 2) tiempo de las Rutas 119 y 123; 3) puertas giratorias del gimnasio de Fortree;
+  // 5) Lilycove: grandes almacenes (ascensor y lotería), Olvida-movimientos, club de fans y sus entrevistas de TV, y la
+  // dama de Lilycove (concurso de preguntas y favores; la de concursos es de la FASE 20).
+  'FASE 18': [
+    'SetRoute119Weather', 'SetRoute123Weather', 'IsGrassTypeInParty',
+    'RotatingGate_InitPuzzle', 'RotatingGate_InitPuzzleAndGraphics',
+    'CloseDeptStoreElevatorWindow', 'GetDeptStoreDefaultFloorChoice', 'MoveElevator', 'SetDeptStoreFloor', 'ShowDeptStoreElevatorFloorSelect',
+    'BufferLottoTicketNumber', 'DoLotteryCornerComputerEffect', 'EndLotteryCornerComputerEffect', 'PickLotteryCornerTicket',
+    'RetrieveLotteryNumber', 'TryPutLotteryWinnerReportOnAir', 'GetPlayerTrainerIdOnesDigit', 'ScriptCheckFreePokemonStorageSpace',
+    'BufferMoveDeleterNicknameAndMove', 'GetNumMovesSelectedMonHas', 'IsLastMonThatKnowsSurf', 'MoveDeleterChooseMoveToForget', 'MoveDeleterForgetMove',
+    'InterviewAfter', 'InterviewBefore', 'BufferFanClubTrainerName', 'GetNumFansOfPlayerInTrainerFanClub', 'IsFanClubMemberFanOfPlayer',
+    'PutFanClubSpecialOnTheAir', 'ShouldHideFanClubInterviewer', 'TryLoseFansFromPlayTime', 'TryPutTrainerFanClubOnAir',
+    'Script_GetLilycoveLadyId', 'SetLilycoveLadyGfx',
+    'BufferFavorLadyItemName', 'BufferFavorLadyPlayerName', 'BufferFavorLadyRequest', 'DidFavorLadyLikeItem', 'FavorLadyGetPrize',
+    'GetFavorLadyState', 'HasAnotherPlayerGivenFavorLadyItem', 'IsFavorLadyThresholdMet', 'Script_DoesFavorLadyLikeItem',
+    'Script_FavorLadyOpenBagMenu', 'SetFavorLadyState_Complete',
+    'BufferQuizAuthorNameAndCheckIfLady', 'BufferQuizCorrectAnswer', 'BufferQuizPrizeItem', 'BufferQuizPrizeName', 'ClearQuizLadyPlayerAnswer',
+    'ClearQuizLadyQuestionAndAnswer', 'GetQuizAuthor', 'GetQuizLadyState', 'IsQuizAnswerCorrect', 'IsQuizLadyWaitingForChallenger',
+    'QuizLadyGetPlayerAnswer', 'QuizLadyPickNewQuestion', 'QuizLadyRecordCustomQuizData', 'QuizLadySetCustomQuestion',
+    'QuizLadySetWaitingForChallenger', 'QuizLadyShowQuizQuestion', 'QuizLadyTakePrizeForCustomQuiz', 'Script_QuizLadyOpenBagMenu',
+    'SetQuizLadyState_Complete', 'SetQuizLadyState_GivePrize',
+  ],
+  // Zona Safari.
+  'FASE 19': ['EnterSafariMode'],
+  // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.
+  'FASE 20': [
+    'BufferContestWinnerMonName', 'CountPlayerMuseumPaintings', 'DoBerryBlending', 'DoContestHallWarp', 'GetContestLadyCategory',
+    'GetContestLadyMonSpecies', 'GetContestPlayerId', 'GetFirstFreePokeblockSlot', 'GiveMonArtistRibbon', 'HasPlayerGivenContestLadyPokeblock',
+    'IsContestDebugActive', 'IsContestWithRSPlayer', 'OpenPokeblockCaseForContestLady', 'PutLilycoveContestLadyShowOnTheAir',
+    'RemoveRecordsWindow', 'SaveMuseumContestPainting', 'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
+    'SetContestLadyGivenPokeblock', 'SetContestTrainerGfxIds', 'ShouldContestLadyShowGoOnAir', 'ShowBerryBlenderRecordWindow', 'TryEnterContestMon',
+  ],
+  // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
+  'FASE 22': [
+    'AccessHallOfFamePC', 'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',
+    'GetLilycoveSSTidalSelection', 'ScriptMenu_CreateLilycoveSSTidalMultichoice', 'Special_ShowDiploma',
+  ],
   // Vestíbulos del Frente Batalla.
   'FASE 23': ['SaveGame'],
   // Cable, Salón Unión, mezcla de registros y Regalo Misterioso.
@@ -25,6 +58,9 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'DeclinedSecretBaseBattle', 'DoSpecialTrainerBattle', 'DrewSecretBaseBattle', 'GetSecretBaseOwnerAndState',
     'LostSecretBaseBattle', 'PrepSecretBaseBattleFlags', 'SetBattledOwnerFromResult', 'ShowSecretBaseRegistryMenu',
     'WonSecretBaseBattle',
+    // Concursos y licuadora por cable.
+    'ClearLinkContestFlags', 'GetLinkPartnerNames', 'SetLinkContestPlayerGfx', 'SpawnLinkPartnerObjectEvent', 'TryBerryBlenderLinkup',
+    'TryContestEModeLinkup', 'TryContestGModeLinkup',
   ],
 };
 

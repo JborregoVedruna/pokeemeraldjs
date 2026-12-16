@@ -182,6 +182,8 @@ export type ScriptEffect =
   | { readonly kind: 'interviewers'; readonly action: SpecialAction; readonly resultVar: string }
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
+  /** `random N`: VAR_RESULT al azar entre 0 y N-1 (lo pone el runner con su azar). */
+  | { readonly kind: 'random_result'; readonly max: number }
   /** Recordador de Movimientos: ¿hay algo que recordar? (query) o enseñar uno (teach); VAR_RESULT = sí/no. */
   | { readonly kind: 'move_relearner'; readonly action: 'query' | 'teach' }
   /** Teleférico (CableCar): la escena del viaje y la llegada a la otra estación. */
@@ -775,6 +777,8 @@ export class ScriptEngine {
             },
           });
           continue;
+        case 'random':
+          return finish({ kind: 'random_result', max: Math.max(1, value(a0)) });
         case 'giverandomberry': {
           const berry = (arg: ScriptArg | undefined) => `${String(arg ?? '').replace(/^BERRY_ID_/, '').toLowerCase()}_berry`;
           return finish({ kind: 'random_berry', from: berry(a0), to: berry(a1) });

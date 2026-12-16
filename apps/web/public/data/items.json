@@ -1228,6 +1228,42 @@
     "icon": "items/harbor_mail.png"
   },
   {
+    "id": "mech_mail",
+    "name": "Mech Mail",
+    "pocket": "items",
+    "price": 50,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Magnemite-print Mail to be held by a Pokémon.",
+    "icon": "items/mech_mail.png"
+  },
+  {
+    "id": "wood_mail",
+    "name": "Wood Mail",
+    "pocket": "items",
+    "price": 50,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Slakoth-print Mail to be held by a Pokémon.",
+    "icon": "items/wood_mail.png"
+  },
+  {
+    "id": "wave_mail",
+    "name": "Wave Mail",
+    "pocket": "items",
+    "price": 50,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Wailmer-print Mail to be held by a Pokémon.",
+    "icon": "items/wave_mail.png"
+  },
+  {
     "id": "fire_stone",
     "name": "Fire Stone",
     "pocket": "items",
@@ -7262,6 +7298,84 @@
     "icon": "items/tm_ice_beam.png"
   },
   {
+    "id": "tm_blizzard",
+    "name": "TM14",
+    "pocket": "tm_hm",
+    "price": 5500,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "blizzard"
+    },
+    "description": "A brutal snow-and- wind attack that may freeze the foe.",
+    "icon": "items/tm_blizzard.png"
+  },
+  {
+    "id": "tm_hyper_beam",
+    "name": "TM15",
+    "pocket": "tm_hm",
+    "price": 7500,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "hyper_beam"
+    },
+    "description": "Powerful, but needs recharging the next turn.",
+    "icon": "items/tm_hyper_beam.png"
+  },
+  {
+    "id": "tm_light_screen",
+    "name": "TM16",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "light_screen"
+    },
+    "description": "Creates a wall of light that reduces special damage.",
+    "icon": "items/tm_light_screen.png"
+  },
+  {
+    "id": "tm_protect",
+    "name": "TM17",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "protect"
+    },
+    "description": "Negates all damage, but may fail if used in succession.",
+    "icon": "items/tm_protect.png"
+  },
+  {
+    "id": "tm_giga_drain",
+    "name": "TM19",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "giga_drain"
+    },
+    "description": "Recovers half the HP of the damage  this move inflicts.",
+    "icon": "items/tm_giga_drain.png"
+  },
+  {
+    "id": "tm_safeguard",
+    "name": "TM20",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "safeguard"
+    },
+    "description": "Guards allies from status problems for 5 turns.",
+    "icon": "items/tm_safeguard.png"
+  },
+  {
     "id": "tm_thunderbolt",
     "name": "TM24",
     "pocket": "tm_hm",
@@ -7273,6 +7387,19 @@
     },
     "description": "A powerful electric attack that may cause paralysis.",
     "icon": "items/tm_thunderbolt.png"
+  },
+  {
+    "id": "tm_thunder",
+    "name": "TM25",
+    "pocket": "tm_hm",
+    "price": 5500,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "thunder"
+    },
+    "description": "Strikes the foe with a thunderbolt. It may paralyze.",
+    "icon": "items/tm_thunder.png"
   },
   {
     "id": "tm_return",
@@ -7327,6 +7454,19 @@
     "icon": "items/tm_double_team.png"
   },
   {
+    "id": "tm_reflect",
+    "name": "TM33",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "reflect"
+    },
+    "description": "Creates a wall of light that weakens physical attacks.",
+    "icon": "items/tm_reflect.png"
+  },
+  {
     "id": "tm_shock_wave",
     "name": "TM34",
     "pocket": "tm_hm",
@@ -7366,6 +7506,19 @@
     "icon": "items/tm_sludge_bomb.png"
   },
   {
+    "id": "tm_fire_blast",
+    "name": "TM38",
+    "pocket": "tm_hm",
+    "price": 5500,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "fire_blast"
+    },
+    "description": "A powerful fire attack that may burn the foe.",
+    "icon": "items/tm_fire_blast.png"
+  },
+  {
     "id": "tm_rock_tomb",
     "name": "TM39",
     "pocket": "tm_hm",
@@ -7377,6 +7530,19 @@
     },
     "description": "Stops the foe from moving with rocks. May lower Speed.",
     "icon": "items/tm_rock_tomb.png"
+  },
+  {
+    "id": "tm_aerial_ace",
+    "name": "TM40",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "aerial_ace"
+    },
+    "description": "An extremely fast attack that can't be avoided.",
+    "icon": "items/tm_aerial_ace.png"
   },
   {
     "id": "tm_facade",
@@ -7403,6 +7569,19 @@
     },
     "description": "Adds an effect to attack depending on the location.",
     "icon": "items/tm_secret_power.png"
+  },
+  {
+    "id": "tm_rest",
+    "name": "TM44",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "rest"
+    },
+    "description": "The user sleeps for 2 turns to restore health and status.",
+    "icon": "items/tm_rest.png"
   },
   {
     "id": "tm_thief",
@@ -7730,6 +7909,19 @@
     "reusable": true
   },
   {
+    "id": "pokeblock_case",
+    "name": "{POKEBLOCK} Case",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A case for holding {POKEBLOCK}s made with a Berry Blender.",
+    "icon": "items/pokeblock_case.png",
+    "reusable": true
+  },
+  {
     "id": "soot_sack",
     "name": "Soot Sack",
     "pocket": "key_items",
@@ -7740,6 +7932,58 @@
     },
     "description": "A sack used to gather and hold volcanic ash.",
     "icon": "items/soot_sack.png",
+    "reusable": true
+  },
+  {
+    "id": "eon_ticket",
+    "name": "Eon Ticket",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "The ticket for a ferry to a distant southern island.",
+    "icon": "items/eon_ticket.png",
+    "reusable": true
+  },
+  {
+    "id": "mystic_ticket",
+    "name": "Mystic Ticket",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A ticket required to board the ship to Navel Rock.",
+    "icon": "items/mystic_ticket.png",
+    "reusable": true
+  },
+  {
+    "id": "aurora_ticket",
+    "name": "Aurora Ticket",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A ticket required to board the ship to Birth Island.",
+    "icon": "items/aurora_ticket.png",
+    "reusable": true
+  },
+  {
+    "id": "old_sea_map",
+    "name": "Old Sea Map",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A faded sea chart that shows the way to a certain island.",
+    "icon": "items/old_sea_map.png",
     "reusable": true
   },
   {
@@ -7779,6 +8023,19 @@
     },
     "description": "Nifty goggles that protect eyes from desert sandstorms.",
     "icon": "items/go_goggles.png",
+    "reusable": true
+  },
+  {
+    "id": "devon_scope",
+    "name": "Devon Scope",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A device by Devon that signals any unseeable Pokémon.",
+    "icon": "items/devon_scope.png",
     "reusable": true
   },
   {
@@ -7896,6 +8153,19 @@
     },
     "description": "A medal-like item in the same shape as Team Magma's mark.",
     "icon": "items/magma_emblem.png",
+    "reusable": true
+  },
+  {
+    "id": "contest_pass",
+    "name": "Contest Pass",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "The pass required for entering Pokémon Contests.",
+    "icon": "items/contest_pass.png",
     "reusable": true
   },
   {

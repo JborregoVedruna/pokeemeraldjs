@@ -1,0 +1,1973 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 31,
+  "height": 12,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 42,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "LilycoveCity_ContestLobby"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_contest_lobby"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 31,
+      "height": 12,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1207,
+        1209,
+        1211,
+        1429,
+        1429,
+        1429,
+        1141,
+        1143,
+        1429,
+        1429,
+        1429,
+        1179,
+        1207,
+        1209,
+        1211,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1221,
+        1221,
+        1221,
+        1427,
+        1221,
+        1427,
+        1221,
+        1427,
+        1223,
+        1225,
+        1227,
+        1433,
+        1221,
+        1221,
+        1157,
+        1159,
+        1221,
+        1221,
+        1433,
+        9,
+        1223,
+        1225,
+        1227,
+        1427,
+        1221,
+        1427,
+        1221,
+        1427,
+        1221,
+        1221,
+        1193,
+        1089,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1441,
+        1443,
+        1341,
+        1455,
+        1455,
+        1373,
+        1443,
+        1473,
+        1195,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1091,
+        1093,
+        1105,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1457,
+        1459,
+        1357,
+        1471,
+        1471,
+        1389,
+        1459,
+        1489,
+        1229,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1109,
+        1105,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1421,
+        1215,
+        1215,
+        1215,
+        1215,
+        1215,
+        1215,
+        1215,
+        1231,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1109,
+        1105,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1467,
+        1217,
+        1217,
+        1217,
+        1467,
+        1217,
+        1217,
+        1109,
+        1137,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1139,
+        1153,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1155,
+        1105,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1109,
+        1137,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1467,
+        1217,
+        1217,
+        1217,
+        1467,
+        1217,
+        1217,
+        1139,
+        1153,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1155,
+        1105,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1033,
+        1035,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1217,
+        1109
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 31,
+      "height": 12,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1444,
+        1342,
+        1456,
+        1456,
+        1374,
+        1444,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 224,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 240,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 144,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity_ContestHall"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "warp",
+          "type": "warp",
+          "x": 336,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LilycoveCity_ContestHall"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 224,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_ContestReceptionist"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "teala"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 240,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_LinkContestReceptionist"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "teala"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 416,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_Blender2Man"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_4"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "artist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 288,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlackBelt"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "black_belt"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_Girl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_Artist"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "artist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "npc",
+          "type": "npc",
+          "x": 208,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_Reporter"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "reporter_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "npc",
+          "type": "npc",
+          "x": 368,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_Blender3Boy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "boy_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "npc",
+          "type": "npc",
+          "x": 448,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_Blender2Twin"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "twin"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "npc",
+          "type": "npc",
+          "x": 336,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 11
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "artist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_Fisherman"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 12
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "fisherman"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "npc",
+          "type": "npc",
+          "x": 0,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_FatMan"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 13
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "fat_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "npc",
+          "type": "npc",
+          "x": 128,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_NinjaBoy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "ninja_boy"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "npc",
+          "type": "npc",
+          "x": 352,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_Blender3PokefanF"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 15
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pokefan_f"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "npc",
+          "type": "npc",
+          "x": 416,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_Blender1ExpertM"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 16
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "expert_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "npc",
+          "type": "npc",
+          "x": 384,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_Blender3Girl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 17
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "npc",
+          "type": "npc",
+          "x": 432,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker2"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 18
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_5"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "npc",
+          "type": "npc",
+          "x": 448,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker3"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 19
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "camper"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "npc",
+          "type": "npc",
+          "x": 448,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker4"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 20
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "little_girl"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "npc",
+          "type": "npc",
+          "x": 416,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker5"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 21
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "scientist_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "npc",
+          "type": "npc",
+          "x": 432,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker6"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 22
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "npc",
+          "type": "npc",
+          "x": 416,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker1"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 23
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "ninja_boy"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "npc",
+          "type": "npc",
+          "x": 416,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BlendMaster"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 24
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "old_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_LittleGirl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 25
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "little_girl"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "sign",
+          "type": "sign",
+          "x": 368,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_BerryBlenderLink"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "sign",
+          "type": "sign",
+          "x": 368,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_BerryBlender3"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "sign",
+          "type": "sign",
+          "x": 368,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_ContestWinner4"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "sign",
+          "type": "sign",
+          "x": 400,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_ContestWinner5"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "sign",
+          "type": "sign",
+          "x": 432,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_ContestWinner6"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "sign",
+          "type": "sign",
+          "x": 480,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_BerryBlenderSpeedRecords"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_ContestWinner1"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_ContestWinner2"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_ContestWinner3"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "sign",
+          "type": "sign",
+          "x": 432,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_BerryBlender1"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "sign",
+          "type": "sign",
+          "x": 432,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BerryBlender_EventScript_BerryBlender2"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "sign",
+          "type": "sign",
+          "x": 288,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LilycoveCity_ContestLobby_EventScript_LinkContestResults"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-contest",
+      "image": "../tilesets/building-contest.png",
+      "imagewidth": 512,
+      "imageheight": 752,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1490,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}
