@@ -1207,11 +1207,84 @@
         "toggleAt": 20,
         "duration": 40
       }
+    },
+    "decorationEffects": {
+      "balloons": {
+        "552": "se_mud_ball",
+        "824": "se_balloon_red",
+        "828": "se_balloon_blue",
+        "832": "se_balloon_yellow"
+      },
+      "breakableDoor": {
+        "bottomOpen": 630,
+        "topOpen": 622,
+        "sound": "se_breakable_door"
+      },
+      "noteMats": {
+        "632": "se_note_c",
+        "633": "se_note_d",
+        "634": "se_note_e",
+        "635": "se_note_f",
+        "636": "se_note_g",
+        "637": "se_note_a",
+        "638": "se_note_b",
+        "691": "se_note_c_high"
+      },
+      "glitterMat": {
+        "fieldEffect": "sparkle",
+        "sound": "se_m_heal_bell",
+        "soundAt": 8
+      },
+      "jumpMat": {
+        "sound": "se_ledge",
+        "jumps": 2
+      },
+      "spinMat": {
+        "sound": "se_warp_in"
+      },
+      "sandPillar": {
+        "trigger": "FLDEFF_SAND_PILLAR",
+        "fieldEffect": "sand_pillar",
+        "sound": "se_m_rock_throw",
+        "topWall": 646,
+        "wallTopMid": 514,
+        "brokenTop": 644,
+        "ground": 522,
+        "brokenBase": 652,
+        "breakBaseAfter": 18
+      },
+      "shieldsAndTvs": {
+        "734": {
+          "result": 0,
+          "number": 50,
+          "text": "gText_Silver"
+        },
+        "756": {
+          "result": 1
+        },
+        "757": {
+          "result": 2
+        },
+        "758": {
+          "result": 3
+        },
+        "822": {
+          "result": 0,
+          "number": 100,
+          "text": "gText_Gold"
+        }
+      }
     }
   },
   "behaviorScripts": {
     "secret_base_pc": {
       "script": "SecretBase_EventScript_PC"
+    },
+    "secret_base_sand_ornament": {
+      "script": "SecretBase_EventScript_SandOrnament"
+    },
+    "secret_base_tv_shield": {
+      "script": "SecretBase_EventScript_ShieldOrToyTV"
     }
   },
   "cableCar": {
@@ -3183,6 +3256,7 @@
       "InitSecretBaseDecorationSprites": "secret_base.decoration_sprites",
       "DoSecretBasePCTurnOffEffect": "secret_base.pc_turn_off",
       "ShowSecretBaseDecorationMenu": "decoration.menu",
+      "InteractWithShieldOrTVDecoration": "secret_base.shield_or_tv",
       "CableCar": "cable_car.ride",
       "IsSelectedMonEgg": "chosen_mon.is_egg",
       "ShakeCamera": "camera.shake",
@@ -3307,7 +3381,14 @@
       "LoadWallyZigzagoon",
       "LoadPlayerParty",
       "SetSecretBaseOwnerGfxId",
-      "InitSecretBaseVars"
+      "InitSecretBaseVars",
+      "CheckInteractedWithFriendsDollDecor",
+      "CheckInteractedWithFriendsCushionDecor",
+      "CheckInteractedWithFriendsPosterDecor",
+      "CheckInteractedWithFriendsSandOrnament",
+      "CheckInteractedWithFriendsFurnitureBottom",
+      "CheckInteractedWithFriendsFurnitureMiddle",
+      "CheckInteractedWithFriendsFurnitureTop"
     ],
     "genderedStrings": {
       "GetRivalSonDaughterString": {

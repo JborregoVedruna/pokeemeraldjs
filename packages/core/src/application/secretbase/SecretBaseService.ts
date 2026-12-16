@@ -11,6 +11,9 @@ import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import { Collision } from '../../domain/world/TileBehavior';
 import { DecorationService } from '../decoration/DecorationService';
+import { text } from '../../shared/Texts';
+import type { Direction } from '../../domain/world/Direction';
+import type { MovementStep } from '../../domain/scripting/Movement';
 
 /** Lo que el servicio le pide al intérprete (los warps los hace él, con sus fundidos y scripts de mapa). */
 export interface SecretBaseHost {
@@ -363,6 +366,16 @@ export class SecretBaseService {
         await this.setTiles([{ ...front, metatile: cfg.metatiles.pc, impassable: true }], true);
         return out;
       }
+      case 'secret_base.shield_or_tv': {
+        // InteractWithShieldOrTVDecoration: según el metatile de delante (los escudos dicen sus puntos y su metal).
+        const front = this.front();
+        const entry = cfg.decorationEffects?.shieldsAndTvs[String(this.metatileAt(front.x, front.y))];
+        if (!entry) return out;
+        const strVars: Record<number, string> = {};
+        if (entry.number !== undefined) strVars[0] = String(entry.number);
+        if (entry.text) strVars[1] = text(entry.text);
+        return { ...result(entry.result), strVars };
+      }
       case 'decoration.menu':
         await this.openDecorationMenu(false);
         return out;
@@ -390,6 +403,22 @@ export class SecretBaseService {
       }
       return;
     }
+    const pillar = cfg.decorationEffects?.sandPillar;
+    if (pillar && name === pillar.trigger) {
+      // FldEff_SandPillar: la columna de arena delante; al empezar rompe la parte de arriba (contra la pared queda la
+      // pared) y deja suelo; 18 fotogramas después, la base rota (que no se pisa).
+      const sprite = this.presenter.playFieldEffect(pillar.fieldEffect, front, 0);
+      this.audio.playSound(pillar.sound);
+      const top = this.metatileAt(front.x, front.y - 1);
+      await this.setTiles([
+        top === pillar.topWall ? { x: front.x, y: front.y - 1, metatile: pillar.wallTopMid, impassable: true } : { x: front.x, y: front.y - 1, metatile: pillar.brokenTop, impassable: false },
+        { ...front, metatile: pillar.ground, impassable: false },
+      ], true);
+      await wait(pillar.breakBaseAfter);
+      await this.setTiles([{ ...front, metatile: pillar.brokenBase, impassable: true }], true);
+      await sprite;
+      return;
+    }
     const effect = cfg.fieldEffects[name];
     if (!effect) return;
     await this.host.showFieldMoveMon(partySlot);
@@ -401,5 +430,97 @@ export class SecretBaseService {
     // ToggleSecretBaseEntranceMetatile.
     if (entrance) await this.setTiles([{ ...front, metatile: current === entrance.closed ? entrance.open : entrance.closed, impassable: true }], true);
     await wait(Math.max(0, effect.duration - effect.toggleAt));
+  }
+
+  /**
+   * Al pisar una casilla de la base (SecretBasePerStepCallback y los movimientos forzados de las alfombras): los globos
+   * y la bola de barro revientan, la puerta rompible se abre, las alfombras suenan, brillan, hacen saltar o girar.
+   */
+  async afterStep(): Promise<void> {
+    const fx = (await this.gameConfig()).secretBases?.decorationEffects;
+    if (!fx) return;
+    const player = this.session.requirePlayer();
+    const { x, y } = player.position;
+    const map = this.session.effectiveMap();
+    const behavior = map.tileAt(player.position).behavior;
+    const current = this.metatileAt(x, y);
+    const wait = (frames: number): Promise<void> => this.presenter.delay(frames * FRAME_MS);
+    switch (behavior) {
+      case 'secret_base_balloon': {
+        if (current === undefined) return;
+        const sound = fx.balloons[String(current)];
+        // PopSecretBaseBalloon: +1, +2 (con el sonido) y +3, cada 7 fotogramas, sin parar al jugador.
+        void (async () => {
+          for (let k = 1; k <= 3; k++) {
+            await wait(7);
+            if (k === 2 && sound) this.audio.playSound(sound);
+            await this.setTiles([{ x, y, metatile: current + k, impassable: false }], true);
+          }
+        })();
+        return;
+      }
+      case 'secret_base_breakable_door': {
+        // Solo al entrar de frente (hacia abajo, enseguida) o de espaldas (hacia arriba, a los 8 fotogramas).
+        if (player.facing !== 'down' && player.facing !== 'up') return;
+        const open = async (): Promise<void> => {
+          this.audio.playSound(fx.breakableDoor.sound);
+          await this.setTiles([
+            { x, y, metatile: fx.breakableDoor.bottomOpen, impassable: false },
+            { x, y: y - 1, metatile: fx.breakableDoor.topOpen, impassable: false },
+          ], true);
+        };
+        if (player.facing === 'down') await open();
+        else void wait(8).then(open);
+        return;
+      }
+      case 'secret_base_sound_mat': {
+        const note = current !== undefined ? fx.noteMats[String(current)] : undefined;
+        if (note) void wait(8).then(() => this.audio.playSound(note));
+        return;
+      }
+      case 'secret_base_glitter_mat':
+        void this.presenter.playFieldEffect(fx.glitterMat.fieldEffect, { x, y }, 0);
+        void wait(fx.glitterMat.soundAt).then(() => this.audio.playSound(fx.glitterMat.sound));
+        return;
+      case 'secret_base_jump_mat':
+        // DoPlayerMatJump: dos saltos en el sitio, cada uno con su sonido.
+        for (let i = 0; i < fx.jumpMat.jumps; i++) {
+          this.audio.playSound(fx.jumpMat.sound);
+          await this.presenter.moveObject('player', [{ kind: 'jump', direction: player.facing, distance: 0 }]);
+        }
+        return;
+      case 'secret_base_spin_mat':
+        await this.spinMat(fx.spinMat.sound);
+        return;
+      default:
+        return;
+    }
+  }
+
+  /**
+   * DoPlayerMatSpin: gira (abajo → izquierda → arriba → derecha) cada vez más despacio; tras pasar 4 veces por la
+   * dirección en la que venía, al mirar hacia atrás retrocede una casilla andando despacio.
+   */
+  private async spinMat(sound: string): Promise<void> {
+    const player = this.session.requirePlayer();
+    const original = player.facing;
+    const next: Readonly<Record<Direction, Direction>> = { down: 'left', left: 'up', up: 'right', right: 'down' };
+    const opposite: Readonly<Record<Direction, Direction>> = { down: 'up', up: 'down', left: 'right', right: 'left' };
+    const delays = [1, 1, 2, 4, 8];
+    this.audio.playSound(sound);
+    const steps: MovementStep[] = [];
+    let facing = original;
+    let passes = 0;
+    for (let guard = 0; guard < 64; guard++) {
+      facing = next[facing];
+      steps.push({ kind: 'face', direction: facing });
+      if (facing === original) passes++;
+      if (passes > 3 && facing === opposite[original]) break;
+      steps.push({ kind: 'delay', frames: delays[Math.min(passes, delays.length - 1)] ?? 8 });
+    }
+    const back = opposite[original];
+    await this.presenter.moveObject('player', [...steps, { kind: 'walk', direction: back, speed: 'slow' }]);
+    const current = this.session.requirePlayer();
+    this.session.player = current.moveTo(current.mapId, current.position.step(back), back);
   }
 }

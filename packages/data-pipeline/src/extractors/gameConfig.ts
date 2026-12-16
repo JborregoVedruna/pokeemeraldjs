@@ -218,11 +218,58 @@ export const gameConfigExtractor: Extractor = {
             FLDEFF_USE_SECRET_POWER_TREE: { sprite: 'secret_power_tree', sound: 'se_m_scratch', toggleAt: 40, duration: 40 },
             FLDEFF_USE_SECRET_POWER_SHRUB: { sprite: 'secret_power_shrub', sound: 'se_m_poison_powder', toggleAt: 20, duration: 40 },
           },
+          // Lo que hacen los adornos (fldeff_misc.c, SecretBasePerStepCallback, field_player_avatar.c).
+          decorationEffects: {
+            // PopSecretBaseBalloon: el metatile pasa a +1, +2 y +3 cada 7 fotogramas; el sonido, al pasar a +2.
+            balloons: {
+              [metatile('METATILE_SecretBase_RedBalloon')]: 'se_balloon_red',
+              [metatile('METATILE_SecretBase_BlueBalloon')]: 'se_balloon_blue',
+              [metatile('METATILE_SecretBase_YellowBalloon')]: 'se_balloon_yellow',
+              [metatile('METATILE_SecretBase_MudBall')]: 'se_mud_ball',
+            },
+            // ShatterSecretBaseBreakableDoor: se abre al pisarla (hacia abajo enseguida, hacia arriba a los 8 fotogramas).
+            breakableDoor: { bottomOpen: metatile('METATILE_SecretBase_BreakableDoor_BottomOpen'), topOpen: metatile('METATILE_SecretBase_BreakableDoor_TopOpen'), sound: 'se_breakable_door' },
+            // PlaySecretBaseMusicNoteMatSound: la nota de cada alfombra a los 8 fotogramas.
+            noteMats: {
+              [metatile('METATILE_SecretBase_NoteMat_C_Low')]: 'se_note_c', [metatile('METATILE_SecretBase_NoteMat_D')]: 'se_note_d',
+              [metatile('METATILE_SecretBase_NoteMat_E')]: 'se_note_e', [metatile('METATILE_SecretBase_NoteMat_F')]: 'se_note_f',
+              [metatile('METATILE_SecretBase_NoteMat_G')]: 'se_note_g', [metatile('METATILE_SecretBase_NoteMat_A')]: 'se_note_a',
+              [metatile('METATILE_SecretBase_NoteMat_B')]: 'se_note_b', [metatile('METATILE_SecretBase_NoteMat_C_High')]: 'se_note_c_high',
+            },
+            // DoSecretBaseGlitterMatSparkle: el destello con su sonido a los 8 fotogramas.
+            glitterMat: { fieldEffect: 'sparkle', sound: 'se_m_heal_bell', soundAt: 8 },
+            // DoPlayerMatJump (dos saltos en el sitio) y DoPlayerMatSpin (gira y retrocede).
+            jumpMat: { sound: 'se_ledge', jumps: 2 },
+            spinMat: { sound: 'se_warp_in' },
+            // FldEff_SandPillar: la columna de arena delante del jugador; al empezar rompe la parte de arriba y deja suelo
+            // en la base; 18 fotogramas después, la base rota.
+            sandPillar: {
+              trigger: 'FLDEFF_SAND_PILLAR',
+              fieldEffect: 'sand_pillar',
+              sound: 'se_m_rock_throw',
+              topWall: metatile('METATILE_SecretBase_SandOrnament_TopWall'),
+              wallTopMid: metatile('METATILE_SecretBase_Wall_TopMid'),
+              brokenTop: metatile('METATILE_SecretBase_SandOrnament_BrokenTop'),
+              ground: metatile('METATILE_SecretBase_Ground'),
+              brokenBase: metatile('METATILE_SecretBase_SandOrnament_BrokenBase'),
+              breakBaseAfter: 18,
+            },
+            // InteractWithShieldOrTVDecoration: VAR_RESULT y, en los escudos, los puntos y el metal.
+            shieldsAndTvs: {
+              [metatile('METATILE_SecretBase_GoldShield_Base1')]: { result: 0, number: 100, text: 'gText_Gold' },
+              [metatile('METATILE_SecretBase_SilverShield_Base1')]: { result: 0, number: 50, text: 'gText_Silver' },
+              [metatile('METATILE_SecretBase_TV')]: { result: 1 },
+              [metatile('METATILE_SecretBase_RoundTV')]: { result: 2 },
+              [metatile('METATILE_SecretBase_CuteTV')]: { result: 3 },
+            },
+          },
         };
       })(),
       // Casillas con script que el motor no trae (GetInteractedMetatileScript de field_control_avatar.c).
       behaviorScripts: {
         secret_base_pc: { script: 'SecretBase_EventScript_PC' },
+        secret_base_sand_ornament: { script: 'SecretBase_EventScript_SandOrnament' },
+        secret_base_tv_shield: { script: 'SecretBase_EventScript_ShieldOrToyTV' },
       },
       cableCar: (() => {
         const ids = indexMapIds(source.root);
@@ -424,6 +471,11 @@ export const gameConfigExtractor: Extractor = {
           // Base secreta: el aspecto del dueño (solo bases de otros, que llegan por mezcla de registros) y los
           // contadores del programa de TV de bases de amigos (InitSecretBaseVars).
           'SetSecretBaseOwnerGfxId', 'InitSecretBaseVars',
+          // Lo que se toca en la base de un amigo para su programa de TV (en la propia no hace nada; las bases de
+          // otros llegan con la FASE MULTIJUGADOR).
+          'CheckInteractedWithFriendsDollDecor', 'CheckInteractedWithFriendsCushionDecor', 'CheckInteractedWithFriendsPosterDecor',
+          'CheckInteractedWithFriendsSandOrnament', 'CheckInteractedWithFriendsFurnitureBottom', 'CheckInteractedWithFriendsFurnitureMiddle',
+          'CheckInteractedWithFriendsFurnitureTop',
         ],
         genderedStrings: {
           GetRivalSonDaughterString: { strVar: 0, male: 'daughter', female: 'son' },

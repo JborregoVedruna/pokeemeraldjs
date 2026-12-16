@@ -368,6 +368,7 @@ export class ScriptRunner {
    */
   async afterStep(previousBikeSpeed: number): Promise<void> {
     if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
+    if (this.session.stepCallback === 'STEP_CB_SECRET_BASE') return this.secretBases.afterStep();
     if (this.session.stepCallback !== 'STEP_CB_CRACKED_FLOOR') return;
     const config = (await this.gameConfig()).field.crackedFloor;
     if (!config) return;

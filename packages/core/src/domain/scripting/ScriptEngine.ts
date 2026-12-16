@@ -1386,7 +1386,7 @@ export class ScriptEngine {
             return finish({ kind: 'field_effect', effect: FIELD_EFFECTS[a0] as FieldEffect, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           }
           // Efectos con animación que describe el juego (Poder Secreto, encender el PC de la base).
-          if (typeof a0 === 'string' && (this.config.secretBases?.fieldEffects[a0] || a0 === 'FLDEFF_PCTURN_ON')) {
+          if (typeof a0 === 'string' && (this.config.secretBases?.fieldEffects[a0] || a0 === 'FLDEFF_PCTURN_ON' || a0 === this.config.secretBases?.decorationEffects?.sandPillar.trigger)) {
             return finish({ kind: 'field_animation', name: a0, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           }
           continue;

@@ -64,6 +64,13 @@ export const audioExtractor: Extractor = {
       for (const id of [config.field?.surfMusic, config.field?.pushSound, config.field?.flashSound]) if (id) wanted.add(id);
       for (const t of Object.values(config.specials.metatileTables)) if (t.sound) wanted.add(t.sound);
       for (const n of Object.values(config.specials.narrations)) if (n.fanfare) wanted.add(n.fanfare);
+      // Bases secretas: Poder Secreto y lo que suena al usar los adornos (cualquier se_/mus_ de su configuración).
+      const collect = (value: unknown): void => {
+        if (typeof value === 'string') {
+          if (/^(se|mus)_/.test(value)) wanted.add(value);
+        } else if (value && typeof value === 'object') for (const v of Object.values(value)) collect(v);
+      };
+      collect((config as { secretBases?: unknown }).secretBases);
     }
     // Música y sonidos del comienzo (título, presentación de Birch, camión).
     const introFile = join(ctx.dataDir, 'intro.json');

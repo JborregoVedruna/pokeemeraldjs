@@ -65,7 +65,7 @@ export const SPECIAL_ACTIONS = [
   // dejarla (o mudarse desde dentro o desde fuera), el nombre del sitio, los muñecos y cojines y el PC
   'secret_base.type_in_front', 'secret_base.has_base', 'secret_base.set', 'secret_base.enter', 'secret_base.enter_new',
   'secret_base.clear_and_leave', 'secret_base.move_out', 'secret_base.move_out_outside', 'secret_base.map_name',
-  'secret_base.decoration_sprites', 'secret_base.pc_turn_off',
+  'secret_base.decoration_sprites', 'secret_base.pc_turn_off', 'secret_base.shield_or_tv',
   // ---- adornos (decoration.c): el menú del PC (DECORAR, GUARDAR, TIRAR)
   'decoration.menu',
 ] as const;

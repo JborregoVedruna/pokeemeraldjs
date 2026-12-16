@@ -46,5 +46,26 @@
       8,
       8
     ]
+  },
+  "sparkle": {
+    "sheet": "field_effects/sparkle.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "sand_pillar": {
+    "sheet": "field_effects/sand_pillar.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "durations": [
+      6,
+      6,
+      6
+    ]
   }
 }

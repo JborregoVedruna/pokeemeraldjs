@@ -512,4 +512,32 @@ export interface SecretBasesConfig {
    * sonido, en qué fotograma se abre la entrada y cuánto dura.
    */
   readonly fieldEffects: Readonly<Record<string, { readonly sprite: string; readonly sound: string; readonly toggleAt: number; readonly duration: number }>>;
+  /** Lo que hacen los adornos al pisarlos o mirarlos (por metatile). */
+  readonly decorationEffects?: DecorationEffectsConfig;
+}
+
+/** Efectos de los adornos de las bases secretas (fldeff_misc.c, SecretBasePerStepCallback). */
+export interface DecorationEffectsConfig {
+  /** Globos y bola de barro: metatile -> sonido (el metatile pasa a +1, +2 y +3). */
+  readonly balloons: Readonly<Record<string, string>>;
+  readonly breakableDoor: { readonly bottomOpen: number; readonly topOpen: number; readonly sound: string };
+  /** Alfombras musicales: metatile -> nota. */
+  readonly noteMats: Readonly<Record<string, string>>;
+  readonly glitterMat: { readonly fieldEffect: string; readonly sound: string; readonly soundAt: number };
+  readonly jumpMat: { readonly sound: string; readonly jumps: number };
+  readonly spinMat: { readonly sound: string };
+  readonly sandPillar: {
+    /** El `dofieldeffect` que la lanza (FLDEFF_SAND_PILLAR). */
+    readonly trigger: string;
+    readonly fieldEffect: string;
+    readonly sound: string;
+    readonly topWall: number;
+    readonly wallTopMid: number;
+    readonly brokenTop: number;
+    readonly ground: number;
+    readonly brokenBase: number;
+    readonly breakBaseAfter: number;
+  };
+  /** Escudos y televisores: metatile -> VAR_RESULT (y en los escudos, STR_VAR_1 y la clave de STR_VAR_2). */
+  readonly shieldsAndTvs: Readonly<Record<string, { readonly result: number; readonly number?: number; readonly text?: string }>>;
 }

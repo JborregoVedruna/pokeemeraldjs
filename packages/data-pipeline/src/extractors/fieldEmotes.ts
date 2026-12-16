@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { loadPalette, spriteRgba } from '../lib/gbaGraphics';
+import { hstack, loadPalette, spriteRgba } from '../lib/gbaGraphics';
 import { encodeRgba } from '../lib/png';
 
 /**
@@ -41,6 +41,26 @@ export const fieldEmotesExtractor: Extractor = {
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
       effects[name] = { sheet: `field_effects/${name}.png`, frameWidth: size, frameHeight: size, durations: [...durations] };
+    }
+    // Bases secretas: el destello de la alfombra de purpurina (gFieldEffectObjectTemplate_Sparkle, paleta NPC_2; el
+    // sprite se borra a los 32 fotogramas) y la columna de arena del adorno (sSpriteTemplate_SandPillar: tres dibujos de
+    // 16×32 con la paleta 5 del tileset de las bases).
+    const sparkle = pic('sparkle');
+    if (existsSync(sparkle) && existsSync(pal('npc_2'))) {
+      const img = spriteRgba(sparkle, loadPalette(pal('npc_2')));
+      const out = join(ctx.assetsDir, 'field_effects', 'sparkle.png');
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+      effects['sparkle'] = { sheet: 'field_effects/sparkle.png', frameWidth: 16, frameHeight: 16, durations: [8, 8, 8, 8] };
+    }
+    const pillarPal = join(root, 'data/tilesets/primary/secret_base/palettes/05.pal');
+    const pillarFrames = [0, 1, 2].map((i) => join(root, 'graphics/field_effects/pics/sand_pillar', `${i}.png`));
+    if (existsSync(pillarPal) && pillarFrames.every((f) => existsSync(f))) {
+      const img = hstack(pillarFrames.map((f) => spriteRgba(f, loadPalette(pillarPal))));
+      const out = join(ctx.assetsDir, 'field_effects', 'sand_pillar.png');
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+      effects['sand_pillar'] = { sheet: 'field_effects/sand_pillar.png', frameWidth: 16, frameHeight: 32, durations: [6, 6, 6] };
     }
     const index = join(ctx.assetsDir, 'field_effects', 'index.json');
     writeJson(index, effects);

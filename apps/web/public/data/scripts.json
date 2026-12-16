@@ -4154,6 +4154,158 @@
         }
       ]
     },
+    "SecretBase_EventScript_ShieldOrToyTV": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "InteractWithShieldOrTVDecoration"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "SecretBase_EventScript_BattleTowerShield"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "SecretBase_EventScript_ToyTV"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            2,
+            "SecretBase_EventScript_SeedotTV"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            3,
+            "SecretBase_EventScript_SkittyTV"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_EventScript_SkittyTV": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "SecretBase_Text_SkittyTV",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_Text_SkittyTV": {
+      "kind": "text",
+      "text": "A toy TV shaped like a SKITTY.\\nIt looks ready to stroll away…"
+    },
+    "SecretBase_EventScript_SeedotTV": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "SecretBase_Text_SeedotTV",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_Text_SeedotTV": {
+      "kind": "text",
+      "text": "A toy TV shaped like a SEEDOT.\\nIt looks ready to roll away on its own…"
+    },
+    "SecretBase_EventScript_ToyTV": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "SecretBase_Text_ToyTV",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_Text_ToyTV": {
+      "kind": "text",
+      "text": "A realistic toy TV. It could be easily\\nmistaken for the real thing."
+    },
+    "SecretBase_EventScript_BattleTowerShield": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "SecretBase_Text_BattleTowerShield",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SecretBase_Text_BattleTowerShield": {
+      "kind": "text",
+      "text": "A shield of {STR_VAR_2} that marks winning\\n{STR_VAR_1} times in a row at the BATTLE TOWER."
+    },
+    "SecretBase_EventScript_SandOrnament": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "CheckInteractedWithFriendsSandOrnament"
+          ]
+        },
+        {
+          "op": "dofieldeffect",
+          "args": [
+            "FLDEFF_SAND_PILLAR"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "SecretBase_EventScript_PC": {
       "kind": "script",
       "commands": [

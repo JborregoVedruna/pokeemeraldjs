@@ -1140,6 +1140,13 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   vuelve al menú del PC (`SecretBase_EventScript_PCCancel`). El PC de la habitación (DECORACIÓN) abre el mismo menú
   y los muñecos y cojines de la habitación se ven al entrar. Los muñecos, cojines y el jugador decorando se exportan
   como `field_props`; las bolas y el cursor de caja en `assets/decorations/ui`.
+- **Tanda 4 (usar los adornos)**: `GameConfig.secretBases.decorationEffects` y `SecretBaseService.afterStep`
+  (`STEP_CB_SECRET_BASE`): los globos y la bola de barro revientan al pisarlos (tres metatiles cada 7 fotogramas, con su
+  sonido), la puerta rompible se abre al entrar de frente o de espaldas, las alfombras musicales tocan su nota, la de
+  purpurina brilla, la de salto hace saltar dos veces y la de giro hace girar al jugador y lo devuelve a la casilla de
+  la que venía. Mirar el adorno de arena lo derrumba (`FLDEFF_SAND_PILLAR`, columna de arena y base rota); los escudos
+  y televisores (`InteractWithShieldOrTVDecoration`) dicen su texto. Los `CheckInteractedWithFriends*` solo cuentan
+  para el programa de TV de la base de un amigo (FASE MULTIJUGADOR) y se ignoran. Partida `17b-secret-base`.
 - De paso: los `dofieldeffect` se exportaban como número (`FLDEFF_*` se conserva ahora por nombre), y Corte, Golpe Roca,
   Fuerza, Surf, Cascada, Buceo y la cura del Centro no hacían su efecto desde los scripts.
 
