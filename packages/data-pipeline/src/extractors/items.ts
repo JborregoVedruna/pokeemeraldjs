@@ -18,6 +18,8 @@ const EFFECTS: Readonly<Record<string, { effect: ItemEffect; usage: ItemUsageCon
   ITEM_GREAT_BALL: { effect: { kind: 'poke_ball', catchMultiplier: 1.5 }, usage: 'battle' },
   ITEM_ULTRA_BALL: { effect: { kind: 'poke_ball', catchMultiplier: 2 }, usage: 'battle' },
   ITEM_MASTER_BALL: { effect: { kind: 'poke_ball', catchMultiplier: 255 }, usage: 'battle' },
+  // Zona Safari: B_SAFARI_BALL_MODIFIER = GEN_LATEST (×1; ×1,5 hasta la 7ª generación). Solo se lanza en su combate.
+  ITEM_SAFARI_BALL: { effect: { kind: 'poke_ball', catchMultiplier: 1 }, usage: 'none' },
   // Bayas que se pueden usar desde la MOCHILA (los efectos al llevarlas equipadas en combate son aparte).
   ITEM_ORAN_BERRY: { effect: { kind: 'heal_hp', amount: 10 }, usage: 'both' },
   ITEM_CHERI_BERRY: { effect: { kind: 'cure_status', statuses: ['paralysis'] }, usage: 'both' },

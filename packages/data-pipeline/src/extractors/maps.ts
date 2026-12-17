@@ -390,6 +390,7 @@ const toBehavior = (mb: string): TileBehavior => {
     MB_RUNNING_SHOES_INSTRUCTION: 'running_shoes_manual',
     MB_PICTURE_BOOK_SHELF: 'picture_bookshelf',
     MB_BOOKSHELF: 'bookshelf',
+    MB_POKEBLOCK_FEEDER: 'pokeblock_feeder',
     MB_POKEMON_CENTER_BOOKSHELF: 'pokecenter_bookshelf',
     MB_VASE: 'vase',
     MB_TRASH_CAN: 'trash_can',

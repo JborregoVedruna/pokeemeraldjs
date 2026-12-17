@@ -48,6 +48,8 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   InterviewBefore: 'tv.interview_before',
   EnterSafariMode: 'safari.enter',
   ExitSafariMode: 'safari.exit',
+  GetPokeblockFeederInFront: 'safari.feeder_in_front',
+  OpenPokeblockCaseOnFeeder: 'safari.feeder_place',
   ScriptCheckFreePokemonStorageSpace: 'storage.has_free_space',
   Script_GetLilycoveLadyId: 'lilycove_lady.id',
   SetLilycoveLadyGfx: 'lilycove_lady.gfx',

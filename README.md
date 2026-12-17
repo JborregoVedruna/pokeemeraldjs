@@ -1123,7 +1123,7 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
 
-## Zona Safari (FASE 19) — en curso
+## Zona Safari (FASE 19) — hecha
 
 - **Tanda 1 (mapas y entrada)**: las zonas sur, suroeste, norte, noroeste, sureste y noreste y la casa de descanso.
   `EnterSafariMode` / `ExitSafariMode` (`GameConfig.safari`, `PlayerStateData.safari`: 30 Safari Balls y 500 pasos),
@@ -1131,6 +1131,18 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   primero, sin POKéNAV ni GUARDAR, con la ventana "SAFARI BALLS / Stock") y `ScriptCheckFreePokemonStorageSpace`.
   `ExitSafariMode` deja el programa del club de fans de la Zona (sale por mezcla de registros, FASE MULTIJUGADOR).
   Arreglado de paso: los scripts `ON_FRAME` no se comprobaban tras un script lanzado desde el menú START.
+- **Tanda 2 (combate safari)**: BALL / POKéCUBO / ACERCARSE / HUIR (`gText_SafariZoneMenu`, "What will {jugador} do?"),
+  el recuadro `healthbox_safari` con las bolas que quedan, `safariCatchFactor` (ratio × 100 / 1275) y `safariEscapeFactor`
+  (3), ACERCARSE (+4/+3/+2/+1 de captura, +4 de huida), POKéCUBO (`sPkblToEscapeFactor`, con el fallo del original), el
+  salvaje que observa o huye (`AI_Safari`: huida × 5 %), HUIR siempre escapa, la Safari Ball (×1 con
+  `B_SAFARI_BALL_MODIFIER = GEN_LATEST`) y `CB2_EndSafariBattle` (sin bolas a mitad de combate: `setwarp` a la entrada;
+  tras capturar con la última: "Your SAFARI Game is over"). El lanzamiento de cualquier Ball dice ya "You used X!"
+  (`STRINGID_PLAYERUSEDITEM`), como el original.
+- **Tanda 3 (comederos de Pokécubos)**: `MB_POKEBLOCK_FEEDER` con su script, `GetPokeblockFeederInFront`,
+  `OpenPokeblockCaseOnFeeder` (el estuche llega con la FASE 20), 10 comederos de 100 pasos y `PickWildMonNature` (80 %
+  una naturaleza a la que le gusta el Pokécubo del comedero cercano; `PokeblockGetGain`). Nombres de los Pokécubos en
+  `strings-en.json` (`gPokeblockNames_*`).
+- **Tanda 4**: partida `19b-safari-zone` y pruebas en el navegador (capturar, quedarse sin bolas, comedero).
 - **Modo desarrollo**: `PUBLIC_DEV_MODE` (`apps/web/.env`, `.env.example`) decide si `?save=<nombre>` carga las partidas
   de prueba y si la consola tiene `window.pokejs`; GitHub Pages se despliega con él activado.
 

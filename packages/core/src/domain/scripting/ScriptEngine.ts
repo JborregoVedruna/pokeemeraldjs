@@ -1,3 +1,4 @@
+import { feederAt } from '../pokeblock/Pokeblock';
 import { trainerStars } from '../player/TrainerCard';
 import type { SpecialAction } from './SpecialActions';
 import type { PokedexSummary } from '../pokedex/Pokedex';
@@ -171,6 +172,7 @@ export type ScriptEffect =
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
   | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction }
   | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
+  | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
   | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean }
   | { readonly kind: 'give_item'; readonly item: string; readonly quantity: number }
   /** Elegir el Pokémon inicial entre estos (SPECIES_*). */
@@ -779,6 +781,15 @@ export class ScriptEngine {
             x: cmd.args.length >= 3 ? value(a1) : null,
             y: cmd.args.length >= 3 ? value(a2) : null,
           });
+        case 'setwarp':
+          // setwarp MAP, x, y (o MAP, warp): adónde lleva el próximo WarpIntoMap (p. ej. al acabar un combate).
+          return finish({
+            kind: 'set_warp',
+            mapConstant: String(a0),
+            warpId: cmd.args.length === 2 ? value(a1) : null,
+            x: cmd.args.length >= 3 ? value(cmd.args[cmd.args.length - 2]) : null,
+            y: cmd.args.length >= 3 ? value(cmd.args[cmd.args.length - 1]) : null,
+          });
         case 'setdynamicwarp':
           player = player.with({
             dynamicWarp: {
@@ -976,6 +987,16 @@ export class ScriptEngine {
             player = player.setFlag(safari.flag).incrementStat('entered_safari_zone').with({ safari: { balls: safari.balls, steps: safari.steps, caught: 0, pokeblocksUsed: 0 } });
             continue;
           }
+          if ((action as string | undefined) === 'safari.feeder_in_front') {
+            // GetPokeblockFeederInFront: el comedero delante (VAR_RESULT, o 0xFFFF) y el nombre de su Pokécubo.
+            const { dx, dy } = frontOffset(player.facing);
+            const feeders = player.data.safari?.feeders ?? [];
+            const i = feederAt(feeders, String(player.mapId), player.position.x + dx, player.position.y + dy);
+            setVar('VAR_RESULT', i < 0 ? 0xffff : i);
+            if (i >= 0) strVars[0] = gameText(`gPokeblockNames_${feeders[i]!.pokeblock.color}`);
+            continue;
+          }
+          if ((action as string | undefined) === 'safari.feeder_place') return finish({ kind: 'field_special', action: 'safari.feeder_place' as SpecialAction });
           if ((action as string | undefined) === 'safari.exit' && this.config.safari) {
             // ExitSafariMode: TryPutSafariFanClubOnAir (no sale en antena hasta pasar por mezcla de registros).
             const s = player.data.safari;

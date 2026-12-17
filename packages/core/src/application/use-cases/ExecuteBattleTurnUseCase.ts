@@ -295,6 +295,19 @@ export class ExecuteBattleTurnUseCase {
       this.session.player = next;
       this.events.publish({ type: 'party.changed', party: next.data.party });
     }
+    // CB2_EndSafariBattle: las Safari Balls que quedan, las capturas y los Pokécubos lanzados.
+    const safariBalls = state.field?.['safariBalls'];
+    const inSafari = this.session.requirePlayer().data.safari;
+    if (safariBalls !== undefined && inSafari) {
+      this.session.player = this.session.requirePlayer().with({
+        safari: {
+          ...inSafari,
+          balls: Number(safariBalls),
+          caught: inSafari.caught + (outcome?.kind === 'caught' ? 1 : 0),
+          pokeblocksUsed: inSafari.pokeblocksUsed + Number(state.field?.['safariPkblThrows'] ?? 0),
+        },
+      });
+    }
     this.session.battle = null;
     this.session.mode = 'overworld';
     await this.renderer.setMode('overworld');

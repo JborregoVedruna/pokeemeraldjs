@@ -117,6 +117,8 @@ export const battleInterfaceExtractor: Extractor = {
     };
     save('healthbox_player.png', sprite(ui('healthbox_singles_player.png')));
     save('healthbox_opponent.png', sprite(ui('healthbox_singles_opponent.png')));
+    // Zona Safari (gHealthboxSafariGfx): "Safari Balls" y las que quedan en vez de los PS.
+    save('healthbox_safari.png', sprite(ui('healthbox_safari.png')));
     // Dobles (gHealthboxDoublesPlayerGfx / OpponentGfx): dos sprites de 64×32 seguidos, sin PS en números ni EXP.
     save('healthbox_doubles_player.png', sprite(ui('healthbox_doubles_player.png')));
     save('healthbox_doubles_opponent.png', sprite(ui('healthbox_doubles_opponent.png')));

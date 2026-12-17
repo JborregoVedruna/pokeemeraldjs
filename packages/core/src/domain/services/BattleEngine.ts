@@ -23,6 +23,8 @@ export interface BattleSetup {
   readonly playerPartner?: Trainer | null;
   readonly playerOwners?: readonly number[];
   readonly initialWeather: WeatherState;
+  /** Combate de la Zona Safari: las Safari Balls que quedan, la Safari Ball y el nombre del jugador (para los textos). */
+  readonly safari?: { readonly balls: number; readonly ball: string; readonly playerName: string };
   /** Por defecto true. */
   readonly canEscape?: boolean;
   /** ESTILO DE COMBATE CAMBIO: preguntar si cambiar cuando el rival entrenador va a sacar a otro (individuales). */

@@ -67,7 +67,13 @@ export type BattleAction =
   | { readonly kind: 'fight'; readonly actor: BattlerRef; readonly moveSlot: number; readonly target: BattlerRef }
   | { readonly kind: 'switch'; readonly actor: BattlerRef; readonly partyIndex: number }
   | { readonly kind: 'item'; readonly actor: BattlerRef; readonly itemId: ItemId; readonly targetPartyIndex: number | null; /** Éter: el movimiento. */ readonly moveIndex?: number }
-  | { readonly kind: 'run'; readonly actor: BattlerRef };
+  | { readonly kind: 'run'; readonly actor: BattlerRef }
+  /** Zona Safari (B_ACTION_SAFARI_*): lanzar una Safari Ball, un Pokécubo (gusto: 0 curioso, 1 encantado, 2 lo
+   * ignora) o acercarse; el salvaje "observa con atención". */
+  | { readonly kind: 'safari_ball'; readonly actor: BattlerRef }
+  | { readonly kind: 'safari_pokeblock'; readonly actor: BattlerRef; readonly name: string; readonly reaction: number }
+  | { readonly kind: 'safari_go_near'; readonly actor: BattlerRef }
+  | { readonly kind: 'safari_watch'; readonly actor: BattlerRef };
 
 /** Fases de la máquina de estados del combate. */
 export type BattlePhase =
@@ -88,7 +94,9 @@ export type BattleOutcome =
   | { readonly kind: 'draw' }
   | { readonly kind: 'fled' }
   | { readonly kind: 'opponent_fled' }
-  | { readonly kind: 'caught'; readonly pokemonUid: PokemonUid };
+  | { readonly kind: 'caught'; readonly pokemonUid: PokemonUid }
+  /** B_OUTCOME_NO_SAFARI_BALLS: se gastó la última Safari Ball sin capturarlo. */
+  | { readonly kind: 'no_safari_balls' };
 
 export interface BattleState {
   readonly id: BattleId;

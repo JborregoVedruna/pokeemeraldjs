@@ -18,6 +18,7 @@ export * from './config/GameConfig';
 export * from './easychat/EasyChat';
 export * from './easychat/TrendyPhrase';
 export * from './tv/TvShow';
+export * from './pokeblock/Pokeblock';
 export * from './tv/Interviewers';
 export * from './decoration/Decoration';
 export * from './decoration/Decorating';

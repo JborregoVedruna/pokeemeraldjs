@@ -1,3 +1,4 @@
+import type { Pokeblock, PokeblockFeeder } from '../pokeblock/Pokeblock';
 import type { RotatingNpcState } from '../npc/RotatingNpc';
 import type { RematchState } from '../trainer/Rematch';
 import type { MailMessage } from '../items/Mail';
@@ -111,7 +112,16 @@ export interface PlayerStateData {
   /** gSaveBlock1Ptr->weatherCycleStage: avanza uno por día (UpdateWeatherPerDay) y elige el tiempo de los ciclos. */
   readonly weatherCycleStage?: number;
   /** En la Zona Safari: bolas y pasos que quedan (gNumSafariBalls, gSafariZoneStepCounter), capturas y Pokécubos usados. */
-  readonly safari?: { readonly balls: number; readonly steps: number; readonly caught: number; readonly pokeblocksUsed: number };
+  readonly safari?: {
+    readonly balls: number;
+    readonly steps: number;
+    readonly caught: number;
+    readonly pokeblocksUsed: number;
+    /** sPokeblockFeeders: los comederos con un Pokécubo puesto (se vacían al entrar y salir). */
+    readonly feeders?: readonly PokeblockFeeder[];
+  };
+  /** Estuche de Pokécubos (gSaveBlock1Ptr->pokeblocks; se llena con la licuadora, FASE 20). */
+  readonly pokeblocks?: readonly Pokeblock[];
   /** La dama de Lilycove (gSaveBlock1Ptr->lilycoveLady): su tipo y el estado de su favor o su concurso de preguntas. */
   readonly lilycoveLady?: LilycoveLadyState;
   /** El personaje que cambia de papel (`RotatingNpc`). */

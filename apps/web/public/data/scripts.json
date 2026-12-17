@@ -4533,6 +4533,151 @@
         }
       ]
     },
+    "EventScript_PokeBlockFeeder": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "GetPokeblockFeederInFront"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_RESULT",
+            65535,
+            "SafariZone_EventScript_PokeblockPresent"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "SafariZone_Text_PlacePokeblockOnFeeder",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "YES",
+            "SafariZone_EventScript_ChoosePokeblock"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SafariZone_EventScript_ChoosePokeblock": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "OpenPokeblockCaseOnFeeder"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_RESULT",
+            65535,
+            "SafariZone_EventScript_PokeblockPlaced"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SafariZone_EventScript_PokeblockPlaced": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "SafariZone_Text_PokeblockWasPlaced"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SafariZone_Text_PokeblockWasPlaced": {
+      "kind": "text",
+      "text": "The {STR_VAR_1} was placed\\non the {POKEBLOCK} FEEDER."
+    },
+    "SafariZone_Text_PlacePokeblockOnFeeder": {
+      "kind": "text",
+      "text": "Would you like to place a {POKEBLOCK}\\non the {POKEBLOCK} FEEDER?"
+    },
+    "SafariZone_EventScript_PokeblockPresent": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "SafariZone_Text_PokeblockStillHere"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SafariZone_Text_PokeblockStillHere": {
+      "kind": "text",
+      "text": "The {STR_VAR_1} you left\\nbefore is still here."
+    },
     "SecretBase_EventScript_PC": {
       "kind": "script",
       "commands": [

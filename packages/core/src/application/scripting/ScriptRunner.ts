@@ -1,3 +1,4 @@
+import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
 import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, lastBattleTrivia } from '../../domain/tv/Interviewers';
 import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
 import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type MetatileRemap } from '../../domain/config/GameConfig';
@@ -384,6 +385,25 @@ export class ScriptRunner {
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const elevator = config.elevator;
     switch (action as string) {
+      case 'safari.feeder_place': {
+        // OpenPokeblockCaseOnFeeder: el Estuche de Pokécubos para elegir uno (su pantalla llega con la FASE 20); al
+        // cerrarlo vuelve el mapa. Sin elegir ninguno, VAR_RESULT = 0xFFFF.
+        const player = this.session.requirePlayer();
+        const blocks = player.data.pokeblocks ?? [];
+        const chosen = blocks.length > 0 && !silent && this.presenter.choosePokeblock ? await this.presenter.choosePokeblock(blocks) : -1;
+        const engine = await this.engineReady();
+        const strVars = [...run.strVars];
+        const block = chosen >= 0 ? blocks[chosen] : undefined;
+        if (block && player.data.safari) {
+          // PokeblockAction_UseOnPokeblockFeeder: se pone en el comedero y se gasta del estuche.
+          const { dx, dy } = { up: { dx: 0, dy: -1 }, down: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 } }[player.facing];
+          const feeders = placeOnFeeder(player.data.safari.feeders ?? [], String(player.mapId), player.position.x + dx, player.position.y + dy, block);
+          this.session.player = player.with({ safari: { ...player.data.safari, feeders }, pokeblocks: blocks.filter((_b, i) => i !== chosen) });
+          strVars[0] = text(`gPokeblockNames_${block.color}`);
+        }
+        if (!silent) await this.ensureVisible();
+        return engine.patch(run, { strVars, temps: { ...run.temps, VAR_RESULT: block ? chosen : 0xffff } });
+      }
       case 'elevator.show_floor': {
         // ShowDeptStoreElevatorFloorSelect: "Now on:" y la planta (VAR_0x8005), centrados en 64 píxeles.
         if (!elevator || silent) return run;
@@ -534,8 +554,10 @@ export class ScriptRunner {
     const safari = (await this.gameConfig()).safari;
     const walker = this.session.requirePlayer();
     if (safari && walker.hasFlag(safari.flag) && walker.data.safari) {
+      // SafariZoneTakeStep: primero los comederos (DecrementFeederStepCounters) y luego los pasos.
       const steps = walker.data.safari.steps - 1;
-      this.session.player = walker.with({ safari: { ...walker.data.safari, steps } });
+      const feeders = stepFeeders(walker.data.safari.feeders ?? []);
+      this.session.player = walker.with({ safari: { ...walker.data.safari, steps, feeders } });
       if (steps <= 0) {
         await this.run(safari.scripts.timesUp);
         await this.checkFrameScripts();
@@ -639,8 +661,31 @@ export class ScriptRunner {
    * curación; si era de entrenador y se ganó, queda marcado como derrotado y el
    * script sigue según su trainerbattle (terminar, continuar o saltar).
    */
+  /** Destino de `setwarp` (sWarpDestination): lo usa quien llame después a WarpIntoMap. */
+  private setWarp: { mapConstant: string; warpId: number | null; x: number | null; y: number | null } | null = null;
+
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
+    // CB2_EndSafariBattle: sin Safari Balls, o se acaba en el combate (vuelta a la entrada) o tras capturar.
+    const safari = (await this.gameConfig()).safari;
+    const safariState = this.session.requirePlayer().data.safari;
+    if (safari && safariState && safariState.balls === 0) {
+      if (outcome?.kind === 'no_safari_balls') {
+        this.setWarp = null;
+        await this.run(safari.scripts.outOfBallsMidBattle);
+        const to = this.setWarp as { mapConstant: string; warpId: number | null; x: number | null; y: number | null } | null;
+        this.setWarp = null;
+        if (to) await this.warp(to.mapConstant, to.warpId, to.x, to.y);
+        await this.checkFrameScripts();
+        return;
+      }
+      if (outcome?.kind === 'caught') {
+        this.playMapMusic();
+        await this.run(safari.scripts.outOfBalls);
+        await this.checkFrameScripts();
+        return;
+      }
+    }
     const pending = this.session.pendingTrainerBattle;
     this.session.pendingTrainerBattle = null;
     if (outcome?.kind === 'lose') {
@@ -928,6 +973,9 @@ export class ScriptRunner {
         if (!opts.silent) await this.presenter.faceObject(target, effect.direction);
         return same;
       }
+      case 'set_warp':
+        this.setWarp = { mapConstant: effect.mapConstant, warpId: effect.warpId, x: effect.x, y: effect.y };
+        return { run, pendingMoves, messageOpen };
       case 'warp': {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();

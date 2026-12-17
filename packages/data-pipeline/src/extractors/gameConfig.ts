@@ -269,6 +269,8 @@ export const gameConfigExtractor: Extractor = {
       // Casillas con script que el motor no trae (GetInteractedMetatileScript de field_control_avatar.c).
       behaviorScripts: {
         secret_base_pc: { script: 'SecretBase_EventScript_PC' },
+        // Comedero de Pokécubos de la Zona Safari (MB_POKEBLOCK_FEEDER).
+        pokeblock_feeder: { script: 'EventScript_PokeBlockFeeder' },
         secret_base_sand_ornament: { script: 'SecretBase_EventScript_SandOrnament' },
         secret_base_tv_shield: { script: 'SecretBase_EventScript_ShieldOrToyTV' },
       },

@@ -68,8 +68,11 @@ export class BattleWindows {
     this.message.setVisible(true).setText(text);
   }
 
-  /** Acción (BG0_Y = 160): devuelve 0 LUCHA, 1 MOCHILA, 2 POKéMON, 3 HUIR. */
-  chooseAction(prompt: string, initial: number, cancellable = false): Promise<number> {
+  /**
+   * Acción (BG0_Y = 160): devuelve 0 LUCHA, 1 MOCHILA, 2 POKéMON, 3 HUIR (en la Zona Safari, `menu` es
+   * gText_SafariZoneMenu: BALL, POKéCUBO, ACERCARSE, HUIR).
+   */
+  chooseAction(prompt: string, initial: number, cancellable = false, menu = 'gText_BattleMenu'): Promise<number> {
     this.clearMenu();
     this.box.setTexture('battle:textbox_action');
     this.message.setVisible(false);
@@ -78,7 +81,7 @@ export class BattleWindows {
     };
     put(8 + 1, 15 * 8 + 1, prompt, this.colors('message'));
     // gText_BattleMenu: "Battle{CLEAR_TO 56}Bag\nPokémon{CLEAR_TO 56}Run".
-    const [l1 = '', l2 = ''] = (rawText('gText_BattleMenu') ?? '').split('\n');
+    const [l1 = '', l2 = ''] = (rawText(menu) ?? '').split('\n');
     const split = (line: string): [string, string] => {
       const m = /^(.*?)\{CLEAR_TO 56\}(.*)$/.exec(line);
       return m ? [m[1] ?? '', m[2] ?? ''] : [line, ''];

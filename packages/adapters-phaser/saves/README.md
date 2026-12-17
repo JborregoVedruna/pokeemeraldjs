@@ -39,5 +39,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `18c-gym-winona` | Gimnasio de Fortree, en la entrada (FASE 18), con el Detector Devon. | Alana (VOLADOR): swampert, golem, starmie |
 | `18d-lilycove` | Lilycove, delante del Centro Pokémon (FASE 18), con 6 medallas. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `19-safari-entrance` | Entrada de la Zona Safari (Ruta 121), a tres pasos del mostrador (FASE 19), con el Estuche de Pokécubos y dinero. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
+| `19b-safari-zone` | Dentro de la Zona Safari (zona sur), con el modo safari activo: 30 Safari Balls y 500 pasos (FASE 19). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

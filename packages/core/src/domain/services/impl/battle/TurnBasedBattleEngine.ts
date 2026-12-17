@@ -30,7 +30,12 @@ const NO_CONDITIONS: SideConditions = {
 };
 
 /** Prioridad de cada tipo de acción antes de mirar la del movimiento. */
-const ACTION_BRACKET: Readonly<Record<BattleAction['kind'], number>> = { run: 3, switch: 2, item: 2, fight: 0 };
+// En la Zona Safari el jugador actúa primero y luego el salvaje (observa o huye).
+const ACTION_BRACKET: Readonly<Record<BattleAction['kind'], number>> = { safari_ball: 4, safari_pokeblock: 4, safari_go_near: 4, run: 3, switch: 2, item: 2, fight: 0, safari_watch: 0 };
+/** sGoNearCounterToCatchFactor / sGoNearCounterToEscapeFactor y sPkblToEscapeFactor (battle_util.c). */
+const GO_NEAR_CATCH = [4, 3, 2, 1];
+const GO_NEAR_ESCAPE = [4, 4, 4, 4];
+const PKBL_TO_ESCAPE = [[0, 0, 0], [3, 5, 0], [2, 3, 0], [1, 2, 0], [1, 1, 0]];
 
 const PLAYER: BattlerRef = { side: 'player', slot: 0 };
 
@@ -119,6 +124,19 @@ export class TurnBasedBattleEngine implements BattleEngine {
     };
     const draft = new BattleDraft(state);
     if (setup.shiftStyle) draft.setField('shiftStyle', 1);
+    if (setup.safari) {
+      // Zona Safari: safariCatchFactor = ratio de captura × 100 / 1275 y safariEscapeFactor = 3.
+      const wild = this.catalog.species.get(opponentLeads[0]!.speciesId);
+      draft.setField('safari', 1);
+      draft.setField('safariBalls', setup.safari.balls);
+      draft.setField('safariBall', setup.safari.ball);
+      draft.setField('safariPlayer', setup.safari.playerName);
+      draft.setField('safariCatch', Math.floor(((wild?.catchRate ?? 0) * 100) / 1275));
+      draft.setField('safariEscape', 3);
+      draft.setField('safariGoNear', 0);
+      draft.setField('safariPkbl', 0);
+      draft.setField('safariPkblThrows', 0);
+    }
     draft.emit({ type: 'battle.started', battleId: state.id, state });
     draft.message(setup.kind === 'wild' ? 'wild_appeared' : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
       pokemon: this.moves.nameOf(draft, OPPONENT),
@@ -127,7 +145,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       ...(setup.opponentTrainerB ? { trainer2: setup.opponentTrainerB.name, trainerClass2: setup.opponentTrainerB.trainerClass } : {}),
     });
     opponentLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'opponent', slot }, pokemon: mon }));
-    playerLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'player', slot }, pokemon: mon }));
+    // En la Zona Safari el jugador no saca a ningún Pokémon.
+    if (!setup.safari) playerLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'player', slot }, pokemon: mon }));
     draft.recordParticipation();
     if (setup.initialWeather.weather !== 'none') {
       draft.emit({ type: 'battle.weather_changed', battleId: state.id, weather: setup.initialWeather.weather });
@@ -205,9 +224,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
 
     const draft = new BattleDraft({ ...state, phase: 'resolving_turn' });
     this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
+    // AI_Safari: el salvaje huye con probabilidad safariEscapeFactor × 5 % y si no, observa.
+    const safari = draft.fieldNum('safari') > 0;
     const opponentActions = draft.activeRefs('opponent')
       .filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0)
-      .map((ref) => this.ai.chooseAction(draft, ref, this.legalActions(state, ref)));
+      .map((ref): BattleAction => (safari
+        ? this.random.nextInt(100) < draft.fieldNum('safariEscape') * 5 ? { kind: 'run', actor: ref } : { kind: 'safari_watch', actor: ref }
+        : this.ai.chooseAction(draft, ref, this.legalActions(state, ref))));
     const partnerActions = partnered
       ? draft.activeRefs('player').filter((r) => r.slot === 1 && (draft.pokemon(r)?.currentHp ?? 0) > 0).map((ref) => this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))
       : [];
@@ -410,6 +433,14 @@ export class TurnBasedBattleEngine implements BattleEngine {
   // ----------------------------------------------------------------------- turno
 
   private validate(state: BattleState, action: BattleAction): Result<void> {
+    // Zona Safari: solo BALL, POKéCUBO, ACERCARSE y HUIR.
+    const safari = Number(state.field?.['safari'] ?? 0) > 0;
+    if (safari) {
+      return ['safari_ball', 'safari_pokeblock', 'safari_go_near', 'run'].includes(action.kind)
+        ? ok(undefined)
+        : err(domainError('battle.illegal_action', `Acción no permitida en la Zona Safari: ${action.kind}`));
+    }
+    if (action.kind.startsWith('safari_')) return err(domainError('battle.illegal_action', 'Solo en la Zona Safari'));
     const legal = this.legalActions(state, action.actor);
     const allowed = legal.some((l) => {
       if (l.kind !== action.kind) return false;
@@ -463,6 +494,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     });
     // Espacio Raro: dentro de la misma prioridad, el más lento primero.
     const trickRoom = draft.fieldNum('trickRoom') > 0 ? -1 : 1;
+    // Zona Safari: primero el jugador y luego el salvaje (observa o huye).
+    if (draft.fieldNum('safari') > 0) for (const k of keyed) if (k.action.actor.side === 'player') k.bracket += 10;
     keyed.sort((a, b) => b.bracket - a.bracket || b.priority - a.priority || b.quick - a.quick || trickRoom * (b.speed - a.speed) || a.tie - b.tie);
     return keyed.map((k) => k.action);
   }
@@ -535,7 +568,56 @@ export class TurnBasedBattleEngine implements BattleEngine {
         if (next) this.sendOut(draft, action.actor, next.uid);
         return;
       }
+      case 'safari_watch':
+        draft.message('STRINGID_PKMNWATCHINGCAREFULLY', { opponentMon: this.moves.nameOf(draft, action.actor) });
+        return;
+      case 'safari_go_near': {
+        // HandleAction_GoNear: se acerca (más fácil de capturar, pero más fácil que huya), hasta 3 veces.
+        const step = draft.fieldNum('safariGoNear');
+        draft.setField('safariCatch', Math.min(20, draft.fieldNum('safariCatch') + (GO_NEAR_CATCH[step] ?? 1)));
+        draft.setField('safariEscape', Math.min(20, draft.fieldNum('safariEscape') + (GO_NEAR_ESCAPE[step] ?? 4)));
+        const opponentMon = this.moves.nameOf(draft, draft.activeRefs('opponent')[0] ?? OPPONENT);
+        const playerName = String(draft.field['safariPlayer'] ?? '');
+        if (step < 3) {
+          draft.setField('safariGoNear', step + 1);
+          draft.message('STRINGID_CREPTCLOSER', { opponentMon, playerName });
+        } else draft.message('STRINGID_CANTGETCLOSER', { opponentMon, playerName });
+        return;
+      }
+      case 'safari_pokeblock': {
+        // HandleAction_ThrowPokeblock: según el gusto, el salvaje tiene menos ganas de huir (con el fallo del
+        // original: el factor de huida puede quedarse en 0).
+        const opponentMon = this.moves.nameOf(draft, draft.activeRefs('opponent')[0] ?? OPPONENT);
+        draft.setField('safariPkblThrows', draft.fieldNum('safariPkblThrows') + 1);
+        const throws = Math.min(3, draft.fieldNum('safariPkbl') + 1);
+        draft.setField('safariPkbl', throws);
+        const escape = draft.fieldNum('safariEscape');
+        if (escape > 1) {
+          const drop = PKBL_TO_ESCAPE[throws]?.[action.reaction] ?? 0;
+          draft.setField('safariEscape', escape < drop ? 1 : escape - drop);
+        }
+        draft.message('STRINGID_THREWPOKEBLOCKATPKMN', { opponentMon, playerName: String(draft.field['safariPlayer'] ?? '') });
+        draft.emit({ type: 'battle.pokeblock_thrown', battleId: draft.id });
+        const result = ['STRINGID_PKMNCURIOUSABOUTX', 'STRINGID_PKMNENTHRALLEDBYX', 'STRINGID_PKMNIGNOREDX'][action.reaction] ?? 'STRINGID_PKMNIGNOREDX';
+        draft.message(result, { opponentMon, buff1: action.name });
+        return;
+      }
+      case 'safari_ball':
+        this.throwSafariBall(draft);
+        return;
       case 'run': {
+        // El salvaje de la Zona Safari que huye (AI_Flee); el jugador huye siempre (HandleAction_SafariZoneRun).
+        if (draft.fieldNum('safari') > 0) {
+          if (action.actor.side === 'opponent') {
+            draft.message('STRINGID_WILDPKMNFLED', { buff1: this.moves.nameOf(draft, action.actor) });
+            this.finish(draft, { kind: 'opponent_fled' });
+          } else {
+            draft.emit({ type: 'battle.escape_attempted', battleId: draft.id, success: true });
+            draft.message('got_away_safely');
+            this.finish(draft, { kind: 'fled' });
+          }
+          return;
+        }
         // Bola Humo (HOLD_EFFECT_CAN_ALWAYS_RUN): siempre escapa ("X huyó gracias a su Bola Humo").
         const smoke = this.moves.items.info(draft.pokemon(action.actor));
         if (smoke?.effect === 'can_always_run') {
@@ -559,6 +641,37 @@ export class TurnBasedBattleEngine implements BattleEngine {
       case 'item':
         this.useItem(draft, action);
         return;
+    }
+  }
+
+  /**
+   * HandleAction_SafariZoneBallThrow + handleballthrow: una Safari Ball menos; el ratio de captura es
+   * safariCatchFactor × 1275 / 100. Si se escapa y no quedan bolas, la megafonía acaba el juego.
+   */
+  private throwSafariBall(draft: BattleDraft): void {
+    const ball = this.catalog.items.get(String(draft.field['safariBall'] ?? 'safari_ball') as never);
+    const wildRef = draft.activeRefs('opponent')[0] ?? OPPONENT;
+    const wild = draft.pokemon(wildRef);
+    const species = wild ? this.catalog.species.get(wild.speciesId) : undefined;
+    if (!wild || !species || !ball) return;
+    const balls = Math.max(0, draft.fieldNum('safariBalls') - 1);
+    draft.setField('safariBalls', balls);
+    const multiplier = ball.effect.kind === 'poke_ball' ? ball.effect.catchMultiplier : 1;
+    const result = attemptCapture(
+      { maxHp: wild.stats.hp, currentHp: wild.currentHp, level: wild.level, catchRate: Math.floor((draft.fieldNum('safariCatch') * 1275) / 100), status: wild.status, ballMultiplier: multiplier, guaranteed: false },
+      this.random,
+    );
+    draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: ball.id, shakes: Math.min(3, result.shakes), success: result.success });
+    if (result.success) {
+      draft.updatePokemon('opponent', wild.uid, { caughtBall: ball.id });
+      draft.message('gotcha', { pokemon: species.name });
+      this.finish(draft, { kind: 'caught', pokemonUid: wild.uid });
+      return;
+    }
+    draft.message(result.shakes === 0 ? 'broke_free' : 'almost_had_it');
+    if (balls === 0) {
+      draft.message('STRINGID_OUTOFSAFARIBALLS', {});
+      this.finish(draft, { kind: 'no_safari_balls' });
     }
   }
 

@@ -52,6 +52,9 @@ const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, s
     vars[`B_${upper}_ABILITY`] = String(params[`${role}Ability`] ?? '');
   }
   vars['B_LAST_ITEM'] = String(params['item'] ?? '');
+  // Zona Safari: el jugador y el salvaje (STRINGID_CREPTCLOSER, STRINGID_THREWPOKEBLOCKATPKMN…).
+  vars['B_PLAYER_NAME'] = String(params['playerName'] ?? '');
+  vars['B_OPPONENT_MON1_NAME'] = String(params['opponentMon'] ?? '');
   vars['B_BUFF1'] = String(params['buff1'] ?? '');
   vars['B_BUFF2'] = String(params['buff2'] ?? '');
   vars['B_CURRENT_MOVE'] = String(params['move'] ?? '');

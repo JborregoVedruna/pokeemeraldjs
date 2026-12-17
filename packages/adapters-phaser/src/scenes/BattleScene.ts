@@ -21,7 +21,7 @@ import {
   type PokemonData,
   type SideId,
 } from '@pokejs/core';
-import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
+import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BattleWindows, type MoveSlotView } from '../battle/BattleWindows';
 import { MENU_BLOCKING_KEY, openMenu } from './MenuScene';
@@ -91,6 +91,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Bolas del equipo rival que se ven al principio de un combate de entrenador. */
   private partyBalls: Phaser.GameObjects.GameObject[] = [];
   private readonly huds = new Map<string, BattleHud>();
+  /** Zona Safari: el recuadro de las Safari Balls en vez del del Pokémon del jugador. */
+  private safariHud: SafariHud | null = null;
   /** Pokémon en el campo según los eventos ya reproducidos (para nombres y PS). */
   private readonly onField = new Map<string, PokemonData>();
   /** Salidas ya contadas junto con su pareja ("¡Adelante, X e Y!"). */
@@ -202,6 +204,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.actionCursor.clear();
     this.moveCursor.clear();
     this.createHuds(state.format === 'double');
+    this.safariHud?.destroy();
+    this.safariHud = null;
+    if (Number(state.field?.['safari'] ?? 0) > 0) {
+      this.safariHud = new SafariHud(this, DEPTH.ui - 2);
+      this.safariHud.setBalls(Number(state.field?.['safariBalls'] ?? 0));
+    }
     await this.setEnvironment(context.environment ?? 'plain');
     this.windows?.setMessage('');
     this.clearTrainer();
@@ -268,6 +276,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   updateBattle(state: BattleState, context: BattleViewContext): void {
     this.state = state;
     this.context = context;
+    this.safariHud?.setBalls(Number(state.field?.['safariBalls'] ?? 0));
     for (const ref of this.activeRefs(state)) {
       const mon = this.activeOf(state, ref);
       if (mon) this.onField.set(keyOf(ref), mon);
@@ -464,6 +473,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const windows = this.windows;
     if (!state || !windows) return null;
     const mine = this.activeOf(state, ref);
+    if (Number(state.field?.['safari'] ?? 0) > 0) return this.chooseSafariAction(ref);
     const prompt = tr('gText_WhatWillPkmnDo', { B_BUFF1: mine ? this.nameOfMon(mine) : '' });
     const stop = this.startSelectionBounce(ref);
     try {
@@ -487,6 +497,26 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       }
     } finally {
       stop();
+    }
+  }
+
+  /**
+   * Zona Safari (SafariHandleChooseAction / HandleInputChooseAction de battle_controller_safari.c): BALL, POKéCUBO,
+   * ACERCARSE y HUIR con "¿Qué hará {jugador}?". POKéCUBO abre el Estuche de Pokécubos (FASE 20: hasta que haya
+   * Pokécubos, el estuche está vacío y se vuelve al menú).
+   */
+  private async chooseSafariAction(ref: BattlerRef): Promise<ChosenAction> {
+    const state = this.state;
+    const windows = this.windows;
+    if (!state || !windows) return null;
+    const prompt = tr('gText_WhatWillPkmnDo2', { B_PLAYER_NAME: String(state.field?.['safariPlayer'] ?? '') });
+    for (;;) {
+      const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, false, 'gText_SafariZoneMenu');
+      if (choice < 0) continue;
+      this.actionCursor.set(ref.slot, choice);
+      if (choice === 0) return { kind: 'safari_ball', actor: ref };
+      if (choice === 2) return { kind: 'safari_go_near', actor: ref };
+      if (choice === 3) return { kind: 'run', actor: ref };
     }
   }
 
@@ -1066,7 +1096,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const sheet = await this.ballSprite(ballId);
     const ball = this.add.image(20, TEXT_Y - 10, sheet ?? BALL_TEXTURE, 0).setDepth(DEPTH.ui - 1);
     this.audio()?.playSfx('ball_throw');
-    await this.say(tr('battle.threw_ball'));
+    // BattleScript_BallThrow / BattleScript_SafariBallThrow: STRINGID_PLAYERUSEDITEM ("You used X!"); en la Zona
+    // Safari el recuadro descuenta la bola al lanzarla.
+    if (this.safariHud) this.safariHud.setBalls(Math.max(0, Number(this.state?.field?.['safariBalls'] ?? 1) - 1));
+    await this.say(tr('STRINGID_PLAYERUSEDITEM', { B_LAST_ITEM: this.catalog?.items.get(ballId as never)?.name ?? ballId }));
     await this.tween({ targets: ball, x: spot.x, y: spot.y - 16, duration: 450, ease: 'Quad.easeOut' });
     // Se abre al golpear, absorbe al Pokémon y se cierra antes de caer.
     if (sheet) ball.setFrame(2);

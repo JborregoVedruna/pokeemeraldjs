@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { MajorStatusKind } from '@pokejs/core';
+import { text as tr, type MajorStatusKind } from '@pokejs/core';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { rightAligned } from '../gba/MoneyText';
 
@@ -17,7 +17,7 @@ export const BATTLE_UI_KEY = 'battle:interface';
 
 /** Texturas de la interfaz de combate (battle/*.png del data-pipeline). */
 export const BATTLE_IMAGES = [
-  'textbox_msg', 'textbox_action', 'textbox_move', 'cursor', 'healthbox_player', 'healthbox_opponent',
+  'textbox_msg', 'textbox_action', 'textbox_move', 'cursor', 'healthbox_player', 'healthbox_opponent', 'healthbox_safari',
   'healthbox_doubles_player', 'healthbox_doubles_opponent',
   'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'exp_empty', 'exp_full',
   'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
@@ -269,5 +269,30 @@ export class BattleHud {
       this.hpText.setText(`${rightAligned(Math.max(0, hp), 4)}/${this.maxHp}`);
       this.hpText.setX(96 - this.hpText.width);
     }
+  }
+}
+
+/**
+ * Recuadro del jugador en la Zona Safari (healthbox_safari, en el sitio del de individuales):
+ * gText_SafariBalls en 16,3 y "Left: N" (gText_SafariBallLeft) en 55,19 (UpdateSafariBallsTextOnHealthbox).
+ */
+export class SafariHud {
+  private readonly container: Phaser.GameObjects.Container;
+  private readonly left: GbaText;
+
+  constructor(scene: Phaser.Scene, depth: number) {
+    const data = scene.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
+    const colors = data?.healthbox ?? TEXT_COLORS.dark;
+    const title = new GbaText(scene, 16, 3, tr('gText_SafariBalls'), { font: 'small', colors });
+    this.left = new GbaText(scene, 55, 19, '', { font: 'small', colors });
+    this.container = scene.add.container(158 - 32, 88 - 16, [scene.add.image(0, 0, 'battle:healthbox_safari').setOrigin(0), title, this.left]).setDepth(depth);
+  }
+
+  setBalls(balls: number): void {
+    this.left.setText(`${tr('gText_SafariBallLeft').replace(/\$$/, '')}${balls}`);
+  }
+
+  destroy(): void {
+    this.container.destroy();
   }
 }

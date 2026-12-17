@@ -65,6 +65,7 @@ export const TILE_BEHAVIORS = [
   'secret_base_door',
   /** Dentro de la base (MB_SECRET_BASE_*): el PC, las paredes y las casillas de los adornos. */
   'secret_base_pc',
+  'pokeblock_feeder',
   'secret_base_register_pc',
   'secret_base_wall',
   'secret_base_north_wall',

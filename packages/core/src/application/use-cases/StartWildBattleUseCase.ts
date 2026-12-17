@@ -1,3 +1,5 @@
+import { feederWithinRange, safariFeederNature } from '../../domain/pokeblock/Pokeblock';
+import type { Nature } from '../../domain/pokemon/Nature';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -34,7 +36,21 @@ export class StartWildBattleUseCase {
       this.data.getSpecies(encounter.slot.speciesId),
       this.data.getAllMoves(),
     ]);
-    const wild = this.factory.create({ species, level: encounter.level, moves }, this.random);
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    // PickWildMonNature: en la Zona Safari, con un comedero a 5 casillas o menos, suele salir una naturaleza a la
+    // que le gusta su Pokécubo.
+    let nature: Nature | null = null;
+    if (config.safari && player.hasFlag(config.safari.flag)) {
+      const feeders = player.data.safari?.feeders ?? [];
+      const roll = this.random.nextInt(100);
+      const near = roll < 80 ? feederWithinRange(feeders, String(player.mapId), player.position.x, player.position.y) : -1;
+      nature = near >= 0 ? safariFeederNature(feeders[near]!.pokeblock, { nextInt: () => 0 }, this.random) : null;
+    }
+    const wild = this.factory.create({ species, level: encounter.level, moves, ...(nature ? { template: { speciesId: species.id, level: encounter.level, nature } } : {}) }, this.random);
+    // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
+    const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
+      ? { balls: player.data.safari.balls, ball: config.safari.ball, playerName: player.data.name }
+      : undefined;
 
     const transition = this.engine.start({
       kind: 'wild',
@@ -46,6 +62,7 @@ export class StartWildBattleUseCase {
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       canEscape: options.canEscape ?? true,
       playerTrainerId: player.data.trainerId,
+      ...(safari ? { safari } : {}),
     });
     // El motor asigna el id; si no lo hace (stub), generamos uno determinista.
     const state: BattleState = transition.state.id
@@ -55,7 +72,7 @@ export class StartWildBattleUseCase {
     this.session.battle = state;
     this.session.mode = 'battle';
     this.audio.playSfx('encounter');
-    this.audio.playMusic((await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio.wildBattle);
+    this.audio.playMusic(config.audio.wildBattle);
     const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);

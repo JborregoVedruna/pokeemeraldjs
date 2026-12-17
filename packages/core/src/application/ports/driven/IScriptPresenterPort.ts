@@ -1,3 +1,4 @@
+import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
 import type { FallingSprite } from '../../../domain/scripting/ScriptEngine';
@@ -339,6 +340,8 @@ export interface IScriptPresenterPort {
    * el quinto hueco; devuelve el hueco elegido (0..3) o MAX_MOVES (4) si sale con B o elige el nuevo.
    */
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number>;
+  /** Estuche de Pokécubos para elegir uno (FASE 20); -1 si se cierra sin elegir. */
+  choosePokeblock?(pokeblocks: readonly Pokeblock[]): Promise<number>;
   /**
    * Elegir la mitad del equipo para un combate con pareja (ChooseHalfPartyForBattle): hasta `max` Pokémon en orden;
    * devuelve sus índices o null si se cancela.

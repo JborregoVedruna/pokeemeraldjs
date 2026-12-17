@@ -76,6 +76,13 @@ export const stringsExtractor: Extractor = {
     [...(/sFavorLady\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(ctx.source.read('src/data/lilycove_lady.h').replace(/\r/g, ''))?.[1] ?? '').matchAll(/\.request\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)].forEach((m, i) => {
       strings[`lilycove_lady.favor_${i}`] = m[1] ?? '';
     });
+    // Nombre de cada color de Pokécubo (gPokeblockNames de pokeblock.c): "gPokeblockNames_1" -> "RED {POKEBLOCK}".
+    {
+      const block = /gPokeblockNames\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(ctx.source.read('src/pokeblock.c').replace(/\r/g, ''))?.[1] ?? '';
+      const colorEnum = /enum\s*\{\s*(PBLOCK_CLR_NONE[\s\S]*?)\}/.exec(ctx.source.read('include/pokeblock.h'))?.[1] ?? '';
+      const colors = new Map([...colorEnum.matchAll(/(PBLOCK_CLR_\w+)\s*(?:=\s*(\d+))?,/g)].map((m, i) => [m[1] ?? '', m[2] !== undefined ? Number(m[2]) : i]));
+      for (const m of block.matchAll(/\[(PBLOCK_CLR_\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)) strings[`gPokeblockNames_${colors.get(m[1] ?? '') ?? 0}`] = m[2] ?? '';
+    }
     // gStdStrings (src/data/script_menu.h) por su número (bufferstdstring): "gStdStrings_14" -> "ITEMS".
     const stdNums = new Map([...ctx.source.read('include/constants/script_menu.h').matchAll(/#define\s+(STDSTRING_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
     const stdTable = /gStdStrings\[\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/data/script_menu.h'))?.[1] ?? '';

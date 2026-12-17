@@ -101,6 +101,19 @@
     "icon": "items/repeat_ball.png"
   },
   {
+    "id": "safari_ball",
+    "name": "Safari Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A special Ball that is used only in the Safari Zone.",
+    "icon": "items/safari_ball.png"
+  },
+  {
     "id": "potion",
     "name": "Potion",
     "pocket": "items",
