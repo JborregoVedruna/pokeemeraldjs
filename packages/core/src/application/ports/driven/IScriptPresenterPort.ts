@@ -284,6 +284,8 @@ export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean>;
+  /** waitbuttonpress: espera A o B con el mensaje que haya a la vista. */
+  waitForButton?(): Promise<void>;
   closeMessage(): Promise<void>;
   /** Menú de opciones; devuelve el índice elegido. */
   /**

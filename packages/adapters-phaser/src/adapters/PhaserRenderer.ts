@@ -22,7 +22,7 @@ import { SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
-import { chooseMoveToForget, openMenu, readMail, runMoveRelearner } from '../scenes/MenuScene';
+import { chooseMoveToForget, choosePokeblock, openMenu, readMail, runMoveRelearner } from '../scenes/MenuScene';
 
 const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
   boot: SCENE_KEYS.boot,
@@ -104,6 +104,11 @@ export class PhaserRenderer implements IRendererPort {
     return chooseMoveToForget(this.game, request);
   }
 
+  /** OpenPokeblockCaseOnFeeder: el estuche en modo comedero. */
+  choosePokeblock(_pokeblocks?: readonly unknown[]): Promise<number> {
+    return choosePokeblock(this.game, 'feeder');
+  }
+
   /** Elegir la mitad del equipo (combates con pareja). */
   chooseHalfParty(max: number): Promise<number[] | null> {
     return openMenu(this.game, { kind: 'chooseHalfParty', max });
@@ -138,6 +143,10 @@ export class PhaserRenderer implements IRendererPort {
 
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
     return this.overworld()?.showMessage(pages, options) ?? Promise.resolve(true);
+  }
+
+  waitForButton(): Promise<void> {
+    return this.overworld()?.waitForButton() ?? Promise.resolve();
   }
 
   async closeMessage(): Promise<void> {

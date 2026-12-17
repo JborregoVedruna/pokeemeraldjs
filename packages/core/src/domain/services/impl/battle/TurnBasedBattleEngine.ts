@@ -597,7 +597,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
           draft.setField('safariEscape', escape < drop ? 1 : escape - drop);
         }
         draft.message('STRINGID_THREWPOKEBLOCKATPKMN', { opponentMon, playerName: String(draft.field['safariPlayer'] ?? '') });
-        draft.emit({ type: 'battle.pokeblock_thrown', battleId: draft.id });
+        draft.emit({ type: 'battle.pokeblock_thrown', battleId: draft.id, color: action.color ?? 0 });
         const result = ['STRINGID_PKMNCURIOUSABOUTX', 'STRINGID_PKMNENTHRALLEDBYX', 'STRINGID_PKMNIGNOREDX'][action.reaction] ?? 'STRINGID_PKMNIGNOREDX';
         draft.message(result, { opponentMon, buff1: action.name });
         return;

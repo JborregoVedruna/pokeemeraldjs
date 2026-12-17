@@ -673,6 +673,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.dialog?.close();
   }
 
+  waitForButton(): Promise<void> {
+    return this.dialog ? this.dialog.waitForButton() : Promise.resolve();
+  }
+
   async choose(prompt: string, options: readonly string[], settings?: Parameters<DialogBox['choose']>[2]): Promise<number> {
     const index = this.dialog ? await this.dialog.choose(prompt, options, settings) : 0;
     // Con pregunta propia (elegir inicial…) el cuadro se cierra; si era un menú sobre un mensaje, lo cierra el script.

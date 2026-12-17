@@ -973,6 +973,10 @@ export class ScriptRunner {
         if (!opts.silent) await this.presenter.faceObject(target, effect.direction);
         return same;
       }
+      case 'wait_button':
+        await Promise.all(pendingMoves);
+        if (!opts.silent) await this.presenter.waitForButton?.();
+        return { ...same, pendingMoves: [] };
       case 'set_warp':
         this.setWarp = { mapConstant: effect.mapConstant, warpId: effect.warpId, x: effect.x, y: effect.y };
         return { run, pendingMoves, messageOpen };

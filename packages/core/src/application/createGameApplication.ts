@@ -1,3 +1,4 @@
+import { PokeblockService } from './pokeblock/PokeblockService';
 import { PokenavService } from './pokenav/PokenavService';
 import { MailService } from './mail/MailService';
 import { EvolutionService } from './pokemon/EvolutionService';
@@ -82,6 +83,8 @@ export interface GameApplication {
   readonly pokenav: PokenavService;
   /** Cartas: escribirlas y darlas, quitarlas, leerlas y el BUZÓN. */
   readonly mail: MailService;
+  /** Estuche de Pokécubos: tirarlos y ordenarlos. */
+  readonly pokeblocks: PokeblockService;
 }
 
 /** Composition root del hexágono: conecta puertos, servicios y casos de uso. */
@@ -318,5 +321,5 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
-  return { commands: bus, queries, session, events: ports.events, pokenav, mail };
+  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events) };
 };

@@ -1142,6 +1142,12 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `OpenPokeblockCaseOnFeeder` (el estuche llega con la FASE 20), 10 comederos de 100 pasos y `PickWildMonNature` (80 %
   una naturaleza a la que le gusta el Pokécubo del comedero cercano; `PokeblockGetGain`). Nombres de los Pokécubos en
   `strings-en.json` (`gPokeblockNames_*`).
+- **Estuche de Pokécubos** (`pokeblock.c`, hecho después para cerrar la fase): fondo, estuche que se agita, lista con
+  "Lv" y "Stow CASE.", iconos de sabores y suavidad, SELECT para cambiar de sitio (resaltado rojo y línea de
+  intercambio), TIRAR con sí/no; se abre desde la MOCHILA (objeto clave), con POKéCUBO en el combate safari
+  (`PokeblockAction_UseInBattle`: el salvaje reacciona según su naturaleza; animación `gBattleAnimGeneral_PokeblockThrow`)
+  y en el comedero (`OpenPokeblockCaseOnFeeder`). `PlayerStateData.pokeblocks` (40 huecos) y `PokeblockService`.
+  Arreglado de paso: `waitbuttonpress` no esperaba (los `message` + `waitbuttonpress` se cerraban solos).
 - **Tanda 4**: partida `19b-safari-zone` y pruebas en el navegador (capturar, quedarse sin bolas, comedero).
 - **Modo desarrollo**: `PUBLIC_DEV_MODE` (`apps/web/.env`, `.env.example`) decide si `?save=<nombre>` carga las partidas
   de prueba y si la consola tiene `window.pokejs`; GitHub Pages se despliega con él activado.

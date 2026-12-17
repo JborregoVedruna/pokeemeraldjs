@@ -172,6 +172,7 @@ export type ScriptEffect =
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
   | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction }
   | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
+  | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
   | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean }
   | { readonly kind: 'give_item'; readonly item: string; readonly quantity: number }
@@ -1555,10 +1556,12 @@ export class ScriptEngine {
         case 'waitstate':
           return finish({ kind: 'wait_state' });
         // ---- sin efecto en el dominio (audio, puertas, decoración…)
+        case 'waitbuttonpress':
+          // Espera A o B (con el mensaje de `message` a la vista).
+          return finish({ kind: 'wait_button' });
         case 'lock':
         case 'lockall':
         case 'waitmessage':
-        case 'waitbuttonpress':
         case 'waitse':
         case 'savebgm':
         case 'opendoor':

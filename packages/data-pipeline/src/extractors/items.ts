@@ -103,6 +103,7 @@ const fieldUseEffect = (body: string, source: ExtractContext['source']): { effec
     const rod = ({ OLD_ROD: 'old', GOOD_ROD: 'good', SUPER_ROD: 'super' } as const)[/\.secondaryId\s*=\s*(\w+)/.exec(body)?.[1] ?? ''];
     if (rod) return { effect: { kind: 'fishing', rod }, usage: 'field' };
   }
+  if (use === 'ItemUseOutOfBattle_PokeblockCase') return { effect: { kind: 'pokeblock_case' }, usage: 'field' };
   if (use === 'ItemUseOutOfBattle_Bike') {
     const bike = ({ MACH_BIKE: 'mach', ACRO_BIKE: 'acro' } as const)[/\.secondaryId\s*=\s*(\w+)/.exec(body)?.[1] ?? ''];
     if (bike) return { effect: { kind: 'bike', bike }, usage: 'field' };

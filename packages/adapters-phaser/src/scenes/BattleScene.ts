@@ -24,7 +24,7 @@ import {
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BattleWindows, type MoveSlotView } from '../battle/BattleWindows';
-import { MENU_BLOCKING_KEY, openMenu } from './MenuScene';
+import { MENU_BLOCKING_KEY, choosePokeblock, openMenu } from './MenuScene';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { bindKeys } from '../input/KeyMap';
 import { battleMessage, itemStatRoseText, prefixedName, statChangeText, statusAppliedText, TYPE_LABEL, WEATHER_TEXT } from '../battle/battleTexts';
@@ -406,6 +406,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return;
       case 'battle.capture_attempted':
         return this.throwBall(String(event.ballId), event.shakes, event.success);
+      case 'battle.pokeblock_thrown':
+        return this.throwPokeblock();
       case 'item.used': {
         const item = this.catalog?.items.get(event.itemId);
         if (item?.effect.kind === 'poke_ball') return;
@@ -502,8 +504,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /**
    * Zona Safari (SafariHandleChooseAction / HandleInputChooseAction de battle_controller_safari.c): BALL, POKéCUBO,
-   * ACERCARSE y HUIR con "¿Qué hará {jugador}?". POKéCUBO abre el Estuche de Pokécubos (FASE 20: hasta que haya
-   * Pokécubos, el estuche está vacío y se vuelve al menú).
+   * ACERCARSE y HUIR con "¿Qué hará {jugador}?". POKéCUBO abre el Estuche de Pokécubos (OpenPokeblockCaseInBattle).
    */
   private async chooseSafariAction(ref: BattlerRef): Promise<ChosenAction> {
     const state = this.state;
@@ -515,6 +516,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       if (choice < 0) continue;
       this.actionCursor.set(ref.slot, choice);
       if (choice === 0) return { kind: 'safari_ball', actor: ref };
+      if (choice === 1) {
+        // B_ACTION_SAFARI_POKEBLOCK: el estuche en modo combate; sin elegir, se vuelve al menú.
+        const index = await choosePokeblock(this.game, 'battle');
+        if (index >= 0) return { kind: 'safari_pokeblock', actor: ref, pokeblockIndex: index, name: '', reaction: 0 };
+        continue;
+      }
       if (choice === 2) return { kind: 'safari_go_near', actor: ref };
       if (choice === 3) return { kind: 'run', actor: ref };
     }
@@ -1010,6 +1017,78 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     sprite.destroy();
     this.sprites.delete(key);
     this.hud(ref)?.hide();
+  }
+
+  /**
+   * gBattleAnimGeneral_PokeblockThrow: SE_M_JUMP_KICK a las 22 imágenes; el Pokécubo (ANIM_TAG_POKEBLOCK) sale del
+   * jugador (-18, +12) y cae en arco (amplitud -32, 30 imágenes) a los pies del salvaje (0, +32); a las 50 imágenes,
+   * SE_M_TAIL_WHIP dos veces (cada 19) mientras el salvaje da dos saltitos (AnimTask_SwayMon 1, 8, 1536, 2).
+   */
+  private async throwPokeblock(): Promise<void> {
+    const data = this.cache.json.get(BATTLE_ANIMS_KEY) as (BattleAnimData & { general?: BattleAnimData['moves'] }) | undefined;
+    const tag = data?.tags['ANIM_TAG_POKEBLOCK'];
+    const key = 'battle_anim:ANIM_TAG_POKEBLOCK';
+    if (tag && !this.textures.exists(key)) {
+      this.load.spritesheet(key, tag.file, { frameWidth: tag.w, frameHeight: tag.h });
+      await new Promise<void>((resolve) => {
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.load.start();
+      });
+    }
+    const frame = 1000 / 60;
+    await this.wait(22 * frame);
+    this.audio()?.playSound('se_m_jump_kick');
+    const from = SINGLES_SPOT['player:0'] ?? { x: 72, y: 80 };
+    const to = SINGLES_SPOT['opponent:0'] ?? TRAINER_SPOT;
+    const start = { x: from.x - 18, y: from.y + 12 };
+    const end = { x: to.x, y: to.y + 32 };
+    if (this.textures.exists(key)) {
+      const block = this.add.sprite(start.x, start.y, key, 0).setDepth(5);
+      await new Promise<void>((resolve) => {
+        let f = 0;
+        const timer = this.time.addEvent({
+          delay: frame,
+          loop: true,
+          callback: () => {
+            f++;
+            const t = Math.min(1, f / 30);
+            // TranslateAnimHorizontalArc: recta de un punto a otro más el arco (seno) en vertical.
+            block.setPosition(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t + Math.sin(Math.PI * t) * -32);
+            if (t >= 1) {
+              timer.remove();
+              block.destroy();
+              resolve();
+            }
+          },
+        });
+      });
+    }
+    await this.wait(20 * frame);
+    const target = this.sprites.get(keyOf(OPPONENT));
+    const baseY = target?.y ?? 0;
+    const sway = target
+      ? new Promise<void>((resolve) => {
+          let index = 0;
+          const timer = this.time.addEvent({
+            delay: frame,
+            loop: true,
+            callback: () => {
+              index += 1536;
+              const wave = (index >> 8) & 0xff;
+              target.setY(baseY - Math.abs(Math.round(Math.sin((wave / 256) * Math.PI * 2) * 8)));
+              if (index >> 8 >= 256) {
+                timer.remove();
+                target.setY(baseY);
+                resolve();
+              }
+            },
+          });
+        })
+      : Promise.resolve();
+    this.audio()?.playSound('se_m_tail_whip');
+    await this.wait(19 * frame);
+    this.audio()?.playSound('se_m_tail_whip');
+    await sway;
   }
 
   /** La animación del movimiento (battle/MoveAnimation.ts) con sus sprites y sonidos del original. */

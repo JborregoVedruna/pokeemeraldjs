@@ -83,6 +83,10 @@ export const stringsExtractor: Extractor = {
       const colors = new Map([...colorEnum.matchAll(/(PBLOCK_CLR_\w+)\s*(?:=\s*(\d+))?,/g)].map((m, i) => [m[1] ?? '', m[2] !== undefined ? Number(m[2]) : i]));
       for (const m of block.matchAll(/\[(PBLOCK_CLR_\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)) strings[`gPokeblockNames_${colors.get(m[1] ?? '') ?? 0}`] = m[2] ?? '';
     }
+    // Los sabores que se escriben en el estuche (DrawPokeblockMenuTitleText): "pokeblock.WIN_SPICY" -> "SPICY".
+    for (const m of ctx.source.read('src/pokeblock.c').matchAll(/PrintOnPokeblockWindow\((WIN_\w+),\s*COMPOUND_STRING\("([^"]*)"\)/g)) {
+      strings[`pokeblock.${m[1] ?? ''}`] = m[2] ?? '';
+    }
     // gStdStrings (src/data/script_menu.h) por su número (bufferstdstring): "gStdStrings_14" -> "ITEMS".
     const stdNums = new Map([...ctx.source.read('include/constants/script_menu.h').matchAll(/#define\s+(STDSTRING_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
     const stdTable = /gStdStrings\[\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/data/script_menu.h'))?.[1] ?? '';

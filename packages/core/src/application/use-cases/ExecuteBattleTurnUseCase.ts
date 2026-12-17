@@ -1,4 +1,5 @@
-import { textPages } from '../../shared/Texts';
+import { removePokeblock, safariPokeblockReaction } from '../../domain/pokeblock/Pokeblock';
+import { text, textPages } from '../../shared/Texts';
 import type { RandomSource } from '../../domain/services/RandomSource';
 import { pokerusAfterBattle } from '../../domain/pokemon/Pokerus';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
@@ -69,8 +70,21 @@ export class ExecuteBattleTurnUseCase {
     if (itemAction?.kind === 'item' && this.session.requirePlayer().inventory.quantityOf(itemAction.itemId) === 0) {
       return err(domainError('battle.item_missing', `No te quedan ${itemAction.itemId}`));
     }
+    // Zona Safari: el Pokécubo elegido del estuche se gasta al lanzarlo (PokeblockAction_UseInBattle) y el salvaje
+    // reacciona según su naturaleza.
+    let actions = input.kind === 'actions' ? input.actions : [];
+    const thrown = actions.find((a): a is Extract<BattleAction, { kind: 'safari_pokeblock' }> => a.kind === 'safari_pokeblock' && a.pokeblockIndex !== undefined);
+    if (thrown) {
+      const player = this.session.requirePlayer();
+      const block = (player.data.pokeblocks ?? [])[thrown.pokeblockIndex!];
+      const wild = state.sides.opponent.party.find((p) => p.uid === state.sides.opponent.active[0]?.pokemonUid);
+      if (!block || !wild) return err(domainError('battle.illegal_action', 'Ese Pokécubo no está en el estuche'));
+      this.session.player = player.with({ pokeblocks: removePokeblock(player.data.pokeblocks ?? [], thrown.pokeblockIndex!) });
+      const resolved: BattleAction = { kind: 'safari_pokeblock', actor: thrown.actor, name: text(`gPokeblockNames_${block.color}`), color: block.color, reaction: safariPokeblockReaction(wild.nature, block) };
+      actions = actions.map((a) => (a === thrown ? resolved : a));
+    }
     const result: Result<BattleTransition> = input.kind === 'actions'
-      ? this.engine.submitActions(state, input.actions)
+      ? this.engine.submitActions(state, actions)
       : input.kind === 'shift'
         ? this.engine.submitShift(state, input.partyIndex)
         : this.engine.submitReplacement(state, input.partyIndex);

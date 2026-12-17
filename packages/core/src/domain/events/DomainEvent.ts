@@ -79,7 +79,7 @@ export type BattleEvent =
   | { readonly type: 'battle.exp_gained'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly amount: number; readonly expBefore: number; readonly expAfter: number }
   | { readonly type: 'battle.level_up'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly newLevel: number }
   | { readonly type: 'battle.move_learn_prompt'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly moveId: MoveId }
-  | { readonly type: 'battle.pokeblock_thrown'; readonly battleId: BattleId }
+  | { readonly type: 'battle.pokeblock_thrown'; readonly battleId: BattleId; readonly color: number }
   | { readonly type: 'battle.capture_attempted'; readonly battleId: BattleId; readonly ballId: ItemId; readonly shakes: number; readonly success: boolean }
   | { readonly type: 'battle.escape_attempted'; readonly battleId: BattleId; readonly success: boolean }
   | { readonly type: 'battle.message'; readonly battleId: BattleId; readonly key: string; readonly params: Readonly<Record<string, string | number>> }

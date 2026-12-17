@@ -135,6 +135,17 @@ export const battleAnimsExtractor: Extractor = {
         if (t && !usedTags.has(s.tag)) usedTags.set(s.tag, { w: t.w, h: t.h });
       }
     }
+    // Animaciones generales que usa el motor (B_ANIM_*): lanzar un Pokécubo en la Zona Safari.
+    const general: Record<string, MoveAnim> = {};
+    for (const [id, label] of [['pokeblock_throw', 'gBattleAnimGeneral_PokeblockThrow']] as const) {
+      const anim = { sprites: [] as AnimSprite[], sounds: [] as string[], lunge: false, shake: false };
+      collect(label, anim, 0, new Set());
+      general[id] = anim;
+      for (const s of anim.sprites) {
+        const t = [...templates.values()].find((x) => x.tag === s.tag);
+        if (t && !usedTags.has(s.tag)) usedTags.set(s.tag, { w: t.w, h: t.h });
+      }
+    }
     // Gráficos de cada ANIM_TAG_* usado, con su paleta.
     const tags: Record<string, { file: string; w: number; h: number }> = {};
     for (const [tag, size] of usedTags) {
@@ -153,7 +164,7 @@ export const battleAnimsExtractor: Extractor = {
       tags[tag] = { file, w: Math.min(size.w, img.width), h: Math.min(size.h, img.height) };
     }
     const out = join(ctx.dataDir, 'battle_anims.json');
-    writeJson(out, { tags, moves });
+    writeJson(out, { tags, moves, general });
     outputs.push(out);
     return { name: 'battleAnims', outputs, count: Object.keys(moves).length, warnings };
   },

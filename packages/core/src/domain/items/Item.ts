@@ -40,6 +40,8 @@ export type ItemEffect =
   | { readonly kind: 'fishing'; readonly rod: 'old' | 'good' | 'super' }
   /** Bicis: subir o bajar (ItemUseOutOfBattle_Bike). */
   | { readonly kind: 'bike'; readonly bike: 'mach' | 'acro' }
+  /** Estuche de Pokécubos (ItemUseOutOfBattle_PokeblockCase): abre el estuche. */
+  | { readonly kind: 'pokeblock_case' }
   /** Cambia la forma de quien lo usa (ItemUseOutOfBattle_FormChange: el Meteorito con Deoxys). */
   | { readonly kind: 'form_change' }
   | { readonly kind: 'none' };

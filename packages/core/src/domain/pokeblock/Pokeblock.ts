@@ -91,3 +91,42 @@ export const safariFeederNature = (block: Pokeblock | null, roll: { nextInt(n: n
   }
   return order.find((nature) => pokeblockGain(nature, block) > 0) ?? null;
 };
+
+/** POKEBLOCKS_COUNT: huecos del estuche. */
+export const POKEBLOCKS_COUNT = 40;
+/** POKEBLOCK_MAX_FEEL: la suavidad que se muestra (y la que cuenta) no pasa de 99. */
+export const POKEBLOCK_MAX_FEEL = 99;
+
+/** GetHighestPokeblocksFlavorLevel: el nivel del Pokécubo (su sabor más fuerte), el "Lv" de la lista. */
+export const pokeblockLevel = (block: Pokeblock): number => Math.max(...flavors(block));
+
+/** GetPokeblocksFeel: la suavidad, como mucho 99. */
+export const pokeblockFeel = (block: Pokeblock): number => Math.min(POKEBLOCK_MAX_FEEL, block.feel);
+
+/** AddPokeblock: en el primer hueco libre; null si el estuche está lleno. */
+export const addPokeblock = (blocks: readonly Pokeblock[], block: Pokeblock): Pokeblock[] | null =>
+  blocks.length >= POKEBLOCKS_COUNT ? null : [...blocks, block];
+
+/** TryClearPokeblock + CompactPokeblockSlots: quita uno y los demás suben. */
+export const removePokeblock = (blocks: readonly Pokeblock[], index: number): Pokeblock[] => blocks.filter((_b, i) => i !== index);
+
+/**
+ * SwapPokeblockMenuItems: mueve el Pokécubo `from` al hueco `to` (la línea de intercambio va encima de `to`;
+ * si `to` está después, queda justo antes de él).
+ */
+export const movePokeblock = (blocks: readonly Pokeblock[], from: number, to: number): Pokeblock[] => {
+  if (from === to || from < 0 || from >= blocks.length) return [...blocks];
+  const next = [...blocks];
+  const [moved] = next.splice(from, 1);
+  next.splice(to > from ? to - 1 : to, 0, moved!);
+  return next;
+};
+
+/**
+ * PokeblockAction_UseInBattle: cómo reacciona el salvaje de la Zona Safari al Pokécubo según su naturaleza
+ * (0 curioso si le da igual, 1 encantado si le gusta, 2 lo ignora si no le gusta).
+ */
+export const safariPokeblockReaction = (nature: Nature, block: Pokeblock): number => {
+  const gain = pokeblockGain(nature, block);
+  return gain === 0 ? 0 : gain > 0 ? 1 : 2;
+};

@@ -7926,9 +7926,9 @@
     "name": "{POKEBLOCK} Case",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "pokeblock_case"
     },
     "description": "A case for holding {POKEBLOCK}s made with a Berry Blender.",
     "icon": "items/pokeblock_case.png",

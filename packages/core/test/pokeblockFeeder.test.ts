@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { feederAt, feederWithinRange, placeOnFeeder, pokeblockGain, safariFeederNature, stepFeeders, type Pokeblock } from '../src';
+import { addPokeblock, feederAt, feederWithinRange, movePokeblock, placeOnFeeder, pokeblockFeel, pokeblockGain, pokeblockLevel, removePokeblock, safariFeederNature, safariPokeblockReaction, stepFeeders, type Pokeblock } from '../src';
 
 // FASE 19, tanda 3: comederos de Pokécubos de la Zona Safari (safari_zone.c) y PokeblockGetGain (pokeblock.c).
 
@@ -41,5 +41,28 @@ describe('comederos de Pokécubos', () => {
     expect(nature && pokeblockGain(nature, RED)).toBeGreaterThan(0);
     expect(safariFeederNature(RED, { nextInt: (n: number) => n - 1 })).toBeNull();
     expect(safariFeederNature(null, low)).toBeNull();
+  });
+});
+
+describe('Estuche de Pokécubos (pokeblock.c)', () => {
+  const block = (color: number, spicy: number, feel = 10): Pokeblock => ({ color, spicy, dry: 3, sweet: 0, bitter: 0, sour: 0, feel });
+  it('el nivel es el sabor más fuerte y la suavidad no pasa de 99', () => {
+    expect(pokeblockLevel(block(1, 20))).toBe(20);
+    expect(pokeblockLevel(block(1, 1))).toBe(3);
+    expect(pokeblockFeel(block(1, 1, 120))).toBe(99);
+  });
+
+  it('SELECT mueve un Pokécubo encima de la fila elegida', () => {
+    const blocks = [1, 2, 3, 4].map((c) => block(c, c));
+    expect(movePokeblock(blocks, 0, 3).map((b) => b.color)).toEqual([2, 3, 1, 4]);
+    expect(movePokeblock(blocks, 3, 1).map((b) => b.color)).toEqual([1, 4, 2, 3]);
+    expect(removePokeblock(blocks, 1).map((b) => b.color)).toEqual([1, 3, 4]);
+    expect(addPokeblock(Array.from({ length: 40 }, () => RED), RED)).toBeNull();
+  });
+
+  it('en la Zona Safari: curioso si le da igual, encantado si le gusta y lo ignora si no', () => {
+    expect(safariPokeblockReaction('hardy', RED)).toBe(0);
+    expect(safariPokeblockReaction('adamant', RED)).toBe(1);
+    expect(safariPokeblockReaction('modest', RED)).toBe(2);
   });
 });

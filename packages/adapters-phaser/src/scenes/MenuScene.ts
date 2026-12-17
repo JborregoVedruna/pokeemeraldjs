@@ -21,6 +21,7 @@ import { loadGameStrings, type MenuContext } from '../menus/ui';
 import { runSummary } from '../menus/SummaryScreen';
 import { runReadMail } from '../menus/MailScreen';
 import { runMoveRelearnerScreen } from '../menus/MoveRelearnerScreen';
+import { pokeblockCaseScreen, type PokeblockCaseMode } from '../menus/PokeblockCaseScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
@@ -47,7 +48,9 @@ export type MenuRequest =
   /** Leer una carta (mail.c). */
   | { readonly kind: 'readMail'; readonly view: MailView; readonly hasText?: boolean }
   /** La pantalla del Recordador de Movimientos (move_relearner.c). */
-  | { readonly kind: 'moveRelearner'; readonly view: MoveRelearnerView; readonly onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean> };
+  | { readonly kind: 'moveRelearner'; readonly view: MoveRelearnerView; readonly onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean> }
+  /** El Estuche de Pokécubos (pokeblock.c): el Pokécubo elegido para usar o -1. */
+  | { readonly kind: 'pokeblockCase'; readonly mode: PokeblockCaseMode };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -57,7 +60,7 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
       ? NewGameProfile
       : R extends { kind: 'starter' }
         ? number
-        : R extends { kind: 'battleParty' }
+        : R extends { kind: 'battleParty' | 'pokeblockCase' }
           ? number
           : R extends { kind: 'battleBag' | 'ladyBag' }
             ? string | null
@@ -228,6 +231,9 @@ export class MenuScene extends Phaser.Scene {
         case 'readMail':
           await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
           break;
+        case 'pokeblockCase':
+          result = await pokeblockCaseScreen(ctx, this.request.mode);
+          break;
         case 'moveRelearner':
           await runMoveRelearnerScreen(ctx, this.request.view, this.request.onChoose);
           break;
@@ -313,6 +319,16 @@ export const chooseMoveToForget = (game: Phaser.Game, request: ForgetMoveRequest
     return menu.runNested((ctx) => forgetMoveScreen(ctx, request));
   }
   return openMenu(game, { kind: 'forgetMove', request });
+};
+
+/** El Estuche de Pokécubos: dentro del menú abierto o como menú nuevo (combate safari, comedero). */
+export const choosePokeblock = (game: Phaser.Game, mode: PokeblockCaseMode): Promise<number> => {
+  const manager = game.scene;
+  if (manager.isActive(SCENE_KEYS.menu)) {
+    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
+    return menu.runNested((ctx) => pokeblockCaseScreen(ctx, mode));
+  }
+  return openMenu(game, { kind: 'pokeblockCase', mode });
 };
 
 /** El Recordador de Movimientos: dentro del menú abierto o como menú nuevo encima del mapa. */

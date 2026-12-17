@@ -1,3 +1,4 @@
+import { pokeblockCaseScreen } from './PokeblockCaseScreen';
 import Phaser from 'phaser';
 import { chooseMoveToReplace, errorText, isMailItem, learnedMoveText, text as tr, type InventoryData, type Item, type MartSellController, type MoveLearnDialog, type PokemonData } from '@pokejs/core';
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
@@ -459,6 +460,11 @@ const resultMessage = (ctx: MenuContext, item: Item, before: PokemonData | undef
 /** Usar un objeto desde la mochila. Devuelve true si hay que cerrar el menú. */
 const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   const { catalog } = ctx;
+  // ItemUseOutOfBattle_PokeblockCase: el estuche en modo campo y luego otra vez la mochila.
+  if (item.effect.kind === 'pokeblock_case') {
+    await pokeblockCaseScreen(ctx, 'field');
+    return false;
+  }
   if (NO_TARGET.has(item.effect.kind)) {
     const result = await ctx.inWorld(() => ctx.app.commands.dispatch({ type: 'item.use', itemId: item.id, targetUid: null }));
     if (result.ok) return true;

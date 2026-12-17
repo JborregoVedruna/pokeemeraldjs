@@ -14,4 +14,5 @@ export * from './tv/TvService';
 export * from './pokemon/EvolutionService';
 export * from './pokemon/MoveLearnFlow';
 export * from './mail/MailService';
+export * from './pokeblock/PokeblockService';
 export * from './npc/RotatingNpcService';

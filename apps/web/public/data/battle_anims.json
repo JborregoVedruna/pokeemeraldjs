@@ -1149,6 +1149,11 @@
       "file": "battle_anims/wring_out.png",
       "w": 32,
       "h": 32
+    },
+    "ANIM_TAG_POKEBLOCK": {
+      "file": "battle_anims/pokeblock.png",
+      "w": 16,
+      "h": 16
     }
   },
   "moves": {
@@ -12871,6 +12876,21 @@
       ],
       "lunge": true,
       "shake": true
+    }
+  },
+  "general": {
+    "pokeblock_throw": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_POKEBLOCK",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_tail_whip"
+      ],
+      "lunge": false,
+      "shake": false
     }
   }
 }

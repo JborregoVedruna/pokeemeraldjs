@@ -71,7 +71,8 @@ export type BattleAction =
   /** Zona Safari (B_ACTION_SAFARI_*): lanzar una Safari Ball, un Pokécubo (gusto: 0 curioso, 1 encantado, 2 lo
    * ignora) o acercarse; el salvaje "observa con atención". */
   | { readonly kind: 'safari_ball'; readonly actor: BattlerRef }
-  | { readonly kind: 'safari_pokeblock'; readonly actor: BattlerRef; readonly name: string; readonly reaction: number }
+  /** `pokeblockIndex`: el hueco del estuche (el caso de uso rellena nombre, color y reacción y lo gasta). */
+  | { readonly kind: 'safari_pokeblock'; readonly actor: BattlerRef; readonly pokeblockIndex?: number; readonly name: string; readonly color?: number; readonly reaction: number }
   | { readonly kind: 'safari_go_near'; readonly actor: BattlerRef }
   | { readonly kind: 'safari_watch'; readonly actor: BattlerRef };
 
