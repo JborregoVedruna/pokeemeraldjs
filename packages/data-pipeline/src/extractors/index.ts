@@ -35,6 +35,7 @@ import { flyMapExtractor } from './flyMap';
 import { mailExtractor } from './mail';
 import { battleAnimsExtractor } from './battleAnims';
 import { cableCarExtractor } from './cableCar';
+import { contestExtractor } from './contest';
 
 /**
  * Orden relevante: los mapas declaran las especies de sus encuentros,
@@ -44,6 +45,8 @@ export const EXTRACTORS: readonly Extractor[] = [
   mapsExtractor,
   // Antes que especies y movimientos: los equipos de los entrenadores los declaran.
   trainersExtractor,
+  // Los rivales de los concursos declaran sus especies y movimientos.
+  contestExtractor,
   speciesExtractor,
   movesExtractor,
   abilitiesExtractor,

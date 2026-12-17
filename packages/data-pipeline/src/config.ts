@@ -266,6 +266,14 @@ export const INITIAL_SCOPE = {
     'SafariZone_Southeast',
     'SafariZone_Northeast',
     'SafariZone_RestHouse',
+    // FASE 20: el salón de concursos de Lilycove y las salas donde se celebran (DoContestHallWarp).
+    'LilycoveCity_ContestHall',
+    'ContestHall',
+    'ContestHallCool',
+    'ContestHallBeauty',
+    'ContestHallCute',
+    'ContestHallSmart',
+    'ContestHallTough',
     // FASE 17: las bases secretas (4 de cada tipo: cuevas roja, marrón, azul y amarilla, árbol y arbusto).
     ...['RedCave', 'BrownCave', 'BlueCave', 'YellowCave', 'Tree', 'Shrub'].flatMap((kind) => [1, 2, 3, 4].map((n) => `SecretBase_${kind}${n}`)),
   ],

@@ -465,6 +465,11 @@
       "w": 16,
       "h": 32
     },
+    "ANIM_TAG_LARGE_FRESH_EGG": {
+      "file": "battle_anims/large_fresh_egg.png",
+      "w": 16,
+      "h": 16
+    },
     "ANIM_TAG_SPIDER_WEB": {
       "file": "battle_anims/spider_web.png",
       "w": 64,
@@ -2164,6 +2169,24 @@
       ],
       "lunge": true,
       "shake": false
+    },
+    "bone_club": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_BONE",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_bonemerang",
+        "se_m_vital_throw2"
+      ],
+      "lunge": false,
+      "shake": true
     },
     "bone_rush": {
       "sprites": [
@@ -3894,6 +3917,24 @@
       ],
       "sounds": [
         "se_m_psybeam"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "egg_bomb": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_LARGE_FRESH_EGG",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_EXPLOSION",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_tail_whip",
+        "se_m_self_destruct"
       ],
       "lunge": false,
       "shake": false

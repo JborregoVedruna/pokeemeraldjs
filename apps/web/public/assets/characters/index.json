@@ -110,6 +110,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "contest_judge": {
+      "sheet": "characters/contest_judge.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "cook": {
       "sheet": "characters/cook.png",
       "frameWidth": 16,
@@ -207,6 +212,11 @@
     },
     "lass": {
       "sheet": "characters/lass.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "link_receptionist": {
+      "sheet": "characters/link_receptionist.png",
       "frameWidth": 16,
       "frameHeight": 32
     },

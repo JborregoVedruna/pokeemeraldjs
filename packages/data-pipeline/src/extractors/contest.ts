@@ -1,0 +1,98 @@
+import { join } from 'node:path';
+import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { writeJson } from '../lib/io';
+import { constToId } from '../lib/names';
+
+const CATEGORIES = ['cool', 'beauty', 'cute', 'smart', 'tough'] as const;
+const RANKS = ['normal', 'super', 'hyper', 'master'] as const;
+
+/**
+ * Concursos (contest.c y src/data/contest_*.h) -> contest.json: cada efecto de concurso (tipo, atractivo e
+ * interferencia; su texto está en strings-en.json como "contest_effect.<id>"), los rivales del ordenador
+ * (gContestOpponents: especie, mote, entrenador, rango, categorías, movimientos, condición e IA) y los ganadores
+ * que hay de inicio en el museo y el vestíbulo (gDefaultContestWinners). Va antes de especies y movimientos: los
+ * rivales declaran los suyos.
+ */
+export const contestExtractor: Extractor = {
+  name: 'contest',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const { source, state } = ctx;
+    const warnings: string[] = [];
+    const num = (expr: string | undefined): number => {
+      try {
+        return source.number(expr ?? '0');
+      } catch {
+        return 0;
+      }
+    };
+
+    // gContestEffects (contest_moves.h).
+    const effectTypes = ['appeal', 'avoid_startle', 'startle_mon', 'startle_mons', 'worsen', 'special_appeal', 'turn_order'];
+    const effects: Record<string, { type: string; appeal: number; jam: number }> = {};
+    for (const entry of designatedEntries(source.readPreprocessed('src/data/contest_moves.h'), 'CONTEST_EFFECT_[A-Z0-9_]+')) {
+      const f = parseFields(entry.body);
+      effects[constToId(entry.key, 'CONTEST_EFFECT_')] = {
+        type: effectTypes[num(f.get('effectType'))] ?? 'unknown',
+        appeal: num(f.get('appeal')),
+        jam: num(f.get('jam')),
+      };
+    }
+
+    // gContestOpponents (contest_opponents.h). Los flags de la IA (CONTEST_AI_SET_n = CONTEST_AI_COMMON | …) se
+    // expanden a sus nombres; los DUMMY no hacen nada y se quitan.
+    const opponentsText = source.readPreprocessed('src/data/contest_opponents.h');
+    const aiDefines = new Map<string, string>();
+    for (const file of ['include/constants/contest.h', 'src/data/contest_opponents.h']) {
+      for (const m of source.read(file).replace(/\\\r?\n/g, ' ').matchAll(/#define\s+(CONTEST_AI_\w+)\s+(.+)/g)) aiDefines.set(m[1] ?? '', (m[2] ?? '').replace(/\/\/.*$/, '').trim());
+    }
+    const aiFlags = (expr: string, depth = 0): string[] => {
+      const names = expr.match(/CONTEST_AI_\w+/g) ?? [];
+      return names.flatMap((n) => {
+        const def = aiDefines.get(n);
+        if (def && /CONTEST_AI_/.test(def) && depth < 5) return aiFlags(def, depth + 1);
+        return /DUMMY/.test(n) ? [] : [constToId(n, 'CONTEST_AI_')];
+      });
+    };
+    const opponents = designatedEntries(opponentsText, 'CONTEST_OPPONENT_[A-Z0-9_]+').map((entry) => {
+      const f = parseFields(entry.body);
+      const species = source.resolve(f.get('species') ?? 'SPECIES_NONE');
+      const moves = (f.get('moves') ?? '').replace(/[{}]/g, '').split(',').map((m) => source.resolve(m.trim())).filter((m) => m && m !== 'MOVE_NONE' && m !== '0');
+      state.requiredSpecies.add(species);
+      for (const m of moves) state.requiredMoves.add(m);
+      return {
+        id: constToId(entry.key, 'CONTEST_OPPONENT_'),
+        filter: constToId(source.resolve(f.get('filter') ?? 'CONTEST_FILTER_NONE'), 'CONTEST_FILTER_'),
+        species: constToId(species, 'SPECIES_'),
+        nickname: stringLiterals(f.get('nickname') ?? '""'),
+        trainerName: stringLiterals(f.get('trainerName') ?? '""'),
+        trainerGfx: (f.get('trainerGfxId') ?? '').trim(),
+        aiFlags: [...new Set(aiFlags(f.get('aiFlags') ?? ''))],
+        rank: RANKS[num(f.get('whichRank'))] ?? 'normal',
+        categories: CATEGORIES.filter((c) => num(f.get(`aiPool_${c[0]!.toUpperCase()}${c.slice(1)}`)) !== 0),
+        moves: moves.map((m) => constToId(m, 'MOVE_')),
+        condition: { cool: num(f.get('cool')), beauty: num(f.get('beauty')), cute: num(f.get('cute')), smart: num(f.get('smart')), tough: num(f.get('tough')), sheen: num(f.get('sheen')) },
+        personality: num(f.get('personality')),
+      };
+    });
+    if (opponents.length === 0) warnings.push('Sin rivales de concurso');
+
+    // gDefaultContestWinners (contest_opponents.h).
+    const winners = designatedEntries(opponentsText, 'CONTEST_WINNER_[A-Z0-9_]+[^\\]]*').map((entry) => {
+      const f = parseFields(entry.body);
+      const species = source.resolve(f.get('species') ?? 'SPECIES_NONE');
+      state.requiredSpecies.add(species);
+      return {
+        species: constToId(species, 'SPECIES_'),
+        category: constToId(source.resolve(f.get('contestCategory') ?? 'CONTEST_CATEGORY_COOL'), 'CONTEST_CATEGORY_'),
+        monName: stringLiterals(f.get('monName') ?? '""'),
+        trainerName: stringLiterals(f.get('trainerName') ?? '""'),
+        rank: RANKS[num(f.get('contestRank'))] ?? 'normal',
+      };
+    });
+
+    const out = join(ctx.dataDir, 'contest.json');
+    writeJson(out, { effects, opponents, defaultWinners: winners });
+    return { name: 'contest', outputs: [out], count: opponents.length, warnings };
+  },
+};

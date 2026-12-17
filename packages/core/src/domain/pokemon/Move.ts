@@ -38,7 +38,21 @@ export interface MoveEffect {
   readonly params?: Readonly<Record<string, number | string | boolean>>;
 }
 
+/** Concursos (contestCategory, contestEffect y los combos de moves_info.h). */
+export interface MoveContestData {
+  /** CONTEST_CATEGORY_* en minúsculas: cool, beauty, cute, smart, tough. */
+  readonly category: string;
+  /** CONTEST_EFFECT_* en minúsculas (data/contest.json tiene el atractivo, la interferencia y el texto). */
+  readonly effect: string;
+  /** COMBO_STARTER_* que inicia (sin prefijo, en minúsculas) o null. */
+  readonly comboStarter: string | null;
+  /** Combos a los que responde (COMBO_STARTER_* que lo preceden). */
+  readonly comboMoves: readonly string[];
+}
+
 export interface Move {
+  /** Datos de concurso (FASE 20). */
+  readonly contest?: MoveContestData;
   readonly id: MoveId;
   readonly name: string;
   readonly type: PokemonType;

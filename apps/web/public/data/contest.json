@@ -1,0 +1,3882 @@
+{
+  "effects": {
+    "highly_appealing": {
+      "type": "appeal",
+      "appeal": 40,
+      "jam": 0
+    },
+    "user_more_easily_startled": {
+      "type": "appeal",
+      "appeal": 60,
+      "jam": 0
+    },
+    "great_appeal_but_no_more_moves": {
+      "type": "appeal",
+      "appeal": 80,
+      "jam": 0
+    },
+    "repetition_not_boring": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "avoid_startle_once": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "avoid_startle": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "avoid_startle_slightly": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "user_less_easily_startled": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "startle_front_mon": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 20
+    },
+    "slightly_startle_prev_mons": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 10
+    },
+    "startle_prev_mon": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 30
+    },
+    "startle_prev_mons": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 20
+    },
+    "badly_startle_front_mon": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 40
+    },
+    "badly_startle_prev_mons": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 30
+    },
+    "startle_prev_mon_2": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 20
+    },
+    "startle_prev_mons_2": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 10
+    },
+    "shift_judge_attention": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "startle_mon_with_judges_attention": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "jams_others_but_miss_one_turn": {
+      "type": "appeal",
+      "appeal": 40,
+      "jam": 40
+    },
+    "startle_mons_same_type_appeal": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "startle_mons_cool_appeal": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "startle_mons_beauty_appeal": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "startle_mons_cute_appeal": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "startle_mons_smart_appeal": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "startle_mons_tough_appeal": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "make_following_mon_nervous": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "make_following_mons_nervous": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "worsen_condition_of_prev_mons": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "badly_startles_mons_in_good_condition": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 10
+    },
+    "better_if_first": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "better_if_last": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "appeal_as_good_as_prev_ones": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "appeal_as_good_as_prev_one": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "better_when_later": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "quality_depends_on_timing": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "better_if_same_type": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "better_if_diff_type": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "affected_by_prev_appeal": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "improve_condition_prevent_nervousness": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "better_with_good_condition": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "next_appeal_earlier": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "next_appeal_later": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "make_scrambling_turn_order_easier": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "scramble_next_turn_order": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    },
+    "excite_audience_in_any_contest": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 0
+    },
+    "badly_startle_mons_with_good_appeals": {
+      "type": "appeal",
+      "appeal": 20,
+      "jam": 10
+    },
+    "better_when_audience_excited": {
+      "type": "appeal",
+      "appeal": 10,
+      "jam": 0
+    },
+    "dont_excite_audience": {
+      "type": "appeal",
+      "appeal": 30,
+      "jam": 0
+    }
+  },
+  "opponents": [
+    {
+      "id": "jimmy",
+      "filter": "none",
+      "species": "poochyena",
+      "nickname": "POOCHY",
+      "trainerName": "JIMMY",
+      "trainerGfx": "OBJ_EVENT_GFX_BOY_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "roar",
+        "bite",
+        "take_down",
+        "howl"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 4,
+        "cute": 10,
+        "smart": 3,
+        "tough": 4,
+        "sheen": 50
+      },
+      "personality": 0
+    },
+    {
+      "id": "edith",
+      "filter": "none",
+      "species": "illumise",
+      "nickname": "MUSILLE",
+      "trainerName": "EDITH",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute"
+      ],
+      "moves": [
+        "rest",
+        "facade",
+        "tackle",
+        "covet"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 10,
+        "cute": 6,
+        "smart": 1,
+        "tough": 2,
+        "sheen": 60
+      },
+      "personality": 0
+    },
+    {
+      "id": "evan",
+      "filter": "none",
+      "species": "dustox",
+      "nickname": "DUSTER",
+      "trainerName": "EVAN",
+      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty"
+      ],
+      "moves": [
+        "silver_wind",
+        "moonlight",
+        "light_screen",
+        "gust"
+      ],
+      "condition": {
+        "cool": 2,
+        "beauty": 10,
+        "cute": 10,
+        "smart": 12,
+        "tough": 4,
+        "sheen": 70
+      },
+      "personality": 0
+    },
+    {
+      "id": "kelsey",
+      "filter": "none",
+      "species": "seedot",
+      "nickname": "DOTS",
+      "trainerName": "KELSEY",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "bide",
+        "synthesis",
+        "bullet_seed",
+        "growth"
+      ],
+      "condition": {
+        "cool": 3,
+        "beauty": 3,
+        "cute": 5,
+        "smart": 2,
+        "tough": 7,
+        "sheen": 80
+      },
+      "personality": 0
+    },
+    {
+      "id": "madison",
+      "filter": "none",
+      "species": "taillow",
+      "nickname": "TATAY",
+      "trainerName": "MADISON",
+      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool"
+      ],
+      "moves": [
+        "wing_attack",
+        "agility",
+        "aerial_ace",
+        "growl"
+      ],
+      "condition": {
+        "cool": 1,
+        "beauty": 3,
+        "cute": 3,
+        "smart": 5,
+        "tough": 4,
+        "sheen": 90
+      },
+      "personality": 0
+    },
+    {
+      "id": "raymond",
+      "filter": "none",
+      "species": "nincada",
+      "nickname": "NINDA",
+      "trainerName": "RAYMOND",
+      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart"
+      ],
+      "moves": [
+        "leech_life",
+        "false_swipe",
+        "fury_swipes",
+        "mind_reader"
+      ],
+      "condition": {
+        "cool": 5,
+        "beauty": 2,
+        "cute": 10,
+        "smart": 7,
+        "tough": 8,
+        "sheen": 100
+      },
+      "personality": 0
+    },
+    {
+      "id": "grant",
+      "filter": "none",
+      "species": "shroomish",
+      "nickname": "SMISH",
+      "trainerName": "GRANT",
+      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart"
+      ],
+      "moves": [
+        "stun_spore",
+        "leech_seed",
+        "mega_drain",
+        "attract"
+      ],
+      "condition": {
+        "cool": 3,
+        "beauty": 3,
+        "cute": 10,
+        "smart": 2,
+        "tough": 2,
+        "sheen": 50
+      },
+      "personality": 0
+    },
+    {
+      "id": "paige",
+      "filter": "none",
+      "species": "spheal",
+      "nickname": "SLEAL",
+      "trainerName": "PAIGE",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute"
+      ],
+      "moves": [
+        "aurora_beam",
+        "water_gun",
+        "growl",
+        "rock_tomb"
+      ],
+      "condition": {
+        "cool": 3,
+        "beauty": 5,
+        "cute": 1,
+        "smart": 10,
+        "tough": 10,
+        "sheen": 60
+      },
+      "personality": 0
+    },
+    {
+      "id": "alec",
+      "filter": "none",
+      "species": "slakoth",
+      "nickname": "SLOKTH",
+      "trainerName": "ALEC",
+      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "strength",
+        "counter",
+        "yawn",
+        "encore"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 4,
+        "cute": 4,
+        "smart": 5,
+        "tough": 18,
+        "sheen": 70
+      },
+      "personality": 0
+    },
+    {
+      "id": "sydney",
+      "filter": "none",
+      "species": "whismur",
+      "nickname": "WHIRIS",
+      "trainerName": "SYDNEY",
+      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "smart"
+      ],
+      "moves": [
+        "astonish",
+        "screech",
+        "uproar",
+        "hyper_voice"
+      ],
+      "condition": {
+        "cool": 2,
+        "beauty": 2,
+        "cute": 7,
+        "smart": 2,
+        "tough": 7,
+        "sheen": 80
+      },
+      "personality": 0
+    },
+    {
+      "id": "morris",
+      "filter": "none",
+      "species": "makuhita",
+      "nickname": "MAHITA",
+      "trainerName": "MORRIS",
+      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "seismic_toss",
+        "vital_throw",
+        "tackle",
+        "reversal"
+      ],
+      "condition": {
+        "cool": 9,
+        "beauty": 1,
+        "cute": 1,
+        "smart": 8,
+        "tough": 1,
+        "sheen": 90
+      },
+      "personality": 0
+    },
+    {
+      "id": "mariah",
+      "filter": "none",
+      "species": "aron",
+      "nickname": "RONAR",
+      "trainerName": "MARIAH",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "metal_claw",
+        "iron_defense",
+        "headbutt",
+        "take_down"
+      ],
+      "condition": {
+        "cool": 5,
+        "beauty": 10,
+        "cute": 2,
+        "smart": 10,
+        "tough": 2,
+        "sheen": 100
+      },
+      "personality": 0
+    },
+    {
+      "id": "russell",
+      "filter": "none",
+      "species": "crobat",
+      "nickname": "BATRO",
+      "trainerName": "RUSSELL",
+      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "haze",
+        "mean_look",
+        "confuse_ray",
+        "leech_life"
+      ],
+      "condition": {
+        "cool": 4,
+        "beauty": 2,
+        "cute": 2,
+        "smart": 2,
+        "tough": 10,
+        "sheen": 50
+      },
+      "personality": 0
+    },
+    {
+      "id": "melanie",
+      "filter": "none",
+      "species": "gulpin",
+      "nickname": "GULIN",
+      "trainerName": "MELANIE",
+      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute"
+      ],
+      "moves": [
+        "sludge",
+        "amnesia",
+        "toxic",
+        "yawn"
+      ],
+      "condition": {
+        "cool": 1,
+        "beauty": 10,
+        "cute": 1,
+        "smart": 10,
+        "tough": 5,
+        "sheen": 60
+      },
+      "personality": 0
+    },
+    {
+      "id": "chance",
+      "filter": "none",
+      "species": "manectric",
+      "nickname": "RIKELEC",
+      "trainerName": "CHANCE",
+      "trainerGfx": "OBJ_EVENT_GFX_RICH_BOY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "spark",
+        "thunder_wave",
+        "thunder",
+        "roar"
+      ],
+      "condition": {
+        "cool": 20,
+        "beauty": 10,
+        "cute": 1,
+        "smart": 1,
+        "tough": 1,
+        "sheen": 70
+      },
+      "personality": 0
+    },
+    {
+      "id": "agatha",
+      "filter": "only_postgame",
+      "species": "bulbasaur",
+      "nickname": "BULBY",
+      "trainerName": "AGATHA",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_2",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "growl",
+        "leech_seed",
+        "tackle",
+        "sweet_scent"
+      ],
+      "condition": {
+        "cool": 5,
+        "beauty": 3,
+        "cute": 10,
+        "smart": 10,
+        "tough": 4,
+        "sheen": 50
+      },
+      "personality": 0
+    },
+    {
+      "id": "beau",
+      "filter": "only_postgame",
+      "species": "butterfree",
+      "nickname": "FUTTERBE",
+      "trainerName": "BEAU",
+      "trainerGfx": "OBJ_EVENT_GFX_HEX_MANIAC",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "supersonic",
+        "whirlwind",
+        "silver_wind",
+        "safeguard"
+      ],
+      "condition": {
+        "cool": 3,
+        "beauty": 10,
+        "cute": 2,
+        "smart": 10,
+        "tough": 4,
+        "sheen": 60
+      },
+      "personality": 0
+    },
+    {
+      "id": "kay",
+      "filter": "only_postgame",
+      "species": "pidgeotto",
+      "nickname": "PIDEOT",
+      "trainerName": "KAY",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_5",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "mirror_move",
+        "quick_attack",
+        "aerial_ace",
+        "feather_dance"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 8,
+        "cute": 4,
+        "smart": 2,
+        "tough": 3,
+        "sheen": 70
+      },
+      "personality": 0
+    },
+    {
+      "id": "cale",
+      "filter": "only_postgame",
+      "species": "diglett",
+      "nickname": "DIGLE",
+      "trainerName": "CALE",
+      "trainerGfx": "OBJ_EVENT_GFX_HIKER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "dig",
+        "earthquake",
+        "fissure",
+        "magnitude"
+      ],
+      "condition": {
+        "cool": 4,
+        "beauty": 2,
+        "cute": 3,
+        "smart": 5,
+        "tough": 10,
+        "sheen": 80
+      },
+      "personality": 0
+    },
+    {
+      "id": "caitlin",
+      "filter": "only_postgame",
+      "species": "poliwag",
+      "nickname": "WAGIL",
+      "trainerName": "CAITLIN",
+      "trainerGfx": "OBJ_EVENT_GFX_TUBER_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "tough"
+      ],
+      "moves": [
+        "hydro_pump",
+        "rain_dance",
+        "body_slam",
+        "ice_beam"
+      ],
+      "condition": {
+        "cool": 2,
+        "beauty": 10,
+        "cute": 5,
+        "smart": 3,
+        "tough": 10,
+        "sheen": 90
+      },
+      "personality": 0
+    },
+    {
+      "id": "colby",
+      "filter": "only_postgame",
+      "species": "totodile",
+      "nickname": "TOTDIL",
+      "trainerName": "COLBY",
+      "trainerGfx": "OBJ_EVENT_GFX_NINJA_BOY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "rage",
+        "screech",
+        "surf",
+        "blizzard"
+      ],
+      "condition": {
+        "cool": 6,
+        "beauty": 10,
+        "cute": 2,
+        "smart": 1,
+        "tough": 5,
+        "sheen": 100
+      },
+      "personality": 0
+    },
+    {
+      "id": "kylie",
+      "filter": "only_postgame",
+      "species": "ledyba",
+      "nickname": "BALEDY",
+      "trainerName": "KYLIE",
+      "trainerGfx": "OBJ_EVENT_GFX_BEAUTY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "cute"
+      ],
+      "moves": [
+        "baton_pass",
+        "agility",
+        "swift",
+        "attract"
+      ],
+      "condition": {
+        "cool": 8,
+        "beauty": 6,
+        "cute": 8,
+        "smart": 6,
+        "tough": 2,
+        "sheen": 90
+      },
+      "personality": 0
+    },
+    {
+      "id": "liam",
+      "filter": "only_postgame",
+      "species": "delibird",
+      "nickname": "BIRDLY",
+      "trainerName": "LIAM",
+      "trainerGfx": "OBJ_EVENT_GFX_MAN_5",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "present",
+        "facade",
+        "focus_punch",
+        "return"
+      ],
+      "condition": {
+        "cool": 4,
+        "beauty": 3,
+        "cute": 10,
+        "smart": 5,
+        "tough": 3,
+        "sheen": 80
+      },
+      "personality": 0
+    },
+    {
+      "id": "milo",
+      "filter": "only_postgame",
+      "species": "larvitar",
+      "nickname": "TARVITAR",
+      "trainerName": "MILO",
+      "trainerGfx": "OBJ_EVENT_GFX_MANIAC",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "tough"
+      ],
+      "moves": [
+        "thrash",
+        "torment",
+        "crunch",
+        "dig"
+      ],
+      "condition": {
+        "cool": 8,
+        "beauty": 5,
+        "cute": 5,
+        "smart": 8,
+        "tough": 10,
+        "sheen": 70
+      },
+      "personality": 0
+    },
+    {
+      "id": "karina",
+      "filter": "none",
+      "species": "roselia",
+      "nickname": "RELIA",
+      "trainerName": "KARINA",
+      "trainerGfx": "OBJ_EVENT_GFX_PICNICKER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "petal_dance",
+        "magical_leaf",
+        "grass_whistle",
+        "ingrain"
+      ],
+      "condition": {
+        "cool": 50,
+        "beauty": 15,
+        "cute": 75,
+        "smart": 10,
+        "tough": 20,
+        "sheen": 100
+      },
+      "personality": 0
+    },
+    {
+      "id": "bobby",
+      "filter": "none",
+      "species": "dodrio",
+      "nickname": "DUODO",
+      "trainerName": "BOBBY",
+      "trainerGfx": "OBJ_EVENT_GFX_RUNNING_TRIATHLETE_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty",
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "peck",
+        "fury_attack",
+        "return",
+        "growl"
+      ],
+      "condition": {
+        "cool": 15,
+        "beauty": 21,
+        "cute": 15,
+        "smart": 85,
+        "tough": 35,
+        "sheen": 110
+      },
+      "personality": 0
+    },
+    {
+      "id": "claire",
+      "filter": "none",
+      "species": "trapinch",
+      "nickname": "PINCHIN",
+      "trainerName": "CLAIRE",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "bite",
+        "sand_attack",
+        "dig",
+        "feint_attack"
+      ],
+      "condition": {
+        "cool": 75,
+        "beauty": 25,
+        "cute": 25,
+        "smart": 10,
+        "tough": 25,
+        "sheen": 120
+      },
+      "personality": 0
+    },
+    {
+      "id": "willie",
+      "filter": "none",
+      "species": "cacnea",
+      "nickname": "NACAC",
+      "trainerName": "WILLIE",
+      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "smart"
+      ],
+      "moves": [
+        "spikes",
+        "leer",
+        "poison_sting",
+        "sand_attack"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 30,
+        "cute": 25,
+        "smart": 65,
+        "tough": 25,
+        "sheen": 130
+      },
+      "personality": 0
+    },
+    {
+      "id": "cassidy",
+      "filter": "none",
+      "species": "sandslash",
+      "nickname": "SHRAND",
+      "trainerName": "CASSIDY",
+      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "slash",
+        "defense_curl",
+        "swift",
+        "fury_swipes"
+      ],
+      "condition": {
+        "cool": 30,
+        "beauty": 90,
+        "cute": 30,
+        "smart": 10,
+        "tough": 100,
+        "sheen": 140
+      },
+      "personality": 0
+    },
+    {
+      "id": "morgan",
+      "filter": "none",
+      "species": "baltoy",
+      "nickname": "TOYBAL",
+      "trainerName": "MORGAN",
+      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "self_destruct",
+        "rock_tomb",
+        "psybeam",
+        "confusion"
+      ],
+      "condition": {
+        "cool": 50,
+        "beauty": 40,
+        "cute": 10,
+        "smart": 35,
+        "tough": 35,
+        "sheen": 150
+      },
+      "personality": 0
+    },
+    {
+      "id": "summer",
+      "filter": "none",
+      "species": "medicham",
+      "nickname": "CHAMCHAM",
+      "trainerName": "SUMMER",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty",
+        "tough"
+      ],
+      "moves": [
+        "reversal",
+        "thunder_punch",
+        "fire_punch",
+        "ice_punch"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 20,
+        "cute": 40,
+        "smart": 40,
+        "tough": 40,
+        "sheen": 100
+      },
+      "personality": 0
+    },
+    {
+      "id": "miles",
+      "filter": "none",
+      "species": "spinda",
+      "nickname": "SPININ",
+      "trainerName": "MILES",
+      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "teeter_dance",
+        "psych_up",
+        "hypnosis",
+        "uproar"
+      ],
+      "condition": {
+        "cool": 25,
+        "beauty": 75,
+        "cute": 25,
+        "smart": 10,
+        "tough": 25,
+        "sheen": 110
+      },
+      "personality": 0
+    },
+    {
+      "id": "audrey",
+      "filter": "none",
+      "species": "swablu",
+      "nickname": "SWABY",
+      "trainerName": "AUDREY",
+      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "mirror_move",
+        "perish_song",
+        "safeguard",
+        "mist"
+      ],
+      "condition": {
+        "cool": 30,
+        "beauty": 30,
+        "cute": 40,
+        "smart": 30,
+        "tough": 25,
+        "sheen": 120
+      },
+      "personality": 0
+    },
+    {
+      "id": "avery",
+      "filter": "none",
+      "species": "spoink",
+      "nickname": "POINKER",
+      "trainerName": "AVERY",
+      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "splash",
+        "confuse_ray",
+        "snore",
+        "rest"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 10,
+        "cute": 30,
+        "smart": 40,
+        "tough": 30,
+        "sheen": 130
+      },
+      "personality": 0
+    },
+    {
+      "id": "ariana",
+      "filter": "none",
+      "species": "kecleon",
+      "nickname": "KECON",
+      "trainerName": "ARIANA",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "thief",
+        "screech",
+        "ancient_power",
+        "bind"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 10,
+        "cute": 40,
+        "smart": 75,
+        "tough": 35,
+        "sheen": 140
+      },
+      "personality": 0
+    },
+    {
+      "id": "ashton",
+      "filter": "none",
+      "species": "goldeen",
+      "nickname": "GOLDEN",
+      "trainerName": "ASHTON",
+      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "horn_attack",
+        "fury_attack",
+        "horn_drill",
+        "tail_whip"
+      ],
+      "condition": {
+        "cool": 70,
+        "beauty": 30,
+        "cute": 5,
+        "smart": 30,
+        "tough": 25,
+        "sheen": 150
+      },
+      "personality": 0
+    },
+    {
+      "id": "sandra",
+      "filter": "none",
+      "species": "barboach",
+      "nickname": "BOBOACH",
+      "trainerName": "SANDRA",
+      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "mud_sport",
+        "water_sport",
+        "earthquake",
+        "future_sight"
+      ],
+      "condition": {
+        "cool": 45,
+        "beauty": 45,
+        "cute": 60,
+        "smart": 25,
+        "tough": 15,
+        "sheen": 100
+      },
+      "personality": 0
+    },
+    {
+      "id": "carson",
+      "filter": "none",
+      "species": "skarmory",
+      "nickname": "CORPY",
+      "trainerName": "CARSON",
+      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty",
+        "tough"
+      ],
+      "moves": [
+        "swift",
+        "double_team",
+        "agility",
+        "cut"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 30,
+        "cute": 25,
+        "smart": 60,
+        "tough": 20,
+        "sheen": 110
+      },
+      "personality": 0
+    },
+    {
+      "id": "katrina",
+      "filter": "none",
+      "species": "lotad",
+      "nickname": "TADO",
+      "trainerName": "KATRINA",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "astonish",
+        "growl",
+        "rain_dance",
+        "water_pulse"
+      ],
+      "condition": {
+        "cool": 15,
+        "beauty": 15,
+        "cute": 30,
+        "smart": 15,
+        "tough": 75,
+        "sheen": 120
+      },
+      "personality": 0
+    },
+    {
+      "id": "luke",
+      "filter": "only_postgame",
+      "species": "slowbro",
+      "nickname": "BROWLO",
+      "trainerName": "LUKE",
+      "trainerGfx": "OBJ_EVENT_GFX_FAT_MAN",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "yawn",
+        "disable",
+        "growl",
+        "confusion"
+      ],
+      "condition": {
+        "cool": 20,
+        "beauty": 40,
+        "cute": 40,
+        "smart": 30,
+        "tough": 20,
+        "sheen": 100
+      },
+      "personality": 0
+    },
+    {
+      "id": "raul",
+      "filter": "only_postgame",
+      "species": "farfetchd",
+      "nickname": "FETCHIN",
+      "trainerName": "RAUL",
+      "trainerGfx": "OBJ_EVENT_GFX_MAN_5",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "cute"
+      ],
+      "moves": [
+        "facade",
+        "fury_cutter",
+        "fly",
+        "return"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 10,
+        "cute": 40,
+        "smart": 20,
+        "tough": 20,
+        "sheen": 110
+      },
+      "personality": 0
+    },
+    {
+      "id": "jada",
+      "filter": "only_postgame",
+      "species": "seel",
+      "nickname": "SEELEY",
+      "trainerName": "JADA",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_2",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute"
+      ],
+      "moves": [
+        "attract",
+        "ice_beam",
+        "safeguard",
+        "growl"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 30,
+        "cute": 40,
+        "smart": 20,
+        "tough": 20,
+        "sheen": 120
+      },
+      "personality": 0
+    },
+    {
+      "id": "zeek",
+      "filter": "only_postgame",
+      "species": "drowzee",
+      "nickname": "DROWZIN",
+      "trainerName": "ZEEK",
+      "trainerGfx": "OBJ_EVENT_GFX_PSYCHIC_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "disable",
+        "future_sight",
+        "hidden_power",
+        "return"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 40,
+        "cute": 50,
+        "smart": 30,
+        "tough": 45,
+        "sheen": 130
+      },
+      "personality": 0
+    },
+    {
+      "id": "diego",
+      "filter": "only_postgame",
+      "species": "hitmonchan",
+      "nickname": "HITEMON",
+      "trainerName": "DIEGO",
+      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "sky_uppercut",
+        "detect",
+        "revenge",
+        "mega_punch"
+      ],
+      "condition": {
+        "cool": 45,
+        "beauty": 20,
+        "cute": 10,
+        "smart": 20,
+        "tough": 45,
+        "sheen": 140
+      },
+      "personality": 0
+    },
+    {
+      "id": "aliyah",
+      "filter": "only_postgame",
+      "species": "blissey",
+      "nickname": "BLISS",
+      "trainerName": "ALIYAH",
+      "trainerGfx": "OBJ_EVENT_GFX_TEALA",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "sing",
+        "soft_boiled",
+        "egg_bomb",
+        "double_edge"
+      ],
+      "condition": {
+        "cool": 20,
+        "beauty": 35,
+        "cute": 40,
+        "smart": 20,
+        "tough": 20,
+        "sheen": 150
+      },
+      "personality": 0
+    },
+    {
+      "id": "natalia",
+      "filter": "only_postgame",
+      "species": "elekid",
+      "nickname": "KIDLEK",
+      "trainerName": "NATALIA",
+      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "cute"
+      ],
+      "moves": [
+        "shock_wave",
+        "quick_attack",
+        "screech",
+        "attract"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 10,
+        "cute": 40,
+        "smart": 25,
+        "tough": 25,
+        "sheen": 140
+      },
+      "personality": 0
+    },
+    {
+      "id": "devin",
+      "filter": "only_postgame",
+      "species": "snubbull",
+      "nickname": "SNUBBINS",
+      "trainerName": "DEVIN",
+      "trainerGfx": "OBJ_EVENT_GFX_GENTLEMAN",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "scary_face",
+        "taunt",
+        "tail_whip",
+        "bite"
+      ],
+      "condition": {
+        "cool": 20,
+        "beauty": 20,
+        "cute": 20,
+        "smart": 20,
+        "tough": 20,
+        "sheen": 130
+      },
+      "personality": 0
+    },
+    {
+      "id": "tylor",
+      "filter": "only_postgame",
+      "species": "misdreavus",
+      "nickname": "DREAVIS",
+      "trainerName": "TYLOR",
+      "trainerGfx": "OBJ_EVENT_GFX_HEX_MANIAC",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "perish_song",
+        "mean_look",
+        "confuse_ray",
+        "pain_split"
+      ],
+      "condition": {
+        "cool": 10,
+        "beauty": 35,
+        "cute": 10,
+        "smart": 45,
+        "tough": 20,
+        "sheen": 120
+      },
+      "personality": 0
+    },
+    {
+      "id": "ronnie",
+      "filter": "none",
+      "species": "lairon",
+      "nickname": "LAIRN",
+      "trainerName": "RONNIE",
+      "trainerGfx": "OBJ_EVENT_GFX_HIKER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "metal_sound",
+        "metal_claw",
+        "harden",
+        "take_down"
+      ],
+      "condition": {
+        "cool": 30,
+        "beauty": 50,
+        "cute": 35,
+        "smart": 100,
+        "tough": 90,
+        "sheen": 200
+      },
+      "personality": 0
+    },
+    {
+      "id": "claudia",
+      "filter": "none",
+      "species": "shiftry",
+      "nickname": "SHIFTY",
+      "trainerName": "CLAUDIA",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "growth",
+        "razor_wind",
+        "explosion",
+        "extrasensory"
+      ],
+      "condition": {
+        "cool": 75,
+        "beauty": 75,
+        "cute": 65,
+        "smart": 35,
+        "tough": 70,
+        "sheen": 210
+      },
+      "personality": 0
+    },
+    {
+      "id": "elias",
+      "filter": "none",
+      "species": "ninjask",
+      "nickname": "NINAS",
+      "trainerName": "ELIAS",
+      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "screech",
+        "fury_swipes",
+        "sand_attack",
+        "baton_pass"
+      ],
+      "condition": {
+        "cool": 30,
+        "beauty": 50,
+        "cute": 95,
+        "smart": 70,
+        "tough": 70,
+        "sheen": 220
+      },
+      "personality": 0
+    },
+    {
+      "id": "jade",
+      "filter": "none",
+      "species": "swellow",
+      "nickname": "WELOW",
+      "trainerName": "JADE",
+      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "agility",
+        "aerial_ace",
+        "wing_attack",
+        "fly"
+      ],
+      "condition": {
+        "cool": 65,
+        "beauty": 85,
+        "cute": 35,
+        "smart": 75,
+        "tough": 40,
+        "sheen": 230
+      },
+      "personality": 0
+    },
+    {
+      "id": "francis",
+      "filter": "none",
+      "species": "mightyena",
+      "nickname": "YENA",
+      "trainerName": "FRANCIS",
+      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "taunt",
+        "thief",
+        "odor_sleuth",
+        "take_down"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 80,
+        "cute": 35,
+        "smart": 70,
+        "tough": 70,
+        "sheen": 240
+      },
+      "personality": 0
+    },
+    {
+      "id": "alisha",
+      "filter": "none",
+      "species": "beautifly",
+      "nickname": "TIFLY",
+      "trainerName": "ALISHA",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "morning_sun",
+        "silver_wind",
+        "stun_spore",
+        "secret_power"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 70,
+        "cute": 25,
+        "smart": 80,
+        "tough": 100,
+        "sheen": 250
+      },
+      "personality": 0
+    },
+    {
+      "id": "saul",
+      "filter": "none",
+      "species": "seaking",
+      "nickname": "KINGSEA",
+      "trainerName": "SAUL",
+      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "flail",
+        "supersonic",
+        "horn_attack",
+        "fury_attack"
+      ],
+      "condition": {
+        "cool": 80,
+        "beauty": 60,
+        "cute": 30,
+        "smart": 70,
+        "tough": 90,
+        "sheen": 200
+      },
+      "personality": 0
+    },
+    {
+      "id": "felicia",
+      "filter": "none",
+      "species": "castform_normal",
+      "nickname": "CASTER",
+      "trainerName": "FELICIA",
+      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty",
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "sunny_day",
+        "weather_ball",
+        "sandstorm",
+        "return"
+      ],
+      "condition": {
+        "cool": 70,
+        "beauty": 80,
+        "cute": 80,
+        "smart": 50,
+        "tough": 65,
+        "sheen": 210
+      },
+      "personality": 0
+    },
+    {
+      "id": "emilio",
+      "filter": "none",
+      "species": "machoke",
+      "nickname": "CHOKEM",
+      "trainerName": "EMILIO",
+      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "seismic_toss",
+        "focus_energy",
+        "karate_chop",
+        "scary_face"
+      ],
+      "condition": {
+        "cool": 70,
+        "beauty": 85,
+        "cute": 25,
+        "smart": 60,
+        "tough": 50,
+        "sheen": 220
+      },
+      "personality": 0
+    },
+    {
+      "id": "karla",
+      "filter": "none",
+      "species": "lombre",
+      "nickname": "LOMBE",
+      "trainerName": "KARLA",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "attract",
+        "flash",
+        "uproar",
+        "growl"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 60,
+        "cute": 90,
+        "smart": 45,
+        "tough": 70,
+        "sheen": 230
+      },
+      "personality": 0
+    },
+    {
+      "id": "darryl",
+      "filter": "none",
+      "species": "seviper",
+      "nickname": "VIPES",
+      "trainerName": "DARRYL",
+      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "poison_fang",
+        "glare",
+        "wrap",
+        "screech"
+      ],
+      "condition": {
+        "cool": 35,
+        "beauty": 50,
+        "cute": 90,
+        "smart": 40,
+        "tough": 100,
+        "sheen": 240
+      },
+      "personality": 0
+    },
+    {
+      "id": "selena",
+      "filter": "none",
+      "species": "wailmer",
+      "nickname": "MERAIL",
+      "trainerName": "SELENA",
+      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute"
+      ],
+      "moves": [
+        "water_pulse",
+        "rest",
+        "water_spout",
+        "splash"
+      ],
+      "condition": {
+        "cool": 30,
+        "beauty": 100,
+        "cute": 100,
+        "smart": 50,
+        "tough": 30,
+        "sheen": 250
+      },
+      "personality": 0
+    },
+    {
+      "id": "noel",
+      "filter": "none",
+      "species": "magikarp",
+      "nickname": "KARPAG",
+      "trainerName": "NOEL",
+      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "tackle",
+        "splash",
+        "flail",
+        "tackle"
+      ],
+      "condition": {
+        "cool": 30,
+        "beauty": 30,
+        "cute": 160,
+        "smart": 50,
+        "tough": 160,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "lacey",
+      "filter": "none",
+      "species": "lunatone",
+      "nickname": "LUNONE",
+      "trainerName": "LACEY",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "explosion",
+        "future_sight",
+        "psychic",
+        "confusion"
+      ],
+      "condition": {
+        "cool": 50,
+        "beauty": 70,
+        "cute": 60,
+        "smart": 70,
+        "tough": 50,
+        "sheen": 210
+      },
+      "personality": 0
+    },
+    {
+      "id": "corbin",
+      "filter": "none",
+      "species": "absol",
+      "nickname": "ABSO",
+      "trainerName": "CORBIN",
+      "trainerGfx": "OBJ_EVENT_GFX_MANIAC",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "perish_song",
+        "hail",
+        "hyper_beam",
+        "slash"
+      ],
+      "condition": {
+        "cool": 95,
+        "beauty": 80,
+        "cute": 85,
+        "smart": 35,
+        "tough": 35,
+        "sheen": 220
+      },
+      "personality": 0
+    },
+    {
+      "id": "gracie",
+      "filter": "only_postgame",
+      "species": "exeggutor",
+      "nickname": "EGGSOR",
+      "trainerName": "GRACIE",
+      "trainerGfx": "OBJ_EVENT_GFX_PICNICKER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "stomp",
+        "hypnosis",
+        "egg_bomb",
+        "skill_swap"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 50,
+        "cute": 60,
+        "smart": 100,
+        "tough": 80,
+        "sheen": 200
+      },
+      "personality": 0
+    },
+    {
+      "id": "coltin",
+      "filter": "only_postgame",
+      "species": "cubone",
+      "nickname": "CUBIN",
+      "trainerName": "COLTIN",
+      "trainerGfx": "OBJ_EVENT_GFX_MAN_4",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "bone_club",
+        "bonemerang",
+        "bone_rush",
+        "growl"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 35,
+        "cute": 85,
+        "smart": 35,
+        "tough": 100,
+        "sheen": 210
+      },
+      "personality": 0
+    },
+    {
+      "id": "ellie",
+      "filter": "only_postgame",
+      "species": "hitmonlee",
+      "nickname": "HITMON",
+      "trainerName": "ELLIE",
+      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "reversal",
+        "revenge",
+        "focus_energy",
+        "mega_kick"
+      ],
+      "condition": {
+        "cool": 85,
+        "beauty": 30,
+        "cute": 25,
+        "smart": 50,
+        "tough": 100,
+        "sheen": 220
+      },
+      "personality": 0
+    },
+    {
+      "id": "marcus",
+      "filter": "only_postgame",
+      "species": "squirtle",
+      "nickname": "SURTLE",
+      "trainerName": "MARCUS",
+      "trainerGfx": "OBJ_EVENT_GFX_SAILOR",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "tail_whip",
+        "bubble",
+        "focus_punch",
+        "withdraw"
+      ],
+      "condition": {
+        "cool": 30,
+        "beauty": 35,
+        "cute": 100,
+        "smart": 40,
+        "tough": 95,
+        "sheen": 230
+      },
+      "personality": 0
+    },
+    {
+      "id": "kiara",
+      "filter": "only_postgame",
+      "species": "kangaskhan",
+      "nickname": "KHANKAN",
+      "trainerName": "KIARA",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_3",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "mega_punch",
+        "rage",
+        "focus_punch",
+        "tail_whip"
+      ],
+      "condition": {
+        "cool": 100,
+        "beauty": 50,
+        "cute": 30,
+        "smart": 50,
+        "tough": 100,
+        "sheen": 240
+      },
+      "personality": 0
+    },
+    {
+      "id": "bryce",
+      "filter": "only_postgame",
+      "species": "pineco",
+      "nickname": "PINOC",
+      "trainerName": "BRYCE",
+      "trainerGfx": "OBJ_EVENT_GFX_BUG_CATCHER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "explosion",
+        "spikes",
+        "light_screen",
+        "giga_drain"
+      ],
+      "condition": {
+        "cool": 80,
+        "beauty": 80,
+        "cute": 80,
+        "smart": 80,
+        "tough": 80,
+        "sheen": 250
+      },
+      "personality": 0
+    },
+    {
+      "id": "jamie",
+      "filter": "only_postgame",
+      "species": "dunsparce",
+      "nickname": "DILTOT",
+      "trainerName": "JAMIE",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_5",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "spite",
+        "yawn",
+        "defense_curl",
+        "take_down"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 35,
+        "cute": 100,
+        "smart": 40,
+        "tough": 110,
+        "sheen": 240
+      },
+      "personality": 0
+    },
+    {
+      "id": "jorge",
+      "filter": "only_postgame",
+      "species": "houndoom",
+      "nickname": "DOOMOND",
+      "trainerName": "JORGE",
+      "trainerGfx": "OBJ_EVENT_GFX_GENTLEMAN",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "roar",
+        "flamethrower",
+        "feint_attack",
+        "sunny_day"
+      ],
+      "condition": {
+        "cool": 100,
+        "beauty": 100,
+        "cute": 30,
+        "smart": 25,
+        "tough": 80,
+        "sheen": 230
+      },
+      "personality": 0
+    },
+    {
+      "id": "devon",
+      "filter": "only_postgame",
+      "species": "miltank",
+      "nickname": "MILKAN",
+      "trainerName": "DEVON",
+      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute"
+      ],
+      "moves": [
+        "milk_drink",
+        "heal_bell",
+        "defense_curl",
+        "blizzard"
+      ],
+      "condition": {
+        "cool": 50,
+        "beauty": 110,
+        "cute": 100,
+        "smart": 35,
+        "tough": 40,
+        "sheen": 220
+      },
+      "personality": 0
+    },
+    {
+      "id": "justina",
+      "filter": "none",
+      "species": "gyarados",
+      "nickname": "RADOS",
+      "trainerName": "JUSTINA",
+      "trainerGfx": "OBJ_EVENT_GFX_PICNICKER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty",
+        "tough"
+      ],
+      "moves": [
+        "hyper_beam",
+        "hydro_pump",
+        "rain_dance",
+        "bite"
+      ],
+      "condition": {
+        "cool": 160,
+        "beauty": 200,
+        "cute": 20,
+        "smart": 40,
+        "tough": 160,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "ralph",
+      "filter": "none",
+      "species": "loudred",
+      "nickname": "LOUDERD",
+      "trainerName": "RALPH",
+      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "hyper_voice",
+        "stomp",
+        "roar",
+        "howl"
+      ],
+      "condition": {
+        "cool": 170,
+        "beauty": 50,
+        "cute": 55,
+        "smart": 150,
+        "tough": 160,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "rosa",
+      "filter": "none",
+      "species": "skitty",
+      "nickname": "SITTY",
+      "trainerName": "ROSA",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "attract",
+        "assist",
+        "feint_attack",
+        "tail_whip"
+      ],
+      "condition": {
+        "cool": 40,
+        "beauty": 200,
+        "cute": 150,
+        "smart": 185,
+        "tough": 60,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "keaton",
+      "filter": "none",
+      "species": "slaking",
+      "nickname": "SLING",
+      "trainerName": "KEATON",
+      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "covet",
+        "counter",
+        "encore",
+        "slack_off"
+      ],
+      "condition": {
+        "cool": 85,
+        "beauty": 85,
+        "cute": 170,
+        "smart": 110,
+        "tough": 150,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "mayra",
+      "filter": "none",
+      "species": "altaria",
+      "nickname": "TARIA",
+      "trainerName": "MAYRA",
+      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "dragon_dance",
+        "hyper_beam",
+        "perish_song",
+        "safeguard"
+      ],
+      "condition": {
+        "cool": 170,
+        "beauty": 150,
+        "cute": 30,
+        "smart": 30,
+        "tough": 90,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "lamar",
+      "filter": "none",
+      "species": "kirlia",
+      "nickname": "LIRKI",
+      "trainerName": "LAMAR",
+      "trainerGfx": "OBJ_EVENT_GFX_RICH_BOY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "smart"
+      ],
+      "moves": [
+        "shock_wave",
+        "shadow_ball",
+        "skill_swap",
+        "return"
+      ],
+      "condition": {
+        "cool": 230,
+        "beauty": 60,
+        "cute": 60,
+        "smart": 230,
+        "tough": 80,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "aubrey",
+      "filter": "none",
+      "species": "bellossom",
+      "nickname": "BLOSSOM",
+      "trainerName": "AUBREY",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "petal_dance",
+        "sweet_scent",
+        "stun_spore",
+        "flash"
+      ],
+      "condition": {
+        "cool": 35,
+        "beauty": 200,
+        "cute": 150,
+        "smart": 130,
+        "tough": 40,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "nigel",
+      "filter": "none",
+      "species": "sableye",
+      "nickname": "EYESAB",
+      "trainerName": "NIGEL",
+      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "mean_look",
+        "feint_attack",
+        "knock_off",
+        "confuse_ray"
+      ],
+      "condition": {
+        "cool": 25,
+        "beauty": 35,
+        "cute": 230,
+        "smart": 150,
+        "tough": 160,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "camille",
+      "filter": "none",
+      "species": "natu",
+      "nickname": "UTAN",
+      "trainerName": "CAMILLE",
+      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "night_shade",
+        "future_sight",
+        "confuse_ray",
+        "psychic"
+      ],
+      "condition": {
+        "cool": 35,
+        "beauty": 35,
+        "cute": 150,
+        "smart": 130,
+        "tough": 170,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "deon",
+      "filter": "none",
+      "species": "sharpedo",
+      "nickname": "PEDOS",
+      "trainerName": "DEON",
+      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "agility",
+        "swagger",
+        "taunt",
+        "take_down"
+      ],
+      "condition": {
+        "cool": 140,
+        "beauty": 70,
+        "cute": 140,
+        "smart": 75,
+        "tough": 100,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "janelle",
+      "filter": "none",
+      "species": "luvdisc",
+      "nickname": "LUVIS",
+      "trainerName": "JANELLE",
+      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "sweet_kiss",
+        "attract",
+        "take_down",
+        "charm"
+      ],
+      "condition": {
+        "cool": 50,
+        "beauty": 100,
+        "cute": 220,
+        "smart": 40,
+        "tough": 190,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "heath",
+      "filter": "none",
+      "species": "heracross",
+      "nickname": "HEROSS",
+      "trainerName": "HEATH",
+      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "strength",
+        "endure",
+        "reversal",
+        "rock_tomb"
+      ],
+      "condition": {
+        "cool": 170,
+        "beauty": 70,
+        "cute": 110,
+        "smart": 240,
+        "tough": 140,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "sasha",
+      "filter": "none",
+      "species": "electrode",
+      "nickname": "RODLECT",
+      "trainerName": "SASHA",
+      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "explosion",
+        "light_screen",
+        "swift",
+        "flash"
+      ],
+      "condition": {
+        "cool": 200,
+        "beauty": 200,
+        "cute": 30,
+        "smart": 35,
+        "tough": 50,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "frankie",
+      "filter": "none",
+      "species": "pichu",
+      "nickname": "CHUPY",
+      "trainerName": "FRANKIE",
+      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "sweet_kiss",
+        "attract",
+        "rest",
+        "tail_whip"
+      ],
+      "condition": {
+        "cool": 25,
+        "beauty": 150,
+        "cute": 180,
+        "smart": 115,
+        "tough": 120,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "helen",
+      "filter": "none",
+      "species": "wobbuffet",
+      "nickname": "WOBET",
+      "trainerName": "HELEN",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "counter",
+        "mirror_coat",
+        "safeguard",
+        "destiny_bond"
+      ],
+      "condition": {
+        "cool": 60,
+        "beauty": 230,
+        "cute": 50,
+        "smart": 220,
+        "tough": 210,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "camile",
+      "filter": "only_postgame",
+      "species": "gengar",
+      "nickname": "GAREN",
+      "trainerName": "CAMILE",
+      "trainerGfx": "OBJ_EVENT_GFX_HEX_MANIAC",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "destiny_bond",
+        "confuse_ray",
+        "lick",
+        "sludge_bomb"
+      ],
+      "condition": {
+        "cool": 200,
+        "beauty": 100,
+        "cute": 50,
+        "smart": 80,
+        "tough": 180,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "martin",
+      "filter": "only_postgame",
+      "species": "porygon",
+      "nickname": "GONPOR",
+      "trainerName": "MARTIN",
+      "trainerGfx": "OBJ_EVENT_GFX_SCIENTIST_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty",
+        "cute",
+        "smart",
+        "tough"
+      ],
+      "moves": [
+        "conversion_2",
+        "conversion",
+        "return",
+        "recycle"
+      ],
+      "condition": {
+        "cool": 130,
+        "beauty": 130,
+        "cute": 130,
+        "smart": 130,
+        "tough": 130,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "sergio",
+      "filter": "only_postgame",
+      "species": "dragonite",
+      "nickname": "DRITE",
+      "trainerName": "SERGIO",
+      "trainerGfx": "OBJ_EVENT_GFX_BOY_1",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "outrage",
+        "slam",
+        "twister",
+        "earthquake"
+      ],
+      "condition": {
+        "cool": 150,
+        "beauty": 140,
+        "cute": 50,
+        "smart": 120,
+        "tough": 150,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "kailey",
+      "filter": "only_postgame",
+      "species": "meowth",
+      "nickname": "MEOWY",
+      "trainerName": "KAILEY",
+      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "smart"
+      ],
+      "moves": [
+        "growl",
+        "taunt",
+        "pay_day",
+        "bite"
+      ],
+      "condition": {
+        "cool": 125,
+        "beauty": 110,
+        "cute": 180,
+        "smart": 170,
+        "tough": 80,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "perla",
+      "filter": "only_postgame",
+      "species": "jynx",
+      "nickname": "NYX",
+      "trainerName": "PERLA",
+      "trainerGfx": "OBJ_EVENT_GFX_BEAUTY",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "beauty",
+        "smart"
+      ],
+      "moves": [
+        "perish_song",
+        "mean_look",
+        "lovely_kiss",
+        "fake_tears"
+      ],
+      "condition": {
+        "cool": 100,
+        "beauty": 150,
+        "cute": 100,
+        "smart": 150,
+        "tough": 120,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "clara",
+      "filter": "only_postgame",
+      "species": "togepi",
+      "nickname": "GEPITO",
+      "trainerName": "CLARA",
+      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_2",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute"
+      ],
+      "moves": [
+        "growl",
+        "yawn",
+        "encore",
+        "follow_me"
+      ],
+      "condition": {
+        "cool": 80,
+        "beauty": 120,
+        "cute": 200,
+        "smart": 120,
+        "tough": 80,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "jakob",
+      "filter": "only_postgame",
+      "species": "espeon",
+      "nickname": "SPEON",
+      "trainerName": "JAKOB",
+      "trainerGfx": "OBJ_EVENT_GFX_PSYCHIC_M",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "beauty"
+      ],
+      "moves": [
+        "swift",
+        "quick_attack",
+        "morning_sun",
+        "tail_whip"
+      ],
+      "condition": {
+        "cool": 180,
+        "beauty": 150,
+        "cute": 100,
+        "smart": 80,
+        "tough": 150,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "trey",
+      "filter": "only_postgame",
+      "species": "slowking",
+      "nickname": "SLOWGO",
+      "trainerName": "TREY",
+      "trainerGfx": "OBJ_EVENT_GFX_SAILOR",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cute",
+        "tough"
+      ],
+      "moves": [
+        "facade",
+        "curse",
+        "yawn",
+        "focus_punch"
+      ],
+      "condition": {
+        "cool": 100,
+        "beauty": 80,
+        "cute": 200,
+        "smart": 110,
+        "tough": 170,
+        "sheen": 255
+      },
+      "personality": 0
+    },
+    {
+      "id": "lane",
+      "filter": "only_postgame",
+      "species": "ursaring",
+      "nickname": "URSING",
+      "trainerName": "LANE",
+      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "aiFlags": [
+        "check_bad_move",
+        "check_combo",
+        "check_boring",
+        "check_excitement",
+        "check_order",
+        "check_good_move",
+        "erratic"
+      ],
+      "rank": "normal",
+      "categories": [
+        "cool",
+        "tough"
+      ],
+      "moves": [
+        "thrash",
+        "aerial_ace",
+        "fake_tears",
+        "leer"
+      ],
+      "condition": {
+        "cool": 180,
+        "beauty": 140,
+        "cute": 30,
+        "smart": 80,
+        "tough": 190,
+        "sheen": 255
+      },
+      "personality": 0
+    }
+  ],
+  "defaultWinners": [
+    {
+      "species": "electrike",
+      "category": "cute",
+      "monName": "ELECTER",
+      "trainerName": "EZRA",
+      "rank": "normal"
+    },
+    {
+      "species": "tropius",
+      "category": "cool",
+      "monName": "TROPO",
+      "trainerName": "ALLAN",
+      "rank": "normal"
+    },
+    {
+      "species": "xatu",
+      "category": "beauty",
+      "monName": "TUXA",
+      "trainerName": "JULIET",
+      "rank": "normal"
+    },
+    {
+      "species": "plusle",
+      "category": "tough",
+      "monName": "PULSE",
+      "trainerName": "BAILY",
+      "rank": "normal"
+    },
+    {
+      "species": "shuppet",
+      "category": "smart",
+      "monName": "SHUPUP",
+      "trainerName": "MELANY",
+      "rank": "normal"
+    },
+    {
+      "species": "zangoose",
+      "category": "cool",
+      "monName": "GOOZAN",
+      "trainerName": "HANA",
+      "rank": "normal"
+    },
+    {
+      "species": "loudred",
+      "category": "beauty",
+      "monName": "LOUDED",
+      "trainerName": "BRYANT",
+      "rank": "normal"
+    },
+    {
+      "species": "delcatty",
+      "category": "cute",
+      "monName": "KITSY",
+      "trainerName": "OMAR",
+      "rank": "normal"
+    }
+  ]
+}

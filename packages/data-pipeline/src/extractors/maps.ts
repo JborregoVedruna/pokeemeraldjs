@@ -162,7 +162,7 @@ export const mapsExtractor: Extractor = {
       // Bases secretas: las entradas abiertas y cerradas en los mapas con huecos (sSecretBaseEntranceMetatiles) y,
       // dentro de una base, todos los metatiles de su tileset secundario (los adornos y el PC), con su capa.
       const isSecretBase = raw.map_type === 'MAP_TYPE_SECRET_BASE';
-      if (raw.bg_events.some((b) => b.type === 'secret_base')) {
+      if ((raw.bg_events ?? []).some((b) => b.type === 'secret_base')) {
         for (const label of SECRET_BASE_ENTRANCE_METATILES) {
           const id = metatileLabels.get(label);
           if (id !== undefined) scriptMetatiles.add(id);
@@ -191,7 +191,7 @@ export const mapsExtractor: Extractor = {
         if (!n && constant !== 'MAP_DYNAMIC') warnings.push(`${name}: mapa destino desconocido ${constant}`);
         return n ?? constant;
       };
-      const warps: Warp[] = raw.warp_events.map((w) => ({
+      const warps: Warp[] = (raw.warp_events ?? []).map((w) => ({
         at: { x: w.x, y: w.y },
         destinationMap: resolveMap(w.dest_map) as Warp['destinationMap'],
         // WARP_ID_DYNAMIC (MAP_DYNAMIC): el destino lo pone setdynamicwarp.
@@ -216,7 +216,7 @@ export const mapsExtractor: Extractor = {
         return /^\s*trainerbattle\w*\s+(?:LOCALID_\w+\s*,\s*)?(TRAINER_\w+)/m.exec(body)?.[1];
       };
       const events: MapEvent[] = [
-        ...raw.object_events.map((o, index): MapEvent => {
+        ...(raw.object_events ?? []).map((o, index): MapEvent => {
           const trainerId = o.script ? trainerOf(o.script) : undefined;
           const isTrainer = o.trainer_type !== 'TRAINER_TYPE_NONE';
           const kind = isTrainer ? 'trainer' : /ITEM_BALL/.test(o.graphics_id) ? 'item_ball' : 'npc';
@@ -239,7 +239,7 @@ export const mapsExtractor: Extractor = {
             ...(o.movement_type === 'MOVEMENT_TYPE_BERRY_TREE_GROWTH' ? { berryTreeId: berryTreeIds.get(o.trainer_sight_or_berry_tree_id) ?? (Number(o.trainer_sight_or_berry_tree_id) || 0) } : {}),
           };
         }),
-        ...raw.coord_events
+        ...(raw.coord_events ?? [])
           .filter((c) => c.type === 'trigger' && c.script)
           .map((c): MapEvent => ({
             kind: 'coord_trigger',
@@ -247,13 +247,13 @@ export const mapsExtractor: Extractor = {
             scriptId: c.script ?? '',
             ...(c.var ? { condition: { variable: c.var, value: Number(c.var_value ?? 0) } } : {}),
           })),
-        ...raw.coord_events
+        ...(raw.coord_events ?? [])
           .filter((c) => c.type === 'weather' && c.weather)
           .map((c): MapEvent => ({ kind: 'weather_trigger', at: { x: c.x, y: c.y }, weather: constToId(c.weather ?? '', 'COORD_EVENT_WEATHER_') })),
-        ...raw.bg_events
+        ...(raw.bg_events ?? [])
           .filter((b) => b.type === 'secret_base' && b.secret_base_id && secretBaseIds.has(b.secret_base_id))
           .map((b): MapEvent => ({ kind: 'secret_base', at: { x: b.x, y: b.y }, baseId: secretBaseIds.get(b.secret_base_id ?? '') ?? 0 })),
-        ...raw.bg_events
+        ...(raw.bg_events ?? [])
           .filter((b) => b.type === 'sign' || b.type === 'hidden_item')
           .map((b): MapEvent => ({
             kind: b.type === 'sign' ? 'sign' : 'hidden_item',

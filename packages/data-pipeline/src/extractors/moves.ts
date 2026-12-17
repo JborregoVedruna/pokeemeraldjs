@@ -70,6 +70,17 @@ export const movesExtractor: Extractor = {
           highCritRatio: criticalHitStage > 0,
         },
         description: stringLiterals(get('description', '""')).replace(/\n/g, ' '),
+        // Concursos: categoría, efecto y combos (contestComboMoves = {A, B, …}).
+        ...(f.has('contestEffect')
+          ? {
+              contest: {
+                category: constToId(get('contestCategory', 'CONTEST_CATEGORY_COOL'), 'CONTEST_CATEGORY_'),
+                effect: constToId(get('contestEffect', 'CONTEST_EFFECT_HIGHLY_APPEALING'), 'CONTEST_EFFECT_'),
+                comboStarter: ((s: string) => (s && s !== '0' ? constToId(s, 'COMBO_STARTER_') : null))(get('contestComboStarterId', '0')),
+                comboMoves: (f.get('contestComboMoves') ?? '').replace(/[{}]/g, '').split(',').map((x) => source.resolve(x.trim())).filter((x) => x && x !== '0').map((x) => constToId(x, 'COMBO_STARTER_')),
+              },
+            }
+          : {}),
         // Golpes seguidos: fijos (strikeCount) o de 2 a 5 (multiHit).
         ...(num('strikeCount') > 1 ? { strikeCount: num('strikeCount') } : {}),
         ...(flag(f, 'multiHit') ? { multiHit: true } : {}),

@@ -83,6 +83,47 @@ export const stringsExtractor: Extractor = {
       const colors = new Map([...colorEnum.matchAll(/(PBLOCK_CLR_\w+)\s*(?:=\s*(\d+))?,/g)].map((m, i) => [m[1] ?? '', m[2] !== undefined ? Number(m[2]) : i]));
       for (const m of block.matchAll(/\[(PBLOCK_CLR_\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)) strings[`gPokeblockNames_${colors.get(m[1] ?? '') ?? 0}`] = m[2] ?? '';
     }
+    // Concursos: las tablas de textos (`[CLAVE] = COMPOUND_STRING("…")` de contest_text_tables.h y contest.c) como
+    // "<fichero>.<CLAVE>" y la descripción de cada efecto de concurso (gContestEffects) como "contest_effect.<id>".
+    for (const file of ['src/data/contest_text_tables.h', 'src/contest.c', 'src/contest_util.c']) {
+      let source: string;
+      try {
+        source = ctx.source.readPreprocessed(file);
+      } catch {
+        source = ctx.source.read(file);
+      }
+      const stem = basename(file).replace(/\.[ch]$/, '');
+      for (const m of source.matchAll(/\[(\w+)\]\s*=\s*COMPOUND_STRING\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)) {
+        const key = `${stem}.${m[1] ?? ''}`;
+        if (!(key in strings)) strings[key] = join_(m[2] ?? '');
+      }
+    }
+    {
+      // gContestCategoryInfo (contest.c): "contest.category.cool.name" -> "COOL", .condition, .generic, .negativeTrait.
+      const contestC = ctx.source.read('src/contest.c').replace(/\r/g, '');
+      for (const m of contestC.matchAll(/\[CONTEST_CATEGORY_(\w+)\]\s*=\s*\{([\s\S]*?)\n\s*\},/g)) {
+        for (const f of (m[2] ?? '').matchAll(/\.(name|condition|generic|negativeTrait)\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)) {
+          strings[`contest.category.${(m[1] ?? '').toLowerCase()}.${f[1] ?? ''}`] = (f[2] ?? '').replace(/\\n/g, '\n');
+        }
+      }
+      // Tablas sin índice (sRoundResultTexts…): "contest.sRoundResultTexts_0".
+      for (const m of contestC.matchAll(/static const u8 \*const (s\w+Texts)\[\]\s*=\s*\{([\s\S]*?)\n\};/g)) {
+        [...(m[2] ?? '').matchAll(/^\s*COMPOUND_STRING\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)/gm)].forEach((t, i) => {
+          strings[`contest.${m[1] ?? ''}_${i}`] = join_(t[1] ?? '');
+        });
+      }
+    }
+    {
+      let effects: string;
+      try {
+        effects = ctx.source.readPreprocessed('src/data/contest_moves.h');
+      } catch {
+        effects = ctx.source.read('src/data/contest_moves.h');
+      }
+      for (const m of effects.matchAll(/\[CONTEST_EFFECT_(\w+)\]\s*=\s*\{[^}]*?\.description\s*=\s*COMPOUND_STRING\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)) {
+        strings[`contest_effect.${(m[1] ?? '').toLowerCase()}`] = join_(m[2] ?? '');
+      }
+    }
     // Los sabores que se escriben en el estuche (DrawPokeblockMenuTitleText): "pokeblock.WIN_SPICY" -> "SPICY".
     for (const m of ctx.source.read('src/pokeblock.c').matchAll(/PrintOnPokeblockWindow\((WIN_\w+),\s*COMPOUND_STRING\("([^"]*)"\)/g)) {
       strings[`pokeblock.${m[1] ?? ''}`] = m[2] ?? '';

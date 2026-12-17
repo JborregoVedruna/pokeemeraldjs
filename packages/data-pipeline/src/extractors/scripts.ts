@@ -87,7 +87,7 @@ export const scriptsExtractor: Extractor = {
         coord_events: { script?: string }[];
         bg_events: { script?: string }[];
       };
-      for (const e of [...json.object_events, ...json.coord_events, ...json.bg_events]) {
+      for (const e of [...(json.object_events ?? []), ...(json.coord_events ?? []), ...(json.bg_events ?? [])]) {
         if (e.script && e.script !== '0x0') roots.add(e.script);
       }
     }

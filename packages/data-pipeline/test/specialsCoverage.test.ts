@@ -16,6 +16,11 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'IsContestDebugActive', 'IsContestWithRSPlayer', 'OpenPokeblockCaseForContestLady', 'PutLilycoveContestLadyShowOnTheAir',
     'RemoveRecordsWindow', 'SaveMuseumContestPainting', 'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
     'SetContestLadyGivenPokeblock', 'SetContestTrainerGfxIds', 'ShouldContestLadyShowGoOnAir', 'ShowBerryBlenderRecordWindow', 'TryEnterContestMon',
+    // Las salas de concurso (exportadas en la tanda 1).
+    'BufferContestTrainerAndMonNames', 'BufferContestWinnerTrainerName', 'GenerateContestRand', 'GetContestMonCondition', 'GetContestMultiplayerId',
+    'GetContestWinnerId', 'GiveMonContestRibbon', 'HasMonWonThisContestBefore', 'HideContestEntryMonPic', 'IsWirelessContest',
+    'LinkContestTryHideWirelessIndicator', 'LinkContestTryShowWirelessIndicator', 'LinkContestWaitForConnection', 'LoadLinkContestPlayerPalettes',
+    'ShouldReadyContestArtist', 'ShowContestEntryMonPic',
   ],
   // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
