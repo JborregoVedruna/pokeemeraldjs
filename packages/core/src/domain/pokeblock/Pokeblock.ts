@@ -130,3 +130,54 @@ export const safariPokeblockReaction = (nature: Nature, block: Pokeblock): numbe
   const gain = pokeblockGain(nature, block);
   return gain === 0 ? 0 : gain > 0 ? 1 : 2;
 };
+
+/** MAX_CONDITION y MAX_SHEEN. */
+export const MAX_CONDITION = 255;
+export const MAX_SHEEN = 255;
+
+export interface Condition {
+  readonly cool: number;
+  readonly beauty: number;
+  readonly cute: number;
+  readonly smart: number;
+  readonly tough: number;
+  readonly sheen: number;
+}
+export type ConditionStat = 'cool' | 'tough' | 'smart' | 'cute' | 'beauty';
+/** Orden de las condiciones en use_pokeblock.c (CONDITION_COOL, TOUGH, SMART, CUTE, BEAUTY) y su sabor. */
+export const CONDITION_ORDER: readonly ConditionStat[] = ['cool', 'tough', 'smart', 'cute', 'beauty'];
+const CONDITION_FLAVOR: Readonly<Record<ConditionStat, number>> = { cool: 0, tough: 4, smart: 3, cute: 2, beauty: 1 };
+
+export const EMPTY_CONDITION: Condition = { cool: 0, beauty: 0, cute: 0, smart: 0, tough: 0, sheen: 0 };
+
+/** GetMonFlavorRelation: +1 si a la naturaleza le gusta el sabor, -1 si no, 0 si le da igual. */
+export const flavorRelation = (nature: Nature, flavor: number): number => FLAVOR_COMPATIBILITY[NATURES.indexOf(nature) * 5 + flavor] ?? 0;
+
+/**
+ * AddPokeblockToConditions + CalculatePokeblockEffectiveness: cada sabor sube su condición (picante → carisma,
+ * seco → belleza, dulce → dulzura, amargo → ingenio, ácido → dureza); si el Pokécubo le gusta (o no le gusta) a la
+ * naturaleza, el sabor que prefiere (o detesta) da un 10 % más (o menos). El brillo sube la suavidad. Con el brillo
+ * al máximo no se lo come (null).
+ */
+export const feedPokeblock = (condition: Condition, nature: Nature, block: Pokeblock): { readonly condition: Condition; readonly enhancements: Readonly<Record<ConditionStat, number>> } | null => {
+  if (condition.sheen >= MAX_SHEEN) return null;
+  const gain = pokeblockGain(nature, block);
+  const direction = gain > 0 ? 1 : gain < 0 ? -1 : 0;
+  const values = flavors(block);
+  const next: Record<string, number> = { ...condition };
+  const enhancements = {} as Record<ConditionStat, number>;
+  for (const stat of CONDITION_ORDER) {
+    const flavor = CONDITION_FLAVOR[stat];
+    let boost = values[flavor] ?? 0;
+    if (direction !== 0) {
+      let extra = Math.trunc(boost / 10);
+      if (boost % 10 >= 5) extra++;
+      if (flavorRelation(nature, flavor) === direction) boost += extra * direction;
+    }
+    const after = Math.max(0, Math.min(MAX_CONDITION, condition[stat] + boost));
+    enhancements[stat] = after - condition[stat];
+    next[stat] = after;
+  }
+  next['sheen'] = Math.min(MAX_SHEEN, condition.sheen + block.feel);
+  return { condition: next as unknown as Condition, enhancements };
+};

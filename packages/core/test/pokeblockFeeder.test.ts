@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addPokeblock, feederAt, feederWithinRange, movePokeblock, placeOnFeeder, pokeblockFeel, pokeblockGain, pokeblockLevel, removePokeblock, safariFeederNature, safariPokeblockReaction, stepFeeders, type Pokeblock } from '../src';
+import { EMPTY_CONDITION, feedPokeblock, addPokeblock, feederAt, feederWithinRange, movePokeblock, placeOnFeeder, pokeblockFeel, pokeblockGain, pokeblockLevel, removePokeblock, safariFeederNature, safariPokeblockReaction, stepFeeders, type Pokeblock } from '../src';
 
 // FASE 19, tanda 3: comederos de Pokécubos de la Zona Safari (safari_zone.c) y PokeblockGetGain (pokeblock.c).
 
@@ -64,5 +64,21 @@ describe('Estuche de Pokécubos (pokeblock.c)', () => {
     expect(safariPokeblockReaction('hardy', RED)).toBe(0);
     expect(safariPokeblockReaction('adamant', RED)).toBe(1);
     expect(safariPokeblockReaction('modest', RED)).toBe(2);
+  });
+});
+
+describe('dar un Pokécubo (use_pokeblock.c)', () => {
+  const RED20: Pokeblock = { color: 1, spicy: 20, dry: 0, sweet: 0, bitter: 0, sour: 0, feel: 15 };
+  it('sube la condición del sabor y el brillo con la suavidad', () => {
+    const r = feedPokeblock(EMPTY_CONDITION, 'hardy', RED20);
+    expect(r?.condition).toEqual({ ...EMPTY_CONDITION, cool: 20, sheen: 15 });
+    expect(r?.enhancements.cool).toBe(20);
+  });
+  it('a la naturaleza que le gusta, un 10 % más; a la que no, un 10 % menos', () => {
+    expect(feedPokeblock(EMPTY_CONDITION, 'adamant', RED20)?.condition.cool).toBe(22);
+    expect(feedPokeblock(EMPTY_CONDITION, 'modest', RED20)?.condition.cool).toBe(18);
+  });
+  it('con el brillo al máximo no se lo come', () => {
+    expect(feedPokeblock({ ...EMPTY_CONDITION, sheen: 255 }, 'hardy', RED20)).toBeNull();
   });
 });

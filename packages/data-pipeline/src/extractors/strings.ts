@@ -124,6 +124,15 @@ export const stringsExtractor: Extractor = {
         strings[`contest_effect.${(m[1] ?? '').toLowerCase()}`] = join_(m[2] ?? '');
       }
     }
+    // Cintas (gRibbonDescriptionPointers): "ribbon.cool_normal" -> "COOL CONTEST\nNORMAL RANK WINNER" (las dos líneas).
+    {
+      const ribbons = ctx.source.read('src/data/text/ribbon_descriptions.h').replace(/\r/g, '');
+      const parts = new Map([...ribbons.matchAll(/const u8 (gRibbonDescriptionPart\w+)\[\]\s*=\s*_\("([^"]*)"\);/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+      for (const m of ribbons.matchAll(/\[(\w+)_RIBBON(?:_(\w+))?\]\s*=\s*\{(\w+),\s*(\w+)\}/g)) {
+        const id = [m[1], m[2]].filter(Boolean).join('_').toLowerCase();
+        strings[`ribbon.${id}`] = `${parts.get(m[3] ?? '') ?? ''}\n${parts.get(m[4] ?? '') ?? ''}`;
+      }
+    }
     // Los sabores que se escriben en el estuche (DrawPokeblockMenuTitleText): "pokeblock.WIN_SPICY" -> "SPICY".
     for (const m of ctx.source.read('src/pokeblock.c').matchAll(/PrintOnPokeblockWindow\((WIN_\w+),\s*COMPOUND_STRING\("([^"]*)"\)/g)) {
       strings[`pokeblock.${m[1] ?? ''}`] = m[2] ?? '';

@@ -7,6 +7,7 @@ import { runGbaMenu, runYesNo } from './GbaMenu';
 import { BLACK, ScreenFade, everyFrame, image, loadImages, wait, waitOrPress } from './screenFx';
 import { FRAMES_PER_CHAR, getOptions } from './settings';
 import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
+import { runUsePokeblock } from './UsePokeblockScreen';
 
 /**
  * Para qué se abre el estuche (PBLOCK_CASE_*): en el campo (USAR, TIRAR, CANCELAR), en el combate safari (USAR,
@@ -283,7 +284,16 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
       else if (action === 'use' && mode === 'field') {
         if (options.useOnField) {
           await fade.to(BLACK, 1);
+          // La otra pantalla trae su fundido: el estuche se esconde mientras tanto.
+          const toggle = (on: boolean): void => {
+            for (const o of objects) (o as unknown as { setVisible?: (v: boolean) => void }).setVisible?.(on);
+          };
+          toggle(false);
+          fade.set(BLACK, 0);
           await options.useOnField(index);
+          fade.set(BLACK, 1);
+          toggle(true);
+          swapLine.forEach((s) => s.setVisible(false));
           recount(false);
           render();
           await fade.to(BLACK, 0);
@@ -312,4 +322,14 @@ export const pokeblockCaseScreen = (ctx: MenuContext, mode: PokeblockCaseMode): 
     pokeblocks: () => ctx.app.pokeblocks.list(),
     toss: async (index) => ctx.app.pokeblocks.toss(index),
     move: async (from, to) => ctx.app.pokeblocks.move(from, to),
+    // UsePokeblockOnField: ChooseMonToGivePokeblock y vuelta al estuche.
+    useOnField: async (index) => {
+      const block = ctx.app.pokeblocks.list()[index];
+      if (!block) return;
+      await runUsePokeblock(ctx, {
+        party: () => ctx.app.queries.player()?.party ?? [],
+        blockName: tr(`gPokeblockNames_${block.color}`),
+        feed: (partyIndex) => ctx.app.pokeblocks.feed(partyIndex, index),
+      });
+    },
   });

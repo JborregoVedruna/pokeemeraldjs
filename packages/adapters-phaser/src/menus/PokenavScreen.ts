@@ -1,11 +1,12 @@
 import { text as tr } from '@pokejs/core';
-import type { PokenavView } from '@pokejs/core';
+import type { ConditionStat, PokemonData, PokenavView } from '@pokejs/core';
 import { pickFromList } from './CursorList';
-import { FONT, MENU_DEPTH, SMALL, background, destroyAll, frame, lightText, text, textureKey, type MenuContext } from './ui';
+import { FONT, MENU_DEPTH, SMALL, background, destroyAll, frame, lightText, monName, text, textureKey, type MenuContext } from './ui';
+import { runUsePokeblock } from './UsePokeblockScreen';
 
 /**
  * POKéNAV (pokenav.c): MAPA DE HOENN con la posición del jugador y MATCH CALL con los
- * contactos registrados (A llama). CONDICIÓN y CINTAS llegan con los concursos (FASE 20).
+ * contactos registrados (A llama), CONDICIÓN (el gráfico de condición del equipo o buscar por condición) y CINTAS.
  */
 export const runPokenav = async (ctx: MenuContext): Promise<void> => {
   const { scene } = ctx;
@@ -14,12 +15,59 @@ export const runPokenav = async (ctx: MenuContext): Promise<void> => {
   let index = 0;
   for (;;) {
     const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, tr('gText_MenuOptionPokenav'))];
-    const picked = await pickFromList(ctx, [tr('pokenav.hoenn_map'), tr('pokenav.match_call'), tr('pokenav.switch_off')], { x: 60, y: 40, width: 120, rowHeight: 18, initial: index });
+    const picked = await pickFromList(ctx, [tr('pokenav.hoenn_map'), tr('pokenav.condition'), tr('pokenav.match_call'), tr('pokenav.ribbons'), tr('pokenav.switch_off')], { x: 60, y: 30, width: 120, rowHeight: 18, initial: index });
     destroyAll(o);
-    if (typeof picked !== 'number' || picked < 0 || picked === 2) return;
+    if (typeof picked !== 'number' || picked < 0 || picked === 4) return;
     index = picked;
     if (picked === 0) await showMap(ctx, view);
-    else await matchCall(ctx, view);
+    else if (picked === 1) await conditionMenu(ctx);
+    else if (picked === 2) await matchCall(ctx, view);
+    else await ribbons(ctx);
+  }
+};
+
+/** CONDICIÓN: EQUIPO (el gráfico de condición de cada uno) o BUSCAR (por una condición, en el equipo y las cajas). */
+const conditionMenu = async (ctx: MenuContext): Promise<void> => {
+  for (;;) {
+    const o: { destroy(): void }[] = [background(ctx.scene, 0xd85890, 0xe070a0), lightText(ctx.scene, 8, 6, tr('pokenav.condition'))];
+    const picked = await pickFromList(ctx, [tr('pokenav.party'), tr('pokenav.search'), tr('gText_Cancel2')], { x: 60, y: 40, width: 120, rowHeight: 18 });
+    destroyAll(o);
+    if (typeof picked !== 'number' || picked < 0 || picked === 2) return;
+    const player = ctx.app.queries.player();
+    if (!player) return;
+    if (picked === 0) {
+      await runUsePokeblock(ctx, { party: () => player.party, blockName: '', view: player.party });
+      continue;
+    }
+    // Buscar: la condición y la lista de los Pokémon (equipo y cajas) de mayor a menor.
+    const stats: ConditionStat[] = ['cool', 'beauty', 'cute', 'smart', 'tough'];
+    const o2: { destroy(): void }[] = [background(ctx.scene, 0xd85890, 0xe070a0), lightText(ctx.scene, 8, 6, tr('pokenav.search'))];
+    const which = await pickFromList(ctx, [...stats.map((s) => tr(`contest.category.${s}.name`)), tr('gText_Cancel2')], { x: 60, y: 26, width: 120, rowHeight: 18 });
+    destroyAll(o2);
+    if (typeof which !== 'number' || which < 0 || which >= stats.length) continue;
+    const stat = stats[which]!;
+    const mons = [...player.party, ...player.boxes.flat().filter((m): m is PokemonData => !!m)].filter((m) => !m.isEgg);
+    mons.sort((a, b) => (b.condition?.[stat] ?? 0) - (a.condition?.[stat] ?? 0));
+    await runUsePokeblock(ctx, { party: () => mons.slice(0, 6), blockName: '', view: mons.slice(0, 6) });
+  }
+};
+
+/** CINTAS: los Pokémon con cintas (equipo y cajas) y, con A, las suyas con su descripción. */
+const ribbons = async (ctx: MenuContext): Promise<void> => {
+  const player = ctx.app.queries.player();
+  if (!player) return;
+  const mons = [...player.party, ...player.boxes.flat().filter((m): m is PokemonData => !!m)].filter((m) => (m.ribbons ?? []).length > 0);
+  if (mons.length === 0) {
+    await ctx.say(tr('pokenav.no_ribbons'));
+    return;
+  }
+  for (;;) {
+    const o: { destroy(): void }[] = [background(ctx.scene, 0xd85890, 0xe070a0), lightText(ctx.scene, 8, 6, tr('pokenav.ribbons')), frame(ctx.scene, 4, 22, 232, 104)];
+    const picked = await pickFromList(ctx, mons.map((m) => `${monName(ctx.catalog, m)}  ×${(m.ribbons ?? []).length}`), { x: 4, y: 22, width: 232, visibleRows: 6, rowHeight: 16, bare: true });
+    destroyAll(o);
+    if (typeof picked !== 'number' || picked < 0) return;
+    const mon = mons[picked];
+    for (const r of mon?.ribbons ?? []) await ctx.say(tr(`ribbon.${r}`));
   }
 };
 
