@@ -1,4 +1,4 @@
-import type { BerryBlenderController, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BerryBlenderController, ContestController, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -102,6 +102,21 @@ export class PhaserRenderer implements IRendererPort {
 
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
     return chooseMoveToForget(this.game, request);
+  }
+
+  /** startcontest y showcontestresults. */
+  async runContest(controller: ContestController): Promise<void> {
+    await openMenu(this.game, { kind: 'contest', controller });
+  }
+  async showContestResults(controller: ContestController): Promise<void> {
+    await openMenu(this.game, { kind: 'contestResults', controller });
+  }
+  /** ShowContestEntryMonPic: el Pokémon en una ventana sobre el mapa. */
+  async showContestMonPic(speciesId: string): Promise<void> {
+    await this.overworld()?.showContestMonPic(speciesId);
+  }
+  async hideContestMonPic(): Promise<void> {
+    await this.overworld()?.hideContestMonPic();
   }
 
   /** DoBerryBlending: la licuadora como menú encima del mapa. */

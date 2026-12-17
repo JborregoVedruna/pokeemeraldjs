@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, BerryBlenderController, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, BerryBlenderController, ContestController, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -23,6 +23,8 @@ import { runReadMail } from '../menus/MailScreen';
 import { runMoveRelearnerScreen } from '../menus/MoveRelearnerScreen';
 import { pokeblockCaseScreen, type PokeblockCaseMode } from '../menus/PokeblockCaseScreen';
 import { runBerryBlenderScreen } from '../menus/BerryBlenderScreen';
+import { runContestScreen } from '../menus/ContestScreen';
+import { runContestResults } from '../menus/ContestResultsScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
@@ -53,7 +55,10 @@ export type MenuRequest =
   /** El Estuche de Pokécubos (pokeblock.c): el Pokécubo elegido para usar o -1. */
   | { readonly kind: 'pokeblockCase'; readonly mode: PokeblockCaseMode }
   /** La licuadora de bayas (berry_blender.c). */
-  | { readonly kind: 'berryBlender'; readonly controller: BerryBlenderController };
+  | { readonly kind: 'berryBlender'; readonly controller: BerryBlenderController }
+  /** El concurso y sus resultados (contest.c, contest_util.c). */
+  | { readonly kind: 'contest'; readonly controller: ContestController }
+  | { readonly kind: 'contestResults'; readonly controller: ContestController };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -233,6 +238,12 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'readMail':
           await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
+          break;
+        case 'contest':
+          await runContestScreen(ctx, this.request.controller);
+          break;
+        case 'contestResults':
+          await runContestResults(ctx, this.request.controller);
           break;
         case 'berryBlender':
           await runBerryBlenderScreen(ctx, this.request.controller);

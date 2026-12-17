@@ -1,0 +1,276 @@
+import Phaser from 'phaser';
+import { CONTESTANT_COUNT, text as tr, textPages, type AppealEvent, type ContestController, type ContestGame } from '@pokejs/core';
+import { measureText, wrapText } from '../gba/GbaFonts';
+import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { BLACK, ScreenFade, everyFrame, wait, waitOrPress } from './screenFx';
+import { FRAMES_PER_CHAR, getOptions } from './settings';
+import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
+
+const DIR = 'contest';
+/** Recuadro de cada participante (a la derecha, 40 px por turno). */
+const BOX_X = 148;
+const BOX_H = 40;
+/** Ventana de mensajes (abajo a la izquierda). */
+const MSG_X = 8;
+const MSG_Y = 120;
+const MSG_W = 136;
+/** Símbolos del juez (judge_symbols.png: remolino, !, !!, 1, 4, ?, estrella). */
+const JUDGE_FRAME: Readonly<Record<string, number>> = { repeat: 0, expectant: 1, combo1: 2, combo2: 2, combo3: 2, first: 3, last: 4, question: 5, star: 6 };
+const CATEGORY_CONDITION: Readonly<Record<string, string>> = { cool: 'coolness', beauty: 'beauty', cute: 'cuteness', smart: 'smartness', tough: 'toughness' };
+
+/**
+ * El concurso (contest.c): el público y la interfaz, el juez, los recuadros de los participantes con sus corazones y
+ * estrellas, el medidor de aplausos, elegir movimiento en cada ronda y las actuaciones en el orden del motor
+ * (ContestGame.doAppeal), con sus mensajes del original.
+ */
+export const runContestScreen = async (ctx: MenuContext, controller: ContestController): Promise<void> => {
+  const { scene } = ctx;
+  const depth = MENU_DEPTH + 20;
+  const { game, entry } = controller;
+  await ctx.load(() => {
+    for (const f of ['interface', 'audience']) if (!scene.textures.exists(textureKey(`${DIR}/${f}.png`))) scene.load.image(textureKey(`${DIR}/${f}.png`), ctx.asset(`${DIR}/${f}.png`));
+    const sheet = (name: string, w: number, h: number): void => {
+      if (!scene.textures.exists(`contest:${name}`)) scene.load.spritesheet(`contest:${name}`, ctx.asset(`${DIR}/${name}.png`), { frameWidth: w, frameHeight: h });
+    };
+    sheet('judge', 64, 64);
+    sheet('judge_symbols', 16, 16);
+    sheet('slider_heart', 8, 8);
+    sheet('applause_meter', 8, 8);
+  });
+  const backKeys = entry.contestants.map((c) => {
+    const species = ctx.catalog.species.get(c.species as never);
+    return species?.sprites.back ?? null;
+  });
+  await ctx.load(() => {
+    for (const k of backKeys) if (k && !scene.textures.exists(textureKey(k))) scene.load.spritesheet(textureKey(k), ctx.asset(k), { frameWidth: 64, frameHeight: 64 });
+  });
+  const objects: { destroy(): void }[] = [];
+  const add = <T extends { destroy(): void }>(o: T): T => {
+    objects.push(o);
+    return o;
+  };
+  add(scene.add.rectangle(0, 0, 240, 160, 0x000000).setOrigin(0).setScrollFactor(0).setDepth(depth - 1));
+  add(scene.add.image(0, 0, textureKey(`${DIR}/audience.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth));
+  const ui = add(scene.add.image(0, 0, textureKey(`${DIR}/interface.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth + 2).setCrop(0, 0, 240, 160));
+  // El juez (CreateJudgeSprite en 112,36) y su bocadillo (96,10).
+  add(scene.add.image(112, 36, 'contest:judge', 0).setScrollFactor(0).setDepth(depth + 1));
+  const bubble = add(scene.add.image(96, 10, 'contest:judge_symbols', 0).setScrollFactor(0).setDepth(depth + 3).setVisible(false));
+  // Medidor de aplausos: 5 casillas a la izquierda, arriba.
+  const meter = Array.from({ length: 5 }, (_, i) => add(scene.add.rectangle(6 + i * 8, 4, 6, 6, 0x303030).setOrigin(0).setScrollFactor(0).setDepth(depth + 3)));
+  const drawMeter = (level: number): void => meter.forEach((m, i) => m.setFillStyle(i < level ? 0xf85888 : 0x303030));
+
+  // Recuadros de los participantes.
+  const boxes = entry.contestants.map((c) => {
+    const name = add(new GbaText(scene, BOX_X + 5, 0, c.nickname, { font: 'narrow', colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 3));
+    const trainerText = `${tr('gText_Slash')}${c.trainerName}`;
+    const trainer = add(new GbaText(scene, 240 - 2 - measureText('narrow', trainerText), 0, trainerText, { font: 'narrow', colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 3));
+    const hearts = add(scene.add.container(0, 0).setScrollFactor(0).setDepth(depth + 3));
+    const stars = add(new GbaText(scene, 240 - 26, 0, '', { font: 'small', colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 3));
+    return { name, trainer, hearts, stars, value: 0 };
+  });
+  const placeBoxes = (): void => {
+    boxes.forEach((b, i) => {
+      const y = (game.turnOrder[i] ?? i) * BOX_H;
+      b.name.setY(y + 2);
+      b.trainer.setY(y + 2);
+      b.hearts.setY(y + 20);
+      b.stars.setY(y + 30);
+    });
+  };
+  /** UpdateAppealHearts: un corazón cada 10 puntos (rojos; negros si es negativo), hasta 16. */
+  const drawHearts = (i: number, value: number): void => {
+    const box = boxes[i];
+    if (!box) return;
+    box.value = value;
+    box.hearts.removeAll(true);
+    const n = Math.max(-16, Math.min(16, Math.trunc(value / 10)));
+    for (let k = 0; k < Math.min(11, Math.abs(n)); k++) {
+      const h = scene.add.image(BOX_X + 6 + k * 8, 0, 'contest:slider_heart', 0).setOrigin(0);
+      if (n < 0) h.setTint(0x404040);
+      box.hearts.add(h);
+    }
+  };
+  placeBoxes();
+  drawMeter(0);
+
+  // Mensajes (Contest_StartTextPrinter) a la velocidad de OPCIONES.
+  const msg = add(new GbaText(scene, MSG_X, MSG_Y, '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 4));
+  const say = async (pages: readonly string[]): Promise<void> => {
+    for (const page of pages) {
+      const shown = wrapText('normal', page, MSG_W);
+      const perChar = FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1;
+      let n = 0;
+      msg.setText('');
+      while (n < shown.length) {
+        if (await waitOrPress(ctx, perChar, ['a', 'b'])) n = shown.length;
+        else n++;
+        msg.setText(shown.slice(0, n));
+      }
+      await wait(scene, 30);
+    }
+  };
+  const nick = (i: number): string => entry.contestants[i]?.nickname ?? '';
+  const moveName = (move: string | null): string => (move ? ctx.catalog.moves.get(move as never)?.name ?? move : '');
+
+  // El Pokémon que actúa entra por la izquierda (SpriteCB_MonSlideIn) de espaldas.
+  let mon: Phaser.GameObjects.Image | null = null;
+  const slideIn = async (i: number): Promise<void> => {
+    const key = backKeys[i];
+    if (!key) return;
+    mon = scene.add.image(-32, 96, textureKey(key), 0).setScrollFactor(0).setDepth(depth + 1);
+    await new Promise<void>((resolve) => everyFrame(scene, () => {
+      mon!.x += 6;
+      if (mon!.x >= 72) {
+        mon!.x = 72;
+        resolve();
+        return true;
+      }
+      return false;
+    }));
+  };
+  const slideOut = async (): Promise<void> => {
+    const m = mon;
+    if (!m) return;
+    await new Promise<void>((resolve) => everyFrame(scene, () => {
+      m.x -= 6;
+      if (m.x < -40) {
+        m.destroy();
+        resolve();
+        return true;
+      }
+      return false;
+    }));
+    mon = null;
+  };
+  const judge = async (symbol: string): Promise<void> => {
+    bubble.setFrame(JUDGE_FRAME[symbol] ?? 0).setVisible(true);
+    await wait(scene, 40);
+    bubble.setVisible(false);
+  };
+
+  /** Lo que pasa en cada actuación (Task_DoAppeals). */
+  const play = async (events: readonly AppealEvent[], g: ContestGame): Promise<void> => {
+    for (const e of events) {
+      switch (e.kind) {
+        case 'watching':
+          await say(textPages('gText_MonWasWatchingOthers', { STR_VAR_1: nick(e.contestant) }));
+          break;
+        case 'too_nervous':
+          await say(textPages('gText_MonWasTooNervousToMove', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(g.status[e.contestant]?.currMove ?? null) }));
+          break;
+        case 'appealed':
+          await slideIn(e.contestant);
+          await say(textPages('gText_MonAppealedWithMove', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(e.move) }));
+          ctx.audio?.playSound('se_m_tail_whip');
+          break;
+        case 'result_text': {
+          const appealer = events.find((x) => x.kind === 'appealed');
+          const cat = appealer && appealer.kind === 'appealed' ? g.moveInfo(appealer.move)?.category : undefined;
+          await say(textPages(`contest_text_tables.${e.stringId}`, {
+            STR_VAR_1: nick(e.contestant),
+            STR_VAR_2: moveName(g.status[e.contestant]?.currMove ?? null),
+            STR_VAR_3: cat ? tr(`contest.category.${cat}.negativeTrait`) : '',
+          }));
+          break;
+        }
+        case 'judge':
+          await judge(e.symbol);
+          break;
+        case 'hearts':
+          drawHearts(e.contestant, e.from + e.delta);
+          ctx.audio?.playSound(e.delta >= 0 ? 'se_contest_heart' : 'se_failure');
+          await wait(scene, 20);
+          break;
+        case 'stars':
+          boxes[e.contestant]?.stars.setText('★'.repeat(Math.max(0, e.stars)));
+          break;
+        case 'cant_appeal_next':
+          await say(textPages('gText_MonCantAppealNextTurn', { STR_VAR_1: nick(e.contestant) }));
+          break;
+        case 'combo':
+          await say(e.completed ? textPages('gText_AppealComboWentOverWell') : textPages('gText_JudgeLookedAtMonExpectantly', { STR_VAR_1: nick(e.contestant) }));
+          break;
+        case 'repeated':
+          await say(textPages('gText_RepeatedAppeal', { STR_VAR_1: nick(e.contestant) }));
+          break;
+        case 'crowd': {
+          const move = g.status[e.contestant]?.currMove ?? null;
+          const vars = { STR_VAR_1: nick(e.contestant), STR_VAR_3: e.overrideMove ? moveName(move) : CATEGORY_CONDITION[g.moveInfo(move)?.category ?? 'cool'] ?? '' };
+          const key = e.change < 0 ? 'gText_MonsXDidntGoOverWell' : e.applause <= 4 ? 'gText_MonsXWentOverGreat' : 'gText_MonsXGotTheCrowdGoing';
+          if (e.change < 0) ctx.audio?.playFanfare('mus_too_bad');
+          await say(textPages(key, vars));
+          drawMeter(Math.min(5, e.applause));
+          break;
+        }
+        case 'crowd_frozen':
+          await say(textPages('gText_CrowdContinuesToWatchMon', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(g.status[e.contestant]?.currMove ?? null), STR_VAR_3: nick(e.freezer) }));
+          await say(textPages('gText_MonsMoveIsIgnored', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(g.status[e.contestant]?.currMove ?? null) }));
+          break;
+      }
+    }
+    if (g.applauseLevel === 0) drawMeter(0);
+    await slideOut();
+  };
+
+  /** Task_ShowMoveSelectScreen: los cuatro movimientos y la descripción del efecto (A elige). */
+  const chooseMove = async (): Promise<number> => {
+    const player = entry.contestants.findIndex((c) => c.isPlayer);
+    const moves = entry.contestants[player]?.moves ?? [];
+    ui.setCrop(0, 160, 240, 160).setY(-160);
+    const list = moves.map((m, i) => add(new GbaText(scene, 16, 88 + i * 16 - 0, moveName(m), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4)));
+    const cursor = add(new GbaText(scene, 6, 88, tr('gText_SelectorArrow3'), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4));
+    const desc = add(new GbaText(scene, 88, 128, '', { font: 'narrow', colors: TEXT_COLORS.white, wrapWidth: 144 }).setScrollFactor(0).setDepth(depth + 4));
+    let index = 0;
+    const show = (): void => {
+      cursor.setY(88 + index * 16);
+      const effect = game.moveInfo(moves[index] ?? null)?.effect;
+      desc.setText(effect ? wrapText('narrow', tr(`contest_effect.${effect}`), 144) : '');
+    };
+    show();
+    try {
+      for (;;) {
+        const b = await ctx.input.next();
+        if (b === 'up' && index > 0) index--;
+        else if (b === 'down' && index < moves.length - 1) index++;
+        else if (b === 'a') {
+          ctx.sound('select');
+          return index;
+        } else continue;
+        ctx.sound('select');
+        show();
+      }
+    } finally {
+      for (const o of [...list, cursor, desc]) o.destroy();
+      ui.setCrop(0, 0, 240, 160).setY(0);
+    }
+  };
+
+  const fade = new ScreenFade(scene, BLACK, 1);
+  try {
+    ctx.audio?.playMusic('mus_contest');
+    await fade.to(BLACK, 0);
+    const player = entry.contestants.findIndex((c) => c.isPlayer);
+    do {
+      // "Appeal no. X! Which move will be played?" o, si no puede, "But it can't participate!".
+      const canAppeal = game.canUseTurn(player);
+      await say(textPages(canAppeal ? 'gText_AppealNumWhichMoveWillBePlayed' : 'gText_AppealNumButItCantParticipate', { STR_VAR_1: String(game.appealNumber + 1) }));
+      const moves = await controller.aiMoves();
+      if (canAppeal) moves[player] = entry.contestants[player]?.moves[await chooseMove()] ?? null;
+      game.setChosenMoves(moves);
+      for (let turn = 0; turn < CONTESTANT_COUNT; turn++) await play(game.doAppeal(turn), game);
+      game.finishRound();
+      // Task_PrintRoundResultText: cómo le fue al Pokémon del jugador.
+      await say(textPages(`contest.sRoundResultTexts_${game.status[player]?.attentionLevel ?? 0}`, { STR_VAR_1: nick(player) }));
+      boxes.forEach((_b, i) => drawHearts(i, game.status[i]?.pointTotal ?? 0));
+      placeBoxes();
+      boxes.forEach((b) => b.stars.setText(''));
+    } while (game.nextRound());
+    await say(textPages('gText_AllOutOfAppealTime'));
+    controller.finish();
+    await fade.to(BLACK, 1);
+  } finally {
+    fade.destroy();
+    destroyAll(objects);
+    (mon as Phaser.GameObjects.Image | null)?.destroy();
+  }
+};
