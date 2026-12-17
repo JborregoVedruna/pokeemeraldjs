@@ -29,7 +29,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const depth = MENU_DEPTH + 20;
   const { game, entry } = controller;
   await ctx.load(() => {
-    for (const f of ['interface', 'audience']) if (!scene.textures.exists(textureKey(`${DIR}/${f}.png`))) scene.load.image(textureKey(`${DIR}/${f}.png`), ctx.asset(`${DIR}/${f}.png`));
+    for (const f of ['interface', 'audience', 'curtain']) if (!scene.textures.exists(textureKey(`${DIR}/${f}.png`))) scene.load.image(textureKey(`${DIR}/${f}.png`), ctx.asset(`${DIR}/${f}.png`));
     const sheet = (name: string, w: number, h: number): void => {
       if (!scene.textures.exists(`contest:${name}`)) scene.load.spritesheet(`contest:${name}`, ctx.asset(`${DIR}/${name}.png`), { frameWidth: w, frameHeight: h });
     };
@@ -37,6 +37,8 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     sheet('judge', 64, 64);
     sheet('judge_symbols', 16, 16);
     sheet('hearts', 8, 8);
+    sheet('slider_heart', 8, 8);
+    sheet('symbols', 8, 8);
     sheet('applause_meter', 8, 16);
     sheet('applause', 64, 32);
   });
@@ -85,8 +87,11 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     const trainerText = `${tr('gText_Slash')}${c.trainerName}`;
     const trainer = add(new GbaText(scene, 240 - 2 - measureText('narrow', trainerText), 0, trainerText, { font: 'narrow', colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 3));
     const hearts = add(scene.add.container(0, 0).setScrollFactor(0).setDepth(depth + 3));
-    const stars = add(new GbaText(scene, 240 - 26, 0, '', { font: 'small', colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 3));
-    return { name, trainer, hearts, stars, value: 0 };
+    // UpdateConditionStars: hasta 3 estrellas en la columna 19, una debajo de otra; DrawStatusSymbol: el símbolo
+    // (2×2 casillas) en la columna 20.
+    const stars = add(scene.add.container(0, 0).setScrollFactor(0).setDepth(depth + 3));
+    const symbol = add(scene.add.container(0, 0).setScrollFactor(0).setDepth(depth + 3));
+    return { name, trainer, hearts, stars, symbol, value: 0 };
   });
   // El recuadro del jugador va en verde (el 4.º de interface.bin) y los demás en amarillo (el 1.º): se copian
   // encima cuando el orden cambia.
@@ -102,7 +107,9 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
       b.name.setY(y + 2);
       b.trainer.setY(y + 2);
       b.hearts.setY(y + 16);
-      b.stars.setY(y + 30);
+      b.stars.setY(y + 16);
+      b.symbol.setY(y + 16);
+      sliders[i]?.setY(SLIDER_Y[game.turnOrder[i] ?? i] ?? 36);
     });
   };
   /** UpdateAppealHearts: un corazón cada 10 puntos (rojos; negros si es negativo), hasta 16. */
@@ -118,6 +125,54 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
       box.hearts.add(scene.add.image(176 + (k % 8) * 8, k >= 8 ? 8 : 0, 'contest:hearts', i * 2 + (n < 0 ? 1 : 0)).setOrigin(0));
     }
   };
+  const starCount = [0, 0, 0, 0];
+  const drawStars = (i: number, n: number): void => {
+    const box = boxes[i];
+    if (!box) return;
+    starCount[i] = n;
+    box.stars.removeAll(true);
+    for (let k = 0; k < Math.min(3, Math.max(0, n)); k++) box.stars.add(scene.add.image(152, k * 8, 'contest:symbols', 0).setOrigin(0));
+  };
+  /** DrawStatusSymbol: círculo (resiste), onda (nervioso), X (pierde turnos) o nada. */
+  const drawSymbols = (): void => {
+    boxes.forEach((box, i) => {
+      box.symbol.removeAll(true);
+      const st = game.status[i];
+      if (!st) return;
+      const col = st.resistant || st.immune || st.jamSafetyCount !== 0 || st.jamReduction !== 0 ? 2 : st.nervous ? 4 : st.numTurnsSkipped !== 0 || st.noMoreTurns ? 6 : -1;
+      if (col < 0) return;
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+        box.symbol.add(scene.add.image(160 + dx * 8, dy * 8, 'contest:symbols', dy * 10 + col + dx).setOrigin(0));
+      }
+    });
+  };
+  // Los corazones deslizantes (CreateSliderHeartSprites en x 180, y según el turno): x2 = puntos/10*2 (0 a 56).
+  const SLIDER_Y = [36, 76, 116, 156];
+  const sliders = entry.contestants.map(() => add(scene.add.image(180, 0, 'contest:slider_heart', 0).setScrollFactor(0).setDepth(depth + 3).setVisible(false)));
+  const updateSliders = (): Promise<void> => Promise.all(sliders.map((h, i) => new Promise<void>((resolve) => {
+    const target = 180 + Math.max(0, Math.min(56, Math.trunc((game.status[i]?.pointTotal ?? 0) / 10) * 2));
+    everyFrame(scene, () => {
+      if (h.x === target) {
+        resolve();
+        return true;
+      }
+      h.x += h.x < target ? 1 : -1;
+      return false;
+    });
+  }))).then(() => undefined);
+  // El telón (BG1: curtain.bin) cubre la columna de los recuadros.
+  const curtain = add(scene.add.image(0, -160, textureKey(`${DIR}/curtain.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth + 5).setCrop(BOX_X, 0, 240 - BOX_X, 160));
+  const moveCurtain = (from: number, to: number): Promise<void> => new Promise<void>((resolve) => {
+    curtain.setY(from);
+    everyFrame(scene, () => {
+      curtain.y = from < to ? Math.min(to, curtain.y + 7) : Math.max(to, curtain.y - 7);
+      if (curtain.y === to) {
+        resolve();
+        return true;
+      }
+      return false;
+    });
+  });
   placeBoxes();
   drawMeter(0);
 
@@ -229,9 +284,15 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           ctx.audio?.playSound(e.delta >= 0 ? 'se_contest_heart' : 'se_failure');
           await wait(scene, 20);
           break;
-        case 'stars':
-          boxes[e.contestant]?.stars.setText('★'.repeat(Math.max(0, e.stars)));
+        case 'stars': {
+          // UpdateConditionStars: SE_EXP_MAX si sube la condición y SE_CONTEST_CONDITION_LOSE si baja.
+          const before = starCount[e.contestant] ?? 0;
+          if (e.stars > before) ctx.audio?.playSound('se_exp_max');
+          else if (e.stars < before) ctx.audio?.playSound('se_contest_condition_lose');
+          drawStars(e.contestant, e.stars);
+          drawSymbols();
           break;
+        }
         case 'cant_appeal_next':
           await say(textPages('gText_MonCantAppealNextTurn', { STR_VAR_1: nick(e.contestant) }));
           break;
@@ -269,7 +330,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     const moves = entry.contestants[player]?.moves ?? [];
     // BG0 y BG2 bajan 160 píxeles a la vez: los recuadros y los mensajes de la pantalla del concurso no se ven.
     ui.setCrop(0, 160, 240, 160).setY(-160);
-    const hidden = [msg, playerBox, yellowBox, ...boxes.flatMap((b) => [b.name, b.trainer, b.hearts, b.stars])];
+    const hidden = [msg, playerBox, yellowBox, ...sliders, ...boxes.flatMap((b) => [b.name, b.trainer, b.hearts, b.stars, b.symbol])];
     for (const o of hidden) o.setVisible(false);
     const list = moves.map((m, i) => add(new GbaText(scene, 10, 88 + i * 16, moveName(m), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4)));
     const cursor = add(new GbaText(scene, 2, 88, tr('gText_SelectorArrow3'), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4));
@@ -318,7 +379,12 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const fade = new ScreenFade(scene, BLACK, 1);
   try {
     ctx.audio?.playMusic('mus_contest');
+    curtain.setY(0);
     await fade.to(BLACK, 0);
+    // Task_RaiseCurtainAtStart: 60 fotogramas y el telón sube.
+    await wait(scene, 61);
+    ctx.audio?.playSound('se_contest_curtain_rise');
+    await moveCurtain(0, -160);
     const player = entry.contestants.findIndex((c) => c.isPlayer);
     do {
       // "Appeal no. X! Which move will be played?" o, si no puede, "But it can't participate!".
@@ -328,16 +394,35 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
       const moves = await controller.aiMoves();
       if (canAppeal) moves[player] = entry.contestants[player]?.moves[await chooseMove()] ?? null;
       game.setChosenMoves(moves);
-      // Task_HideApplauseMeterForAppealStart: el medidor sale antes de las actuaciones.
+      // Task_HideApplauseMeterForAppealStart: el medidor sale antes de las actuaciones y los corazones deslizantes
+      // desaparecen.
       await slideMeter(false);
+      sliders.forEach((h) => h.setVisible(false));
       for (let turn = 0; turn < CONTESTANT_COUNT; turn++) await play(game.doAppeal(turn), game);
       game.finishRound();
+      // Task_UpdateHeartSliders: aparecen los corazones deslizantes y van a los puntos totales.
+      await wait(scene, 20);
+      sliders.forEach((h) => h.setVisible(true));
+      await wait(scene, 20);
+      await updateSliders();
       // Task_PrintRoundResultText: cómo le fue al Pokémon del jugador.
       await say(textPages(`contest.sRoundResultTexts_${game.status[player]?.attentionLevel ?? 0}`, { STR_VAR_1: nick(player) }));
-      boxes.forEach((_b, i) => drawHearts(i, game.status[i]?.pointTotal ?? 0));
+      // Task_DropCurtainAtRoundEnd: el telón baja sobre los recuadros (7 píxeles por fotograma), se colocan en el
+      // nuevo orden (sin corazones, con las estrellas y los símbolos de la ronda siguiente) y vuelve a subir.
+      ctx.audio?.playSound('se_contest_curtain_fall');
+      await moveCurtain(-160, 0);
+      const more = game.nextRound();
       placeBoxes();
-      boxes.forEach((b) => b.stars.setText(''));
-    } while (game.nextRound());
+      boxes.forEach((_b, i) => {
+        drawHearts(i, 0);
+        drawStars(i, Math.trunc((game.status[i]?.condition ?? 0) / 10));
+      });
+      drawSymbols();
+      await wait(scene, 10 + 16 * 2);
+      ctx.audio?.playSound('se_contest_curtain_rise');
+      await moveCurtain(0, -160);
+      if (!more) break;
+    } while (true);
     await say(textPages('gText_AllOutOfAppealTime'));
     controller.finish();
     await fade.to(BLACK, 1);

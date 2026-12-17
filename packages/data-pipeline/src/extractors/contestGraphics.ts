@@ -42,8 +42,21 @@ export const contestGraphicsExtractor: Extractor = {
       writeFileSync(bin, map);
       save('hearts.png', composeTilemap({ tiles: file('interface.png'), map: bin, palette: ram, mapWidth: 2, widthTiles: 2, heightTiles: 4, transparentZero: true }));
     }
+    // UpdateConditionStars (casilla 0x2034) y DrawStatusSymbol (0x9080 círculo, 0x9084 onda, 0x9086 X, 0x9088
+    // remolino; 2×2 casillas, la fila de abajo +16): una tira de 10×2 casillas (la estrella en la 0).
+    {
+      const top = [0x2034, 0, 0x9080, 0x9081, 0x9084, 0x9085, 0x9086, 0x9087, 0x9088, 0x9089];
+      const bottom = [0, 0, 0x9090, 0x9091, 0x9094, 0x9095, 0x9096, 0x9097, 0x9098, 0x9099];
+      const map = Buffer.alloc(40);
+      [...top, ...bottom].forEach((e, i) => map.writeUInt16LE(e, i * 2));
+      const bin = join(tmpdir(), 'pokejs-contest-symbols.bin');
+      writeFileSync(bin, map);
+      save('symbols.png', composeTilemap({ tiles: file('interface.png'), map: bin, palette: ram, mapWidth: 10, widthTiles: 10, heightTiles: 2, transparentZero: true }));
+    }
     for (const name of ['judge', 'judge_symbols', 'applause', 'applause_meter', 'nextturn', 'nextturn_numbers', 'nextturn_random', 'slider_heart', 'faces']) {
-      if (existsSync(file(`${name}.png`))) save(`${name}.png`, spriteRgba(file(`${name}.png`)));
+      // El corazón deslizante usa la paleta de los símbolos del juez (TAG_CONTEST_SYMBOLS_PAL).
+      const pal = name === 'slider_heart' ? loadPalette(file('judge_symbols.png')) : undefined;
+      if (existsSync(file(`${name}.png`))) save(`${name}.png`, spriteRgba(file(`${name}.png`), pal));
     }
     // Resultados (contest_util.c): tiles.png con sus tilemaps.
     const results = (n: string): string => join(root, DIR, 'results_screen', n);

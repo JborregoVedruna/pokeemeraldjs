@@ -1,0 +1,58 @@
+{
+  "id": "se_contest_condition_lose",
+  "voicegroup": "rs_sfx_1",
+  "volume": 110,
+  "priority": 4,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      400000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 9,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        126
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        0,
+        57,
+        112,
+        1
+      ],
+      [
+        1,
+        0,
+        64,
+        112,
+        1
+      ],
+      [
+        2,
+        0,
+        67,
+        112,
+        1
+      ],
+      [
+        5,
+        0,
+        60,
+        92,
+        2
+      ]
+    ]
+  ]
+}
