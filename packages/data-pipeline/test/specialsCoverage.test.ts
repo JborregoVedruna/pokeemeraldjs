@@ -9,8 +9,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // Zona Safari.
-  'FASE 19': ['EnterSafariMode', 'ScriptCheckFreePokemonStorageSpace'],
   // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.
   'FASE 20': [
     'BufferContestWinnerMonName', 'CountPlayerMuseumPaintings', 'DoBerryBlending', 'DoContestHallWarp', 'GetContestLadyCategory',

@@ -1,7 +1,7 @@
 import { trainerStars } from '../player/TrainerCard';
 import type { SpecialAction } from './SpecialActions';
 import type { PokedexSummary } from '../pokedex/Pokedex';
-import type { PlayerState } from '../player/PlayerState';
+import { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { Direction } from '../world/Direction';
 import { parseMovementStep, type MovementStep } from './Movement';
@@ -969,6 +969,30 @@ export class ScriptEngine {
           }
           if (action === 'party.choose_half') return finish({ kind: 'half_party', action: 'choose' });
           if (action === 'party.load') return finish({ kind: 'half_party', action: 'clear' });
+          // ---- Zona Safari (safari_zone.c) y el PC
+          if ((action as string | undefined) === 'safari.enter' && this.config.safari) {
+            // EnterSafariMode: 30 bolas y 500 pasos (los comederos se vacían).
+            const safari = this.config.safari;
+            player = player.setFlag(safari.flag).incrementStat('entered_safari_zone').with({ safari: { balls: safari.balls, steps: safari.steps, caught: 0, pokeblocksUsed: 0 } });
+            continue;
+          }
+          if ((action as string | undefined) === 'safari.exit' && this.config.safari) {
+            // ExitSafariMode: TryPutSafariFanClubOnAir (no sale en antena hasta pasar por mezcla de registros).
+            const s = player.data.safari;
+            const shows = player.data.tv?.shows ?? [];
+            if (s && !shows.some((x) => x.kind === 'safari_fan_club')) {
+              const show = { kind: 'safari_fan_club', active: false, data: { playerName: player.data.name, monsCaught: s.caught, pokeblocksUsed: s.pokeblocksUsed } };
+              player = player.with({ tv: { ...player.data.tv, shows: [...shows, show] } });
+            }
+            const { safari: _gone, ...rest } = player.data;
+            player = PlayerState.fromJSON({ ...rest }).clearFlag(this.config.safari.flag);
+            continue;
+          }
+          if ((action as string | undefined) === 'storage.has_free_space') {
+            // ScriptCheckFreePokemonStorageSpace: ¿queda algún hueco libre en las cajas del PC?
+            temps['VAR_RESULT'] = player.data.boxes.some((box) => box.some((m) => !m)) || player.data.boxes.length < 14 || player.data.boxes.some((box) => box.length < 30) ? 1 : 0;
+            continue;
+          }
           if (action === 'money.subtract_0x8005') {
             player = player.with({ money: Math.max(0, player.data.money - value('VAR_0x8005')) });
             continue;

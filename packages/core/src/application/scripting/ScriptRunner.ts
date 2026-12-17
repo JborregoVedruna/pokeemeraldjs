@@ -530,6 +530,18 @@ export class ScriptRunner {
    * agujero, pone a 0 la variable de caída (y el script ON_FRAME del mapa hace caer).
    */
   async afterStep(previousBikeSpeed: number): Promise<void> {
+    // SafariZoneTakeStep: en la Zona Safari cada paso cuenta; al llegar a 0, "¡Se acabó el tiempo!".
+    const safari = (await this.gameConfig()).safari;
+    const walker = this.session.requirePlayer();
+    if (safari && walker.hasFlag(safari.flag) && walker.data.safari) {
+      const steps = walker.data.safari.steps - 1;
+      this.session.player = walker.with({ safari: { ...walker.data.safari, steps } });
+      if (steps <= 0) {
+        await this.run(safari.scripts.timesUp);
+        await this.checkFrameScripts();
+        return;
+      }
+    }
     if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
     if (this.session.stepCallback === 'STEP_CB_SECRET_BASE') return this.secretBases.afterStep();
     if (this.session.stepCallback !== 'STEP_CB_CRACKED_FLOOR') return;

@@ -215,6 +215,14 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** Zona Safari (safari_zone.c): bolas y pasos al entrar, la Safari Ball y los scripts que lanza el motor. */
+  readonly safari?: {
+    readonly flag: string;
+    readonly balls: number;
+    readonly steps: number;
+    readonly ball: string;
+    readonly scripts: { readonly timesUp: string; readonly retire: string; readonly outOfBalls: string; readonly outOfBallsMidBattle: string };
+  };
   /** La dama de Lilycove (lilycove_lady.c): gráfico por tipo, umbral de regalos, favores y preguntas. */
   readonly lilycoveLady?: {
     readonly gfx: readonly number[];

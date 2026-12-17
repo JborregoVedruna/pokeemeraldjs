@@ -110,6 +110,8 @@ export interface PlayerStateData {
   readonly lastDailyUpdate?: number;
   /** gSaveBlock1Ptr->weatherCycleStage: avanza uno por día (UpdateWeatherPerDay) y elige el tiempo de los ciclos. */
   readonly weatherCycleStage?: number;
+  /** En la Zona Safari: bolas y pasos que quedan (gNumSafariBalls, gSafariZoneStepCounter), capturas y Pokécubos usados. */
+  readonly safari?: { readonly balls: number; readonly steps: number; readonly caught: number; readonly pokeblocksUsed: number };
   /** La dama de Lilycove (gSaveBlock1Ptr->lilycoveLady): su tipo y el estado de su favor o su concurso de preguntas. */
   readonly lilycoveLady?: LilycoveLadyState;
   /** El personaje que cambia de papel (`RotatingNpc`). */

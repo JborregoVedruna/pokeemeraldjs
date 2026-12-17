@@ -285,6 +285,16 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     ports.events.publish({ type: 'menu.opened', menu: c.menu });
     return ok(undefined);
   });
+  bus.register('safari.retire', async () => {
+    const config = await ports.data.getGameConfig().catch(() => null);
+    const script = config?.safari?.scripts.retire;
+    if (script && session.mode === 'overworld' && !scripts.isRunning) {
+      await scripts.run(script);
+      // Tras el warp a la entrada, su ON_FRAME (salir andando del mostrador).
+      await scripts.checkFrameScripts();
+    }
+    return ok(undefined);
+  });
   bus.register('ui.close_menu', async (c) => {
     session.openMenu = null;
     ports.events.publish({ type: 'menu.closed', menu: c.menu });

@@ -1123,6 +1123,17 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
 
+## Zona Safari (FASE 19) — en curso
+
+- **Tanda 1 (mapas y entrada)**: las zonas sur, suroeste, norte, noroeste, sureste y noreste y la casa de descanso.
+  `EnterSafariMode` / `ExitSafariMode` (`GameConfig.safari`, `PlayerStateData.safari`: 30 Safari Balls y 500 pasos),
+  cada paso descuenta (`SafariZoneTakeStep`, y a cero "¡Se acabó el tiempo!"), el menú START de la Zona (RETIRARSE
+  primero, sin POKéNAV ni GUARDAR, con la ventana "SAFARI BALLS / Stock") y `ScriptCheckFreePokemonStorageSpace`.
+  `ExitSafariMode` deja el programa del club de fans de la Zona (sale por mezcla de registros, FASE MULTIJUGADOR).
+  Arreglado de paso: los scripts `ON_FRAME` no se comprobaban tras un script lanzado desde el menú START.
+- **Modo desarrollo**: `PUBLIC_DEV_MODE` (`apps/web/.env`, `.env.example`) decide si `?save=<nombre>` carga las partidas
+  de prueba y si la consola tiene `window.pokejs`; GitHub Pages se despliega con él activado.
+
 ## Historia III: hasta la 6ª medalla (FASE 18) — hecha
 
 - **Tanda 1 (mapas y datos)**: 64 mapas nuevos en `INITIAL_SCOPE`: Rutas 118–123 (la 122 para llegar al Monte Pírico

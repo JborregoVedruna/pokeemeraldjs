@@ -38,5 +38,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `18b-fortree` | Fortree, delante del Centro Pokémon (FASE 18), tras el Instituto Meteorológico y el rival de la Ruta 119 (con Vuelo). | Alana (VOLADOR): swampert, golem, starmie |
 | `18c-gym-winona` | Gimnasio de Fortree, en la entrada (FASE 18), con el Detector Devon. | Alana (VOLADOR): swampert, golem, starmie |
 | `18d-lilycove` | Lilycove, delante del Centro Pokémon (FASE 18), con 6 medallas. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
+| `19-safari-entrance` | Entrada de la Zona Safari (Ruta 121), a tres pasos del mostrador (FASE 19), con el Estuche de Pokécubos y dinero. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

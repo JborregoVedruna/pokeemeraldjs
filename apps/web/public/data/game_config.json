@@ -3275,11 +3275,11 @@
       }
     }
   },
-  "regionalDexSize": 0,
+  "regionalDexSize": 212,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 0,
-    "nationalSize": 0,
+    "regionalSize": 214,
+    "nationalSize": 1025,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {
@@ -3307,6 +3307,18 @@
       7,
       1
     ]
+  },
+  "safari": {
+    "flag": "FLAG_SYS_SAFARI_MODE",
+    "balls": 30,
+    "steps": 500,
+    "ball": "safari_ball",
+    "scripts": {
+      "timesUp": "SafariZone_EventScript_TimesUp",
+      "retire": "SafariZone_EventScript_RetirePrompt",
+      "outOfBalls": "SafariZone_EventScript_OutOfBalls",
+      "outOfBallsMidBattle": "SafariZone_EventScript_OutOfBallsMidBattle"
+    }
   },
   "lilycoveLady": {
     "gfx": [
@@ -4273,6 +4285,9 @@
       "MoveElevator": "elevator.move",
       "IsFanClubMemberFanOfPlayer": "fan_club.is_fan",
       "InterviewBefore": "tv.interview_before",
+      "EnterSafariMode": "safari.enter",
+      "ExitSafariMode": "safari.exit",
+      "ScriptCheckFreePokemonStorageSpace": "storage.has_free_space",
       "Script_GetLilycoveLadyId": "lilycove_lady.id",
       "SetLilycoveLadyGfx": "lilycove_lady.gfx",
       "GetFavorLadyState": "lilycove_lady.favor_state",

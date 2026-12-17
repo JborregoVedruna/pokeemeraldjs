@@ -477,6 +477,20 @@ export const gameConfigExtractor: Extractor = {
         // PlayerLoseRandomTrainerFan: el orden en que se pierden los fans.
         loseOrder: [0, 5, 6, 3, 2, 4, 7, 1],
       },
+      // Zona Safari (safari_zone.c, start_menu.c): 30 Safari Balls y 500 pasos al entrar; los scripts que lanza el motor
+      // (se acabó el tiempo, retirarse desde el menú START, sin bolas) y la ventana de bolas del menú.
+      safari: {
+        flag: 'FLAG_SYS_SAFARI_MODE',
+        balls: 30,
+        steps: 500,
+        ball: 'safari_ball',
+        scripts: {
+          timesUp: 'SafariZone_EventScript_TimesUp',
+          retire: 'SafariZone_EventScript_RetirePrompt',
+          outOfBalls: 'SafariZone_EventScript_OutOfBalls',
+          outOfBallsMidBattle: 'SafariZone_EventScript_OutOfBallsMidBattle',
+        },
+      },
       // La dama de Lilycove (lilycove_lady.c y src/data/lilycove_lady.h): su tipo sale del ID del jugador (% 6 >> 1), sus
       // gráficos, los favores (lo que pide, lo que le gusta y el premio) y las preguntas (palabras, respuesta y premio).
       lilycoveLady: (() => {

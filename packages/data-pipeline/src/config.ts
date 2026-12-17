@@ -258,6 +258,14 @@ export const INITIAL_SCOPE = {
     'AquaHideout_1F',
     'AquaHideout_B1F',
     'AquaHideout_B2F',
+    // FASE 19: la Zona Safari (las zonas este y noreste se abren tras la Liga).
+    'SafariZone_South',
+    'SafariZone_Southwest',
+    'SafariZone_North',
+    'SafariZone_Northwest',
+    'SafariZone_Southeast',
+    'SafariZone_Northeast',
+    'SafariZone_RestHouse',
     // FASE 17: las bases secretas (4 de cada tipo: cuevas roja, marrón, azul y amarilla, árbol y arbusto).
     ...['RedCave', 'BrownCave', 'BlueCave', 'YellowCave', 'Tree', 'Shrub'].flatMap((kind) => [1, 2, 3, 4].map((n) => `SecretBase_${kind}${n}`)),
   ],

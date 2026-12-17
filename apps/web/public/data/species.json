@@ -5884,6 +5884,9 @@
     "regionalDex": 164,
     "category": "Mouse",
     "description": "",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13141,7 +13144,8 @@
       "MAPSEC_ROUTE_119",
       "MAPSEC_ROUTE_120",
       "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_SAFARI_ZONE"
     ],
     "levelUpMoves": [
       {
@@ -13304,7 +13308,8 @@
     "description": "A horribly noxious honey drools from its\nmouth. One whiff of the honey can result\nin memory loss. Some fans are said to\nenjoy this overwhelming stink, however.",
     "areas": [
       "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_SAFARI_ZONE"
     ],
     "levelUpMoves": [
       {
@@ -15777,6 +15782,9 @@
     "regionalDex": 166,
     "category": "Duck",
     "description": "When its headache intensifies, it starts\nusing strange powers. However, it has no\nrecollection of its powers, so it always\nlooks befuddled and bewildered.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -15951,6 +15959,9 @@
     "regionalDex": 167,
     "category": "Duck",
     "description": "A Golduck is an adept swimmer.\nIt sometimes joins competitive swimmers\nin training. It uses psychic powers when\nits forehead shimmers with light.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -19770,7 +19781,8 @@
     "areas": [
       "MAPSEC_GRANITE_CAVE",
       "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114"
+      "MAPSEC_ROUTE_114",
+      "MAPSEC_SAFARI_ZONE"
     ],
     "levelUpMoves": [
       {
@@ -22916,6 +22928,9 @@
     "regionalDex": 96,
     "category": "Twin Bird",
     "description": "Even while eating or sleeping, one of the\nheads remains always vigilant for any sign\nof danger. When threatened, it flees at\nover 60 miles per hour.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -23070,6 +23085,9 @@
     "regionalDex": 97,
     "category": "Triple Bird",
     "description": "A peculiar Pokémon species with three\nheads. It vigorously races across grassy\nplains even in arid seasons with little\nrainfall.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -29208,6 +29226,9 @@
     "regionalDex": 178,
     "category": "Spikes",
     "description": "Once it starts running, it doesn't stop.\nIts tiny brain makes it so stupid that it\ncan't remember why it started running in\nthe first place.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -30636,7 +30657,8 @@
       "MAPSEC_ROUTE_111",
       "MAPSEC_ROUTE_114",
       "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120"
+      "MAPSEC_ROUTE_120",
+      "MAPSEC_SAFARI_ZONE"
     ],
     "levelUpMoves": [
       {
@@ -30789,6 +30811,9 @@
     "regionalDex": 53,
     "category": "Goldfish",
     "description": "It punches holes in boulders on stream-\nbeds. This is a clever innovation that\nprevents its eggs from being attacked or\nwashed away by the current.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -32484,6 +32509,9 @@
     "regionalDex": 176,
     "category": "Stag Beetle",
     "description": "Their pincers are strong enough to\nshatter thick logs. Because they dislike\ncold, Pinsir burrow and sleep under\nthe ground on chilly nights.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -33428,6 +33456,7 @@
       "MAPSEC_ROUTE_121",
       "MAPSEC_ROUTE_122",
       "MAPSEC_ROUTE_123",
+      "MAPSEC_SAFARI_ZONE",
       "MAPSEC_SLATEPORT_CITY"
     ],
     "levelUpMoves": [
@@ -41709,6 +41738,9 @@
     "weightHg": 212,
     "category": "Owl",
     "description": "It has an internal organ that senses\nthe earth's rotation. Using this special\norgan, a Hoothoot begins hooting at\nprecisely the same time every day.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -42022,6 +42054,9 @@
     "weightHg": 108,
     "category": "Five Star",
     "description": "Ledyba communicate using a fluid that\nthey secrete from where the legs join the\nbody. They are said to convey feelings to\nothers by altering the fluid's scent.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -42341,6 +42376,9 @@
     "weightHg": 85,
     "category": "String Spit",
     "description": "The web it spins can be considered its\nsecond nervous system. It is said that a\nSpinarak determines its prey by the tiny\nvibrations it feels through the web.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -44065,6 +44103,9 @@
     "regionalDex": 170,
     "category": "Tiny Bird",
     "description": "It runs up short trees that grow on the\nsavanna to peck at new shoots.\nA Natu's eyes look as if they are\nalways observing something.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -44222,6 +44263,9 @@
     "regionalDex": 171,
     "category": "Mystic",
     "description": "It has the enigmatic power of foreseeing\nthe future. Some people in different lands\nhave long believed that Xatu are\nemissaries from another world.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -44366,6 +44410,9 @@
     "weightHg": 78,
     "category": "Wool",
     "description": "Its fluffy wool rubs together and builds\na static charge. The more energy is\ncharged, the more brightly the lightbulb\nat the tip of its tail glows.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -45220,7 +45267,8 @@
       "MAPSEC_ROUTE_112",
       "MAPSEC_ROUTE_114",
       "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120"
+      "MAPSEC_ROUTE_120",
+      "MAPSEC_SAFARI_ZONE"
     ],
     "levelUpMoves": [
       {
@@ -46375,6 +46423,9 @@
     "weightHg": 115,
     "category": "Long Tail",
     "description": "Its tail ends with a dexterous, handlike\nappendage. However, because it uses the\ntail so much, Aipom's real hands have\nbecome rather clumsy.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -46550,6 +46601,9 @@
     "weightHg": 18,
     "category": "Seed",
     "description": "Sunkern try to minimize movement to\nconserve the nutrients they have stored\nin their bodies for evolution. They will\nnot eat, subsisting only on morning dew.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -47027,6 +47081,9 @@
     "weightHg": 85,
     "category": "Water Fish",
     "description": "Wooper usually live in water but come\nout onto land seeking food occasionally.\nOn land, they coat their bodies with a\ngooey, toxic film.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -47347,6 +47404,9 @@
     "weightHg": 750,
     "category": "Water Fish",
     "description": "A Quagsire hunts by leaving its mouth wide\nopen in water and waiting for its prey to\nblunder in. Because it doesn't move, it\ndoes not get very hungry.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -50492,6 +50552,9 @@
     "regionalDex": 169,
     "category": "Patient",
     "description": "Usually docile, a Wobbuffet strikes back\nferociously if its black tail is attacked.\nIt makes its lair in caves where it waits\nfor nightfall.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -50606,6 +50669,9 @@
     "regionalDex": 172,
     "category": "Long Neck",
     "description": "A Girafarig is an herbivore--it eats\ngrass and tree shoots. While it is eating,\nits tail makes chewing and swallowing\nmotions as if it were also eating.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -50786,6 +50852,9 @@
     "weightHg": 72,
     "category": "Bagworm",
     "description": "A Pineco hangs from a tree branch and\nwaits for prey. While eating, if it is\ndisturbed by someone shaking its tree, it\nfalls on the ground and suddenly explodes.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -51308,6 +51377,9 @@
     "weightHg": 648,
     "category": "Fly Scorpion",
     "description": "It glides without making a single sound.\nIt grasps the face of its foe using its\nhind and large front claws, then stabs\nwith its poison barb.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -51900,6 +51972,9 @@
     "weightHg": 78,
     "category": "Fairy",
     "description": "By baring its fangs and making a scary\nface, it sends smaller Pokémon scurrying\nin terror. The Snubbull does seem a\nlittle sad at making its foes flee.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -52934,6 +53009,9 @@
     "weightHg": 205,
     "category": "Mold",
     "description": "A Shuckle hides under rocks, keeping its\nbody concealed inside its shell while\neating stored berries. The berries mix with\nits body fluids to become a juice.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -53094,6 +53172,9 @@
     "regionalDex": 177,
     "category": "Single Horn",
     "description": "They gather in forests seeking the sweet\nsap of trees. It is completely clad in a\nsteel-hard shell. It is proud of its horn,\nwhich it uses to fling foes.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -53811,6 +53892,9 @@
     "weightHg": 88,
     "category": "Little Bear",
     "description": "It licks its palms that are sweetened by\nbeing soaked in honey. A Teddiursa makes\nits own honey by blending fruits and pollen\ncollected by Beedrill.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -55111,6 +55195,9 @@
     "weightHg": 120,
     "category": "Jet",
     "description": "A Remoraid uses its abdominal muscles\nto forcefully expel swallowed water, then\nshoot down flying prey. When evolution\napproaches, it travels down rivers.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -55274,6 +55361,9 @@
     "weightHg": 285,
     "category": "Jet",
     "description": "It ensnares its foe with its suction-\ncupped tentacles before delivering the\nfinishing blow. If the foe turns out to be\ntoo strong, it spews ink to escape.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -56058,6 +56148,9 @@
     "weightHg": 108,
     "category": "Dark",
     "description": "Houndour communicate with each other\nusing a variety of cries to corner their\nprey. This Pokémon's remarkable teamwork\nis simply unparalleled.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -56724,6 +56817,9 @@
     "regionalDex": 174,
     "category": "Long Nose",
     "description": "Phanpy's big ears serve as broad fans.\nWhen it becomes hot, it flaps the ears\nbusily to cool down. Even the young are\nvery strong.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -57189,6 +57285,9 @@
     "weightHg": 712,
     "category": "Big Horn",
     "description": "Stantler's magnificent antlers were\nonce traded at high prices as works of art.\nAs a result, this Pokémon was hunted\nclose to extinction.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -58238,6 +58337,9 @@
     "weightHg": 755,
     "category": "Milk Cow",
     "description": "It gives over five gallons of milk daily.\nIts sweet milk is enjoyed by children and\ngrown-ups alike. People who can't drink\nmilk turn it into yogurt and eat it instead.",
+    "areas": [
+      "MAPSEC_SAFARI_ZONE"
+    ],
     "levelUpMoves": [
       {
         "level": 1,

@@ -16,6 +16,8 @@ export type GameCommand =
   | { readonly type: 'world.tick' }
   | { readonly type: 'ui.cancel' }
   | { readonly type: 'ui.open_menu'; readonly menu: GameMenu }
+  /** RETIRARSE del menú START en la Zona Safari (SafariZoneRetirePrompt). */
+  | { readonly type: 'safari.retire' }
   | { readonly type: 'ui.close_menu'; readonly menu: GameMenu }
   | { readonly type: 'battle.submit_actions'; readonly actions: readonly BattleAction[] }
   | { readonly type: 'battle.replace'; readonly partyIndex: number }

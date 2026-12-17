@@ -19,6 +19,12 @@ import { openSaveStorage } from './adapters/IndexedDbSaveStorage';
 import { bindTouchControls } from './touchControls';
 
 /**
+ * Modo desarrollo (PUBLIC_DEV_MODE en apps/web/.env o en el despliegue): ?save=<nombre> carga las partidas de prueba y
+ * la consola tiene acceso a la partida (window.pokejs…). Sin la variable, el de Vite (npm run dev).
+ */
+const DEV_MODE = import.meta.env.PUBLIC_DEV_MODE !== undefined ? import.meta.env.PUBLIC_DEV_MODE === 'true' : import.meta.env.DEV;
+
+/**
  * Partida nueva tal como la crea el original (NewGameInitData + WarpToTruck): 3000 de
  * dinero, mochila vacía y dentro del camión de la mudanza. Desde ahí la historia la
  * llevan los scripts: al bajar del camión se llega a Villa Raíz (casa de Brendan con
@@ -144,7 +150,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     services,
   );
 
-  if (import.meta.env.DEV) {
+  if (DEV_MODE) {
     // Acceso de depuración desde la consola del navegador.
     Object.assign(window, { pokejs: app, pokejsPad: pad });
     events.subscribeAll((e) => console.debug('[evento]', e.type, e));
@@ -154,12 +160,12 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
   const game = await loadEmeraldGame(`${baseUrl}data/`);
   const phaser = await createPhaserGame({ parent: root, assetsBaseUrl: assetsBase, commandBus: app.commands, catalog, pad, app, game });
   renderer = phaser.renderer;
-  if (import.meta.env.DEV) Object.assign(window, { pokejsGame: phaser.game });
+  if (DEV_MODE) Object.assign(window, { pokejsGame: phaser.game });
   audioProxy.current = phaser.audio;
   bindTouchControls(document, pad);
 
   // Desarrollo: ?save=<nombre> carga una de las partidas de packages/adapters-phaser/saves y se salta el título.
-  if (import.meta.env.DEV) {
+  if (DEV_MODE) {
     const devSave = new URLSearchParams(location.search).get('save');
     const files = import.meta.glob('../../../../packages/adapters-phaser/saves/*.json', { import: 'default' });
     Object.assign(window, { pokejsSaves: Object.keys(files).map((f) => f.replace(/^.*\/(.*)\.json$/, '$1')) });
