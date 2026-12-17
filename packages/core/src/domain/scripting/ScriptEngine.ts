@@ -828,6 +828,21 @@ export class ScriptEngine {
           temps['VAR_RESULT'] = count;
           continue;
         }
+        // ---- concursos (contest.c, contest_util.c)
+        case 'choosecontestmon':
+          // ChooseContestMon: el Pokémon que se inscribe (VAR_0x8004, 255 si no se elige).
+          return finish({ kind: 'choose_party_mon', mode: 'normal', move: null });
+        case 'startcontest':
+          return finish({ kind: 'field_special', action: 'contest.start' as SpecialAction });
+        case 'showcontestresults':
+          return finish({ kind: 'field_special', action: 'contest.results' as SpecialAction });
+        case 'buffercontestname': {
+          // BufferContestName: el nombre del concurso de la categoría (sContestLadyValues[].contestName).
+          const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
+          const names = ['gText_CoolnessContest', 'gText_BeautyContest', 'gText_CutenessContest', 'gText_SmartnessContest', 'gText_ToughnessContest'];
+          strVars[n] = gameText(names[value(a1)] ?? names[0]!);
+          continue;
+        }
         case 'chooseboxmon': {
           // SELECT_PC_MON_*: 1 intercambio, 3 tutor de movimientos (el movimiento está en VAR_0x8005).
           // SELECT_PC_MON_DAYCARE (2): no se pueden elegir huevos.
@@ -1005,6 +1020,7 @@ export class ScriptEngine {
           }
           {
             const name = String(action ?? '');
+            if (name.startsWith('contest.')) return finish({ kind: 'field_special', action: name as SpecialAction });
             if (name === 'blender.start' || name === 'blender.show_records' || name === 'records.hide') return finish({ kind: 'field_special', action: name as SpecialAction });
           }
           if ((action as string | undefined) === 'safari.feeder_place') return finish({ kind: 'field_special', action: 'safari.feeder_place' as SpecialAction });

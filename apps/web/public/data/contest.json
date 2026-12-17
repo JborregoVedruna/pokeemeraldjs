@@ -296,7 +296,7 @@
       "species": "poochyena",
       "nickname": "POOCHY",
       "trainerName": "JIMMY",
-      "trainerGfx": "OBJ_EVENT_GFX_BOY_1",
+      "trainerGfx": 7,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -333,7 +333,7 @@
       "species": "illumise",
       "nickname": "MUSILLE",
       "trainerName": "EDITH",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "trainerGfx": 8,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -369,7 +369,7 @@
       "species": "dustox",
       "nickname": "DUSTER",
       "trainerName": "EVAN",
-      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "trainerGfx": 11,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -405,7 +405,7 @@
       "species": "seedot",
       "nickname": "DOTS",
       "trainerName": "KELSEY",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "trainerGfx": 16,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -442,7 +442,7 @@
       "species": "taillow",
       "nickname": "TATAY",
       "trainerName": "MADISON",
-      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "trainerGfx": 18,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -478,7 +478,7 @@
       "species": "nincada",
       "nickname": "NINDA",
       "trainerName": "RAYMOND",
-      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "trainerGfx": 44,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -514,7 +514,7 @@
       "species": "shroomish",
       "nickname": "SMISH",
       "trainerName": "GRANT",
-      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "trainerGfx": 35,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -550,7 +550,7 @@
       "species": "spheal",
       "nickname": "SLEAL",
       "trainerName": "PAIGE",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "trainerGfx": 26,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -587,7 +587,7 @@
       "species": "slakoth",
       "nickname": "SLOKTH",
       "trainerName": "ALEC",
-      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "trainerGfx": 31,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -625,7 +625,7 @@
       "species": "whismur",
       "nickname": "WHIRIS",
       "trainerName": "SYDNEY",
-      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "trainerGfx": 47,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -662,7 +662,7 @@
       "species": "makuhita",
       "nickname": "MAHITA",
       "trainerName": "MORRIS",
-      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "trainerGfx": 38,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -699,7 +699,7 @@
       "species": "aron",
       "nickname": "RONAR",
       "trainerName": "MARIAH",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "trainerGfx": 10,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -736,7 +736,7 @@
       "species": "crobat",
       "nickname": "BATRO",
       "trainerName": "RUSSELL",
-      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "trainerGfx": 33,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -774,7 +774,7 @@
       "species": "gulpin",
       "nickname": "GULIN",
       "trainerName": "MELANIE",
-      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "trainerGfx": 6,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -810,7 +810,7 @@
       "species": "manectric",
       "nickname": "RIKELEC",
       "trainerName": "CHANCE",
-      "trainerGfx": "OBJ_EVENT_GFX_RICH_BOY",
+      "trainerGfx": 15,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -847,7 +847,7 @@
       "species": "bulbasaur",
       "nickname": "BULBY",
       "trainerName": "AGATHA",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_2",
+      "trainerGfx": 20,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -884,7 +884,7 @@
       "species": "butterfree",
       "nickname": "FUTTERBE",
       "trainerName": "BEAU",
-      "trainerGfx": "OBJ_EVENT_GFX_HEX_MANIAC",
+      "trainerGfx": 40,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -921,7 +921,7 @@
       "species": "pidgeotto",
       "nickname": "PIDEOT",
       "trainerName": "KAY",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_5",
+      "trainerGfx": 34,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -958,7 +958,7 @@
       "species": "diglett",
       "nickname": "DIGLE",
       "trainerName": "CALE",
-      "trainerGfx": "OBJ_EVENT_GFX_HIKER",
+      "trainerGfx": 55,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -995,7 +995,7 @@
       "species": "poliwag",
       "nickname": "WAGIL",
       "trainerName": "CAITLIN",
-      "trainerGfx": "OBJ_EVENT_GFX_TUBER_F",
+      "trainerGfx": 53,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1032,7 +1032,7 @@
       "species": "totodile",
       "nickname": "TOTDIL",
       "trainerName": "COLBY",
-      "trainerGfx": "OBJ_EVENT_GFX_NINJA_BOY",
+      "trainerGfx": 5,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1069,7 +1069,7 @@
       "species": "ledyba",
       "nickname": "BALEDY",
       "trainerName": "KYLIE",
-      "trainerGfx": "OBJ_EVENT_GFX_BEAUTY",
+      "trainerGfx": 45,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1106,7 +1106,7 @@
       "species": "delibird",
       "nickname": "BIRDLY",
       "trainerName": "LIAM",
-      "trainerGfx": "OBJ_EVENT_GFX_MAN_5",
+      "trainerGfx": 66,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1144,7 +1144,7 @@
       "species": "larvitar",
       "nickname": "TARVITAR",
       "trainerName": "MILO",
-      "trainerGfx": "OBJ_EVENT_GFX_MANIAC",
+      "trainerGfx": 39,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1180,7 +1180,7 @@
       "species": "roselia",
       "nickname": "RELIA",
       "trainerName": "KARINA",
-      "trainerGfx": "OBJ_EVENT_GFX_PICNICKER",
+      "trainerGfx": 32,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1217,7 +1217,7 @@
       "species": "dodrio",
       "nickname": "DUODO",
       "trainerName": "BOBBY",
-      "trainerGfx": "OBJ_EVENT_GFX_RUNNING_TRIATHLETE_M",
+      "trainerGfx": 51,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1257,7 +1257,7 @@
       "species": "trapinch",
       "nickname": "PINCHIN",
       "trainerName": "CLAIRE",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "trainerGfx": 8,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1295,7 +1295,7 @@
       "species": "cacnea",
       "nickname": "NACAC",
       "trainerName": "WILLIE",
-      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "trainerGfx": 11,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1332,7 +1332,7 @@
       "species": "sandslash",
       "nickname": "SHRAND",
       "trainerName": "CASSIDY",
-      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "trainerGfx": 18,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1369,7 +1369,7 @@
       "species": "baltoy",
       "nickname": "TOYBAL",
       "trainerName": "MORGAN",
-      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "trainerGfx": 44,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1406,7 +1406,7 @@
       "species": "medicham",
       "nickname": "CHAMCHAM",
       "trainerName": "SUMMER",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "trainerGfx": 26,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1444,7 +1444,7 @@
       "species": "spinda",
       "nickname": "SPININ",
       "trainerName": "MILES",
-      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "trainerGfx": 31,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1481,7 +1481,7 @@
       "species": "swablu",
       "nickname": "SWABY",
       "trainerName": "AUDREY",
-      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "trainerGfx": 47,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1518,7 +1518,7 @@
       "species": "spoink",
       "nickname": "POINKER",
       "trainerName": "AVERY",
-      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "trainerGfx": 38,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1555,7 +1555,7 @@
       "species": "kecleon",
       "nickname": "KECON",
       "trainerName": "ARIANA",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "trainerGfx": 10,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1592,7 +1592,7 @@
       "species": "goldeen",
       "nickname": "GOLDEN",
       "trainerName": "ASHTON",
-      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "trainerGfx": 33,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1629,7 +1629,7 @@
       "species": "barboach",
       "nickname": "BOBOACH",
       "trainerName": "SANDRA",
-      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "trainerGfx": 6,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1667,7 +1667,7 @@
       "species": "skarmory",
       "nickname": "CORPY",
       "trainerName": "CARSON",
-      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "trainerGfx": 35,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1705,7 +1705,7 @@
       "species": "lotad",
       "nickname": "TADO",
       "trainerName": "KATRINA",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "trainerGfx": 16,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1743,7 +1743,7 @@
       "species": "slowbro",
       "nickname": "BROWLO",
       "trainerName": "LUKE",
-      "trainerGfx": "OBJ_EVENT_GFX_FAT_MAN",
+      "trainerGfx": 17,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1780,7 +1780,7 @@
       "species": "farfetchd",
       "nickname": "FETCHIN",
       "trainerName": "RAUL",
-      "trainerGfx": "OBJ_EVENT_GFX_MAN_5",
+      "trainerGfx": 66,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1817,7 +1817,7 @@
       "species": "seel",
       "nickname": "SEELEY",
       "trainerName": "JADA",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_2",
+      "trainerGfx": 20,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1854,7 +1854,7 @@
       "species": "drowzee",
       "nickname": "DROWZIN",
       "trainerName": "ZEEK",
-      "trainerGfx": "OBJ_EVENT_GFX_PSYCHIC_M",
+      "trainerGfx": 37,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1893,7 +1893,7 @@
       "species": "hitmonchan",
       "nickname": "HITEMON",
       "trainerName": "DIEGO",
-      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_M",
+      "trainerGfx": 21,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1930,7 +1930,7 @@
       "species": "blissey",
       "nickname": "BLISS",
       "trainerName": "ALIYAH",
-      "trainerGfx": "OBJ_EVENT_GFX_TEALA",
+      "trainerGfx": 85,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -1968,7 +1968,7 @@
       "species": "elekid",
       "nickname": "KIDLEK",
       "trainerName": "NATALIA",
-      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "trainerGfx": 18,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2005,7 +2005,7 @@
       "species": "snubbull",
       "nickname": "SNUBBINS",
       "trainerName": "DEVIN",
-      "trainerGfx": "OBJ_EVENT_GFX_GENTLEMAN",
+      "trainerGfx": 48,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2042,7 +2042,7 @@
       "species": "misdreavus",
       "nickname": "DREAVIS",
       "trainerName": "TYLOR",
-      "trainerGfx": "OBJ_EVENT_GFX_HEX_MANIAC",
+      "trainerGfx": 40,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2079,7 +2079,7 @@
       "species": "lairon",
       "nickname": "LAIRN",
       "trainerName": "RONNIE",
-      "trainerGfx": "OBJ_EVENT_GFX_HIKER",
+      "trainerGfx": 55,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2116,7 +2116,7 @@
       "species": "shiftry",
       "nickname": "SHIFTY",
       "trainerName": "CLAUDIA",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "trainerGfx": 8,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2153,7 +2153,7 @@
       "species": "ninjask",
       "nickname": "NINAS",
       "trainerName": "ELIAS",
-      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "trainerGfx": 11,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2191,7 +2191,7 @@
       "species": "swellow",
       "nickname": "WELOW",
       "trainerName": "JADE",
-      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "trainerGfx": 18,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2228,7 +2228,7 @@
       "species": "mightyena",
       "nickname": "YENA",
       "trainerName": "FRANCIS",
-      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "trainerGfx": 44,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2265,7 +2265,7 @@
       "species": "beautifly",
       "nickname": "TIFLY",
       "trainerName": "ALISHA",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "trainerGfx": 26,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2302,7 +2302,7 @@
       "species": "seaking",
       "nickname": "KINGSEA",
       "trainerName": "SAUL",
-      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "trainerGfx": 31,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2341,7 +2341,7 @@
       "species": "castform_normal",
       "nickname": "CASTER",
       "trainerName": "FELICIA",
-      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "trainerGfx": 47,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2381,7 +2381,7 @@
       "species": "machoke",
       "nickname": "CHOKEM",
       "trainerName": "EMILIO",
-      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "trainerGfx": 38,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2418,7 +2418,7 @@
       "species": "lombre",
       "nickname": "LOMBE",
       "trainerName": "KARLA",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "trainerGfx": 10,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2456,7 +2456,7 @@
       "species": "seviper",
       "nickname": "VIPES",
       "trainerName": "DARRYL",
-      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "trainerGfx": 33,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2493,7 +2493,7 @@
       "species": "wailmer",
       "nickname": "MERAIL",
       "trainerName": "SELENA",
-      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_F",
+      "trainerGfx": 22,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2530,7 +2530,7 @@
       "species": "magikarp",
       "nickname": "KARPAG",
       "trainerName": "NOEL",
-      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "trainerGfx": 35,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2567,7 +2567,7 @@
       "species": "lunatone",
       "nickname": "LUNONE",
       "trainerName": "LACEY",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "trainerGfx": 16,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2604,7 +2604,7 @@
       "species": "absol",
       "nickname": "ABSO",
       "trainerName": "CORBIN",
-      "trainerGfx": "OBJ_EVENT_GFX_MANIAC",
+      "trainerGfx": 39,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2641,7 +2641,7 @@
       "species": "exeggutor",
       "nickname": "EGGSOR",
       "trainerName": "GRACIE",
-      "trainerGfx": "OBJ_EVENT_GFX_PICNICKER",
+      "trainerGfx": 32,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2678,7 +2678,7 @@
       "species": "cubone",
       "nickname": "CUBIN",
       "trainerName": "COLTIN",
-      "trainerGfx": "OBJ_EVENT_GFX_MAN_4",
+      "trainerGfx": 65,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2715,7 +2715,7 @@
       "species": "hitmonlee",
       "nickname": "HITMON",
       "trainerName": "ELLIE",
-      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_F",
+      "trainerGfx": 22,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2752,7 +2752,7 @@
       "species": "squirtle",
       "nickname": "SURTLE",
       "trainerName": "MARCUS",
-      "trainerGfx": "OBJ_EVENT_GFX_SAILOR",
+      "trainerGfx": 49,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2789,7 +2789,7 @@
       "species": "kangaskhan",
       "nickname": "KHANKAN",
       "trainerName": "KIARA",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_3",
+      "trainerGfx": 14,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2826,7 +2826,7 @@
       "species": "pineco",
       "nickname": "PINOC",
       "trainerName": "BRYCE",
-      "trainerGfx": "OBJ_EVENT_GFX_BUG_CATCHER",
+      "trainerGfx": 36,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2863,7 +2863,7 @@
       "species": "dunsparce",
       "nickname": "DILTOT",
       "trainerName": "JAMIE",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_5",
+      "trainerGfx": 34,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2900,7 +2900,7 @@
       "species": "houndoom",
       "nickname": "DOOMOND",
       "trainerName": "JORGE",
-      "trainerGfx": "OBJ_EVENT_GFX_GENTLEMAN",
+      "trainerGfx": 48,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2937,7 +2937,7 @@
       "species": "miltank",
       "nickname": "MILKAN",
       "trainerName": "DEVON",
-      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_M",
+      "trainerGfx": 25,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -2974,7 +2974,7 @@
       "species": "gyarados",
       "nickname": "RADOS",
       "trainerName": "JUSTINA",
-      "trainerGfx": "OBJ_EVENT_GFX_PICNICKER",
+      "trainerGfx": 32,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3012,7 +3012,7 @@
       "species": "loudred",
       "nickname": "LOUDERD",
       "trainerName": "RALPH",
-      "trainerGfx": "OBJ_EVENT_GFX_EXPERT_M",
+      "trainerGfx": 21,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3049,7 +3049,7 @@
       "species": "skitty",
       "nickname": "SITTY",
       "trainerName": "ROSA",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_1",
+      "trainerGfx": 8,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3087,7 +3087,7 @@
       "species": "slaking",
       "nickname": "SLING",
       "trainerName": "KEATON",
-      "trainerGfx": "OBJ_EVENT_GFX_LITTLE_BOY",
+      "trainerGfx": 11,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3125,7 +3125,7 @@
       "species": "altaria",
       "nickname": "TARIA",
       "trainerName": "MAYRA",
-      "trainerGfx": "OBJ_EVENT_GFX_POKEFAN_F",
+      "trainerGfx": 18,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3162,7 +3162,7 @@
       "species": "kirlia",
       "nickname": "LIRKI",
       "trainerName": "LAMAR",
-      "trainerGfx": "OBJ_EVENT_GFX_RICH_BOY",
+      "trainerGfx": 15,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3199,7 +3199,7 @@
       "species": "bellossom",
       "nickname": "BLOSSOM",
       "trainerName": "AUBREY",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_4",
+      "trainerGfx": 26,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3237,7 +3237,7 @@
       "species": "sableye",
       "nickname": "EYESAB",
       "trainerName": "NIGEL",
-      "trainerGfx": "OBJ_EVENT_GFX_CAMPER",
+      "trainerGfx": 31,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3275,7 +3275,7 @@
       "species": "natu",
       "nickname": "UTAN",
       "trainerName": "CAMILLE",
-      "trainerGfx": "OBJ_EVENT_GFX_LASS",
+      "trainerGfx": 47,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3313,7 +3313,7 @@
       "species": "sharpedo",
       "nickname": "PEDOS",
       "trainerName": "DEON",
-      "trainerGfx": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "trainerGfx": 38,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3351,7 +3351,7 @@
       "species": "luvdisc",
       "nickname": "LUVIS",
       "trainerName": "JANELLE",
-      "trainerGfx": "OBJ_EVENT_GFX_GIRL_2",
+      "trainerGfx": 10,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3388,7 +3388,7 @@
       "species": "heracross",
       "nickname": "HEROSS",
       "trainerName": "HEATH",
-      "trainerGfx": "OBJ_EVENT_GFX_MAN_3",
+      "trainerGfx": 33,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3425,7 +3425,7 @@
       "species": "electrode",
       "nickname": "RODLECT",
       "trainerName": "SASHA",
-      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "trainerGfx": 6,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3462,7 +3462,7 @@
       "species": "pichu",
       "nickname": "CHUPY",
       "trainerName": "FRANKIE",
-      "trainerGfx": "OBJ_EVENT_GFX_YOUNGSTER",
+      "trainerGfx": 35,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3500,7 +3500,7 @@
       "species": "wobbuffet",
       "nickname": "WOBET",
       "trainerName": "HELEN",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_1",
+      "trainerGfx": 16,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3539,7 +3539,7 @@
       "species": "gengar",
       "nickname": "GAREN",
       "trainerName": "CAMILE",
-      "trainerGfx": "OBJ_EVENT_GFX_HEX_MANIAC",
+      "trainerGfx": 40,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3576,7 +3576,7 @@
       "species": "porygon",
       "nickname": "GONPOR",
       "trainerName": "MARTIN",
-      "trainerGfx": "OBJ_EVENT_GFX_SCIENTIST_1",
+      "trainerGfx": 46,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3616,7 +3616,7 @@
       "species": "dragonite",
       "nickname": "DRITE",
       "trainerName": "SERGIO",
-      "trainerGfx": "OBJ_EVENT_GFX_BOY_1",
+      "trainerGfx": 7,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3653,7 +3653,7 @@
       "species": "meowth",
       "nickname": "MEOWY",
       "trainerName": "KAILEY",
-      "trainerGfx": "OBJ_EVENT_GFX_TWIN",
+      "trainerGfx": 6,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3690,7 +3690,7 @@
       "species": "jynx",
       "nickname": "NYX",
       "trainerName": "PERLA",
-      "trainerGfx": "OBJ_EVENT_GFX_BEAUTY",
+      "trainerGfx": 45,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3727,7 +3727,7 @@
       "species": "togepi",
       "nickname": "GEPITO",
       "trainerName": "CLARA",
-      "trainerGfx": "OBJ_EVENT_GFX_WOMAN_2",
+      "trainerGfx": 20,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3763,7 +3763,7 @@
       "species": "espeon",
       "nickname": "SPEON",
       "trainerName": "JAKOB",
-      "trainerGfx": "OBJ_EVENT_GFX_PSYCHIC_M",
+      "trainerGfx": 37,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3800,7 +3800,7 @@
       "species": "slowking",
       "nickname": "SLOWGO",
       "trainerName": "TREY",
-      "trainerGfx": "OBJ_EVENT_GFX_SAILOR",
+      "trainerGfx": 49,
       "aiFlags": [
         "check_bad_move",
         "check_combo",
@@ -3837,7 +3837,7 @@
       "species": "ursaring",
       "nickname": "URSING",
       "trainerName": "LANE",
-      "trainerGfx": "OBJ_EVENT_GFX_BLACK_BELT",
+      "trainerGfx": 44,
       "aiFlags": [
         "check_bad_move",
         "check_combo",

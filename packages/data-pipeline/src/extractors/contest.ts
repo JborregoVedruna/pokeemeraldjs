@@ -1,3 +1,4 @@
+import { objectEventGfxIds } from '../lib/objectEvents';
 import { join } from 'node:path';
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -44,6 +45,7 @@ export const contestExtractor: Extractor = {
     // gContestOpponents (contest_opponents.h). Los flags de la IA (CONTEST_AI_SET_n = CONTEST_AI_COMMON | …) se
     // expanden a sus nombres; los DUMMY no hacen nada y se quitan.
     const opponentsText = source.readPreprocessed('src/data/contest_opponents.h');
+    const gfxIds = objectEventGfxIds(source.read('include/constants/event_objects.h'));
     const aiDefines = new Map<string, string>();
     for (const file of ['include/constants/contest.h', 'src/data/contest_opponents.h']) {
       for (const m of source.read(file).replace(/\\\r?\n/g, ' ').matchAll(/#define\s+(CONTEST_AI_\w+)\s+(.+)/g)) aiDefines.set(m[1] ?? '', (m[2] ?? '').replace(/\/\/.*$/, '').trim());
@@ -68,7 +70,7 @@ export const contestExtractor: Extractor = {
         species: constToId(species, 'SPECIES_'),
         nickname: stringLiterals(f.get('nickname') ?? '""'),
         trainerName: stringLiterals(f.get('trainerName') ?? '""'),
-        trainerGfx: (f.get('trainerGfxId') ?? '').trim(),
+        trainerGfx: gfxIds.indexOf((f.get('trainerGfxId') ?? '').trim()),
         aiFlags: [...new Set(aiFlags(f.get('aiFlags') ?? ''))],
         rank: RANKS[num(f.get('whichRank'))] ?? 'normal',
         categories: CATEGORIES.filter((c) => num(f.get(`aiPool_${c[0]!.toUpperCase()}${c.slice(1)}`)) !== 0),

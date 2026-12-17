@@ -11,17 +11,12 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.
   'FASE 20': [
-    'BufferContestWinnerMonName', 'CountPlayerMuseumPaintings', 'DoContestHallWarp', 'GetContestLadyCategory',
-    'GetContestLadyMonSpecies', 'GetContestPlayerId', 'GiveMonArtistRibbon', 'HasPlayerGivenContestLadyPokeblock',
-    'IsContestDebugActive', 'IsContestWithRSPlayer', 'OpenPokeblockCaseForContestLady', 'PutLilycoveContestLadyShowOnTheAir',
+    'CountPlayerMuseumPaintings', 'GetContestLadyCategory',
+    'GetContestLadyMonSpecies', 'GiveMonArtistRibbon', 'HasPlayerGivenContestLadyPokeblock',
+    'OpenPokeblockCaseForContestLady', 'PutLilycoveContestLadyShowOnTheAir',
     'SaveMuseumContestPainting', 'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
-    'SetContestLadyGivenPokeblock', 'SetContestTrainerGfxIds', 'ShouldContestLadyShowGoOnAir', 'TryEnterContestMon',
-    // Las salas de concurso (exportadas en la tanda 1).
-    'BufferContestTrainerAndMonNames', 'BufferContestWinnerTrainerName', 'GenerateContestRand', 'GetContestMonCondition', 'GetContestMultiplayerId',
-    'GetContestWinnerId', 'GiveMonContestRibbon', 'HasMonWonThisContestBefore', 'HideContestEntryMonPic', 'IsWirelessContest',
-    'LinkContestTryHideWirelessIndicator', 'LinkContestTryShowWirelessIndicator', 'LinkContestWaitForConnection', 'LoadLinkContestPlayerPalettes',
-    'ShouldReadyContestArtist', 'ShowContestEntryMonPic',
-  ],
+    'SetContestLadyGivenPokeblock', 'ShouldContestLadyShowGoOnAir',
+    ],
   // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
     'AccessHallOfFamePC', 'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',

@@ -1,3 +1,4 @@
+import type { ContestJson } from '../../../domain/contest/ContestAi';
 import type { DecorationData } from '../../../domain/decoration/Decoration';
 import type { EasyChatData } from '../../../domain/easychat/EasyChat';
 import type { Item, ItemId } from '../../../domain/items/Item';
@@ -46,6 +47,8 @@ export interface IDataRepositoryPort {
   getRegionMap(): Promise<RegionMapData>;
   /** Lo propio del juego: iniciales, rival, flags del sistema, specials con datos… (game_config.json). */
   getGameConfig(): Promise<GameConfig>;
+  /** Concursos (contest.json): efectos, rivales, ganadores de inicio y la IA. */
+  getContest?(): Promise<ContestJson>;
   /** Bayas y árboles iniciales (berries.json). */
   getBerries(): Promise<BerryData>;
   /** Contactos y textos del MATCH CALL (match_call.json). */

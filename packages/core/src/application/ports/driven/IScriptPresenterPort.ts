@@ -1,3 +1,4 @@
+import type { ContestController } from '../../contest/ContestService';
 import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
@@ -351,6 +352,13 @@ export interface IScriptPresenterPort {
    * el quinto hueco; devuelve el hueco elegido (0..3) o MAX_MOVES (4) si sale con B o elige el nuevo.
    */
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number>;
+  /** El concurso (contest.c), de la primera actuación a la última; la clasificación queda en el controlador. */
+  runContest?(controller: ContestController): Promise<void>;
+  /** La pantalla de resultados (contest_util.c: ShowContestResults). */
+  showContestResults?(controller: ContestController): Promise<void>;
+  /** ShowContestEntryMonPic / HideContestEntryMonPic: el Pokémon que sale al escenario, en su ventana. */
+  showContestMonPic?(speciesId: string): Promise<void>;
+  hideContestMonPic?(): Promise<void>;
   /** La licuadora de bayas (berry_blender.c), de elegir la baya a "¿Otra baya?". */
   runBerryBlender?(controller: BerryBlenderController): Promise<void>;
   /** Estuche de Pokécubos para elegir uno (FASE 20); -1 si se cierra sin elegir. */

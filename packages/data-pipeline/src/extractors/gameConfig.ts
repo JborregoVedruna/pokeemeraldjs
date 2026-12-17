@@ -481,6 +481,12 @@ export const gameConfigExtractor: Extractor = {
       },
       // Zona Safari (safari_zone.c, start_menu.c): 30 Safari Balls y 500 pasos al entrar; los scripts que lanza el motor
       // (se acabó el tiempo, retirarse desde el menú START, sin bolas) y la ventana de bolas del menú.
+      contest: {
+        gameClearFlag: 'FLAG_SYS_GAME_CLEAR',
+        playerGfx: ((ids: string[]) => ({ male: ids.indexOf('OBJ_EVENT_GFX_LINK_BRENDAN'), female: ids.indexOf('OBJ_EVENT_GFX_LINK_MAY') }))(objectEventGfxIds(source.read('include/constants/event_objects.h'))),
+        rankVar: 'VAR_CONTEST_RANK',
+        categoryVar: 'VAR_CONTEST_CATEGORY',
+      },
       blender: {
         masterHideFlag: 'FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER',
         dailyVar: 'VAR_DAILY_BLENDER',
@@ -608,6 +614,8 @@ export const gameConfigExtractor: Extractor = {
         ignored: [
           // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
           'SetMauvilleOldManObjEventGfx',
+          // Concursos por cable / inalámbricos (FASE MULTIJUGADOR).
+          'LinkContestTryShowWirelessIndicator', 'LinkContestTryHideWirelessIndicator', 'LinkContestWaitForConnection', 'LoadLinkContestPlayerPalettes',
           // Sala de conexión (cable / inalámbrico): sin juego en red.
           'InitUnionRoom',
           'BufferUnionRoomPlayerName',

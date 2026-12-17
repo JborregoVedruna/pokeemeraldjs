@@ -3311,6 +3311,15 @@
       1
     ]
   },
+  "contest": {
+    "gameClearFlag": "FLAG_SYS_GAME_CLEAR",
+    "playerGfx": {
+      "male": 216,
+      "female": 217
+    },
+    "rankVar": "VAR_CONTEST_RANK",
+    "categoryVar": "VAR_CONTEST_CATEGORY"
+  },
   "blender": {
     "masterHideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
     "dailyVar": "VAR_DAILY_BLENDER",
@@ -4310,6 +4319,25 @@
       "EnterSafariMode": "safari.enter",
       "ExitSafariMode": "safari.exit",
       "DoBerryBlending": "blender.start",
+      "TryEnterContestMon": "contest.try_enter",
+      "GetContestMonCondition": "contest.mon_condition",
+      "GenerateContestRand": "contest.rand",
+      "BufferContestTrainerAndMonNames": "contest.buffer_names",
+      "GetContestPlayerId": "contest.player_id",
+      "GetContestWinnerId": "contest.winner_id",
+      "BufferContestWinnerMonName": "contest.buffer_winner_mon",
+      "BufferContestWinnerTrainerName": "contest.buffer_winner_trainer",
+      "GiveMonContestRibbon": "contest.give_ribbon",
+      "HasMonWonThisContestBefore": "contest.has_won_before",
+      "ShouldReadyContestArtist": "contest.should_ready_artist",
+      "SetContestTrainerGfxIds": "contest.trainer_gfx",
+      "ShowContestEntryMonPic": "contest.show_mon_pic",
+      "HideContestEntryMonPic": "contest.hide_mon_pic",
+      "IsWirelessContest": "contest.is_wireless",
+      "IsContestDebugActive": "contest.is_wireless",
+      "IsContestWithRSPlayer": "contest.is_wireless",
+      "DoContestHallWarp": "contest.hall_warp",
+      "GetContestMultiplayerId": "contest.multiplayer_id",
       "ShowBerryBlenderRecordWindow": "blender.show_records",
       "RemoveRecordsWindow": "records.hide",
       "GetFirstFreePokeblockSlot": "pokeblock.first_free_slot",
@@ -4475,6 +4503,10 @@
     },
     "ignored": [
       "SetMauvilleOldManObjEventGfx",
+      "LinkContestTryShowWirelessIndicator",
+      "LinkContestTryHideWirelessIndicator",
+      "LinkContestWaitForConnection",
+      "LoadLinkContestPlayerPalettes",
       "InitUnionRoom",
       "BufferUnionRoomPlayerName",
       "PlayerFaceTrainerAfterBattle",

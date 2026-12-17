@@ -1,4 +1,5 @@
 import {
+  type ContestJson,
   DataNotFoundError,
   TypeChart,
   WorldMap,
@@ -85,6 +86,9 @@ export class FetchDataRepository implements IDataRepositoryPort {
   async getNamingScreen(): Promise<{ readonly layout: unknown; readonly texts: Readonly<Record<string, string>> }> {
     const [layout, texts] = await Promise.all([this.json<unknown>('naming_screen.json'), this.json<Record<string, string>>('naming_screen-en.json')]);
     return { layout, texts };
+  }
+  getContest(): Promise<ContestJson> {
+    return this.json<ContestJson>('contest.json');
   }
   getBerries(): Promise<BerryData> {
     return this.json<BerryData>('berries.json');

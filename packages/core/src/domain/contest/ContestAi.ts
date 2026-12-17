@@ -8,6 +8,26 @@ export interface ContestAiScripts {
   readonly commands: readonly { readonly op: string; readonly args: readonly (string | number)[] }[];
 }
 
+/** contest.json: efectos, rivales, ganadores de inicio y la IA. */
+export interface ContestJson {
+  readonly effects: Readonly<Record<string, { readonly type: string; readonly appeal: number; readonly jam: number; readonly fn: string }>>;
+  readonly opponents: readonly {
+    readonly id: string;
+    readonly filter: string;
+    readonly species: string;
+    readonly nickname: string;
+    readonly trainerName: string;
+    readonly trainerGfx: number;
+    readonly aiFlags: readonly string[];
+    readonly rank: string;
+    readonly categories: readonly string[];
+    readonly moves: readonly string[];
+    readonly condition: { readonly cool: number; readonly beauty: number; readonly cute: number; readonly smart: number; readonly tough: number; readonly sheen: number };
+  }[];
+  readonly defaultWinners: readonly { readonly species: string; readonly category: string; readonly monName: string; readonly trainerName: string; readonly rank: string }[];
+  readonly ai: ContestAiScripts;
+}
+
 /** El orden de los bits de CONTEST_AI_* (CHECK_BAD_MOVE = bit 0…). */
 export const CONTEST_AI_FLAGS = ['check_bad_move', 'check_combo', 'check_boring', 'check_excitement', 'check_order', 'check_good_move', 'erratic'] as const;
 

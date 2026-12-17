@@ -1,3 +1,4 @@
+import { ContestService } from '../contest/ContestService';
 import { BerryBlenderService } from '../blender/BerryBlenderService';
 import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
 import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, lastBattleTrivia } from '../../domain/tv/Interviewers';
@@ -112,6 +113,7 @@ export class ScriptRunner {
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
     this.blender = new BerryBlenderService(session, repository, random);
+    this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
     this.lilycoveLady = new LilycoveLadyService(session, repository, presenter, random, (id) => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0);
     this.secretBases = new SecretBaseService(session, repository, presenter, audio, {
@@ -387,6 +389,26 @@ export class ScriptRunner {
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const elevator = config.elevator;
     switch (action as string) {
+      case 'contest.try_enter':
+      case 'contest.mon_condition':
+      case 'contest.rand':
+      case 'contest.buffer_names':
+      case 'contest.player_id':
+      case 'contest.winner_id':
+      case 'contest.buffer_winner_mon':
+      case 'contest.buffer_winner_trainer':
+      case 'contest.give_ribbon':
+      case 'contest.has_won_before':
+      case 'contest.should_ready_artist':
+      case 'contest.trainer_gfx':
+      case 'contest.show_mon_pic':
+      case 'contest.hide_mon_pic':
+      case 'contest.is_wireless':
+      case 'contest.multiplayer_id':
+      case 'contest.hall_warp':
+      case 'contest.start':
+      case 'contest.results':
+        return this.contestSpecial(action as string, run, silent);
       case 'blender.start': {
         // DoBerryBlending: VAR_0x8004 rivales del ordenador (0 sería por cable, FASE MULTIJUGADOR).
         const opponents = run.temps['VAR_0x8004'] ?? 0;
@@ -686,8 +708,116 @@ export class ScriptRunner {
    * curación; si era de entrenador y se ganó, queda marcado como derrotado y el
    * script sigue según su trainerbattle (terminar, continuar o saltar).
    */
+  /** Concursos (contest_util.c). */
+  readonly contest: ContestService;
   /** Licuadora de bayas (DoBerryBlending). */
   private readonly blender: BerryBlenderService;
+
+  /** Los special y comandos de los concursos. */
+  private async contestSpecial(action: string, run: ScriptRun, silent: boolean): Promise<ScriptRun> {
+    const engine = await this.engineReady();
+    const cfg = (await this.gameConfig()).contest;
+    const temps: Record<string, number> = { ...run.temps };
+    const strVars = [...run.strVars];
+    const player = this.session.requirePlayer();
+    const read = (name: string): number => temps[name] ?? player.getVar(name);
+    const entry = this.contest.entry;
+    const who = (i: number) => entry?.contestants[i];
+    switch (action) {
+      case 'contest.try_enter':
+        temps['VAR_RESULT'] = cfg
+          ? await this.contest.tryEnter(ContestService.category(read(cfg.categoryVar)), read(cfg.rankVar), temps['VAR_0x8004'] ?? 0, cfg)
+          : 0;
+        break;
+      case 'contest.mon_condition':
+        temps['VAR_0x8004'] = entry?.game?.round1[temps['VAR_0x8006'] ?? 0] ?? 0;
+        break;
+      case 'contest.rand':
+        temps['VAR_RESULT'] = this.random.nextInt(65536) % Math.max(1, temps['VAR_RESULT'] ?? 1);
+        break;
+      case 'contest.buffer_names': {
+        const c = who(temps['VAR_0x8006'] ?? 0);
+        strVars[0] = c?.trainerName ?? '';
+        strVars[2] = c?.nickname ?? '';
+        temps['VAR_0x8004'] = c ? this.speciesNumbers.get(c.species) ?? 0 : 0;
+        break;
+      }
+      case 'contest.player_id':
+        temps['VAR_0x8004'] = this.contest.playerIndex;
+        break;
+      case 'contest.winner_id':
+        temps['VAR_0x8005'] = this.contest.winnerId();
+        break;
+      case 'contest.buffer_winner_mon':
+        strVars[0] = who(this.contest.winnerId())?.nickname ?? '';
+        break;
+      case 'contest.buffer_winner_trainer':
+        strVars[2] = who(this.contest.winnerId())?.trainerName ?? '';
+        break;
+      case 'contest.give_ribbon':
+        this.contest.giveRibbon();
+        break;
+      case 'contest.has_won_before':
+        temps['VAR_RESULT'] = this.contest.hasWonBefore() ? 1 : 0;
+        break;
+      case 'contest.should_ready_artist':
+        temps['VAR_0x8004'] = this.contest.shouldReadyArtist() ? 1 : 0;
+        break;
+      case 'contest.trainer_gfx': {
+        // SetContestTrainerGfxIds: el aspecto de los tres rivales en VAR_OBJ_GFX_ID_0..2.
+        let p = this.session.requirePlayer();
+        (entry?.gfx ?? []).slice(0, 3).forEach((g, i) => (p = p.setVar(`VAR_OBJ_GFX_ID_${i}`, g)));
+        this.session.player = p;
+        break;
+      }
+      case 'contest.show_mon_pic': {
+        const c = who(temps['VAR_0x8006'] ?? 0);
+        if (c && !silent) await this.presenter.showContestMonPic?.(c.species);
+        break;
+      }
+      case 'contest.hide_mon_pic':
+        if (!silent) await this.presenter.hideContestMonPic?.();
+        break;
+      case 'contest.is_wireless':
+      case 'contest.multiplayer_id':
+        // Sin juego en red (FASE MULTIJUGADOR).
+        temps['VAR_RESULT'] = 0;
+        break;
+      case 'contest.hall_warp': {
+        // DoContestHallWarp: SE_EXIT y al destino de setwarp (la sala de concursos de la categoría).
+        const to = this.setWarp as { mapConstant: string; warpId: number | null; x: number | null; y: number | null } | null;
+        this.setWarp = null;
+        if (to && !silent) {
+          this.audio?.playSound('se_exit');
+          await this.warp(to.mapConstant, to.warpId, to.x, to.y);
+        }
+        break;
+      }
+      case 'contest.start': {
+        const controller = this.contest.controller();
+        if (controller && !silent && this.presenter.runContest) await this.presenter.runContest(controller);
+        else if (controller) {
+          // Sin escena: el concurso se juega solo (la IA elige también por el jugador).
+          const game = controller.game;
+          do {
+            const moves = await controller.aiMoves();
+            moves[this.contest.playerIndex] = controller.entry.contestants[this.contest.playerIndex]?.moves[0] ?? null;
+            game.setChosenMoves(moves);
+            for (let t = 0; t < 4; t++) game.doAppeal(t);
+            game.finishRound();
+          } while (game.nextRound());
+          controller.finish();
+        }
+        break;
+      }
+      case 'contest.results': {
+        const controller = this.contest.controller();
+        if (controller && !silent) await this.presenter.showContestResults?.(controller);
+        break;
+      }
+    }
+    return engine.patch(run, { temps, strVars });
+  }
 
   /** Destino de `setwarp` (sWarpDestination): lo usa quien llame después a WarpIntoMap. */
   private setWarp: { mapConstant: string; warpId: number | null; x: number | null; y: number | null } | null = null;

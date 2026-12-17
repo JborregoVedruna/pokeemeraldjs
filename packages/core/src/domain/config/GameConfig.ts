@@ -215,6 +215,13 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /** Concursos: la bandera de fin de juego (rivales de después), el gráfico del jugador y las variables del rango y la categoría. */
+  readonly contest?: {
+    readonly gameClearFlag: string;
+    readonly playerGfx: { readonly male: number; readonly female: number };
+    readonly rankVar: string;
+    readonly categoryVar: string;
+  };
   /**
    * Licuadora de bayas (berry_blender.c): la bandera que esconde al Maestro (si no está, con un rival juega él), la
    * variable del contador diario (VAR_DAILY_BLENDER) y los nombres de los rivales por cuántos son (claves de texto).
