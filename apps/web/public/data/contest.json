@@ -3,242 +3,290 @@
     "highly_appealing": {
       "type": "appeal",
       "appeal": 40,
-      "jam": 0
+      "jam": 0,
+      "fn": "HighlyAppealing"
     },
     "user_more_easily_startled": {
       "type": "appeal",
       "appeal": 60,
-      "jam": 0
+      "jam": 0,
+      "fn": "UserMoreEasilyStartled"
     },
     "great_appeal_but_no_more_moves": {
       "type": "appeal",
       "appeal": 80,
-      "jam": 0
+      "jam": 0,
+      "fn": "GreatAppealButNoMoreMoves"
     },
     "repetition_not_boring": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "RepetitionNotBoring"
     },
     "avoid_startle_once": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "AvoidStartleOnce"
     },
     "avoid_startle": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "AvoidStartle"
     },
     "avoid_startle_slightly": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "AvoidStartleSlightly"
     },
     "user_less_easily_startled": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "UserLessEasilyStartled"
     },
     "startle_front_mon": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 20
+      "jam": 20,
+      "fn": "StartleFrontMon"
     },
     "slightly_startle_prev_mons": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartlePrevMons"
     },
     "startle_prev_mon": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 30
+      "jam": 30,
+      "fn": "StartleFrontMon"
     },
     "startle_prev_mons": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 20
+      "jam": 20,
+      "fn": "StartlePrevMons"
     },
     "badly_startle_front_mon": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 40
+      "jam": 40,
+      "fn": "StartleFrontMon"
     },
     "badly_startle_prev_mons": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 30
+      "jam": 30,
+      "fn": "StartlePrevMons"
     },
     "startle_prev_mon_2": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 20
+      "jam": 20,
+      "fn": "StartlePrevMon2"
     },
     "startle_prev_mons_2": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartlePrevMons2"
     },
     "shift_judge_attention": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "ShiftJudgeAttention"
     },
     "startle_mon_with_judges_attention": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartleMonWithJudgesAttention"
     },
     "jams_others_but_miss_one_turn": {
       "type": "appeal",
       "appeal": 40,
-      "jam": 40
+      "jam": 40,
+      "fn": "JamsOthersButMissOneTurn"
     },
     "startle_mons_same_type_appeal": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartleMonsSameTypeAppeal"
     },
     "startle_mons_cool_appeal": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartleMonsCoolAppeal"
     },
     "startle_mons_beauty_appeal": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartleMonsBeautyAppeal"
     },
     "startle_mons_cute_appeal": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartleMonsCuteAppeal"
     },
     "startle_mons_smart_appeal": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartleMonsSmartAppeal"
     },
     "startle_mons_tough_appeal": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "StartleMonsToughAppeal"
     },
     "make_following_mon_nervous": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "MakeFollowingMonNervous"
     },
     "make_following_mons_nervous": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "MakeFollowingMonsNervous"
     },
     "worsen_condition_of_prev_mons": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "WorsenConditionOfPrevMons"
     },
     "badly_startles_mons_in_good_condition": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 10
+      "jam": 10,
+      "fn": "BadlyStartlesMonsInGoodCondition"
     },
     "better_if_first": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "BetterIfFirst"
     },
     "better_if_last": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "BetterIfLast"
     },
     "appeal_as_good_as_prev_ones": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "AppealAsGoodAsPrevOnes"
     },
     "appeal_as_good_as_prev_one": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "AppealAsGoodAsPrevOne"
     },
     "better_when_later": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "BetterWhenLater"
     },
     "quality_depends_on_timing": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "QualityDependsOnTiming"
     },
     "better_if_same_type": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "BetterIfSameType"
     },
     "better_if_diff_type": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "BetterIfDiffType"
     },
     "affected_by_prev_appeal": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "AffectedByPrevAppeal"
     },
     "improve_condition_prevent_nervousness": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "ImproveConditionPreventNervousness"
     },
     "better_with_good_condition": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "BetterWithGoodCondition"
     },
     "next_appeal_earlier": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "NextAppealEarlier"
     },
     "next_appeal_later": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "NextAppealLater"
     },
     "make_scrambling_turn_order_easier": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "MakeScramblingTurnOrderEasier"
     },
     "scramble_next_turn_order": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "ScrambleNextTurnOrder"
     },
     "excite_audience_in_any_contest": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 0
+      "jam": 0,
+      "fn": "ExciteAudienceInAnyContest"
     },
     "badly_startle_mons_with_good_appeals": {
       "type": "appeal",
       "appeal": 20,
-      "jam": 10
+      "jam": 10,
+      "fn": "BadlyStartleMonsWithGoodAppeals"
     },
     "better_when_audience_excited": {
       "type": "appeal",
       "appeal": 10,
-      "jam": 0
+      "jam": 0,
+      "fn": "BetterWhenAudienceExcited"
     },
     "dont_excite_audience": {
       "type": "appeal",
       "appeal": 30,
-      "jam": 0
+      "jam": 0,
+      "fn": "DontExciteAudience"
     }
   },
   "opponents": [

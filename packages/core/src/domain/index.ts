@@ -20,6 +20,7 @@ export * from './easychat/TrendyPhrase';
 export * from './tv/TvShow';
 export * from './pokeblock/Pokeblock';
 export * from './blender/BerryBlender';
+export * from './contest/ContestEngine';
 export * from './tv/Interviewers';
 export * from './decoration/Decoration';
 export * from './decoration/Decorating';

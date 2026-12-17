@@ -29,13 +29,15 @@ export const contestExtractor: Extractor = {
 
     // gContestEffects (contest_moves.h).
     const effectTypes = ['appeal', 'avoid_startle', 'startle_mon', 'startle_mons', 'worsen', 'special_appeal', 'turn_order'];
-    const effects: Record<string, { type: string; appeal: number; jam: number }> = {};
+    const effects: Record<string, { type: string; appeal: number; jam: number; fn: string }> = {};
     for (const entry of designatedEntries(source.readPreprocessed('src/data/contest_moves.h'), 'CONTEST_EFFECT_[A-Z0-9_]+')) {
       const f = parseFields(entry.body);
       effects[constToId(entry.key, 'CONTEST_EFFECT_')] = {
         type: effectTypes[num(f.get('effectType'))] ?? 'unknown',
         appeal: num(f.get('appeal')),
         jam: num(f.get('jam')),
+        // La función del efecto (varios efectos comparten función con distinta interferencia).
+        fn: (f.get('function') ?? '').trim().replace(/^ContestEffect_/, ''),
       };
     }
 
