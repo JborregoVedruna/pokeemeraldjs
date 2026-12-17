@@ -196,6 +196,21 @@ export class ContestGame {
     return m ? this.data.effect(m.effect) : undefined;
   }
 
+  /** Para la IA: el turno (eContestAppealResults.turnOrder) de un participante y los datos de un movimiento. */
+  appealTurnOf(i: number): number {
+    return this.results.turnOrder[i] ?? 0;
+  }
+  moveInfo(move: string | null): ContestMoveInfo | undefined {
+    return this.info(move);
+  }
+  moveEffect(move: string | null): ContestEffectInfo | undefined {
+    return this.effectOf(move);
+  }
+  /** IsContestantAllowedToCombo. */
+  canCombo(i: number): boolean {
+    return this.allowedToCombo(i);
+  }
+
   canUseTurn(i: number): boolean {
     const s = this.status[i]!;
     return s.numTurnsSkipped === 0 && !s.noMoreTurns;

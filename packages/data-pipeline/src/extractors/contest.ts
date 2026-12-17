@@ -93,8 +93,42 @@ export const contestExtractor: Extractor = {
       };
     });
 
+    // La IA de los rivales (data/contest_ai_scripts.s): la tabla por bit de CONTEST_AI_* y cada etiqueta con sus
+    // comandos. Los argumentos quedan como números, ids (efectos, tipos de efecto, categorías en minúsculas sin
+    // prefijo), turnos (MON_1 = 0…) o etiquetas.
+    const aiText = source.read('data/contest_ai_scripts.s').replace(/\r/g, '');
+    const table = [...(/gContestAI_ScriptsTable::\s*\n([\s\S]*?)\n\s*\n/.exec(aiText)?.[1] ?? '').matchAll(/\.4byte\s+(\w+)/g)].map((m) => m[1] ?? '');
+    // Lista plana (las etiquetas siguen en la de abajo si no acaban en `end`) y el índice de cada etiqueta.
+    const commands: { op: string; args: (string | number)[] }[] = [];
+    const labels: Record<string, number> = {};
+    const arg = (raw: string): string | number => {
+      const a = raw.trim();
+      if (/^[+-]?\d+$/.test(a)) return Number(a);
+      if (/^MON_\d$/.test(a)) return Number(a.slice(4)) - 1;
+      if (a.startsWith('CONTEST_EFFECT_TYPE_')) return constToId(a, 'CONTEST_EFFECT_TYPE_');
+      if (a.startsWith('CONTEST_EFFECT_')) return constToId(a, 'CONTEST_EFFECT_');
+      if (a.startsWith('CONTEST_CATEGORY_')) return constToId(a, 'CONTEST_CATEGORY_');
+      if (/^[A-Z_][A-Z0-9_]*$/.test(a)) {
+        try {
+          return source.number(a);
+        } catch {
+          return a;
+        }
+      }
+      return a;
+    };
+    for (const line of aiText.split('\n')) {
+      const label = /^(\w+)::?\s*$/.exec(line);
+      if (label) {
+        labels[label[1] ?? ''] = commands.length;
+        continue;
+      }
+      const cmd = /^\s+([a-z_]+)(?:\s+(.*?))?\s*(?:@.*)?$/.exec(line);
+      if (!cmd || cmd[1] === 'enum' || cmd[1] === 'enum_start' || cmd[1] === 'align' || Object.keys(labels).length === 0) continue;
+      commands.push({ op: cmd[1] ?? '', args: cmd[2] ? cmd[2].split(',').map(arg) : [] });
+    }
     const out = join(ctx.dataDir, 'contest.json');
-    writeJson(out, { effects, opponents, defaultWinners: winners });
+    writeJson(out, { effects, opponents, defaultWinners: winners, ai: { table, labels, commands } });
     return { name: 'contest', outputs: [out], count: opponents.length, warnings };
   },
 };

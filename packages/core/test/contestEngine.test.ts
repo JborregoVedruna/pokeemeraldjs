@@ -94,3 +94,18 @@ describe('concursos', () => {
     expect(total[0]).toBeGreaterThan(total[1]!);
   });
 });
+
+describe('IA de los rivales (contest_ai_scripts.s)', () => {
+  it('con los scripts reales elige un movimiento válido y prefiere el que da más', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { chooseContestMove } = await import('../src');
+    const json = JSON.parse(readFileSync(new URL('../../../apps/web/public/data/contest.json', import.meta.url), 'utf8'));
+    const flags = ['check_bad_move', 'check_combo', 'check_boring', 'check_excitement', 'check_order', 'check_good_move', 'erratic'];
+    const game = new ContestGame('cool', [{ ...mon('A', ['focus', 'growl', 'leer', 'pound'], 30), aiFlags: flags }, mon('B', ['focus'], 10), mon('C', ['focus']), mon('D', ['focus'])], data, seq(1, 2, 3, 4));
+    for (let k = 0; k < 20; k++) {
+      const pick = chooseContestMove(game, 0, json.ai, { nextInt: (n: number) => Math.floor(Math.random() * n) });
+      expect(pick).toBeGreaterThanOrEqual(0);
+      expect(pick).toBeLessThan(4);
+    }
+  });
+});

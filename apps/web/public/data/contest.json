@@ -3926,5 +3926,3908 @@
       "trainerName": "OMAR",
       "rank": "normal"
     }
-  ]
+  ],
+  "ai": {
+    "table": [
+      "AI_CheckBadMove",
+      "AI_CheckCombo",
+      "AI_CheckBoring",
+      "AI_CheckExcitement",
+      "AI_CheckOrder",
+      "AI_CheckGoodMove",
+      "AI_Erratic",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing",
+      "AI_Nothing"
+    ],
+    "labels": {
+      "gContestAI_ScriptsTable": 0,
+      "AI_CheckTiming": 0,
+      "AI_CheckTiming_SkipCondition": 3,
+      "AI_CheckTiming_TryStartle": 5,
+      "AI_CheckTiming_End": 9,
+      "AI_AvoidStartle": 10,
+      "AI_AvoidStartle_1stAppeal": 16,
+      "AI_AvoidStartle_EncourageIfAvoidMove": 21,
+      "AI_AvoidStartle_EncourageIfAvoidMove2": 23,
+      "AI_AvoidStartle_EncourageIfAvoidMove3": 25,
+      "AI_AvoidStartle_2ndAppeal": 27,
+      "AI_AvoidStartle_3rdAppeal": 32,
+      "AI_AvoidStartle_4thAppeal": 37,
+      "AI_AvoidStartle_LastAppeal": 42,
+      "AI_AvoidStartle_Encourage": 47,
+      "AI_AvoidStartle_End": 49,
+      "AI_PreferMostAppealingMove": 50,
+      "AI_PreferMostAppealingMove_Encourage": 52,
+      "AI_CheckBoring": 54,
+      "AI_CheckBoring_1stRepeat": 60,
+      "AI_CheckBoring_2ndRepeat": 62,
+      "AI_CheckBoring_3rdRepeat": 64,
+      "AI_CheckBoring_4thRepeat": 66,
+      "AI_CheckBoring_NotBoring": 68,
+      "AI_CheckExcitement": 69,
+      "AI_CheckExcitement_Negative": 73,
+      "AI_CheckExcitement_Negative_1AwayFromMax": 78,
+      "AI_CheckExcitement_Negative_1AwayFromMax_Not1stUp": 82,
+      "AI_CheckExcitement_Negative_2AwayFromMax": 85,
+      "AI_CheckExcitement_Negative_2AwayFromMax_LastAppeal": 90,
+      "AI_CheckExcitement_Negative_2AwayFromMax_Not1stUp": 92,
+      "AI_CheckExcitement_Neutral": 95,
+      "AI_CheckExcitement_Positive": 98,
+      "AI_CheckExcitement_Positive_Not1stUpForMax": 103,
+      "AI_CheckExcitement_Positive_Repeat": 106,
+      "AI_CheckExcitement_End": 111,
+      "AI_CheckCombo": 112,
+      "AI_CheckCombo_CheckStarter": 116,
+      "AI_CheckCombo_CheckFinisherWithoutStarter": 123,
+      "AI_CheckCombo_WouldFinish": 126,
+      "AI_CheckCombo_Starter1stUp": 128,
+      "AI_CheckCombo_Starter2ndUp": 132,
+      "AI_CheckCombo_Starter3rdUp": 136,
+      "AI_CheckCombo_StarterLast": 140,
+      "AI_CheckCombo_StarterOnLastAppeal": 143,
+      "AI_CheckCombo_End": 146,
+      "AI_CheckGoodMove": 147,
+      "AI_CGM_BetterWithGoodCondition": 162,
+      "AI_CGM_BetterWithGoodCondition_3": 167,
+      "AI_CGM_BetterWithGoodCondition_2": 169,
+      "AI_CGM_BetterWithGoodCondition_1": 172,
+      "AI_CGM_BetterWithGoodCondition_0": 175,
+      "AI_CGM_NextAppealEarlier": 177,
+      "AI_CGM_NextAppealLater": 181,
+      "AI_CGM_RepetitionNotBoring": 185,
+      "AI_CGM_Unused": 189,
+      "AI_CGM_Unused_LastAppeal": 193,
+      "AI_CGM_Unused_Discourage": 196,
+      "AI_CGM_ImproveCondition": 198,
+      "AI_CGM_ImproveCondition_AtMax": 203,
+      "AI_CGM_ImproveCondition_CheckAppealNum": 205,
+      "AI_CGM_ImproveCondition_FirstAppeal": 211,
+      "AI_CGM_ImproveCondition_LastAppeal": 214,
+      "AI_CGM_DontExciteAudience": 216,
+      "AI_CGM_DontExciteAudience_EarlyTurn": 224,
+      "AI_CGM_AppealAsGoodAsPrevOnes": 227,
+      "AI_CGM_AppealAsGoodAsPrevOnes_2ndUp": 231,
+      "AI_CGM_AppealAsGoodAsPrevOnes_3rdUp": 233,
+      "AI_CGM_AppealAsGoodAsPrevOnes_Last": 235,
+      "AI_CGM_AppealAsGoodAsPrevOne": 237,
+      "AI_CGM_AppealAsGoodAsPrevOne_1stUp": 242,
+      "AI_CGM_AppealAsGoodAsPrevOne_2ndUp": 244,
+      "AI_CGM_AppealAsGoodAsPrevOne_3rdUp": 247,
+      "AI_CGM_AppealAsGoodAsPrevOne_3rdUp_CheckMon2": 251,
+      "AI_CGM_AppealAsGoodAsPrevOne_Last": 254,
+      "AI_CGM_AppealAsGoodAsPrevOne_Last_CheckMon2": 258,
+      "AI_CGM_AppealAsGoodAsPrevOne_Last_CheckMon3": 262,
+      "AI_CGM_BetterWhenAudienceExcited": 265,
+      "AI_CGM_BetterWhenAudienceExcited_1stUp": 268,
+      "AI_CGM_BetterWhenAudienceExcited_1stAppeal": 273,
+      "AI_CGM_BetterWhenAudienceExcited_1AwayFromMax": 276,
+      "AI_CGM_BetterWhenAudienceExcited_2AwayFromMax": 279,
+      "AI_CGM_BetterWhenAudienceExcited_Not1stUp": 282,
+      "AI_CGM_WorsenConditionOfPrevMons": 285,
+      "AI_CGM_WorsenConditionOfPrevMons_CheckMon1": 288,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon1Has1Star": 294,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon1Has2Stars": 298,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon1Has3Stars": 302,
+      "AI_CGM_WorsenConditionOfPrevMons_TryCheckMon2": 306,
+      "AI_CGM_WorsenConditionOfPrevMons_CheckMon2": 308,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon2Has1Star": 314,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon2Has2Stars": 318,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon2Has3Stars": 322,
+      "AI_CGM_WorsenConditionOfPrevMons_TryCheckMon3": 326,
+      "AI_CGM_WorsenConditionOfPrevMons_CheckMon3": 328,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon3Has1Star": 334,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon3Has2Stars": 337,
+      "AI_CGM_WorsenConditionOfPrevMons_Mon3Has3Stars": 340,
+      "AI_CGM_WorsenConditionOfPrevMons_end": 343,
+      "AI_CGM_TargetMonWithJudgesAttention": 344,
+      "AI_CGM_TargetMonWithJudgesAttention_CheckMon1": 347,
+      "AI_CGM_TargetMonWithJudgesAttention_CheckMon2": 355,
+      "AI_CGM_TargetMonWithJudgesAttention_CheckMon3": 364,
+      "AI_CGM_MakeFollowingMonsNervous": 373,
+      "AI_CGM_MakeFollowingMonsNervous_CheckMon4": 376,
+      "AI_CGM_MakeFollowingMonsNervous_CheckMon3": 382,
+      "AI_CGM_MakeFollowingMonsNervous_CheckMon2": 389,
+      "AI_CGM_JamsOthersButMissOneTurn": 396,
+      "AI_CGM_JamsOthersButMissOneTurn_LastAppeal": 399,
+      "AI_CGM_JamsOthersButMissOneTurn_TurnOrder": 402,
+      "AI_CGM_JamsOthersButMissOneTurn_1stUp": 407,
+      "AI_CGM_JamsOthersButMissOneTurn_2ndUp": 409,
+      "AI_CGM_JamsOthersButMissOneTurn_3rdUp": 412,
+      "AI_CGM_JamsOthersButMissOneTurn_Last": 415,
+      "AI_CGM_End": 418,
+      "AI_Erratic": 419,
+      "AI_Erratic_CuteSmartTough": 423,
+      "AI_Erratic_End": 426,
+      "AI_CheckBadMove": 427,
+      "AI_CBM_DependsOnPrevMon": 461,
+      "AI_CBM_DependsOnPrevMon_1stUp": 466,
+      "AI_CBM_DependsOnPrevMon_2ndUp": 468,
+      "AI_CBM_DependsOnPrevMon_3rdUp": 471,
+      "AI_CBM_DependsOnPrevMon_Last": 474,
+      "AI_CBM_DependsOnPrevMons": 477,
+      "AI_CBM_DependsOnPrevMons_1stUp": 482,
+      "AI_CBM_DependsOnPrevMons_2ndUp": 484,
+      "AI_CBM_DependsOnPrevMons_3rdUp": 487,
+      "AI_CBM_DependsOnPrevMons_Last": 491,
+      "AI_CBM_DependsOnNextMon": 496,
+      "AI_CBM_DependsOnNextMon_1stUp": 501,
+      "AI_CBM_DependsOnNextMon_2ndUp": 504,
+      "AI_CBM_DependsOnNextMon_3rdUp": 507,
+      "AI_CBM_DependsOnNextMons": 510,
+      "AI_CBM_DependsOnNextMons_1stUp": 515,
+      "AI_CBM_DependsOnNextMons_2ndUp": 520,
+      "AI_CBM_DependsOnNextMons_3rdUp": 524,
+      "AI_CBM_ImproveCondition": 527,
+      "AI_CBM_AvoidStartle": 530,
+      "AI_CBM_AvoidStartle_1stUp": 535,
+      "AI_CBM_AvoidStartle_2ndUp": 540,
+      "AI_CBM_AvoidStartle_3rdUp": 544,
+      "AI_CBM_NoMoreMoves": 547,
+      "AI_CBM_NoMoreMoves_1stAppeal": 553,
+      "AI_CBM_NoMoreMoves_2ndAppeal": 556,
+      "AI_CBM_NoMoreMoves_3rdAppeal": 559,
+      "AI_CBM_NoMoreMoves_4thAppeal": 562,
+      "AI_CBM_NoMoreMoves_LastAppeal": 565,
+      "AI_CBM_End": 568,
+      "AI_CheckOrder": 569,
+      "AI_CheckOrder_1stUp": 574,
+      "AI_CheckOrder_1stUp_Encourage": 578,
+      "AI_CheckOrder_1stUp_Discourage": 580,
+      "AI_CheckOrder_1stUp_RandomEncourage": 582,
+      "AI_CheckOrder_2ndUp": 585,
+      "AI_CheckOrder_2ndUp_Discourage": 588,
+      "AI_CheckOrder_2ndUp_RandomEncourage": 590,
+      "AI_CheckOrder_3rdUp": 593,
+      "AI_CheckOrder_3rdUp_Encourage": 597,
+      "AI_CheckOrder_Last": 599,
+      "AI_CheckOrder_Last_StronglyEncourage": 607,
+      "AI_CheckOrder_Last_Discourage": 609,
+      "AI_CheckOrder_Last_RandomEncourage": 611,
+      "AI_CheckOrder_Last_Encourage": 614,
+      "AI_Nothing": 616
+    },
+    "commands": [
+      {
+        "op": "if_appeal_num_not_eq",
+        "args": [
+          0,
+          "AI_CheckTiming_SkipCondition"
+        ]
+      },
+      {
+        "op": "if_effect_not_eq",
+        "args": [
+          "improve_condition_prevent_nervousness",
+          "AI_CheckTiming_SkipCondition"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "call",
+        "args": [
+          "AI_CheckTiming_TryStartle"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          1,
+          "AI_CheckTiming_End"
+        ]
+      },
+      {
+        "op": "if_effect_type_not_eq",
+        "args": [
+          "startle_mon",
+          "AI_CheckTiming_End"
+        ]
+      },
+      {
+        "op": "if_effect_type_not_eq",
+        "args": [
+          "startle_mons",
+          "AI_CheckTiming_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          0,
+          "AI_AvoidStartle_1stAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          1,
+          "AI_AvoidStartle_2ndAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          2,
+          "AI_AvoidStartle_3rdAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          3,
+          "AI_AvoidStartle_4thAppeal"
+        ]
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_AvoidStartle_LastAppeal"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          1,
+          "AI_AvoidStartle_EncourageIfAvoidMove2"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          2,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          3,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_type_eq",
+        "args": [
+          "avoid_startle",
+          "AI_AvoidStartle_Encourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_type_eq",
+        "args": [
+          "avoid_startle",
+          "AI_AvoidStartle_Encourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_type_eq",
+        "args": [
+          "avoid_startle",
+          "AI_AvoidStartle_Encourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          1,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          2,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          3,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          1,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          2,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          3,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          1,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          2,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          3,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          1,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          2,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          3,
+          "AI_AvoidStartle_EncourageIfAvoidMove"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_most_appealing_move",
+        "args": [
+          "AI_PreferMostAppealingMove_Encourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "repetition_not_boring",
+          "AI_CheckBoring_NotBoring"
+        ]
+      },
+      {
+        "op": "if_move_used_count_eq",
+        "args": [
+          1,
+          "AI_CheckBoring_1stRepeat"
+        ]
+      },
+      {
+        "op": "if_move_used_count_eq",
+        "args": [
+          2,
+          "AI_CheckBoring_2ndRepeat"
+        ]
+      },
+      {
+        "op": "if_move_used_count_eq",
+        "args": [
+          3,
+          "AI_CheckBoring_3rdRepeat"
+        ]
+      },
+      {
+        "op": "if_move_used_count_eq",
+        "args": [
+          4,
+          "AI_CheckBoring_4thRepeat"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -25
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_move_excitement_less_than",
+        "args": [
+          0,
+          "AI_CheckExcitement_Negative"
+        ]
+      },
+      {
+        "op": "if_move_excitement_eq",
+        "args": [
+          0,
+          "AI_CheckExcitement_Neutral"
+        ]
+      },
+      {
+        "op": "if_move_excitement_eq",
+        "args": [
+          1,
+          "AI_CheckExcitement_Positive"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_excitement_eq",
+        "args": [
+          4,
+          "AI_CheckExcitement_Negative_1AwayFromMax"
+        ]
+      },
+      {
+        "op": "if_excitement_eq",
+        "args": [
+          3,
+          "AI_CheckExcitement_Negative_2AwayFromMax"
+        ]
+      },
+      {
+        "op": "if_user_has_exciting_move",
+        "args": [
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_CheckExcitement_Negative_1AwayFromMax_Not1stUp"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          51,
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          127,
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_CheckExcitement_Negative_2AwayFromMax_Not1stUp"
+        ]
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CheckExcitement_Negative_2AwayFromMax_LastAppeal"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          51,
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          127,
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          127,
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_move_used_count_more_than",
+        "args": [
+          0,
+          "AI_CheckExcitement_Positive_Repeat"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_CheckExcitement_Positive_Not1stUpForMax"
+        ]
+      },
+      {
+        "op": "if_excitement_not_eq",
+        "args": [
+          4,
+          "AI_CheckExcitement_Positive_Not1stUpForMax"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          30
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          100,
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_not_eq",
+        "args": [
+          "repetition_not_boring",
+          "AI_CheckExcitement_End"
+        ]
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          0,
+          "AI_CheckExcitement_Positive_Not1stUpForMax"
+        ]
+      },
+      {
+        "op": "if_excitement_not_eq",
+        "args": [
+          4,
+          "AI_CheckExcitement_Positive_Not1stUpForMax"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          30
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_would_finish_combo",
+        "args": [
+          "AI_CheckCombo_WouldFinish"
+        ]
+      },
+      {
+        "op": "call",
+        "args": [
+          "AI_CheckCombo_CheckStarter"
+        ]
+      },
+      {
+        "op": "call",
+        "args": [
+          "AI_CheckCombo_CheckFinisherWithoutStarter"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_move_used_count_not_eq",
+        "args": [
+          0,
+          "AI_CheckCombo_End"
+        ]
+      },
+      {
+        "op": "if_not_combo_starter",
+        "args": [
+          "AI_CheckCombo_End"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CheckCombo_Starter1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CheckCombo_Starter2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CheckCombo_Starter3rdUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CheckCombo_StarterLast"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_not_combo_finisher",
+        "args": [
+          "AI_CheckCombo_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          25
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CheckCombo_StarterOnLastAppeal"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          150,
+          "AI_CheckCombo_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CheckCombo_StarterOnLastAppeal"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CheckCombo_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CheckCombo_StarterOnLastAppeal"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          50,
+          "AI_CheckCombo_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CheckCombo_StarterOnLastAppeal"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CheckCombo_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_with_good_condition",
+          "AI_CGM_BetterWithGoodCondition"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "next_appeal_earlier",
+          "AI_CGM_NextAppealEarlier"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "next_appeal_later",
+          "AI_CGM_NextAppealLater"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "repetition_not_boring",
+          "AI_CGM_RepetitionNotBoring"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "improve_condition_prevent_nervousness",
+          "AI_CGM_ImproveCondition"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "dont_excite_audience",
+          "AI_CGM_DontExciteAudience"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "appeal_as_good_as_prev_ones",
+          "AI_CGM_AppealAsGoodAsPrevOnes"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "appeal_as_good_as_prev_one",
+          "AI_CGM_AppealAsGoodAsPrevOne"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_when_audience_excited",
+          "AI_CGM_BetterWhenAudienceExcited"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "worsen_condition_of_prev_mons",
+          "AI_CGM_WorsenConditionOfPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "shift_judge_attention",
+          "AI_CGM_TargetMonWithJudgesAttention"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mon_with_judges_attention",
+          "AI_CGM_TargetMonWithJudgesAttention"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "make_following_mons_nervous",
+          "AI_CGM_MakeFollowingMonsNervous"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "jams_others_but_miss_one_turn",
+          "AI_CGM_JamsOthersButMissOneTurn"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_condition_eq",
+        "args": [
+          3,
+          "AI_CGM_BetterWithGoodCondition_3"
+        ]
+      },
+      {
+        "op": "if_user_condition_eq",
+        "args": [
+          2,
+          "AI_CGM_BetterWithGoodCondition_2"
+        ]
+      },
+      {
+        "op": "if_user_condition_eq",
+        "args": [
+          1,
+          "AI_CGM_BetterWithGoodCondition_1"
+        ]
+      },
+      {
+        "op": "if_user_condition_eq",
+        "args": [
+          0,
+          "AI_CGM_BetterWithGoodCondition_0"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_doesnt_have_move",
+        "args": [
+          "better_if_first",
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          50,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_doesnt_have_move",
+        "args": [
+          "better_if_last",
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          50,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_not_eq",
+        "args": [
+          3,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          50,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CGM_Unused_LastAppeal"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          220,
+          "AI_CGM_Unused_Discourage"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          20,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_doesnt_have_move",
+        "args": [
+          "better_with_good_condition",
+          "AI_CGM_ImproveCondition_CheckAppealNum"
+        ]
+      },
+      {
+        "op": "if_user_condition_eq",
+        "args": [
+          3,
+          "AI_CGM_ImproveCondition_AtMax"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          50,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CGM_ImproveCondition_LastAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          0,
+          "AI_CGM_ImproveCondition_FirstAppeal"
+        ]
+      },
+      {
+        "op": "if_move_used_count_eq",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          100,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_move_used_count_eq",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CGM_DontExciteAudience_EarlyTurn"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CGM_DontExciteAudience_EarlyTurn"
+        ]
+      },
+      {
+        "op": "if_not_last_appeal",
+        "args": [
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_user_has_exciting_move",
+        "args": [
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_excitement_less_than",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          127,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CGM_AppealAsGoodAsPrevOnes_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CGM_AppealAsGoodAsPrevOnes_3rdUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CGM_AppealAsGoodAsPrevOnes_Last"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CGM_AppealAsGoodAsPrevOne_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CGM_AppealAsGoodAsPrevOne_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CGM_AppealAsGoodAsPrevOne_3rdUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CGM_AppealAsGoodAsPrevOne_Last"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          0,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          0,
+          "AI_CGM_AppealAsGoodAsPrevOne_3rdUp_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_AppealAsGoodAsPrevOne_3rdUp_CheckMon2"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          0,
+          "AI_CGM_AppealAsGoodAsPrevOne_Last_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_AppealAsGoodAsPrevOne_Last_CheckMon2"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          1,
+          "AI_CGM_AppealAsGoodAsPrevOne_Last_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_AppealAsGoodAsPrevOne_Last_CheckMon3"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          2,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CGM_BetterWhenAudienceExcited_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          0,
+          "AI_CGM_BetterWhenAudienceExcited_Not1stUp"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          0,
+          "AI_CGM_BetterWhenAudienceExcited_1stAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_not_eq",
+        "args": [
+          0,
+          "AI_CGM_BetterWhenAudienceExcited_1stAppeal"
+        ]
+      },
+      {
+        "op": "if_excitement_eq",
+        "args": [
+          4,
+          "AI_CGM_BetterWhenAudienceExcited_1AwayFromMax"
+        ]
+      },
+      {
+        "op": "if_excitement_eq",
+        "args": [
+          3,
+          "AI_CGM_BetterWhenAudienceExcited_2AwayFromMax"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          178,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon1"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          0,
+          "AI_CGM_WorsenConditionOfPrevMons_TryCheckMon2"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          0,
+          0,
+          "AI_CGM_WorsenConditionOfPrevMons_TryCheckMon2"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          0,
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon1Has1Star"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          0,
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon1Has2Stars"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          0,
+          3,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon1Has3Stars"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon2"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon2"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon2"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon2"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_TryCheckMon3"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          1,
+          0,
+          "AI_CGM_WorsenConditionOfPrevMons_TryCheckMon3"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          1,
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon2Has1Star"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          1,
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon2Has2Stars"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          1,
+          3,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon2Has3Stars"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon3"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon3"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon3"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_more_than",
+        "args": [
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_CheckMon3"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_end"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          2,
+          0,
+          "AI_CGM_WorsenConditionOfPrevMons_end"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          2,
+          1,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon3Has1Star"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          2,
+          2,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon3Has2Stars"
+        ]
+      },
+      {
+        "op": "if_condition_eq",
+        "args": [
+          2,
+          3,
+          "AI_CGM_WorsenConditionOfPrevMons_Mon3Has3Stars"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon1"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          0,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon2"
+        ]
+      },
+      {
+        "op": "if_not_used_combo_starter",
+        "args": [
+          0,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon2"
+        ]
+      },
+      {
+        "op": "if_used_combo_starter",
+        "args": [
+          0,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon2"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          2
+        ]
+      },
+      {
+        "op": "if_not_completed_combo",
+        "args": [
+          0,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          8
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          1,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon3"
+        ]
+      },
+      {
+        "op": "if_not_used_combo_starter",
+        "args": [
+          1,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon3"
+        ]
+      },
+      {
+        "op": "if_used_combo_starter",
+        "args": [
+          1,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon3"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          2
+        ]
+      },
+      {
+        "op": "if_not_completed_combo",
+        "args": [
+          1,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          8
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          2,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_not_used_combo_starter",
+        "args": [
+          2,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_used_combo_starter",
+        "args": [
+          2,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          2
+        ]
+      },
+      {
+        "op": "if_not_completed_combo",
+        "args": [
+          2,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          8
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_MakeFollowingMonsNervous_CheckMon4"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          3,
+          "AI_CGM_MakeFollowingMonsNervous_CheckMon3"
+        ]
+      },
+      {
+        "op": "if_not_used_combo_starter",
+        "args": [
+          3,
+          "AI_CGM_MakeFollowingMonsNervous_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          2,
+          "AI_CGM_MakeFollowingMonsNervous_CheckMon2"
+        ]
+      },
+      {
+        "op": "if_not_used_combo_starter",
+        "args": [
+          2,
+          "AI_CGM_MakeFollowingMonsNervous_CheckMon2"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_TargetMonWithJudgesAttention_CheckMon3"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_cannot_participate",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "if_not_used_combo_starter",
+        "args": [
+          1,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CGM_JamsOthersButMissOneTurn_LastAppeal"
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_JamsOthersButMissOneTurn_TurnOrder"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "goto",
+        "args": [
+          "AI_CGM_JamsOthersButMissOneTurn_TurnOrder"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CGM_JamsOthersButMissOneTurn_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CGM_JamsOthersButMissOneTurn_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CGM_JamsOthersButMissOneTurn_3rdUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CGM_JamsOthersButMissOneTurn_Last"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CGM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_contest_type_eq",
+        "args": [
+          "cute",
+          "AI_Erratic_CuteSmartTough"
+        ]
+      },
+      {
+        "op": "if_contest_type_eq",
+        "args": [
+          "smart",
+          "AI_Erratic_CuteSmartTough"
+        ]
+      },
+      {
+        "op": "if_contest_type_eq",
+        "args": [
+          "tough",
+          "AI_Erratic_CuteSmartTough"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_Erratic_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_front_mon",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_prev_mon",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "badly_startle_front_mon",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_prev_mon_2",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "appeal_as_good_as_prev_one",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_if_same_type",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_if_diff_type",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "affected_by_prev_appeal",
+          "AI_CBM_DependsOnPrevMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "slightly_startle_prev_mons",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_prev_mons",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "badly_startle_prev_mons",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_prev_mons_2",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mon_with_judges_attention",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "shift_judge_attention",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "jams_others_but_miss_one_turn",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mons_same_type_appeal",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "badly_startle_mons_with_good_appeals",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mons_cool_appeal",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mons_beauty_appeal",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mons_cute_appeal",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mons_smart_appeal",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "startle_mons_tough_appeal",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "badly_startles_mons_in_good_condition",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "worsen_condition_of_prev_mons",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "appeal_as_good_as_prev_ones",
+          "AI_CBM_DependsOnPrevMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "make_following_mon_nervous",
+          "AI_CBM_DependsOnNextMon"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "make_following_mons_nervous",
+          "AI_CBM_DependsOnNextMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "dont_excite_audience",
+          "AI_CBM_DependsOnNextMons"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "improve_condition_prevent_nervousness",
+          "AI_CBM_ImproveCondition"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "avoid_startle_once",
+          "AI_CBM_AvoidStartle"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "avoid_startle",
+          "AI_CBM_AvoidStartle"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "avoid_startle_slightly",
+          "AI_CBM_AvoidStartle"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "great_appeal_but_no_more_moves",
+          "AI_CBM_NoMoreMoves"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CBM_DependsOnPrevMon_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CBM_DependsOnPrevMon_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CBM_DependsOnPrevMon_3rdUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CBM_DependsOnPrevMon_Last"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          0,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          1,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          2,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CBM_DependsOnPrevMons_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CBM_DependsOnPrevMons_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CBM_DependsOnPrevMons_3rdUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CBM_DependsOnPrevMons_Last"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          0,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          0,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          1,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          0,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          1,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          2,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CBM_DependsOnNextMon_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CBM_DependsOnNextMon_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CBM_DependsOnNextMon_3rdUp"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          1,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          2,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CBM_DependsOnNextMons_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CBM_DependsOnNextMons_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CBM_DependsOnNextMons_3rdUp"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          1,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          2,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          2,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_condition_less_than",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CBM_AvoidStartle_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CBM_AvoidStartle_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CBM_AvoidStartle_3rdUp"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          1,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          2,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          2,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_can_participate",
+        "args": [
+          3,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          0,
+          "AI_CBM_NoMoreMoves_1stAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          1,
+          "AI_CBM_NoMoreMoves_2ndAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          2,
+          "AI_CBM_NoMoreMoves_3rdAppeal"
+        ]
+      },
+      {
+        "op": "if_appeal_num_eq",
+        "args": [
+          3,
+          "AI_CBM_NoMoreMoves_4thAppeal"
+        ]
+      },
+      {
+        "op": "if_last_appeal",
+        "args": [
+          "AI_CBM_NoMoreMoves_LastAppeal"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          20,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          40,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          60,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          80,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          20,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          20
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          0,
+          "AI_CheckOrder_1stUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          1,
+          "AI_CheckOrder_2ndUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          2,
+          "AI_CheckOrder_3rdUp"
+        ]
+      },
+      {
+        "op": "if_user_order_eq",
+        "args": [
+          3,
+          "AI_CheckOrder_Last"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_if_first",
+          "AI_CheckOrder_1stUp_Encourage"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_when_later",
+          "AI_CheckOrder_1stUp_Discourage"
+        ]
+      },
+      {
+        "op": "if_effect_type_eq",
+        "args": [
+          "avoid_startle",
+          "AI_CheckOrder_1stUp_RandomEncourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          100,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_when_later",
+          "AI_CheckOrder_2ndUp_Discourage"
+        ]
+      },
+      {
+        "op": "if_effect_type_eq",
+        "args": [
+          "avoid_startle",
+          "AI_CheckOrder_2ndUp_RandomEncourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_when_later",
+          "AI_CheckOrder_3rdUp_Encourage"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "appeal_as_good_as_prev_ones",
+          "AI_CheckOrder_3rdUp_Encourage"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "user_more_easily_startled",
+          "AI_CheckOrder_3rdUp_Encourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_when_later",
+          "AI_CheckOrder_Last_StronglyEncourage"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "better_if_last",
+          "AI_CheckOrder_Last_StronglyEncourage"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "appeal_as_good_as_prev_ones",
+          "AI_CheckOrder_Last_StronglyEncourage"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "user_more_easily_startled",
+          "AI_CheckOrder_Last_StronglyEncourage"
+        ]
+      },
+      {
+        "op": "if_effect_eq",
+        "args": [
+          "jams_others_but_miss_one_turn",
+          "AI_CheckOrder_Last_Encourage"
+        ]
+      },
+      {
+        "op": "if_effect_type_eq",
+        "args": [
+          "avoid_startle",
+          "AI_CheckOrder_Last_Discourage"
+        ]
+      },
+      {
+        "op": "if_effect_type_eq",
+        "args": [
+          "startle_mons",
+          "AI_CheckOrder_Last_RandomEncourage"
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          15
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          -10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "if_random_less_than",
+        "args": [
+          125,
+          "AI_CBM_End"
+        ]
+      },
+      {
+        "op": "score",
+        "args": [
+          10
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "score",
+        "args": [
+          5
+        ]
+      },
+      {
+        "op": "end",
+        "args": []
+      },
+      {
+        "op": "end",
+        "args": []
+      }
+    ]
+  }
 }
