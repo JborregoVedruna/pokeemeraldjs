@@ -1,6 +1,8 @@
 import { chooseContestMove, type ContestJson } from '../../domain/contest/ContestAi';
 import { CONTEST_CATEGORIES, ContestGame, type ContestCategory, type Contestant, type ContestData, type ContestMoveInfo } from '../../domain/contest/ContestEngine';
+import { markSeen } from '../../domain/pokedex/Pokedex';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
+import { pokedexIds } from '../pokemon/pokedexIds';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
@@ -42,6 +44,8 @@ export interface ContestController {
   aiMoves(): Promise<(string | null)[]>;
   /** Al acabar las 5 rondas: la clasificación final. */
   finish(): void;
+  /** Task_SetSeenWinnerMon: al pulsar A en los resultados, los cuatro Pokémon quedan vistos en la Pokédex. */
+  markSeen(): Promise<void>;
 }
 
 /**
@@ -143,12 +147,18 @@ export class ContestService {
   controller(): ContestController | null {
     const entry = this.entry;
     if (!entry?.game) return null;
-    return { entry, game: entry.game, aiMoves: () => this.aiMoves(), finish: () => this.finish() };
+    return { entry, game: entry.game, aiMoves: () => this.aiMoves(), finish: () => this.finish(), markSeen: () => this.markSeen() };
   }
 
   /** CalculateFinalScores al acabar. */
   finish(): void {
     if (this.entry?.game) this.entry.standings = this.entry.game.finalStandings();
+  }
+
+  async markSeen(): Promise<void> {
+    const e = this.entry;
+    if (!e) return;
+    this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.repository, e.speciesIds));
   }
 
   /** GET_CONTEST_WINNER_ID. */

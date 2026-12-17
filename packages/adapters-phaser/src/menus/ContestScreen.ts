@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CONTESTANT_COUNT, text as tr, textPages, type AppealEvent, type ContestController, type ContestGame } from '@pokejs/core';
+import { BATTLE_ANIMS_KEY, loadMoveAnimation, playMoveAnimation, type BattleAnimData } from '../battle/MoveAnimation';
 import { measureText, wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BLACK, ScreenFade, everyFrame, wait, waitOrPress } from './screenFx';
@@ -32,10 +33,12 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     const sheet = (name: string, w: number, h: number): void => {
       if (!scene.textures.exists(`contest:${name}`)) scene.load.spritesheet(`contest:${name}`, ctx.asset(`${DIR}/${name}.png`), { frameWidth: w, frameHeight: h });
     };
+    if (!scene.cache.json.exists(BATTLE_ANIMS_KEY)) scene.load.json(BATTLE_ANIMS_KEY, ctx.asset('../data/battle_anims.json'));
     sheet('judge', 64, 64);
     sheet('judge_symbols', 16, 16);
-    sheet('slider_heart', 8, 8);
-    sheet('applause_meter', 8, 8);
+    sheet('hearts', 8, 8);
+    sheet('applause_meter', 8, 16);
+    sheet('applause', 64, 32);
   });
   const backKeys = entry.contestants.map((c) => {
     const species = ctx.catalog.species.get(c.species as never);
@@ -55,9 +58,26 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   // El juez (CreateJudgeSprite en 112,36) y su bocadillo (96,10).
   add(scene.add.image(112, 36, 'contest:judge', 0).setScrollFactor(0).setDepth(depth + 1));
   const bubble = add(scene.add.image(96, 10, 'contest:judge_symbols', 0).setScrollFactor(0).setDepth(depth + 3).setVisible(false));
-  // Medidor de aplausos: 5 casillas a la izquierda, arriba.
-  const meter = Array.from({ length: 5 }, (_, i) => add(scene.add.rectangle(6 + i * 8, 4, 6, 6, 0x303030).setOrigin(0).setScrollFactor(0).setDepth(depth + 3)));
-  const drawMeter = (level: number): void => meter.forEach((m, i) => m.setFillStyle(i < level ? 0xf85888 : 0x303030));
+  // Medidor de aplausos (CreateApplauseMeterSprite en 30,44; 64×32): entra desde la izquierda (x2 = -70) al
+  // empezar la ronda y cuando cambia el público; sus 5 casillas son las 17+i y 25+i del sprite.
+  const applause = add(scene.add.container(-2, 28).setScrollFactor(0).setDepth(depth + 3).setVisible(false));
+  applause.add(scene.add.image(0, 0, 'contest:applause', 0).setOrigin(0));
+  const cells = Array.from({ length: 5 }, (_, i) => scene.add.image(8 + i * 8, 16, 'contest:applause_meter', 0).setOrigin(0));
+  applause.add(cells);
+  const drawMeter = (level: number): void => cells.forEach((c, i) => c.setFrame(i < level ? 1 : 0));
+  const slideMeter = async (show: boolean): Promise<void> => {
+    if (show === applause.visible) return;
+    applause.setVisible(true).setX(show ? -72 : -2);
+    await new Promise<void>((resolve) => everyFrame(scene, () => {
+      applause.x += show ? 5 : -5;
+      const done = show ? applause.x >= -2 : applause.x <= -72;
+      if (done) {
+        applause.setX(show ? -2 : -72).setVisible(show);
+        resolve();
+      }
+      return done;
+    }));
+  };
 
   // Recuadros de los participantes.
   const boxes = entry.contestants.map((c) => {
@@ -68,12 +88,20 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     const stars = add(new GbaText(scene, 240 - 26, 0, '', { font: 'small', colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 3));
     return { name, trainer, hearts, stars, value: 0 };
   });
+  // El recuadro del jugador va en verde (el 4.º de interface.bin) y los demás en amarillo (el 1.º): se copian
+  // encima cuando el orden cambia.
+  const playerBox = add(scene.add.image(0, 0, textureKey(`${DIR}/interface.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth + 2).setCrop(BOX_X, 3 * BOX_H, 240 - BOX_X, BOX_H));
+  const yellowBox = add(scene.add.image(0, 0, textureKey(`${DIR}/interface.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth + 2).setCrop(BOX_X, 0, 240 - BOX_X, BOX_H));
+  const playerIndex = entry.contestants.findIndex((c) => c.isPlayer);
   const placeBoxes = (): void => {
+    const order = game.turnOrder[playerIndex] ?? 3;
+    playerBox.setY((order - 3) * BOX_H);
+    yellowBox.setY(3 * BOX_H).setVisible(order !== 3);
     boxes.forEach((b, i) => {
       const y = (game.turnOrder[i] ?? i) * BOX_H;
       b.name.setY(y + 2);
       b.trainer.setY(y + 2);
-      b.hearts.setY(y + 20);
+      b.hearts.setY(y + 16);
       b.stars.setY(y + 30);
     });
   };
@@ -83,11 +111,11 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     if (!box) return;
     box.value = value;
     box.hearts.removeAll(true);
+    // Casillas en x = 22 + n de la fila turno*5 + 2 (8 por línea, la segunda debajo); rojo o negro con la paleta
+    // del participante (hearts.png: una fila por participante).
     const n = Math.max(-16, Math.min(16, Math.trunc(value / 10)));
-    for (let k = 0; k < Math.min(11, Math.abs(n)); k++) {
-      const h = scene.add.image(BOX_X + 6 + k * 8, 0, 'contest:slider_heart', 0).setOrigin(0);
-      if (n < 0) h.setTint(0x404040);
-      box.hearts.add(h);
+    for (let k = 0; k < Math.abs(n); k++) {
+      box.hearts.add(scene.add.image(176 + (k % 8) * 8, k >= 8 ? 8 : 0, 'contest:hearts', i * 2 + (n < 0 ? 1 : 0)).setOrigin(0));
     }
   };
   placeBoxes();
@@ -113,11 +141,11 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const moveName = (move: string | null): string => (move ? ctx.catalog.moves.get(move as never)?.name ?? move : '');
 
   // El Pokémon que actúa entra por la izquierda (SpriteCB_MonSlideIn) de espaldas.
-  let mon: Phaser.GameObjects.Image | null = null;
+  let mon: Phaser.GameObjects.Sprite | null = null;
   const slideIn = async (i: number): Promise<void> => {
     const key = backKeys[i];
     if (!key) return;
-    mon = scene.add.image(-32, 96, textureKey(key), 0).setScrollFactor(0).setDepth(depth + 1);
+    mon = scene.add.sprite(-32, 96, textureKey(key), 0).setScrollFactor(0).setDepth(depth + 1);
     await new Promise<void>((resolve) => everyFrame(scene, () => {
       mon!.x += 6;
       if (mon!.x >= 72) {
@@ -142,6 +170,26 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     }));
     mon = null;
   };
+  /** La animación del movimiento al actuar (la misma aproximación que en combate: battle/MoveAnimation.ts). */
+  const animateMove = async (moveId: string): Promise<void> => {
+    const data = scene.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
+    const anim = data?.moves[moveId];
+    if (!data || !anim) return;
+    await loadMoveAnimation(scene, data, moveId);
+    const move = ctx.catalog.moves.get(moveId as never);
+    await playMoveAnimation(anim, {
+      scene,
+      user: mon,
+      target: null,
+      userSide: 'player',
+      contact: !!move?.flags.makesContact || move?.category === 'physical',
+      self: true,
+      playSound: (id) => ctx.audio?.playSound(id),
+      tween: (config) => new Promise<void>((resolve) => scene.tweens.add({ ...config, onComplete: () => resolve() })),
+      wait: (ms) => new Promise<void>((resolve) => scene.time.delayedCall(ms, () => resolve())),
+      depth: depth + 2,
+    });
+  };
   const judge = async (symbol: string): Promise<void> => {
     bubble.setFrame(JUDGE_FRAME[symbol] ?? 0).setVisible(true);
     await wait(scene, 40);
@@ -161,7 +209,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
         case 'appealed':
           await slideIn(e.contestant);
           await say(textPages('gText_MonAppealedWithMove', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(e.move) }));
-          ctx.audio?.playSound('se_m_tail_whip');
+          await animateMove(e.move);
           break;
         case 'result_text': {
           const appealer = events.find((x) => x.kind === 'appealed');
@@ -199,6 +247,9 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           const key = e.change < 0 ? 'gText_MonsXDidntGoOverWell' : e.applause <= 4 ? 'gText_MonsXWentOverGreat' : 'gText_MonsXGotTheCrowdGoing';
           if (e.change < 0) ctx.audio?.playFanfare('mus_too_bad');
           await say(textPages(key, vars));
+          // ShowAndUpdateApplauseMeter: entra, espera 20 fotogramas y se actualiza.
+          await slideMeter(true);
+          await wait(scene, 20);
           drawMeter(Math.min(5, e.applause));
           break;
         }
@@ -216,15 +267,32 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const chooseMove = async (): Promise<number> => {
     const player = entry.contestants.findIndex((c) => c.isPlayer);
     const moves = entry.contestants[player]?.moves ?? [];
+    // BG0 y BG2 bajan 160 píxeles a la vez: los recuadros y los mensajes de la pantalla del concurso no se ven.
     ui.setCrop(0, 160, 240, 160).setY(-160);
-    const list = moves.map((m, i) => add(new GbaText(scene, 16, 88 + i * 16 - 0, moveName(m), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4)));
-    const cursor = add(new GbaText(scene, 6, 88, tr('gText_SelectorArrow3'), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4));
-    const desc = add(new GbaText(scene, 88, 128, '', { font: 'narrow', colors: TEXT_COLORS.white, wrapWidth: 144 }).setScrollFactor(0).setDepth(depth + 4));
+    const hidden = [msg, playerBox, yellowBox, ...boxes.flatMap((b) => [b.name, b.trainer, b.hearts, b.stars])];
+    for (const o of hidden) o.setVisible(false);
+    const list = moves.map((m, i) => add(new GbaText(scene, 10, 88 + i * 16, moveName(m), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4)));
+    const cursor = add(new GbaText(scene, 2, 88, tr('gText_SelectorArrow3'), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4));
+    const desc = add(new GbaText(scene, 88, 120, '', { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4));
+    // Los corazones de APPEAL (rojos) y JAM (negros) del efecto: uno cada 10 puntos.
+    const meterHearts = add(scene.add.container(0, 0).setScrollFactor(0).setDepth(depth + 4));
     let index = 0;
     const show = (): void => {
       cursor.setY(88 + index * 16);
-      const effect = game.moveInfo(moves[index] ?? null)?.effect;
-      desc.setText(effect ? wrapText('narrow', tr(`contest_effect.${effect}`), 144) : '');
+      const move = moves[index] ?? null;
+      const effect = game.moveInfo(move)?.effect;
+      desc.setText(effect ? tr(`contest_effect.${effect}`) : '');
+      meterHearts.removeAll(true);
+      const fx = game.moveEffect(move);
+      const row = (count: number, y: number, black: boolean): void => {
+        for (let k = 0; k < Math.min(8, Math.trunc(count / 10)); k++) {
+          meterHearts.add(scene.add.image(176 + k * 8, y, 'contest:hearts', black ? 7 : 6).setOrigin(0));
+        }
+      };
+      if (fx) {
+        row(fx.appeal, 88, false);
+        row(fx.jam, 96, true);
+      }
     };
     show();
     try {
@@ -240,7 +308,9 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
         show();
       }
     } finally {
-      for (const o of [...list, cursor, desc]) o.destroy();
+      for (const o of [...list, cursor, desc, meterHearts]) o.destroy();
+      for (const o of hidden) o.setVisible(true);
+      placeBoxes();
       ui.setCrop(0, 0, 240, 160).setY(0);
     }
   };
@@ -253,10 +323,13 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     do {
       // "Appeal no. X! Which move will be played?" o, si no puede, "But it can't participate!".
       const canAppeal = game.canUseTurn(player);
+      await slideMeter(true);
       await say(textPages(canAppeal ? 'gText_AppealNumWhichMoveWillBePlayed' : 'gText_AppealNumButItCantParticipate', { STR_VAR_1: String(game.appealNumber + 1) }));
       const moves = await controller.aiMoves();
       if (canAppeal) moves[player] = entry.contestants[player]?.moves[await chooseMove()] ?? null;
       game.setChosenMoves(moves);
+      // Task_HideApplauseMeterForAppealStart: el medidor sale antes de las actuaciones.
+      await slideMeter(false);
       for (let turn = 0; turn < CONTESTANT_COUNT; turn++) await play(game.doAppeal(turn), game);
       game.finishRound();
       // Task_PrintRoundResultText: cómo le fue al Pokémon del jugador.
@@ -271,6 +344,6 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   } finally {
     fade.destroy();
     destroyAll(objects);
-    (mon as Phaser.GameObjects.Image | null)?.destroy();
+    (mon as Phaser.GameObjects.Sprite | null)?.destroy();
   }
 };

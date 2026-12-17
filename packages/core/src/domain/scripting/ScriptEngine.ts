@@ -137,7 +137,8 @@ export type ScriptEffect =
   /** Casillas que cambian según su metatile actual (specials.metatileRemaps); `selected` = VAR del interruptor. */
   | { readonly kind: 'metatile_remap'; readonly special: string; readonly selected: number }
   /** Elegir un Pokémon del equipo (chooseboxmon / ChoosePartyMon): VAR_0x8004 = posición o 255. */
-  | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare'; readonly move: string | null }
+  /** `party`: el menú del equipo (ChoosePartyMon, ChooseContestMon); los demás, el PC (chooseboxmon). */
+  | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare' | 'party'; readonly move: string | null }
   /** Elegir la mitad del equipo para un combate con pareja (VAR_RESULT = 1 si se eligió) u olvidar la elección. */
   | { readonly kind: 'half_party'; readonly action: 'choose' | 'clear' }
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
@@ -831,7 +832,7 @@ export class ScriptEngine {
         // ---- concursos (contest.c, contest_util.c)
         case 'choosecontestmon':
           // ChooseContestMon: el Pokémon que se inscribe (VAR_0x8004, 255 si no se elige).
-          return finish({ kind: 'choose_party_mon', mode: 'normal', move: null });
+          return finish({ kind: 'choose_party_mon', mode: 'party', move: null });
         case 'startcontest':
           return finish({ kind: 'field_special', action: 'contest.start' as SpecialAction });
         case 'showcontestresults':
@@ -1223,7 +1224,7 @@ export class ScriptEngine {
               continue;
             }
             if (action === 'name_rater.show') return finish({ kind: 'name_rater_show', previous: strVars[2] ?? '', mon: chosenLoc() });
-            if (action === 'party.choose_mon') return finish({ kind: 'choose_party_mon', mode: 'normal', move: null });
+            if (action === 'party.choose_mon') return finish({ kind: 'choose_party_mon', mode: 'party', move: null });
             if (action === 'trade.create') return finish({ kind: 'ingame_trade', trade: value('VAR_0x8005'), mon: chosenLoc() });
             if (action === 'trade.scene') return finish({ kind: 'trade_scene' });
           }

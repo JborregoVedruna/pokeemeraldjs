@@ -16141,35 +16141,35 @@
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_COOL",
+            0,
             "ContestHall_EventScript_GetCategoryCool"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_BEAUTY",
+            1,
             "ContestHall_EventScript_GetCategoryBeauty"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_CUTE",
+            2,
             "ContestHall_EventScript_GetCategoryCute"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_SMART",
+            3,
             "ContestHall_EventScript_GetCategorySmart"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_TOUGH",
+            4,
             "ContestHall_EventScript_GetCategoryTough"
           ]
         },
@@ -16186,7 +16186,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "CONTEST_CATEGORY_TOUGH"
+            4
           ]
         },
         {
@@ -16202,7 +16202,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "CONTEST_CATEGORY_SMART"
+            3
           ]
         },
         {
@@ -16218,7 +16218,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "CONTEST_CATEGORY_CUTE"
+            2
           ]
         },
         {
@@ -16234,7 +16234,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "CONTEST_CATEGORY_BEAUTY"
+            1
           ]
         },
         {
@@ -16250,7 +16250,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "CONTEST_CATEGORY_COOL"
+            0
           ]
         },
         {
@@ -24048,7 +24048,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_RESULT",
-            "CONTEST_CATEGORY_COOL",
+            0,
             "LilycoveCity_PokemonCenter_1F_EventScript_Zigzagoon"
           ]
         },
@@ -24056,7 +24056,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_RESULT",
-            "CONTEST_CATEGORY_BEAUTY",
+            1,
             "LilycoveCity_PokemonCenter_1F_EventScript_Skitty"
           ]
         },
@@ -24064,7 +24064,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_RESULT",
-            "CONTEST_CATEGORY_CUTE",
+            2,
             "LilycoveCity_PokemonCenter_1F_EventScript_Poochyena"
           ]
         },
@@ -24072,7 +24072,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_RESULT",
-            "CONTEST_CATEGORY_SMART",
+            3,
             "LilycoveCity_PokemonCenter_1F_EventScript_Kecleon"
           ]
         },
@@ -24080,7 +24080,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_RESULT",
-            "CONTEST_CATEGORY_TOUGH",
+            4,
             "LilycoveCity_PokemonCenter_1F_EventScript_Pikachu"
           ]
         },
@@ -41446,7 +41446,7 @@
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORIES_COUNT",
+            5,
             "LilycoveCity_ContestLobby_EventScript_CancelLinkContest"
           ]
         },
@@ -41929,35 +41929,35 @@
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_COOL",
+            0,
             "LilycoveCity_ContestLobby_EventScript_WarpToCoolContestHall"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_BEAUTY",
+            1,
             "LilycoveCity_ContestLobby_EventScript_WarpToBeautyContestHall"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_CUTE",
+            2,
             "LilycoveCity_ContestLobby_EventScript_WarpToCuteContestHall"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_SMART",
+            3,
             "LilycoveCity_ContestLobby_EventScript_WarpToSmartContestHall"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_TOUGH",
+            4,
             "LilycoveCity_ContestLobby_EventScript_WarpToToughContestHall"
           ]
         },
@@ -42510,7 +42510,7 @@
           "op": "call_if_eq",
           "args": [
             "VAR_CONTEST_CATEGORY",
-            "CONTEST_CATEGORY_COOL",
+            0,
             "LilycoveCity_ContestLobby_EventScript_SetLinkGroupCoolContest"
           ]
         },
@@ -42518,7 +42518,7 @@
           "op": "call_if_eq",
           "args": [
             "VAR_CONTEST_CATEGORY",
-            "CONTEST_CATEGORY_BEAUTY",
+            1,
             "LilycoveCity_ContestLobby_EventScript_SetLinkGroupBeautyContest"
           ]
         },
@@ -42526,7 +42526,7 @@
           "op": "call_if_eq",
           "args": [
             "VAR_CONTEST_CATEGORY",
-            "CONTEST_CATEGORY_CUTE",
+            2,
             "LilycoveCity_ContestLobby_EventScript_SetLinkGroupCuteContest"
           ]
         },
@@ -42534,7 +42534,7 @@
           "op": "call_if_eq",
           "args": [
             "VAR_CONTEST_CATEGORY",
-            "CONTEST_CATEGORY_SMART",
+            3,
             "LilycoveCity_ContestLobby_EventScript_SetLinkGroupSmartContest"
           ]
         },
@@ -42542,7 +42542,7 @@
           "op": "call_if_eq",
           "args": [
             "VAR_CONTEST_CATEGORY",
-            "CONTEST_CATEGORY_TOUGH",
+            4,
             "LilycoveCity_ContestLobby_EventScript_SetLinkGroupToughContest"
           ]
         },
@@ -44683,35 +44683,35 @@
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_COOL",
+            0,
             "LilycoveCity_ContestLobby_EventScript_MadeCoolPainting"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_BEAUTY",
+            1,
             "LilycoveCity_ContestLobby_EventScript_MadeBeautyPainting"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_CUTE",
+            2,
             "LilycoveCity_ContestLobby_EventScript_MadeCutePainting"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_SMART",
+            3,
             "LilycoveCity_ContestLobby_EventScript_MadeSmartPainting"
           ]
         },
         {
           "op": "case",
           "args": [
-            "CONTEST_CATEGORY_TOUGH",
+            4,
             "LilycoveCity_ContestLobby_EventScript_MadeToughPainting"
           ]
         },
@@ -119901,7 +119901,7 @@
           "op": "call_if_eq",
           "args": [
             "VAR_TEMP_2",
-            "CONTEST_CATEGORIES_COUNT",
+            5,
             "SlateportCity_PokemonFanClub_EventScript_ReceivedAllScarves"
           ]
         },

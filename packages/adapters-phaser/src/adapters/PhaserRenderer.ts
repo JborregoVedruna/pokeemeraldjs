@@ -104,6 +104,10 @@ export class PhaserRenderer implements IRendererPort {
     return chooseMoveToForget(this.game, request);
   }
 
+  choosePartyMon(): Promise<number> {
+    return openMenu(this.game, { kind: 'choosePartyMon' });
+  }
+
   /** startcontest y showcontestresults. */
   async runContest(controller: ContestController): Promise<void> {
     await openMenu(this.game, { kind: 'contest', controller });

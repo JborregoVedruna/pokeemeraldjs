@@ -2206,7 +2206,12 @@ export class ScriptRunner {
    * chooseboxmon (OW_CHOOSE_FROM_PC_AND_PARTY): con la pantalla de las cajas se elige del equipo o del PC; sin
    * ella, de una lista del equipo. Los no válidos para el modo salen translúcidos (y en la guardería no se eligen).
    */
-  private async chooseMon(mode: 'normal' | 'trade' | 'move_tutor' | 'daycare', move: string | null, temps: Readonly<Record<string, number>>): Promise<StorageLoc | null> {
+  private async chooseMon(mode: 'normal' | 'trade' | 'move_tutor' | 'daycare' | 'party', move: string | null, temps: Readonly<Record<string, number>>): Promise<StorageLoc | null> {
+    // ChoosePartyMon / ChooseContestMon: el menú del equipo ("Choose a POKéMON.").
+    if (mode === 'party' && this.presenter.choosePartyMon) {
+      const index = await this.presenter.choosePartyMon();
+      return index >= 0 && index < this.session.requirePlayer().data.party.length ? { area: 'party', index } : null;
+    }
     const moveId = move ? MoveId(move.replace(/^MOVE_/, '').toLowerCase()) : null;
     const player = this.session.requirePlayer();
     // Los filtros de chooseboxmon.c, calculados antes de abrir (la pantalla los pide sin esperar).

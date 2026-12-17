@@ -68,6 +68,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     chooseMoveToForget: (r) => renderer?.chooseMoveToForget(r) ?? Promise.resolve(4),
     choosePokeblock: (blocks) => renderer?.choosePokeblock?.(blocks) ?? Promise.resolve(-1),
     runBerryBlender: (controller) => renderer?.runBerryBlender(controller) ?? Promise.resolve(),
+    choosePartyMon: () => renderer?.choosePartyMon() ?? Promise.resolve(-1),
     runContest: (controller) => renderer?.runContest(controller) ?? Promise.resolve(),
     showContestResults: (controller) => renderer?.showContestResults(controller) ?? Promise.resolve(),
     showContestMonPic: (species) => renderer?.showContestMonPic(species) ?? Promise.resolve(),

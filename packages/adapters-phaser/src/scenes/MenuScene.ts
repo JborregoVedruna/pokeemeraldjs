@@ -9,7 +9,7 @@ import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
 import { runEasyChat } from '../menus/EasyChatScreen';
 import { chooseBattleItem, chooseLadyItem, runMartSell } from '../menus/BagScreen';
-import { chooseHalfParty, choosePartyInBattle, type BattlePartyRequest } from '../menus/PartyScreen';
+import { chooseHalfParty, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
 import { runShopBuy } from '../menus/ShopBuyScreen';
 import { runStorage } from '../menus/StorageScreen';
 import { runPokenav } from '../menus/PokenavScreen';
@@ -17,7 +17,7 @@ import { runStartMenu } from '../menus/StartMenu';
 import { defaultProfile, runTitle, type NewGameProfile, type TitleChoice } from '../menus/TitleScreen';
 import { runProfessorIntro } from '../menus/ProfessorIntro';
 import type { GameDefinition } from '../game/GameDefinition';
-import { loadGameStrings, type MenuContext } from '../menus/ui';
+import { gameText, loadGameStrings, type MenuContext } from '../menus/ui';
 import { runSummary } from '../menus/SummaryScreen';
 import { runReadMail } from '../menus/MailScreen';
 import { runMoveRelearnerScreen } from '../menus/MoveRelearnerScreen';
@@ -58,6 +58,8 @@ export type MenuRequest =
   | { readonly kind: 'berryBlender'; readonly controller: BerryBlenderController }
   /** El concurso y sus resultados (contest.c, contest_util.c). */
   | { readonly kind: 'contest'; readonly controller: ContestController }
+  /** El menú del equipo para elegir un Pokémon desde un script. */
+  | { readonly kind: 'choosePartyMon' }
   | { readonly kind: 'contestResults'; readonly controller: ContestController };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
@@ -68,7 +70,7 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
       ? NewGameProfile
       : R extends { kind: 'starter' }
         ? number
-        : R extends { kind: 'battleParty' | 'pokeblockCase' }
+        : R extends { kind: 'battleParty' | 'pokeblockCase' | 'choosePartyMon' }
           ? number
           : R extends { kind: 'battleBag' | 'ladyBag' }
             ? string | null
@@ -238,6 +240,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'readMail':
           await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
+          break;
+        case 'choosePartyMon':
+          result = await choosePartyMon(ctx, { prompt: gameText('gText_ChoosePokemon') });
           break;
         case 'contest':
           await runContestScreen(ctx, this.request.controller);

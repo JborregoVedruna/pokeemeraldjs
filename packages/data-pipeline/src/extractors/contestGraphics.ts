@@ -1,4 +1,5 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary } from '../lib/io';
@@ -29,6 +30,18 @@ export const contestGraphicsExtractor: Extractor = {
     save('interface.png', composeTilemap({ tiles: file('interface.png'), map: file('interface.bin'), palette: ram, mapWidth: 32, widthTiles: 32, heightTiles: 64, transparentZero: true }));
     save('audience.png', composeTilemap({ tiles: file('audience.png'), map: file('audience.bin'), palette: ram, mapWidth: 32, widthTiles: 32, heightTiles: 32, tileBase: 256 }));
     if (existsSync(file('curtain.bin'))) save('curtain.png', composeTilemap({ tiles: file('interface.png'), map: file('curtain.bin'), palette: ram, mapWidth: 32, widthTiles: 32, heightTiles: 32, transparentZero: true }));
+    // Corazones de los recuadros (UpdateAppealHearts): las casillas 0x12 (rojo) y 0x14 (negro) de BG0 con la paleta
+    // de cada participante (5 a 8): una fila por participante, rojo en la columna 0 y negro en la 1.
+    {
+      const map = Buffer.alloc(2 * 2 * 4);
+      for (let c = 0; c < 4; c++) {
+        map.writeUInt16LE(((5 + c) << 12) | 0x12, (c * 2) * 2);
+        map.writeUInt16LE(((5 + c) << 12) | 0x14, (c * 2 + 1) * 2);
+      }
+      const bin = join(tmpdir(), 'pokejs-contest-hearts.bin');
+      writeFileSync(bin, map);
+      save('hearts.png', composeTilemap({ tiles: file('interface.png'), map: bin, palette: ram, mapWidth: 2, widthTiles: 2, heightTiles: 4, transparentZero: true }));
+    }
     for (const name of ['judge', 'judge_symbols', 'applause', 'applause_meter', 'nextturn', 'nextturn_numbers', 'nextturn_random', 'slider_heart', 'faces']) {
       if (existsSync(file(`${name}.png`))) save(`${name}.png`, spriteRgba(file(`${name}.png`)));
     }
@@ -39,6 +52,41 @@ export const contestGraphicsExtractor: Extractor = {
       for (const bin of readdirSync(join(root, DIR, 'results_screen')).filter((n) => n.endsWith('.bin'))) {
         save(`results_${bin.replace('.bin', '')}.png`, composeTilemap({ tiles: results('tiles.png'), map: results(bin), palette: rram, mapWidth: 32, transparentZero: true }));
       }
+      // Un tilemap hecho aquí (entradas de 16 bits) con las casillas de tiles.png.
+      const strip = (name: string, entries: readonly number[], width: number): void => {
+        const map = Buffer.alloc(entries.length * 2);
+        entries.forEach((e, i) => map.writeUInt16LE(e, i * 2));
+        const bin = join(tmpdir(), `pokejs-contest-${name}.bin`);
+        writeFileSync(bin, map);
+        save(`${name}.png`, composeTilemap({ tiles: results('tiles.png'), map: bin, palette: rram, mapWidth: width, widthTiles: width, heightTiles: entries.length / width, transparentZero: true }));
+      };
+      // LoadContestResultsTitleBarTilemaps: las 4 primeras filas de interface.bin con el rango en (5,1), la categoría
+      // en (15,1) y "RESULTS" en (20,1), todo con la paleta de la categoría (CONTEST_CATEGORY_*).
+      const words = (bin: string): number[] => {
+        const b = readFileSync(results(bin));
+        return Array.from({ length: b.length / 2 }, (_, i) => b.readUInt16LE(i * 2));
+      };
+      const iface = words('interface.bin');
+      const categories = ['cool', 'beauty', 'cute', 'smart', 'tough'];
+      for (const rank of ['normal', 'super', 'hyper', 'master']) {
+        categories.forEach((cat, palette) => {
+          const header = iface.slice(0, 32 * 4);
+          const put = (src: number[], x: number, w: number): void => src.forEach((e, i) => { header[(1 + Math.floor(i / w)) * 32 + x + (i % w)] = e; });
+          put(words(`title_${rank}.bin`), 5, 10);
+          put(words(`title_${cat}.bin`), 15, 5);
+          put(words('title.bin'), 20, 6);
+          strip(`results_header_${rank}_${cat}`, header.map((e) => (e & 0x0fff) | (palette << 12)), 32);
+        });
+      }
+      // Task_UpdateContestResultBar: los 9 trozos de la barra (0x504C + n, o 0x5057 + n desde 4).
+      strip('results_bar', Array.from({ length: 9 }, (_, n) => (n < 4 ? 0x504c + n : 0x5057 + n)), 9);
+      // Task_DrawFinalStandingNumber: el puesto (2×2 casillas desde 0x5043 + puesto*2).
+      strip('results_place', [...Array.from({ length: 8 }, (_, i) => 0x5043 + i), ...Array.from({ length: 8 }, (_, i) => 0x5053 + i)], 8);
+      // Estrellas (0x60B2 vacía, B3 gastada, B4 llena) y corazones (A2 vacío, A3 gastado rojo, A4 rojo, A5 gastado
+      // negro, A6 negro) de cada fila.
+      strip('results_marks', [0x60b2, 0x60b3, 0x60b4, 0x60a2, 0x60a3, 0x60a4, 0x60a5, 0x60a6], 8);
+      // El recuadro que entra deslizándose (DrawResultsTextWindow) usa la paleta sMiscBlank_Pal.
+      if (existsSync(results('text_window.png'))) save('results_text_window.png', spriteRgba(results('text_window.png'), loadPalette(join(root, 'graphics/interface/blank.pal'))));
     }
     return { name: 'contestGraphics', outputs, count: outputs.length, warnings: [] };
   },

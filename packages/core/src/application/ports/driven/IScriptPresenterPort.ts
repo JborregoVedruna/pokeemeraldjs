@@ -368,6 +368,8 @@ export interface IScriptPresenterPort {
    * devuelve sus índices o null si se cancela.
    */
   chooseHalfParty(max: number): Promise<number[] | null>;
+  /** El menú del equipo para elegir un Pokémon (PARTY_ACTION_CHOOSE_MON): su índice o -1. */
+  choosePartyMon?(): Promise<number>;
   /** Escena del teleférico (cable_car.c): `down` = de bajada. */
   playCableCar(down: boolean): Promise<void>;
   /** ShakeCamera: mueve la cámara ±vertical/±horizontal píxeles, `shakes` veces, cada `delay` fotogramas. */
