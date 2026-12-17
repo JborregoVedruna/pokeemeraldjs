@@ -19,7 +19,11 @@ const data: ContestData = {
     better_if_first: { type: 'appeal', appeal: 20, jam: 0, fn: 'BetterIfFirst' },
   } as Record<string, never>)[id],
 };
-const seq = (...values: number[]) => ({ nextInt: (n: number) => (values.length ? values.shift()! : 7) % n });
+// Valores fijos y, cuando se acaban, uno distinto cada vez (SortContestants pide números sin repetir).
+const seq = (...values: number[]) => {
+  let next = 100;
+  return { nextInt: (n: number) => (values.length ? values.shift()! : next++) % n };
+};
 
 describe('concursos', () => {
   it('primera ronda: la condición de la categoría y la mitad de las vecinas y el brillo', () => {

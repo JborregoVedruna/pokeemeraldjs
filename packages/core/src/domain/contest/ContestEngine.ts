@@ -146,7 +146,7 @@ export const round1Points = (c: Contestant, category: ContestCategory): number =
   return main + Math.floor((sub1 + sub2 + c.sheen) / 2);
 };
 
-export interface RandomLike {
+export interface ContestRandom {
   /** Random(): 0..65535. */
   nextInt(maxExclusive: number): number;
 }
@@ -176,7 +176,7 @@ export class ContestGame {
     readonly category: ContestCategory,
     readonly contestants: readonly Contestant[],
     private readonly data: ContestData,
-    private readonly random: RandomLike,
+    private readonly random: ContestRandom,
   ) {
     this.round1 = contestants.map((c) => round1Points(c, category));
     this.sortContestants(false);
