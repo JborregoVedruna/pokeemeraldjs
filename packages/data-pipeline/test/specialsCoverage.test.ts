@@ -11,11 +11,11 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.
   'FASE 20': [
-    'BufferContestWinnerMonName', 'CountPlayerMuseumPaintings', 'DoBerryBlending', 'DoContestHallWarp', 'GetContestLadyCategory',
-    'GetContestLadyMonSpecies', 'GetContestPlayerId', 'GetFirstFreePokeblockSlot', 'GiveMonArtistRibbon', 'HasPlayerGivenContestLadyPokeblock',
+    'BufferContestWinnerMonName', 'CountPlayerMuseumPaintings', 'DoContestHallWarp', 'GetContestLadyCategory',
+    'GetContestLadyMonSpecies', 'GetContestPlayerId', 'GiveMonArtistRibbon', 'HasPlayerGivenContestLadyPokeblock',
     'IsContestDebugActive', 'IsContestWithRSPlayer', 'OpenPokeblockCaseForContestLady', 'PutLilycoveContestLadyShowOnTheAir',
-    'RemoveRecordsWindow', 'SaveMuseumContestPainting', 'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
-    'SetContestLadyGivenPokeblock', 'SetContestTrainerGfxIds', 'ShouldContestLadyShowGoOnAir', 'ShowBerryBlenderRecordWindow', 'TryEnterContestMon',
+    'SaveMuseumContestPainting', 'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
+    'SetContestLadyGivenPokeblock', 'SetContestTrainerGfxIds', 'ShouldContestLadyShowGoOnAir', 'TryEnterContestMon',
     // Las salas de concurso (exportadas en la tanda 1).
     'BufferContestTrainerAndMonNames', 'BufferContestWinnerTrainerName', 'GenerateContestRand', 'GetContestMonCondition', 'GetContestMultiplayerId',
     'GetContestWinnerId', 'GiveMonContestRibbon', 'HasMonWonThisContestBefore', 'HideContestEntryMonPic', 'IsWirelessContest',

@@ -1039,13 +1039,17 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   /** Ventana de texto fija (la planta del ascensor): con el marco del original y cada línea centrada en su ancho. */
   private textWindow: { destroy(): void }[] = [];
 
-  async showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number }[]): Promise<void> {
+  async showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number; readonly x?: number; readonly align?: 'left' | 'right' }[]): Promise<void> {
     await this.closeTextWindow();
     const depth = DEPTH.ui - 40;
     const objects: { destroy(): void }[] = [new GbaWindow(this, rect, { depth })];
     for (const line of lines) {
-      const x = rect.left * 8 + Math.floor((rect.width * 8 - measureText('normal', line.text)) / 2);
-      objects.push(new GbaText(this, x, rect.top * 8 + line.y, line.text, { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 1));
+      // Varias líneas (salto de línea): cada una 16 px más abajo, con la misma alineación.
+      line.text.split('\n').forEach((part, k) => {
+        const width = measureText('normal', part);
+        const offset = line.x === undefined ? Math.floor((rect.width * 8 - width) / 2) : line.align === 'right' ? line.x - width : line.x;
+        objects.push(new GbaText(this, rect.left * 8 + offset, rect.top * 8 + line.y + k * 16, part, { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 1));
+      });
     }
     this.textWindow = objects;
   }

@@ -481,6 +481,15 @@ export const gameConfigExtractor: Extractor = {
       },
       // Zona Safari (safari_zone.c, start_menu.c): 30 Safari Balls y 500 pasos al entrar; los scripts que lanza el motor
       // (se acabó el tiempo, retirarse desde el menú START, sin bolas) y la ventana de bolas del menú.
+      blender: {
+        masterHideFlag: 'FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER',
+        dailyVar: 'VAR_DAILY_BLENDER',
+        names: {
+          master: 'berry_blender.BLENDER_MASTER',
+          mister: 'berry_blender.BLENDER_MISTER',
+          groups: { '2': ['berry_blender.BLENDER_DUDE', 'berry_blender.BLENDER_LASSIE'], '3': ['berry_blender.BLENDER_MISS', 'berry_blender.BLENDER_LADDIE', 'berry_blender.BLENDER_LASSIE'] },
+        },
+      },
       safari: {
         flag: 'FLAG_SYS_SAFARI_MODE',
         balls: 30,

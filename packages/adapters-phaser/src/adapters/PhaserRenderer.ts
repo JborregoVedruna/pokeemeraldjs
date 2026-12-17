@@ -1,4 +1,4 @@
-import type { DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BerryBlenderController, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -102,6 +102,11 @@ export class PhaserRenderer implements IRendererPort {
 
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
     return chooseMoveToForget(this.game, request);
+  }
+
+  /** DoBerryBlending: la licuadora como menú encima del mapa. */
+  async runBerryBlender(controller: BerryBlenderController): Promise<void> {
+    await openMenu(this.game, { kind: 'berryBlender', controller });
   }
 
   /** OpenPokeblockCaseOnFeeder: el estuche en modo comedero. */
@@ -253,7 +258,7 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.endDecorationSpot();
   }
 
-  async showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number }[]): Promise<void> {
+  async showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number; readonly x?: number; readonly align?: 'left' | 'right' }[]): Promise<void> {
     await this.overworld()?.showTextWindow(rect, lines);
   }
 

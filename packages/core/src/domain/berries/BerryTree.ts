@@ -22,6 +22,9 @@ export interface BerryInfo {
   readonly growthHours: number;
   /** Hoja de sprites del árbol (assets/berry_trees/<baya>.png). */
   readonly sprite: string;
+  /** BERRY_ID_* (1 = Cheri) y sus sabores y suavidad (gBerries: licuadora y Pokécubos). */
+  readonly id?: number;
+  readonly flavors?: { readonly spicy: number; readonly dry: number; readonly sweet: number; readonly bitter: number; readonly sour: number; readonly smoothness: number };
 }
 
 /** Árbol plantado al empezar la partida (EventScript_ResetAllBerries). */

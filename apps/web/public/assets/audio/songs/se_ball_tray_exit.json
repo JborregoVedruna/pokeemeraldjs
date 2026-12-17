@@ -1,0 +1,52 @@
+{
+  "id": "se_ball_tray_exit",
+  "voicegroup": "rs_sfx_1",
+  "volume": 100,
+  "priority": 5,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      400000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 3,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        119
+      ],
+      [
+        0,
+        5,
+        12
+      ],
+      [
+        0,
+        3,
+        64
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        4,
+        128
+      ],
+      [
+        0,
+        0,
+        80,
+        40,
+        2
+      ]
+    ]
+  ]
+}

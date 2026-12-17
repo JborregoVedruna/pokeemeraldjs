@@ -997,6 +997,16 @@ export class ScriptEngine {
             if (i >= 0) strVars[0] = gameText(`gPokeblockNames_${feeders[i]!.pokeblock.color}`);
             continue;
           }
+          if ((action as string | undefined) === 'pokeblock.first_free_slot') {
+            // GetFirstFreePokeblockSlot: el primer hueco libre del estuche (-1 = 0xFFFF si está lleno).
+            const used = (player.data.pokeblocks ?? []).length;
+            setVar('VAR_RESULT', used < 40 ? used : 0xffff);
+            continue;
+          }
+          {
+            const name = String(action ?? '');
+            if (name === 'blender.start' || name === 'blender.show_records' || name === 'records.hide') return finish({ kind: 'field_special', action: name as SpecialAction });
+          }
           if ((action as string | undefined) === 'safari.feeder_place') return finish({ kind: 'field_special', action: 'safari.feeder_place' as SpecialAction });
           if ((action as string | undefined) === 'safari.exit' && this.config.safari) {
             // ExitSafariMode: TryPutSafariFanClubOnAir (no sale en antena hasta pasar por mezcla de registros).

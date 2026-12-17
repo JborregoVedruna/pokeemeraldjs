@@ -59,9 +59,11 @@ export const berriesExtractor: Extractor = {
 
     const berries: BerryInfo[] = [];
     const idToItem = new Map<string, string>();
+    let berryNumber = 0;
     for (const m of table.matchAll(/\[(BERRY_ID_\w+)\]\s*=\s*\{([\s\S]*?)\n    \},/g)) {
       const [, id = '', body = ''] = m;
       if (id === 'BERRY_ID_NONE') continue;
+      berryNumber++;
       const field = (name: string): string | undefined => new RegExp(`\\.${name}\\s*=\\s*([^\\n]+?),?\\s*\\n`).exec(body)?.[1];
       const name = /\.name\s*=\s*_\("([^"]*)"\)/.exec(body)?.[1] ?? id;
       const pic = /\.berryTreePicTable\s*=\s*gPicTable_(\w+)BerryTree/.exec(body)?.[1]?.toLowerCase();
@@ -102,6 +104,15 @@ export const berriesExtractor: Extractor = {
         maxYield: firstArg(field('maxYield')),
         growthHours: firstArg(field('growthDuration')),
         sprite,
+        id: berryNumber,
+        flavors: {
+          spicy: Number(field('spicy') ?? 0),
+          dry: Number(field('dry') ?? 0),
+          sweet: Number(field('sweet') ?? 0),
+          bitter: Number(field('bitter') ?? 0),
+          sour: Number(field('sour') ?? 0),
+          smoothness: Number(field('smoothness') ?? 0),
+        },
       });
     }
     outputs.push(join(ctx.assetsDir, 'berry_trees'));

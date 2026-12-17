@@ -3311,6 +3311,25 @@
       1
     ]
   },
+  "blender": {
+    "masterHideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
+    "dailyVar": "VAR_DAILY_BLENDER",
+    "names": {
+      "master": "berry_blender.BLENDER_MASTER",
+      "mister": "berry_blender.BLENDER_MISTER",
+      "groups": {
+        "2": [
+          "berry_blender.BLENDER_DUDE",
+          "berry_blender.BLENDER_LASSIE"
+        ],
+        "3": [
+          "berry_blender.BLENDER_MISS",
+          "berry_blender.BLENDER_LADDIE",
+          "berry_blender.BLENDER_LASSIE"
+        ]
+      }
+    }
+  },
   "safari": {
     "flag": "FLAG_SYS_SAFARI_MODE",
     "balls": 30,
@@ -4290,6 +4309,10 @@
       "InterviewBefore": "tv.interview_before",
       "EnterSafariMode": "safari.enter",
       "ExitSafariMode": "safari.exit",
+      "DoBerryBlending": "blender.start",
+      "ShowBerryBlenderRecordWindow": "blender.show_records",
+      "RemoveRecordsWindow": "records.hide",
+      "GetFirstFreePokeblockSlot": "pokeblock.first_free_slot",
       "GetPokeblockFeederInFront": "safari.feeder_in_front",
       "OpenPokeblockCaseOnFeeder": "safari.feeder_place",
       "ScriptCheckFreePokemonStorageSpace": "storage.has_free_space",

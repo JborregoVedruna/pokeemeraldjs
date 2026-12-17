@@ -85,7 +85,7 @@ export const stringsExtractor: Extractor = {
     }
     // Concursos: las tablas de textos (`[CLAVE] = COMPOUND_STRING("…")` de contest_text_tables.h y contest.c) como
     // "<fichero>.<CLAVE>" y la descripción de cada efecto de concurso (gContestEffects) como "contest_effect.<id>".
-    for (const file of ['src/data/contest_text_tables.h', 'src/contest.c', 'src/contest_util.c']) {
+    for (const file of ['src/data/contest_text_tables.h', 'src/contest.c', 'src/contest_util.c', 'src/berry_blender.c']) {
       let source: string;
       try {
         source = ctx.source.readPreprocessed(file);

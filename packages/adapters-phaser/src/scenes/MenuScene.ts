@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, BerryBlenderController, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -22,6 +22,7 @@ import { runSummary } from '../menus/SummaryScreen';
 import { runReadMail } from '../menus/MailScreen';
 import { runMoveRelearnerScreen } from '../menus/MoveRelearnerScreen';
 import { pokeblockCaseScreen, type PokeblockCaseMode } from '../menus/PokeblockCaseScreen';
+import { runBerryBlenderScreen } from '../menus/BerryBlenderScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
@@ -50,7 +51,9 @@ export type MenuRequest =
   /** La pantalla del Recordador de Movimientos (move_relearner.c). */
   | { readonly kind: 'moveRelearner'; readonly view: MoveRelearnerView; readonly onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean> }
   /** El Estuche de Pokécubos (pokeblock.c): el Pokécubo elegido para usar o -1. */
-  | { readonly kind: 'pokeblockCase'; readonly mode: PokeblockCaseMode };
+  | { readonly kind: 'pokeblockCase'; readonly mode: PokeblockCaseMode }
+  /** La licuadora de bayas (berry_blender.c). */
+  | { readonly kind: 'berryBlender'; readonly controller: BerryBlenderController };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -230,6 +233,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'readMail':
           await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
+          break;
+        case 'berryBlender':
+          await runBerryBlenderScreen(ctx, this.request.controller);
           break;
         case 'pokeblockCase':
           result = await pokeblockCaseScreen(ctx, this.request.mode);

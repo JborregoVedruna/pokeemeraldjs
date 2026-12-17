@@ -1,3 +1,4 @@
+import { BerryBlenderService } from '../blender/BerryBlenderService';
 import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
 import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, lastBattleTrivia } from '../../domain/tv/Interviewers';
 import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
@@ -110,6 +111,7 @@ export class ScriptRunner {
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
+    this.blender = new BerryBlenderService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
     this.lilycoveLady = new LilycoveLadyService(session, repository, presenter, random, (id) => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0);
     this.secretBases = new SecretBaseService(session, repository, presenter, audio, {
@@ -385,6 +387,29 @@ export class ScriptRunner {
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const elevator = config.elevator;
     switch (action as string) {
+      case 'blender.start': {
+        // DoBerryBlending: VAR_0x8004 rivales del ordenador (0 sería por cable, FASE MULTIJUGADOR).
+        const opponents = run.temps['VAR_0x8004'] ?? 0;
+        const controller = opponents > 0 && !silent ? await this.blender.controller(opponents) : null;
+        if (controller && this.presenter.runBerryBlender) await this.presenter.runBerryBlender(controller);
+        this.playMapMusic();
+        return run;
+      }
+      case 'blender.show_records': {
+        // ShowBerryBlenderRecordWindow: la ventana de 18×11 casillas en 6,4 con el récord de 2, 3 y 4 jugadores.
+        if (silent) return run;
+        const records = this.session.requirePlayer().data.blenderRecords ?? [0, 0, 0];
+        const rpm = (r: number): string => `${String(Math.floor(r / 100)).padStart(3, ' ')}${text('berry_blender.sText_Dot')}${String(r % 100).padStart(2, '0')}${text('berry_blender.sText_RPM')}`;
+        await this.presenter.showTextWindow({ left: 6, top: 4, width: 18, height: 11 }, [
+          { text: text('berry_blender.sText_BlenderMaxSpeedRecord'), y: 1 },
+          { text: text('berry_blender.sText_234Players'), y: 41, x: 4, align: 'left' },
+          ...[0, 1, 2].map((i) => ({ text: rpm(records[i] ?? 0), y: 41 + i * 16, x: 140, align: 'right' as const })),
+        ]);
+        return run;
+      }
+      case 'records.hide':
+        if (!silent) await this.presenter.closeTextWindow();
+        return run;
       case 'safari.feeder_place': {
         // OpenPokeblockCaseOnFeeder: el Estuche de Pokécubos para elegir uno (su pantalla llega con la FASE 20); al
         // cerrarlo vuelve el mapa. Sin elegir ninguno, VAR_RESULT = 0xFFFF.
@@ -661,6 +686,9 @@ export class ScriptRunner {
    * curación; si era de entrenador y se ganó, queda marcado como derrotado y el
    * script sigue según su trainerbattle (terminar, continuar o saltar).
    */
+  /** Licuadora de bayas (DoBerryBlending). */
+  private readonly blender: BerryBlenderService;
+
   /** Destino de `setwarp` (sWarpDestination): lo usa quien llame después a WarpIntoMap. */
   private setWarp: { mapConstant: string; warpId: number | null; x: number | null; y: number | null } | null = null;
 

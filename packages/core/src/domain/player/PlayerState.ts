@@ -120,6 +120,8 @@ export interface PlayerStateData {
     /** sPokeblockFeeders: los comederos con un Pokécubo puesto (se vacían al entrar y salir). */
     readonly feeders?: readonly PokeblockFeeder[];
   };
+  /** gSaveBlock1Ptr->berryBlenderRecords: la velocidad máxima (RPM × 100) con 2, 3 y 4 jugadores. */
+  readonly blenderRecords?: readonly number[];
   /** Estuche de Pokécubos (gSaveBlock1Ptr->pokeblocks; se llena con la licuadora, FASE 20). */
   readonly pokeblocks?: readonly Pokeblock[];
   /** La dama de Lilycove (gSaveBlock1Ptr->lilycoveLady): su tipo y el estado de su favor o su concurso de preguntas. */

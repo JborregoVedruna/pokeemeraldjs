@@ -215,6 +215,15 @@ export interface GameConfig {
    */
   readonly behaviorScripts?: Readonly<Record<string, { readonly script: string; readonly facing?: Direction }>>;
   /** Bases secretas (secret_base.c); sin ellas, los huecos no hacen nada. */
+  /**
+   * Licuadora de bayas (berry_blender.c): la bandera que esconde al Maestro (si no está, con un rival juega él), la
+   * variable del contador diario (VAR_DAILY_BLENDER) y los nombres de los rivales por cuántos son (claves de texto).
+   */
+  readonly blender?: {
+    readonly masterHideFlag: string;
+    readonly dailyVar: string;
+    readonly names: { readonly master: string; readonly mister: string; readonly groups: Readonly<Record<string, readonly string[]>> };
+  };
   /** Zona Safari (safari_zone.c): bolas y pasos al entrar, la Safari Ball y los scripts que lanza el motor. */
   readonly safari?: {
     readonly flag: string;

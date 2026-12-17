@@ -23,6 +23,7 @@ import { uiExtractor } from './ui';
 import { partyMenuExtractor } from './partyMenu';
 import { bagExtractor } from './bag';
 import { pokeblockExtractor } from './pokeblock';
+import { berryBlenderExtractor } from './berryBlender';
 import { summaryScreenExtractor } from './summaryScreen';
 import { pokedexScreenExtractor } from './pokedexScreen';
 import { shopExtractor } from './shop';
@@ -59,6 +60,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   partyMenuExtractor,
   bagExtractor,
   pokeblockExtractor,
+  berryBlenderExtractor,
   summaryScreenExtractor,
   pokedexScreenExtractor,
   shopExtractor,

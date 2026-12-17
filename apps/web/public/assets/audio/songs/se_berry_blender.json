@@ -1,0 +1,47 @@
+{
+  "id": "se_berry_blender",
+  "voicegroup": "rs_sfx_2",
+  "volume": 90,
+  "priority": 4,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      400000
+    ]
+  ],
+  "loopStart": 0,
+  "loopEnd": 240,
+  "endTick": 288,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        15
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        3,
+        64
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        55,
+        100,
+        240
+      ]
+    ]
+  ]
+}

@@ -6,7 +6,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
-      "sprite": "berry_trees/cheri.png"
+      "sprite": "berry_trees/cheri.png",
+      "id": 1,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "chesto_berry",
@@ -14,7 +23,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
-      "sprite": "berry_trees/chesto.png"
+      "sprite": "berry_trees/chesto.png",
+      "id": 2,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "pecha_berry",
@@ -22,7 +40,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
-      "sprite": "berry_trees/pecha.png"
+      "sprite": "berry_trees/pecha.png",
+      "id": 3,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "rawst_berry",
@@ -30,7 +57,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
-      "sprite": "berry_trees/rawst.png"
+      "sprite": "berry_trees/rawst.png",
+      "id": 4,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "aspear_berry",
@@ -38,7 +74,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
-      "sprite": "berry_trees/aspear.png"
+      "sprite": "berry_trees/aspear.png",
+      "id": 5,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 25
+      }
     },
     {
       "item": "leppa_berry",
@@ -46,7 +91,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 16,
-      "sprite": "berry_trees/leppa.png"
+      "sprite": "berry_trees/leppa.png",
+      "id": 6,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "oran_berry",
@@ -54,7 +108,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
-      "sprite": "berry_trees/oran.png"
+      "sprite": "berry_trees/oran.png",
+      "id": 7,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "persim_berry",
@@ -62,7 +125,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
-      "sprite": "berry_trees/persim.png"
+      "sprite": "berry_trees/persim.png",
+      "id": 8,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "lum_berry",
@@ -70,7 +142,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 48,
-      "sprite": "berry_trees/lum.png"
+      "sprite": "berry_trees/lum.png",
+      "id": 9,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "sitrus_berry",
@@ -78,7 +159,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
-      "sprite": "berry_trees/sitrus.png"
+      "sprite": "berry_trees/sitrus.png",
+      "id": 10,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "figy_berry",
@@ -86,7 +176,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
-      "sprite": "berry_trees/figy.png"
+      "sprite": "berry_trees/figy.png",
+      "id": 11,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "wiki_berry",
@@ -94,7 +193,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
-      "sprite": "berry_trees/wiki.png"
+      "sprite": "berry_trees/wiki.png",
+      "id": 12,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "mago_berry",
@@ -102,7 +210,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
-      "sprite": "berry_trees/mago.png"
+      "sprite": "berry_trees/mago.png",
+      "id": 13,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "aguav_berry",
@@ -110,7 +227,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
-      "sprite": "berry_trees/aguav.png"
+      "sprite": "berry_trees/aguav.png",
+      "id": 14,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 25
+      }
     },
     {
       "item": "iapapa_berry",
@@ -118,7 +244,16 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
-      "sprite": "berry_trees/iapapa.png"
+      "sprite": "berry_trees/iapapa.png",
+      "id": 15,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 25
+      }
     },
     {
       "item": "razz_berry",
@@ -126,7 +261,16 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
-      "sprite": "berry_trees/razz.png"
+      "sprite": "berry_trees/razz.png",
+      "id": 16,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 20
+      }
     },
     {
       "item": "bluk_berry",
@@ -134,7 +278,16 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
-      "sprite": "berry_trees/razz.png"
+      "sprite": "berry_trees/razz.png",
+      "id": 17,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 20
+      }
     },
     {
       "item": "nanab_berry",
@@ -142,7 +295,16 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
-      "sprite": "berry_trees/mago.png"
+      "sprite": "berry_trees/mago.png",
+      "id": 18,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 20
+      }
     },
     {
       "item": "wepear_berry",
@@ -150,7 +312,16 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
-      "sprite": "berry_trees/wepear.png"
+      "sprite": "berry_trees/wepear.png",
+      "id": 19,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "pinap_berry",
@@ -158,7 +329,16 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
-      "sprite": "berry_trees/iapapa.png"
+      "sprite": "berry_trees/iapapa.png",
+      "id": 20,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "pomeg_berry",
@@ -166,7 +346,16 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
-      "sprite": "berry_trees/pomeg.png"
+      "sprite": "berry_trees/pomeg.png",
+      "id": 21,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 20
+      }
     },
     {
       "item": "kelpsy_berry",
@@ -174,7 +363,16 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
-      "sprite": "berry_trees/kelpsy.png"
+      "sprite": "berry_trees/kelpsy.png",
+      "id": 22,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "qualot_berry",
@@ -182,7 +380,16 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
-      "sprite": "berry_trees/wepear.png"
+      "sprite": "berry_trees/wepear.png",
+      "id": 23,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "hondew_berry",
@@ -190,7 +397,16 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
-      "sprite": "berry_trees/hondew.png"
+      "sprite": "berry_trees/hondew.png",
+      "id": 24,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 20
+      }
     },
     {
       "item": "grepa_berry",
@@ -198,7 +414,16 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
-      "sprite": "berry_trees/grepa.png"
+      "sprite": "berry_trees/grepa.png",
+      "id": 25,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 20
+      }
     },
     {
       "item": "tamato_berry",
@@ -206,7 +431,16 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
-      "sprite": "berry_trees/tamato.png"
+      "sprite": "berry_trees/tamato.png",
+      "id": 26,
+      "flavors": {
+        "spicy": 20,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "cornn_berry",
@@ -214,7 +448,16 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
-      "sprite": "berry_trees/cornn.png"
+      "sprite": "berry_trees/cornn.png",
+      "id": 27,
+      "flavors": {
+        "spicy": 0,
+        "dry": 20,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "magost_berry",
@@ -222,7 +465,16 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
-      "sprite": "berry_trees/pomeg.png"
+      "sprite": "berry_trees/pomeg.png",
+      "id": 28,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 20,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "rabuta_berry",
@@ -230,7 +482,16 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
-      "sprite": "berry_trees/rabuta.png"
+      "sprite": "berry_trees/rabuta.png",
+      "id": 29,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 20,
+        "sour": 10,
+        "smoothness": 30
+      }
     },
     {
       "item": "nomel_berry",
@@ -238,7 +499,16 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
-      "sprite": "berry_trees/nomel.png"
+      "sprite": "berry_trees/nomel.png",
+      "id": 30,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 20,
+        "smoothness": 30
+      }
     },
     {
       "item": "spelon_berry",
@@ -246,7 +516,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
-      "sprite": "berry_trees/spelon.png"
+      "sprite": "berry_trees/spelon.png",
+      "id": 31,
+      "flavors": {
+        "spicy": 40,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 70
+      }
     },
     {
       "item": "pamtre_berry",
@@ -254,7 +533,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
-      "sprite": "berry_trees/pamtre.png"
+      "sprite": "berry_trees/pamtre.png",
+      "id": 32,
+      "flavors": {
+        "spicy": 0,
+        "dry": 40,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 70
+      }
     },
     {
       "item": "watmel_berry",
@@ -262,7 +550,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
-      "sprite": "berry_trees/rabuta.png"
+      "sprite": "berry_trees/rabuta.png",
+      "id": 33,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 40,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 70
+      }
     },
     {
       "item": "durin_berry",
@@ -270,7 +567,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
-      "sprite": "berry_trees/durin.png"
+      "sprite": "berry_trees/durin.png",
+      "id": 34,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 40,
+        "sour": 10,
+        "smoothness": 70
+      }
     },
     {
       "item": "belue_berry",
@@ -278,7 +584,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
-      "sprite": "berry_trees/hondew.png"
+      "sprite": "berry_trees/hondew.png",
+      "id": 35,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 40,
+        "smoothness": 70
+      }
     },
     {
       "item": "occa_berry",
@@ -286,7 +601,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/occa.png"
+      "sprite": "berry_trees/occa.png",
+      "id": 36,
+      "flavors": {
+        "spicy": 15,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "passho_berry",
@@ -294,7 +618,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/cornn.png"
+      "sprite": "berry_trees/cornn.png",
+      "id": 37,
+      "flavors": {
+        "spicy": 0,
+        "dry": 15,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "wacan_berry",
@@ -302,7 +635,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/razz.png"
+      "sprite": "berry_trees/razz.png",
+      "id": 38,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 15,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 30
+      }
     },
     {
       "item": "rindo_berry",
@@ -310,7 +652,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/tamato.png"
+      "sprite": "berry_trees/tamato.png",
+      "id": 39,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 15,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "yache_berry",
@@ -318,7 +669,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/yache.png"
+      "sprite": "berry_trees/yache.png",
+      "id": 40,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 15,
+        "smoothness": 30
+      }
     },
     {
       "item": "chople_berry",
@@ -326,7 +686,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/chople.png"
+      "sprite": "berry_trees/chople.png",
+      "id": 41,
+      "flavors": {
+        "spicy": 15,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "kebia_berry",
@@ -334,7 +703,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/kebia.png"
+      "sprite": "berry_trees/kebia.png",
+      "id": 42,
+      "flavors": {
+        "spicy": 0,
+        "dry": 15,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 30
+      }
     },
     {
       "item": "shuca_berry",
@@ -342,7 +720,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/shuca.png"
+      "sprite": "berry_trees/shuca.png",
+      "id": 43,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 15,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "coba_berry",
@@ -350,7 +737,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/rawst.png"
+      "sprite": "berry_trees/rawst.png",
+      "id": 44,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 15,
+        "sour": 0,
+        "smoothness": 30
+      }
     },
     {
       "item": "payapa_berry",
@@ -358,7 +754,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/payapa.png"
+      "sprite": "berry_trees/payapa.png",
+      "id": 45,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 15,
+        "smoothness": 30
+      }
     },
     {
       "item": "tanga_berry",
@@ -366,7 +771,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/tanga.png"
+      "sprite": "berry_trees/tanga.png",
+      "id": 46,
+      "flavors": {
+        "spicy": 20,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 35
+      }
     },
     {
       "item": "charti_berry",
@@ -374,7 +788,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/lansat.png"
+      "sprite": "berry_trees/lansat.png",
+      "id": 47,
+      "flavors": {
+        "spicy": 10,
+        "dry": 20,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 35
+      }
     },
     {
       "item": "kasib_berry",
@@ -382,7 +805,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/kasib.png"
+      "sprite": "berry_trees/kasib.png",
+      "id": 48,
+      "flavors": {
+        "spicy": 0,
+        "dry": 10,
+        "sweet": 20,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 35
+      }
     },
     {
       "item": "haban_berry",
@@ -390,7 +822,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/haban.png"
+      "sprite": "berry_trees/haban.png",
+      "id": 49,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 10,
+        "bitter": 20,
+        "sour": 0,
+        "smoothness": 35
+      }
     },
     {
       "item": "colbur_berry",
@@ -398,7 +839,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/colbur.png"
+      "sprite": "berry_trees/colbur.png",
+      "id": 50,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 10,
+        "sour": 20,
+        "smoothness": 35
+      }
     },
     {
       "item": "babiri_berry",
@@ -406,7 +856,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/liechi.png"
+      "sprite": "berry_trees/liechi.png",
+      "id": 51,
+      "flavors": {
+        "spicy": 25,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 35
+      }
     },
     {
       "item": "chilan_berry",
@@ -414,7 +873,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/grepa.png"
+      "sprite": "berry_trees/grepa.png",
+      "id": 52,
+      "flavors": {
+        "spicy": 0,
+        "dry": 25,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 35
+      }
     },
     {
       "item": "liechi_berry",
@@ -422,7 +890,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/liechi.png"
+      "sprite": "berry_trees/liechi.png",
+      "id": 53,
+      "flavors": {
+        "spicy": 40,
+        "dry": 0,
+        "sweet": 40,
+        "bitter": 0,
+        "sour": 10,
+        "smoothness": 80
+      }
     },
     {
       "item": "ganlon_berry",
@@ -430,7 +907,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/hondew.png"
+      "sprite": "berry_trees/hondew.png",
+      "id": 54,
+      "flavors": {
+        "spicy": 0,
+        "dry": 40,
+        "sweet": 0,
+        "bitter": 40,
+        "sour": 0,
+        "smoothness": 80
+      }
     },
     {
       "item": "salac_berry",
@@ -438,7 +924,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/aguav.png"
+      "sprite": "berry_trees/aguav.png",
+      "id": 55,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 40,
+        "bitter": 0,
+        "sour": 40,
+        "smoothness": 80
+      }
     },
     {
       "item": "petaya_berry",
@@ -446,7 +941,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/pomeg.png"
+      "sprite": "berry_trees/pomeg.png",
+      "id": 56,
+      "flavors": {
+        "spicy": 40,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 40,
+        "sour": 0,
+        "smoothness": 80
+      }
     },
     {
       "item": "apicot_berry",
@@ -454,7 +958,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/grepa.png"
+      "sprite": "berry_trees/grepa.png",
+      "id": 57,
+      "flavors": {
+        "spicy": 0,
+        "dry": 40,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 40,
+        "smoothness": 80
+      }
     },
     {
       "item": "lansat_berry",
@@ -462,7 +975,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/lansat.png"
+      "sprite": "berry_trees/lansat.png",
+      "id": 58,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 30
+      }
     },
     {
       "item": "starf_berry",
@@ -470,7 +992,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/cornn.png"
+      "sprite": "berry_trees/cornn.png",
+      "id": 59,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 30
+      }
     },
     {
       "item": "enigma_berry",
@@ -478,7 +1009,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/durin.png"
+      "sprite": "berry_trees/durin.png",
+      "id": 60,
+      "flavors": {
+        "spicy": 40,
+        "dry": 10,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 60
+      }
     },
     {
       "item": "micle_berry",
@@ -486,7 +1026,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/micle.png"
+      "sprite": "berry_trees/micle.png",
+      "id": 61,
+      "flavors": {
+        "spicy": 0,
+        "dry": 40,
+        "sweet": 10,
+        "bitter": 0,
+        "sour": 0,
+        "smoothness": 60
+      }
     },
     {
       "item": "custap_berry",
@@ -494,7 +1043,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/custap.png"
+      "sprite": "berry_trees/custap.png",
+      "id": 62,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 40,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 60
+      }
     },
     {
       "item": "jaboca_berry",
@@ -502,7 +1060,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/jaboca.png"
+      "sprite": "berry_trees/jaboca.png",
+      "id": 63,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 40,
+        "sour": 10,
+        "smoothness": 60
+      }
     },
     {
       "item": "rowap_berry",
@@ -510,7 +1077,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/rowap.png"
+      "sprite": "berry_trees/rowap.png",
+      "id": 64,
+      "flavors": {
+        "spicy": 10,
+        "dry": 0,
+        "sweet": 0,
+        "bitter": 0,
+        "sour": 40,
+        "smoothness": 60
+      }
     },
     {
       "item": "roseli_berry",
@@ -518,7 +1094,16 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
-      "sprite": "berry_trees/roseli.png"
+      "sprite": "berry_trees/roseli.png",
+      "id": 65,
+      "flavors": {
+        "spicy": 0,
+        "dry": 0,
+        "sweet": 25,
+        "bitter": 10,
+        "sour": 0,
+        "smoothness": 35
+      }
     },
     {
       "item": "kee_berry",
@@ -526,7 +1111,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/pecha.png"
+      "sprite": "berry_trees/pecha.png",
+      "id": 66,
+      "flavors": {
+        "spicy": 30,
+        "dry": 30,
+        "sweet": 10,
+        "bitter": 10,
+        "sour": 10,
+        "smoothness": 60
+      }
     },
     {
       "item": "maranga_berry",
@@ -534,7 +1128,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/occa.png"
+      "sprite": "berry_trees/occa.png",
+      "id": 67,
+      "flavors": {
+        "spicy": 10,
+        "dry": 10,
+        "sweet": 30,
+        "bitter": 30,
+        "sour": 10,
+        "smoothness": 60
+      }
     },
     {
       "item": "engima_e_reader_berry",
@@ -542,7 +1145,16 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
-      "sprite": "berry_trees/durin.png"
+      "sprite": "berry_trees/durin.png",
+      "id": 68,
+      "flavors": {
+        "spicy": 40,
+        "dry": 40,
+        "sweet": 40,
+        "bitter": 40,
+        "sour": 40,
+        "smoothness": 40
+      }
     }
   ],
   "initialTrees": [

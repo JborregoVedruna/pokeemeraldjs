@@ -1,3 +1,4 @@
+import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
@@ -138,6 +139,14 @@ export interface StorageResult {
  * La pantalla del PC de Pokémon del original. La dibuja el presentador; las reglas (último Pokémon, cajas
  * llenas, curar al guardar…) y los textos los pone el núcleo.
  */
+/** Una línea de `showTextWindow`: sin `x`, centrada en la ventana. */
+export interface TextWindowLine {
+  readonly text: string;
+  readonly y: number;
+  readonly x?: number;
+  readonly align?: 'left' | 'right';
+}
+
 export interface StorageController {
   readonly mode: StorageMode;
   readonly boxCount: number;
@@ -342,6 +351,8 @@ export interface IScriptPresenterPort {
    * el quinto hueco; devuelve el hueco elegido (0..3) o MAX_MOVES (4) si sale con B o elige el nuevo.
    */
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number>;
+  /** La licuadora de bayas (berry_blender.c), de elegir la baya a "¿Otra baya?". */
+  runBerryBlender?(controller: BerryBlenderController): Promise<void>;
   /** Estuche de Pokécubos para elegir uno (FASE 20); -1 si se cierra sin elegir. */
   choosePokeblock?(pokeblocks: readonly Pokeblock[]): Promise<number>;
   /**
@@ -374,8 +385,11 @@ export interface IScriptPresenterPort {
   endDecorationSpot(): Promise<void>;
   /** La mochila para darle o enseñarle un objeto a la dama de Lilycove (ITEMMENULOCATION_FAVOR_LADY / _QUIZ_LADY). */
   chooseBagItem(mode: 'favor_lady' | 'quiz_lady'): Promise<string | null>;
-  /** Una ventana con marco y líneas de texto centradas (la planta del ascensor…), hasta `closeTextWindow`. */
-  showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number }[]): Promise<void>;
+  /**
+   * Una ventana con marco y líneas de texto (centradas, o desde `x` a la izquierda o terminando en `x` a la derecha):
+   * la planta del ascensor, los récords de la licuadora…, hasta `closeTextWindow`.
+   */
+  showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly TextWindowLine[]): Promise<void>;
   closeTextWindow(): Promise<void>;
   /** Dibuja las puertas giratorias del mapa (RotatingGate_InitPuzzleAndGraphics). */
   showRotatingGates(gates: readonly RotatingGateView[]): Promise<void>;

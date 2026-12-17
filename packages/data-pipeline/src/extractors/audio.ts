@@ -22,6 +22,10 @@ const ENGINE_SONGS = [
   'mus_evolution_intro', 'mus_evolution', 'se_egg_hatch', 'mus_evolved',
   // Llamadas del MATCH CALL (match_call.c) y el "¡Puf!" al olvidar un movimiento (SE_BALL_BOUNCE_1).
   'se_pokenav_call', 'se_ball_bounce_1', 'se_failure',
+  // Licuadora de bayas (berry_blender.c): la música, el motor, los aciertos, las bayas que caen y el aterrizaje.
+  'mus_cycling', 'se_berry_blender', 'se_ice_stairs', 'se_success', 'se_ball_tray_exit', 'se_fall', 'se_truck_door',
+  // Zona Safari: lanzar un Pokécubo (gBattleAnimGeneral_PokeblockThrow).
+  'se_m_jump_kick', 'se_m_tail_whip',
 ] as const;
 
 /**

@@ -33,7 +33,8 @@ interface BagColors {
   readonly grayCursor: TextColors;
 }
 
-type Mode = 'field' | 'give' | 'sell' | 'battle' | 'favor_lady' | 'quiz_lady';
+/** `blender`: ITEMMENULOCATION_BERRY_BLENDER_CRUSH (solo BAYAS, sin salir, CONFIRMAR / VER ETIQUETA / CANCELAR). */
+type Mode = 'field' | 'give' | 'sell' | 'battle' | 'favor_lady' | 'quiz_lady' | 'blender';
 
 /** Qué acciones ofrece el menú contextual de cada bolsillo (sContextMenuItems_*); null es ACTION_DUMMY. */
 type Action = 'use' | 'give' | 'toss' | 'register' | 'deselect' | 'cancel' | 'check_tag';
@@ -226,13 +227,19 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
           ctx.sound('select');
           view.shake();
           show();
-        } else if (b === 'left' || b === 'right') {
+        } else if ((b === 'left' || b === 'right') && mode !== 'blender') {
+          // pocketSwitchDisabled en la licuadora.
           picked = b;
           break;
         } else if (b === 'a') {
           picked = index;
           break;
         } else if (b === 'b') {
+          // En la licuadora no se puede salir sin elegir (SE_FAILURE).
+          if (mode === 'blender') {
+            ctx.sound('error');
+            continue;
+          }
           ctx.sound('select');
           picked = -1;
           break;
@@ -243,6 +250,10 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
       if (picked === 'left' || picked === 'right') {
         remembered.pocket = (pocket + (picked === 'left' ? POCKETS.length - 1 : 1)) % POCKETS.length;
         ctx.sound('select');
+        continue;
+      }
+      if (mode === 'blender' && picked >= stacks.length) {
+        ctx.sound('error');
         continue;
       }
       if (picked < 0 || picked >= stacks.length) return null;
@@ -257,6 +268,16 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
         const labels = usable ? [tr('gMenuText_Use'), tr('gText_Cancel2')] : [tr('gText_Cancel2')];
         const picked = await runGbaMenu(ctx, labels, { left: 22, top: usable ? 15 : 17, width: 7, height: labels.length * 2, depth: MENU_DEPTH + 30 });
         if (usable && picked === 0) return String(stack.itemId);
+        continue;
+      }
+      if (mode === 'blender') {
+        // sContextMenuItems_BerryBlenderCrush: CONFIRMAR, VER ETIQUETA, -, CANCELAR.
+        view.describe(item, tr('gText_Var1IsSelected', { STR_VAR_1: item.name }));
+        const choice = await runGbaGridMenu(ctx, [tr('gMenuText_Confirm'), tr('bag.check_tag'), null, tr('gText_Cancel2')], {
+          left: 15, top: 15, width: 14, height: 4, columns: 2, columnWidth: 56, depth: MENU_DEPTH + 30,
+        });
+        if (choice === 0) return String(stack.itemId);
+        if (choice === 1) await ctx.say(item.description);
         continue;
       }
       if (mode === 'favor_lady' || mode === 'quiz_lady') {
@@ -367,6 +388,13 @@ export const chooseItemToGive = async (ctx: MenuContext): Promise<string | null>
 /** Mochila para la dama de Lilycove (ITEMMENULOCATION_FAVOR_LADY / _QUIZ_LADY): el id del objeto, o null. */
 export const chooseLadyItem = async (ctx: MenuContext, mode: 'favor_lady' | 'quiz_lady'): Promise<string | null> => {
   const result = await runBagScreen(ctx, mode, { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] });
+  return typeof result === 'string' ? result : null;
+};
+
+/** ChooseBerryForMachine (licuadora): la baya elegida del bolsillo BAYAS. */
+export const chooseBlenderBerry = async (ctx: MenuContext): Promise<string | null> => {
+  const berries = POCKETS.findIndex((p) => p.id === 'berries');
+  const result = await runBagScreen(ctx, 'blender', { pocket: Math.max(0, berries), index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] });
   return typeof result === 'string' ? result : null;
 };
 
