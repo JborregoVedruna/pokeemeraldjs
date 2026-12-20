@@ -1075,7 +1075,7 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `chooseboxmon.c` (estilo `box` de `MoveLearnFlow`, también el de los tutores): textos del equipo, siempre pregunta si
   dejar de enseñarlo y la ficha para olvidar sustituye a la pantalla mientras se elige. Los nombres salen como en
   expansion (Marshtomp, Rock Smash), sin pasarlos a mayúsculas. La vista de concurso (izquierda/derecha, con los
-  corazones de atractivo e interferencia) llega con los concursos (FASE 20).
+  corazones de atractivo e interferencia) se hizo con los concursos (FASE 20).
 - **Tanda 5 (Torre Espejismo)**: con datos en `GameConfig.specials`, sin nombres en `core`: `randomFlags` (la torre
   aparece 1 de cada 2 veces, siempre con `FLAG_FORCE_MIRAGE_TOWER_VISIBLE`, y deja de salir al coger el fósil),
   `cameraShakes` (los temblores de la torre y del techo con los parámetros del original) y una tabla de casillas para
@@ -1122,6 +1122,38 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   atrapar o al escaparse el Pokémon) en vez de un círculo dibujado.
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
+
+## Concursos (FASE 20) — hecha
+
+- **Pokécubos y licuadora**: `BerryBlenderGame` (`berry_blender.c`: velocidad, flecha, aciertos y la IA de los rivales con
+  sus fallos), `calculatePokeblock` y la pantalla completa; USAR desde el estuche (darle el Pokécubo a un Pokémon: la
+  pantalla de condiciones con su gráfica, `feedPokeblock` con naturaleza y brillo); CONDICIÓN y CINTAS en el POKéNAV.
+- **Motor de concursos** (`ContestGame`, `ContestAi`): primera ronda por condición, las 5 actuaciones con los 48 efectos,
+  combos, repeticiones, nervios, público y juez, y la IA de `contest_ai_scripts` interpretada sobre los datos.
+- **Inscripción y salas**: `TryEnterContestMon` con el menú del equipo (`ChooseContestMon`), rivales por rango y
+  categoría, `DoContestHallWarp` a la sala, `SetContestTrainerGfxIds`, la presentación del MC y la entrega de la cinta.
+  Arreglado de paso: las categorías `CONTEST_CATEGORY_*` (enum de `global.h`) no se resolvían en los `switch` de los
+  scripts, y `specialvar` con un `special` de concursos devolvía siempre 0.
+- **Escena del concurso** (`ContestScreen.ts`): público, interfaz y juez, recuadros en el orden de turno (el del jugador
+  en verde), corazones de BG0 (rojos y negros, 8 por línea), estrellas de condición y símbolos de estado (círculo,
+  onda, X), medidor de aplausos que entra y sale, corazones deslizantes con los puntos totales, el telón al empezar y en
+  cada ronda, elegir movimiento con su descripción y los corazones de APPEAL/JAM, mensajes del original y la animación
+  del movimiento (la misma aproximación que en combate).
+- **Resultados** (`ContestResultsScreen.ts`): cabecera de rango y categoría, iconos, estrellas y corazones, el recuadro
+  que entra deslizándose, las barras que crecen casilla a casilla, los puestos, el icono del ganador que salta, el
+  estandarte con el ganador y "{entrenador}'s {Pokémon} won!"; al pulsar A los cuatro quedan vistos en la Pokédex.
+- **Cuadros** (`ContestPaintingScreen.ts`, `domain/painting/ImageProcessing.ts`): los 13 ganadores guardados
+  (`PlayerStateData.contestWinners`: salón con `gDefaultContestWinners` y museo), el del artista, `showcontestpainting`
+  con su marco (salón, museo o artista), leyendas, mosaico y los filtros de `image_processing_effects.c` portados tal
+  cual. Como expansion, el efecto sale de `gContestCategoryInfo[].stdString` (solo DULZURA lleva filtro: puntillismo).
+  `SaveMuseumContestPainting`, `CountPlayerMuseumPaintings` y la cinta del artista (`GiveMonArtistRibbon`).
+- **Dama de Lilycove de concursos**: su Pokémon según la categoría, darle Pokécubos desde el estuche (modo DAR),
+  quién dio el de más brillo y su programa de TV. **Entrevista "Bravo Trainer"** del vestíbulo (dos palabras) y su
+  programa (`bravo_trainer_pokemon_profile`).
+- **CONTEST MOVES** en la ficha (iconos de categoría, corazones y descripción) y la vista de concurso del Recordador de
+  Movimientos (izquierda/derecha o L/R).
+- Partidas `20-contest-lobby` y `20b-contest-reception`. Probado en el navegador: inscripción, las 5 rondas, resultados,
+  premio, ganadores guardados y la ficha.
 
 ## Zona Safari (FASE 19) — hecha
 
