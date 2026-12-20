@@ -5005,6 +5005,25 @@
       "lunge": false,
       "shake": true
     },
+    "frustration": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_ANGER",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_swagger2",
+        "se_m_comet_punch"
+      ],
+      "lunge": true,
+      "shake": false
+    },
     "fury_attack": {
       "sprites": [
         {

@@ -185,6 +185,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "groudon_side": {
+      "sheet": "characters/groudon_side.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
     "hex_maniac": {
       "sheet": "characters/hex_maniac.png",
       "frameWidth": 16,
@@ -200,6 +205,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "juan": {
+      "sheet": "characters/juan.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "kecleon": {
       "sheet": "characters/kecleon.png",
       "frameWidth": 16,
@@ -209,6 +219,21 @@
       "sheet": "characters/kecleon_bridge_shadow.png",
       "frameWidth": 16,
       "frameHeight": 16
+    },
+    "kyogre_asleep": {
+      "sheet": "characters/kyogre_asleep.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "kyogre_front": {
+      "sheet": "characters/kyogre_front.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "kyogre_side": {
+      "sheet": "characters/kyogre_side.png",
+      "frameWidth": 32,
+      "frameHeight": 32
     },
     "lass": {
       "sheet": "characters/lass.png",
@@ -229,6 +254,11 @@
       "sheet": "characters/little_girl.png",
       "frameWidth": 16,
       "frameHeight": 16
+    },
+    "liza": {
+      "sheet": "characters/liza.png",
+      "frameWidth": 16,
+      "frameHeight": 32
     },
     "magma_member_f": {
       "sheet": "characters/magma_member_f.png",
@@ -390,6 +420,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "rayquaza": {
+      "sheet": "characters/rayquaza.png",
+      "frameWidth": 64,
+      "frameHeight": 64
+    },
     "reporter_f": {
       "sheet": "characters/reporter_f.png",
       "frameWidth": 16,
@@ -500,6 +535,11 @@
       "frameWidth": 16,
       "frameHeight": 32
     },
+    "tate": {
+      "sheet": "characters/tate.png",
+      "frameWidth": 16,
+      "frameHeight": 32
+    },
     "teala": {
       "sheet": "characters/teala.png",
       "frameWidth": 16,
@@ -533,6 +573,11 @@
     "vigoroth_facing_away": {
       "sheet": "characters/vigoroth_facing_away.png",
       "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "wallace": {
+      "sheet": "characters/wallace.png",
+      "frameWidth": 16,
       "frameHeight": 32
     },
     "wally": {

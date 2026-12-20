@@ -10216,6 +10216,40 @@
     ]
   },
   {
+    "id": "frustration",
+    "name": "Frustration",
+    "type": "normal",
+    "category": "physical",
+    "power": 1,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "frustration",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "An attack that is stronger if the Trainer is disliked.",
+    "contest": {
+      "category": "cute",
+      "effect": "startle_prev_mon",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
+  },
+  {
     "id": "fury_attack",
     "name": "Fury Attack",
     "type": "normal",

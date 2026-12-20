@@ -88,6 +88,28 @@
     }
   },
   {
+    "id": "HEAL_LOCATION_MOSSDEEP_CITY",
+    "mapId": "MossdeepCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "MossdeepCity",
+      "x": 28,
+      "y": 17
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_SOOTOPOLIS_CITY",
+    "mapId": "SootopolisCity_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "SootopolisCity",
+      "x": 43,
+      "y": 32
+    }
+  },
+  {
     "id": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE",
     "mapId": "LittlerootTown_BrendansHouse_1F",
     "x": 2,
@@ -162,6 +184,17 @@
       "mapId": "VerdanturfTown",
       "x": 16,
       "y": 4
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_PACIFIDLOG_TOWN",
+    "mapId": "PacifidlogTown_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "fly": {
+      "mapId": "PacifidlogTown",
+      "x": 8,
+      "y": 16
     }
   }
 ]

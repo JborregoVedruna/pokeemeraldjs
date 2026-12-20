@@ -9,6 +9,16 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
+  // FASE 21, por tandas (se van quitando al hacerlas).
+  'FASE 21 tanda 2 (Mossdeep y Centro Espacial)': ['GetWeekCount', 'SetCB2WhiteOut', 'GetPokeblockNameByMonNature', 'UpdateShoalTideFlag'],
+  'FASE 21 tanda 3 (Cueva Submarina)': ['DoOrbEffect', 'FadeOutOrbEffect', 'Script_FadeOutMapMusic', 'WaitWeather'],
+  'FASE 21 tanda 4 (crisis de Arrecípolis y Rayquaza)': [
+    'SpawnCameraObject', 'RemoveCameraObject', 'StorePlayerCoordsInVars', 'Script_DoRayquazaScene', 'BattleSetup_StartLegendaryBattle',
+  ],
+  'FASE 21 tanda 5 (Arrecípolis después)': [
+    'SetSootopolisGymCrackedIceMetatiles', 'CompareLotadSize', 'CompareSeedotSize', 'GetLotadSizeRecordInfo', 'GetSeedotSizeRecordInfo',
+  ],
+  'FASE 21 tanda 6 (Pacifidlog)': ['GetDaysUntilPacifidlogTMAvailable', 'SetPacifidlogTMReceivedDay', 'IsMirageIslandPresent'],
   // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
     'AccessHallOfFamePC', 'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',
@@ -30,6 +40,8 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     // Concursos y licuadora por cable.
     'ClearLinkContestFlags', 'GetLinkPartnerNames', 'SetLinkContestPlayerGfx', 'SpawnLinkPartnerObjectEvent', 'TryBerryBlenderLinkup',
     'TryContestEModeLinkup', 'TryContestGModeLinkup',
+    // Entrenador del e-Reader (casa de los eventos misteriosos de Arrecípolis).
+    'BufferEReaderTrainerName', 'CopyEReaderTrainerGreeting', 'SetEReaderTrainerGfxId',
   ],
 };
 

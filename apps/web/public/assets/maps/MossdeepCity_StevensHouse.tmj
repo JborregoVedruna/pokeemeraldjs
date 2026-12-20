@@ -1,0 +1,489 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 11,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 10,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "MossdeepCity_StevensHouse"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rustboro"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1293,
+        1295,
+        1035,
+        1035,
+        1035,
+        1037,
+        1035,
+        1035,
+        1035,
+        1035,
+        1035,
+        1309,
+        1311,
+        1233,
+        1051,
+        1051,
+        1053,
+        1051,
+        1051,
+        1051,
+        1235,
+        1235,
+        1325,
+        1327,
+        1249,
+        1097,
+        1097,
+        1097,
+        1097,
+        1097,
+        1097,
+        1251,
+        1251,
+        1139,
+        1095,
+        1095,
+        1095,
+        1489,
+        1491,
+        1491,
+        1493,
+        1095,
+        1095,
+        1719,
+        1139,
+        1095,
+        1095,
+        1095,
+        1505,
+        1507,
+        1443,
+        1509,
+        1095,
+        1095,
+        1735,
+        1139,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095,
+        1113,
+        1095,
+        1095,
+        1095,
+        1719,
+        1139,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095,
+        1735,
+        1139,
+        1095,
+        1095,
+        1041,
+        1043,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095,
+        1095
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1720,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1720,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "MossdeepCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "MossdeepCity"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MossdeepCity_StevensHouse_EventScript_Steven"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "steven"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 64,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MossdeepCity_StevensHouse_EventScript_BeldumPokeball"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MossdeepCity_StevensHouse_EventScript_Letter"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "ninja_boy"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "sign",
+          "type": "sign",
+          "x": 0,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MossdeepCity_StevensHouse_EventScript_RockDisplay"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "sign",
+          "type": "sign",
+          "x": 16,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MossdeepCity_StevensHouse_EventScript_RockDisplay"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "sign",
+          "type": "sign",
+          "x": 160,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MossdeepCity_StevensHouse_EventScript_RockDisplay"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "sign",
+          "type": "sign",
+          "x": 160,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "MossdeepCity_StevensHouse_EventScript_RockDisplay"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-genericbuilding",
+      "image": "../tilesets/building-genericbuilding.png",
+      "imagewidth": 512,
+      "imageheight": 1024,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 2048,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

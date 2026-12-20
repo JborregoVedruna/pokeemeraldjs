@@ -1,0 +1,880 @@
+{
+  "id": "Underwater_SeafloorCavern",
+  "name": "Underwater_SeafloorCavern",
+  "width": 14,
+  "height": 9,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "dive_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 6,
+        "y": 7
+      },
+      "destinationMap": "Underwater_Route128",
+      "destinationWarpId": 0
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 5,
+        "y": 4
+      },
+      "graphicsId": "rival_brendan_normal",
+      "facing": "down",
+      "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
+      "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
+      "range": {
+        "x": 1,
+        "y": 1
+      },
+      "invisible": true
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 6,
+        "y": 4
+      },
+      "graphicsId": "rival_brendan_normal",
+      "facing": "down",
+      "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
+      "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
+      "range": {
+        "x": 1,
+        "y": 1
+      },
+      "invisible": true
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 7,
+        "y": 4
+      },
+      "graphicsId": "rival_brendan_normal",
+      "facing": "down",
+      "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
+      "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
+      "range": {
+        "x": 1,
+        "y": 1
+      },
+      "invisible": true
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "at": {
+        "x": 8,
+        "y": 4
+      },
+      "graphicsId": "rival_brendan_normal",
+      "facing": "down",
+      "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
+      "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
+      "range": {
+        "x": 1,
+        "y": 1
+      },
+      "invisible": true
+    }
+  ],
+  "music": "mus_underwater",
+  "metatiles": {
+    "542": {
+      "behavior": "normal",
+      "above": false
+    },
+    "550": {
+      "behavior": "normal",
+      "above": false
+    },
+    "552": {
+      "behavior": "dive_water",
+      "above": false
+    },
+    "560": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    531,
+    531,
+    531,
+    531,
+    518,
+    542,
+    542,
+    542,
+    542,
+    519,
+    531,
+    531,
+    531,
+    531,
+    531,
+    531,
+    518,
+    542,
+    543,
+    531,
+    531,
+    531,
+    531,
+    541,
+    542,
+    519,
+    531,
+    531,
+    531,
+    518,
+    543,
+    518,
+    542,
+    542,
+    542,
+    542,
+    542,
+    542,
+    519,
+    541,
+    519,
+    531,
+    518,
+    543,
+    518,
+    543,
+    518,
+    740,
+    741,
+    742,
+    743,
+    519,
+    541,
+    519,
+    541,
+    519,
+    532,
+    518,
+    543,
+    518,
+    540,
+    736,
+    737,
+    738,
+    739,
+    538,
+    519,
+    530,
+    531,
+    530,
+    532,
+    532,
+    518,
+    540,
+    552,
+    744,
+    745,
+    746,
+    747,
+    552,
+    530,
+    541,
+    519,
+    530,
+    532,
+    532,
+    532,
+    552,
+    552,
+    552,
+    552,
+    552,
+    552,
+    552,
+    538,
+    519,
+    530,
+    530,
+    547,
+    547,
+    547,
+    524,
+    552,
+    552,
+    548,
+    552,
+    552,
+    552,
+    522,
+    546,
+    546,
+    546,
+    531,
+    531,
+    531,
+    547,
+    523,
+    555,
+    556,
+    557,
+    523,
+    523,
+    546,
+    531,
+    531,
+    531
+  ],
+  "border": [
+    531,
+    531,
+    531,
+    531
+  ],
+  "regionName": "UNDERWATER",
+  "showMapName": true,
+  "regionMapSection": "MAPSEC_UNDERWATER_SEAFLOOR_CAVERN",
+  "mapType": "underwater",
+  "allowCycling": true,
+  "weather": "underwater_bubbles",
+  "tiledAsset": "maps/Underwater_SeafloorCavern.tmj"
+}

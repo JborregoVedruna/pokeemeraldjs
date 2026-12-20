@@ -65,6 +65,18 @@
     "icon": "items/premier_ball.png"
   },
   {
+    "id": "net_ball",
+    "name": "Net Ball",
+    "pocket": "poke_balls",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Ball that works well on Water- and Bug-type Pokémon.",
+    "icon": "items/net_ball.png"
+  },
+  {
     "id": "nest_ball",
     "name": "Nest Ball",
     "pocket": "poke_balls",
@@ -75,6 +87,18 @@
     },
     "description": "A Ball that works better on weaker Pokémon.",
     "icon": "items/nest_ball.png"
+  },
+  {
+    "id": "dive_ball",
+    "name": "Dive Ball",
+    "pocket": "poke_balls",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Ball that works better on Pokémon in the water.",
+    "icon": "items/dive_ball.png"
   },
   {
     "id": "timer_ball",
@@ -1178,6 +1202,84 @@
     "flingPower": 30
   },
   {
+    "id": "shoal_salt",
+    "name": "Shoal Salt",
+    "pocket": "items",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Salt obtained from deep inside the Shoal Cave.",
+    "icon": "items/shoal_salt.png",
+    "flingPower": 30
+  },
+  {
+    "id": "shoal_shell",
+    "name": "Shoal Shell",
+    "pocket": "items",
+    "price": 20,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A seashell found deep inside the Shoal Cave.",
+    "icon": "items/shoal_shell.png",
+    "flingPower": 30
+  },
+  {
+    "id": "red_shard",
+    "name": "Red Shard",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A shard from an ancient item. Can be sold cheaply.",
+    "icon": "items/red_shard.png",
+    "flingPower": 30
+  },
+  {
+    "id": "blue_shard",
+    "name": "Blue Shard",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A shard from an ancient item. Can be sold cheaply.",
+    "icon": "items/blue_shard.png",
+    "flingPower": 30
+  },
+  {
+    "id": "yellow_shard",
+    "name": "Yellow Shard",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A shard from an ancient item. Can be sold cheaply.",
+    "icon": "items/yellow_shard.png",
+    "flingPower": 30
+  },
+  {
+    "id": "green_shard",
+    "name": "Green Shard",
+    "pocket": "items",
+    "price": 1000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A shard from an ancient item. Can be sold cheaply.",
+    "icon": "items/green_shard.png",
+    "flingPower": 30
+  },
+  {
     "id": "heart_scale",
     "name": "Heart Scale",
     "pocket": "items",
@@ -1275,6 +1377,18 @@
     },
     "description": "A Wailmer-print Mail to be held by a Pokémon.",
     "icon": "items/wave_mail.png"
+  },
+  {
+    "id": "shadow_mail",
+    "name": "Shadow Mail",
+    "pocket": "items",
+    "price": 50,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A Duskull-print Mail to be held by a Pokémon.",
+    "icon": "items/shadow_mail.png"
   },
   {
     "id": "fire_stone",
@@ -7233,6 +7347,32 @@
     "flingPower": 10
   },
   {
+    "id": "tm_water_pulse",
+    "name": "TM03",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "water_pulse"
+    },
+    "description": "Generates an ultrasonic wave that may confuse.",
+    "icon": "items/tm_water_pulse.png"
+  },
+  {
+    "id": "tm_calm_mind",
+    "name": "TM04",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "calm_mind"
+    },
+    "description": "Raises Sp. Atk and Sp. Def by focusing the mind.",
+    "icon": "items/tm_calm_mind.png"
+  },
+  {
     "id": "tm_roar",
     "name": "TM05",
     "pocket": "tm_hm",
@@ -7389,6 +7529,19 @@
     "icon": "items/tm_safeguard.png"
   },
   {
+    "id": "tm_frustration",
+    "name": "TM21",
+    "pocket": "tm_hm",
+    "price": 1000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "frustration"
+    },
+    "description": "The less the user likes you, the more powerful this move.",
+    "icon": "items/tm_frustration.png"
+  },
+  {
     "id": "tm_thunderbolt",
     "name": "TM24",
     "pocket": "tm_hm",
@@ -7452,6 +7605,19 @@
     },
     "description": "A powerful psychic attack that may lower Sp. Def.",
     "icon": "items/tm_psychic.png"
+  },
+  {
+    "id": "tm_brick_break",
+    "name": "TM31",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "brick_break"
+    },
+    "description": "Destroys barriers like Light Screen and causes damage.",
+    "icon": "items/tm_brick_break.png"
   },
   {
     "id": "tm_double_team",

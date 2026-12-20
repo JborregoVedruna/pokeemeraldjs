@@ -42,5 +42,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `19b-safari-zone` | Dentro de la Zona Safari (zona sur), con el modo safari activo: 30 Safari Balls y 500 pasos, y 12 Pokécubos de todos los sabores en el estuche (FASE 19). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `20-contest-lobby` | Vestíbulo de concursos de Lilycove, delante de la licuadora de 3 jugadores, con bayas y el Estuche de Pokécubos (FASE 20). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `20b-contest-reception` | Vestíbulo de concursos, delante de la recepcionista para inscribirse en un concurso (FASE 20). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
+| `21-route124` | Ruta 124 surfeando, a la salida de Lilycove (FASE 21), con la Guarida Aqua superada (el Team Aqua se fue en el submarino). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
+| `21b-mossdeep` | Mossdeep, delante del Centro Pokémon (FASE 21), con 6 medallas. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

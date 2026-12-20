@@ -311,6 +311,12 @@
     "frameHeight": 16,
     "frames": 1
   },
+  "trick_house_statue": {
+    "sprite": "field_props/trick_house_statue.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 1
+  },
   "truck": {
     "sprite": "field_props/truck.png",
     "frameWidth": 48,
