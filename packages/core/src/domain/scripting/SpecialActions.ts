@@ -76,6 +76,9 @@ export const SPECIAL_ACTIONS = [
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',
   // ---- adornos (decoration.c): el menú del PC (DECORAR, GUARDAR, TIRAR)
   'decoration.menu',
+  // ---- semanas desde que se puso el reloj (GetWeekCount), derrota sin combate (SetCB2WhiteOut) y el Pokécubo que
+  // le gusta al primero del equipo según su naturaleza (GetPokeblockNameByMonNature)
+  'clock.week_count', 'battle.white_out', 'lead_mon.favorite_pokeblock_name',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];

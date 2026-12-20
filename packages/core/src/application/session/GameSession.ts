@@ -5,7 +5,7 @@ import type { GameMenu } from '../../domain/events/DomainEvent';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/ScriptEngine';
 import type { Direction } from '../../domain/world/Direction';
-import { isObjectVisible, WorldMap, type MapEvent, type MapObjectEvent, type MetatileChange } from '../../domain/world/WorldMap';
+import { isObjectVisible, WorldMap, type MapEvent, type MapId, type MapObjectEvent, type MetatileChange } from '../../domain/world/WorldMap';
 import { Collision } from '../../domain/world/TileBehavior';
 import { isOutdoorMapType, type OutdoorLocation } from '../../domain/world/RegionMap';
 
@@ -148,8 +148,14 @@ export class GameSession {
   /** Especie (SPECIES_*) del último Pokémon enviado al PC por un script (para sus textos). */
   transferredSpecies: string | null = null;
 
+  /** Si el próximo mapa que se carga es este, conserva los objetos como están (DoMossdeepGymWarp). */
+  keepObjectsFor: MapId | null = null;
+
   /** Reinicia el estado de objetos al entrar en un mapa (visibilidad según flags). */
   resetObjects(map: WorldMap, player: PlayerState): void {
+    // SaveObjectEvents + SKIP_OBJECT_EVENT_LOAD (teletransporte al mismo mapa): los objetos siguen como estaban.
+    const kept = this.keepObjectsFor === map.id ? new Map(this.objects) : null;
+    this.keepObjectsFor = null;
     this.objects.clear();
     this.tileOverrides.clear();
     this.flashLevel = 0;
@@ -157,7 +163,7 @@ export class GameSession {
     this.queuedWeather = null;
     for (const e of map.data.events) {
       if (!isObject(e)) continue;
-      this.objects.set(e.localId, { event: e, x: e.at.x, y: e.at.y, facing: e.facing, homeFacing: e.facing, visible: isObjectVisible(e, player) });
+      this.objects.set(e.localId, kept?.get(e.localId) ?? { event: e, x: e.at.x, y: e.at.y, facing: e.facing, homeFacing: e.facing, visible: isObjectVisible(e, player) });
     }
   }
 

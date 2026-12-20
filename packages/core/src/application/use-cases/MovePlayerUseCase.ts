@@ -154,8 +154,17 @@ export class MovePlayerUseCase {
         ? this.overworld.arriveAtWarp(this.session.requirePlayer(), next, dynamic?.warpId ?? outcome.destinationWarpId)
         : this.overworld.arriveViaConnection(this.session.requirePlayer(), next, outcome.direction, outcome.offset);
       this.session.player = arrived;
+      // Baldosa de teletransporte (DoMossdeepGymWarp): el mapa vuelve con los objetos como estaban, y con sus sonidos.
+      const teleport = outcome.kind === 'warp' && map.contains(result.player.position) && map.tileAt(result.player.position).behavior === 'teleport_warp'
+        ? field.teleportWarp ?? { enterSound: '', exitSound: '' }
+        : null;
+      if (teleport) {
+        this.session.keepObjectsFor = next.id;
+        if (teleport.enterSound) this.audio?.playSound(teleport.enterSound);
+      }
       if (outcome.kind === 'warp') await this.renderer.fadeOut(250);
       const effective = await this.lifecycle.prepareMap(next);
+      if (teleport?.exitSound) this.audio?.playSound(teleport.exitSound);
       await this.renderer.showMap(effective, this.session.requirePlayer());
       if (outcome.kind === 'warp') await this.renderer.fadeIn(250);
       this.events.publish({

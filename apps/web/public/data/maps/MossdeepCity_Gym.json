@@ -452,7 +452,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -892,7 +892,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -1412,7 +1412,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -1607,7 +1607,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -2382,7 +2382,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 0,
@@ -2392,7 +2392,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -2722,7 +2722,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -3002,7 +3002,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -3227,7 +3227,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 0,
@@ -3662,7 +3662,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -4232,7 +4232,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -4302,7 +4302,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 1,
@@ -4612,7 +4612,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "warp_pad"
+      "behavior": "teleport_warp"
     },
     {
       "collision": 0,

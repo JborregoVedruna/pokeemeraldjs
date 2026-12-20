@@ -1123,6 +1123,21 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
 
+## Historia IV (FASE 21) — en curso
+
+- **Tanda 1 (mapas)**: Rutas 124–134 (y su fondo marino), Mossdeep, Centro Espacial, Cueva Cardumen, Cueva Submarina,
+  Arrecípolis, Cueva Abisal, Pilar Celeste y Pacifidlog (85 mapas). Los `special` que faltan están en
+  `specialsCoverage.test.ts`, por tanda.
+- **Tanda 2 (Mossdeep)**: el gimnasio de Tate y Liza con el puzle de casillas giratorias (`rotating_tile_puzzle.c`:
+  los objetos de las flechas del color pisado avanzan sin animar el sprite y giran en sentido antihorario) y las
+  baldosas de teletransporte (`DoMossdeepGymWarp`: el mapa vuelve con los objetos donde estaban, con `se_warp_in` /
+  `se_warp_out`). `setmaplayoutindex`: el pipeline exporta los layouts alternativos que usan los scripts de cada mapa
+  (`WorldMapData.layouts`) y el motor los aplica al cargarlo; de paso se arreglan el laboratorio de Birch con la mesa y
+  la Ruta 111 sin la Torre Espejismo, que antes se ignoraban. Mareas de la Cueva Cardumen (`UpdateShoalTideFlag`, por
+  horas), `GetWeekCount` (semanas desde que empezó el reloj del juego), `SetCB2WhiteOut` y
+  `GetPokeblockNameByMonNature`. Arreglado de paso: el extractor de gráficos lee `obj_frame_tiles` (salen la sombra
+  del submarino, Rayquaza quieto y el S.S. Tidal).
+
 ## Concursos (FASE 20) — hecha
 
 - **Pokécubos y licuadora**: `BerryBlenderGame` (`berry_blender.c`: velocidad, flecha, aciertos y la IA de los rivales con

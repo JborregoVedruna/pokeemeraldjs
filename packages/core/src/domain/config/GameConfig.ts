@@ -104,6 +104,14 @@ export interface FieldConfig {
    * (0 = caer por el agujero) y en qué agujero se convierte cada metatile agrietado.
    */
   readonly crackedFloor?: { readonly variable: string; readonly holes: Readonly<Record<string, number>>; readonly defaultHole: number };
+  /**
+   * Puzle de casillas giratorias (rotating_tile_puzzle.c): el primer metatile de las flechas de colores (normal y
+   * de la Casa Trampa) y el ancho de fila de metatiles. Cada fila es un color: 4 flechas (derecha, abajo,
+   * izquierda, arriba) y el resto de casillas.
+   */
+  readonly rotatingTilePuzzle?: { readonly tileStart: number; readonly trickHouseTileStart: number; readonly rowWidth: number };
+  /** Teletransporte que conserva los objetos (DoMossdeepGymWarp): sonido al irse y al llegar. */
+  readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
   /** Bici: música mientras se va en bici (MUS_CYCLING). */
   readonly bikeMusic?: string;
   /**
@@ -462,6 +470,11 @@ export interface GameConfig {
     /** Listas de ShowScrollableMultichoice (SCROLL_MULTI_* en VAR_0x8004 -> opciones). */
     readonly scrollableMultichoices?: Readonly<Record<string, readonly string[]>>;
     readonly flagSpecials?: Readonly<Record<string, { readonly flag: string; readonly action: 'set' | 'clear' | 'check' }>>;
+    /**
+     * Specials que ponen o quitan una flag según la hora (UpdateShoalTideFlag): `hours[h]` = 1 la pone a esa hora.
+     * Con `fromOutdoors`, solo si el último warp salió de un mapa exterior.
+     */
+    readonly hourFlags?: Readonly<Record<string, { readonly flag: string; readonly hours: readonly number[]; readonly fromOutdoors: boolean }>>;
     /** specialvar que devuelven si el jugador NO está en ese mapa (PlayerNotAtTrainerHillEntrance). */
     readonly notAtMap?: Readonly<Record<string, string>>;
     /** Specials que cambian el lugar de reaparición si es uno concreto. */

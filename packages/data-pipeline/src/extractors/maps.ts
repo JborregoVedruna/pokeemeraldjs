@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
-  Direction, EncounterMethod, EncounterTable, MapConnection, MapEvent, MapId, MetatileChange, MapTile, MetatileInfo, NpcMovement, TileBehavior, Warp, WorldMapData,
+  Direction, EncounterMethod, EncounterTable, MapConnection, MapEvent, MapId, MapLayoutVariant, MetatileChange, MapTile, MetatileInfo, NpcMovement, TileBehavior, Warp, WorldMapData,
 } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
@@ -96,12 +96,8 @@ export const mapsExtractor: Extractor = {
       if (cutTable.size === 0) warnings.push('No se encontró la tabla de hierba de Corte (fldeff_cut.c)');
     }
 
-    for (const name of INITIAL_SCOPE.maps) {
-      const raw = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
-      const layout = layouts.find((l) => l.id === raw.layout);
-      if (!layout) throw new Error(`${name}: layout ${raw.layout} no encontrado`);
-
-      // Tileset compuesto (compartido entre mapas con el mismo par primario/secundario).
+    /** Tileset compuesto (compartido entre mapas con el mismo par primario/secundario). */
+    const composedFor = (layout: RawLayout): { key: string; tileset: ComposedTileset } => {
       const pairKey = `${layout.primary_tileset}+${layout.secondary_tileset}`;
       let entry = composed.get(pairKey);
       if (!entry) {
@@ -113,35 +109,52 @@ export const mapsExtractor: Extractor = {
         entry = { key, tileset };
         composed.set(pairKey, entry);
       }
+      return entry;
+    };
+
+    /** Celdas de un layout (map.bin) con el tileset compuesto: colisión, comportamiento, metatile y capas. */
+    const readGrid = (layout: RawLayout) => {
+      const tileset = composedFor(layout).tileset;
+      const blocks = readFileSync(join(root, layout.blockdata_filepath));
+        const tiles: MapTile[] = [];
+        const metatileIds: number[] = [];
+        const below: number[] = [];
+        const above: number[] = [];
+        const cutGrass: MetatileChange[] = [];
+        for (let i = 0; i < layout.width * layout.height; i++) {
+          const v = blocks.readUInt16LE(i * 2);
+          const metatile = v & 0x3ff;
+          const collision = (v >> 10) & 0x3;
+          const elevation = (v >> 12) & 0xf;
+          const valid = metatile !== MAPGRID_UNDEFINED && metatile < tileset.metatileCount;
+          const mb = valid ? behaviors[(tileset.attributes[metatile] ?? 0) & 0xff] ?? 'MB_NORMAL' : 'MB_INVALID';
+          tiles.push({ collision: collision !== 0 || !valid ? 1 : 0, elevation, behavior: valid ? toBehavior(mb) : 'unknown' });
+          metatileIds.push(metatile);
+          // Solo hierba de verdad (MetatileBehavior_IsCuttableGrass): los ids de metatile de otros tilesets secundarios se repiten.
+          const cutTo = valid && /^MB_(TALL_GRASS|LONG_GRASS|ASHGRASS)$/.test(mb) ? cutTable.get(metatile) : undefined;
+          if (cutTo !== undefined) cutGrass.push({ x: i % layout.width, y: Math.floor(i / layout.width), metatile: cutTo, impassable: false });
+          below.push(valid ? metatile * 2 + 1 : 0);
+          above.push(valid && tileset.hasAbove[metatile] ? metatile * 2 + 2 : 0);
+        }
+
+        return { tiles, metatileIds, below, above, cutGrass };
+    };
+
+    for (const name of INITIAL_SCOPE.maps) {
+      const raw = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
+      const layout = layouts.find((l) => l.id === raw.layout);
+      if (!layout) throw new Error(`${name}: layout ${raw.layout} no encontrado`);
+
+      const entry = composedFor(layout);
       const { tileset } = entry;
 
       // map.bin: u16 por celda (bits 0-9 metatile, 10-11 colisión, 12-15 elevación).
-      const blocks = readFileSync(join(root, layout.blockdata_filepath));
+      const grid = readGrid(layout);
+      const { tiles, metatileIds, below, above, cutGrass } = grid;
       // border.bin: los 2×2 metatiles que se repiten fuera del mapa (GetBorderBlockAt de fieldmap.c).
       const borderFile = layout.border_filepath ? join(root, layout.border_filepath) : null;
       const borderBlocks = borderFile && existsSync(borderFile) ? readFileSync(borderFile) : null;
       const border = borderBlocks && borderBlocks.length >= 8 ? [0, 1, 2, 3].map((i) => borderBlocks.readUInt16LE(i * 2) & 0x3ff) : null;
-      const tiles: MapTile[] = [];
-      const metatileIds: number[] = [];
-      const below: number[] = [];
-      const above: number[] = [];
-      const cutGrass: MetatileChange[] = [];
-      for (let i = 0; i < layout.width * layout.height; i++) {
-        const v = blocks.readUInt16LE(i * 2);
-        const metatile = v & 0x3ff;
-        const collision = (v >> 10) & 0x3;
-        const elevation = (v >> 12) & 0xf;
-        const valid = metatile !== MAPGRID_UNDEFINED && metatile < tileset.metatileCount;
-        const mb = valid ? behaviors[(tileset.attributes[metatile] ?? 0) & 0xff] ?? 'MB_NORMAL' : 'MB_INVALID';
-        tiles.push({ collision: collision !== 0 || !valid ? 1 : 0, elevation, behavior: valid ? toBehavior(mb) : 'unknown' });
-        metatileIds.push(metatile);
-        // Solo hierba de verdad (MetatileBehavior_IsCuttableGrass): los ids de metatile de otros tilesets secundarios se repiten.
-        const cutTo = valid && /^MB_(TALL_GRASS|LONG_GRASS|ASHGRASS)$/.test(mb) ? cutTable.get(metatile) : undefined;
-        if (cutTo !== undefined) cutGrass.push({ x: i % layout.width, y: Math.floor(i / layout.width), metatile: cutTo, impassable: false });
-        below.push(valid ? metatile * 2 + 1 : 0);
-        above.push(valid && tileset.hasAbove[metatile] ? metatile * 2 + 2 : 0);
-      }
-
       // Metatiles que pueden poner los scripts de este mapa (setmetatile y specials que cambian casillas).
       const scriptMetatiles = new Set<number>();
       const mapScripts = existsSync(join(root, SOURCE_PATHS.mapsDir, name, 'scripts.inc')) ? readFileSync(join(root, SOURCE_PATHS.mapsDir, name, 'scripts.inc'), 'utf8') : '';
@@ -263,6 +276,27 @@ export const mapsExtractor: Extractor = {
           })),
       ];
 
+      // setmaplayoutindex LAYOUT_*: los layouts por los que los scripts cambian el de este mapa (mismo tamaño).
+      const variantGrids = new Map<string, { layout: RawLayout; below: number[]; above: number[] }>();
+      const layoutVariants: Record<string, MapLayoutVariant> = {};
+      for (const m of mapScripts.matchAll(/setmaplayoutindex\s+(LAYOUT_\w+)/g)) {
+        const layoutId = m[1] ?? '';
+        if (layoutVariants[layoutId]) continue;
+        const other = layouts.find((l) => l.id === layoutId);
+        if (!other || other.width !== layout.width || other.height !== layout.height) {
+          warnings.push(`${name}: layout ${layoutId} no encontrado o de otro tamaño`);
+          continue;
+        }
+        const g = readGrid(other);
+        variantGrids.set(layoutId, { layout: other, below: g.below, above: g.above });
+        layoutVariants[layoutId] = {
+          tiles: g.tiles,
+          metatileIds: g.metatileIds,
+          ...(g.cutGrass.length > 0 ? { cutGrass: g.cutGrass } : {}),
+          tiledAsset: `maps/${name}__${constToId(layoutId, 'LAYOUT_')}.tmj`,
+        };
+      }
+
       const tables = encounterTables(encounters, raw.id);
       for (const t of tables) {
         for (const s of t.slots) {
@@ -306,6 +340,7 @@ export const mapsExtractor: Extractor = {
         ...(cutGrass.length > 0 ? { cutGrass } : {}),
         weather: raw.weather ? constToId(raw.weather, 'WEATHER_') : null,
         tiledAsset: `maps/${name}.tmj`,
+        ...(Object.keys(layoutVariants).length > 0 ? { layouts: layoutVariants } : {}),
       };
       const dataFile = join(ctx.dataDir, 'maps', `${name}.json`);
       writeJson(dataFile, data);
@@ -314,6 +349,14 @@ export const mapsExtractor: Extractor = {
       const tmjFile = join(ctx.assetsDir, 'maps', `${name}.tmj`);
       writeJson(tmjFile, toTiled(data, entry.key, tileset, below, above));
       outputs.push(tmjFile);
+      // Variantes del mapa (setmaplayoutindex de sus scripts): sus celdas y su .tmj.
+      for (const [layoutId, variant] of Object.entries(data.layouts ?? {})) {
+        const file = join(ctx.assetsDir, 'maps', variant.tiledAsset.replace(/^maps\//, ''));
+        const vGrid = variantGrids.get(layoutId);
+        if (!vGrid) continue;
+        writeJson(file, toTiled({ ...data, tiles: variant.tiles }, composedFor(vGrid.layout).key, composedFor(vGrid.layout).tileset, vGrid.below, vGrid.above));
+        outputs.push(file);
+      }
     }
 
     return { name: 'maps', outputs, count: INITIAL_SCOPE.maps.length, warnings };
@@ -451,6 +494,7 @@ const toBehavior = (mb: string): TileBehavior => {
   if (/DOOR/.test(mb)) return 'door';
   if (/STAIR/.test(mb)) return 'stairs';
   if (/ARROW_WARP/.test(mb)) return 'arrow_warp';
+  if (mb === 'MB_MOSSDEEP_GYM_WARP') return 'teleport_warp';
   if (/WARP/.test(mb)) return 'warp_pad';
   if (/SIGN/.test(mb)) return 'sign';
   if (/BOOKSHELF/.test(mb)) return 'bookshelf';

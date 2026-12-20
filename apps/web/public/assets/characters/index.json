@@ -425,6 +425,11 @@
       "frameWidth": 64,
       "frameHeight": 64
     },
+    "rayquaza_still": {
+      "sheet": "characters/rayquaza_still.png",
+      "frameWidth": 64,
+      "frameHeight": 64
+    },
     "reporter_f": {
       "sheet": "characters/reporter_f.png",
       "frameWidth": 16,
@@ -520,9 +525,19 @@
       "frameWidth": 16,
       "frameHeight": 16
     },
+    "ss_tidal": {
+      "sheet": "characters/ss_tidal.png",
+      "frameWidth": 96,
+      "frameHeight": 40
+    },
     "steven": {
       "sheet": "characters/steven.png",
       "frameWidth": 16,
+      "frameHeight": 32
+    },
+    "submarine_shadow": {
+      "sheet": "characters/submarine_shadow.png",
+      "frameWidth": 88,
       "frameHeight": 32
     },
     "swimmer_f": {

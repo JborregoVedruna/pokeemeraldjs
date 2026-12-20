@@ -12,12 +12,12 @@ const data: ContestData = {
     focus: { category: 'cool', effect: 'highly_appealing', comboStarter: null, comboMoves: ['pound'] },
     growl: { category: 'cute', effect: 'startle_prev_mons', comboStarter: null, comboMoves: [] },
     leer: { category: 'cool', effect: 'better_if_first', comboStarter: null, comboMoves: [] },
-  } as Record<string, never>)[id],
+  } as unknown as Record<string, never>)[id],
   effect: (id) => ({
     highly_appealing: { type: 'appeal', appeal: 40, jam: 0, fn: 'HighlyAppealing' },
     startle_prev_mons: { type: 'appeal', appeal: 20, jam: 20, fn: 'StartlePrevMons' },
     better_if_first: { type: 'appeal', appeal: 20, jam: 0, fn: 'BetterIfFirst' },
-  } as Record<string, never>)[id],
+  } as unknown as Record<string, never>)[id],
 };
 // Valores fijos y, cuando se acaban, uno distinto cada vez (SortContestants pide números sin repetir).
 const seq = (...values: number[]) => {

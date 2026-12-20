@@ -196,7 +196,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   /** Carga (si hace falta) el .tmj y su tileset, y monta el mapa con el jugador en su sitio. */
   async showMap(map: WorldMap, state: PlayerState): Promise<void> {
-    const mapKey = `map:${map.id}`;
+    // Por tilemap (no por mapa): un mapa puede cargarse con otro layout (setmaplayoutindex).
+    const mapKey = `map:${map.data.tiledAsset}`;
     await this.loadOnce(() => {
       if (!this.cache.tilemap.exists(mapKey)) this.load.tilemapTiledJSON(mapKey, map.data.tiledAsset);
     });
@@ -559,9 +560,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     return this.player ? this.walkActor(this.player, to, facing, duration) : Promise.resolve();
   }
 
-  private walkActor(actor: Actor, to: TilePositionData, facing: Direction, duration: number): Promise<void> {
+  private walkActor(actor: Actor, to: TilePositionData, facing: Direction, duration: number, lockAnim = false): Promise<void> {
     const target = toPixel(to);
-    this.faceActor(actor, facing, this.nextFoot());
+    // MOVEMENT_ACTION_LOCK_ANIM: se desliza con el fotograma que tenía (no se gira ni mueve los pies).
+    if (!lockAnim) this.faceActor(actor, facing, this.nextFoot());
     return new Promise((resolve) => {
       this.tweens.add({
         targets: actor,
@@ -572,7 +574,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         onUpdate: (tween) => {
           actor.setDepth(DEPTH.actors + actor.y);
           // Pie adelantado durante la primera mitad del paso, de pie en la segunda.
-          if (tween.progress > 0.5) this.faceActor(actor, facing, 0);
+          if (tween.progress > 0.5 && !lockAnim) this.faceActor(actor, facing, 0);
         },
         onComplete: () => resolve(),
       });
@@ -1496,7 +1498,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       case 'walk': {
         const from = this.tileOf(actor);
         const d = DELTA[step.direction];
-        return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS);
+        return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true);
       }
       case 'walk_in_place':
         return this.walkInPlaceActor(actor, step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS);

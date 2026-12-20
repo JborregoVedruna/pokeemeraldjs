@@ -107,6 +107,11 @@ export class ObjectEventGraphicsReader {
         if (f) frames.push(f);
       }
     }
+    // obj_frame_tiles(pic): una sola imagen del tamaño del objeto (estatuas, cajas…).
+    for (const m of table.matchAll(/obj_frame_tiles\(\s*(\w+)\s*\)/g)) {
+      const f = framesOf(m[1] ?? '')[0];
+      if (f) frames.push(f);
+    }
     if (frames.length === 0) return null;
     return { width, height, inanimate: /\.inanimate\s*=\s*TRUE/.test(body), frames };
   }

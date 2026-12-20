@@ -1,4 +1,4 @@
-import { feederAt } from '../pokeblock/Pokeblock';
+import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
 import { trainerStars } from '../player/TrainerCard';
 import type { SpecialAction } from './SpecialActions';
 import type { PokedexSummary } from '../pokedex/Pokedex';
@@ -88,6 +88,17 @@ export type ScriptEffect =
     }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
+  /**
+   * Puzle de casillas giratorias (rotating_tile_puzzle.c): init (con el de la Casa Trampa o no), mover los objetos
+   * que estén sobre las flechas del color `puzzle`, girarlos y liberar el puzle.
+   */
+  /** Flag según la hora (UpdateShoalTideFlag): `hours[h]` = 1 la pone; con fromOutdoors, solo si se llegó desde fuera. */
+  | { readonly kind: 'hour_flag'; readonly flag: string; readonly hours: readonly number[]; readonly fromOutdoors: boolean }
+  /** setmaplayoutindex: el mapa pasa a usar otro de sus layouts (WorldMapData.layouts). */
+  | { readonly kind: 'map_layout'; readonly layout: string }
+  | { readonly kind: 'rotating_tiles'; readonly action: 'init'; readonly trickHouse: boolean }
+  | { readonly kind: 'rotating_tiles'; readonly action: 'move'; readonly puzzle: number }
+  | { readonly kind: 'rotating_tiles'; readonly action: 'turn' | 'free' }
   /** Menú de opciones (multichoice): la elección queda en VAR_RESULT (127 = cancelado con B). */
   | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number }
   /** Clima: setweather lo pone en cola, doweather lo aplica, resetweather vuelve al del mapa. */
@@ -172,7 +183,8 @@ export type ScriptEffect =
   | { readonly kind: 'coins_box'; readonly amount: number | null }
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
   | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction }
-  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
+  /** teleport: warpmossdeepgym (DoMossdeepGymWarp), con los objetos del mapa donde estaban y sus sonidos. */
+  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true }
   | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
   | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean }
@@ -261,6 +273,9 @@ export interface ScriptStep {
   /** null = el script ha terminado. */
   readonly effect: ScriptEffect | null;
 }
+
+/** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
+const RUNNER_ACTIONS: ReadonlySet<string> = new Set(['clock.week_count', 'battle.white_out']);
 
 /** Acciones de la televisión (las resuelve TvService). */
 const isTvAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('tv.');
@@ -591,7 +606,9 @@ export class ScriptEngine {
           if (isTvAction(action1) && typeof a0 === 'string') return finish({ kind: 'tv', action: action1, resultVar: a0 });
           if (String(action1 ?? '').startsWith('lilycove_lady.') && typeof a0 === 'string') return finish({ kind: 'lilycove_lady', action: String(action1), resultVar: a0 });
           if (isDaycareAction(action1) && typeof a0 === 'string') return finish({ kind: 'daycare', action: action1, resultVar: a0 });
-          if (String(action1 ?? '').startsWith('contest.') && typeof a0 === 'string') return finish({ kind: 'field_special', action: action1 as SpecialAction, resultVar: a0 });
+          if ((String(action1 ?? '').startsWith('contest.') || RUNNER_ACTIONS.has(String(action1 ?? ''))) && typeof a0 === 'string') {
+            return finish({ kind: 'field_special', action: action1 as SpecialAction, resultVar: a0 });
+          }
           // Cuentas del equipo (party_menu.c / field_specials.c): los huevos no cuentan como luchadores.
           {
             const party = player.data.party;
@@ -787,6 +804,8 @@ export class ScriptEngine {
             x: cmd.args.length >= 3 ? value(a1) : null,
             y: cmd.args.length >= 3 ? value(a2) : null,
           });
+        case 'warpmossdeepgym':
+          return finish({ kind: 'warp', mapConstant: String(a0), warpId: null, x: value(a1), y: value(a2), teleport: true });
         case 'setwarp':
           // setwarp MAP, x, y (o MAP, warp): adónde lleva el próximo WarpIntoMap (p. ej. al acabar un combate).
           return finish({
@@ -1056,7 +1075,7 @@ export class ScriptEngine {
           // ---- ascensor, ordenador de la lotería y perder fans: con animación o azar, los hace el runner
           {
             const name = String(action ?? '');
-            if (name.startsWith('elevator.') || name.startsWith('lottery.computer_') || name === 'fan_club.lose_from_play_time') {
+            if (name.startsWith('elevator.') || name.startsWith('lottery.computer_') || name === 'fan_club.lose_from_play_time' || RUNNER_ACTIONS.has(name)) {
               return finish({ kind: 'field_special', action: name as SpecialAction });
             }
           }
@@ -1242,6 +1261,8 @@ export class ScriptEngine {
               temps['VAR_RESULT'] = constant;
               continue;
             }
+            const hourFlag = this.config.specials.hourFlags?.[a0];
+            if (hourFlag) return finish({ kind: 'hour_flag', flag: hourFlag.flag, hours: hourFlag.hours, fromOutdoors: hourFlag.fromOutdoors });
             const flagSpecial = this.config.specials.flagSpecials?.[a0];
             if (flagSpecial) {
               if (flagSpecial.action === 'set') player = player.setFlag(flagSpecial.flag);
@@ -1256,6 +1277,13 @@ export class ScriptEngine {
             }
             if (action === 'battle.outcome') {
               temps['VAR_RESULT'] = env.battleOutcome ?? 0;
+              continue;
+            }
+            if ((action as string | undefined) === 'lead_mon.favorite_pokeblock_name') {
+              // CopyMonFavoritePokeblockName: el primer sabor que le gusta a su naturaleza (0 si es neutra).
+              const flavor = lead ? [0, 1, 2, 3, 4].find((f) => flavorRelation(lead.nature, f) > 0) : undefined;
+              if (flavor !== undefined) strVars[0] = gameText(`gPokeblockNames_${flavor + 1}`);
+              temps['VAR_RESULT'] = flavor !== undefined ? 1 : 0;
               continue;
             }
             if (action === 'lead_mon.friendship') {
@@ -1541,6 +1569,17 @@ export class ScriptEngine {
         case 'nop':
         case 'nop1':
           continue;
+        // Cambia el layout del mapa al cargarlo (en ON_TRANSITION / ON_LOAD, antes de dibujarlo).
+        case 'setmaplayoutindex':
+          return finish({ kind: 'map_layout', layout: String(a0) });
+        case 'initrotatingtilepuzzle':
+          return finish({ kind: 'rotating_tiles', action: 'init', trickHouse: value(a0) !== 0 });
+        case 'moverotatingtileobjects':
+          return finish({ kind: 'rotating_tiles', action: 'move', puzzle: value(a0) });
+        case 'turnrotatingtileobjects':
+          return finish({ kind: 'rotating_tiles', action: 'turn' });
+        case 'freerotatingtilepuzzle':
+          return finish({ kind: 'rotating_tiles', action: 'free' });
         case 'setmetatile':
           return finish({
             kind: 'set_metatiles',
@@ -1631,7 +1670,6 @@ export class ScriptEngine {
         case 'incrementgamestat':
           if (typeof a0 === 'string') player = player.incrementStat(a0.replace(/^GAME_STAT_/, '').toLowerCase());
           continue;
-        case 'setmaplayoutindex':
         case 'showmonpic':
         case 'hidemonpic':
         case 'hideplayer':

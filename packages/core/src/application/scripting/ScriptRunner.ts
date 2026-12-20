@@ -37,6 +37,7 @@ import { natureFromPersonality } from '../../domain/pokemon/Nature';
 import type { MovementStep } from '../../domain/scripting/Movement';
 import { PC_MON_CHOSEN, ScriptEngine, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
+import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { DIRECTION_DELTA, oppositeDirection, type Direction } from '../../domain/world/Direction';
 import { TrainerId, trainerFlag, type Trainer } from '../../domain/trainer/Trainer';
 import { clearRematchWant, rematchTrainerFor, requestRematch, shouldRequestBattle, stepRematchCounter, updateRandomRematches, wantsRematch } from '../../domain/trainer/Rematch';
@@ -48,10 +49,10 @@ import { isSurfable } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
 import { isOnBike } from '../../domain/player/PlayerState';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
-import { isObjectVisible, type MetatileChange } from '../../domain/world/WorldMap';
+import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { FieldEffect } from '../../domain/scripting/ScriptEngine';
-import type { MapId, WorldMap } from '../../domain/world/WorldMap';
+import type { MapId } from '../../domain/world/WorldMap';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -435,6 +436,17 @@ export class ScriptRunner {
       case 'records.hide':
         if (!silent) await this.presenter.closeTextWindow();
         return run;
+      case 'clock.week_count': {
+        // GetWeekCount: semanas desde que empezó el reloj del juego (hasta 9999).
+        const engine = await this.engineReady();
+        const start = this.session.requirePlayer().data.clockStartDay ?? this.today();
+        const weeks = Math.min(9999, Math.floor(Math.max(0, this.today() - start) / 7));
+        return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: weeks } });
+      }
+      case 'battle.white_out':
+        // SetCB2WhiteOut: se pierde sin combate (como tras una derrota) y el script ya no sigue.
+        if (!silent) await this.whiteOut();
+        return { ...run, done: true };
       case 'safari.feeder_place': {
         // OpenPokeblockCaseOnFeeder: el Estuche de Pokécubos para elegir uno (su pantalla llega con la FASE 20); al
         // cerrarlo vuelve el mapa. Sin elegir ninguno, VAR_RESULT = 0xFFFF.
@@ -568,10 +580,20 @@ export class ScriptRunner {
     return cycle[(this.session.requirePlayer().data.weatherCycleStage ?? 0) % cycle.length] ?? weather;
   }
 
-  private dailyEvents(config: GameConfig): void {
+  /** Día local (desde 1970) según el reloj del sistema. */
+  private today(): number {
     const now = new Date(this.clock?.now() ?? Date.now());
-    const today = Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
+    return Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
+  }
+
+  private dailyEvents(config: GameConfig): void {
+    const today = this.today();
     let player = this.session.requirePlayer();
+    // El reloj del juego empieza a contar días la primera vez (al poner la hora en el original).
+    if (player.data.clockStartDay === undefined) {
+      player = player.with({ clockStartDay: player.data.lastDailyUpdate ?? today });
+      this.session.player = player;
+    }
     const last = player.data.lastDailyUpdate;
     if (last === undefined || today <= last) {
       if (last === undefined) this.session.player = player.with({ lastDailyUpdate: today });
@@ -833,6 +855,8 @@ export class ScriptRunner {
 
   /** Destino de `setwarp` (sWarpDestination): lo usa quien llame después a WarpIntoMap. */
   private setWarp: { mapConstant: string; warpId: number | null; x: number | null; y: number | null } | null = null;
+  /** Puzle de casillas giratorias en curso (sRotatingTilePuzzle): los objetos movidos y la flecha de la que salieron. */
+  private rotatingPuzzle: { trickHouse: boolean; objects: { id: number; prevTile: number }[] } | null = null;
 
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
@@ -1153,7 +1177,7 @@ export class ScriptRunner {
       case 'warp': {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
-        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y);
+        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true);
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'choose_party_mon': {
@@ -1409,6 +1433,34 @@ export class ScriptRunner {
         this.session.flashLevel = effect.level;
         if (!opts.silent) await this.presenter.setFlashLevel(effect.level, effect.animate);
         return same;
+      case 'hour_flag': {
+        // UpdateShoalTideFlag: la flag según la hora, solo si el último warp salió de un mapa exterior.
+        const from = this.session.lastWarpFrom ? await this.repository.getMap(this.session.lastWarpFrom as MapId).catch(() => null) : null;
+        if (effect.fromOutdoors && !(from && isOutdoorMapType(from.data.mapType))) return same;
+        const set = effect.hours[this.hour()] === 1;
+        const player = this.session.requirePlayer();
+        this.session.player = set ? player.setFlag(effect.flag) : player.clearFlag(effect.flag);
+        return same;
+      }
+      case 'map_layout': {
+        // SetMapLayoutIndex: el layout se cambia en el mapa actual (se dibuja después, al terminar de cargarlo).
+        const map = this.session.requireMap();
+        const variant = map.data.layouts?.[effect.layout];
+        if (variant) {
+          const { cutGrass: _base, ...rest } = map.data;
+          this.session.currentMap = new WorldMap({
+            ...rest,
+            tiles: variant.tiles,
+            metatileIds: variant.metatileIds,
+            tiledAsset: variant.tiledAsset,
+            ...(variant.cutGrass ? { cutGrass: variant.cutGrass } : {}),
+          });
+        }
+        return same;
+      }
+      case 'rotating_tiles':
+      case 'rotating_tiles':
+        return this.rotatingTiles(effect, same, opts.silent === true);
       case 'set_metatiles': {
         const map = this.session.requireMap();
         for (const change of effect.tiles) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
@@ -2678,6 +2730,80 @@ export class ScriptRunner {
     return state ? { x: state.x, y: state.y } : { x: 0, y: 0 };
   }
 
+  /**
+   * rotating_tile_puzzle.c. MoveRotatingTileObjects: cada objeto sobre una flecha del color `puzzle` avanza una
+   * casilla en su dirección sin animar el sprite (aunque su dirección pasa a ser la del paso). TurnRotatingTileObjects:
+   * los movidos giran en sentido antihorario (las flechas siempre lo son) y esa pasa a ser su dirección fija.
+   * Se copian las cuentas en u8 del original (con su comportamiento con metatiles anteriores a las flechas).
+   */
+  private rotatingTiles(
+    effect: Extract<ScriptEffect, { kind: 'rotating_tiles' }>,
+    same: { run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean },
+    silent: boolean,
+  ): { run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean } {
+    const cfg = this.config?.field.rotatingTilePuzzle;
+    if (effect.action === 'init') {
+      this.rotatingPuzzle = { trickHouse: effect.trickHouse, objects: this.rotatingPuzzle?.objects ?? [] };
+      return same;
+    }
+    if (effect.action === 'free') {
+      this.rotatingPuzzle = null;
+      return same;
+    }
+    const puzzle = this.rotatingPuzzle;
+    if (!cfg || !puzzle) return same;
+    const start = puzzle.trickHouse ? cfg.trickHouseTileStart : cfg.tileStart;
+    const u8 = (n: number): number => n & 0xff;
+    const tileNumAt = (x: number, y: number): number => u8(((this.metatileAt(x, y) ?? 0) - start) % cfg.rowWidth);
+    const ARROWS: readonly Direction[] = ['right', 'down', 'left', 'up'];
+    const CCW: Readonly<Record<Direction, Direction>> = { right: 'up', down: 'right', left: 'down', up: 'left' };
+    const CW: Readonly<Record<Direction, Direction>> = { right: 'down', down: 'left', left: 'up', up: 'right' };
+    // Diferencia entre la flecha de ahora y la anterior (s8): -1 o 3 en los puzles del juego, es decir, antihorario.
+    const rotation = (now: number, prev: number): 'ccw' | 'cw' | 'none' => {
+      const diff = ((now - prev) << 24) >> 24;
+      if (diff < 0 || diff === 3) return diff === -3 ? 'cw' : 'ccw';
+      return diff > 0 ? 'cw' : 'none';
+    };
+    const pendingMoves = [...same.pendingMoves];
+    if (effect.action === 'move') {
+      for (const [id, state] of this.session.objects) {
+        const metatile = this.metatileAt(state.x, state.y) ?? 0;
+        if (metatile < cfg.tileStart) continue;
+        const row = u8(Math.trunc((metatile - start) / cfg.rowWidth));
+        if (row >= 5 || row !== effect.puzzle) continue;
+        const tileNum = tileNumAt(state.x, state.y);
+        const direction = ARROWS[tileNum];
+        if (!direction) continue;
+        if (state.visible) {
+          puzzle.objects.push({ id, prevTile: tileNum });
+          const steps: MovementStep[] = [{ kind: 'walk', direction, speed: 'normal', lockAnim: true }];
+          this.applySteps(id, steps);
+          if (!silent) pendingMoves.push(this.presenter.moveObject(id, steps));
+        } else {
+          // TurnUnsavedRotatingTileObject (no pasa en el juego): solo cambia la plantilla.
+          const d = DIRECTION_DELTA[direction];
+          state.x += d.dx;
+          state.y += d.dy;
+          const turn = rotation(tileNumAt(state.x, state.y), tileNum);
+          if (state.homeFacing && turn !== 'none') state.homeFacing = (turn === 'ccw' ? CCW : CW)[state.homeFacing];
+        }
+      }
+      return { ...same, pendingMoves };
+    }
+    for (const { id, prevTile } of puzzle.objects) {
+      const state = this.session.objects.get(id);
+      if (!state) continue;
+      const turn = rotation(tileNumAt(state.x, state.y), prevTile);
+      if (turn === 'none') continue;
+      const facing = (turn === 'ccw' ? CCW : CW)[state.facing];
+      state.homeFacing = facing;
+      const steps: MovementStep[] = [{ kind: 'face', direction: facing }];
+      this.applySteps(id, steps);
+      if (!silent) pendingMoves.push(this.presenter.moveObject(id, steps));
+    }
+    return { ...same, pendingMoves };
+  }
+
   private facingOf(target: PresenterTarget): Direction {
     if (target === 'player') return this.session.requirePlayer().facing;
     return this.session.objects.get(target)?.facing ?? 'down';
@@ -2779,7 +2905,7 @@ export class ScriptRunner {
   }
 
   /** Warp desde un script: misma secuencia que al cruzar una puerta. */
-  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null): Promise<void> {
+  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null, teleport = false): Promise<void> {
     const id = await this.resolveMapId(mapConstant);
     if (!id) {
       this.events.publish({ type: 'game.error', code: 'map.unavailable', message: `El mapa ${mapConstant} todavía no está disponible` });
@@ -2792,8 +2918,12 @@ export class ScriptRunner {
     if (x !== null && y !== null) player = player.moveTo(map.id, TilePosition.of(x, y), player.facing);
     else player = this.overworld.arriveAtWarp(player.moveTo(map.id, player.position, player.facing), map, warpId ?? 0);
     this.session.player = player;
+    const sounds = teleport ? this.config?.field.teleportWarp : undefined;
+    if (teleport) this.session.keepObjectsFor = map.id;
+    if (sounds) this.audio.playSound(sounds.enterSound);
     await this.presenter.fadeOut(250);
     const effective = await this.prepareMap(map);
+    if (sounds) this.audio.playSound(sounds.exitSound);
     await this.presenter.showMap(effective, this.session.requirePlayer());
     // ON_WARP_INTO_MAP_TABLE del mapa nuevo antes de verlo (p. ej. girar al jugador hacia el profesor).
     // El mapa ya está dibujado (aún en negro), así que los giros y movimientos se le pasan a la escena.

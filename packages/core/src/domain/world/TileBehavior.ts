@@ -28,6 +28,8 @@ export const TILE_BEHAVIORS = [
   'door',
   'stairs',
   'warp_pad',
+  /** Baldosa de teletransporte que conserva los objetos del mapa (DoMossdeepGymWarp): se vuelve al mismo mapa. */
+  'teleport_warp',
   /** Alfombra de salida: se activa al empujar contra el borde estando encima. */
   'arrow_warp',
   'counter',

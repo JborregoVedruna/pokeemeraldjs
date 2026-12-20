@@ -3265,6 +3265,15 @@
       "defaultHole": 567
     },
     "bikeMusic": "mus_cycling",
+    "teleportWarp": {
+      "enterSound": "se_warp_in",
+      "exitSound": "se_warp_out"
+    },
+    "rotatingTilePuzzle": {
+      "tileStart": 592,
+      "trickHouseTileStart": 664,
+      "rowWidth": 8
+    },
     "ashGrass": {
       "cleared": {
         "522": 530
@@ -4539,6 +4548,9 @@
       "CreateInGameTradePokemon": "trade.create",
       "DoInGameTradeScene": "trade.scene",
       "GetLeadMonFriendshipScore": "lead_mon.friendship",
+      "GetPokeblockNameByMonNature": "lead_mon.favorite_pokeblock_name",
+      "GetWeekCount": "clock.week_count",
+      "SetCB2WhiteOut": "battle.white_out",
       "CheckLeadMonCool": "lead_mon.cool",
       "CheckLeadMonBeauty": "lead_mon.beauty",
       "CheckLeadMonCute": "lead_mon.cute",
@@ -5552,6 +5564,38 @@
     },
     "notAtMap": {
       "PlayerNotAtTrainerHillEntrance": "TrainerHill_Entrance"
+    },
+    "hourFlags": {
+      "UpdateShoalTideFlag": {
+        "flag": "FLAG_SYS_SHOAL_TIDE",
+        "hours": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "fromOutdoors": true
+      }
     },
     "scrollableMultichoices": {
       "0": [

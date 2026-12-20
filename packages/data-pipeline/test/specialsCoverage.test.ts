@@ -10,7 +10,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 21, por tandas (se van quitando al hacerlas).
-  'FASE 21 tanda 2 (Mossdeep y Centro Espacial)': ['GetWeekCount', 'SetCB2WhiteOut', 'GetPokeblockNameByMonNature', 'UpdateShoalTideFlag'],
   'FASE 21 tanda 3 (Cueva Submarina)': ['DoOrbEffect', 'FadeOutOrbEffect', 'Script_FadeOutMapMusic', 'WaitWeather'],
   'FASE 21 tanda 4 (crisis de Arrecípolis y Rayquaza)': [
     'SpawnCameraObject', 'RemoveCameraObject', 'StorePlayerCoordsInVars', 'Script_DoRayquazaScene', 'BattleSetup_StartLegendaryBattle',
@@ -64,7 +63,7 @@ describe('cobertura de los special de los scripts', () => {
   const sp = config.specials;
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
-    sp.mapLocalIds, sp.constantResults ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
+    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
     sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];

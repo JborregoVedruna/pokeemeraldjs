@@ -179,6 +179,19 @@ export interface WorldMapData {
   readonly showMapName?: boolean;
   /** Ruta del tilemap compatible con Tiled que usará el renderer. */
   readonly tiledAsset: string;
+  /**
+   * Layouts por los que los scripts del mapa pueden cambiar el suyo al cargarlo (setmaplayoutindex): mismas medidas,
+   * otras casillas y otro tilemap (la marea de una cueva, una sala limpia…).
+   */
+  readonly layouts?: Readonly<Record<string, MapLayoutVariant>>;
+}
+
+/** Un layout alternativo de un mapa (setmaplayoutindex). */
+export interface MapLayoutVariant {
+  readonly tiles: readonly MapTile[];
+  readonly metatileIds: readonly number[];
+  readonly cutGrass?: readonly MetatileChange[];
+  readonly tiledAsset: string;
 }
 
 const OUT_OF_BOUNDS: MapTile = { collision: Collision.Blocked, elevation: 0, behavior: 'unknown' };

@@ -454,6 +454,14 @@ export const gameConfigExtractor: Extractor = {
           defaultHole: metatile('METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole'),
         },
         bikeMusic: 'mus_cycling',
+        // DoMossdeepGymWarp / FieldCB_MossdeepGymWarpExit.
+        teleportWarp: { enterSound: 'se_warp_in', exitSound: 'se_warp_out' },
+        // rotating_tile_puzzle.c: flechas de colores del gimnasio de Mossdeep y de la Casa Trampa (METATILE_ROW_WIDTH 8).
+        rotatingTilePuzzle: {
+          tileStart: metatile('METATILE_MossdeepGym_YellowArrow_Right'),
+          trickHouseTileStart: metatile('METATILE_TrickHousePuzzle_Arrow_YellowOnWhite_Right'),
+          rowWidth: 8,
+        },
         // Ceniza (AshGrassPerStepCallback): la de Fallarbor pasa a su hierba; las demás, a la de Lavaridge.
         ashGrass: {
           cleared: { [String(metatile('METATILE_Fallarbor_AshGrass'))]: metatile('METATILE_Fallarbor_NormalGrass') },
@@ -717,6 +725,14 @@ export const gameConfigExtractor: Extractor = {
           ...(source.number('OW_BERRY_MULCH_USAGE') ? {} : { PlayerHasMulch: 0 }),
         },
         notAtMap: { PlayerNotAtTrainerHillEntrance: 'TrainerHill_Entrance' },
+        // UpdateShoalTideFlag (time_events.c): la marea alta de la Cueva Cardumen, por horas.
+        hourFlags: {
+          UpdateShoalTideFlag: {
+            flag: 'FLAG_SYS_SHOAL_TIDE',
+            hours: [...(/void UpdateShoalTideFlag\(void\)[\s\S]*?tide\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/time_events.c'))?.[1] ?? '').replace(/\/\/[^\n]*/g, '').matchAll(/\d+/g)].map((m) => Number(m[0])),
+            fromOutdoors: true,
+          },
+        },
         scrollableMultichoices: scrollableMultichoices(source, fieldSpecials),
         // Funciones de field_specials.c que solo ponen, quitan o miran una flag fija.
         flagSpecials: Object.fromEntries(

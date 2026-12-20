@@ -117,6 +117,8 @@ export interface PlayerStateData {
   readonly trendyPhrases?: readonly TrendyPhrase[];
   /** Programas de televisión guardados. */
   readonly tv?: { readonly shows?: readonly TvShow[] };
+  /** Día (desde 1970) en que empezó a contar el reloj del juego (gLocalTime.days = 0). */
+  readonly clockStartDay?: number;
   /** Último día (desde 1970) en que se aplicaron los sucesos diarios. */
   readonly lastDailyUpdate?: number;
   /** gSaveBlock1Ptr->weatherCycleStage: avanza uno por día (UpdateWeatherPerDay) y elige el tiempo de los ciclos. */

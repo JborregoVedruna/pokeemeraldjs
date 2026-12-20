@@ -2,7 +2,8 @@ import type { Direction } from '../world/Direction';
 
 /** Paso de un movimiento scriptado (macros de data/scripts/movement.inc). */
 export type MovementStep =
-  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed }
+  /** lockAnim (MOVEMENT_ACTION_LOCK_ANIM): se desliza sin animar el sprite (las estatuas del puzle giratorio). */
+  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true }
   | { readonly kind: 'walk_in_place'; readonly direction: Direction; readonly speed: MovementSpeed }
   | { readonly kind: 'jump'; readonly direction: Direction; readonly distance: 0 | 1 | 2 }
   | { readonly kind: 'face'; readonly direction: Direction }
