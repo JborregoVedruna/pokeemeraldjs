@@ -1154,6 +1154,10 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   Movimientos (izquierda/derecha o L/R).
 - Partidas `20-contest-lobby` y `20b-contest-reception`. Probado en el navegador: inscripción, las 5 rondas, resultados,
   premio, ganadores guardados y la ficha.
+- **Falta**: el público y los participantes en el mapa del salón, el ojo del juez que parpadea, los números de orden
+  de turno, la animación del público y el confeti de los resultados (FASE 26); los programas de TV Contest Live Updates,
+  Spot the Cuties y 3 Cheers for Pokéblocks (FASE 22). Sin probar en el navegador: cuadros, dama de concursos,
+  entrevista y vista de concurso del Recordador (cubiertos por tests).
 
 ## Zona Safari (FASE 19) — hecha
 
