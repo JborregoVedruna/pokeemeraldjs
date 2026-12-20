@@ -1257,27 +1257,6 @@ export class ScriptEngine {
           {
             const loc = chosenLoc();
             const chosen = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
-            // Récords de tamaño (CompareSeedotSize, GetLotadSizeRecordInfo…).
-            const sizeRecord = this.config.specials.sizeRecords?.[a0];
-            if (sizeRecord) {
-              const speciesId = sizeRecord.species.replace(/^SPECIES_/, '').toLowerCase();
-              const height = env.speciesHeight?.(speciesId) ?? 0;
-              const record = player.data.vars[sizeRecord.variable] ?? DEFAULT_SIZE_RECORD;
-              if (sizeRecord.action === 'compare') {
-                // CompareMonSize: sin elegir (VAR_RESULT = PARTY_NOTHING_CHOSEN) no hay Pokémon.
-                const mon = value('VAR_RESULT') === 0xff ? null : chosen ?? null;
-                const out = compareSize(mon, speciesId, height, record);
-                if (out.size !== null) strVars[1] = out.size;
-                if (out.record !== record) player = player.setVar(sizeRecord.variable, out.record);
-                temps['VAR_RESULT'] = out.result;
-              } else {
-                // GetMonSizeRecordInfo: la especie, quién tiene el récord (Marco si es el de partida) y el tamaño.
-                strVars[2] = formatSizeRecord(monSize(height, record));
-                strVars[0] = env.speciesName(sizeRecord.species);
-                if (speciesId !== 'magikarp') strVars[1] = record === DEFAULT_SIZE_RECORD ? gameText(this.config.specials.sizeRecordHolder ?? '') : player.data.name;
-              }
-              continue;
-            }
             if (action === 'chosen_mon.is_egg') {
               temps['VAR_RESULT'] = chosen?.isEgg ? 1 : 0;
               continue;
@@ -1309,6 +1288,29 @@ export class ScriptEngine {
             const constant = this.config.specials.constantResults?.[a0];
             if (constant !== undefined) {
               temps['VAR_RESULT'] = constant;
+              continue;
+            }
+            // Récords de tamaño (CompareSeedotSize, GetLotadSizeRecordInfo…).
+            const sizeRecord = this.config.specials.sizeRecords?.[a0];
+            if (sizeRecord) {
+              const speciesId = sizeRecord.species.replace(/^SPECIES_/, '').toLowerCase();
+              const height = env.speciesHeight?.(speciesId) ?? 0;
+              const record = player.data.vars[sizeRecord.variable] ?? DEFAULT_SIZE_RECORD;
+              if (sizeRecord.action === 'compare') {
+                // CompareMonSize: sin elegir (VAR_RESULT = PARTY_NOTHING_CHOSEN) no hay Pokémon.
+                const loc = chosenLoc();
+                const picked = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
+                const mon = value('VAR_RESULT') === 0xff ? null : picked ?? null;
+                const out = compareSize(mon, speciesId, height, record);
+                if (out.size !== null) strVars[1] = out.size;
+                if (out.record !== record) player = player.setVar(sizeRecord.variable, out.record);
+                temps['VAR_RESULT'] = out.result;
+              } else {
+                // GetMonSizeRecordInfo: la especie, quién tiene el récord (Marco si es el de partida) y el tamaño.
+                strVars[2] = formatSizeRecord(monSize(height, record));
+                strVars[0] = env.speciesName(sizeRecord.species);
+                if (speciesId !== 'magikarp') strVars[1] = record === DEFAULT_SIZE_RECORD ? gameText(this.config.specials.sizeRecordHolder ?? '') : player.data.name;
+              }
               continue;
             }
             const hourFlag = this.config.specials.hourFlags?.[a0];

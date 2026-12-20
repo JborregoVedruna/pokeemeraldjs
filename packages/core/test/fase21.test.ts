@@ -48,6 +48,16 @@ const DATA: ScriptData = {
         { op: 'end', args: [] },
       ],
     },
+    Test_SizeCompare: {
+      kind: 'script',
+      commands: [
+        { op: 'setvar', args: ['VAR_0x8004', 0] },
+        { op: 'setvar', args: ['VAR_RESULT', 0] },
+        { op: 'special', args: ['TestCompareSeedotSize'] },
+        { op: 'special', args: ['TestGetSeedotSizeRecordInfo'] },
+        { op: 'end', args: [] },
+      ],
+    },
     Test_Pokeblock: { kind: 'script', commands: [{ op: 'specialvar', args: ['VAR_RESULT', 'TestFavoriteBlock'] }, { op: 'end', args: [] }] },
   },
   mapScripts: {},
@@ -63,6 +73,11 @@ const CONFIG: GameConfig = {
       TestOrbFade: 'orb_effect.fade_out', TestWeeks: 'clock.week_count',
     },
     hourFlags: { TestUpdateTide: { flag: 'FLAG_TEST_TIDE', hours: [1, 0], fromOutdoors: true } },
+    sizeRecords: {
+      TestCompareSeedotSize: { species: 'SPECIES_SEEDOT', variable: 'VAR_TEST_SIZE', action: 'compare' },
+      TestGetSeedotSizeRecordInfo: { species: 'SPECIES_SEEDOT', variable: 'VAR_TEST_SIZE', action: 'info' },
+    },
+    sizeRecordHolder: 'gText_Marco',
   },
 };
 
@@ -176,6 +191,23 @@ describe('FASE 21: récords de tamaño (pokemon_size_record.c)', () => {
   it('el número sale de la personalidad (16 bits bajos) y los 4 bits bajos de los IV', () => {
     // IV 31 -> 15: (15 ^ 15) * 15 = 0, así que el número son los dos bytes de la personalidad.
     expect(sizeHash({ personality: 0x1234abcd, ivs })).toBe(0xcdab);
+  });
+
+  it('los specials de la tabla comparan el Pokémon elegido y guardan el récord nuevo', () => {
+    const ivs31 = { hp: 31, attack: 31, defense: 31, speed: 31, spAttack: 31, spDefense: 31 };
+    const seedot = { speciesId: SpeciesId('seedot'), isEgg: false, personality: 0xffff, ivs: ivs31 } as unknown as PlayerState['data']['party'][number];
+    let run: ScriptRun = engine.start('Test_SizeCompare', null);
+    let p = player({ party: [seedot] });
+    const env = { player: p, speciesName: (s: string) => s, speciesHeight: () => 5 };
+    for (let i = 0; i < 10 && !run.done; i++) {
+      const step = engine.next(run, { ...env, player: p });
+      run = step.run;
+      p = step.player;
+      if (!step.effect) break;
+    }
+    expect(p.getVar('VAR_TEST_SIZE')).toBe(0xffff);
+    // Tras el info, STR_VAR_2 es quien tiene el récord (ya no Marco) y STR_VAR_3 su tamaño.
+    expect(run.strVars[1]).toBe('Ana');
   });
 
   it('compara con el récord: más grande lo sustituye; otra especie u otro más pequeño no', () => {

@@ -48,6 +48,20 @@ export const scriptsExtractor: Extractor = {
     // Intercambios dentro del juego (INGAME_TRADE_*) y modos de chooseboxmon (SELECT_PC_MON_*).
     for (const [k, v] of source.enumValues(source.read('include/constants/trade.h'), 'INGAME_TRADE_SEEDOT')) defines.set(k, String(v));
     for (const [k, v] of source.enumValues(source.read('include/constants/party_menu.h'), 'SELECT_PC_MON_NORMAL')) defines.set(k, String(v));
+    // Y el resto de enum de include/constants (COMPARE_SIZE_* de pokemon_size_record.h…): cualquier valor de enum que
+    // usen los scripts en una comparación. Los que ya están definidos no se tocan.
+    for (const file of readdirSync(join(source.root, 'include/constants')).filter((f) => f.endsWith('.h'))) {
+      const text = source.read(`include/constants/${file}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+      for (const m of text.matchAll(/\benum\b[^{;]*\{([^}]*)\}/g)) {
+        const first = /([A-Za-z_]\w*)/.exec(m[1] ?? '')?.[1];
+        if (!first) continue;
+        try {
+          for (const [k, v] of source.enumValues(m[0], first)) if (!defines.has(k)) defines.set(k, String(v));
+        } catch {
+          // Un enum con valores que no se pueden calcular aquí: se deja.
+        }
+      }
+    }
 
     // Macros que se expanden aquí (las demás las entiende el motor como comandos).
     const macros = parseMacros(source.read('asm/macros/event.inc'), EXPANDED_MACROS);
@@ -212,6 +226,19 @@ export const scriptsExtractor: Extractor = {
     const unknownOps = new Set<string>();
     for (const l of Object.values(labels)) if (l.kind === 'script') for (const c of l.commands) unknownOps.add(c.op);
     ctx.log(`  comandos distintos: ${unknownOps.size}`);
+    // Constantes que se quedan como texto en una comparación (un enum o #define que no se ha leído): el motor las
+    // compararía con un número y nunca coincidirían. Los prefijos que el motor resuelve por su cuenta no cuentan.
+    const resolvedByEngine = /^(VAR_|FLAG_|SPECIES_|ITEM_|MOVE_|TRAINER_|MAP_|LOCALID_|OBJ_EVENT_|DIR_|STR_VAR_|B_OUTCOME_|TRUE$|FALSE$|YES$|NO$|MALE$|FEMALE$|DECOR_)/;
+    const unresolved = new Set<string>();
+    for (const l of Object.values(labels)) {
+      if (l.kind !== 'script') continue;
+      for (const c of l.commands) {
+        if (!/^(goto|call)_if_(eq|ne|lt|le|gt|ge)$|^compare$|^case$|^setvar$/.test(c.op)) continue;
+        const v = c.op === 'case' ? c.args[0] : c.args[1];
+        if (typeof v === 'string' && /^[A-Z][A-Z0-9_]+$/.test(v) && !resolvedByEngine.test(v) && !(v in labels)) unresolved.add(v);
+      }
+    }
+    if (unresolved.size > 0) warnings.push(`Constantes sin resolver en comparaciones: ${[...unresolved].sort().join(', ')}`);
     return { name: 'scripts', outputs: [out], count: Object.keys(labels).length, warnings };
   },
 };

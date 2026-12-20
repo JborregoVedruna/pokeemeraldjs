@@ -54,5 +54,8 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `21j-gym-juan` | Gimnasio de Arrecípolis, en la entrada (FASE 21), tras la crisis, con la MO Cascada: el hielo fino se agrieta y el agrietado se rompe. | Plubio (AGUA): swampert, golem, starmie |
 | `21k-route132-currents` | Ruta 132 surfeando, al lado de una corriente hacia el oeste (FASE 21): al entrar en ella arrastra al jugador. | Plubio (AGUA): swampert, golem, starmie |
 | `21l-pacifidlog` | Pacifidlog, junto a los troncos flotantes (FASE 21): se hunden al pisarlos. | Plubio (AGUA): swampert, golem, starmie |
+| `21m-shoal-cave-ice` | Cueva Cardumen, sala de hielo, al lado del hielo (FASE 21): resbala hasta chocar. | Plubio (AGUA): swampert, golem, starmie |
+| `21n-sootopolis-seedot-house` | Arrecípolis, casa de los hermanos de Seedot y Lotad, delante del de Seedot (FASE 21): el concurso de tamaño. | Plubio (AGUA): swampert, golem, starmie |
+| `21o-fortree-bridge` | Fortree, sobre un puente de tablas (FASE 21, de la FASE 18): bajan al pisarlas. | Plubio (AGUA): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

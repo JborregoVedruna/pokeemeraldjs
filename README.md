@@ -1123,7 +1123,7 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
 
-## Historia IV (FASE 21) — en curso
+## Historia IV (FASE 21) — hecha
 
 - **Tanda 1 (mapas)**: Rutas 124–134 (y su fondo marino), Mossdeep, Centro Espacial, Cueva Cardumen, Cueva Submarina,
   Arrecípolis, Cueva Abisal, Pilar Celeste y Pacifidlog (85 mapas). Los `special` que faltan están en
@@ -1171,6 +1171,19 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   chapoteo) y, que faltaban de la FASE 18, los puentes de Fortree (`FortreeBridgePerStepCallback`, con su rebote y
   sin el BUGFIX, como el original). El regalo semanal de Pacifidlog, la isla Espejismo (`IsMirageIslandPresent`, con
   el número que avanza cada día con `ISO_RANDOMIZE2`) y `SetShoalItemFlag` (la sal y las conchas vuelven cada día).
+
+- **Tanda 7 (pruebas)**: el extractor de scripts lee todos los `enum` de `include/constants` (las comparaciones con
+  `COMPARE_SIZE_*` nunca coincidían) y avisa de las constantes que se quedan sin resolver en una comparación. Partidas
+  de cada zona (`21-route124` a `21o-fortree-bridge`). Probado en el navegador: el gimnasio de Mossdeep (puzle y
+  teletransporte), las mareas, el buceo hasta la Cueva Submarina, la escena de Kyogre con el orbe, la cámara de
+  Arrecípolis y el Pilar Celeste, la escena de Rayquaza entera, el hielo del gimnasio de Plubio, las corrientes, los
+  troncos de Pacifidlog, el hielo de la Cueva Cardumen, el concurso de Seedot y los puentes de Fortree.
+- **Falta** (apuntado en CLAUDE.md): la Guarida Magma, que debía venir en la FASE 18 (FASE 22); la Cámara Sellada, las
+  cuevas Terra y Marina, y las baldosas de giro y el suelo de la Casa Trampa (FASE 22); la animación afín de Kyogre en
+  el mapa, las mezclas del GBA de la escena de Rayquaza y el tiempo anormal que alterna con la sequía (FASE 26); el
+  entrenador del e-Reader (FASE MULTIJUGADOR). Sin probar en el navegador (cubierto por tests o por mecanismos ya
+  probados): el combate doble del Centro Espacial con Máximo, la casa de Máximo (Beldum y Buceo), la Cueva Abisal,
+  el combate con Plubio, Cascada y los encuentros en las algas.
 
 ## Concursos (FASE 20) — hecha
 
