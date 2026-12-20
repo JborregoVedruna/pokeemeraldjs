@@ -200,7 +200,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       return ok(undefined);
     }
     // Agua: Surf, Cascada, Buceo (según los scripts del juego).
-    const water = waterScriptFor(session.requirePlayer(), session.effectiveMap(), await scripts.gameConfig());
+    const water = waterScriptFor(session.requirePlayer(), session.effectiveMap(), await scripts.gameConfig(), session.fixedDiveWarp !== null);
     if (water) {
       await scripts.run(water, null);
       await scripts.checkFrameScripts();

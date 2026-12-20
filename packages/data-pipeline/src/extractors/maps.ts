@@ -486,8 +486,10 @@ const toBehavior = (mb: string): TileBehavior => {
   };
   if (secretBase[mb]) return secretBase[mb];
   // Agua en la que se bucea (MetatileBehavior_IsDiveable) y fondo marino.
-  if (mb === 'MB_DEEP_WATER' || mb === 'MB_INTERIOR_DEEP_WATER' || mb === 'MB_SOOTOPOLIS_DEEP_WATER') return 'dive_water';
-  if (mb === 'MB_NO_SURFACING' || mb === 'MB_SEAWEED_NO_SURFACING') return 'no_surfacing';
+  if (mb === 'MB_DEEP_WATER' || mb === 'MB_INTERIOR_DEEP_WATER') return 'dive_water';
+  if (mb === 'MB_SOOTOPOLIS_DEEP_WATER') return 'calm_dive_water';
+  if (mb === 'MB_NO_SURFACING') return 'no_surfacing';
+  if (mb === 'MB_SEAWEED_NO_SURFACING') return 'seaweed_no_surfacing';
   if (mb === 'MB_SEAWEED') return 'seaweed';
   // Resto del agua navegable (TILE_FLAG_SURFABLE): océano, estanques, corrientes, agua rápida…
   if (/WATER|CURRENT/.test(mb) && !/SHALLOW|PUDDLE|DOOR|ARROW_WARP|SPLASH/.test(mb)) return 'deep_water';

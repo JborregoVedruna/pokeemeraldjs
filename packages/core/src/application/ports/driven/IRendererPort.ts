@@ -36,6 +36,7 @@ export interface IRendererPort extends IScriptPresenterPort {
   battleAsk(pages: readonly string[]): Promise<boolean>;
   /** Plegaria Vital: el equipo para elegir un debilitado (PARTY_ACTION_CHOOSE_FAINTED_MON); su índice. */
   battleChooseFainted(): Promise<number>;
-  fadeOut(durationMs: number): Promise<void>;
-  fadeIn(durationMs: number): Promise<void>;
+  /** Fundido a negro (o a blanco, con `white`) y de vuelta. */
+  fadeOut(durationMs: number, white?: boolean): Promise<void>;
+  fadeIn(durationMs: number, white?: boolean): Promise<void>;
 }

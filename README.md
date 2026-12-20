@@ -1138,6 +1138,15 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `GetPokeblockNameByMonNature`. Arreglado de paso: el extractor de gráficos lee `obj_frame_tiles` (salen la sombra
   del submarino, Rayquaza quieto y el S.S. Tidal).
 
+- **Tanda 3 (Buceo y Cueva Submarina)**: `setdivewarp` (sFixedDiveWarp: adónde se bucea o emerge en un mapa sin
+  conexión de buceo, como la Cueva Submarina o Arrecípolis); encuentros buceando en las algas (`MB_SEAWEED` y
+  `MB_SEAWEED_NO_SURFACING`, que antes se trataba como fondo sin encuentros) y sin encuentros en el agua de Arrecípolis
+  (`MB_SOOTOPOLIS_DEEP_WATER`, como en `metatile_behavior.c`). La escena del despertar de Kyogre: el efecto de los
+  orbes (`DoOrbEffect`/`FadeOutOrbEffect`: el círculo de color que crece, la cámara que tiembla y la mezcla que se
+  apaga), `dofieldeffectsparkle`, `Script_FadeOutMapMusic`, `fadescreenspeed`, fundido a blanco (`FADE_TO_WHITE`,
+  `warpwhitefade`) y `fadeoutbgm`/`fadeinbgm`. Arreglado de paso: en el desierto de la Ruta 111 no salían Pokémon
+  (`MB_DEEP_SAND` tiene encuentros) y `setescapewarp` con tres argumentos leía mal la casilla.
+
 ## Concursos (FASE 20) — hecha
 
 - **Pokécubos y licuadora**: `BerryBlenderGame` (`berry_blender.c`: velocidad, flecha, aciertos y la IA de los rivales con

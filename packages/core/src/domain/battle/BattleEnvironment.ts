@@ -1,4 +1,4 @@
-import type { TileBehavior } from '../world/TileBehavior';
+import { isSurfable, type TileBehavior } from '../world/TileBehavior';
 
 /** Entornos de combate (BATTLE_ENVIRONMENT_*): deciden el fondo del combate. */
 export type BattleEnvironment =
@@ -28,7 +28,7 @@ const baseEnvironment = ({ behavior, mapType, surfing }: BattleEnvironmentInput)
   if (behavior === 'tall_grass') return 'grass';
   if (behavior === 'long_grass') return 'long_grass';
   if (behavior === 'sand' || behavior === 'deep_sand') return 'sand';
-  const water = behavior === 'deep_water' || behavior === 'dive_water' || behavior === 'waterfall' || behavior === 'seaweed' || behavior === 'no_surfacing';
+  const water = isSurfable(behavior);
   switch (mapType) {
     case 'underground':
       if (water) return 'pond';
@@ -43,6 +43,7 @@ const baseEnvironment = ({ behavior, mapType, surfing }: BattleEnvironmentInput)
     default:
       break;
   }
+  // MetatileBehavior_IsDeepOrOceanWater (sin el agua tranquila de Arrecípolis).
   if (behavior === 'deep_water' || behavior === 'dive_water') return 'water';
   if (water) return 'pond';
   if (surfing) return 'pond';

@@ -79,6 +79,9 @@ export const SPECIAL_ACTIONS = [
   // ---- semanas desde que se puso el reloj (GetWeekCount), derrota sin combate (SetCB2WhiteOut) y el Pokécubo que
   // le gusta al primero del equipo según su naturaleza (GetPokeblockNameByMonNature)
   'clock.week_count', 'battle.white_out', 'lead_mon.favorite_pokeblock_name',
+  // ---- fundido de la música del mapa (Script_FadeOutMapMusic) y efecto de los orbes (DoOrbEffect: VAR_RESULT 0 rojo a
+  // la izquierda, 1 azul a la derecha, 2 rojo y 3 azul en el centro; FadeOutOrbEffect)
+  'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];

@@ -148,6 +148,8 @@ export class GameSession {
   /** Especie (SPECIES_*) del último Pokémon enviado al PC por un script (para sus textos). */
   transferredSpecies: string | null = null;
 
+  /** sFixedDiveWarp (setdivewarp): adónde se bucea o emerge en un mapa sin conexión de buceo. No se borra al cambiar de mapa. */
+  fixedDiveWarp: { mapConstant: string; x: number; y: number } | null = null;
   /** Si el próximo mapa que se carga es este, conserva los objetos como están (DoMossdeepGymWarp). */
   keepObjectsFor: MapId | null = null;
 

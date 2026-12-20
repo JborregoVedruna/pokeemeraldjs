@@ -1,7 +1,7 @@
 import type { GameConfig } from '../config/GameConfig';
 import type { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
-import { isSurfable } from './TileBehavior';
+import { isDiveable, isSurfable, isUnableToEmerge, wildEncounterMethod } from './TileBehavior';
 import type { WorldMap } from './WorldMap';
 
 /** ¿Puede usar el jugador este movimiento de campo (FIELD_MOVE_*)? Medalla y un Pokémon que lo conozca. */
@@ -17,7 +17,7 @@ export const canUseFieldMove = (player: PlayerState, config: GameConfig, fieldMo
  * field_control_avatar.c): subirse con Surf, trepar una cascada, bucear o emerger.
  * Devuelve null si no hay nada que hacer.
  */
-export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameConfig): string | null => {
+export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameConfig, fixedDiveWarp = false): string | null => {
   const scripts = config.field.scripts;
   const mode = player.data.movementMode;
   const front = player.position.step(player.facing);
@@ -30,8 +30,9 @@ export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameC
   }
   const here = map.contains(player.position) ? map.tileAt(player.position) : null;
   if (!here || !canUseFieldMove(player, config, 'FIELD_MOVE_DIVE')) return null;
-  if (mode === 'surf' && here.behavior === 'dive_water' && map.data.diveMap) return scripts.dive ?? null;
-  if (mode === 'underwater' && here.behavior !== 'no_surfacing' && map.data.emergeMap) return scripts.emerge ?? null;
+  // Sin conexión de buceo vale el destino fijo de setdivewarp (SetDiveWarp).
+  if (mode === 'surf' && isDiveable(here.behavior) && (map.data.diveMap || fixedDiveWarp)) return scripts.dive ?? null;
+  if (mode === 'underwater' && !isUnableToEmerge(here.behavior) && (map.data.emergeMap || fixedDiveWarp)) return scripts.emerge ?? null;
   return null;
 };
 
@@ -43,6 +44,6 @@ export const fieldMovesOf = (mon: Pick<PokemonData, 'moves'>, config: GameConfig
 export const encounterMethodHere = (player: PlayerState, map: WorldMap): 'land' | 'water' | null => {
   if (!map.contains(player.position)) return null;
   const behavior = map.tileAt(player.position).behavior;
-  if (player.data.movementMode === 'surf') return behavior === 'deep_water' || behavior === 'dive_water' ? 'water' : null;
-  return behavior === 'tall_grass' || behavior === 'ash_grass' || behavior === 'long_grass' || behavior === 'cave' ? 'land' : null;
+  const mode = player.data.movementMode;
+  return wildEncounterMethod(behavior, mode === 'surf' ? 'surf' : mode === 'underwater' ? 'underwater' : 'land');
 };

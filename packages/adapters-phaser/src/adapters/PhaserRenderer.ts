@@ -152,6 +152,14 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playCableCar(down);
   }
 
+  async startOrbEffect(orb: Parameters<OverworldScene['startOrbEffect']>[0]): Promise<void> {
+    await this.overworld()?.startOrbEffect(orb);
+  }
+
+  async fadeOutOrbEffect(): Promise<void> {
+    await this.overworld()?.fadeOutOrbEffect();
+  }
+
   async shakeCamera(shake: Parameters<OverworldScene['shakeCamera']>[0]): Promise<void> {
     await this.overworld()?.shakeCamera(shake);
   }
@@ -354,24 +362,25 @@ export class PhaserRenderer implements IRendererPort {
     return this.active === SCENE_KEYS.overworld ? this.sceneAs(OverworldScene, SCENE_KEYS.overworld) : null;
   }
 
-  fadeOut(durationMs: number): Promise<void> {
-    return this.fade('out', durationMs);
+  fadeOut(durationMs: number, white = false): Promise<void> {
+    return this.fade('out', durationMs, white);
   }
 
-  fadeIn(durationMs: number): Promise<void> {
-    return this.fade('in', durationMs);
+  fadeIn(durationMs: number, white = false): Promise<void> {
+    return this.fade('in', durationMs, white);
   }
 
-  private fade(direction: 'in' | 'out', durationMs: number): Promise<void> {
+  private fade(direction: 'in' | 'out', durationMs: number, white = false): Promise<void> {
+    const c = white ? 255 : 0;
     const camera = this.game.scene.getScene(this.active)?.cameras.main;
     if (!camera) return Promise.resolve();
     return new Promise((resolve) => {
       if (direction === 'out') {
         camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
-        camera.fadeOut(durationMs, 0, 0, 0);
+        camera.fadeOut(durationMs, c, c, c);
       } else {
         camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => resolve());
-        camera.fadeIn(durationMs, 0, 0, 0);
+        camera.fadeIn(durationMs, c, c, c);
       }
     });
   }

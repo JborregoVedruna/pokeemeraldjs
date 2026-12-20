@@ -1297,6 +1297,97 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.weather?.set(weather);
   }
 
+  /** Efecto de los orbes en marcha (Task_OrbEffect). */
+  private orb: {
+    dark: Phaser.GameObjects.Graphics; color: Phaser.GameObjects.Graphics; circle: Phaser.GameObjects.Graphics; shake: Phaser.Time.TimerEvent | null;
+    rgb: number; lo: number; hi: number; radius: number; centerX: number; centerY: number; follow: () => void;
+  } | null = null;
+
+  /**
+   * Task_OrbEffect (field_screen_effect.c): dentro de un círculo que crece 2 píxeles por fotograma (de 1 a 160) desde
+   * (centerX, centerY), el fondo se mezcla con el color del orbe (BLDALPHA 12/7: color × 12/16 + fondo × 7/16); luego
+   * la cámara tiembla ±4 píxeles en vertical cada 4 fotogramas hasta fadeOutOrbEffect.
+   */
+  async startOrbEffect(orb: { readonly blue: boolean; readonly centerX: number; readonly centerY: number }): Promise<void> {
+    this.endOrbEffect();
+    const circle = this.make.graphics({}, false);
+    const mask = circle.createGeometryMask();
+    const dark = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.overhead + 9).setMask(mask);
+    const color = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.overhead + 9).setMask(mask).setBlendMode(Phaser.BlendModes.ADD);
+    // La máscara va en coordenadas del mundo: se redibuja cada fotograma donde está la cámara (fija en pantalla).
+    const follow = (): void => {
+      const view = this.cameras.main.worldView;
+      circle.clear().fillStyle(0xffffff, 1).fillCircle(view.x + state.centerX, view.y + state.centerY, state.radius);
+    };
+    const state = {
+      dark, color, circle, shake: null as Phaser.Time.TimerEvent | null, rgb: orb.blue ? 0x0000ff : 0xff0000, lo: 12, hi: 7,
+      radius: 1, centerX: orb.centerX, centerY: orb.centerY, follow,
+    };
+    this.orb = state;
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, follow);
+    this.drawOrbBlend();
+    await new Promise<void>((resolve) => {
+      const grow = (): void => {
+        if (state.radius >= 160 || this.orb !== state) {
+          resolve();
+          return;
+        }
+        state.radius = Math.min(160, state.radius + 2);
+        this.time.delayedCall(FRAME_MS, grow);
+      };
+      grow();
+    });
+    if (this.orb !== state) return;
+    let up = false;
+    state.shake = this.time.addEvent({
+      delay: 4 * FRAME_MS,
+      loop: true,
+      callback: () => {
+        up = !up;
+        this.cameras.main.setFollowOffset(0, up ? -4 : 4);
+      },
+    });
+  }
+
+  /** FadeOutOrbEffect: deja de temblar y, cada 8 fotogramas, alterna bajar el color y subir el fondo hasta quitarlo. */
+  async fadeOutOrbEffect(): Promise<void> {
+    const state = this.orb;
+    if (!state) return;
+    state.shake?.remove();
+    state.shake = null;
+    this.cameras.main.setFollowOffset(0, 0);
+    let dir = 0;
+    while (this.orb === state && (state.lo > 0 || state.hi < 16)) {
+      await this.wait(8 * FRAME_MS);
+      dir ^= 1;
+      if (dir) state.lo = Math.max(0, state.lo - 1);
+      else state.hi = Math.min(16, state.hi + 1);
+      this.drawOrbBlend();
+    }
+    if (this.orb === state) this.endOrbEffect();
+  }
+
+  private drawOrbBlend(): void {
+    const o = this.orb;
+    if (!o) return;
+    o.dark.clear().fillStyle(0x000000, 1 - o.hi / 16).fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    o.color.clear().fillStyle(o.rgb, o.lo / 16).fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+  }
+
+  private endOrbEffect(): void {
+    const o = this.orb;
+    if (!o) return;
+    this.orb = null;
+    this.events.off(Phaser.Scenes.Events.POST_UPDATE, o.follow);
+    o.shake?.remove();
+    this.cameras.main.setFollowOffset(0, 0);
+    o.dark.clearMask(true);
+    o.color.clearMask(false);
+    o.dark.destroy();
+    o.color.destroy();
+    o.circle.destroy();
+  }
+
   /** Radio de luz por nivel (sFlashLevelToRadius de field_screen_effect.c). */
   private static readonly FLASH_RADIUS = [200, 72, 64, 56, 48, 40, 32, 24, 0] as const;
 

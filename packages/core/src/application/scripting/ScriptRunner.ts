@@ -436,6 +436,23 @@ export class ScriptRunner {
       case 'records.hide':
         if (!silent) await this.presenter.closeTextWindow();
         return run;
+      case 'music.fade_out':
+        // Script_FadeOutMapMusic: FadeOutMapMusic(4) (16 pasos de 4 fotogramas) y el script espera.
+        if (!silent) {
+          if (this.audio.fadeMusic) await this.audio.fadeMusic('out', (64 * 1000) / 60);
+          this.audio.stopMusic();
+        }
+        return run;
+      case 'orb_effect.start': {
+        // DoOrbEffect: VAR_RESULT elige el orbe (0 rojo a la izquierda, 1 azul a la derecha, 2 rojo y 3 azul en medio).
+        const which = run.temps['VAR_RESULT'] ?? 0;
+        const orb = { blue: which === 1 || which >= 3, centerX: which === 0 ? 104 : which === 1 ? 136 : 120, centerY: 80 };
+        if (!silent && this.presenter.startOrbEffect) this.pendingState = this.presenter.startOrbEffect(orb);
+        return run;
+      }
+      case 'orb_effect.fade_out':
+        if (!silent) void this.presenter.fadeOutOrbEffect?.();
+        return run;
       case 'clock.week_count': {
         // GetWeekCount: semanas desde que empezó el reloj del juego (hasta 9999).
         const engine = await this.engineReady();
@@ -857,6 +874,11 @@ export class ScriptRunner {
   private setWarp: { mapConstant: string; warpId: number | null; x: number | null; y: number | null } | null = null;
   /** Puzle de casillas giratorias en curso (sRotatingTilePuzzle): los objetos movidos y la flecha de la que salieron. */
   private rotatingPuzzle: { trickHouse: boolean; objects: { id: number; prevTile: number }[] } | null = null;
+  /** Lo que espera `waitstate` (el efecto de los orbes al crecer). */
+  private pendingState: Promise<void> | null = null;
+  /** El destello de dofieldeffectsparkle, hasta su waitfieldeffect. */
+  private pendingSparkle: Promise<void> | null = null;
+
 
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
@@ -1177,7 +1199,7 @@ export class ScriptRunner {
       case 'warp': {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
-        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true);
+        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true, effect.white === true);
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'choose_party_mon': {
@@ -1432,6 +1454,9 @@ export class ScriptRunner {
       case 'flash':
         this.session.flashLevel = effect.level;
         if (!opts.silent) await this.presenter.setFlashLevel(effect.level, effect.animate);
+        return same;
+      case 'dive_warp':
+        this.session.fixedDiveWarp = { mapConstant: effect.mapConstant, x: effect.x, y: effect.y };
         return same;
       case 'hour_flag': {
         // UpdateShoalTideFlag: la flag según la hora, solo si el último warp salió de un mapa exterior.
@@ -1706,11 +1731,22 @@ export class ScriptRunner {
         this.audio.playSound('se_m_strength');
         await this.presenter.shakeCamera(effect);
         return same;
-      case 'fade':
+      case 'fade': {
         if (opts.silent) return same;
-        if (effect.to === 'black' && !this.screenFaded) await this.presenter.fadeOut(250);
-        if (effect.to === 'clear' && this.screenFaded) await this.presenter.fadeIn(250);
+        // BeginNormalPaletteFade: 16 pasos de (speed + 1) fotogramas (fadescreen va con speed 0).
+        const ms = effect.speed === undefined ? 250 : (16 * (effect.speed + 1) * 1000) / 60;
+        const white = effect.white === true;
+        if (effect.to === 'black' && !this.screenFaded) await this.presenter.fadeOut(ms, white);
+        if (effect.to === 'clear' && this.screenFaded) await this.presenter.fadeIn(ms, white);
         this.screenFaded = effect.to === 'black';
+        return same;
+      }
+      case 'sparkle':
+        if (!opts.silent) this.pendingSparkle = this.presenter.playFieldEffect('sparkle', { x: effect.x, y: effect.y }, 0);
+        return same;
+      case 'wait_sparkle':
+        await this.pendingSparkle;
+        this.pendingSparkle = null;
         return same;
       case 'audio':
         if (!opts.silent) await this.playAudio(effect.action, effect.id);
@@ -1839,8 +1875,11 @@ export class ScriptRunner {
         return { run: resumed, pendingMoves: [], messageOpen: false, suspend: true };
       }
       case 'wait_state':
-        // El cambio de mapa de las bases secretas espera aquí (EnterSecretBase solo crea su tarea).
+        // El cambio de mapa de las bases secretas espera aquí (EnterSecretBase solo crea su tarea); el efecto de los
+        // orbes, a que termine de crecer.
         if (!opts.silent) await this.secretBases.flushPending();
+        await this.pendingState;
+        this.pendingState = null;
         return same;
       case 'unsupported':
         this.events.publish({ type: 'script.unsupported', op: effect.op, detail: effect.detail });
@@ -2061,10 +2100,11 @@ export class ScriptRunner {
         return;
       }
       case 'dive': {
-        // Bucear (dive) o emerger (emerge) a la misma casilla del mapa conectado.
+        // Bucear (dive) o emerger (emerge) a la misma casilla del mapa conectado; sin conexión, al destino fijo
+        // de setdivewarp (SetDiveWarp de overworld.c).
         const destination = map.data.mapType === 'underwater' ? map.data.emergeMap : map.data.diveMap;
-        if (!destination) return;
-        await this.warp(destination, null, player.position.x, player.position.y);
+        if (destination) await this.warp(destination, null, player.position.x, player.position.y);
+        else if (this.session.fixedDiveWarp) await this.warp(this.session.fixedDiveWarp.mapConstant, null, this.session.fixedDiveWarp.x, this.session.fixedDiveWarp.y);
         return;
       }
       case 'cut_grass': {
@@ -2905,7 +2945,7 @@ export class ScriptRunner {
   }
 
   /** Warp desde un script: misma secuencia que al cruzar una puerta. */
-  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null, teleport = false): Promise<void> {
+  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null, teleport = false, white = false): Promise<void> {
     const id = await this.resolveMapId(mapConstant);
     if (!id) {
       this.events.publish({ type: 'game.error', code: 'map.unavailable', message: `El mapa ${mapConstant} todavía no está disponible` });
@@ -2921,7 +2961,7 @@ export class ScriptRunner {
     const sounds = teleport ? this.config?.field.teleportWarp : undefined;
     if (teleport) this.session.keepObjectsFor = map.id;
     if (sounds) this.audio.playSound(sounds.enterSound);
-    await this.presenter.fadeOut(250);
+    await this.presenter.fadeOut(250, white);
     const effective = await this.prepareMap(map);
     if (sounds) this.audio.playSound(sounds.exitSound);
     await this.presenter.showMap(effective, this.session.requirePlayer());
@@ -2930,7 +2970,8 @@ export class ScriptRunner {
     const scripts = (await this.load()).mapScripts[map.id];
     const entry = scripts ? this.firstMatching(scripts.onWarpInto) : null;
     if (entry) await this.execute(entry.script, null, { silent: false });
-    await this.presenter.fadeIn(250);
+    // warpwhitefade: el mapa nuevo aparece desde blanco (FieldCB_WarpExitFadeFromWhite).
+    await this.presenter.fadeIn(250, white);
     this.events.publish({ type: 'map.changed', from, to: map.id, position: player.position.toJSON(), facing: this.session.requirePlayer().facing, via: 'warp' });
   }
 

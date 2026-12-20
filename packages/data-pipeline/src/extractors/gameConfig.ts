@@ -634,6 +634,8 @@ export const gameConfigExtractor: Extractor = {
           'InitUnionRoom',
           'BufferUnionRoomPlayerName',
           'PlayerFaceTrainerAfterBattle', 'SetUnlockedPokedexFlags', 'InitBirchState', 'DrawWholeMapView',
+          // WaitWeather: el motor ya espera a que termine el cambio de tiempo en doweather.
+          'WaitWeather',
           'ResetTVShowState', 'IncrementDailyPickedBerries', 'IncrementDailyPlantedBerries',
           // Tutorial de Wally: su equipo se presta y se devuelve (la captura se narra).
           'SavePlayerParty', 'LoadWallyZigzagoon', 'LoadPlayerParty',

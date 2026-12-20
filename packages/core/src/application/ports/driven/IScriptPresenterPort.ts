@@ -379,6 +379,13 @@ export interface IScriptPresenterPort {
   /** ShakeCamera: mueve la cámara ±vertical/±horizontal píxeles, `shakes` veces, cada `delay` fotogramas. */
   shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void>;
   /**
+   * Efecto de los orbes (Task_OrbEffect de field_screen_effect.c): un círculo rojo o azul que crece desde (centerX,
+   * centerY) de la pantalla y la cámara que tiembla. Resuelve cuando el círculo ha crecido; sigue hasta fadeOutOrbEffect.
+   */
+  startOrbEffect?(orb: { readonly blue: boolean; readonly centerX: number; readonly centerY: number }): Promise<void>;
+  /** FadeOutOrbEffect: la mezcla de color se apaga poco a poco y se quita el efecto. */
+  fadeOutOrbEffect?(): Promise<void>;
+  /**
    * Un efecto de campo animado en una casilla (la ceniza que se levanta…): aparece a los `delayFrames` fotogramas
    * y la promesa se cumple entonces (la animación sigue sola hasta acabar).
    */

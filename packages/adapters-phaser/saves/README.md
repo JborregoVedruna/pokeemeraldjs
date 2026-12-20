@@ -46,5 +46,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `21b-mossdeep` | Mossdeep, delante del Centro Pokémon (FASE 21), con 6 medallas. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `21c-gym-tate-liza` | Gimnasio de Mossdeep, en la entrada (FASE 21): interruptores de colores (puzle giratorio) y baldosas de teletransporte. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `21d-route125-shoal-cave` | Ruta 125, delante de la Cueva Cardumen (FASE 21): la marea depende de la hora (alta de 9 a 15 y de 21 a 3). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
+| `21e-route128-dive` | Ruta 128 surfeando sobre el agua profunda que lleva a la Cueva Submarina (FASE 21), con 7 medallas y Buceo (swampert sabe Surf y Buceo). | Plubio (AGUA): swampert, golem, starmie |
+| `21f-seafloor-cavern-kyogre` | Cueva Submarina, sala 9, dos pasos antes del combate con Aquiles y el despertar de Kyogre (FASE 21). | Plubio (AGUA): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

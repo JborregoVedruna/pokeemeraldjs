@@ -44,7 +44,8 @@ export type TrainerBattleAfter =
   | { readonly kind: 'result' }
   | { readonly kind: 'goto'; readonly label: string };
 
-export type AudioAction = 'music' | 'default_music' | 'sound' | 'fanfare' | 'wait_fanfare' | 'cry' | 'wait_cry';
+/** fade_out_music / fade_in_music: `id` = la velocidad de fadeoutbgm / fadeinbgm (FadeOutBGM: 16 pasos de `speed` fotogramas). */
+export type AudioAction = 'music' | 'default_music' | 'sound' | 'fanfare' | 'wait_fanfare' | 'cry' | 'wait_cry' | 'fade_out_music' | 'fade_in_music';
 
 export type ScriptEffect =
   /** Guardería y crianza (daycare.c): special que necesita los catálogos; `resultVar` = la variable del specialvar. */
@@ -94,6 +95,8 @@ export type ScriptEffect =
    */
   /** Flag según la hora (UpdateShoalTideFlag): `hours[h]` = 1 la pone; con fromOutdoors, solo si se llegó desde fuera. */
   | { readonly kind: 'hour_flag'; readonly flag: string; readonly hours: readonly number[]; readonly fromOutdoors: boolean }
+  /** setdivewarp: destino fijo de Buceo (sFixedDiveWarp). */
+  | { readonly kind: 'dive_warp'; readonly mapConstant: string; readonly x: number; readonly y: number }
   /** setmaplayoutindex: el mapa pasa a usar otro de sus layouts (WorldMapData.layouts). */
   | { readonly kind: 'map_layout'; readonly layout: string }
   | { readonly kind: 'rotating_tiles'; readonly action: 'init'; readonly trickHouse: boolean }
@@ -184,7 +187,10 @@ export type ScriptEffect =
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
   | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction }
   /** teleport: warpmossdeepgym (DoMossdeepGymWarp), con los objetos del mapa donde estaban y sus sonidos. */
-  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true }
+  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true; readonly white?: true }
+  /** dofieldeffectsparkle / waitfieldeffect FLDEFF_SPARKLE. */
+  | { readonly kind: 'sparkle'; readonly x: number; readonly y: number }
+  | { readonly kind: 'wait_sparkle' }
   | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
   | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean }
@@ -224,7 +230,8 @@ export type ScriptEffect =
   | { readonly kind: 'object_descend'; readonly target: ObjectRef; readonly pixelsPerFrame: number }
   /** Un sprite cae y se deshace (specials.fallingSprites). */
   | { readonly kind: 'falling_sprite'; readonly sprite: FallingSprite }
-  | { readonly kind: 'fade'; readonly to: 'black' | 'clear' }
+  /** fadescreen / fadescreenspeed: a negro (o a blanco) o de vuelta; `speed` = el retraso de la paleta (0 por defecto). */
+  | { readonly kind: 'fade'; readonly to: 'black' | 'clear'; readonly white?: true; readonly speed?: number }
   | { readonly kind: 'wait_state' }
   | { readonly kind: 'unsupported'; readonly op: string; readonly detail: string };
 
@@ -275,7 +282,7 @@ export interface ScriptStep {
 }
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
-const RUNNER_ACTIONS: ReadonlySet<string> = new Set(['clock.week_count', 'battle.white_out']);
+const RUNNER_ACTIONS: ReadonlySet<string> = new Set(['clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out']);
 
 /** Acciones de la televisión (las resuelve TvService). */
 const isTvAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('tv.');
@@ -803,6 +810,12 @@ export class ScriptEngine {
             warpId: cmd.args.length === 2 ? value(a1) : null,
             x: cmd.args.length >= 3 ? value(a1) : null,
             y: cmd.args.length >= 3 ? value(a2) : null,
+          });
+        // warpwhitefade: como warp, con el fundido a blanco.
+        case 'warpwhitefade':
+          return finish({
+            kind: 'warp', mapConstant: String(a0), warpId: cmd.args.length === 2 ? value(a1) : null,
+            x: cmd.args.length >= 3 ? value(a1) : null, y: cmd.args.length >= 3 ? value(a2) : null, white: true,
           });
         case 'warpmossdeepgym':
           return finish({ kind: 'warp', mapConstant: String(a0), warpId: null, x: value(a1), y: value(a2), teleport: true });
@@ -1562,9 +1575,15 @@ export class ScriptEngine {
           continue;
         }
         case 'setescapewarp': {
-          // setescapewarp MAP, warp, x, y: salida de Excavar/Cuerda Huida.
-          if (typeof a0 === 'string') player = player.with({ escape: { mapId: a0, x: value(cmd.args[2]), y: value(cmd.args[3]) } });
+          // setescapewarp MAP, [warp,] x, y: salida de Excavar/Cuerda Huida.
+          const xy = cmd.args.length >= 4 ? 2 : 1;
+          if (typeof a0 === 'string') player = player.with({ escape: { mapId: a0, x: value(cmd.args[xy]), y: value(cmd.args[xy + 1]) } });
           continue;
+        }
+        // setdivewarp MAP, [warp,] x, y (SetFixedDiveWarp): adónde se bucea o emerge si el mapa no tiene esa conexión.
+        case 'setdivewarp': {
+          const xy = cmd.args.length >= 4 ? 2 : 1;
+          return finish({ kind: 'dive_warp', mapConstant: String(a0), x: value(cmd.args[xy]), y: value(cmd.args[xy + 1]) });
         }
         case 'nop':
         case 'nop1':
@@ -1618,13 +1637,29 @@ export class ScriptEngine {
           continue;
         case 'waitfieldeffect':
           if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'wait_fanfare', id: null });
+          if (a0 === 'FLDEFF_SPARKLE') return finish({ kind: 'wait_sparkle' });
           continue;
         case 'fadescreenswapbuffers':
         // DoTimeBasedEvents: aplica los sucesos diarios pendientes (frases de moda…).
         case 'dotimebasedevents':
           return finish({ kind: 'time_events' });
         case 'fadescreen':
-          return finish({ kind: 'fade', to: String(a0).includes('TO_BLACK') || String(a0).includes('TO_WHITE') ? 'black' : 'clear' });
+        case 'fadescreenspeed': {
+          const mode = String(a0);
+          return finish({
+            kind: 'fade',
+            to: mode.includes('TO_BLACK') || mode.includes('TO_WHITE') ? 'black' : 'clear',
+            ...(mode.includes('WHITE') ? { white: true as const } : {}),
+            ...(cmd.op === 'fadescreenspeed' ? { speed: value(a1) } : {}),
+          });
+        }
+        case 'fadeoutbgm':
+          return finish({ kind: 'audio', action: 'fade_out_music', id: String(value(a0)) });
+        case 'fadeinbgm':
+          return finish({ kind: 'audio', action: 'fade_in_music', id: String(value(a0)) });
+        // dofieldeffectsparkle x, y, prioridad (FLDEFF_SPARKLE): el destello en esa casilla.
+        case 'dofieldeffectsparkle':
+          return finish({ kind: 'sparkle', x: value(a0), y: value(a1) });
         case 'waitstate':
           return finish({ kind: 'wait_state' });
         // ---- sin efecto en el dominio (audio, puertas, decoración…)

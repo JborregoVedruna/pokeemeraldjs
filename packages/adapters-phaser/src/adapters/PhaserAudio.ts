@@ -55,6 +55,7 @@ export class PhaserAudio implements IAudioPort {
   private musicRequest = 0;
   private sfx: SongPlayer | null = null;
   private fanfares = 0;
+  private readonly musicFade: GainNode | null;
 
   constructor(game: Phaser.Game, assetsBaseUrl: string) {
     const manager = game.sound;
@@ -66,6 +67,9 @@ export class PhaserAudio implements IAudioPort {
       this.musicBus.gain.value = 0.6;
       this.sfxBus.gain.value = 0.8;
       this.musicBus.connect(destination);
+      // La música (no las fanfarrias) pasa por su propio volumen de fundido (fadeoutbgm / fadeinbgm).
+      this.musicFade = context.createGain();
+      this.musicFade.connect(this.musicBus);
       this.sfxBus.connect(destination);
       this.synth = new M4aSynth(context, fetchAudioAssets(assetsBaseUrl));
       void this.synth.loadBank();
@@ -73,6 +77,7 @@ export class PhaserAudio implements IAudioPort {
       this.synth = null;
       this.musicBus = null;
       this.sfxBus = null;
+      this.musicFade = null;
     }
   }
 
@@ -80,7 +85,12 @@ export class PhaserAudio implements IAudioPort {
     if (this.music?.id === trackId) return;
     this.stopMusic(options?.fadeMs ?? 0);
     const synth = this.synth;
-    const bus = this.musicBus;
+    const bus = this.musicFade ?? this.musicBus;
+    // Una canción nueva suena a volumen normal aunque la anterior se fundiera.
+    if (this.musicFade && this.synth) {
+      this.musicFade.gain.cancelScheduledValues(this.synth.context.currentTime);
+      this.musicFade.gain.value = 1;
+    }
     if (!synth || !bus) return;
     const request = ++this.musicRequest;
     const current: { id: string; player: SongPlayer | null } = { id: trackId, player: null };
@@ -113,6 +123,20 @@ export class PhaserAudio implements IAudioPort {
       };
       attach();
     });
+  }
+
+  async fadeMusic(direction: 'out' | 'in', durationMs: number): Promise<void> {
+    const gain = this.musicFade?.gain;
+    const context = this.synth?.context;
+    if (gain && context) {
+      const now = context.currentTime;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(gain.value, now);
+      gain.linearRampToValueAtTime(direction === 'out' ? 0 : 1, now + durationMs / 1000);
+      if (direction === 'in') this.music?.player?.resume();
+    }
+    await new Promise((resolve) => setTimeout(resolve, durationMs));
+    if (direction === 'out') this.music?.player?.pause();
   }
 
   stopMusic(fadeMs = 0): void {

@@ -20,6 +20,10 @@ export const TILE_BEHAVIORS = [
   /** Fondo marino: algas (con encuentros) y casillas en las que no se puede emerger. */
   'seaweed',
   'no_surfacing',
+  /** Algas en las que no se puede emerger (MB_SEAWEED_NO_SURFACING): con encuentros. */
+  'seaweed_no_surfacing',
+  /** Agua en la que se bucea sin encuentros (MB_SOOTOPOLIS_DEEP_WATER). */
+  'calm_dive_water',
   'ice',
   'ledge_south',
   'ledge_north',
@@ -118,7 +122,24 @@ export const BEHAVIOR_SCRIPTS: Readonly<Partial<Record<TileBehavior, { readonly 
 
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
-  behavior === 'deep_water' || behavior === 'dive_water' || behavior === 'waterfall' || behavior === 'seaweed' || behavior === 'no_surfacing';
+  behavior === 'deep_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
+  behavior === 'seaweed' || behavior === 'no_surfacing' || behavior === 'seaweed_no_surfacing';
+
+/** Agua en la que se puede bucear (MetatileBehavior_IsDiveable). */
+export const isDiveable = (behavior: TileBehavior): boolean => behavior === 'dive_water' || behavior === 'calm_dive_water';
+
+/** Fondo marino desde el que no se emerge (MetatileBehavior_IsUnableToEmerge). */
+export const isUnableToEmerge = (behavior: TileBehavior): boolean => behavior === 'no_surfacing' || behavior === 'seaweed_no_surfacing';
+
+/**
+ * Método de encuentro de una casilla (TILE_FLAG_HAS_ENCOUNTERS de metatile_behavior.c): el agua con encuentros (con
+ * Surf, o las algas buceando) o la tierra (hierba, arena profunda, cueva, ceniza).
+ */
+export const wildEncounterMethod = (behavior: TileBehavior, mode: 'surf' | 'underwater' | 'land'): 'water' | 'land' | null => {
+  if (mode === 'surf') return behavior === 'deep_water' || behavior === 'dive_water' ? 'water' : null;
+  if (mode === 'underwater') return behavior === 'seaweed' || behavior === 'seaweed_no_surfacing' ? 'water' : null;
+  return behavior === 'tall_grass' || behavior === 'ash_grass' || behavior === 'long_grass' || behavior === 'cave' || behavior === 'deep_sand' ? 'land' : null;
+};
 
 /** Capa de colisión tal y como la codifica el motor GBA (2 bits por metatile). */
 export const Collision = {

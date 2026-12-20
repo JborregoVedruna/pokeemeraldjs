@@ -1,7 +1,7 @@
 import type { DomainEvent } from '../../events/DomainEvent';
 import { isOnBike, type PlayerState } from '../../player/PlayerState';
 import type { Direction } from '../../world/Direction';
-import { BEHAVIOR_SCRIPTS, Collision, isSurfable, type TileBehavior } from '../../world/TileBehavior';
+import { BEHAVIOR_SCRIPTS, Collision, isSurfable, wildEncounterMethod, type TileBehavior } from '../../world/TileBehavior';
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
@@ -46,11 +46,7 @@ const bikeCanEnter = (mode: string, behavior: TileBehavior, direction: Direction
 const elevationsCompatible = (from: number, to: number): boolean =>
   from === 0 || from === 15 || to === 0 || to === 15 || from === to;
 
-const encounterMethodFor = (tile: MapTile, surfing: boolean): EncounterMethod | null => {
-  if (surfing) return tile.behavior === 'deep_water' || tile.behavior === 'dive_water' ? 'water' : null;
-  if (tile.behavior === 'tall_grass' || tile.behavior === 'ash_grass' || tile.behavior === 'long_grass' || tile.behavior === 'cave') return 'land';
-  return null;
-};
+const encounterMethodFor = (tile: MapTile, mode: 'surf' | 'underwater' | 'land'): EncounterMethod | null => wildEncounterMethod(tile.behavior, mode);
 
 export interface GridOverworldOptions {
   /** Multiplicador de la tasa de encuentros (bici, flauta, habilidades...). 1 por defecto. */
@@ -318,7 +314,7 @@ export class GridOverworldEngine implements OverworldEngine {
     const repel = player.data.repelStepsLeft;
     if (repel > 0) player = player.with({ repelStepsLeft: repel - 1 });
 
-    const method = this.options.encountersEnabled === false ? null : encounterMethodFor(tile, player.data.movementMode === 'surf');
+    const method = this.options.encountersEnabled === false ? null : encounterMethodFor(tile, player.data.movementMode === 'surf' ? 'surf' : player.data.movementMode === 'underwater' ? 'underwater' : 'land');
     const encounter = method ? this.rollEncounter(player, map, method, random) : null;
     if (encounter) {
       events.push({

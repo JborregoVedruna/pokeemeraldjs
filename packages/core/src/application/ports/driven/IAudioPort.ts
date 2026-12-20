@@ -22,6 +22,8 @@ export type SoundEffect =
 export interface IAudioPort {
   playMusic(trackId: string, options?: { readonly loop?: boolean; readonly fadeMs?: number }): void;
   stopMusic(fadeMs?: number): void;
+  /** Funde la música que suena a silencio (en pausa) o de vuelta (FadeOutBGMTemporarily / FadeInBGM). Resuelve al acabar. */
+  fadeMusic?(direction: 'out' | 'in', durationMs: number): Promise<void>;
   /**
    * Resuelve cuando termina la música que suena (una que no se repite), como mirar gMPlayInfo_BGM.status;
    * si cambia o se para antes, no resuelve.
