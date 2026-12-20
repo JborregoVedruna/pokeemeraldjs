@@ -10,7 +10,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 21, por tandas (se van quitando al hacerlas).
-  'FASE 21 tanda 6 (Pacifidlog)': ['GetDaysUntilPacifidlogTMAvailable', 'SetPacifidlogTMReceivedDay', 'IsMirageIslandPresent'],
   // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
     'AccessHallOfFamePC', 'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',

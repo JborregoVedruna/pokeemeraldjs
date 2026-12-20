@@ -3320,6 +3320,41 @@
         ""
       ]
     },
+    "logBridge": {
+      "floating": {
+        "top": 600,
+        "bottom": 608,
+        "left": 592,
+        "right": 593
+      },
+      "half": {
+        "top": 601,
+        "bottom": 609,
+        "left": 594,
+        "right": 595
+      },
+      "submerged": {
+        "top": 602,
+        "bottom": 610,
+        "left": 596,
+        "right": 597
+      },
+      "sound": "se_puddle",
+      "delayFrames": 8
+    },
+    "fortreeBridge": {
+      "pairs": [
+        [
+          590,
+          591
+        ],
+        [
+          598,
+          599
+        ]
+      ],
+      "sound": "se_bridge_walk"
+    },
     "teleportWarp": {
       "enterSound": "se_warp_in",
       "exitSound": "se_warp_out"
@@ -4615,6 +4650,9 @@
       "BattleSetup_StartLegendaryBattle": "battle.legendary",
       "Script_DoRayquazaScene": "rayquaza_scene.play",
       "SetSootopolisGymCrackedIceMetatiles": "thin_ice.restore",
+      "GetDaysUntilPacifidlogTMAvailable": "weekly_gift.days_left",
+      "SetPacifidlogTMReceivedDay": "weekly_gift.set_received",
+      "IsMirageIslandPresent": "mirage.is_present",
       "CheckLeadMonCool": "lead_mon.cool",
       "CheckLeadMonBeauty": "lead_mon.beauty",
       "CheckLeadMonCute": "lead_mon.cute",
@@ -5673,6 +5711,14 @@
       }
     },
     "sizeRecordHolder": "gText_Marco",
+    "mirage": {
+      "highVar": "VAR_MIRAGE_RND_H",
+      "lowVar": "VAR_MIRAGE_RND_L"
+    },
+    "dailySetFlags": [
+      "FLAG_SYS_SHOAL_ITEM"
+    ],
+    "weeklyGiftDayVar": "VAR_PACIFIDLOG_TM_RECEIVED_DAY",
     "hourFlags": {
       "UpdateShoalTideFlag": {
         "flag": "FLAG_SYS_SHOAL_TIDE",

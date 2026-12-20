@@ -423,6 +423,29 @@ const toBehavior = (mb: string): TileBehavior => {
     MB_WATERFALL: 'waterfall',
     MB_ICE: 'ice',
     MB_THIN_ICE: 'thin_ice',
+    MB_FORTREE_BRIDGE: 'fortree_bridge',
+    MB_PACIFIDLOG_VERTICAL_LOG_TOP: 'log_top',
+    MB_PACIFIDLOG_VERTICAL_LOG_BOTTOM: 'log_bottom',
+    MB_PACIFIDLOG_HORIZONTAL_LOG_LEFT: 'log_left',
+    MB_PACIFIDLOG_HORIZONTAL_LOG_RIGHT: 'log_right',
+    // Movimientos forzados (sForcedMovementTestFuncs de field_player_avatar.c).
+    MB_SOUTHWARD_CURRENT: 'current_south',
+    MB_NORTHWARD_CURRENT: 'current_north',
+    MB_WESTWARD_CURRENT: 'current_west',
+    MB_EASTWARD_CURRENT: 'current_east',
+    MB_WALK_SOUTH: 'walk_south',
+    MB_WALK_NORTH: 'walk_north',
+    MB_WALK_WEST: 'walk_west',
+    MB_WALK_EAST: 'walk_east',
+    MB_SLIDE_SOUTH: 'slide_south',
+    MB_SLIDE_NORTH: 'slide_north',
+    MB_SLIDE_WEST: 'slide_west',
+    MB_SLIDE_EAST: 'slide_east',
+    MB_SPIN_RIGHT: 'spin_right',
+    MB_SPIN_LEFT: 'spin_left',
+    MB_SPIN_UP: 'spin_up',
+    MB_SPIN_DOWN: 'spin_down',
+    MB_TRICK_HOUSE_PUZZLE_8_FLOOR: 'trick_house_slippery',
     MB_CRACKED_ICE: 'cracked_ice',
     MB_JUMP_SOUTH: 'ledge_south',
     MB_JUMP_NORTH: 'ledge_north',
@@ -540,6 +563,9 @@ const SPECIAL_METATILES: Readonly<Record<string, readonly string[]>> = {
   PetalburgCity_Gym: [0, 1, 2, 3, 4].map((i) => `METATILE_PetalburgGym_SlidingDoor_Frame${i}`),
   // SootopolisGymIcePerStepCallback: el hielo agrietado y el roto.
   SootopolisCity_Gym_1F: ['METATILE_SootopolisGym_Ice_Cracked', 'METATILE_SootopolisGym_Ice_Broken'],
+  // PacifidlogBridgePerStepCallback y FortreeBridgePerStepCallback: los troncos y los puentes.
+  PacifidlogTown: ['Floating', 'HalfSubmerged', 'Submerged'].flatMap((s) => ['HorizontalLeft', 'HorizontalRight', 'VerticalBottom', 'VerticalTop'].map((p) => `METATILE_Pacifidlog_${s}Logs_${p}`)),
+  FortreeCity: ['BridgeOverGrass_Lowered', 'BridgeOverGrass_Raised', 'BridgeOverTrees_Lowered', 'BridgeOverTrees_Raised'].map((n) => `METATILE_Fortree_${n}`),
 };
 
 /** movement_type -> comportamiento autónomo (los que solo miran a un lado se quedan quietos). */

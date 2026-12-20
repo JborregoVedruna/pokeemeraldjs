@@ -3,6 +3,7 @@ import { PokenavService } from './pokenav/PokenavService';
 import { MailService } from './mail/MailService';
 import { EvolutionService } from './pokemon/EvolutionService';
 import { waterScriptFor } from '../domain/world/FieldInteraction';
+import { forcedMovementFor } from '../domain/world/TileBehavior';
 import type { GameConfig } from '../domain/config/GameConfig';
 import type { RegionMapData } from '../domain/world/RegionMap';
 import { AbilityId, type Ability } from '../domain/pokemon/Ability';
@@ -133,7 +134,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const stepsBefore = session.requirePlayer().stat('steps');
     const before = session.requirePlayer().position;
     const mapBefore = session.requirePlayer().mapId;
-    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false });
+    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
     await scripts.afterStep(bikeSpeed);
     const { encounter, script, enteredMap } = moved.value;
@@ -148,7 +149,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       await scripts.afterEnter();
       // Al cruzar una conexión se comprueba el disparador de la casilla de llegada.
       if (enteredMap === 'connection' && session.mode === 'overworld' && !session.suspendedScript) await scripts.checkCoordTrigger();
-      return ok(undefined);
+      return continueForced();
     }
     // Pasos de la guardería y de los huevos (TryStartStepCountScript): si eclosiona uno, no hay encuentro.
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.daycareStep())) return ok(undefined);
@@ -158,7 +159,25 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (await scripts.checkTrainerSight()) return ok(undefined);
     if (encounter) return done(await startWildBattle.execute(encounter));
     await scripts.checkFrameScripts();
-    return ok(undefined);
+    return continueForced();
+  };
+  /**
+   * TryDoMetatileBehaviorForcedMovement: si la casilla en la que queda el jugador empuja (corriente, hielo, flechas…),
+   * el siguiente paso lo da ella, sin esperar a los botones. Si choca, se para.
+   */
+  const continueForced = async (): Promise<Result<void>> => {
+    if (session.mode !== 'overworld' || scripts.isRunning || session.suspendedScript || session.openMenu) return ok(undefined);
+    const player = session.requirePlayer();
+    const map = session.effectiveMap();
+    if (!map.contains(player.position)) return ok(undefined);
+    const forced = forcedMovementFor(map.tileAt(player.position).behavior);
+    if (!forced) return ok(undefined);
+    const direction = forced.direction === 'moving' ? player.facing : forced.direction;
+    const before = player.position;
+    const next = await handleMove({ type: 'player.move', direction, running: false, forced: { frames: forced.frames, still: forced.still } });
+    // Si no se ha movido (choca), se queda ahí (ForcedMovement_None).
+    if (session.requirePlayer().position.equals(before) && session.requirePlayer().mapId === player.mapId) return ok(undefined);
+    return next;
   };
   bus.register('player.move', handleMove);
   bus.register('world.tick', async () => {

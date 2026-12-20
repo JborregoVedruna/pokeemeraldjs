@@ -1164,6 +1164,14 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   IV, la tabla de tamaños con sus cuentas en u64 y la altura en pies y pulgadas como `ConvertMonHeightToImperialString`;
   el récord de partida es el de Marco). Arreglado de paso: tras caer por un agujero el jugador seguía invisible.
 
+- **Tanda 6 (Rutas 129–134 y Pacifidlog)**: los movimientos forzados (`sForcedMovementTestFuncs` de
+  `field_player_avatar.c`): las corrientes arrastran al jugador (6 fotogramas por casilla) hasta que choca, el hielo
+  de la Cueva Cardumen lo hace resbalar sin mover los pies, y las flechas de andar y de deslizarse. Los troncos
+  flotantes de Pacifidlog (`PacifidlogBridgePerStepCallback`: se hunden al pisarlos, el de atrás sube y suena el
+  chapoteo) y, que faltaban de la FASE 18, los puentes de Fortree (`FortreeBridgePerStepCallback`, con su rebote y
+  sin el BUGFIX, como el original). El regalo semanal de Pacifidlog, la isla Espejismo (`IsMirageIslandPresent`, con
+  el número que avanza cada día con `ISO_RANDOMIZE2`) y `SetShoalItemFlag` (la sal y las conchas vuelven cada día).
+
 ## Concursos (FASE 20) — hecha
 
 - **Pokécubos y licuadora**: `BerryBlenderGame` (`berry_blender.c`: velocidad, flecha, aciertos y la IA de los rivales con

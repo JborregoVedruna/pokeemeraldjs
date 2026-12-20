@@ -482,6 +482,23 @@ export const gameConfigExtractor: Extractor = {
             rowVars: [...rows.replace(/\/\/[^\n]*/g, '').matchAll(/\b(VAR_\w+|0)\b/g)].map((m) => (m[1] === '0' ? '' : m[1] ?? '')),
           };
         })(),
+        // Troncos de Pacifidlog (sFloatingBridgeMetatileOffsets…) y puentes de Fortree (TryLowerFortreeBridge).
+        logBridge: (() => {
+          const set = (s: string) => ({
+            top: metatile(`METATILE_Pacifidlog_${s}Logs_VerticalTop`),
+            bottom: metatile(`METATILE_Pacifidlog_${s}Logs_VerticalBottom`),
+            left: metatile(`METATILE_Pacifidlog_${s}Logs_HorizontalLeft`),
+            right: metatile(`METATILE_Pacifidlog_${s}Logs_HorizontalRight`),
+          });
+          return { floating: set('Floating'), half: set('HalfSubmerged'), submerged: set('Submerged'), sound: 'se_puddle', delayFrames: 8 };
+        })(),
+        fortreeBridge: {
+          pairs: [
+            [metatile('METATILE_Fortree_BridgeOverGrass_Raised'), metatile('METATILE_Fortree_BridgeOverGrass_Lowered')],
+            [metatile('METATILE_Fortree_BridgeOverTrees_Raised'), metatile('METATILE_Fortree_BridgeOverTrees_Lowered')],
+          ],
+          sound: 'se_bridge_walk',
+        },
         // DoMossdeepGymWarp / FieldCB_MossdeepGymWarpExit.
         teleportWarp: { enterSound: 'se_warp_in', exitSound: 'se_warp_out' },
         // rotating_tile_puzzle.c: flechas de colores del gimnasio de Mossdeep y de la Casa Trampa (METATILE_ROW_WIDTH 8).
@@ -763,6 +780,10 @@ export const gameConfigExtractor: Extractor = {
           ]),
         ),
         sizeRecordHolder: 'gText_Marco',
+        // time_events.c / clock.c (DoDailyEvents) y el regalo semanal de Pacifidlog (field_specials.c).
+        mirage: { highVar: 'VAR_MIRAGE_RND_H', lowVar: 'VAR_MIRAGE_RND_L' },
+        dailySetFlags: ['FLAG_SYS_SHOAL_ITEM'],
+        weeklyGiftDayVar: 'VAR_PACIFIDLOG_TM_RECEIVED_DAY',
         // UpdateShoalTideFlag (time_events.c): la marea alta de la Cueva Cardumen, por horas.
         hourFlags: {
           UpdateShoalTideFlag: {

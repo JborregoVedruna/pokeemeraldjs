@@ -10,7 +10,7 @@ import type { NewGameInput } from '../use-cases/NewGameUseCase';
  * la propia UI de Phaser emiten exactamente los mismos comandos.
  */
 export type GameCommand =
-  | { readonly type: 'player.move'; readonly direction: Direction; readonly running: boolean; /** Bici Acrobática: B pulsado (saltitos). */ readonly hop?: boolean; /** Movimiento forzado sin girarse (rodar cuesta abajo). */ readonly slide?: boolean }
+  | { readonly type: 'player.move'; readonly direction: Direction; readonly running: boolean; /** Bici Acrobática: B pulsado (saltitos). */ readonly hop?: boolean; /** Movimiento forzado sin girarse (rodar cuesta abajo). */ readonly slide?: boolean; /** Paso forzado por la casilla. */ readonly forced?: { readonly frames: number; readonly still: boolean } }
   | { readonly type: 'player.interact' }
   /** Latido del mundo (lo envía la escena cada poco): los NPC deambulan o miran alrededor. */
   | { readonly type: 'world.tick' }

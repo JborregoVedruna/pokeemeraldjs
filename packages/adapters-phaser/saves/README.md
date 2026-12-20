@@ -52,5 +52,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `21h-sky-pillar-top` | Cima del Pilar Celeste, dos pasos antes de despertar a Rayquaza (FASE 21). | Plubio (AGUA): swampert, golem, starmie |
 | `21i-sootopolis-rayquaza` | Arrecípolis, en la puerta del Centro Pokémon, con Rayquaza despierto (FASE 21): la escena entera de Rayquaza. | Plubio (AGUA): swampert, golem, starmie |
 | `21j-gym-juan` | Gimnasio de Arrecípolis, en la entrada (FASE 21), tras la crisis, con la MO Cascada: el hielo fino se agrieta y el agrietado se rompe. | Plubio (AGUA): swampert, golem, starmie |
+| `21k-route132-currents` | Ruta 132 surfeando, al lado de una corriente hacia el oeste (FASE 21): al entrar en ella arrastra al jugador. | Plubio (AGUA): swampert, golem, starmie |
+| `21l-pacifidlog` | Pacifidlog, junto a los troncos flotantes (FASE 21): se hunden al pisarlos. | Plubio (AGUA): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

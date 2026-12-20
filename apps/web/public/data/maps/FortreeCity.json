@@ -872,52 +872,12 @@
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "no_running"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "no_running"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "no_running"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "no_running"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "no_running"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
@@ -947,12 +907,52 @@
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "fortree_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "no_running"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "no_running"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "no_running"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "no_running"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "no_running"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "fortree_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
@@ -2882,102 +2882,102 @@
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "fortree_bridge"
     },
     {
       "collision": 0,
@@ -4275,6 +4275,32 @@
     }
   ],
   "music": "mus_fortree",
+  "metatiles": {
+    "590": {
+      "behavior": "fortree_bridge",
+      "above": true
+    },
+    "591": {
+      "behavior": "fortree_bridge",
+      "above": true
+    },
+    "598": {
+      "behavior": "fortree_bridge",
+      "above": true
+    },
+    "599": {
+      "behavior": "fortree_bridge",
+      "above": true
+    },
+    "606": {
+      "behavior": "fortree_bridge",
+      "above": true
+    },
+    "607": {
+      "behavior": "fortree_bridge",
+      "above": true
+    }
+  },
   "metatileIds": [
     199,
     199,

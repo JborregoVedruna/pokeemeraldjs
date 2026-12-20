@@ -1,3 +1,5 @@
+import type { Direction } from './Direction';
+
 /**
  * Comportamientos de celda relevantes para la jugabilidad.
  * Se derivan de los MB_* de pokeemerald (include/constants/metatile_behaviors.h)
@@ -28,6 +30,30 @@ export const TILE_BEHAVIORS = [
   /** Hielo fino que se agrieta al pisarlo y agrietado que se rompe (gimnasio de Arrecípolis). */
   'thin_ice',
   'cracked_ice',
+  /** Puentes de Fortree (bajan al pisarlos) y troncos flotantes de Pacifidlog (se hunden). */
+  'fortree_bridge',
+  'log_top',
+  'log_bottom',
+  'log_left',
+  'log_right',
+  /** Movimientos forzados: corrientes, flechas de andar, deslizarse, giros y el suelo resbaladizo de la Casa Trampa. */
+  'current_south',
+  'current_north',
+  'current_west',
+  'current_east',
+  'walk_south',
+  'walk_north',
+  'walk_west',
+  'walk_east',
+  'slide_south',
+  'slide_north',
+  'slide_west',
+  'slide_east',
+  'spin_right',
+  'spin_left',
+  'spin_up',
+  'spin_down',
+  'trick_house_slippery',
   'ledge_south',
   'ledge_north',
   'ledge_east',
@@ -126,7 +152,35 @@ export const BEHAVIOR_SCRIPTS: Readonly<Partial<Record<TileBehavior, { readonly 
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
   behavior === 'deep_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
-  behavior === 'seaweed' || behavior === 'no_surfacing' || behavior === 'seaweed_no_surfacing';
+  behavior === 'seaweed' || behavior === 'no_surfacing' || behavior === 'seaweed_no_surfacing' ||
+  behavior === 'current_south' || behavior === 'current_north' || behavior === 'current_west' || behavior === 'current_east';
+
+/**
+ * Movimiento forzado de una casilla (sForcedMovementTestFuncs / sForcedMovementFuncs de field_player_avatar.c):
+ * hacia dónde empuja ('moving' = hacia donde se iba), cuántos fotogramas dura el paso y si se anima.
+ * Corrientes: PlayerRideWaterCurrent (MOVE_SPEED_FAST_2, 6 fotogramas). Hielo y suelo resbaladizo: ForcedMovement_Slip
+ * (PlayerWalkFast con disableAnim). Flechas de andar: PlayerWalkNormal. Deslizarse: PlayerSlide (MOVE_SPEED_FASTEST).
+ */
+export const forcedMovementFor = (behavior: TileBehavior): { readonly direction: Direction | 'moving'; readonly frames: number; readonly still: boolean } | null => {
+  switch (behavior) {
+    case 'trick_house_slippery':
+    case 'ice':
+      return { direction: 'moving', frames: 8, still: true };
+    case 'walk_south': return { direction: 'down', frames: 16, still: false };
+    case 'walk_north': return { direction: 'up', frames: 16, still: false };
+    case 'walk_west': return { direction: 'left', frames: 16, still: false };
+    case 'walk_east': return { direction: 'right', frames: 16, still: false };
+    case 'current_south': return { direction: 'down', frames: 6, still: false };
+    case 'current_north': return { direction: 'up', frames: 6, still: false };
+    case 'current_west': return { direction: 'left', frames: 6, still: false };
+    case 'current_east': return { direction: 'right', frames: 6, still: false };
+    case 'slide_south': return { direction: 'down', frames: 2, still: true };
+    case 'slide_north': return { direction: 'up', frames: 2, still: true };
+    case 'slide_west': return { direction: 'left', frames: 2, still: true };
+    case 'slide_east': return { direction: 'right', frames: 2, still: true };
+    default: return null;
+  }
+};
 
 /** Agua en la que se puede bucear (MetatileBehavior_IsDiveable). */
 export const isDiveable = (behavior: TileBehavior): boolean => behavior === 'dive_water' || behavior === 'calm_dive_water';

@@ -3,7 +3,7 @@ import { BerryBlenderService } from '../blender/BerryBlenderService';
 import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
 import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, lastBattleTrivia } from '../../domain/tv/Interviewers';
 import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
-import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type MetatileRemap } from '../../domain/config/GameConfig';
+import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type LogMetatiles, type MetatileRemap } from '../../domain/config/GameConfig';
 import { text, textPages } from '../../shared/Texts';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { LilycoveLadyService } from '../lilycove/LilycoveLadyService';
@@ -490,6 +490,21 @@ export class ScriptRunner {
       case 'orb_effect.fade_out':
         if (!silent) void this.presenter.fadeOutOrbEffect?.();
         return run;
+      case 'weekly_gift.days_left': {
+        // GetDaysUntilPacifidlogTMAvailable: 0 si han pasado 7 días desde el último regalo; si no, los que faltan.
+        const engine = await this.engineReady();
+        const dayVar = config.specials.weeklyGiftDayVar ?? '';
+        const days = this.gameDays();
+        const received = this.session.requirePlayer().getVar(dayVar);
+        const left = days - received >= 7 ? 0 : days < 0 ? 8 : 7 - (days - received);
+        return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: left } });
+      }
+      case 'weekly_gift.set_received': {
+        const dayVar = config.specials.weeklyGiftDayVar ?? '';
+        this.session.player = this.session.requirePlayer().setVar(dayVar, this.gameDays() & 0xffff);
+        const engine = await this.engineReady();
+        return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: this.gameDays() & 0xffff } });
+      }
       case 'clock.week_count': {
         // GetWeekCount: semanas desde que empezó el reloj del juego (hasta 9999).
         const engine = await this.engineReady();
@@ -634,6 +649,11 @@ export class ScriptRunner {
     return cycle[(this.session.requirePlayer().data.weatherCycleStage ?? 0) % cycle.length] ?? weather;
   }
 
+  /** gLocalTime.days: días desde que empezó el reloj del juego. */
+  private gameDays(): number {
+    return Math.max(0, this.today() - (this.session.requirePlayer().data.clockStartDay ?? this.today()));
+  }
+
   /** Día local (desde 1970) según el reloj del sistema. */
   private today(): number {
     const now = new Date(this.clock?.now() ?? Date.now());
@@ -662,6 +682,15 @@ export class ScriptRunner {
     if (config.lottery) {
       player = player.setVar(config.lottery.lowVar, this.random.nextInt(65_536)).setVar(config.lottery.highVar, this.random.nextInt(65_536));
     }
+    // UpdateMirageRnd: el número de la isla Espejismo avanza un paso de ISO_RANDOMIZE2 por día.
+    const mirage = config.specials.mirage;
+    if (mirage) {
+      let rnd = ((player.getVar(mirage.highVar) << 16) | (player.getVar(mirage.lowVar) & 0xffff)) >>> 0;
+      for (let d = 0; d < days; d++) rnd = (Math.imul(1103515245, rnd) + 12345) >>> 0;
+      player = player.setVar(mirage.highVar, rnd >>> 16).setVar(mirage.lowVar, rnd & 0xffff);
+    }
+    // SetShoalItemFlag y demás flags que se ponen cada día.
+    for (const flag of config.specials.dailySetFlags ?? []) player = player.setFlag(flag);
     // UpdateWeatherPerDay: la etapa de los ciclos de tiempo avanza un paso por día.
     const cycleLength = Math.max(1, ...Object.values(config.weatherCycles ?? {}).map((c) => c.length));
     player = player.with({ weatherCycleStage: ((player.data.weatherCycleStage ?? 0) + days) % cycleLength });
@@ -692,6 +721,8 @@ export class ScriptRunner {
     }
     if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
     if (this.session.stepCallback === 'STEP_CB_SOOTOPOLIS_ICE') return this.thinIceStep();
+    if (this.session.stepCallback === 'STEP_CB_PACIFIDLOG_BRIDGE') return this.logBridgeStep();
+    if (this.session.stepCallback === 'STEP_CB_FORTREE_BRIDGE') return this.fortreeBridgeStep();
     if (this.session.stepCallback === 'STEP_CB_SECRET_BASE') return this.secretBases.afterStep();
     if (this.session.stepCallback !== 'STEP_CB_CRACKED_FLOOR') return;
     const config = (await this.gameConfig()).field.crackedFloor;
@@ -752,6 +783,117 @@ export class ScriptRunner {
       this.session.player = player.setVar(ice.stepVar, 0);
       change(ice.brokenMetatile, ice.breakSound);
     }
+  }
+
+  /** Casilla anterior del jugador para los puentes (tPrevX / tPrevY). */
+  private bridgeStep: { x: number; y: number } | null = null;
+
+  /** Cambia casillas (y, si `draw`, las dibuja). */
+  private setTiles(tiles: readonly MetatileChange[], draw: boolean): Promise<void> {
+    for (const c of tiles) this.session.tileOverrides.set(`${c.x},${c.y}`, c);
+    if (!draw || tiles.length === 0) return Promise.resolve();
+    const raw = this.session.requireMap();
+    return this.presenter.setMetatiles(tiles.map((c) => ({ ...c, above: raw.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+  }
+
+  private behaviorAt(x: number, y: number): string {
+    const map = this.session.effectiveMap();
+    const p = TilePosition.of(x, y);
+    return map.contains(p) ? map.tileAt(p).behavior : 'unknown';
+  }
+
+  /** TrySetPacifidlogBridgeMetatiles: los dos metatiles del tronco en (x, y) con el juego `set`. */
+  private logTiles(set: LogMetatiles, x: number, y: number): MetatileChange[] {
+    const b = this.behaviorAt(x, y);
+    const t = (dx: number, dy: number, metatile: number): MetatileChange => ({ x: x + dx, y: y + dy, metatile, impassable: false });
+    if (b === 'log_top') return [t(0, 0, set.top), t(0, 1, set.bottom)];
+    if (b === 'log_bottom') return [t(0, -1, set.top), t(0, 0, set.bottom)];
+    if (b === 'log_left') return [t(0, 0, set.left), t(1, 0, set.right)];
+    if (b === 'log_right') return [t(-1, 0, set.left), t(0, 0, set.right)];
+    return [];
+  }
+
+  private async bridgeStepInit(draw: boolean): Promise<void> {
+    const config = await this.gameConfig();
+    const { x, y } = this.session.requirePlayer().position;
+    this.bridgeStep = { x, y };
+    if (this.session.stepCallback === 'STEP_CB_PACIFIDLOG_BRIDGE' && config.field.logBridge) {
+      await this.setTiles(this.logTiles(config.field.logBridge.submerged, x, y), draw);
+    } else if (this.session.stepCallback === 'STEP_CB_FORTREE_BRIDGE' && config.field.fortreeBridge && this.behaviorAt(x, y) === 'fortree_bridge') {
+      await this.setTiles(this.fortreeTiles(config.field.fortreeBridge, x, y, 'lower'), draw);
+    }
+  }
+
+  /**
+   * PacifidlogBridgePerStepCallback: el tronco que se deja se levanta (medio hundido y, a los 8 fotogramas,
+   * flotando) y el que se pisa se hunde (medio y, a los 8, del todo); moverse de un extremo al otro del mismo tronco
+   * lo deja hundido. Al pisar un tronco suena el chapoteo.
+   */
+  private async logBridgeStep(): Promise<void> {
+    const logs = (await this.gameConfig()).field.logBridge;
+    const prev = this.bridgeStep;
+    if (!logs || !prev) return;
+    const { x, y } = this.session.requirePlayer().position;
+    if (x === prev.x && y === prev.y) return;
+    const oldB = this.behaviorAt(prev.x, prev.y);
+    const newB = this.behaviorAt(x, y);
+    // ShouldRaisePacifidlogLogs / ShouldSinkPacifidlogLogs: ¿sigue en el mismo tronco?
+    const sameLog = (oldB === 'log_top' && y > prev.y) || (oldB === 'log_bottom' && y < prev.y) || (oldB === 'log_left' && x > prev.x) || (oldB === 'log_right' && x < prev.x);
+    const sameLogNew = (newB === 'log_top' && y < prev.y) || (newB === 'log_bottom' && y > prev.y) || (newB === 'log_left' && x < prev.x) || (newB === 'log_right' && x > prev.x);
+    const raise = sameLog ? [] : this.logTiles(logs.floating, prev.x, prev.y);
+    if (!sameLog) await this.setTiles(this.logTiles(logs.half, prev.x, prev.y), true);
+    if (!sameLogNew) await this.setTiles(this.logTiles(logs.half, x, y), true);
+    this.bridgeStep = { x, y };
+    if (newB.startsWith('log_')) this.audio.playSound(logs.sound);
+    const sink = this.logTiles(logs.submerged, x, y);
+    void this.presenter.delay((logs.delayFrames * 1000) / 60).then(async () => {
+      await this.setTiles(sink, true);
+      await this.setTiles(raise, true);
+    });
+  }
+
+  private fortreeTiles(bridge: NonNullable<GameConfig['field']['fortreeBridge']>, x: number, y: number, to: 'lower' | 'raise'): MetatileChange[] {
+    const current = this.metatileAt(x, y);
+    for (const [raised, lowered] of bridge.pairs) {
+      if (to === 'lower' && current === raised) return [{ x, y, metatile: lowered, impassable: false }];
+      if (to === 'raise' && current === lowered) return [{ x, y, metatile: raised, impassable: false }];
+    }
+    return [];
+  }
+
+  /**
+   * FortreeBridgePerStepCallback: sobre el puente (elevación par) suena al pisarlo; al pasar de una tabla a otra, la
+   * de atrás sube y la nueva baja, y la de atrás rebota (baja a los 5 fotogramas y a los 12, y vuelve a subir).
+   * Sin el BUGFIX del original: al subir al puente desde fuera, la primera tabla no baja.
+   */
+  private async fortreeBridgeStep(): Promise<void> {
+    const bridge = (await this.gameConfig()).field.fortreeBridge;
+    const prev = this.bridgeStep;
+    if (!bridge || !prev) return;
+    const player = this.session.requirePlayer();
+    const { x, y } = player.position;
+    if (x === prev.x && y === prev.y) return;
+    const cur = this.behaviorAt(x, y) === 'fortree_bridge';
+    const was = this.behaviorAt(prev.x, prev.y) === 'fortree_bridge';
+    const map = this.session.effectiveMap();
+    const onBridge = (map.contains(player.position) ? map.tileAt(player.position).elevation : 0) % 2 === 0;
+    if (onBridge && (cur || was)) this.audio.playSound(bridge.sound);
+    this.bridgeStep = { x, y };
+    if (!was || !onBridge) return;
+    const old = { ...prev };
+    await this.setTiles(this.fortreeTiles(bridge, old.x, old.y, 'raise'), true);
+    await this.setTiles(this.fortreeTiles(bridge, x, y, 'lower'), true);
+    // El rebote de la tabla de atrás (tBounceTime 16 -> 0: baja con %7 == 4 y se redibuja subida con %7 == 0).
+    const frame = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
+    void (async () => {
+      for (const [lowerAt, raiseAt] of [[5, 9], [12, 16]] as const) {
+        await frame(lowerAt === 5 ? 5 : lowerAt - 9);
+        const down = this.fortreeTiles(bridge, old.x, old.y, 'lower');
+        await this.setTiles(down, true);
+        await frame(raiseAt - lowerAt);
+        await this.setTiles(this.fortreeTiles(bridge, old.x, old.y, 'raise'), true);
+      }
+    })();
   }
 
   /** SetSootopolisGymCrackedIceMetatiles: al cargar el mapa, las casillas ya pisadas vuelven agrietadas. */
@@ -1378,6 +1520,9 @@ export class ScriptRunner {
       }
       case 'step_callback':
         this.session.stepCallback = effect.callback;
+        this.bridgeStep = null;
+        // Al poner el callback con el jugador encima, el tronco se hunde / el puente baja enseguida (estado 0).
+        if (effect.callback === 'STEP_CB_PACIFIDLOG_BRIDGE' || effect.callback === 'STEP_CB_FORTREE_BRIDGE') await this.bridgeStepInit(!opts.silent);
         return same;
       case 'hole_warp':
         this.session.holeWarp = effect.mapConstant;

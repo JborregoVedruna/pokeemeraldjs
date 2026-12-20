@@ -89,6 +89,8 @@ export const SPECIAL_ACTIONS = [
   'rayquaza_scene.play',
   // ---- el hielo fino ya pisado vuelve agrietado al cargar el mapa (SetSootopolisGymCrackedIceMetatiles)
   'thin_ice.restore',
+  // ---- el regalo semanal (GetDaysUntilPacifidlogTMAvailable / SetPacifidlogTMReceivedDay) y la isla Espejismo
+  'weekly_gift.days_left', 'weekly_gift.set_received', 'mirage.is_present',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];

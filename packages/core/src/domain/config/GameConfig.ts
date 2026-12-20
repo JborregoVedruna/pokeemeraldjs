@@ -128,6 +128,19 @@ export interface FieldConfig {
     readonly bottom: number;
     readonly rowVars: readonly string[];
   };
+  /**
+   * Troncos flotantes (PacifidlogBridgePerStepCallback): los dos metatiles de cada tronco según el lado que se pisa
+   * (arriba/abajo de uno vertical, izquierda/derecha de uno horizontal), flotando, medio hundidos y hundidos.
+   */
+  readonly logBridge?: {
+    readonly floating: LogMetatiles;
+    readonly half: LogMetatiles;
+    readonly submerged: LogMetatiles;
+    readonly sound: string;
+    readonly delayFrames: number;
+  };
+  /** Puentes de Fortree (FortreeBridgePerStepCallback): metatile levantado -> bajado y el sonido al pisarlos. */
+  readonly fortreeBridge?: { readonly pairs: readonly (readonly [raised: number, lowered: number])[]; readonly sound: string };
   /** Teletransporte que conserva los objetos (DoMossdeepGymWarp): sonido al irse y al llegar. */
   readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
   /** Bici: música mientras se va en bici (MUS_CYCLING). */
@@ -145,6 +158,14 @@ export interface FieldConfig {
     /** Efecto de campo al pisarla (su nombre en field_effects/index.json): la casilla cambia cuando aparece. */
     readonly fieldEffect?: { readonly name: string; readonly delayFrames: number };
   };
+}
+
+/** Metatiles de un tronco: arriba y abajo (vertical), izquierda y derecha (horizontal). */
+export interface LogMetatiles {
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
 }
 
 /**
@@ -502,6 +523,12 @@ export interface GameConfig {
     readonly sizeRecords?: Readonly<Record<string, { readonly species: string; readonly variable: string; readonly action: 'compare' | 'info' }>>;
     /** Quien tiene el récord de partida (gText_Marco). */
     readonly sizeRecordHolder?: string;
+    /** IsMirageIslandPresent: el número de la isla (dos variables de 16 bits) que cambia cada día (UpdateMirageRnd). */
+    readonly mirage?: { readonly highVar: string; readonly lowVar: string };
+    /** Flags que se ponen cada día (SetShoalItemFlag: la sal y las conchas de la Cueva Cardumen vuelven a salir). */
+    readonly dailySetFlags?: readonly string[];
+    /** GetDaysUntilPacifidlogTMAvailable / SetPacifidlogTMReceivedDay: la variable con el día del regalo semanal. */
+    readonly weeklyGiftDayVar?: string;
     /** specialvar que devuelven si el jugador NO está en ese mapa (PlayerNotAtTrainerHillEntrance). */
     readonly notAtMap?: Readonly<Record<string, string>>;
     /** Specials que cambian el lugar de reaparición si es uno concreto. */

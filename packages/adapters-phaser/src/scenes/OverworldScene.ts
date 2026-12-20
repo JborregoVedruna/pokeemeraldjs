@@ -273,7 +273,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         return this.wait(TURN_MS);
       case 'player.moved': {
         this.playerLook(event.running && !this.bikeMode && !this.surfing);
-        const step = this.walkTo(event.to, event.facing, this.bikeMode ? BIKE_STEP_MS[this.bikeMode] : event.running ? RUN_STEP_MS : WALK_STEP_MS);
+        // Paso forzado por la casilla (corriente, hielo…): su duración y, si es "quieto", sin mover los pies.
+        const ms = event.frames !== undefined ? event.frames * FRAME_MS : this.bikeMode ? BIKE_STEP_MS[this.bikeMode] : event.running ? RUN_STEP_MS : WALK_STEP_MS;
+        const step = this.player ? this.walkActor(this.player, event.to, event.facing, ms, event.still === true) : Promise.resolve();
         // Al dejar de correr vuelve la hoja de andar (si no empieza otro paso enseguida).
         void step.then(() => this.time.delayedCall(FRAME_MS * 3, () => {
           if (this.player && !this.tweens.isTweening(this.player)) this.playerLook(false);

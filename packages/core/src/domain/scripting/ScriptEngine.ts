@@ -287,7 +287,7 @@ export interface ScriptStep {
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
-  'rayquaza_scene.play', 'thin_ice.restore',
+  'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -1327,6 +1327,14 @@ export class ScriptEngine {
             }
             if (action === 'battle.outcome') {
               temps['VAR_RESULT'] = env.battleOutcome ?? 0;
+              continue;
+            }
+            if ((action as string | undefined) === 'mirage.is_present') {
+              // IsMirageIslandPresent: algún Pokémon del equipo con los 16 bits bajos de la personalidad iguales a la
+              // mitad alta del número de la isla.
+              const mirage = this.config.specials.mirage;
+              const rnd = mirage ? player.getVar(mirage.highVar) & 0xffff : -1;
+              temps['VAR_RESULT'] = player.data.party.some((m) => (m.personality & 0xffff) === rnd) ? 1 : 0;
               continue;
             }
             if ((action as string | undefined) === 'lead_mon.favorite_pokeblock_name') {

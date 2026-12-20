@@ -20,6 +20,8 @@ export interface StepInput {
   readonly hop?: boolean;
   /** Movimiento forzado (rodar cuesta abajo): se avanza sin girarse. */
   readonly slide?: boolean;
+  /** Movimiento forzado por la casilla (corriente, hielo…): su duración en fotogramas y si se anima el paso. */
+  readonly forced?: { readonly frames: number; readonly still: boolean };
 }
 
 export interface WildEncounter {

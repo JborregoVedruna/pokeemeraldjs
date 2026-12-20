@@ -64,6 +64,8 @@ export class GridOverworldEngine implements OverworldEngine {
 
   step(input: StepInput, random: RandomSource): StepResult {
     const { map, direction, running } = input;
+    // Paso forzado por la casilla: la duración y si se anima van en el evento.
+    const forced = input.forced ? { frames: input.forced.frames, still: input.forced.still } : {};
     let player = input.player;
     const from = player.position;
     const events: DomainEvent[] = [];
@@ -106,7 +108,7 @@ export class GridOverworldEngine implements OverworldEngine {
       const connection = map.connection(direction);
       if (!connection) return this.blocked(player, from, direction);
       const outcome: StepOutcome = { kind: 'connection', destinationMap: connection.mapId, direction, offset: connection.offset };
-      events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running });
+      events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running, ...forced });
       return { player, outcome, encounter: null, events };
     }
 
@@ -117,7 +119,7 @@ export class GridOverworldEngine implements OverworldEngine {
     const warp = map.warpAt(target);
     if (warp && targetTile.behavior !== 'arrow_warp' && (ENTERABLE_WARP.has(targetTile.behavior) || targetTile.collision === Collision.Passable)) {
       player = player.moveTo(map.id, target, direction);
-      events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running });
+      events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running, ...forced });
       return {
         player,
         outcome: { kind: 'warp', destinationMap: warp.destinationMap, destinationWarpId: warp.destinationWarpId },
@@ -173,7 +175,7 @@ export class GridOverworldEngine implements OverworldEngine {
 
     // 7) Paso normal.
     player = player.moveTo(map.id, target, direction);
-    events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running: running || onBike });
+    events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running: running || onBike, ...forced });
     // Cuesta de barro (ForcedMovement_MuddySlope): solo se sube con la Bici Carrera a toda velocidad;
     // si no, se resbala hacia abajo hasta salir de ella.
     let at = target;
