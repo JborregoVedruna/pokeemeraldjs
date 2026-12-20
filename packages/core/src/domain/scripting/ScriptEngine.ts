@@ -284,6 +284,7 @@ export interface ScriptStep {
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
+  'rayquaza_scene.play',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */

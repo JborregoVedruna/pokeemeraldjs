@@ -109,6 +109,11 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** showcontestpainting. */
+  /** Script_DoRayquazaScene (rayquaza_scene.c). */
+  async playRayquazaScene(full: boolean): Promise<void> {
+    await openMenu(this.game, { kind: 'rayquazaScene', full });
+  }
+
   async showContestPainting(painting: ContestPainting): Promise<void> {
     await openMenu(this.game, { kind: 'contestPainting', painting });
   }

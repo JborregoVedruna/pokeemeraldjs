@@ -242,6 +242,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   RemoveCameraObject: 'camera.remove',
   StorePlayerCoordsInVars: 'player.store_coords',
   BattleSetup_StartLegendaryBattle: 'battle.legendary',
+  Script_DoRayquazaScene: 'rayquaza_scene.play',
   CheckLeadMonCool: 'lead_mon.cool',
   CheckLeadMonBeauty: 'lead_mon.beauty',
   CheckLeadMonCute: 'lead_mon.cute',

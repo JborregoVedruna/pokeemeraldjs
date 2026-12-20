@@ -25,6 +25,7 @@ import { bagExtractor } from './bag';
 import { pokeblockExtractor } from './pokeblock';
 import { berryBlenderExtractor } from './berryBlender';
 import { contestGraphicsExtractor } from './contestGraphics';
+import { rayquazaSceneExtractor } from './rayquazaScene';
 import { summaryScreenExtractor } from './summaryScreen';
 import { pokedexScreenExtractor } from './pokedexScreen';
 import { shopExtractor } from './shop';
@@ -63,6 +64,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   pokeblockExtractor,
   berryBlenderExtractor,
   contestGraphicsExtractor,
+  rayquazaSceneExtractor,
   summaryScreenExtractor,
   pokedexScreenExtractor,
   shopExtractor,

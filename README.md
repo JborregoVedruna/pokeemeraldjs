@@ -1147,6 +1147,16 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `warpwhitefade`) y `fadeoutbgm`/`fadeinbgm`. Arreglado de paso: en el desierto de la Ruta 111 no salían Pokémon
   (`MB_DEEP_SAND` tiene encuentros) y `setescapewarp` con tres argumentos leía mal la casilla.
 
+- **Tanda 4 (crisis de Arrecípolis y Rayquaza)**: la cámara como objeto (`SpawnCameraObject` / `RemoveCameraObject`:
+  la vista se mueve por los pasos del objeto y, al quitarlo, se queda donde está y sigue al jugador desde ahí, como en
+  el original), pasos en diagonal, `slide_*`, `lock_facing_direction`, el combate legendario
+  (`BattleSetup_StartLegendaryBattle` con la música de cada especie) y `StorePlayerCoordsInVars`. La escena de Rayquaza
+  (`rayquaza_scene.c`, extractor `rayquazaScene`): la pelea de Groudon y Kyogre con las nubes en franjas (scanlines),
+  la lluvia y los relámpagos (`BlendPalettesGradually`), Rayquaza volando (fondo afín que se acerca y flota) con el
+  humo, el rayo de luz que se abre y Rayquaza bajando, la carga con las estelas y el temblor, y la persecución con los
+  anillos del grito y Groudon y Kyogre retirándose. Arreglado de paso: `ShakeCamera` y el temblor de los orbes
+  borraban el encuadre de la cámara al terminar.
+
 ## Concursos (FASE 20) — hecha
 
 - **Pokécubos y licuadora**: `BerryBlenderGame` (`berry_blender.c`: velocidad, flecha, aciertos y la IA de los rivales con

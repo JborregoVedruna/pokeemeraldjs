@@ -335,6 +335,8 @@ export class ScriptRunner {
     this.session.resetObjects(map, arrived);
     // Lo que pasa al pisar (setstepcallback) y los agujeros (setholewarp) son de cada mapa.
     this.session.stepCallback = null;
+    this.session.cameraViewOffset = { x: 0, y: 0 };
+    this.session.cameraObject = null;
     this.session.buriedObjects.clear();
     this.session.crackedPending = [];
     this.session.holeWarp = null;
@@ -436,15 +438,33 @@ export class ScriptRunner {
       case 'records.hide':
         if (!silent) await this.presenter.closeTextWindow();
         return run;
+      case 'rayquaza_scene.play':
+        // Script_DoRayquazaScene: escena aparte y vuelta al mapa con su música (CB2_ReturnToFieldContinueScriptPlayMapMusic).
+        if (!silent && this.presenter.playRayquazaScene) {
+          await this.presenter.playRayquazaScene((run.temps['VAR_0x8004'] ?? 0) !== 0);
+          this.playMapMusic();
+          // Al volver al campo la pantalla aparece desde negro (FieldCB_ContinueScriptHandleMusic).
+          if (this.screenFaded) {
+            await this.presenter.fadeIn(250);
+            this.screenFaded = false;
+          }
+        }
+        return run;
       case 'camera.spawn': {
         // SpawnCameraObject: un objeto invisible en la casilla del jugador, al que pasa a seguir la cámara.
-        const { x, y } = this.session.requirePlayer().position;
+        const p = this.session.requirePlayer().position;
+        const x = p.x + this.session.cameraViewOffset.x;
+        const y = p.y + this.session.cameraViewOffset.y;
         this.session.cameraObject = { x, y };
         if (!silent) await this.presenter.spawnCameraObject?.({ x, y });
         return run;
       }
       case 'camera.remove':
-        // RemoveCameraObject: la cámara vuelve al jugador (de golpe) y el objeto desaparece.
+        // RemoveCameraObject: la cámara vuelve a seguir al jugador desde donde está (sin saltar).
+        if (this.session.cameraObject) {
+          const p = this.session.requirePlayer().position;
+          this.session.cameraViewOffset = { x: this.session.cameraObject.x - p.x, y: this.session.cameraObject.y - p.y };
+        }
         this.session.cameraObject = null;
         if (!silent) await this.presenter.removeCameraObject?.();
         return run;
@@ -1763,8 +1783,8 @@ export class ScriptRunner {
         return same;
       case 'fade': {
         if (opts.silent) return same;
-        // BeginNormalPaletteFade: 16 pasos de (speed + 1) fotogramas (fadescreen va con speed 0).
-        const ms = effect.speed === undefined ? 250 : (16 * (effect.speed + 1) * 1000) / 60;
+        // BeginNormalPaletteFade: la paleta va de 2 en 2 (8 pasos y el último), cada paso de (speed + 1) fotogramas.
+        const ms = effect.speed === undefined ? 250 : (9 * (effect.speed + 1) * 1000) / 60;
         const white = effect.white === true;
         if (effect.to === 'black' && !this.screenFaded) await this.presenter.fadeOut(ms, white);
         if (effect.to === 'clear' && this.screenFaded) await this.presenter.fadeIn(ms, white);

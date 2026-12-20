@@ -28,6 +28,8 @@ const ENGINE_SONGS = [
   'mus_cycling', 'se_berry_blender', 'se_ice_stairs', 'se_success', 'se_ball_tray_exit', 'se_fall', 'se_truck_door',
   // Zona Safari: lanzar un Pokécubo (gBattleAnimGeneral_PokeblockThrow).
   'se_m_jump_kick', 'se_m_tail_whip',
+  // Escena de Rayquaza (rayquaza_scene.c): lluvia, truenos, la música de Rayquaza, la carga, el remolino, el grito.
+  'se_downpour', 'se_downpour_stop', 'se_thunder', 'mus_rayquaza_appears', 'se_intro_blast', 'se_m_whirlpool', 'se_mugshot', 'se_sliding_door',
 ] as const;
 
 /**
@@ -65,7 +67,7 @@ export const audioExtractor: Extractor = {
     const configFile = join(ctx.dataDir, 'game_config.json');
     if (existsSync(configFile)) {
       const config = JSON.parse(readFileSync(configFile, 'utf8')) as { gameCorner?: { sounds: Record<string, string> } | null; audio: Record<string, string>; field?: { surfMusic?: string; pushSound?: string; flashSound?: string }; specials: { metatileTables: Record<string, { sound: string | null }>; narrations: Record<string, { fanfare?: string }> } };
-      for (const id of Object.values(config.audio)) if (id) wanted.add(id);
+      for (const id of Object.values(config.audio)) if (typeof id === 'string' && id) wanted.add(id);
       for (const id of Object.values(config.gameCorner?.sounds ?? {})) if (id) wanted.add(id);
       for (const id of [config.field?.surfMusic, config.field?.pushSound, config.field?.flashSound]) if (id) wanted.add(id);
       for (const t of Object.values(config.specials.metatileTables)) if (t.sound) wanted.add(t.sound);
@@ -77,6 +79,9 @@ export const audioExtractor: Extractor = {
         } else if (value && typeof value === 'object') for (const v of Object.values(value)) collect(v);
       };
       collect((config as { secretBases?: unknown }).secretBases);
+      // La música de los combates legendarios y lo demás del campo (teletransporte…).
+      collect(config.audio);
+      collect(config.field);
       collect((config as { rotatingGates?: unknown }).rotatingGates);
       collect((config as { elevator?: unknown }).elevator);
       // Músicas partidas (MUS_ROUTE118): no son canciones, suenan sus dos mitades.

@@ -26,6 +26,7 @@ import { runBerryBlenderScreen } from '../menus/BerryBlenderScreen';
 import { runContestScreen } from '../menus/ContestScreen';
 import { runContestResults } from '../menus/ContestResultsScreen';
 import { runContestPainting } from '../menus/ContestPaintingScreen';
+import { runRayquazaScene } from '../menus/RayquazaScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
@@ -63,7 +64,8 @@ export type MenuRequest =
   | { readonly kind: 'choosePartyMon' }
   | { readonly kind: 'contestResults'; readonly controller: ContestController }
   /** showcontestpainting (contest_painting.c). */
-  | { readonly kind: 'contestPainting'; readonly painting: ContestPainting };
+  | { readonly kind: 'contestPainting'; readonly painting: ContestPainting }
+  | { readonly kind: 'rayquazaScene'; readonly full: boolean };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -252,6 +254,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'contestPainting':
           await runContestPainting(ctx, this.request.painting);
+          break;
+        case 'rayquazaScene':
+          await runRayquazaScene(ctx, this.request.full);
           break;
         case 'contestResults':
           await runContestResults(ctx, this.request.controller);

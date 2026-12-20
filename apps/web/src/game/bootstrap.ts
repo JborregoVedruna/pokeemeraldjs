@@ -70,6 +70,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     runBerryBlender: (controller) => renderer?.runBerryBlender?.(controller) ?? Promise.resolve(),
     choosePartyMon: () => renderer?.choosePartyMon?.() ?? Promise.resolve(-1),
     showContestPainting: (painting) => renderer?.showContestPainting?.(painting) ?? Promise.resolve(),
+    playRayquazaScene: (full) => renderer?.playRayquazaScene(full) ?? Promise.resolve(),
     runContest: (controller) => renderer?.runContest?.(controller) ?? Promise.resolve(),
     showContestResults: (controller) => renderer?.showContestResults?.(controller) ?? Promise.resolve(),
     showContestMonPic: (species) => renderer?.showContestMonPic?.(species) ?? Promise.resolve(),

@@ -926,15 +926,17 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   /** Task_ShakeCamera (field_specials.c): cada `delay` fotogramas la cámara pasa al otro lado, `shakes` veces. */
   async shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void> {
     const camera = this.cameras.main;
+    // Tiembla alrededor del encuadre que hubiera (la vista desplazada tras RemoveCameraObject, por ejemplo).
+    const base = { x: camera.followOffset.x, y: camera.followOffset.y };
     let h = shake.horizontal;
     let v = shake.vertical;
     for (let i = 0; i < shake.shakes; i++) {
       h = -h;
       v = -v;
-      camera.setFollowOffset(-h, -v);
+      camera.setFollowOffset(base.x - h, base.y - v);
       await new Promise<void>((resolve) => this.time.delayedCall((shake.delay * 1000) / 60, () => resolve()));
     }
-    camera.setFollowOffset(0, 0);
+    camera.setFollowOffset(base.x, base.y);
   }
 
   /**
@@ -1036,15 +1038,20 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   /** El objeto invisible que sigue la cámara (SpawnCameraObject). */
   private cameraObject: Phaser.GameObjects.Image | null = null;
 
-  /** SpawnCameraObject: un objeto invisible en esa casilla, al que pasa a seguir la cámara (con el mismo encuadre). */
+  /**
+   * SpawnCameraObject: un objeto invisible en el centro de lo que se ve (gSaveBlock1Ptr->pos), al que pasa a seguir
+   * la cámara con el mismo encuadre.
+   */
   async spawnCameraObject(at: { readonly x: number; readonly y: number }): Promise<void> {
     this.cameraObject?.destroy();
-    const p = toPixel(at);
+    const base = CHARACTER_FRAME.height / 2 - TILE_SIZE / 2;
+    const cam = this.cameras.main;
+    // Si la cámara sigue al jugador con un desfase (tras RemoveCameraObject), el centro está ahí y no en `at`.
+    const p = this.player && cam.followOffset ? { x: this.player.x - cam.followOffset.x, y: this.player.y - cam.followOffset.y + base } : toPixel(at);
     const obj = this.add.image(p.x, p.y, '__DEFAULT').setVisible(false);
     this.cameraObject = obj;
-    const cam = this.cameras.main;
     cam.stopFollow();
-    cam.startFollow(obj, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+    cam.startFollow(obj, true, 1, 1, 0, base);
   }
 
   async moveCameraObject(steps: readonly MovementStep[]): Promise<void> {
@@ -1060,13 +1067,18 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
   }
 
-  /** RemoveCameraObject: la cámara vuelve a seguir al jugador. */
+  /**
+   * RemoveCameraObject: la cámara vuelve a seguir al jugador, pero por movimiento (no salta): lo que se ve se queda
+   * donde estaba el objeto y desde ahí acompaña al jugador.
+   */
   async removeCameraObject(): Promise<void> {
-    this.cameraObject?.destroy();
+    const obj = this.cameraObject;
     this.cameraObject = null;
     const cam = this.cameras.main;
     cam.stopFollow();
-    if (this.player) cam.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+    const base = CHARACTER_FRAME.height / 2 - TILE_SIZE / 2;
+    if (this.player) cam.startFollow(this.player, true, 1, 1, obj ? this.player.x - obj.x : 0, base + (obj ? this.player.y - obj.y : 0));
+    obj?.destroy();
   }
 
   async moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void> {
@@ -1337,6 +1349,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private orb: {
     dark: Phaser.GameObjects.Graphics; color: Phaser.GameObjects.Graphics; circle: Phaser.GameObjects.Graphics; shake: Phaser.Time.TimerEvent | null;
     rgb: number; lo: number; hi: number; radius: number; centerX: number; centerY: number; follow: () => void;
+    /** El encuadre de la cámara antes de temblar. */
+    base: { x: number; y: number };
   } | null = null;
 
   /**
@@ -1357,7 +1371,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     };
     const state = {
       dark, color, circle, shake: null as Phaser.Time.TimerEvent | null, rgb: orb.blue ? 0x0000ff : 0xff0000, lo: 12, hi: 7,
-      radius: 1, centerX: orb.centerX, centerY: orb.centerY, follow,
+      radius: 1, centerX: orb.centerX, centerY: orb.centerY, follow, base: { x: this.cameras.main.followOffset.x, y: this.cameras.main.followOffset.y },
     };
     this.orb = state;
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, follow);
@@ -1375,12 +1389,14 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
     if (this.orb !== state) return;
     let up = false;
+    const cam = this.cameras.main;
+    state.base = { x: cam.followOffset.x, y: cam.followOffset.y };
     state.shake = this.time.addEvent({
       delay: 4 * FRAME_MS,
       loop: true,
       callback: () => {
         up = !up;
-        this.cameras.main.setFollowOffset(0, up ? -4 : 4);
+        cam.setFollowOffset(state.base.x, state.base.y + (up ? -4 : 4));
       },
     });
   }
@@ -1391,7 +1407,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (!state) return;
     state.shake?.remove();
     state.shake = null;
-    this.cameras.main.setFollowOffset(0, 0);
+    this.cameras.main.setFollowOffset(state.base.x, state.base.y);
     let dir = 0;
     while (this.orb === state && (state.lo > 0 || state.hi < 16)) {
       await this.wait(8 * FRAME_MS);
@@ -1415,8 +1431,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (!o) return;
     this.orb = null;
     this.events.off(Phaser.Scenes.Events.POST_UPDATE, o.follow);
+    if (o.shake) this.cameras.main.setFollowOffset(o.base.x, o.base.y);
     o.shake?.remove();
-    this.cameras.main.setFollowOffset(0, 0);
     o.dark.clearMask(true);
     o.color.clearMask(false);
     o.dark.destroy();

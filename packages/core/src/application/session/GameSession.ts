@@ -150,6 +150,8 @@ export class GameSession {
 
   /** Objeto de la cámara (SpawnCameraObject): su casilla mientras exista. */
   cameraObject: { x: number; y: number } | null = null;
+  /** Desfase de lo que se ve respecto al jugador tras RemoveCameraObject (la vista no vuelve de golpe). */
+  cameraViewOffset = { x: 0, y: 0 };
   /** sFixedDiveWarp (setdivewarp): adónde se bucea o emerge en un mapa sin conexión de buceo. No se borra al cambiar de mapa. */
   fixedDiveWarp: { mapConstant: string; x: number; y: number } | null = null;
   /** Si el próximo mapa que se carga es este, conserva los objetos como están (DoMossdeepGymWarp). */
