@@ -27,7 +27,8 @@ const ROW_H = 16;
  * La pantalla del Recordador de Movimientos (move_relearner.c y menu_specialized.c): sobre el fondo negro, la ventana
  * de combate a la izquierda (BATTLE MOVES: tipo, PP, potencia, precisión, el icono de categoría y la descripción),
  * la lista a la derecha (con CANCEL al final y flechas si no cabe) y los mensajes abajo con el sí/no a la derecha.
- * La vista de concurso (izquierda/derecha, con los corazones) llega con los concursos (FASE 20).
+ * Izquierda/derecha (o L/R) cambia a la vista de concurso (CONTEST MOVES: categoría, APPEAL y JAM con sus corazones y
+ * la descripción del efecto).
  * `onChoose` recibe el movimiento elegido (o -1) y la interfaz de la pantalla; devuelve true para cerrarla.
  */
 export const runMoveRelearnerScreen = async (
@@ -37,9 +38,10 @@ export const runMoveRelearnerScreen = async (
 ): Promise<void> => {
   const { scene } = ctx;
   const depth = MENU_DEPTH + 20;
-  if (!scene.textures.exists('summary:category_icons')) {
-    await ctx.load(() => scene.load.spritesheet('summary:category_icons', ctx.asset('summary/category_icons.png'), { frameWidth: 16, frameHeight: 16 }));
-  }
+  await ctx.load(() => {
+    if (!scene.textures.exists('summary:category_icons')) scene.load.spritesheet('summary:category_icons', ctx.asset('summary/category_icons.png'), { frameWidth: 16, frameHeight: 16 });
+    if (!scene.textures.exists('summary:contest_hearts')) scene.load.spritesheet('summary:contest_hearts', ctx.asset('summary/contest_hearts.png'), { frameWidth: 8, frameHeight: 8 });
+  });
   const objects: { destroy(): void }[] = [];
   const add = <T extends { destroy(): void }>(o: T): T => {
     objects.push(o);
@@ -57,19 +59,39 @@ export const runMoveRelearnerScreen = async (
   const dx = DESC.left * 8;
   const dy = DESC.top * 8;
   const title = tr('gText_MoveRelearnerBattleMoves');
-  txt(dx + Math.floor((128 - measureText('normal', title)) / 2), dy + 1, title);
+  const titleText = txt(dx + Math.floor((128 - measureText('normal', title)) / 2), dy + 1, title);
   const ppLabel = tr('gText_MoveRelearnerPP');
-  txt(dx + 4, dy + 41, ppLabel);
+  const ppLabelText = txt(dx + 4, dy + 41, ppLabel);
   const power = tr('gText_MoveRelearnerPower');
-  txt(dx + 106 - measureText('normal', power), dy + 25, power);
+  const powerLabel = txt(dx + 106 - measureText('normal', power), dy + 25, power);
   const accuracy = tr('gText_MoveRelearnerAccuracy');
-  txt(dx + 106 - measureText('normal', accuracy), dy + 41, accuracy);
+  const accuracyLabel = txt(dx + 106 - measureText('normal', accuracy), dy + 41, accuracy);
   const typeText = txt(dx + 4, dy + 25, '');
   const ppText = txt(dx + 4 + measureText('normal', ppLabel), dy + 41, '');
   const powerText = txt(dx + 106, dy + 25, '');
   const accuracyText = txt(dx + 106, dy + 41, '');
   const descText = txt(dx, dy + 65, '', 'narrow', DESC.width * 8);
   const category = add(scene.add.image(66, 40, 'summary:category_icons', 0).setScrollFactor(0).setDepth(depth + 2).setVisible(false));
+  const battleTexts = [titleText, ppLabelText, powerLabel, accuracyLabel, typeText, ppText, powerText, accuracyText, descText];
+
+  // Ventana de concurso (RELEARNERWIN_DESC_CONTEST, en el mismo sitio): el título, APPEAL y JAM alineados a 92, la
+  // categoría (4,25), la descripción del efecto (0,65) y los 16 corazones (sprites en 104+8·(i%4), 36/52+8·(i/4)).
+  const contestTitle = tr('gText_MoveRelearnerContestMovesTitle');
+  const appealLabel = tr('gText_MoveRelearnerAppeal');
+  const jamLabel = tr('gText_MoveRelearnerJam');
+  const contestTexts = [
+    txt(dx + Math.floor((128 - measureText('normal', contestTitle)) / 2), dy + 1, contestTitle),
+    txt(dx + 92 - measureText('normal', appealLabel), dy + 25, appealLabel),
+    txt(dx + 92 - measureText('normal', jamLabel), dy + 41, jamLabel),
+  ];
+  const contestCategory = txt(dx + 4, dy + 25, '');
+  const contestDesc = txt(dx, dy + 65, '', 'narrow');
+  contestTexts.push(contestCategory, contestDesc);
+  const hearts = Array.from({ length: 16 }, (_, i) => {
+    const k = i % 8;
+    return add(scene.add.image(104 + (k % 4) * 8, (i < 8 ? 36 : 52) + Math.trunc(k / 4) * 8, 'summary:contest_hearts', i < 8 ? 0 : 2).setScrollFactor(0).setDepth(depth + 2).setVisible(false));
+  });
+  let contestView = false;
 
   // Lista (sMoveRelearnerMovesListTemplate).
   const labels = [...view.moves.map((m) => m.name), tr('gText_Cancel')];
@@ -95,8 +117,21 @@ export const runMoveRelearnerScreen = async (
     accuracyText.setText(move ? (move.accuracy === 0 ? tr('gText_ThreeDashes') : String(move.accuracy)) : '');
     descText.setText(move ? wrapText('narrow', move.description, DESC.width * 8) : '');
     const frame = move ? CATEGORY_FRAME[move.category] : undefined;
-    category.setVisible(frame !== undefined);
+    category.setVisible(!contestView && frame !== undefined);
     if (frame !== undefined) category.setFrame(frame);
+    for (const t of battleTexts) t.setVisible(!contestView);
+    for (const t of contestTexts) t.setVisible(contestView);
+    // MoveRelearnerMenuLoadContestMoveDescription y MoveRelearnerShowHideHearts (sin corazones en CANCEL).
+    const c = move?.contest;
+    contestCategory.setText(c?.categoryName ?? '');
+    contestDesc.setText(c?.description ?? '');
+    const appeal = c ? (c.appeal === 0xff ? 0 : Math.trunc(c.appeal / 10)) : 0;
+    const jam = c ? (c.jam === 0xff ? 0 : Math.trunc(c.jam / 10)) : 0;
+    hearts.forEach((h, i) => {
+      h.setVisible(contestView && !!move);
+      if (i < 8) h.setFrame(i < appeal ? 1 : 0);
+      else h.setFrame(i - 8 < jam ? 3 : 2);
+    });
   };
   const render = (): void => {
     if (index < top) top = index;
@@ -184,6 +219,11 @@ export const runMoveRelearnerScreen = async (
         index++;
         ctx.sound('select');
         render();
+      } else if (button === 'left' || button === 'right' || button === 'l' || button === 'r') {
+        // Cambia entre la ventana de combate y la de concurso.
+        ctx.sound('select');
+        contestView = !contestView;
+        showMove();
       } else if (button === 'a' || button === 'b') {
         ctx.sound('select');
         const cancel = button === 'b' || index === n - 1;

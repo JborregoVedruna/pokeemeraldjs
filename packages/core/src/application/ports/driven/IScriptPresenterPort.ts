@@ -268,6 +268,8 @@ export interface MoveRelearnerMove {
   readonly power: number;
   readonly accuracy: number;
   readonly description: string;
+  /** La vista de concurso (MoveRelearnerMenuLoadContestMoveDescription): categoría, efecto y corazones. */
+  readonly contest?: { readonly categoryName: string; readonly description: string; readonly appeal: number; readonly jam: number };
 }
 
 /** La pantalla del Recordador: a quién se enseña, qué tipo de movimientos y la lista. */

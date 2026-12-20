@@ -2178,6 +2178,7 @@ export class ScriptRunner {
     // CreateLearnableMovesList (sin ordenar: P_SORT_MOVES es FALSE) con los datos de la ventana de combate.
     const moves = await this.relearnableMoves(temps);
     const data = await Promise.all(moves.map((id) => this.repository.getMove(id).catch(() => null)));
+    const contestEffects = (await this.contest.data())?.effects ?? {};
     const view = {
       monName: name,
       moveText: textPages('MoveRelearner_Text_LevelUpMoveLWR').join(' '),
@@ -2189,6 +2190,14 @@ export class ScriptRunner {
         power: m?.power ?? 0,
         accuracy: m?.accuracy ?? 0,
         description: m?.description ?? '',
+        ...(m?.contest ? {
+          contest: {
+            categoryName: text(`contest.category.${m.contest.category}.name`),
+            description: text(`contest_effect.${m.contest.effect}`),
+            appeal: contestEffects[m.contest.effect]?.appeal ?? 0,
+            jam: contestEffects[m.contest.effect]?.jam ?? 0,
+          },
+        } : {}),
       })),
     };
     let learned = false;

@@ -12,6 +12,8 @@ interface SummaryData {
 }
 
 const DATA_KEY = 'summary:data';
+/** data/contest.json (los efectos de concurso: atractivo e interferencia). */
+const CONTEST_DATA_KEY = 'contest:data';
 const PAGE_IMAGES = ['page_info', 'page_info_egg', 'page_skills', 'page_battle_moves', 'page_contest_moves'] as const;
 const PAGE_TITLES = ['gText_PkmnInfo', 'gText_PkmnSkills', 'gText_BattleMoves', 'gText_ContestMoves'] as const;
 const STAT_ORDER = ['hp', 'attack', 'defense', 'spAttack', 'spDefense', 'speed'] as const;
@@ -68,6 +70,8 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
     for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:tabs_${p}`)) scene.load.image(`summary:tabs_${p}`, ctx.asset(`summary/tabs_${p}.png`));
     for (const p of ['exp_bar', 'a_button', 'effect_battle', 'effect_contest', 'five_moves']) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
+    if (!scene.textures.exists('summary:contest_hearts')) scene.load.spritesheet('summary:contest_hearts', ctx.asset('summary/contest_hearts.png'), { frameWidth: 8, frameHeight: 8 });
+    if (!scene.cache.json.exists(CONTEST_DATA_KEY)) scene.load.json(CONTEST_DATA_KEY, ctx.asset('../data/contest.json'));
     if (!scene.textures.exists('summary:move_select')) scene.load.spritesheet('summary:move_select', ctx.asset('summary/move_select.png'), { frameWidth: 16, frameHeight: 16 });
     if (!scene.textures.exists('summary:category_icons')) scene.load.spritesheet('summary:category_icons', ctx.asset('summary/category_icons.png'), { frameWidth: 16, frameHeight: 16 });
     if (!scene.textures.exists('party_menu:status_icons')) scene.load.image('party_menu:status_icons', ctx.asset('party_menu/status_icons.png'));
@@ -278,7 +282,7 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
       const y = 4 * 8 + 1 + NEW_MOVE_SLOT * 16;
       put(15 * 8, y, newMove.name, contest ? 5 : 6);
       putRight(24 * 8 + 44, y, `{PP}${padded(newMove.pp, 2)}/${padded(newMove.pp, 2)}`, data()?.pp[3] ?? color(0));
-      const path = contest ? null : `ui/types/${newMove.type}.png`;
+      const path = contest ? (newMove.contest ? `ui/types/contest_${newMove.contest.category}.png` : null) : `ui/types/${newMove.type}.png`;
       if (path && (await image(`asset:${path}`, path))) objects.push(scene.add.image(85, 96, `asset:${path}`).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
     }
     for (let i = 0; i < 4; i++) {
@@ -295,7 +299,8 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
       const max = move ? Math.floor((move.pp * (5 + slot.ppUps)) / 5) : slot.pp;
       const state = slot.pp === max ? 3 : max <= 2 ? (slot.pp > 1 ? 3 : 2 - slot.pp) : max <= 7 ? (slot.pp > 2 ? 3 : 2 - slot.pp) : slot.pp === 0 ? 2 : slot.pp <= Math.floor(max / 4) ? 1 : slot.pp > Math.floor(max / 2) ? 3 : 0;
       putRight(24 * 8 + 44, y, `{PP}${padded(slot.pp, 2)}/${padded(max, 2)}`, data()?.pp[state] ?? color(0));
-      const icon = contest ? null : move?.type;
+      // En CONTEST MOVES, el icono de la categoría del concurso (sSpriteAnimTable_MoveTypes tras los tipos).
+      const icon = contest ? (move?.contest ? `contest_${move.contest.category}` : null) : move?.type;
       if (icon) {
         const path = `ui/types/${icon}.png`;
         if (await image(`asset:${path}`, path)) objects.push(scene.add.image(85, 32 + i * 16, `asset:${path}`).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
@@ -326,9 +331,23 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     const effect = contest ? 'summary:effect_contest' : 'summary:effect_battle';
     if (scene.textures.exists(effect)) objects.push(scene.add.image(0, 13 * 8, effect).setOrigin(0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
     if (contest) {
-      // APPEAL / JAM (los corazones de los concursos llegan con la FASE 20).
+      // APPEAL / JAM con sus corazones (DrawContestMoveHearts: 8 de cada, en dos filas de 4 desde la casilla 6 de las
+      // filas 15 y 17; uno lleno cada 10 puntos) y la descripción del efecto (PrintContestMoveDescription).
       put(8, 15 * 8 + 1, tr('gText_Appeal'), 1);
       put(8, 15 * 8 + 17, tr('gText_Jam'), 1);
+      const effects = (scene.cache.json.get(CONTEST_DATA_KEY) as { effects?: Record<string, { appeal: number; jam: number }> } | undefined)?.effects;
+      const fx = move.contest ? effects?.[move.contest.effect] : undefined;
+      if (fx && scene.textures.exists('summary:contest_hearts')) {
+        const row = (value: number, y: number, empty: number, filled: number): void => {
+          const n = value === 0xff ? 0 : Math.trunc(value / 10);
+          for (let i = 0; i < 8; i++) {
+            objects.push(scene.add.image((6 + (i & 3)) * 8, y + Math.trunc(i / 4) * 8, 'summary:contest_hearts', i < n ? filled : empty).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
+          }
+        };
+        row(fx.appeal, 15 * 8, 0, 1);
+        row(fx.jam, 17 * 8, 2, 3);
+      }
+      if (move.contest) put(10 * 8 + 6, 15 * 8 + 1, tr(`contest_effect.${move.contest.effect}`), 0);
       return;
     }
     put(8, 15 * 8 + 1, tr('gText_Power'), 1);

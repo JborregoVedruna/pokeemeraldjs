@@ -78,6 +78,15 @@ export const summaryScreenExtractor: Extractor = {
       writeFileSync(tmp, five);
       save('summary', 'five_moves.png', composeTilemap({ tiles: file('tiles.png'), map: tmp, palette: ram, mapWidth: 20, widthTiles: 20, heightTiles: 3 }));
     }
+    // Corazones de APPEAL y JAM de la página de concursos (DrawContestMoveHearts): vacío y lleno de cada uno
+    // (TILE_EMPTY_APPEAL_HEART 0x1039, _FILLED 0x103A, TILE_FILLED_JAM_HEART 0x103C, _EMPTY 0x103D).
+    {
+      const hearts = Buffer.alloc(4 * 2);
+      [0x1039, 0x103a, 0x103d, 0x103c].forEach((e, i) => hearts.writeUInt16LE(e, i * 2));
+      const tmp = join(tmpdir(), 'pokejs_summary_contest_hearts.bin');
+      writeFileSync(tmp, hearts);
+      save('summary', 'contest_hearts.png', composeTilemap({ tiles: file('tiles.png'), map: tmp, palette: ram, mapWidth: 4, widthTiles: 4, heightTiles: 1 }));
+    }
     // Icono de la categoría del movimiento (B_SHOW_CATEGORY_ICON): físico, especial y de estado, 16×16 cada uno.
     const categoryIcons = join(root, 'graphics/interface/category_icons.png');
     if (existsSync(categoryIcons)) save('summary', 'category_icons.png', spriteRgba(categoryIcons));
