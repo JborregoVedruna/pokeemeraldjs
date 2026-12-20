@@ -10,9 +10,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 21, por tandas (se van quitando al hacerlas).
-  'FASE 21 tanda 5 (Arrecípolis después)': [
-    'SetSootopolisGymCrackedIceMetatiles', 'CompareLotadSize', 'CompareSeedotSize', 'GetLotadSizeRecordInfo', 'GetSeedotSizeRecordInfo',
-  ],
   'FASE 21 tanda 6 (Pacifidlog)': ['GetDaysUntilPacifidlogTMAvailable', 'SetPacifidlogTMReceivedDay', 'IsMirageIslandPresent'],
   // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
@@ -59,7 +56,7 @@ describe('cobertura de los special de los scripts', () => {
   const sp = config.specials;
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
-    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
+    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
     sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];

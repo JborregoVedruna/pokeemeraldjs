@@ -1157,6 +1157,13 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   anillos del grito y Groudon y Kyogre retirándose. Arreglado de paso: `ShakeCamera` y el temblor de los orbes
   borraban el encuadre de la cámara al terminar.
 
+- **Tanda 5 (Arrecípolis después)**: el hielo fino del gimnasio de Plubio (`STEP_CB_SOOTOPOLIS_ICE`: se agrieta a los 4
+  fotogramas de pisarlo, el agrietado se rompe y hace caer al sótano; cada casilla pisada se apunta en la variable de
+  su fila y `SetSootopolisGymCrackedIceMetatiles` la restaura al cargar el mapa; las escaleras se abren con los pasos).
+  Los concursos de tamaño de Seedot y Lotad (`pokemon_size_record.c` portado: el número de 16 bits de personalidad e
+  IV, la tabla de tamaños con sus cuentas en u64 y la altura en pies y pulgadas como `ConvertMonHeightToImperialString`;
+  el récord de partida es el de Marco). Arreglado de paso: tras caer por un agujero el jugador seguía invisible.
+
 ## Concursos (FASE 20) — hecha
 
 - **Pokécubos y licuadora**: `BerryBlenderGame` (`berry_blender.c`: velocidad, flecha, aciertos y la IA de los rivales con

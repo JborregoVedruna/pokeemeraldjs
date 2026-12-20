@@ -87,6 +87,8 @@ export const SPECIAL_ACTIONS = [
   'camera.spawn', 'camera.remove', 'player.store_coords', 'battle.legendary',
   // ---- la escena de Rayquaza (Script_DoRayquazaScene: VAR_0x8004 0 = solo la pelea, otro = la escena entera)
   'rayquaza_scene.play',
+  // ---- el hielo fino ya pisado vuelve agrietado al cargar el mapa (SetSootopolisGymCrackedIceMetatiles)
+  'thin_ice.restore',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];

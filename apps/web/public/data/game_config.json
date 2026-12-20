@@ -3280,6 +3280,46 @@
       "defaultHole": 567
     },
     "bikeMusic": "mus_cycling",
+    "thinIce": {
+      "stepVar": "VAR_ICE_STEP_COUNT",
+      "crackedMetatile": 526,
+      "brokenMetatile": 518,
+      "crackSound": "se_ice_crack",
+      "breakSound": "se_ice_break",
+      "delayFrames": 4,
+      "left": 3,
+      "right": 13,
+      "top": 6,
+      "bottom": 19,
+      "rowVars": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "VAR_TEMP_1",
+        "VAR_TEMP_2",
+        "VAR_TEMP_3",
+        "VAR_TEMP_4",
+        "",
+        "",
+        "VAR_TEMP_5",
+        "VAR_TEMP_6",
+        "VAR_TEMP_7",
+        "",
+        "",
+        "VAR_TEMP_8",
+        "VAR_TEMP_9",
+        "VAR_TEMP_A",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
     "teleportWarp": {
       "enterSound": "se_warp_in",
       "exitSound": "se_warp_out"
@@ -4574,6 +4614,7 @@
       "StorePlayerCoordsInVars": "player.store_coords",
       "BattleSetup_StartLegendaryBattle": "battle.legendary",
       "Script_DoRayquazaScene": "rayquaza_scene.play",
+      "SetSootopolisGymCrackedIceMetatiles": "thin_ice.restore",
       "CheckLeadMonCool": "lead_mon.cool",
       "CheckLeadMonBeauty": "lead_mon.beauty",
       "CheckLeadMonCute": "lead_mon.cute",
@@ -5589,6 +5630,49 @@
     "notAtMap": {
       "PlayerNotAtTrainerHillEntrance": "TrainerHill_Entrance"
     },
+    "sizeRecords": {
+      "CompareSeedotSize": {
+        "species": "SPECIES_SEEDOT",
+        "variable": "VAR_SEEDOT_SIZE_RECORD",
+        "action": "compare"
+      },
+      "GetSeedotSizeRecordInfo": {
+        "species": "SPECIES_SEEDOT",
+        "variable": "VAR_SEEDOT_SIZE_RECORD",
+        "action": "info"
+      },
+      "CompareLotadSize": {
+        "species": "SPECIES_LOTAD",
+        "variable": "VAR_LOTAD_SIZE_RECORD",
+        "action": "compare"
+      },
+      "GetLotadSizeRecordInfo": {
+        "species": "SPECIES_LOTAD",
+        "variable": "VAR_LOTAD_SIZE_RECORD",
+        "action": "info"
+      },
+      "CompareHeracrossSize": {
+        "species": "SPECIES_HERACROSS",
+        "variable": "VAR_HERACROSS_SIZE_RECORD",
+        "action": "compare"
+      },
+      "GetHeracrossSizeRecordInfo": {
+        "species": "SPECIES_HERACROSS",
+        "variable": "VAR_HERACROSS_SIZE_RECORD",
+        "action": "info"
+      },
+      "CompareMagikarpSize": {
+        "species": "SPECIES_MAGIKARP",
+        "variable": "VAR_MAGIKARP_SIZE_RECORD",
+        "action": "compare"
+      },
+      "GetMagikarpSizeRecordInfo": {
+        "species": "SPECIES_MAGIKARP",
+        "variable": "VAR_MAGIKARP_SIZE_RECORD",
+        "action": "info"
+      }
+    },
+    "sizeRecordHolder": "gText_Marco",
     "hourFlags": {
       "UpdateShoalTideFlag": {
         "flag": "FLAG_SYS_SHOAL_TIDE",

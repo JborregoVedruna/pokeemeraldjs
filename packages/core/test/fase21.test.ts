@@ -1,6 +1,6 @@
 import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
-import { MapId, PlayerState, ScriptEngine, isDiveable, isUnableToEmerge, wildEncounterMethod, type GameConfig, type ScriptData, type ScriptEffect, type ScriptRun } from '../src';
+import { DEFAULT_SIZE_RECORD, MapId, PlayerState, SIZE_COMPARE, ScriptEngine, compareSize, formatSizeRecord, isDiveable, isUnableToEmerge, monSize, sizeHash, wildEncounterMethod, type GameConfig, type ScriptData, type ScriptEffect, type ScriptRun } from '../src';
 
 // Datos de prueba propios (no son textos del juego).
 const DATA: ScriptData = {
@@ -162,5 +162,29 @@ describe('FASE 21: casillas de agua (metatile_behavior.c)', () => {
     expect(isDiveable('deep_water')).toBe(false);
     expect(isUnableToEmerge('seaweed_no_surfacing')).toBe(true);
     expect(isUnableToEmerge('seaweed')).toBe(false);
+  });
+});
+
+describe('FASE 21: récords de tamaño (pokemon_size_record.c)', () => {
+  const ivs = { hp: 31, attack: 31, defense: 31, speed: 31, spAttack: 31, spDefense: 31 };
+
+  it('el récord de partida de un Seedot (0,5 m) mide 1\'08" (con el redondeo del original)', () => {
+    expect(monSize(5, DEFAULT_SIZE_RECORD)).toBe(500);
+    expect(formatSizeRecord(monSize(5, DEFAULT_SIZE_RECORD))).toBe(`1'08"`);
+  });
+
+  it('el número sale de la personalidad (16 bits bajos) y los 4 bits bajos de los IV', () => {
+    // IV 31 -> 15: (15 ^ 15) * 15 = 0, así que el número son los dos bytes de la personalidad.
+    expect(sizeHash({ personality: 0x1234abcd, ivs })).toBe(0xcdab);
+  });
+
+  it('compara con el récord: más grande lo sustituye; otra especie u otro más pequeño no', () => {
+    const big = { speciesId: 'seedot', isEgg: false, personality: 0xffff, ivs };
+    const out = compareSize(big, 'seedot', 5, DEFAULT_SIZE_RECORD);
+    expect(out.result).toBe(SIZE_COMPARE.larger);
+    expect(out.record).toBe(0xffff);
+    expect(compareSize({ ...big, speciesId: 'lotad' }, 'seedot', 5, DEFAULT_SIZE_RECORD).result).toBe(SIZE_COMPARE.incorrectSpecies);
+    expect(compareSize({ ...big, personality: 0 }, 'seedot', 5, DEFAULT_SIZE_RECORD).result).toBe(SIZE_COMPARE.smaller);
+    expect(compareSize(null, 'seedot', 5, DEFAULT_SIZE_RECORD).result).toBe(SIZE_COMPARE.none);
   });
 });

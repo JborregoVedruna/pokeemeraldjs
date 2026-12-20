@@ -450,6 +450,11 @@ export class ScriptRunner {
           }
         }
         return run;
+      case 'thin_ice.restore': {
+        const ice = config.field.thinIce;
+        if (ice) this.restoreThinIce(ice);
+        return run;
+      }
       case 'camera.spawn': {
         // SpawnCameraObject: un objeto invisible en la casilla del jugador, al que pasa a seguir la cámara.
         const p = this.session.requirePlayer().position;
@@ -686,6 +691,7 @@ export class ScriptRunner {
       }
     }
     if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
+    if (this.session.stepCallback === 'STEP_CB_SOOTOPOLIS_ICE') return this.thinIceStep();
     if (this.session.stepCallback === 'STEP_CB_SECRET_BASE') return this.secretBases.afterStep();
     if (this.session.stepCallback !== 'STEP_CB_CRACKED_FLOOR') return;
     const config = (await this.gameConfig()).field.crackedFloor;
@@ -712,6 +718,52 @@ export class ScriptRunner {
     }
     if (behavior === 'cracked_floor' && !this.session.crackedPending.some((p) => p.x === player.position.x && p.y === player.position.y)) {
       this.session.crackedPending.push({ x: player.position.x, y: player.position.y });
+    }
+  }
+
+  /**
+   * Hielo fino (SootopolisGymIcePerStepCallback): el hielo fino que se pisa suma un paso y a los 4 fotogramas se
+   * agrieta (y se apunta en la variable de su fila); el agrietado pone los pasos a 0 (el script ON_FRAME hace caer al
+   * jugador) y a los 4 fotogramas se rompe. Las casillas cambian sin parar al jugador.
+   */
+  private async thinIceStep(): Promise<void> {
+    const ice = (await this.gameConfig()).field.thinIce;
+    if (!ice) return;
+    const player = this.session.requirePlayer();
+    const { x, y } = player.position;
+    const behavior = this.session.effectiveMap().tileAt(player.position).behavior;
+    const change = (metatile: number, sound: string): void => {
+      const c: MetatileChange = { x, y, metatile, impassable: false };
+      this.session.tileOverrides.set(`${x},${y}`, c);
+      const raw = this.session.requireMap();
+      void this.presenter.delay((ice.delayFrames * 1000) / 60).then(() => {
+        this.audio.playSound(sound);
+        return this.presenter.setMetatiles([{ ...c, above: raw.data.metatiles?.[String(metatile)]?.above ?? false }]);
+      });
+    };
+    if (behavior === 'thin_ice') {
+      let next = player.setVar(ice.stepVar, player.getVar(ice.stepVar) + 1);
+      // MarkIcePuzzleCoordVisited: un bit por columna en la variable de la fila.
+      const rowVar = y >= ice.top && y <= ice.bottom && x >= ice.left && x <= ice.right ? ice.rowVars[y] : '';
+      if (rowVar) next = next.setVar(rowVar, next.getVar(rowVar) | (1 << (x - ice.left)));
+      this.session.player = next;
+      change(ice.crackedMetatile, ice.crackSound);
+    } else if (behavior === 'cracked_ice') {
+      this.session.player = player.setVar(ice.stepVar, 0);
+      change(ice.brokenMetatile, ice.breakSound);
+    }
+  }
+
+  /** SetSootopolisGymCrackedIceMetatiles: al cargar el mapa, las casillas ya pisadas vuelven agrietadas. */
+  private restoreThinIce(ice: NonNullable<GameConfig['field']['thinIce']>): void {
+    const player = this.session.requirePlayer();
+    for (let y = ice.top; y <= ice.bottom; y++) {
+      const rowVar = ice.rowVars[y];
+      if (!rowVar) continue;
+      const bits = player.getVar(rowVar);
+      for (let x = ice.left; x <= ice.right; x++) {
+        if (bits & (1 << (x - ice.left))) this.session.tileOverrides.set(`${x},${y}`, { x, y, metatile: ice.crackedMetatile, impassable: false });
+      }
     }
   }
 
@@ -1076,7 +1128,7 @@ export class ScriptRunner {
     let messageOpen = false;
     try {
       for (let guard = 0; guard < 2_000; guard++) {
-        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
+        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
         run = step.run;
         this.session.player = step.player;
         this.session.scriptTemps = run.temps;
@@ -2699,6 +2751,7 @@ export class ScriptRunner {
       for (const s of await this.allSpecies()) {
         this.speciesNames.set(s.id as string, s.name);
         this.speciesNumbers.set(s.id as string, s.nationalDex);
+        this.speciesHeights.set(s.id as string, s.heightDm);
       }
       const items = await this.repository.getAllItems().catch(() => new Map());
       this.decorations = await this.repository.getDecorations().catch(() => null);
@@ -2719,6 +2772,7 @@ export class ScriptRunner {
   private decorations: DecorationData | null = null;
   private readonly speciesNames = new Map<string, string>();
   private readonly speciesNumbers = new Map<string, number>();
+  private readonly speciesHeights = new Map<string, number>();
   private readonly itemNames = new Map<string, string>();
   private readonly tmMoveNames = new Map<string, string>();
 

@@ -110,6 +110,24 @@ export interface FieldConfig {
    * izquierda, arriba) y el resto de casillas.
    */
   readonly rotatingTilePuzzle?: { readonly tileStart: number; readonly trickHouseTileStart: number; readonly rowWidth: number };
+  /**
+   * Hielo fino (SootopolisGymIcePerStepCallback de field_tasks.c): pisar hielo fino suma 1 a `stepVar` y a los
+   * `delayFrames` fotogramas lo agrieta (`crackedMetatile`, `crackSound`) y lo marca en la variable de su fila
+   * (`rowVars[y]`, un bit por columna desde `left`); pisar hielo agrietado pone `stepVar` a 0 y lo rompe.
+   */
+  readonly thinIce?: {
+    readonly stepVar: string;
+    readonly crackedMetatile: number;
+    readonly brokenMetatile: number;
+    readonly crackSound: string;
+    readonly breakSound: string;
+    readonly delayFrames: number;
+    readonly left: number;
+    readonly right: number;
+    readonly top: number;
+    readonly bottom: number;
+    readonly rowVars: readonly string[];
+  };
   /** Teletransporte que conserva los objetos (DoMossdeepGymWarp): sonido al irse y al llegar. */
   readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
   /** Bici: música mientras se va en bici (MUS_CYCLING). */
@@ -477,6 +495,13 @@ export interface GameConfig {
      * Con `fromOutdoors`, solo si el último warp salió de un mapa exterior.
      */
     readonly hourFlags?: Readonly<Record<string, { readonly flag: string; readonly hours: readonly number[]; readonly fromOutdoors: boolean }>>;
+    /**
+     * Récords de tamaño (pokemon_size_record.c): `compare` mira el Pokémon elegido (VAR_RESULT = COMPARE_SIZE_* y su
+     * tamaño en STR_VAR_2) y `info` pone la especie, quién tiene el récord y el tamaño en STR_VAR_1..3.
+     */
+    readonly sizeRecords?: Readonly<Record<string, { readonly species: string; readonly variable: string; readonly action: 'compare' | 'info' }>>;
+    /** Quien tiene el récord de partida (gText_Marco). */
+    readonly sizeRecordHolder?: string;
     /** specialvar que devuelven si el jugador NO está en ese mapa (PlayerNotAtTrainerHillEntrance). */
     readonly notAtMap?: Readonly<Record<string, string>>;
     /** Specials que cambian el lugar de reaparición si es uno concreto. */

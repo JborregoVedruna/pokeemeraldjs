@@ -422,6 +422,8 @@ const toBehavior = (mb: string): TileBehavior => {
     MB_SHALLOW_WATER: 'shallow_water',
     MB_WATERFALL: 'waterfall',
     MB_ICE: 'ice',
+    MB_THIN_ICE: 'thin_ice',
+    MB_CRACKED_ICE: 'cracked_ice',
     MB_JUMP_SOUTH: 'ledge_south',
     MB_JUMP_NORTH: 'ledge_north',
     MB_JUMP_EAST: 'ledge_east',
@@ -536,6 +538,8 @@ const PC_METATILES = [
 
 const SPECIAL_METATILES: Readonly<Record<string, readonly string[]>> = {
   PetalburgCity_Gym: [0, 1, 2, 3, 4].map((i) => `METATILE_PetalburgGym_SlidingDoor_Frame${i}`),
+  // SootopolisGymIcePerStepCallback: el hielo agrietado y el roto.
+  SootopolisCity_Gym_1F: ['METATILE_SootopolisGym_Ice_Cracked', 'METATILE_SootopolisGym_Ice_Broken'],
 };
 
 /** movement_type -> comportamiento autónomo (los que solo miran a un lado se quedan quietos). */

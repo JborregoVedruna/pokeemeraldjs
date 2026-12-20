@@ -1,4 +1,5 @@
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
+import { DEFAULT_SIZE_RECORD, compareSize, formatSizeRecord, monSize } from '../pokemon/SizeRecord';
 import { trainerStars } from '../player/TrainerCard';
 import type { SpecialAction } from './SpecialActions';
 import type { PokedexSummary } from '../pokedex/Pokedex';
@@ -266,6 +267,8 @@ export interface ScriptEnvironment {
   readonly itemName?: (itemId: string) => string;
   /** Resultado del último combate (B_OUTCOME_*: 1 ganado, 2 perdido, 3 empate, 4 huida, 6 huyó el rival, 7 capturado). */
   readonly battleOutcome?: number;
+  /** Altura de la especie en decímetros (los récords de tamaño). */
+  readonly speciesHeight?: (speciesId: string) => number;
   /** Número de especie (SPECIES_*) de un id de especie, para guardarlo en variables. */
   readonly speciesNumber?: (speciesId: string) => number;
   /** Adornos del juego (nombres, categorías y capacidad). */
@@ -284,7 +287,7 @@ export interface ScriptStep {
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
-  'rayquaza_scene.play',
+  'rayquaza_scene.play', 'thin_ice.restore',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -1254,6 +1257,27 @@ export class ScriptEngine {
           {
             const loc = chosenLoc();
             const chosen = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
+            // Récords de tamaño (CompareSeedotSize, GetLotadSizeRecordInfo…).
+            const sizeRecord = this.config.specials.sizeRecords?.[a0];
+            if (sizeRecord) {
+              const speciesId = sizeRecord.species.replace(/^SPECIES_/, '').toLowerCase();
+              const height = env.speciesHeight?.(speciesId) ?? 0;
+              const record = player.data.vars[sizeRecord.variable] ?? DEFAULT_SIZE_RECORD;
+              if (sizeRecord.action === 'compare') {
+                // CompareMonSize: sin elegir (VAR_RESULT = PARTY_NOTHING_CHOSEN) no hay Pokémon.
+                const mon = value('VAR_RESULT') === 0xff ? null : chosen ?? null;
+                const out = compareSize(mon, speciesId, height, record);
+                if (out.size !== null) strVars[1] = out.size;
+                if (out.record !== record) player = player.setVar(sizeRecord.variable, out.record);
+                temps['VAR_RESULT'] = out.result;
+              } else {
+                // GetMonSizeRecordInfo: la especie, quién tiene el récord (Marco si es el de partida) y el tamaño.
+                strVars[2] = formatSizeRecord(monSize(height, record));
+                strVars[0] = env.speciesName(sizeRecord.species);
+                if (speciesId !== 'magikarp') strVars[1] = record === DEFAULT_SIZE_RECORD ? gameText(this.config.specials.sizeRecordHolder ?? '') : player.data.name;
+              }
+              continue;
+            }
             if (action === 'chosen_mon.is_egg') {
               temps['VAR_RESULT'] = chosen?.isEgg ? 1 : 0;
               continue;

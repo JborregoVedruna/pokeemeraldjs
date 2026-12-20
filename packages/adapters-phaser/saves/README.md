@@ -51,5 +51,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `21g-sootopolis-legends` | Arrecípolis, en la puerta del Centro Pokémon, recién despertado Kyogre (FASE 21): empieza la escena de Groudon y Kyogre. | Plubio (AGUA): swampert, golem, starmie |
 | `21h-sky-pillar-top` | Cima del Pilar Celeste, dos pasos antes de despertar a Rayquaza (FASE 21). | Plubio (AGUA): swampert, golem, starmie |
 | `21i-sootopolis-rayquaza` | Arrecípolis, en la puerta del Centro Pokémon, con Rayquaza despierto (FASE 21): la escena entera de Rayquaza. | Plubio (AGUA): swampert, golem, starmie |
+| `21j-gym-juan` | Gimnasio de Arrecípolis, en la entrada (FASE 21), tras la crisis, con la MO Cascada: el hielo fino se agrieta y el agrietado se rompe. | Plubio (AGUA): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

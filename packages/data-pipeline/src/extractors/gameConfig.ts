@@ -463,6 +463,25 @@ export const gameConfigExtractor: Extractor = {
           defaultHole: metatile('METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole'),
         },
         bikeMusic: 'mus_cycling',
+        // SootopolisGymIcePerStepCallback y sSootopolisGymIceRowVars (field_tasks.c).
+        thinIce: (() => {
+          const tasks = source.read('src/field_tasks.c');
+          const def = (n: string): number => Number(new RegExp(`#define\\s+${n}\\s+(\\d+)`).exec(tasks)?.[1] ?? 0);
+          const rows = /sSootopolisGymIceRowVars\[\]\s*=\s*\{([\s\S]*?)\};/.exec(tasks)?.[1] ?? '';
+          return {
+            stepVar: 'VAR_ICE_STEP_COUNT',
+            crackedMetatile: metatile('METATILE_SootopolisGym_Ice_Cracked'),
+            brokenMetatile: metatile('METATILE_SootopolisGym_Ice_Broken'),
+            crackSound: 'se_ice_crack',
+            breakSound: 'se_ice_break',
+            delayFrames: 4,
+            left: def('ICE_PUZZLE_L'),
+            right: def('ICE_PUZZLE_R'),
+            top: def('ICE_PUZZLE_T'),
+            bottom: def('ICE_PUZZLE_B'),
+            rowVars: [...rows.replace(/\/\/[^\n]*/g, '').matchAll(/\b(VAR_\w+|0)\b/g)].map((m) => (m[1] === '0' ? '' : m[1] ?? '')),
+          };
+        })(),
         // DoMossdeepGymWarp / FieldCB_MossdeepGymWarpExit.
         teleportWarp: { enterSound: 'se_warp_in', exitSound: 'se_warp_out' },
         // rotating_tile_puzzle.c: flechas de colores del gimnasio de Mossdeep y de la Casa Trampa (METATILE_ROW_WIDTH 8).
@@ -736,6 +755,14 @@ export const gameConfigExtractor: Extractor = {
           ...(source.number('OW_BERRY_MULCH_USAGE') ? {} : { PlayerHasMulch: 0 }),
         },
         notAtMap: { PlayerNotAtTrainerHillEntrance: 'TrainerHill_Entrance' },
+        // pokemon_size_record.c: los concursos de tamaño (Seedot y Lotad de Arrecípolis; Heracross y Magikarp de FRLG).
+        sizeRecords: Object.fromEntries(
+          ['Seedot', 'Lotad', 'Heracross', 'Magikarp'].flatMap((n) => [
+            [`Compare${n}Size`, { species: `SPECIES_${n.toUpperCase()}`, variable: `VAR_${n.toUpperCase()}_SIZE_RECORD`, action: 'compare' as const }],
+            [`Get${n}SizeRecordInfo`, { species: `SPECIES_${n.toUpperCase()}`, variable: `VAR_${n.toUpperCase()}_SIZE_RECORD`, action: 'info' as const }],
+          ]),
+        ),
+        sizeRecordHolder: 'gText_Marco',
         // UpdateShoalTideFlag (time_events.c): la marea alta de la Cueva Cardumen, por horas.
         hourFlags: {
           UpdateShoalTideFlag: {

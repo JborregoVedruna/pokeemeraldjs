@@ -25,6 +25,9 @@ export const TILE_BEHAVIORS = [
   /** Agua en la que se bucea sin encuentros (MB_SOOTOPOLIS_DEEP_WATER). */
   'calm_dive_water',
   'ice',
+  /** Hielo fino que se agrieta al pisarlo y agrietado que se rompe (gimnasio de Arrecípolis). */
+  'thin_ice',
+  'cracked_ice',
   'ledge_south',
   'ledge_north',
   'ledge_east',

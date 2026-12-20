@@ -19,6 +19,7 @@ export * from './easychat/EasyChat';
 export * from './easychat/TrendyPhrase';
 export * from './tv/TvShow';
 export * from './pokeblock/Pokeblock';
+export * from './pokemon/SizeRecord';
 export * from './blender/BerryBlender';
 export * from './contest/ContestEngine';
 export * from './contest/ContestAi';

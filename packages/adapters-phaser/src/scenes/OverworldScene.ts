@@ -241,6 +241,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.setSurfing(state.data.movementMode === 'surf');
     this.setBike(state.data.movementMode === 'mach_bike' || state.data.movementMode === 'acro_bike' ? state.data.movementMode : null);
     this.placePlayer(state.position.toJSON(), state.facing);
+    // Al cargar un mapa el jugador vuelve a verse (lo oculta un set_invisible antes de caer por un agujero).
+    this.player?.setVisible(true);
     const covered = await this.drawNeighbors(map);
     this.drawBorder(map, tilesetInfo.name, imageKey, covered);
     // Las puertas giratorias siguen ahí al volver a dibujar el mismo mapa (tras un combate).
