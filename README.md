@@ -1178,7 +1178,7 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   teletransporte), las mareas, el buceo hasta la Cueva Submarina, la escena de Kyogre con el orbe, la cámara de
   Arrecípolis y el Pilar Celeste, la escena de Rayquaza entera, el hielo del gimnasio de Plubio, las corrientes, los
   troncos de Pacifidlog, el hielo de la Cueva Cardumen, el concurso de Seedot y los puentes de Fortree.
-- **Falta** (apuntado en CLAUDE.md): la Guarida Magma, que debía venir en la FASE 18 (FASE 22); la Cámara Sellada, las
+- **Falta** (apuntado en CLAUDE.md): la Ruta 115 y la Guarida Magma, que debían venir en fases anteriores (FASE 22); la Cámara Sellada, las
   cuevas Terra y Marina, y las baldosas de giro y el suelo de la Casa Trampa (FASE 22); la animación afín de Kyogre en
   el mapa, las mezclas del GBA de la escena de Rayquaza y el tiempo anormal que alterna con la sequía (FASE 26); el
   entrenador del e-Reader (FASE MULTIJUGADOR). Sin probar en el navegador (cubierto por tests o por mecanismos ya
