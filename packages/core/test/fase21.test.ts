@@ -1,6 +1,6 @@
 import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SIZE_RECORD, MapId, PlayerState, SIZE_COMPARE, ScriptEngine, compareSize, formatSizeRecord, isDiveable, isUnableToEmerge, monSize, sizeHash, wildEncounterMethod, type GameConfig, type ScriptData, type ScriptEffect, type ScriptRun } from '../src';
+import { DEFAULT_SIZE_RECORD, MapId, SpeciesId, PlayerState, SIZE_COMPARE, ScriptEngine, compareSize, formatSizeRecord, isDiveable, isUnableToEmerge, monSize, sizeHash, wildEncounterMethod, type GameConfig, type ScriptData, type ScriptEffect, type ScriptRun } from '../src';
 
 // Datos de prueba propios (no son textos del juego).
 const DATA: ScriptData = {
@@ -179,11 +179,11 @@ describe('FASE 21: récords de tamaño (pokemon_size_record.c)', () => {
   });
 
   it('compara con el récord: más grande lo sustituye; otra especie u otro más pequeño no', () => {
-    const big = { speciesId: 'seedot', isEgg: false, personality: 0xffff, ivs };
+    const big = { speciesId: SpeciesId('seedot'), isEgg: false, personality: 0xffff, ivs };
     const out = compareSize(big, 'seedot', 5, DEFAULT_SIZE_RECORD);
     expect(out.result).toBe(SIZE_COMPARE.larger);
     expect(out.record).toBe(0xffff);
-    expect(compareSize({ ...big, speciesId: 'lotad' }, 'seedot', 5, DEFAULT_SIZE_RECORD).result).toBe(SIZE_COMPARE.incorrectSpecies);
+    expect(compareSize({ ...big, speciesId: SpeciesId('lotad') }, 'seedot', 5, DEFAULT_SIZE_RECORD).result).toBe(SIZE_COMPARE.incorrectSpecies);
     expect(compareSize({ ...big, personality: 0 }, 'seedot', 5, DEFAULT_SIZE_RECORD).result).toBe(SIZE_COMPARE.smaller);
     expect(compareSize(null, 'seedot', 5, DEFAULT_SIZE_RECORD).result).toBe(SIZE_COMPARE.none);
   });
