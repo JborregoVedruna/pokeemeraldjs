@@ -1,4 +1,4 @@
-import type { ContestController } from '../../contest/ContestService';
+import type { ContestController, ContestPainting } from '../../contest/ContestService';
 import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
@@ -370,6 +370,8 @@ export interface IScriptPresenterPort {
   chooseHalfParty(max: number): Promise<number[] | null>;
   /** El menú del equipo para elegir un Pokémon (PARTY_ACTION_CHOOSE_MON): su índice o -1. */
   choosePartyMon?(): Promise<number>;
+  /** showcontestpainting (contest_painting.c): el cuadro de un ganador; se cierra con A o B. */
+  showContestPainting?(painting: ContestPainting): Promise<void>;
   /** Escena del teleférico (cable_car.c): `down` = de bajada. */
   playCableCar(down: boolean): Promise<void>;
   /** ShakeCamera: mueve la cámara ±vertical/±horizontal píxeles, `shakes` veces, cada `delay` fotogramas. */

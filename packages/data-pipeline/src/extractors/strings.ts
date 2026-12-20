@@ -114,6 +114,21 @@ export const stringsExtractor: Extractor = {
       }
     }
     {
+      // Cuadros (contest_painting.c): "contest_painting.caption_<categoría*3+n>" (sMuseumCaptions, en su orden) y
+      // "contest_painting.rank_<CONTEST_RANK_*>" (sContestRankNames).
+      const painting = ctx.source.read('src/contest_painting.c').replace(/\r/g, '');
+      const table = (name: string): string => {
+        const start = painting.indexOf(`${name}[`);
+        return start < 0 ? '' : painting.slice(start, painting.indexOf('\n};', start));
+      };
+      [...table('sMuseumCaptions').matchAll(/COMPOUND_STRING\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)].forEach((m, i) => {
+        strings[`contest_painting.caption_${i}`] = join_(m[1] ?? '');
+      });
+      [...table('sContestRankNames').matchAll(/COMPOUND_STRING\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)].forEach((m, i) => {
+        strings[`contest_painting.rank_${i}`] = join_(m[1] ?? '');
+      });
+    }
+    {
       let effects: string;
       try {
         effects = ctx.source.readPreprocessed('src/data/contest_moves.h');

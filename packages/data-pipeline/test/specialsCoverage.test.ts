@@ -11,10 +11,10 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.
   'FASE 20': [
-    'CountPlayerMuseumPaintings', 'GetContestLadyCategory',
-    'GetContestLadyMonSpecies', 'GiveMonArtistRibbon', 'HasPlayerGivenContestLadyPokeblock',
+    'GetContestLadyCategory',
+    'GetContestLadyMonSpecies', 'HasPlayerGivenContestLadyPokeblock',
     'OpenPokeblockCaseForContestLady', 'PutLilycoveContestLadyShowOnTheAir',
-    'SaveMuseumContestPainting', 'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
+    'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
     'SetContestLadyGivenPokeblock', 'ShouldContestLadyShowGoOnAir',
     ],
   // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.

@@ -1,4 +1,4 @@
-import type { BerryBlenderController, ContestController, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BerryBlenderController, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -106,6 +106,11 @@ export class PhaserRenderer implements IRendererPort {
 
   choosePartyMon(): Promise<number> {
     return openMenu(this.game, { kind: 'choosePartyMon' });
+  }
+
+  /** showcontestpainting. */
+  async showContestPainting(painting: ContestPainting): Promise<void> {
+    await openMenu(this.game, { kind: 'contestPainting', painting });
   }
 
   /** startcontest y showcontestresults. */

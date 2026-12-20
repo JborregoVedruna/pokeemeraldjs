@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, BerryBlenderController, ContestController, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, BerryBlenderController, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -25,6 +25,7 @@ import { pokeblockCaseScreen, type PokeblockCaseMode } from '../menus/PokeblockC
 import { runBerryBlenderScreen } from '../menus/BerryBlenderScreen';
 import { runContestScreen } from '../menus/ContestScreen';
 import { runContestResults } from '../menus/ContestResultsScreen';
+import { runContestPainting } from '../menus/ContestPaintingScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
@@ -60,7 +61,9 @@ export type MenuRequest =
   | { readonly kind: 'contest'; readonly controller: ContestController }
   /** El menú del equipo para elegir un Pokémon desde un script. */
   | { readonly kind: 'choosePartyMon' }
-  | { readonly kind: 'contestResults'; readonly controller: ContestController };
+  | { readonly kind: 'contestResults'; readonly controller: ContestController }
+  /** showcontestpainting (contest_painting.c). */
+  | { readonly kind: 'contestPainting'; readonly painting: ContestPainting };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -246,6 +249,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'contest':
           await runContestScreen(ctx, this.request.controller);
+          break;
+        case 'contestPainting':
+          await runContestPainting(ctx, this.request.painting);
           break;
         case 'contestResults':
           await runContestResults(ctx, this.request.controller);

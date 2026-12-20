@@ -130,7 +130,30 @@ export const contestExtractor: Extractor = {
       commands.push({ op: cmd[1] ?? '', args: cmd[2] ? cmd[2].split(',').map(arg) : [] });
     }
     const out = join(ctx.dataDir, 'contest.json');
-    writeJson(out, { effects, opponents, defaultWinners: winners, ai: { table, labels, commands } });
+    // Cuadros (contest_painting.c): los puntos del puntillismo (pointillism_points.h: columna, fila y los bits) y el
+    // efecto de cada categoría. Ojo: expansion usa gContestCategoryInfo[].stdString (STDSTRING_COOL… = 0–4) y no
+    // .imageEffect; se guardan los dos y el juego usa `effect` como el original.
+    const pointSrc = ctx.source.read('src/data/pointillism_points.h');
+    const truth = (v: string): number => (v.trim() === 'TRUE' ? 1 : v.trim() === 'FALSE' ? 0 : Number(v));
+    const points = [...pointSrc.matchAll(/PT\(\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\w+)\)/g)].map((m) => [
+      Number(m[1]), Number(m[2]), (Number(m[3]) << 3) | (Number(m[4]) << 1) | truth(m[5] ?? '0'),
+    ]);
+    const imageEffects: Record<string, number> = {};
+    for (const m of ctx.source.read('include/image_processing_effects.h').matchAll(/(IMAGE_EFFECT_\w+)\s*=\s*(\d+)/g)) imageEffects[m[1] ?? ''] = Number(m[2]);
+    const stdStrings: Record<string, number> = {};
+    for (const m of ctx.source.read('include/constants/script_menu.h').matchAll(/#define\s+(STDSTRING_\w+)\s+(\d+)/g)) stdStrings[m[1] ?? ''] = Number(m[2]);
+    const contestAll = ctx.source.read('src/contest.c').split(String.fromCharCode(13)).join('');
+    const infoStart = contestAll.indexOf('gContestCategoryInfo[CONTEST_CATEGORIES_COUNT');
+    const contestC = contestAll.slice(infoStart, contestAll.indexOf('\n};', infoStart));
+    const categoryPainting: Record<string, { effect: number; imageEffect: number }> = {};
+    for (const m of contestC.matchAll(/\[CONTEST_CATEGORY_(\w+)\]\s*=\s*\{([\s\S]*?)\n\s*\},/g)) {
+      const body = m[2] ?? '';
+      categoryPainting[(m[1] ?? '').toLowerCase()] = {
+        effect: stdStrings[body.match(/\.stdString\s*=\s*(\w+)/)?.[1] ?? ''] ?? 0,
+        imageEffect: imageEffects[body.match(/\.imageEffect\s*=\s*(\w+)/)?.[1] ?? ''] ?? 0,
+      };
+    }
+    writeJson(out, { effects, opponents, defaultWinners: winners, ai: { table, labels, commands }, painting: { points, categories: categoryPainting } });
     return { name: 'contest', outputs: [out], count: opponents.length, warnings };
   },
 };

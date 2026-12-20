@@ -1,6 +1,7 @@
 import { chooseContestMove, type ContestJson } from '../../domain/contest/ContestAi';
 import { CONTEST_CATEGORIES, ContestGame, type ContestCategory, type Contestant, type ContestData, type ContestMoveInfo } from '../../domain/contest/ContestEngine';
 import { markSeen } from '../../domain/pokedex/Pokedex';
+import { CONTEST_WINNER_ARTIST, MUSEUM_CONTEST_WINNERS_START, NUM_CONTEST_HALL_WINNERS, NUM_CONTEST_WINNERS, NUM_PAINTING_CAPTIONS, type ContestWinner } from '../../domain/contest/ContestWinner';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { pokedexIds } from '../pokemon/pokedexIds';
 import type { GameSession } from '../session/GameSession';
@@ -24,6 +25,13 @@ export const contestRibbonLevel = (mon: PokemonData, category: ContestCategory):
   return level;
 };
 
+/** Un cuadro para mostrar: el ganador, su hueco (0–12) y si es el del artista. */
+export interface ContestPainting {
+  readonly winner: ContestWinner;
+  readonly slot: number;
+  readonly isForArtist: boolean;
+}
+
 export interface ContestEntry {
   readonly category: ContestCategory;
   readonly rank: number;
@@ -32,6 +40,9 @@ export interface ContestEntry {
   /** Gráfico (OBJ_EVENT_GFX_*) y especie de cada participante. */
   readonly gfx: readonly number[];
   readonly speciesIds: readonly string[];
+  /** Personalidad y variocolor de cada participante (los rivales, 0 y no). */
+  readonly personality: readonly number[];
+  readonly shiny: readonly boolean[];
   game: ContestGame | null;
   standings: { readonly total: readonly number[]; readonly round2: readonly number[]; readonly place: readonly number[] } | null;
 }
@@ -126,7 +137,10 @@ export class ContestService {
     gfx.push(player.data.gender === 'female' ? config.playerGfx.female : config.playerGfx.male);
     speciesIds.push(String(mon.speciesId));
     const game = new ContestGame(category, contestants, await this.rulesData(), this.random);
-    this.entry = { category, rank, partyIndex, contestants, gfx, speciesIds, game, standings: null };
+    const personality = [...contestants.slice(0, -1).map(() => 0), mon.personality];
+    const shiny = [...contestants.slice(0, -1).map(() => false), mon.shiny];
+    this.entry = { category, rank, partyIndex, contestants, gfx, speciesIds, personality, shiny, game, standings: null };
+    this.artistWinner = null;
     return eligibility;
   }
 
@@ -150,9 +164,90 @@ export class ContestService {
     return { entry, game: entry.game, aiMoves: () => this.aiMoves(), finish: () => this.finish(), markSeen: () => this.markSeen() };
   }
 
-  /** CalculateFinalScores al acabar. */
+  /**
+   * CalculateFinalScores al acabar; al empezar los resultados (Task_ShowContestResults) se guarda el ganador para el
+   * cuadro del salón y para el del artista (SaveContestWinner con el rango y con CONTEST_SAVE_FOR_ARTIST).
+   */
   finish(): void {
-    if (this.entry?.game) this.entry.standings = this.entry.game.finalStandings();
+    if (!this.entry?.game) return;
+    this.entry.standings = this.entry.game.finalStandings();
+    void this.saveWinner('hall');
+    void this.saveWinner('artist');
+  }
+
+  /** gCurContestWinner: el ganador del último concurso, para el cuadro del artista. */
+  artistWinner: ContestWinner | null = null;
+
+  /**
+   * SaveContestWinner: el ganador al salón (desplazando los demás), al hueco del museo de la categoría (solo si es
+   * el del jugador) o solo para el artista. La leyenda del museo y del artista es aleatoria (Random() % 3).
+   */
+  async saveWinner(kind: 'hall' | 'museum' | 'artist'): Promise<boolean> {
+    const e = this.entry;
+    if (!e?.standings) return false;
+    let i = 0;
+    while (i < 3 && e.standings.place[i] !== 0) i++;
+    if (kind === 'museum' && i !== PLAYER_INDEX) return false;
+    const c = e.contestants[i];
+    if (!c) return false;
+    const categoryIndex = CONTEST_CATEGORIES.indexOf(e.category);
+    const caption = (this.random.nextInt(65536) % NUM_PAINTING_CAPTIONS) + NUM_PAINTING_CAPTIONS * categoryIndex;
+    const winner: ContestWinner = {
+      species: c.species, personality: e.personality[i] ?? 0, isShiny: e.shiny[i] ?? false, monName: c.nickname, trainerName: c.trainerName,
+      rank: e.rank, category: kind === 'hall' ? categoryIndex : caption,
+    };
+    if (kind === 'artist') {
+      this.artistWinner = winner;
+      return true;
+    }
+    const winners = [...(await this.winners())];
+    if (kind === 'hall') {
+      for (let k = NUM_CONTEST_HALL_WINNERS - 1; k > 0; k--) winners[k] = winners[k - 1] ?? null;
+      winners[0] = winner;
+    } else {
+      winners[MUSEUM_CONTEST_WINNERS_START + categoryIndex] = winner;
+    }
+    this.session.player = this.session.requirePlayer().with({ contestWinners: winners });
+    return true;
+  }
+
+  /** Los 13 cuadros guardados (los del salón, por defecto, gDefaultContestWinners). */
+  async winners(): Promise<readonly (ContestWinner | null)[]> {
+    const saved = this.session.requirePlayer().data.contestWinners;
+    if (saved) return saved;
+    const json = await this.data();
+    return Array.from({ length: NUM_CONTEST_WINNERS }, (_, k) => {
+      const d = json?.defaultWinners[k];
+      if (!d || k >= NUM_CONTEST_HALL_WINNERS) return null;
+      return {
+        species: d.species, personality: 0, isShiny: false, monName: d.monName, trainerName: d.trainerName,
+        rank: Math.max(0, CONTEST_RANKS.indexOf(d.rank as never)), category: Math.max(0, CONTEST_CATEGORIES.indexOf(d.category as never)),
+      };
+    });
+  }
+
+  /** CountPlayerMuseumPaintings. */
+  async countMuseumPaintings(): Promise<number> {
+    return (await this.winners()).slice(MUSEUM_CONTEST_WINNERS_START).filter((w) => w?.species).length;
+  }
+
+  /** showcontestpainting: el cuadro (CONTEST_WINNER_ARTIST es el del último concurso, sin leyenda). */
+  async painting(id: number): Promise<ContestPainting | null> {
+    if (id === CONTEST_WINNER_ARTIST) return this.artistWinner ? { winner: this.artistWinner, slot: MUSEUM_CONTEST_WINNERS_START + Math.trunc(this.artistWinner.category / NUM_PAINTING_CAPTIONS), isForArtist: true } : null;
+    const winner = (await this.winners())[id - 1];
+    return winner ? { winner, slot: id - 1, isForArtist: false } : null;
+  }
+
+  /** GiveMonArtistRibbon: la cinta del artista si ganó un MASTER con 800 puntos o más y no la tenía. */
+  giveArtistRibbon(): boolean {
+    const e = this.entry;
+    const player = this.session.requirePlayer();
+    const mon = e ? player.data.party[e.partyIndex] : undefined;
+    if (!e?.standings || !mon || (mon.ribbons ?? []).includes('artist')) return false;
+    if (e.standings.place[PLAYER_INDEX] !== 0 || e.rank !== 3 || (e.standings.total[PLAYER_INDEX] ?? 0) < 800) return false;
+    const party = player.data.party.map((p, k) => (k === e.partyIndex ? { ...p, ribbons: [...(p.ribbons ?? []), 'artist'] } : p));
+    this.session.player = player.with({ party });
+    return true;
   }
 
   async markSeen(): Promise<void> {

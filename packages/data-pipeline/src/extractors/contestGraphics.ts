@@ -101,6 +101,30 @@ export const contestGraphicsExtractor: Extractor = {
       // El recuadro que entra deslizándose (DrawResultsTextWindow) usa la paleta sMiscBlank_Pal.
       if (existsSync(results('text_window.png'))) save('results_text_window.png', spriteRgba(results('text_window.png'), loadPalette(join(root, 'graphics/interface/blank.pal'))));
     }
+    // Marcos de los cuadros (contest_painting.c, LoadContestPaintingFrame): el del salón (lobby), el del museo de cada
+    // categoría y el del artista (el de la categoría sobre un fondo de la casilla 0x1015, con la fila de arriba
+    // repetida), con las 8 paletas de bg.pal.
+    const frames = join(root, 'graphics/picture_frame');
+    if (existsSync(join(frames, 'bg.pal'))) {
+      const fram = new PaletteRam().load(loadPalette(join(frames, 'bg.pal')), 0);
+      const frame = (name: string, tiles: string, map: string): void => {
+        save(name, composeTilemap({ tiles: join(frames, tiles), map, palette: fram, mapWidth: 32, widthTiles: 30, heightTiles: 20 }));
+      };
+      frame('painting_frame_lobby.png', 'lobby.png', join(frames, 'lobby_map.bin'));
+      for (const cat of ['cool', 'beauty', 'cute', 'smart', 'tough']) {
+        const mapFile = join(frames, `${cat}_map.bin`);
+        frame(`painting_frame_${cat}.png`, `${cat}.png`, mapFile);
+        const src = readFileSync(mapFile);
+        const at = (x: number, y: number): number => src.readUInt16LE((y * 32 + x) * 2);
+        const artist = Buffer.alloc(32 * 32 * 2);
+        for (let y = 0; y < 20; y++) for (let x = 0; x < 32; x++) artist.writeUInt16LE(0x1015, (y * 32 + x) * 2);
+        for (let y = 0; y < 10; y++) for (let x = 0; x < 18; x++) artist.writeUInt16LE(at(x + 6, y + 2), ((y + 2) * 32 + x + 6) * 2);
+        for (let x = 0; x < 16; x++) artist.writeUInt16LE(at(7, 2), (2 * 32 + x + 7) * 2);
+        const bin = join(tmpdir(), `pokejs-painting-artist-${cat}.bin`);
+        writeFileSync(bin, artist);
+        frame(`painting_frame_artist_${cat}.png`, `${cat}.png`, bin);
+      }
+    }
     return { name: 'contestGraphics', outputs, count: outputs.length, warnings: [] };
   },
 };

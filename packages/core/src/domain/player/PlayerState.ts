@@ -1,3 +1,4 @@
+import type { ContestWinner } from '../contest/ContestWinner';
 import type { Pokeblock, PokeblockFeeder } from '../pokeblock/Pokeblock';
 import type { RotatingNpcState } from '../npc/RotatingNpc';
 import type { RematchState } from '../trainer/Rematch';
@@ -124,6 +125,11 @@ export interface PlayerStateData {
   readonly blenderRecords?: readonly number[];
   /** Estuche de Pokécubos (gSaveBlock1Ptr->pokeblocks; se llena con la licuadora, FASE 20). */
   readonly pokeblocks?: readonly Pokeblock[];
+  /**
+   * Cuadros de los ganadores (gSaveBlock1Ptr->contestWinners, 13 huecos: 8 del salón de concursos y 5 del museo, uno
+   * por categoría). Sin guardar, los del salón son los de gDefaultContestWinners.
+   */
+  readonly contestWinners?: readonly (ContestWinner | null)[];
   /** La dama de Lilycove (gSaveBlock1Ptr->lilycoveLady): su tipo y el estado de su favor o su concurso de preguntas. */
   readonly lilycoveLady?: LilycoveLadyState;
   /** El personaje que cambia de papel (`RotatingNpc`). */

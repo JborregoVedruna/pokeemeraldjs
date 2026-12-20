@@ -22,6 +22,8 @@ export * from './pokeblock/Pokeblock';
 export * from './blender/BerryBlender';
 export * from './contest/ContestEngine';
 export * from './contest/ContestAi';
+export * from './contest/ContestWinner';
+export * from './painting/ImageProcessing';
 export * from './tv/Interviewers';
 export * from './decoration/Decoration';
 export * from './decoration/Decorating';

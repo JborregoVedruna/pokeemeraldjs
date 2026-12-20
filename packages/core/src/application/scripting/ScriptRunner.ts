@@ -384,7 +384,7 @@ export class ScriptRunner {
    * Especiales con animación o azar: el ascensor de los grandes almacenes (ventana "Now on:", viaje con la cámara que
    * vibra y las luces de la ventanilla), el ordenador de la lotería que parpadea y perder fans con el tiempo de juego.
    */
-  private async fieldSpecial(action: SpecialAction, run: ScriptRun, silent: boolean): Promise<ScriptRun> {
+  private async fieldSpecial(action: SpecialAction, run: ScriptRun, silent: boolean, resultVar?: string): Promise<ScriptRun> {
     const config = await this.gameConfig();
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const elevator = config.elevator;
@@ -408,7 +408,10 @@ export class ScriptRunner {
       case 'contest.hall_warp':
       case 'contest.start':
       case 'contest.results':
-        return this.contestSpecial(action as string, run, silent);
+      case 'contest.save_museum_painting':
+      case 'contest.give_artist_ribbon':
+      case 'contest.count_museum_paintings':
+        return this.contestSpecial(action as string, run, silent, resultVar);
       case 'blender.start': {
         // DoBerryBlending: VAR_0x8004 rivales del ordenador (0 sería por cable, FASE MULTIJUGADOR).
         const opponents = run.temps['VAR_0x8004'] ?? 0;
@@ -714,7 +717,7 @@ export class ScriptRunner {
   private readonly blender: BerryBlenderService;
 
   /** Los special y comandos de los concursos. */
-  private async contestSpecial(action: string, run: ScriptRun, silent: boolean): Promise<ScriptRun> {
+  private async contestSpecial(action: string, run: ScriptRun, silent: boolean, resultVar?: string): Promise<ScriptRun> {
     const engine = await this.engineReady();
     const cfg = (await this.gameConfig()).contest;
     const temps: Record<string, number> = { ...run.temps };
@@ -758,7 +761,16 @@ export class ScriptRunner {
         this.contest.giveRibbon();
         break;
       case 'contest.has_won_before':
-        temps['VAR_RESULT'] = this.contest.hasWonBefore() ? 1 : 0;
+        temps[resultVar ?? 'VAR_RESULT'] = this.contest.hasWonBefore() ? 1 : 0;
+        break;
+      case 'contest.save_museum_painting':
+        await this.contest.saveWinner('museum');
+        break;
+      case 'contest.give_artist_ribbon':
+        temps[resultVar ?? 'VAR_RESULT'] = this.contest.giveArtistRibbon() ? 1 : 0;
+        break;
+      case 'contest.count_museum_paintings':
+        temps[resultVar ?? 'VAR_RESULT'] = await this.contest.countMuseumPaintings();
         break;
       case 'contest.should_ready_artist':
         temps['VAR_0x8004'] = this.contest.shouldReadyArtist() ? 1 : 0;
@@ -1542,7 +1554,14 @@ export class ScriptRunner {
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
       case 'field_special':
-        return { ...same, run: await this.fieldSpecial(effect.action, run, opts.silent ?? false) };
+        return { ...same, run: await this.fieldSpecial(effect.action, run, opts.silent ?? false, effect.resultVar) };
+      case 'contest_painting': {
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const painting = await this.contest.painting(effect.id);
+        if (painting && !opts.silent) await this.presenter.showContestPainting?.(painting);
+        return { run, pendingMoves: [], messageOpen: false };
+      }
       case 'move_deleter': {
         const index = run.temps['VAR_0x8004'] ?? 0;
         const slot = run.temps['VAR_0x8005'] ?? 0;

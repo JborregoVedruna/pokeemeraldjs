@@ -188,7 +188,10 @@ export type ScriptEffect =
   /** Flag al azar (GameConfig.specials.randomFlags): la pone el runner con su azar. */
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
   /** Especiales con animación o azar que hace el runner (ascensor, ordenador de la lotería, perder fans). */
-  | { readonly kind: 'field_special'; readonly action: SpecialAction }
+  /** `resultVar`: la variable de `specialvar` (si no, cada acción deja su resultado donde lo deja el original). */
+  | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string }
+  /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
+  | { readonly kind: 'contest_painting'; readonly id: number }
   /** La dama de Lilycove (lilycove_lady.c). */
   | { readonly kind: 'lilycove_lady'; readonly action: string; readonly resultVar: string | null }
   /** El Olvida-movimientos (party_menu.c): con el Pokémon de VAR_0x8004 y el hueco de VAR_0x8005. */
@@ -588,6 +591,7 @@ export class ScriptEngine {
           if (isTvAction(action1) && typeof a0 === 'string') return finish({ kind: 'tv', action: action1, resultVar: a0 });
           if (String(action1 ?? '').startsWith('lilycove_lady.') && typeof a0 === 'string') return finish({ kind: 'lilycove_lady', action: String(action1), resultVar: a0 });
           if (isDaycareAction(action1) && typeof a0 === 'string') return finish({ kind: 'daycare', action: action1, resultVar: a0 });
+          if (String(action1 ?? '').startsWith('contest.') && typeof a0 === 'string') return finish({ kind: 'field_special', action: action1 as SpecialAction, resultVar: a0 });
           // Cuentas del equipo (party_menu.c / field_specials.c): los huevos no cuentan como luchadores.
           {
             const party = player.data.party;
@@ -835,6 +839,8 @@ export class ScriptEngine {
           return finish({ kind: 'choose_party_mon', mode: 'party', move: null });
         case 'startcontest':
           return finish({ kind: 'field_special', action: 'contest.start' as SpecialAction });
+        case 'showcontestpainting':
+          return finish({ kind: 'contest_painting', id: value(a0) });
         case 'showcontestresults':
           return finish({ kind: 'field_special', action: 'contest.results' as SpecialAction });
         case 'buffercontestname': {
