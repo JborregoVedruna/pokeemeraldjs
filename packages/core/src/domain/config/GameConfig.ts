@@ -171,6 +171,8 @@ export interface GameConfig {
   /** Música y sonidos que el motor pone por su cuenta. */
   readonly audio: {
     readonly wildBattle: string;
+    /** BattleSetup_StartLegendaryBattle: la música del combate según la especie y la de los demás legendarios. */
+    readonly legendaryBattle?: { readonly bySpecies: Readonly<Record<string, string>>; readonly default: string };
     readonly wildVictory: string;
     readonly trainerVictory: string;
     readonly caught: string;

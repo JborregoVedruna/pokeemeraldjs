@@ -5,6 +5,10 @@ export type MovementStep =
   /** lockAnim (MOVEMENT_ACTION_LOCK_ANIM): se desliza sin animar el sprite (las estatuas del puzle giratorio). */
   | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true }
   | { readonly kind: 'walk_in_place'; readonly direction: Direction; readonly speed: MovementSpeed }
+  /** lock_facing_direction / unlock_facing_direction: mientras está bloqueada, andar no cambia hacia dónde mira. */
+  | { readonly kind: 'lock_facing'; readonly locked: boolean }
+  /** walk_diag_* (MOVEMENT_ACTION_WALK_*_DIAG_*): una casilla en diagonal. */
+  | { readonly kind: 'walk_diag'; readonly dx: -1 | 1; readonly dy: -1 | 1; readonly speed: MovementSpeed }
   | { readonly kind: 'jump'; readonly direction: Direction; readonly distance: 0 | 1 | 2 }
   | { readonly kind: 'face'; readonly direction: Direction }
   | { readonly kind: 'face_player' }
@@ -26,6 +30,17 @@ export const parseMovementStep = (raw: string): MovementStep => {
   if (m) return { kind: 'walk_in_place', direction: m[2] as Direction, speed: (m[1] as MovementSpeed | undefined) ?? 'normal' };
   m = new RegExp(`^walk(?:_(slow|fast|faster|fastest))?_${DIR}$`).exec(raw);
   if (m) return { kind: 'walk', direction: m[2] as Direction, speed: (m[1] as MovementSpeed | undefined) ?? 'normal' };
+  if (raw === 'lock_facing_direction' || raw === 'unlock_facing_direction') return { kind: 'lock_facing', locked: raw === 'lock_facing_direction' };
+  // slide_* (InitMovementNormal a MOVE_SPEED_FASTEST, sin animación de andar).
+  m = new RegExp(`^slide_${DIR}$`).exec(raw);
+  if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fastest', lockAnim: true };
+  // walk_*_affine (MOVE_SPEED_FAST_1 con la animación afín del sprite, que el motor no dibuja): como andar sin pies.
+  m = new RegExp(`^walk_${DIR}_affine$`).exec(raw);
+  if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fast', lockAnim: true };
+  // init_affine_anim / clear_affine_anim: solo preparan la animación afín.
+  if (raw === 'init_affine_anim' || raw === 'clear_affine_anim') return { kind: 'delay', frames: 0 };
+  m = /^walk(?:_(slow|fast|faster|fastest))?_diag_(north|south)(east|west)$/.exec(raw);
+  if (m) return { kind: 'walk_diag', dx: m[3] === 'east' ? 1 : -1, dy: m[2] === 'south' ? 1 : -1, speed: (m[1] as MovementSpeed | undefined) ?? 'normal' };
   m = new RegExp(`^jump(_2|_in_place)?_${DIR}$`).exec(raw);
   if (m) return { kind: 'jump', direction: m[2] as Direction, distance: m[1] === '_in_place' ? 0 : m[1] === '_2' ? 2 : 1 };
   m = new RegExp(`^face_${DIR}$`).exec(raw);

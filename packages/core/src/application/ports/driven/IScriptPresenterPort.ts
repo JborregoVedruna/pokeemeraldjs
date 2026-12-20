@@ -383,6 +383,12 @@ export interface IScriptPresenterPort {
    * centerY) de la pantalla y la cámara que tiembla. Resuelve cuando el círculo ha crecido; sigue hasta fadeOutOrbEffect.
    */
   startOrbEffect?(orb: { readonly blue: boolean; readonly centerX: number; readonly centerY: number }): Promise<void>;
+  /** SpawnCameraObject: la cámara pasa a seguir a un objeto invisible en esa casilla. */
+  spawnCameraObject?(at: TilePositionData): Promise<void>;
+  /** applymovement LOCALID_CAMERA: mueve ese objeto (y con él la cámara). */
+  moveCameraObject?(steps: readonly MovementStep[]): Promise<void>;
+  /** RemoveCameraObject: la cámara vuelve a seguir al jugador. */
+  removeCameraObject?(): Promise<void>;
   /** FadeOutOrbEffect: la mezcla de color se apaga poco a poco y se quita el efecto. */
   fadeOutOrbEffect?(): Promise<void>;
   /**

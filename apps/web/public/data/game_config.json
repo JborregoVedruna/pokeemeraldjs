@@ -1399,6 +1399,21 @@
   },
   "audio": {
     "wildBattle": "mus_vs_wild",
+    "legendaryBattle": {
+      "bySpecies": {
+        "groudon": "mus_vs_kyogre_groudon",
+        "groudon_primal": "mus_vs_kyogre_groudon",
+        "kyogre": "mus_vs_kyogre_groudon",
+        "kyogre_primal": "mus_vs_kyogre_groudon",
+        "rayquaza": "mus_vs_rayquaza",
+        "rayquaza_mega": "mus_vs_rayquaza",
+        "deoxys_normal": "mus_rg_vs_deoxys",
+        "deoxys_attack": "mus_rg_vs_deoxys",
+        "deoxys_defense": "mus_rg_vs_deoxys",
+        "deoxys_speed": "mus_rg_vs_deoxys"
+      },
+      "default": "mus_rg_vs_legend"
+    },
     "wildVictory": "mus_victory_wild",
     "trainerVictory": "mus_victory_trainer",
     "caught": "mus_caught",
@@ -4554,6 +4569,10 @@
       "Script_FadeOutMapMusic": "music.fade_out",
       "DoOrbEffect": "orb_effect.start",
       "FadeOutOrbEffect": "orb_effect.fade_out",
+      "SpawnCameraObject": "camera.spawn",
+      "RemoveCameraObject": "camera.remove",
+      "StorePlayerCoordsInVars": "player.store_coords",
+      "BattleSetup_StartLegendaryBattle": "battle.legendary",
       "CheckLeadMonCool": "lead_mon.cool",
       "CheckLeadMonBeauty": "lead_mon.beauty",
       "CheckLeadMonCute": "lead_mon.cute",

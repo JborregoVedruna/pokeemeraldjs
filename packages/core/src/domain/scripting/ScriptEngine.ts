@@ -158,7 +158,7 @@ export type ScriptEffect =
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
-  | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null }
+  | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true }
   /** CreateInGameTradePokemon: cambia el Pokémon elegido por el del intercambio; DoInGameTradeScene: la escena. */
   | { readonly kind: 'ingame_trade'; readonly trade: number; readonly mon: ChosenMon | null }
   | { readonly kind: 'trade_scene' }
@@ -282,7 +282,9 @@ export interface ScriptStep {
 }
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
-const RUNNER_ACTIONS: ReadonlySet<string> = new Set(['clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out']);
+const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
+  'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
+]);
 
 /** Acciones de la televisión (las resuelve TvService). */
 const isTvAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('tv.');
@@ -481,6 +483,8 @@ export class ScriptEngine {
     };
     const target = (arg: ScriptArg | undefined): ObjectRef => {
       if (arg === 255 || arg === 'LOCALID_PLAYER' || arg === 'OBJ_EVENT_ID_PLAYER') return 'player';
+      // OBJ_EVENT_ID_CAMERA (127): el objeto invisible que sigue la cámara (SpawnCameraObject).
+      if (arg === 127 || arg === 'LOCALID_CAMERA' || arg === 'OBJ_EVENT_ID_CAMERA') return 'camera';
       // removeobject VAR_LAST_TALKED…: el objeto es el valor de la variable.
       if (typeof arg === 'string' && arg.startsWith('VAR_')) {
         const id = value(arg);
@@ -1051,6 +1055,14 @@ export class ScriptEngine {
             if (i >= 0) strVars[0] = gameText(`gPokeblockNames_${feeders[i]!.pokeblock.color}`);
             continue;
           }
+          // StorePlayerCoordsInVars: la casilla del jugador en VAR_0x8004 / VAR_0x8005.
+          if ((action as string | undefined) === 'player.store_coords') {
+            setVar('VAR_0x8004', player.position.x);
+            setVar('VAR_0x8005', player.position.y);
+            continue;
+          }
+          // BattleSetup_StartLegendaryBattle: el Pokémon de setwildbattle, con la música y la transición de su especie.
+          if ((action as string | undefined) === 'battle.legendary' && scriptedWild) return finish({ kind: 'scripted_wild', ...scriptedWild, legendary: true });
           if ((action as string | undefined) === 'pokeblock.first_free_slot') {
             // GetFirstFreePokeblockSlot: el primer hueco libre del estuche (-1 = 0xFFFF si está lleno).
             const used = (player.data.pokeblocks ?? []).length;

@@ -76,7 +76,7 @@ const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw
 const NICKNAME_LENGTH = 12;
 
 export interface StartScriptedBattle {
-  (encounter: WildEncounter, options: { readonly canEscape: boolean }): Promise<boolean>;
+  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string }): Promise<boolean>;
 }
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
@@ -435,6 +435,18 @@ export class ScriptRunner {
       }
       case 'records.hide':
         if (!silent) await this.presenter.closeTextWindow();
+        return run;
+      case 'camera.spawn': {
+        // SpawnCameraObject: un objeto invisible en la casilla del jugador, al que pasa a seguir la cámara.
+        const { x, y } = this.session.requirePlayer().position;
+        this.session.cameraObject = { x, y };
+        if (!silent) await this.presenter.spawnCameraObject?.({ x, y });
+        return run;
+      }
+      case 'camera.remove':
+        // RemoveCameraObject: la cámara vuelve al jugador (de golpe) y el objeto desaparece.
+        this.session.cameraObject = null;
+        if (!silent) await this.presenter.removeCameraObject?.();
         return run;
       case 'music.fade_out':
         // Script_FadeOutMapMusic: FadeOutMapMusic(4) (16 pasos de 4 fotogramas) y el script espera.
@@ -1095,6 +1107,22 @@ export class ScriptRunner {
         if (messageOpen) await this.presenter.closeMessage();
         return { ...same, messageOpen: false };
       case 'move': {
+        // El objeto de la cámara (SpawnCameraObject): se mueve invisible y la cámara lo sigue.
+        if (effect.target === 'camera') {
+          const cam = this.session.cameraObject;
+          if (!cam) return same;
+          for (const step of effect.steps) {
+            if (step.kind === 'walk') {
+              cam.x += DIRECTION_DELTA[step.direction].dx;
+              cam.y += DIRECTION_DELTA[step.direction].dy;
+            } else if (step.kind === 'walk_diag') {
+              cam.x += step.dx;
+              cam.y += step.dy;
+            }
+          }
+          const promise = opts.silent ? Promise.resolve() : this.presenter.moveCameraObject?.(effect.steps) ?? Promise.resolve();
+          return { ...same, pendingMoves: [...pendingMoves, promise] };
+        }
         const target = this.resolve(effect.target);
         if (target === null) return same;
         // face_original se resuelve aquí: el presentador recibe siempre una dirección concreta.
@@ -1237,9 +1265,11 @@ export class ScriptRunner {
         if (messageOpen) await this.presenter.closeMessage();
         const species = speciesIdOf(effect.species);
         this.session.suspendedScript = run;
+        const legendary = effect.legendary ? (await this.gameConfig()).audio.legendaryBattle : undefined;
+        const music = legendary ? legendary.bySpecies[species] ?? legendary.default : undefined;
         const started = await this.startBattle(
           { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level, ...(effect.item ? { heldItem: effect.item } : {}) } as never,
-          { canEscape: true },
+          { canEscape: true, ...(music ? { music } : {}) },
         );
         if (!started) {
           this.session.suspendedScript = null;
@@ -2862,8 +2892,22 @@ export class ScriptRunner {
   private applySteps(target: PresenterTarget, steps: readonly MovementStep[]): void {
     let { x, y } = this.positionOf(target);
     let facing = this.facingOf(target);
+    let locked = false;
     for (const step of steps) {
-      if (step.kind === 'walk' || step.kind === 'jump') {
+      if (step.kind === 'lock_facing') {
+        locked = step.locked;
+      } else if (locked && (step.kind === 'walk' || step.kind === 'jump' || step.kind === 'walk_diag')) {
+        // facingDirectionLocked: se mueve sin girarse.
+        const d = step.kind === 'walk_diag' ? { dx: step.dx, dy: step.dy } : DIRECTION_DELTA[step.direction];
+        const distance = step.kind === 'jump' ? step.distance : 1;
+        x += d.dx * distance;
+        y += d.dy * distance;
+      } else if (step.kind === 'walk_diag') {
+        x += step.dx;
+        y += step.dy;
+        // Las animaciones en diagonal miran hacia el lado (sAnimTable de los pasos en diagonal).
+        facing = step.dx > 0 ? 'right' : 'left';
+      } else if (step.kind === 'walk' || step.kind === 'jump') {
         const distance = step.kind === 'walk' ? 1 : step.distance;
         x += DIRECTION_DELTA[step.direction].dx * distance;
         y += DIRECTION_DELTA[step.direction].dy * distance;

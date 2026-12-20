@@ -299,6 +299,15 @@ export const gameConfigExtractor: Extractor = {
       vars: { starterMon: 'VAR_STARTER_MON', pcBoxToSendMon: 'VAR_PC_BOX_TO_SEND_MON', transferredSpecies: 'VAR_TEMP_TRANSFERRED_SPECIES' },
       audio: {
         wildBattle: 'mus_vs_wild',
+        // BattleSetup_StartLegendaryBattle (battle_setup.c).
+        legendaryBattle: {
+          bySpecies: {
+            groudon: 'mus_vs_kyogre_groudon', groudon_primal: 'mus_vs_kyogre_groudon', kyogre: 'mus_vs_kyogre_groudon', kyogre_primal: 'mus_vs_kyogre_groudon',
+            rayquaza: 'mus_vs_rayquaza', rayquaza_mega: 'mus_vs_rayquaza',
+            deoxys_normal: 'mus_rg_vs_deoxys', deoxys_attack: 'mus_rg_vs_deoxys', deoxys_defense: 'mus_rg_vs_deoxys', deoxys_speed: 'mus_rg_vs_deoxys',
+          },
+          default: 'mus_rg_vs_legend',
+        },
         wildVictory: 'mus_victory_wild',
         trainerVictory: 'mus_victory_trainer',
         caught: 'mus_caught',

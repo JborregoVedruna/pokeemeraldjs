@@ -1033,6 +1033,42 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength, options.naming) : Promise.resolve(options.initial);
   }
 
+  /** El objeto invisible que sigue la cámara (SpawnCameraObject). */
+  private cameraObject: Phaser.GameObjects.Image | null = null;
+
+  /** SpawnCameraObject: un objeto invisible en esa casilla, al que pasa a seguir la cámara (con el mismo encuadre). */
+  async spawnCameraObject(at: { readonly x: number; readonly y: number }): Promise<void> {
+    this.cameraObject?.destroy();
+    const p = toPixel(at);
+    const obj = this.add.image(p.x, p.y, '__DEFAULT').setVisible(false);
+    this.cameraObject = obj;
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.startFollow(obj, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+  }
+
+  async moveCameraObject(steps: readonly MovementStep[]): Promise<void> {
+    const obj = this.cameraObject;
+    if (!obj) return;
+    // Es invisible: solo se desplaza (sin fotogramas de sprite).
+    for (const step of steps) {
+      const d = step.kind === 'walk' ? DELTA[step.direction] : step.kind === 'walk_diag' ? { x: step.dx, y: step.dy } : null;
+      if (step.kind === 'delay') await this.wait(step.frames * FRAME_MS);
+      if (!d || (step.kind !== 'walk' && step.kind !== 'walk_diag')) continue;
+      const to = { x: obj.x + d.x * TILE_SIZE, y: obj.y + d.y * TILE_SIZE };
+      await new Promise<void>((resolve) => this.tweens.add({ targets: obj, x: to.x, y: to.y, duration: FRAMES_PER_TILE[step.speed] * FRAME_MS, ease: 'Linear', onComplete: () => resolve() }));
+    }
+  }
+
+  /** RemoveCameraObject: la cámara vuelve a seguir al jugador. */
+  async removeCameraObject(): Promise<void> {
+    this.cameraObject?.destroy();
+    this.cameraObject = null;
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    if (this.player) cam.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+  }
+
   async moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void> {
     const actor = this.actorOf(target);
     if (!actor) return;
@@ -1585,14 +1621,23 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   private async playStep(actor: Actor, step: MovementStep): Promise<void> {
     const facing = (actor.getData('facing') as Direction | undefined) ?? 'down';
+    // lock_facing_direction: anda mirando hacia donde miraba.
+    const locked = actor.getData('facingLocked') === true;
     switch (step.kind) {
+      case 'lock_facing':
+        actor.setData('facingLocked', step.locked);
+        return;
       case 'walk': {
         const from = this.tileOf(actor);
         const d = DELTA[step.direction];
-        return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true);
+        return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, locked ? facing : step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true);
       }
       case 'walk_in_place':
         return this.walkInPlaceActor(actor, step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS);
+      case 'walk_diag': {
+        const from = this.tileOf(actor);
+        return this.walkActor(actor, { x: from.x + step.dx, y: from.y + step.dy }, locked ? facing : step.dx > 0 ? 'right' : 'left', FRAMES_PER_TILE[step.speed] * FRAME_MS);
+      }
       case 'jump': {
         const from = this.tileOf(actor);
         const d = DELTA[step.direction];

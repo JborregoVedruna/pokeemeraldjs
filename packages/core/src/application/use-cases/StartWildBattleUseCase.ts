@@ -27,7 +27,7 @@ export class StartWildBattleUseCase {
     private readonly audio: IAudioPort,
   ) {}
 
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean } = {}): Promise<Result<BattleState>> {
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -72,7 +72,7 @@ export class StartWildBattleUseCase {
     this.session.battle = state;
     this.session.mode = 'battle';
     this.audio.playSfx('encounter');
-    this.audio.playMusic(config.audio.wildBattle);
+    this.audio.playMusic(options.music ?? config.audio.wildBattle);
     const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);

@@ -152,6 +152,18 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playCableCar(down);
   }
 
+  async spawnCameraObject(at: { readonly x: number; readonly y: number }): Promise<void> {
+    await this.overworld()?.spawnCameraObject(at);
+  }
+
+  async moveCameraObject(steps: readonly MovementStep[]): Promise<void> {
+    await this.overworld()?.moveCameraObject(steps);
+  }
+
+  async removeCameraObject(): Promise<void> {
+    await this.overworld()?.removeCameraObject();
+  }
+
   async startOrbEffect(orb: Parameters<OverworldScene['startOrbEffect']>[0]): Promise<void> {
     await this.overworld()?.startOrbEffect(orb);
   }

@@ -11,7 +11,7 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 21, por tandas (se van quitando al hacerlas).
   'FASE 21 tanda 4 (crisis de Arrecípolis y Rayquaza)': [
-    'SpawnCameraObject', 'RemoveCameraObject', 'StorePlayerCoordsInVars', 'Script_DoRayquazaScene', 'BattleSetup_StartLegendaryBattle',
+    'Script_DoRayquazaScene',
   ],
   'FASE 21 tanda 5 (Arrecípolis después)': [
     'SetSootopolisGymCrackedIceMetatiles', 'CompareLotadSize', 'CompareSeedotSize', 'GetLotadSizeRecordInfo', 'GetSeedotSizeRecordInfo',

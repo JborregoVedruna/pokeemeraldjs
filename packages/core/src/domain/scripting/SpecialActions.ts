@@ -82,6 +82,9 @@ export const SPECIAL_ACTIONS = [
   // ---- fundido de la música del mapa (Script_FadeOutMapMusic) y efecto de los orbes (DoOrbEffect: VAR_RESULT 0 rojo a
   // la izquierda, 1 azul a la derecha, 2 rojo y 3 azul en el centro; FadeOutOrbEffect)
   'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out',
+  // ---- la cámara como objeto (SpawnCameraObject / RemoveCameraObject), la casilla del jugador en VAR_0x8004/5
+  // (StorePlayerCoordsInVars) y el combate contra un legendario (BattleSetup_StartLegendaryBattle)
+  'camera.spawn', 'camera.remove', 'player.store_coords', 'battle.legendary',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];
