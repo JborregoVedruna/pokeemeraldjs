@@ -5,7 +5,7 @@ import type { PlayerState } from '../../domain/player/PlayerState';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { activeShowIndex, addTvShow, tvShowPages, type TvShow } from '../../domain/tv/TvShow';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
-import { rawText } from '../../shared/Texts';
+import { rawText, text } from '../../shared/Texts';
 import { wordText } from '../../domain/easychat/EasyChat';
 import type { MetatileChange } from '../../domain/world/WorldMap';
 import type { GameSession } from '../session/GameSession';
@@ -135,11 +135,14 @@ export class TvService {
     const config = await this.gameConfig();
     const species = await this.repository.getAllSpecies().catch(() => new Map());
     const easyChat = await this.repository.getEasyChat().catch(() => null);
+    const moves = await this.repository.getAllMoves().catch(() => new Map());
     const ctx = {
       groups: scripts.textGroups ?? {},
       speciesName: (id: string) => (species.get(id as never) as { name?: string } | undefined)?.name ?? id.toUpperCase(),
       random: (n: number) => this.random.nextInt(Math.max(1, n)),
       word: (w: number) => (easyChat ? wordText(easyChat, w) : ''),
+      stdString: (n: number) => text(`gStdStrings_${n}`),
+      moveName: (id: string) => moves.get(id as never)?.name ?? id.toUpperCase(),
     };
     return tvShowPages(show, player, ctx).flatMap((page) => {
       if (page.text !== undefined) return [page.text];
@@ -183,7 +186,7 @@ export class TvService {
    */
   private async interviewBefore(player: PlayerState, config: GameConfig, temps: Readonly<Record<string, number>>): Promise<TvOutcome> {
     const kind = config.tv.showKinds?.[String(temps['VAR_0x8005'] ?? 0)] ?? '';
-    const words: Record<string, number> = { fan_club_letter: 6, recent_happenings: 6, pkmn_fan_club_opinions: 2, fan_club_special: 1 };
+    const words: Record<string, number> = { fan_club_letter: 6, recent_happenings: 6, pkmn_fan_club_opinions: 2, fan_club_special: 1, bravo_trainer_pokemon_profile: 2 };
     if (!kind || words[kind] === undefined) return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
     if (this.shows(player).some((s) => s.kind === kind && s.active)) return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
     this.session.player = player.with({ tv: { ...player.data.tv, shows: this.shows(player).filter((s) => s.kind !== kind) } });
@@ -207,6 +210,12 @@ export class TvService {
     const lead = this.leadMon(player);
     const data: Record<string, string | number> = { playerName: player.data.name, words: draft.words.join(',') };
     if (kind === 'fan_club_letter' || kind === 'pkmn_fan_club_opinions') data['species'] = String(lead?.speciesId ?? '');
+    if (kind === 'bravo_trainer_pokemon_profile') {
+      // InterviewAfter_BravoTrainerPokemonProfile: lo que dejó el concurso.
+      const c = this.session.contestInterview;
+      if (!c) return;
+      Object.assign(data, { species: c.species, nickname: c.nickname, category: c.category, rank: c.rank, move: c.move ?? '', place: c.place });
+    }
     if (kind === 'pkmn_fan_club_opinions') {
       data['nickname'] = lead?.nickname ?? '';
       data['questionAsked'] = temps['VAR_0x8007'] ?? 0;
@@ -265,6 +274,9 @@ export class TvService {
       case 'tv.interview_after':
         this.interviewAfter(player, config, temps);
         return none;
+      case 'tv.contest_category_string':
+        // SetContestCategoryStringVarForInterview: la categoría del concurso de la entrevista en STR_VAR_2.
+        return { ...none, strVars: { 1: text(`gStdStrings_${this.session.contestInterview?.category ?? 0}`) } };
       case 'tv.hide_fan_club_interviewer':
         // ShouldHideFanClubInterviewer: sin hueco, con el especial aún en antena o sin registros de combates por cable
         // (llegan con la FASE MULTIJUGADOR), el entrevistador no está.

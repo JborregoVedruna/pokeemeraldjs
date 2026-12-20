@@ -26,6 +26,10 @@ export interface TvShowContext {
   readonly random?: (n: number) => number;
   /** Una palabra del sistema de frases (CopyEasyChatWord). */
   readonly word?: (word: number) => string;
+  /** gStdStrings[n] (categorías y rangos de concurso…). */
+  readonly stdString?: (n: number) => string;
+  /** Nombre de un movimiento. */
+  readonly moveName?: (moveId: string) => string;
 }
 
 /** Las palabras de un programa (guardadas como "w0,w1,…"). */
@@ -102,6 +106,53 @@ const fanClubOpinionsShow = (show: TvShow, _player: PlayerState, ctx: TvShowCont
   ].filter((p) => p.label);
 };
 
+/**
+ * La dama de concursos (DoTVShowLilycoveContestLady): el concurso y, según cómo le fue (pokeblockState), si ganó, si
+ * perdió o si perdió de mala manera, con el mote de su Pokémon y quién le dio el mejor Pokécubo.
+ */
+const contestLadyShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): TvShowPage[] => {
+  const group = ctx.groups['sTVLilycoveContestLadyTextGroup'] ?? [];
+  const state = String(show.data['pokeblockState'] ?? 'bad');
+  const next = state === 'good' ? 1 : state === 'normal' ? 2 : 3;
+  const contest = String(show.data['contestName'] ?? '');
+  const nickname = String(show.data['nickname'] ?? '');
+  const player = next === 3 ? '' : String(show.data['playerName'] ?? '');
+  return [
+    { label: group[0] ?? '', strVars: [contest, '', ''] },
+    { label: group[next] ?? '', strVars: [contest, nickname, player] },
+  ].filter((p) => p.label);
+};
+
+/**
+ * El perfil de "Bravo Trainer" del concurso (DoTVShowBravoTrainerPokemonProfile): el jugador, la categoría y el rango;
+ * el Pokémon y su mote (si lo tiene); si ganó o en qué puesto quedó, con la primera palabra; la categoría con la
+ * segunda; el movimiento con el que actuó (si hubo) y la despedida.
+ */
+const bravoTrainerShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): TvShowPage[] => {
+  const group = ctx.groups['sTVBravoTrainerTextGroup'] ?? [];
+  const words = showWords(show);
+  const d = show.data;
+  const player = String(d['playerName'] ?? '');
+  const species = ctx.speciesName(String(d['species'] ?? ''));
+  const nickname = String(d['nickname'] ?? '');
+  const category = ctx.stdString?.(Number(d['category'] ?? 0)) ?? '';
+  const rank = ctx.stdString?.(5 + Number(d['rank'] ?? 0)) ?? '';
+  const place = Number(d['place'] ?? 3);
+  const move = String(d['move'] ?? '');
+  const word = (i: number): string => ctx.word?.(words[i] ?? EMPTY_WORD) ?? '';
+  const pages: TvShowPage[] = [];
+  const page = (i: number, vars: string[]): void => void pages.push({ label: group[i] ?? '', strVars: vars });
+  page(0, [player, category, rank]);
+  if (species === nickname) page(8, [species, category, rank]);
+  else page(1, [species, nickname, category]);
+  page(2, [player, nickname, category]);
+  page(place === 0 ? 3 : 4, [player, word(0), String(place + 1)]);
+  page(5, [player, category, word(1)]);
+  if (move) page(6, [species, ctx.moveName?.(move) ?? move, word(1)]);
+  page(7, [player, species, word(1)]);
+  return pages.filter((p) => p.label);
+};
+
 /** Huecos que caben en la tele (TV_SHOWS_COUNT - 1: el último es el de mezcla de registros). */
 export const TV_SHOW_SLOTS = 24;
 
@@ -145,6 +196,8 @@ export const TV_SHOW_SCRIPTS: Record<string, (show: TvShow, player: PlayerState,
   fan_club_letter: fanClubLetterShow,
   recent_happenings: recentHappeningsShow,
   pkmn_fan_club_opinions: fanClubOpinionsShow,
+  lilycove_contest_lady: contestLadyShow,
+  bravo_trainer_pokemon_profile: bravoTrainerShow,
 };
 
 export const tvShowPages = (show: TvShow, player: PlayerState, ctx: TvShowContext): readonly TvShowPage[] =>

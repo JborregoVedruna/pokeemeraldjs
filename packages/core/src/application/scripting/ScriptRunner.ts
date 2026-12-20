@@ -115,7 +115,7 @@ export class ScriptRunner {
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
-    this.lilycoveLady = new LilycoveLadyService(session, repository, presenter, random, (id) => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0);
+    this.lilycoveLady = new LilycoveLadyService(session, repository, presenter, random, (id) => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0, (id) => this.speciesNumbers.get(id) ?? 0);
     this.secretBases = new SecretBaseService(session, repository, presenter, audio, {
       warp: (mapId, warpId, x, y) => this.warp(mapId, warpId, x, y),
       showFieldMoveMon: async (slot) => {
@@ -1543,7 +1543,7 @@ export class ScriptRunner {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
         // Las pantallas (mochila, preguntas) cierran antes el mensaje.
-        if (messageOpen && /open_bag|show_question|get_answer|set_custom/.test(effect.action)) await this.presenter.closeMessage();
+        if (messageOpen && /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action)) await this.presenter.closeMessage();
         await this.load();
         const outcome = await this.lilycoveLady.run(effect.action, run.temps, run.selectedItem, effect.resultVar);
         const patched = (await this.engineReady()).patch(run, {
@@ -1551,7 +1551,7 @@ export class ScriptRunner {
           strVars: outcome.strVars,
           ...(outcome.selectedItem !== undefined ? { selectedItem: outcome.selectedItem } : {}),
         });
-        return { run: patched, pendingMoves: [], messageOpen: /open_bag|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
+        return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
       case 'field_special':
         return { ...same, run: await this.fieldSpecial(effect.action, run, opts.silent ?? false, effect.resultVar) };

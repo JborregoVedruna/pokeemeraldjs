@@ -56,6 +56,11 @@ export class GameSession {
   rotatingGates: { readonly mapId: string; orientations: number[] } | null = null;
   /** El programa de TV que se está grabando (InterviewBefore … InterviewAfter): su tipo y las palabras escritas. */
   interviewDraft: { readonly kind: string; words: number[] } | null = null;
+  /**
+   * Lo que el concurso deja para la entrevista de "Bravo Trainer" (BravoTrainerPokemonProfile_BeforeInterview1/2: el
+   * último movimiento, el puesto, la categoría, el rango y el Pokémon); null sin concurso reciente.
+   */
+  contestInterview: { readonly move: string | null; readonly place: number; readonly category: number; readonly rank: number; readonly species: string; readonly nickname: string } | null = null;
   /** Resultado del último combate (GetBattleOutcome). */
   lastBattleOutcome: string | null = null;
   /** OPCIONES > ESTILO DE COMBATE: CAMBIO pregunta si cambiar cuando el rival saca a otro; FIJO, no. */

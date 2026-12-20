@@ -9,14 +9,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
  * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
  */
 const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // Concursos, licuadora, Pokéblocks, cuadros del museo y la dama de Lilycove de concursos.
-  'FASE 20': [
-    'GetContestLadyCategory',
-    'GetContestLadyMonSpecies', 'HasPlayerGivenContestLadyPokeblock',
-    'OpenPokeblockCaseForContestLady', 'PutLilycoveContestLadyShowOnTheAir',
-    'Script_BufferContestLadyCategoryAndMonName', 'SetContestCategoryStringVarForInterview',
-    'SetContestLadyGivenPokeblock', 'ShouldContestLadyShowGoOnAir',
-    ],
   // Salón de la Fama en el PC, Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
     'AccessHallOfFamePC', 'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',

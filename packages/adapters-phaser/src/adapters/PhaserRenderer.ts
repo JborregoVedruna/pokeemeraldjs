@@ -134,8 +134,8 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** OpenPokeblockCaseOnFeeder: el estuche en modo comedero. */
-  choosePokeblock(_pokeblocks?: readonly unknown[]): Promise<number> {
-    return choosePokeblock(this.game, 'feeder');
+  choosePokeblock(_pokeblocks?: readonly unknown[], mode: 'feeder' | 'lady' = 'feeder'): Promise<number> {
+    return choosePokeblock(this.game, mode);
   }
 
   /** Elegir la mitad del equipo (combates con pareja). */

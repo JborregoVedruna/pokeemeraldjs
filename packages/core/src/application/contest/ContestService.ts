@@ -171,6 +171,14 @@ export class ContestService {
   finish(): void {
     if (!this.entry?.game) return;
     this.entry.standings = this.entry.game.finalStandings();
+    // BravoTrainerPokemonProfile_BeforeInterview1 (el último movimiento) y _2 (el puesto y el Pokémon).
+    const e = this.entry;
+    const player = e.contestants[PLAYER_INDEX];
+    const mon = this.session.requirePlayer().data.party[e.partyIndex];
+    this.session.contestInterview = {
+      move: e.game?.status[PLAYER_INDEX]?.prevMove ?? null, place: e.standings?.place[PLAYER_INDEX] ?? 3,
+      category: CONTEST_CATEGORIES.indexOf(e.category), rank: e.rank, species: String(mon?.speciesId ?? player?.species ?? ''), nickname: player?.nickname ?? '',
+    };
     void this.saveWinner('hall');
     void this.saveWinner('artist');
   }

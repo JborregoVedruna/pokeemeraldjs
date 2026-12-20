@@ -245,6 +245,8 @@ export interface GameConfig {
     readonly threshold: number;
     readonly favors: readonly { readonly request: string; readonly items: readonly string[]; readonly prize: string }[];
     readonly quiz: readonly { readonly question: readonly number[]; readonly answer: number; readonly prize: string }[];
+    /** La de concursos, por categoría (sContestLadyValues). */
+    readonly contest?: readonly { readonly monGfx: number; readonly species: string; readonly monName: string; readonly categoryName: string; readonly contestName: string }[];
   };
   /** Ascensor de los grandes almacenes (MoveElevator, ShowDeptStoreElevatorFloorSelect). */
   readonly elevator?: {
@@ -285,7 +287,7 @@ export interface GameConfig {
     /** TVSHOW_* por número (lo que llega en VAR_0x8005 a InterviewBefore / InterviewAfter). */
     readonly showKinds?: Readonly<Record<string, string>>;
     /** Pantallas de frases que escriben en la entrevista: EASY_CHAT_TYPE_INTERVIEW (4 palabras) y _FAN_CLUB (una). */
-    readonly interviewEasyChat?: { readonly interview: number; readonly fanClub: number };
+    readonly interviewEasyChat?: { readonly interview: number; readonly fanClub: number; readonly contest?: number };
     readonly playersHouse: GenderedText;
     readonly latiFlag: string;
     readonly movieFlag: string;

@@ -114,14 +114,16 @@ export class EasyChatFlow {
     // fans, de palabra en palabra (VAR_0x8006 dice cuál).
     const tvTypes = config.tv.interviewEasyChat;
     const draft = this.session.interviewDraft;
-    const tvInterview = !!tvTypes && !!draft && (type === tvTypes.interview || type === tvTypes.fanClub);
+    const tvInterview = !!tvTypes && !!draft && (type === tvTypes.interview || type === tvTypes.fanClub || type === tvTypes.contest);
+    // Una palabra cada vez (VAR_0x8006 dice cuál): el club de fans y la entrevista del concurso.
+    const oneWord = type === tvTypes?.fanClub || type === tvTypes?.contest;
     const known = type === types.profile || type === types.trendyPhrase || type === types.questionnaire || bard || interview || tvInterview;
     if (!screen || !known) return { temps: { VAR_RESULT: 0 }, strVars: {}, messageOpen: false };
     let player = this.session.requirePlayer();
     const saved = type === types.profile ? player.data.easyChat?.profile
       : type === types.questionnaire ? player.data.easyChat?.questionnaire
       : bard ? player.data.rotatingNpc?.lyrics ?? config.rotatingNpc.bardLyrics
-      : tvInterview && draft ? (type === tvTypes?.fanClub ? [draft.words[index] ?? EC_EMPTY_WORD] : draft.words)
+      : tvInterview && draft ? (oneWord ? [draft.words[index] ?? EC_EMPTY_WORD] : draft.words)
       : undefined;
     const initial = Array.from({ length: screen.words }, (_, i) => saved?.[i] ?? EC_EMPTY_WORD);
     const groups = availableGroups(data, config.easyChat, player, config.pokedex.nationalFlag);
@@ -131,7 +133,7 @@ export class EasyChatFlow {
     const temps: Record<string, number> = { VAR_RESULT: 1 };
     const strVars: Record<number, string> = {};
     if (tvInterview && draft) {
-      if (type === tvTypes?.fanClub) draft.words[index] = words[0] ?? EC_EMPTY_WORD;
+      if (oneWord) draft.words[index] = words[0] ?? EC_EMPTY_WORD;
       else words.forEach((w, i) => (draft.words[i] = w));
     } else if (interview) {
       // La frase de la entrevista (gabbyAndTyData.quote): una palabra.

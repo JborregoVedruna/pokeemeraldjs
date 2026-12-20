@@ -337,6 +337,7 @@ export const gameConfigExtractor: Extractor = {
         interviewEasyChat: {
           interview: Number(/#define\s+EASY_CHAT_TYPE_INTERVIEW\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 5),
           fanClub: Number(/#define\s+EASY_CHAT_TYPE_FAN_CLUB\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 7),
+          contest: Number(/#define\s+EASY_CHAT_TYPE_CONTEST_INTERVIEW\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 11),
         },
         playersHouse: { male: 'LittlerootTown_BrendansHouse_1F', female: 'LittlerootTown_MaysHouse_1F' },
         latiFlag: 'FLAG_SYS_TV_LATIAS_LATIOS',
@@ -528,7 +529,12 @@ export const gameConfigExtractor: Extractor = {
         const favors = [...(/sFavorLady\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').matchAll(/\.acceptedItems\s*=\s*(\w+),\s*\.prize\s*=\s*(ITEM_\w+)/g)].map((m, i) => ({
           request: `lilycove_lady.favor_${i}`, items: accepted(m[1] ?? ''), prize: item(m[2] ?? ''),
         }));
-        return { gfx, threshold: source.number('LILYCOVE_LADY_GIFT_THRESHOLD') || 5, favors, quiz };
+        // sContestLadyValues (por categoría): el gráfico y la especie de su Pokémon, su mote y el nombre de la categoría
+        // (lilycove_lady.contest_mon_<i>, lilycove_lady.contest_category_<i>) y el del concurso.
+        const contest = [...(/sContestLadyValues\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').matchAll(/\.monGfxId\s*=\s*(OBJ_EVENT_GFX_\w+),\s*\.monSpecies\s*=\s*SPECIES_(\w+),[\s\S]*?\.contestName\s*=\s*(\w+)/g)].map((m, i) => ({
+          monGfx: gfxIds.indexOf(m[1] ?? ''), species: (m[2] ?? '').toLowerCase(), monName: `lilycove_lady.contest_mon_${i}`, categoryName: `lilycove_lady.contest_category_${i}`, contestName: m[3] ?? '',
+        }));
+        return { gfx, threshold: source.number('LILYCOVE_LADY_GIFT_THRESHOLD') || 5, favors, quiz, contest };
       })(),
       // Ascensor (field_specials.c): la ventana "Now on:" (sWindowTemplate_ElevatorFloor), el viaje (sElevatorTripLength
       // vaivenes de la cámara cada 3 fotogramas) y las luces de la ventanilla (sElevatorLightCycles pasos cada 6).

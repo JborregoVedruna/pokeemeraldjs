@@ -57,6 +57,15 @@ export interface LilycoveLadyState {
     readonly playerTrainerId: number;
     readonly waitingForChallenger: boolean;
   };
+  /** La de concursos (LilycoveLadyContest): la categoría, los Pokécubos que le dieron y quién dio el de más brillo. */
+  readonly contest?: {
+    readonly givenPokeblock: boolean;
+    readonly playerName: string;
+    readonly numGoodPokeblocksGiven: number;
+    readonly numOtherPokeblocksGiven: number;
+    readonly maxSheen: number;
+    readonly category: number;
+  };
 }
 
 export interface PlayerStateData {

@@ -3,6 +3,7 @@ import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConf
 import { availableGroups, wordText, EC_EMPTY_WORD } from '../../domain/easychat/EasyChat';
 import { ItemId } from '../../domain/items/Item';
 import type { LilycoveLadyState, PlayerState } from '../../domain/player/PlayerState';
+import { addTvShow, type TvShow } from '../../domain/tv/TvShow';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
@@ -10,6 +11,7 @@ import type { IRendererPort } from '../ports/driven/IRendererPort';
 
 type Favor = NonNullable<LilycoveLadyState['favor']>;
 type Quiz = NonNullable<LilycoveLadyState['quiz']>;
+type Contest = NonNullable<LilycoveLadyState['contest']>;
 type LadyConfig = NonNullable<GameConfig['lilycoveLady']>;
 
 const QUIZ = 0;
@@ -39,7 +41,14 @@ export class LilycoveLadyService {
     private readonly random: IRandomPort,
     /** Número de un ITEM_* (para dejarlo en una variable). */
     private readonly itemNumber: (itemId: string) => number,
+    /** Número de especie (SPECIES_*) para playmoncry. */
+    private readonly speciesNumber: (speciesId: string) => number = () => 0,
   ) {}
+
+  /** ResetContestLadyContestData / InitLilycoveContestLady: una categoría al azar y sin Pokécubos. */
+  private newContest(): Contest {
+    return { givenPokeblock: false, playerName: '', numGoodPokeblocksGiven: 0, numOtherPokeblocksGiven: 0, maxSheen: 0, category: this.random.nextInt(65536) % 5 };
+  }
 
   private config: GameConfig | null = null;
 
@@ -81,7 +90,7 @@ export class LilycoveLadyService {
     const player = this.session.requirePlayer();
     if (player.data.lilycoveLady) return player.data.lilycoveLady;
     const id = ((player.data.trainerId & 0xffff) % 6) >> 1;
-    const lady: LilycoveLadyState = id === QUIZ ? { id, quiz: this.newQuiz(cfg) } : id === FAVOR ? { id, favor: this.newFavor(cfg) } : { id };
+    const lady: LilycoveLadyState = id === QUIZ ? { id, quiz: this.newQuiz(cfg) } : id === FAVOR ? { id, favor: this.newFavor(cfg) } : { id, contest: this.newContest() };
     this.save(lady);
     return lady;
   }
@@ -141,14 +150,62 @@ export class LilycoveLadyService {
     const player = this.session.requirePlayer();
     const favor = lady.favor ?? this.newFavor(cfg);
     const quiz = lady.quiz ?? this.newQuiz(cfg);
+    const contest = lady.contest ?? this.newContest();
     const chosen = selectedItem ? selectedItem.replace(/^ITEM_/, '').toLowerCase() : null;
     switch (action) {
       case 'lilycove_lady.id':
         return result(lady.id);
       case 'lilycove_lady.gfx': {
-        // SetLilycoveLadyGfx: el gráfico de la dama en VAR_OBJ_GFX_ID_0 (la de concursos lleva además su Pokémon: FASE 20).
-        this.session.player = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_0', cfg.gfx[lady.id] ?? 0);
+        // SetLilycoveLadyGfx: el gráfico de la dama en VAR_OBJ_GFX_ID_0 y, la de concursos, su Pokémon en el 1.
+        let p = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_0', cfg.gfx[lady.id] ?? 0);
+        if (lady.id === CONTEST) p = p.setVar('VAR_OBJ_GFX_ID_1', cfg.contest?.[contest.category]?.monGfx ?? 0);
+        this.session.player = p;
         return result(lady.id === CONTEST ? 1 : 0);
+      }
+      // ---- concursos (Pokécubos)
+      case 'lilycove_lady.contest_given':
+        return result(contest.givenPokeblock ? 1 : 0);
+      case 'lilycove_lady.contest_show_go_on_air':
+        return result(contest.numGoodPokeblocksGiven >= cfg.threshold || contest.numOtherPokeblocksGiven >= cfg.threshold ? 1 : 0);
+      case 'lilycove_lady.contest_category':
+        return result(contest.category);
+      case 'lilycove_lady.contest_buffer_names': {
+        // Script_BufferContestLadyCategoryAndMonName: la categoría en STR_VAR_2 y el mote en STR_VAR_1.
+        const values = cfg.contest?.[contest.category];
+        return out({}, { 0: values ? text(values.monName) : '', 1: values ? text(values.categoryName) : '' });
+      }
+      case 'lilycove_lady.contest_mon_species':
+        return out({ VAR_0x8005: this.speciesNumber(cfg.contest?.[contest.category]?.species ?? '') });
+      case 'lilycove_lady.contest_set_given':
+        this.save({ ...lady, contest: { ...contest, givenPokeblock: true } });
+        return out();
+      case 'lilycove_lady.contest_open_case': {
+        // OpenPokeblockCaseForContestLady + PokeblockAction_GiveToContestLady: el estuche en modo DAR; el Pokécubo sale
+        // del estuche, VAR_0x8004 = si era del sabor de su categoría y VAR_RESULT = su hueco (0xFFFF si no da ninguno).
+        const blocks = player.data.pokeblocks ?? [];
+        const index = (await this.presenter.choosePokeblock?.(blocks, 'lady')) ?? -1;
+        const block = blocks[index];
+        if (index < 0 || !block) return out({ VAR_RESULT: 0xffff });
+        const flavor = (['spicy', 'dry', 'sweet', 'bitter', 'sour'] as const)[contest.category] ?? 'spicy';
+        const sheen = block[flavor];
+        const good = sheen !== 0;
+        let next: Contest = good ? { ...contest, numGoodPokeblocksGiven: contest.numGoodPokeblocksGiven + 1 } : { ...contest, numOtherPokeblocksGiven: contest.numOtherPokeblocksGiven + 1 };
+        // ContestLadySavePlayerNameIfHighSheen.
+        if (good && contest.maxSheen <= sheen) next = { ...next, maxSheen: sheen, playerName: player.data.name };
+        this.session.player = this.session.requirePlayer().with({ lilycoveLady: { ...lady, contest: next }, pokeblocks: blocks.filter((_b, k) => k !== index) });
+        return out({ VAR_0x8004: good ? 1 : 0, VAR_RESULT: index });
+      }
+      case 'lilycove_lady.contest_show_on_air': {
+        // PutLilycoveContestLadyShowOnTheAir: quién dio el mejor Pokécubo, el mote, la categoría y cómo le fue.
+        const values = cfg.contest?.[contest.category];
+        const state = contest.numGoodPokeblocksGiven >= cfg.threshold ? 'good' : contest.numGoodPokeblocksGiven === 0 ? 'bad' : 'normal';
+        const show: TvShow = {
+          kind: 'lilycove_contest_lady', active: true,
+          data: { playerName: contest.playerName, nickname: values ? text(values.monName) : '', contestName: values ? text(values.contestName) : '', pokeblockState: state },
+        };
+        const current = this.session.requirePlayer();
+        this.session.player = current.with({ tv: { ...current.data.tv, shows: addTvShow(current.data.tv?.shows ?? [], show) } });
+        return out();
       }
       // ---- favores
       case 'lilycove_lady.favor_state':

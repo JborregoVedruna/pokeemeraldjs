@@ -361,8 +361,8 @@ export interface IScriptPresenterPort {
   hideContestMonPic?(): Promise<void>;
   /** La licuadora de bayas (berry_blender.c), de elegir la baya a "¿Otra baya?". */
   runBerryBlender?(controller: BerryBlenderController): Promise<void>;
-  /** Estuche de Pokécubos para elegir uno (FASE 20); -1 si se cierra sin elegir. */
-  choosePokeblock?(pokeblocks: readonly Pokeblock[]): Promise<number>;
+  /** Estuche de Pokécubos para elegir uno (FASE 20): el comedero del Safari o dárselo a la dama; -1 si se cierra sin elegir. */
+  choosePokeblock?(pokeblocks: readonly Pokeblock[], mode?: 'feeder' | 'lady'): Promise<number>;
   /**
    * Elegir la mitad del equipo para un combate con pareja (ChooseHalfPartyForBattle): hasta `max` Pokémon en orden;
    * devuelve sus índices o null si se cancela.

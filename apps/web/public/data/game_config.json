@@ -1540,7 +1540,8 @@
     },
     "interviewEasyChat": {
       "interview": 5,
-      "fanClub": 7
+      "fanClub": 7,
+      "contest": 11
     },
     "playersHouse": {
       "male": "LittlerootTown_BrendansHouse_1F",
@@ -3719,6 +3720,43 @@
         "answer": 1024,
         "prize": "premier_ball"
       }
+    ],
+    "contest": [
+      {
+        "monGfx": 98,
+        "species": "zigzagoon",
+        "monName": "lilycove_lady.contest_mon_0",
+        "categoryName": "lilycove_lady.contest_category_0",
+        "contestName": "gText_CoolnessContest"
+      },
+      {
+        "monGfx": 203,
+        "species": "skitty",
+        "monName": "lilycove_lady.contest_mon_1",
+        "categoryName": "lilycove_lady.contest_category_1",
+        "contestName": "gText_BeautyContest"
+      },
+      {
+        "monGfx": 220,
+        "species": "poochyena",
+        "monName": "lilycove_lady.contest_mon_2",
+        "categoryName": "lilycove_lady.contest_category_2",
+        "contestName": "gText_CutenessContest"
+      },
+      {
+        "monGfx": 204,
+        "species": "kecleon",
+        "monName": "lilycove_lady.contest_mon_3",
+        "categoryName": "lilycove_lady.contest_category_3",
+        "contestName": "gText_SmartnessContest"
+      },
+      {
+        "monGfx": 209,
+        "species": "pikachu",
+        "monName": "lilycove_lady.contest_mon_4",
+        "categoryName": "lilycove_lady.contest_category_4",
+        "contestName": "gText_ToughnessContest"
+      }
     ]
   },
   "elevator": {
@@ -4377,6 +4415,15 @@
       "QuizLadyPickNewQuestion": "lilycove_lady.quiz_pick_new",
       "ClearQuizLadyQuestionAndAnswer": "lilycove_lady.quiz_clear_question",
       "QuizLadySetCustomQuestion": "lilycove_lady.quiz_set_custom",
+      "HasPlayerGivenContestLadyPokeblock": "lilycove_lady.contest_given",
+      "ShouldContestLadyShowGoOnAir": "lilycove_lady.contest_show_go_on_air",
+      "GetContestLadyCategory": "lilycove_lady.contest_category",
+      "Script_BufferContestLadyCategoryAndMonName": "lilycove_lady.contest_buffer_names",
+      "GetContestLadyMonSpecies": "lilycove_lady.contest_mon_species",
+      "SetContestLadyGivenPokeblock": "lilycove_lady.contest_set_given",
+      "OpenPokeblockCaseForContestLady": "lilycove_lady.contest_open_case",
+      "PutLilycoveContestLadyShowOnTheAir": "lilycove_lady.contest_show_on_air",
+      "SetContestCategoryStringVarForInterview": "tv.contest_category_string",
       "QuizLadyTakePrizeForCustomQuiz": "lilycove_lady.quiz_take_prize",
       "QuizLadyRecordCustomQuizData": "lilycove_lady.quiz_record",
       "QuizLadySetWaitingForChallenger": "lilycove_lady.quiz_set_waiting",
