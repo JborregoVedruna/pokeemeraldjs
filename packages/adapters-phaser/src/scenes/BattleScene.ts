@@ -81,6 +81,21 @@ type ChosenAction = BattleAction | 'back' | null;
  * Los combatientes se identifican por lado y hueco ("player:0", "opponent:1"…), uno por lado en individuales
  * y dos en dobles.
  */
+/** El resumen del equipo de un lado (barra y bolas) mientras entra o sale. */
+interface PartySummary {
+  readonly bar: Phaser.GameObjects.Image;
+  readonly barLeft: number;
+  barX2: number;
+  readonly barStep: number;
+  barSpeed?: number;
+  readonly balls: { readonly image: Phaser.GameObjects.Image; readonly cx: number; x2: number; delay: number; speed: number; readonly empty: boolean; done: boolean }[];
+  readonly opponent: boolean;
+  leaving: boolean;
+  blend: number;
+  tick: number;
+  done: boolean;
+}
+
 export class BattleScene extends Phaser.Scene implements EventPlayable {
   private bus: IGameCommandBus | null = null;
   private catalog: BattleCatalog | null = null;
@@ -90,7 +105,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Fotos de los entrenadores rivales: visibles al empezar y al final, fuera mientras combaten sus Pokémon. */
   private trainerSprites: Phaser.GameObjects.Image[] = [];
   /** Bolas del equipo rival que se ven al principio de un combate de entrenador. */
-  private partyBalls: Phaser.GameObjects.GameObject[] = [];
+  /** El resumen del equipo de cada lado al empezar (CreatePartyStatusSummarySprites): la barra y sus 6 bolas. */
+  private partySummaries = new Map<SideId, PartySummary>();
   private readonly huds = new Map<string, BattleHud>();
   /** Zona Safari: el recuadro de las Safari Balls en vez del del Pokémon del jugador. */
   private safariHud: SafariHud | null = null;
@@ -136,7 +152,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     bindKeys(this, onButton);
     const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
     const stopPad = pad?.onPress(onButton);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => stopPad?.());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopPad?.();
+      this.clearPartyBalls();
+    });
     this.input.on('pointerdown', () => {
       if (!this.windows?.isChoosing && !this.buttonHook) this.advance?.();
     });
@@ -158,6 +177,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.load.image(`battle:${name}`, `battle/${name}.png`);
         pending++;
       }
+    // Las bolas del resumen del equipo (llena, vacía, con estado, debilitado).
+    if (!this.textures.exists('battle:ball_display')) {
+      this.load.spritesheet('battle:ball_display', 'battle/ball_display.png', { frameWidth: 8, frameHeight: 8 });
+      pending++;
+    }
     if (pending > 0)
       await new Promise<void>((resolve) => {
         this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
@@ -214,6 +238,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await this.setEnvironment(context.environment ?? 'plain');
     this.windows?.setMessage('');
     this.clearTrainer();
+    this.clearPartyBalls();
     await this.loadSprites(state);
     if (state.kind === 'trainer' && state.sides.opponent.trainer) {
       this.trainerSprites = this.trainerPics(state).map(({ key, x }) => {
@@ -247,23 +272,147 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return `trainer:${path}`;
   }
 
-  /** Una bola por Pokémon del rival (gris si está debilitado), como en el original. */
+  /**
+   * CreatePartyStatusSummarySprites (battle_interface.c) en combates de entrenador individuales: la barra (cuatro trozos
+   * de 32×8; la del rival, en espejo) entra 5 px por fotograma y cada bola, tras su espera, con aceleración (+56/16 por
+   * fotograma) y su sonido (SE_BALL_TRAY_BALL, o SE_BALL_TRAY_EXIT si es un hueco vacío). Fotogramas de la bola: llena,
+   * vacía, con estado y debilitado. El rival llena las bolas desde la derecha; el jugador, desde la izquierda.
+   */
   private showPartyBalls(state: BattleState): void {
-    const party = state.sides.opponent.party;
-    party.forEach((p, i) => {
-      const ball = this.add
-        .circle(16 + i * 11, 30, 4, p.currentHp > 0 ? 0xe63946 : 0x8d99ae)
-        .setStrokeStyle(1, 0x1d1d2b)
-        .setDepth(DEPTH.ui - 1);
-      this.partyBalls.push(ball);
+    if (!this.textures.exists('battle:ball_status_bar') || !this.textures.exists('battle:ball_display')) return;
+    for (const side of ['opponent', 'player'] as const) {
+      const opponent = side === 'opponent';
+      const party = state.sides[side].party;
+      const frames = Array.from({ length: 6 }, () => 1);
+      const empty = Array.from({ length: 6 }, () => true);
+      const frameOf = (m: PokemonData): number => (m.currentHp <= 0 ? 3 : m.status ? 2 : 0);
+      const mons = party.filter((m) => !m.isEgg);
+      mons.slice(0, 6).forEach((m, n) => {
+        const index = opponent ? 5 - n : n;
+        frames[index] = frameOf(m);
+        empty[index] = false;
+      });
+      // La barra: x de la plantilla (104 o 136) ∓ 96 y su desplazamiento de entrada (-100 / +100).
+      // bar_Y: el rival a 40 en individuales y 32 en dobles; el jugador, a 96.
+      const barY = opponent ? (state.format === 'double' ? 32 : 40) : 96;
+      const bar = this.add.image(0, barY - 4, 'battle:ball_status_bar').setOrigin(0).setFlipX(opponent).setDepth(DEPTH.ui - 2);
+      const barLeft = opponent ? 8 - 32 : 232 - 96;
+      const balls = frames.map((frame, i) => {
+        const cx = opponent ? 104 - (10 * (5 - i) + 24) : 136 + 10 * i + 24;
+        return {
+          image: this.add.image(cx, barY - 4, 'battle:ball_display', frame).setDepth(DEPTH.ui - 1),
+          cx,
+          x2: opponent ? -120 : 120,
+          delay: opponent ? (6 - i) * 7 + 10 : i * 7 + 10,
+          speed: 0,
+          empty: empty[i] ?? true,
+          done: false,
+        };
+      });
+      const summary: PartySummary = { bar, barLeft, barX2: opponent ? -100 : 100, barStep: opponent ? 5 : -5, balls, opponent, leaving: false, blend: 16, tick: 0, done: false };
+      for (const b of balls) b.image.setX(b.cx + b.x2);
+      bar.setX(barLeft + summary.barX2);
+      this.partySummaries.set(side, summary);
+    }
+    this.runPartySummaries();
+  }
+
+  /** Mueve las barras y bolas que están entrando o saliendo, fotograma a fotograma. */
+  private runPartySummaries(): void {
+    if (this.partySummaryLoop) return;
+    const frameMs = 1000 / 60;
+    let acc = 0;
+    const step = (s: PartySummary): void => {
+      const pan = s.opponent ? 'opponent' : 'player';
+      if (!s.leaving) {
+        // SpriteCB_StatusSummaryBar_Enter / SpriteCB_StatusSummaryBalls_Enter.
+        if (s.barX2 !== 0) s.barX2 += s.barStep;
+        for (const b of s.balls) {
+          if (b.done) continue;
+          if (b.delay > 0) {
+            b.delay--;
+            continue;
+          }
+          const v = b.speed + 56;
+          b.speed = v & 0xfff0;
+          b.x2 = s.opponent ? Math.min(0, b.x2 + (v >> 4)) : Math.max(0, b.x2 - (v >> 4));
+          if (b.x2 === 0) {
+            b.done = true;
+            void pan;
+            this.audio()?.playSound(b.empty ? 'se_ball_tray_exit' : 'se_ball_tray_ball');
+          }
+        }
+      } else {
+        // Task_HidePartyStatusSummary_BattleStart_1/2: se funden (16 → 0, uno cada dos fotogramas) mientras se van.
+        if (s.tick++ % 2 === 0) s.blend--;
+        s.barSpeed = (s.barSpeed ?? 0) + 32;
+        s.barX2 += (s.barStep > 0 ? -1 : 1) * (s.barSpeed >> 4);
+        s.barSpeed &= 0xf;
+        for (const b of s.balls) {
+          if (b.delay > 0) {
+            b.delay--;
+            continue;
+          }
+          const v = b.speed + 56;
+          b.speed = v & 0xfff0;
+          b.x2 += (s.opponent ? 1 : -1) * (v >> 4);
+        }
+        const alpha = Math.max(0, s.blend) / 16;
+        s.bar.setAlpha(alpha);
+        for (const b of s.balls) b.image.setAlpha(alpha);
+        if (s.blend < -1) {
+          s.done = true;
+          s.bar.destroy();
+          for (const b of s.balls) b.image.destroy();
+        }
+      }
+      if (!s.done) {
+        s.bar.setX(s.barLeft + s.barX2);
+        for (const b of s.balls) b.image.setX(b.cx + b.x2);
+      }
+    };
+    const onUpdate = (_t: number, delta: number): void => {
+      acc += delta;
+      while (acc >= frameMs) {
+        acc -= frameMs;
+        for (const [side, s] of this.partySummaries) {
+          step(s);
+          if (s.done) this.partySummaries.delete(side);
+        }
+      }
+      if (this.partySummaries.size === 0) {
+        this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
+        this.partySummaryLoop = null;
+      }
+    };
+    this.partySummaryLoop = onUpdate;
+    this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+  }
+
+  private partySummaryLoop: ((t: number, d: number) => void) | null = null;
+
+  /** Task_HidePartyStatusSummary al sacar el primer Pokémon de ese lado: las bolas salen (la más cercana al centro primero). */
+  private hidePartyBalls(side: SideId): void {
+    const s = this.partySummaries.get(side);
+    if (!s || s.leaving) return;
+    s.leaving = true;
+    s.balls.forEach((b, i) => {
+      b.delay = 7 * (s.opponent ? 5 - i : i);
+      b.speed = 0;
     });
+  }
+
+  private clearPartyBalls(): void {
+    for (const s of this.partySummaries.values()) {
+      s.bar.destroy();
+      for (const b of s.balls) b.image.destroy();
+    }
+    this.partySummaries.clear();
   }
 
   private clearTrainer(): void {
     for (const t of this.trainerSprites) t.destroy();
     this.trainerSprites = [];
-    for (const b of this.partyBalls) b.destroy();
-    this.partyBalls = [];
   }
 
   /** El entrenador vuelve a escena (al perder, para su frase de derrota). */
@@ -943,6 +1092,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         : partner
           ? tr('battle.go_two_pokemon', { pokemon1: this.nameOfMon(mon), pokemon2: this.nameOfMon(partner) })
           : tr('battle.go_pokemon', { pokemon: this.nameOfMon(mon) });
+      this.hidePartyBalls('player');
       await this.say(text);
       await Promise.all(pair.map(([r, m]) => this.appear(r, m)));
     } else {
@@ -954,8 +1104,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         const names = { ...this.trainerFullParams(), pokemon: this.nameOfMon(mon), pokemon1: this.nameOfMon(mon), pokemon2: partner ? this.nameOfMon(partner) : '' };
         // Dos entrenadores: cada uno saca el suyo (sText_TwoTrainersSentPkmn); uno: "X sacó a A y B".
         await this.say(battleMessage(partner ? (state?.sides.opponent.trainerB ? 'two_trainers_sent_out' : 'trainer_sent_out_two') : 'trainer_sent_out', names, 'trainer'));
-        for (const b of this.partyBalls) b.destroy();
-        this.partyBalls = [];
+        this.hidePartyBalls('opponent');
         await Promise.all(this.trainerSprites.map((image) => this.tween({ targets: image, x: image.x + 140, duration: 350, ease: 'Quad.easeIn' })));
         this.clearTrainer();
         for (const s of sprites) s.setVisible(true);

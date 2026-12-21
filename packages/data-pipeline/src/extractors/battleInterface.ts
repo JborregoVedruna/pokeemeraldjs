@@ -93,14 +93,33 @@ export const battleInterfaceExtractor: Extractor = {
       drawMap(img, textTiles, textMap, 32, [top, top + 20], 30, (p, px) => textPal[p * 16 + px] ?? null);
       save(`${name}.png`, img);
     }
-    save('cursor.png', (() => {
+    // El cursor: casillas 1 y 2 del cuadro. MoveSelectionCreateCursorAt / ActionSelectionCreateCursorAt las copian
+    // con CopyToBgTilemapBufferRect_ChangePalette(..., 0x11): con 17, CopyTileMapEntry deja la entrada tal cual (sin
+    // bits de paleta), así que se dibujan con la paleta 0 (textbox_0), no con la 1.
+    const cursor = (pal: readonly Rgb[]): RgbaImage => {
       const img = blank(8, 16);
-      const a = tileStrip(textTiles, 1, 1, (px) => (px ? textPal[16 + px] ?? null : null));
-      const b = tileStrip(textTiles, 2, 1, (px) => (px ? textPal[16 + px] ?? null : null));
+      const a = tileStrip(textTiles, 1, 1, (px) => (px ? pal[px] ?? null : null));
+      const b = tileStrip(textTiles, 2, 1, (px) => (px ? pal[px] ?? null : null));
       img.rgba.set(a.rgba, 0);
       img.rgba.set(b.rgba, 8 * 8 * 4);
       return img;
-    })());
+    };
+    save('cursor.png', cursor(textPal.slice(0, 16)));
+
+    // Resumen del equipo al empezar (CreatePartyStatusSummarySprites): la barra (4 trozos de 32×8 en una tira) con su
+    // paleta y las bolas (ball_display: llena, vacía, con estado y debilitado, de 8×8) con la suya.
+    for (const name of ['ball_status_bar', 'ball_display']) {
+      const s = indexed(ui(`${name}.png`));
+      const pal = loadPalette(ui(`${name}.png`));
+      const img = blank(s.width, s.height);
+      for (let i = 0; i < s.width * s.height; i++) {
+        const px = (s.pixels[i] ?? 0) & 0xf;
+        if (!px) continue;
+        const c = pal[px] ?? [0, 0, 0];
+        img.rgba.set([c[0], c[1], c[2], 255], i * 4);
+      }
+      save(`${name}.png`, img);
+    }
 
     // Recuadros: paleta de ball_status_bar (TAG_HEALTHBOX_PAL); la imagen ya está en su forma (-mwidth 8).
     const hbPal = loadPalette(ui('ball_status_bar.png'));

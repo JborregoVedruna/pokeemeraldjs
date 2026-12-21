@@ -61,5 +61,12 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `21n-sootopolis-seedot-house` | Arrecípolis, casa de los hermanos de Seedot y Lotad, delante del de Seedot (FASE 21): el concurso de tamaño. | Plubio (AGUA): swampert, golem, starmie |
 | `21o-fortree-bridge` | Fortree, sobre un puente de tablas (FASE 21, de la FASE 18): bajan al pisarlas. | Plubio (AGUA): swampert, golem, starmie |
 | `21p-mossdeep-game-corner` | Casino de Mossdeep, delante del cartel de récords de Pokémon Salto (a la izquierda, el de Dodrio Bayas). | Plubio (AGUA): swampert, golem, starmie |
+| `21q-gym-juan-leader` | Gimnasio de Arrecípolis, delante de Plubio (tras el hielo). | Plubio (AGUA): swampert, golem, starmie |
+| `21r-route119-waterfall` | Ruta 119 surfeando al pie de la cascada, con 8 medallas y Starmie con Cascada. | Plubio (AGUA): swampert, golem, starmie |
+| `21s-underwater-seaweed` | Bajo el agua de la Ruta 126, sobre las algas (encuentros submarinos). | Plubio (AGUA): swampert, golem, starmie |
+| `21t-space-center-steven` | Centro Espacial 2F, al lado de Máximo con el Team Magma dentro: combate doble con él contra Maxie y Tabitha. | Plubio (AGUA): swampert, golem, starmie |
+| `21u-stevens-house-dive` | Casa de Máximo al entrar (VAR_STEVENS_HOUSE_STATE = 1): Máximo da la MO Buceo. | Plubio (AGUA): swampert, golem, starmie |
+| `21v-stevens-house-beldum` | Casa de Máximo tras el juego, delante de la Poké Ball de Beldum. | Plubio (AGUA): swampert, golem, starmie |
+| `21w-cave-of-origin-wallace` | Cueva Abisal B1F, delante de Plubio durante la crisis de Arrecípolis. | Plubio (AGUA): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

@@ -142,6 +142,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private viewBounds = { x: 0, y: 0, width: 0, height: 0 };
   private gender: 'male' | 'female' = 'male';
   private surfing = false;
+  /** Buceando (PLAYER_AVATAR_STATE_UNDERWATER): el sprite del jugador sobre el Pokémon, que sube y baja. */
+  private underwater = false;
+  private underwaterBob = { y: 0, step: 1, timer: 0 };
   /** Escena automática en curso (camión): el jugador no tiene el control. */
   private cutscene = false;
 
@@ -191,6 +194,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
     this.weather?.update(delta);
     this.updateShadows();
+    this.updateUnderwaterBob(delta);
     this.sinceTick += delta;
     if (this.sinceTick >= WORLD_TICK_MS) {
       this.sinceTick = 0;
@@ -242,6 +246,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     for (const event of map.data.events) {
       if (isObjectVisible(event, state)) this.addMapObject(event);
     }
+    this.underwater = state.data.movementMode === 'underwater';
+    this.underwaterBob = { y: 0, step: 1, timer: 0 };
     this.setSurfing(state.data.movementMode === 'surf');
     this.setBike(state.data.movementMode === 'mach_bike' || state.data.movementMode === 'acro_bike' ? state.data.movementMode : null);
     this.placePlayer(state.position.toJSON(), state.facing);
@@ -719,20 +725,25 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       n.setX(x0 + width * 8 - n.width);
     }
     try {
-      await new Promise<void>((resolve) => {
-        const dialog = this.dialog;
-        if (!dialog) return resolve();
-        dialog.capture = (button) => {
-          if (button === 'a' || button === 'b') {
-            dialog.capture = null;
-            resolve();
-          }
-          return true;
-        };
-      });
+      await this.waitAOrB();
     } finally {
       for (const o of objects) o.destroy();
     }
+  }
+
+  /** Espera A o B sin cuadro de diálogo (las ventanas propias: récords, el texto tras perder…). */
+  private waitAOrB(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      const dialog = this.dialog;
+      if (!dialog) return resolve();
+      dialog.capture = (button) => {
+        if (button === 'a' || button === 'b') {
+          dialog.capture = null;
+          resolve();
+        }
+        return true;
+      };
+    });
   }
 
   /** ShowContestEntryMonPic: el Pokémon en su ventana (10,3 de 8×8 casillas), con su grito. */
@@ -1214,6 +1225,31 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
   }
 
+  /**
+   * SpriteCB_UnderwaterSurfBlob (field_effect_helpers.c): bajo el agua el jugador sube y baja 1 px cada 4 fotogramas y
+   * cambia de sentido cada 16 (el y2 del sprite; aquí, moviendo su origen para no tocar los pasos).
+   */
+  private underwaterBobAcc = 0;
+  private updateUnderwaterBob(delta: number): void {
+    if (!this.player) return;
+    if (!this.underwater) {
+      if (this.underwaterBob.y !== 0) {
+        this.underwaterBob.y = 0;
+        this.player.setOrigin(0.5, 1);
+      }
+      return;
+    }
+    this.underwaterBobAcc += delta;
+    const frameMs = 1000 / 60;
+    while (this.underwaterBobAcc >= frameMs) {
+      this.underwaterBobAcc -= frameMs;
+      const b = this.underwaterBob;
+      if ((b.timer++ & 3) === 0) b.y += b.step;
+      if ((b.timer & 15) === 0) b.step = -b.step;
+    }
+    this.player.setOrigin(0.5, 1 - this.underwaterBob.y / this.player.height);
+  }
+
   /** El clima del mapa (para los que quitan las sombras: niebla diagonal y burbujas bajo el agua). */
   private weatherName = 'none';
   /** La sombra de cada objeto del mapa y del jugador. */
@@ -1236,7 +1272,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
    */
   private updateShadows(): void {
     const map = this.shownMap;
-    const enabled = !!map && map.data.mapType !== 'underground' && this.weatherName !== 'fog_diagonal' && this.weatherName !== 'underwater_bubbles';
+    // Bajo el agua no hay sombras (MetatileBehavior_IsSurfableWaterOrUnderwater).
+    const enabled = !!map && map.data.mapType !== 'underground' && map.data.mapType !== 'underwater' && this.weatherName !== 'fog_diagonal' && this.weatherName !== 'underwater_bubbles';
     const actors: [Phaser.GameObjects.GameObject & { x: number; y: number; depth: number; visible: boolean; active: boolean }, string | undefined][] = [];
     for (const a of this.mapObjects.values()) actors.push([a as never, (a as Phaser.GameObjects.Sprite).getData?.('shadow') as string | undefined]);
     if (this.player) {
@@ -1309,7 +1346,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.whiteoutOverlay.push(this.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x000000).setOrigin(0).setScrollFactor(0).setDepth(depth));
     for (const page of pages) {
       const text = new GbaText(this, 2, 5 * 8 + 8, page, { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 1);
-      await this.waitForButton();
+      await this.waitAOrB();
       text.destroy();
     }
   }
@@ -1900,7 +1937,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   private playerLook(running: boolean): boolean {
     const set = this.chars?.player[this.gender];
     if (!set || !this.player) return false;
-    const id = this.surfing ? set['surfing'] : this.bikeMode ? set[this.bikeMode] : running ? set['running'] : set['normal'];
+    const id = this.underwater ? set['underwater'] : this.surfing ? set['surfing'] : this.bikeMode ? set[this.bikeMode] : running ? set['running'] : set['normal'];
     if (!id || !this.textures.exists(charTexture(id))) return false;
     const key = charTexture(id);
     if (this.player.texture.key !== key) this.player.setTexture(key, Number(this.player.frame.name) || 0);

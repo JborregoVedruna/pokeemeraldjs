@@ -25,7 +25,7 @@ const ENGINE_SONGS = [
   // Licuadora de bayas (berry_blender.c): la música, el motor, los aciertos, las bayas que caen y el aterrizaje.
   'se_contest_heart', 'se_contest_icon_change', 'se_contest_icon_clear', 'mus_contest_results',
   'se_contest_curtain_fall', 'se_contest_curtain_rise', 'se_exp_max', 'se_contest_condition_lose',
-  'mus_cycling', 'se_berry_blender', 'se_ice_stairs', 'se_success', 'se_ball_tray_exit', 'se_fall', 'se_truck_door',
+  'mus_cycling', 'se_berry_blender', 'se_ice_stairs', 'se_success', 'se_ball_tray_exit', 'se_ball_tray_ball', 'se_fall', 'se_truck_door',
   // Zona Safari: lanzar un Pokécubo (gBattleAnimGeneral_PokeblockThrow).
   'se_m_jump_kick', 'se_m_tail_whip',
   // Escena de Rayquaza (rayquaza_scene.c): lluvia, truenos, la música de Rayquaza, la carga, el remolino, el grito.

@@ -1470,7 +1470,9 @@ export class ScriptEngine {
         case 'multi_2_vs_1': {
           const two = cmd.op === 'multi_2_vs_2';
           const textOf = (arg: ScriptArg | undefined): readonly string[] | null => (typeof arg === 'string' && arg !== 'NULL' && arg !== '0' ? text(arg) : null);
-          const partner = String(two ? cmd.args[4] : cmd.args[2]);
+          // PARTNER_* llega como número (es un #define): se vuelve a su nombre, que es la clave de battle_partners.json.
+          const partnerArg = two ? cmd.args[4] : cmd.args[2];
+          const partner = typeof partnerArg === 'number' ? this.constantName('PARTNER_', partnerArg) ?? String(partnerArg) : String(partnerArg);
           return finish({
             kind: 'trainer_battle', trainer: String(a0), intro: null, defeat: textOf(a1), after: { kind: 'result' }, facePlayer: false, double: true, partner,
             ...(two ? { trainerB: String(a2), defeatB: textOf(cmd.args[3]) } : {}),

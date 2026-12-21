@@ -1207,6 +1207,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Casino de Mossdeep** (añadido el 2026-12-21): sus dos plantas, los carteles de récords de Pokémon Salto y Dodrio
   Bayas (`specials.recordBoards`) y el anciano, que sin adaptador inalámbrico lo dice. Partida
   `21p-mossdeep-game-corner`. Arreglado de paso que los menús `multichoice` no salían desde la tanda 7.
+- **Pruebas en el navegador (2026-12-21)**: intro de RHH, tinte por hora, sombras, ficha, aviso del Repelente, derrota
+  de la Gen 4+, Plubio, Cascada y bucear. Arreglados de paso: `compare` de un argumento, el cursor de movimientos (fondo
+  oscuro), el resumen del equipo al empezar (barra y bolas del original), el sprite bajo el agua y el compañero de los
+  combates `multi_2_vs_*`. **Falta** probar: Centro Espacial con Máximo, casa de Máximo, Cueva Abisal y algas.
 - **Ruta 115 y Guarida Magma** (huecos de fases anteriores, hechos el 2026-12-21): la ruta al norte de Rustboro y las siete
   salas de la guarida, con la entrada que abre el Emblema Magma y la escena de Maxie y Groudon. Partidas `04e-route115`,
   `18e-jagged-pass-hideout` y `18f-magma-hideout-4f`.

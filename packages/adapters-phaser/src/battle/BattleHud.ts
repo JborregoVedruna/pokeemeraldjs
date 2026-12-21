@@ -21,7 +21,7 @@ export const BATTLE_IMAGES = [
   'healthbox_doubles_player', 'healthbox_doubles_opponent',
   'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'exp_empty', 'exp_full',
   'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
-  'substitute_front', 'substitute_back', 'ability_pop_up',
+  'substitute_front', 'substitute_back', 'ability_pop_up', 'ball_status_bar',
 ] as const;
 
 const HP_WIDTH = 48;

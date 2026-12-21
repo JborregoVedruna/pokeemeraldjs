@@ -229,6 +229,9 @@ export const scriptsExtractor: Extractor = {
         }
       }
     }
+    // Los compañeros de combate (PARTNER_*, battle_partner.h): multi_2_vs_* recibe su número y el motor busca por nombre
+    // en battle_partners.json.
+    for (const m of source.read('include/constants/battle_partner.h').matchAll(/^#define (PARTNER_\w+)\s+(\d+)/gm)) constants[m[1] ?? ''] = Number(m[2]);
     // Los premios de la lotería los pone el motor en VAR_0x8005 (PickLotteryCornerTicket) y el script los da por número.
     for (const m of (/sLotteryPrizes\[\]\s*=\s*\{([^}]*)\}/.exec(source.read('src/lottery_corner.c'))?.[1] ?? '').matchAll(/ITEM_\w+/g)) {
       const n = known.get(m[0]);
