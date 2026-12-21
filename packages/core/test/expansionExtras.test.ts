@@ -95,3 +95,17 @@ describe('carteles de récords de minijuegos (specials.recordBoards)', () => {
     expect(step.effect).toEqual({ kind: 'records_board', board: 'ShowTestRecords' });
   });
 });
+
+describe('compare y goto_if_* de un argumento (la forma antigua)', () => {
+  it('el goto_if_eq usa el resultado del compare anterior', () => {
+    const DATA = {
+      labels: {
+        Test_Compare: { kind: 'script', commands: [{ op: 'setvar', args: ['VAR_0x8009', 114] }, { op: 'compare', args: ['VAR_0x8009', 114] }, { op: 'goto_if_eq', args: ['Test_Equal'] }, { op: 'setvar', args: ['VAR_RESULT', 1] }, { op: 'end', args: [] }] },
+        Test_Equal: { kind: 'script', commands: [{ op: 'setvar', args: ['VAR_RESULT', 2] }, { op: 'end', args: [] }] },
+      },
+    } as unknown as ScriptData;
+    const engine = new ScriptEngine(DATA, TEST_BASE_CONFIG);
+    const step = engine.next(engine.start('Test_Compare', null), { player: player(), speciesName: (s: string) => s });
+    expect(step.run.temps['VAR_RESULT']).toBe(2);
+  });
+});

@@ -375,6 +375,9 @@ const MAX_INSTRUCTIONS = 10_000;
  * no espera. Ejecuta comandos de control (flags, variables, saltos…) y se detiene
  * en cada efecto que necesita a la aplicación (mensajes, movimientos, warps…).
  */
+/** Temporal donde `compare` deja su resultado (gComparisonResult). */
+const COMPARISON_RESULT = 'COMPARISON_RESULT';
+
 export class ScriptEngine {
   constructor(
     private readonly data: ScriptData,
@@ -564,9 +567,23 @@ export class ScriptEngine {
       frame.pc++;
       const [a0, a1, a2] = cmd.args;
 
+      // compare (compare_var_to_value / _var): guarda el resultado (gComparisonResult: 0 menor, 1 igual, 2 mayor) para
+      // los goto_if_* / call_if_* de un solo argumento que vienen detrás (la forma antigua, sin trycompare).
+      if (cmd.op === 'compare') {
+        const a = value(a0);
+        const b = value(a1);
+        temps[COMPARISON_RESULT] = a < b ? 0 : a === b ? 1 : 2;
+        continue;
+      }
       const cond = /^(goto|call)_if_(eq|ne|lt|le|gt|ge|set|unset)$/.exec(cmd.op);
       if (cond) {
         const [, kind, op = ''] = cond;
+        if (op !== 'set' && op !== 'unset' && cmd.args.length === 1) {
+          const r = temps[COMPARISON_RESULT] ?? 1;
+          const ok = { eq: r === 1, ne: r !== 1, lt: r === 0, le: r !== 2, gt: r === 2, ge: r !== 0 }[op] ?? false;
+          if (ok) jump(a0, kind === 'call');
+          continue;
+        }
         const ok = op === 'set' ? flag(a0) : op === 'unset' ? !flag(a0) : compare(op, value(a0), value(a1));
         if (ok) jump(op === 'set' || op === 'unset' ? a1 : a2, kind === 'call');
         continue;
