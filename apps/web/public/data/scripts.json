@@ -104732,6 +104732,1117 @@
         }
       ]
     },
+    "MagmaHideout_4F_EventScript_Maxie": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "playbgm",
+          "args": [
+            "MUS_ENCOUNTER_MAGMA",
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_MaxieAwakenGroudon",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "delay",
+          "args": [
+            20
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            1
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_M_DETECT"
+          ]
+        },
+        {
+          "op": "dofieldeffectsparkle",
+          "args": [
+            18,
+            42,
+            0
+          ]
+        },
+        {
+          "op": "waitfieldeffect",
+          "args": [
+            "FLDEFF_SPARKLE"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            1
+          ]
+        },
+        {
+          "op": "playfanfare",
+          "args": [
+            "MUS_AWAKEN_LEGEND"
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_ORB"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "DoOrbEffect"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_PLAYER",
+            "Common_Movement_WalkInPlaceFasterUp"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            150
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GROUDON_SLEEPING"
+          ]
+        },
+        {
+          "op": "addobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GROUDON"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "delay",
+          "args": [
+            60
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GROUDON",
+            "MagmaHideout_4F_Movement_GroudonApproach"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "FadeOutOrbEffect"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            1
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            8
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8007",
+            5
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShakeCamera"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GROUDON",
+            "MagmaHideout_4F_Movement_GroudonExit"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GROUDON"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            4
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            2
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            2
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            8
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8007",
+            5
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShakeCamera"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_MAXIE",
+            "MagmaHideout_4F_Movement_MaxieLookAround"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_MaxieGroudonWhatsWrong",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_PLAYER",
+            "Common_Movement_WalkInPlaceFasterRight"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_MAXIE",
+            "Common_Movement_FacePlayer"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_MaxieOhItWasYou",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "trainerbattle_no_intro",
+          "args": [
+            "TRAINER_MAXIE_MAGMA_HIDEOUT",
+            "MagmaHideout_4F_Text_MaxieDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_MaxieImGoingAfterGroudon",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_SLATEPORT_CITY_CAPTAIN_STERN"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_SLATEPORT_CITY_GABBY_AND_TY"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_SLATEPORT_CITY_STATE",
+            1
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_SLATEPORT_HARBOR_STATE",
+            1
+          ]
+        },
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_MAXIE"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GRUNT_1"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GRUNT_2"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_GRUNT_3"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_MAGMA_HIDEOUT_4F_TABITHA"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_MAGMA_HIDEOUT_GRUNTS"
+          ]
+        },
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_FROM_BLACK"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_4F_Text_MaxieImGoingAfterGroudon": {
+      "kind": "text",
+      "text": "MAXIE: There has to be some reason\\nwhy GROUDON fled…\\pThat's what you're trying to say,\\naren't you?\\p… … … … … …\\n… … … … … …\\pHumph…\\nYou think I didn't know that?\\pWith GROUDON gone, there is no longer\\nany need for this blasted volcano.\\pI am going after GROUDON, so this\\nis where we part!"
+    },
+    "MagmaHideout_4F_Text_MaxieDefeat": {
+      "kind": "text",
+      "text": "What makes you so adept at handling\\nPOKéMON?"
+    },
+    "MagmaHideout_4F_Text_MaxieOhItWasYou": {
+      "kind": "text",
+      "text": "MAXIE: Oh, so it was you?\\pI've seen you poking around uninvited\\nhere and there…\\pI get it now!\\nYou must have pulled a cheap stunt!"
+    },
+    "MagmaHideout_4F_Text_MaxieGroudonWhatsWrong": {
+      "kind": "text",
+      "text": "MAXIE: GROUDON!\\nWhat's wrong?\\pWasn't the BLUE ORB the key?\\pGROUDON!\\nWhere have you gone…"
+    },
+    "MagmaHideout_4F_Movement_MaxieLookAround": {
+      "kind": "movement",
+      "steps": [
+        "face_left",
+        "delay_16",
+        "face_right",
+        "delay_16",
+        "face_left",
+        "delay_16",
+        "face_right",
+        "delay_16",
+        "face_up",
+        "delay_16",
+        "delay_16"
+      ]
+    },
+    "MagmaHideout_4F_Movement_GroudonExit": {
+      "kind": "movement",
+      "steps": [
+        "slide_up",
+        "slide_up"
+      ]
+    },
+    "MagmaHideout_4F_Movement_GroudonApproach": {
+      "kind": "movement",
+      "steps": [
+        "delay_16",
+        "delay_16",
+        "walk_slow_down",
+        "delay_16",
+        "delay_16",
+        "delay_16",
+        "walk_slow_down",
+        "delay_16",
+        "delay_16",
+        "delay_16"
+      ]
+    },
+    "MagmaHideout_4F_Text_MaxieAwakenGroudon": {
+      "kind": "text",
+      "text": "MAXIE: GROUDON…\\pNothing could awaken you from your\\nsleep bathed in magma…\\pThis BLUE ORB is what you sought.\\nWasn't it?\\pI have brought you the BLUE ORB.\\nLet its shine awaken you!\\pAnd show me…\\nShow me the full extent of your power!"
+    },
+    "MagmaHideout_4F_EventScript_Tabitha": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_TABITHA_MAGMA_HIDEOUT",
+            "MagmaHideout_4F_Text_TabithaIntro",
+            "MagmaHideout_4F_Text_TabithaDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_TabithaPostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_4F_Text_TabithaPostBattle": {
+      "kind": "text",
+      "text": "…And while you wasted time with me,\\nMAXIE should have awakened GROUDON…"
+    },
+    "MagmaHideout_4F_Text_TabithaDefeat": {
+      "kind": "text",
+      "text": "Taken down again…\\nHehe…"
+    },
+    "MagmaHideout_4F_Text_TabithaIntro": {
+      "kind": "text",
+      "text": "Hehehe!\\nYou made it this far, so I'll tell you!\\pThat's right!\\nUp ahead, GROUDON is sleeping!\\pMAXIE went to GROUDON just seconds\\nago!\\pIt's going to awaken real soon!\\nHehe! Hehehe!"
+    },
+    "MagmaHideout_4F_EventScript_Grunt13": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_13",
+            "MagmaHideout_4F_Text_Grunt13Intro",
+            "MagmaHideout_4F_Text_Grunt13Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_Grunt13PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_4F_Text_Grunt13PostBattle": {
+      "kind": "text",
+      "text": "C-come on, one more match…"
+    },
+    "MagmaHideout_4F_Text_Grunt13Defeat": {
+      "kind": "text",
+      "text": "Was I that easy to knock down?"
+    },
+    "MagmaHideout_4F_Text_Grunt13Intro": {
+      "kind": "text",
+      "text": "You're not finished yet!\\nYou're not getting by me easily!"
+    },
+    "MagmaHideout_4F_EventScript_Grunt12": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_12",
+            "MagmaHideout_4F_Text_Grunt12Intro",
+            "MagmaHideout_4F_Text_Grunt12Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_Grunt12PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_4F_Text_Grunt12PostBattle": {
+      "kind": "text",
+      "text": "MAXIE, sir!\\nAn intruder is headed your way!"
+    },
+    "MagmaHideout_4F_Text_Grunt12Defeat": {
+      "kind": "text",
+      "text": "Grrr…\\nI've come so far, but now this?"
+    },
+    "MagmaHideout_4F_Text_Grunt12Intro": {
+      "kind": "text",
+      "text": "Fuhahaha!\\nSoon! Very soon!\\lOur grand objective will be achieved!"
+    },
+    "MagmaHideout_4F_EventScript_Grunt11": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_11",
+            "MagmaHideout_4F_Text_Grunt11Intro",
+            "MagmaHideout_4F_Text_Grunt11Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_4F_Text_Grunt11PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_4F_Text_Grunt11PostBattle": {
+      "kind": "text",
+      "text": "I wonder if GROUDON even has a tail?"
+    },
+    "MagmaHideout_4F_Text_Grunt11Defeat": {
+      "kind": "text",
+      "text": "I guess it's impossible to win if one\\ndoesn't have a calm mind…"
+    },
+    "MagmaHideout_4F_Text_Grunt11Intro": {
+      "kind": "text",
+      "text": "I want to see GROUDON, too, but they\\nwon't let me see even its tail…\\pIt's got me feeling really frustrated.\\pOh, no!\\nI blabbed about GROUDON!"
+    },
+    "MagmaHideout_3F_2R_EventScript_Grunt10": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_10",
+            "MagmaHideout_3F_2R_Text_Grunt10Intro",
+            "MagmaHideout_3F_2R_Text_Grunt10Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_3F_2R_Text_Grunt10PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_3F_2R_Text_Grunt10PostBattle": {
+      "kind": "text",
+      "text": "You know, losing to you cleared my mind.\\pThe next time I see our leader,\\nI'm going to ask him about what we do."
+    },
+    "MagmaHideout_3F_2R_Text_Grunt10Defeat": {
+      "kind": "text",
+      "text": "Yeah, I think we are doing something\\nwrong somehow."
+    },
+    "MagmaHideout_3F_2R_Text_Grunt10Intro": {
+      "kind": "text",
+      "text": "I understand everything our leader\\nsays. But you know what?\\pDoing stuff like digging up a super-\\nancient POKéMON and ripping off\\lsomeone's METEORITE…\\pI think we're going a little too far.\\nWhat do you think?"
+    },
+    "MagmaHideout_2F_2R_EventScript_Grunt15": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_15",
+            "MagmaHideout_2F_2R_Text_Grunt15Intro",
+            "MagmaHideout_2F_2R_Text_Grunt15Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_2R_Text_Grunt15PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_2R_Text_Grunt15PostBattle": {
+      "kind": "text",
+      "text": "We dug up something beyond belief!\\nAnd, we got the BLUE ORB!\\pAll that's left is for our leader to…\\nFufufu… Fwahahaha!"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt15Defeat": {
+      "kind": "text",
+      "text": "I may have lost, but…"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt15Intro": {
+      "kind": "text",
+      "text": "I don't have a bone to pick with you.\\nI'm just following orders!"
+    },
+    "MagmaHideout_2F_2R_EventScript_Grunt6": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_6",
+            "MagmaHideout_2F_2R_Text_Grunt6Intro",
+            "MagmaHideout_2F_2R_Text_Grunt6Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_2R_Text_Grunt6PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_2R_Text_Grunt6PostBattle": {
+      "kind": "text",
+      "text": "Don't you get lonely for the sea\\nbeing in a place like this?"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt6Defeat": {
+      "kind": "text",
+      "text": "Yeah, I really may not be right for\\nTEAM MAGMA…"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt6Intro": {
+      "kind": "text",
+      "text": "I can't stand heat. Maybe I should've\\njoined TEAM AQUA instead…"
+    },
+    "MagmaHideout_2F_2R_EventScript_Grunt7": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_7",
+            "MagmaHideout_2F_2R_Text_Grunt7Intro",
+            "MagmaHideout_2F_2R_Text_Grunt7Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_2R_Text_Grunt7PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_2R_Text_Grunt7PostBattle": {
+      "kind": "text",
+      "text": "You just happened to win this time,\\nbut that doesn't matter.\\pTEAM MAGMA's goal is about to be\\nreached!"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt7Defeat": {
+      "kind": "text",
+      "text": "You're a fiery battler.\\nJust like a volcano!"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt7Intro": {
+      "kind": "text",
+      "text": "You can hear tremors here sometimes.\\pCould it be the volcano rattling?\\nOr is it GROU…\\pWhoops!\\nNo, no, never mind!"
+    },
+    "MagmaHideout_2F_2R_EventScript_Grunt8": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_8",
+            "MagmaHideout_2F_2R_Text_Grunt8Intro",
+            "MagmaHideout_2F_2R_Text_Grunt8Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_2R_Text_Grunt8PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_2R_Text_Grunt8PostBattle": {
+      "kind": "text",
+      "text": "I'm getting this feeling that our plan\\nis going to end in failure…"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt8Defeat": {
+      "kind": "text",
+      "text": "I'm having trouble believing this…"
+    },
+    "MagmaHideout_2F_2R_Text_Grunt8Intro": {
+      "kind": "text",
+      "text": "One of our guys was freaking out that\\nhe lost his MAGMA EMBLEM…\\pWait a minute!\\nWas it you who found it?"
+    },
+    "MagmaHideout_3F_1R_EventScript_Grunt16": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_16",
+            "MagmaHideout_3F_1R_Text_Grunt16Intro",
+            "MagmaHideout_3F_1R_Text_Grunt16Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_3F_1R_Text_Grunt16PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_3F_1R_Text_Grunt16PostBattle": {
+      "kind": "text",
+      "text": "Listen to me.\\nTEAM MAGMA is right!\\pDon't listen to TEAM AQUA.\\nDon't believe their lies!"
+    },
+    "MagmaHideout_3F_1R_Text_Grunt16Defeat": {
+      "kind": "text",
+      "text": "Oh, no!\\nYou're not to be trusted at all!"
+    },
+    "MagmaHideout_3F_1R_Text_Grunt16Intro": {
+      "kind": "text",
+      "text": "We joined so we can help our leader\\nachieve his fantastic vision.\\pI don't care if you're with TEAM AQUA\\nor if you're just some kid passing by.\\pNo one interferes with us and gets\\naway with it!"
+    },
+    "MagmaHideout_3F_1R_EventScript_Grunt9": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_9",
+            "MagmaHideout_3F_1R_Text_Grunt9Intro",
+            "MagmaHideout_3F_1R_Text_Grunt9Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_3F_1R_Text_Grunt9PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_3F_1R_Text_Grunt9PostBattle": {
+      "kind": "text",
+      "text": "Do you think it's odd that we're wearing\\nhoods in this magma-filled volcano?"
+    },
+    "MagmaHideout_3F_1R_Text_Grunt9Defeat": {
+      "kind": "text",
+      "text": "I'm getting heat exhaustion…"
+    },
+    "MagmaHideout_3F_1R_Text_Grunt9Intro": {
+      "kind": "text",
+      "text": "What did I do to deserve this guard\\nposting?\\pMy left ear is burning up!"
+    },
+    "MagmaHideout_2F_1R_EventScript_Grunt3": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_3",
+            "MagmaHideout_2F_1R_Text_Grunt3Intro",
+            "MagmaHideout_2F_1R_Text_Grunt3Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_1R_Text_Grunt3PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_1R_Text_Grunt3PostBattle": {
+      "kind": "text",
+      "text": "Maybe it would've been better if I did\\njust let you go unchallenged…"
+    },
+    "MagmaHideout_2F_1R_Text_Grunt3Defeat": {
+      "kind": "text",
+      "text": "Ooh wow!\\nI concede!"
+    },
+    "MagmaHideout_2F_1R_Text_Grunt3Intro": {
+      "kind": "text",
+      "text": "Hold it right there!\\pYou don't really expect me to keep\\nmy trap shut and let you waltz by me?"
+    },
+    "MagmaHideout_2F_1R_EventScript_Grunt14": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_14",
+            "MagmaHideout_2F_1R_Text_Grunt14Intro",
+            "MagmaHideout_2F_1R_Text_Grunt14Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_1R_Text_Grunt14PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_1R_Text_Grunt14PostBattle": {
+      "kind": "text",
+      "text": "If you suffer from chills, you should\\njoin TEAM MAGMA."
+    },
+    "MagmaHideout_2F_1R_Text_Grunt14Defeat": {
+      "kind": "text",
+      "text": "Aiyiyi…\\nMy pride as a TEAM MAGMA member…"
+    },
+    "MagmaHideout_2F_1R_Text_Grunt14Intro": {
+      "kind": "text",
+      "text": "What, what, what?\\pOnly TEAM MAGMA members are supposed\\nto be in here!\\pBut you're not dressed in TEAM MAGMA's\\nuniform…\\pYou rouse my suspicion!\\nBattle with me!"
+    },
+    "MagmaHideout_2F_1R_EventScript_Grunt5": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_5",
+            "MagmaHideout_2F_1R_Text_Grunt5Intro",
+            "MagmaHideout_2F_1R_Text_Grunt5Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_1R_Text_Grunt5PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_1R_Text_Grunt5PostBattle": {
+      "kind": "text",
+      "text": "Actually, I'm no expert at battling…"
+    },
+    "MagmaHideout_2F_1R_Text_Grunt5Defeat": {
+      "kind": "text",
+      "text": "Mutter…"
+    },
+    "MagmaHideout_2F_1R_Text_Grunt5Intro": {
+      "kind": "text",
+      "text": "Oh, oh!\\nAn intruder!"
+    },
+    "MagmaHideout_2F_1R_EventScript_Grunt4": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_4",
+            "MagmaHideout_2F_1R_Text_Grunt4Intro",
+            "MagmaHideout_2F_1R_Text_Grunt4Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_2F_1R_Text_Grunt4PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_2F_1R_Text_Grunt4PostBattle": {
+      "kind": "text",
+      "text": "I've already lost.\\pDo I really need to keep running\\naround in a circle?"
+    },
+    "MagmaHideout_2F_1R_Text_Grunt4Defeat": {
+      "kind": "text",
+      "text": "Graaah!"
+    },
+    "MagmaHideout_2F_1R_Text_Grunt4Intro": {
+      "kind": "text",
+      "text": "Ahah!\\nAn intruder!"
+    },
+    "MagmaHideout_1F_EventScript_Grunt2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_2",
+            "MagmaHideout_1F_Text_Grunt2Intro",
+            "MagmaHideout_1F_Text_Grunt2Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_1F_Text_Grunt2PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_1F_Text_Grunt2PostBattle": {
+      "kind": "text",
+      "text": "I won't tell you after all.\\nYou'll find out when you get there!\\pIt'd be better if you saved surprises\\nto the end, don't you think?"
+    },
+    "MagmaHideout_1F_Text_Grunt2Defeat": {
+      "kind": "text",
+      "text": "Arrgh!\\nTaken down!"
+    },
+    "MagmaHideout_1F_Text_Grunt2Intro": {
+      "kind": "text",
+      "text": "Our leader told us to dig into\\nMT. CHIMNEY, so we dug and dug.\\pAnd in the course of digging, we came\\nacross something that blew our minds!\\pWhat did we find?\\pFuhahaha!\\nI'll tell you if you beat me!"
+    },
+    "MagmaHideout_1F_EventScript_Grunt1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_GRUNT_MAGMA_HIDEOUT_1",
+            "MagmaHideout_1F_Text_Grunt1Intro",
+            "MagmaHideout_1F_Text_Grunt1Defeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MagmaHideout_1F_Text_Grunt1PostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MagmaHideout_1F_Text_Grunt1PostBattle": {
+      "kind": "text",
+      "text": "Okay, I'll try to put a little more\\neffort into things from now on…"
+    },
+    "MagmaHideout_1F_Text_Grunt1Defeat": {
+      "kind": "text",
+      "text": "I'm always late for training sessions,\\ntoo!\\pI hate to say it, but I'm wimpy…"
+    },
+    "MagmaHideout_1F_Text_Grunt1Intro": {
+      "kind": "text",
+      "text": "When TEAM MAGMA has roll call, we get\\nimportant guarding assignments in\\lthe order that we line up.\\pThat's why I'm stuck off in this corner.\\nI'm always late to roll call!"
+    },
+    "MagmaHideout_1F_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_JAGGED_PASS_ASH_WEATHER",
+            0
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "JaggedPass_EventScript_OpenMagmaHideout": {
       "kind": "script",
       "commands": [
@@ -107945,6 +109056,832 @@
           "op": "setflag",
           "args": [
             "FLAG_LANDMARK_FOSSIL_MANIACS_HOUSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_EventScript_MeteorFallsSign": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_MeteorFallsSign",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_MeteorFallsSign": {
+      "kind": "text",
+      "text": "METEOR FALLS\\nFALLARBOR TOWN THROUGH HERE"
+    },
+    "Route115_EventScript_RouteSignRustboro": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_RouteSignRustboro",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_RouteSignRustboro": {
+      "kind": "text",
+      "text": "ROUTE 115\\n{DOWN_ARROW} RUSTBORO CITY"
+    },
+    "Route115_EventScript_Marlene": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_MARLENE",
+            "Route115_Text_MarleneIntro",
+            "Route115_Text_MarleneDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_MarlenePostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_MarlenePostBattle": {
+      "kind": "text",
+      "text": "I was meditating with my POKéMON.\\nBut this place isn't very peaceful…"
+    },
+    "Route115_Text_MarleneDefeat": {
+      "kind": "text",
+      "text": "You've broken my concentration!"
+    },
+    "Route115_Text_MarleneIntro": {
+      "kind": "text",
+      "text": "You've disturbed my meditation…\\nYou'll be punished for it."
+    },
+    "Route115_EventScript_Alix": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_ALIX",
+            "Route115_Text_AlixIntro",
+            "Route115_Text_AlixDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_AlixPostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_AlixPostBattle": {
+      "kind": "text",
+      "text": "Oh, well.\\nI think I will TELEPORT home."
+    },
+    "Route115_Text_AlixDefeat": {
+      "kind": "text",
+      "text": "Gah!\\nNot bad!"
+    },
+    "Route115_Text_AlixIntro": {
+      "kind": "text",
+      "text": "Our eyes met!\\nThere's no getting away now!"
+    },
+    "Route115_EventScript_Helene": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_HELENE",
+            "Route115_Text_HeleneIntro",
+            "Route115_Text_HeleneDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_HelenePostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_HelenePostBattle": {
+      "kind": "text",
+      "text": "I rarely meet anyone who's better\\nthan me…\\pI get it now!\\nYou're a GYM LEADER, aren't you?"
+    },
+    "Route115_Text_HeleneDefeat": {
+      "kind": "text",
+      "text": "This is too humiliating!"
+    },
+    "Route115_Text_HeleneIntro": {
+      "kind": "text",
+      "text": "My POKéMON have black belt-level\\nstrength!"
+    },
+    "Route115_EventScript_Jaiden": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_JAIDEN",
+            "Route115_Text_JaidenIntro",
+            "Route115_Text_JaidenDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_JaidenPostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_JaidenPostBattle": {
+      "kind": "text",
+      "text": "But my POKéMON were ultra,\\nweren't they?"
+    },
+    "Route115_Text_JaidenDefeat": {
+      "kind": "text",
+      "text": "Waaah!\\nOur strategy failed!"
+    },
+    "Route115_Text_JaidenIntro": {
+      "kind": "text",
+      "text": "Take that!\\nUltra POKéMON ninja attack!"
+    },
+    "Route115_EventScript_Kyra": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_KYRA",
+            "Route115_Text_KyraIntro",
+            "Route115_Text_KyraDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_KyraPostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_KyraPostBattle": {
+      "kind": "text",
+      "text": "I made the mistake of trying to battle\\nwhile running!\\pI should take a run to calm down…"
+    },
+    "Route115_Text_KyraDefeat": {
+      "kind": "text",
+      "text": "Gasp, gasp…"
+    },
+    "Route115_Text_KyraIntro": {
+      "kind": "text",
+      "text": "I'll battle while I'm running!\\nTry to keep up with me!"
+    },
+    "Route115_EventScript_Hector": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_HECTOR",
+            "Route115_Text_HectorIntro",
+            "Route115_Text_HectorDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_HectorPostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_HectorPostBattle": {
+      "kind": "text",
+      "text": "I have this rare POKéMON.\\nIt's enough to keep me satisfied."
+    },
+    "Route115_Text_HectorDefeat": {
+      "kind": "text",
+      "text": "You…\\nYou want my POKéMON, don't you?"
+    },
+    "Route115_Text_HectorIntro": {
+      "kind": "text",
+      "text": "I have a rare POKéMON!\\nWould you like me to show you?"
+    },
+    "Route115_EventScript_Koichi": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_KOICHI",
+            "Route115_Text_KoichiIntro",
+            "Route115_Text_KoichiDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_KoichiPostBattle",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_KoichiPostBattle": {
+      "kind": "text",
+      "text": "My MACHOP crew!\\pSo long as they seek power, I will\\ngrow strong with them!"
+    },
+    "Route115_Text_KoichiDefeat": {
+      "kind": "text",
+      "text": "Ouch, ouch, ouch!"
+    },
+    "Route115_Text_KoichiIntro": {
+      "kind": "text",
+      "text": "You!\\pMy MACHOP!\\pDemand a battle!"
+    },
+    "Route115_EventScript_Cyndy": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_CYNDY_1",
+            "Route115_Text_CyndyIntro",
+            "Route115_Text_CyndyDefeat",
+            "Route115_EventScript_RegisterCyndy"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "ShouldTryRematchBattle"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "Route115_EventScript_RematchCyndy"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_CyndyPostBattle",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_CyndyPostBattle": {
+      "kind": "text",
+      "text": "The sand acts as a cushion to reduce\\nimpact and prevent injury.\\lThis is the perfect place to train."
+    },
+    "Route115_EventScript_RematchCyndy": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_rematch",
+          "args": [
+            "TRAINER_CYNDY_1",
+            "Route115_Text_CyndyRematchIntro",
+            "Route115_Text_CyndyRematchDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_CyndyPostRematch",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_CyndyPostRematch": {
+      "kind": "text",
+      "text": "Even when I lose, I still get some\\nenjoyment out of it.\\lIt must be that I love POKéMON."
+    },
+    "Route115_Text_CyndyRematchDefeat": {
+      "kind": "text",
+      "text": "I can battle but my POKéMON…"
+    },
+    "Route115_Text_CyndyRematchIntro": {
+      "kind": "text",
+      "text": "Okay, let's get this battle on!"
+    },
+    "Route115_EventScript_RegisterCyndy": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "PlayerFaceTrainerAfterBattle"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_CyndyRegister",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "register_matchcall",
+          "args": [
+            "TRAINER_CYNDY_1"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_CyndyRegister": {
+      "kind": "text",
+      "text": "Okay, fine, you're free to come here.\\nIn return, I'd like to battle you again."
+    },
+    "Route115_Text_CyndyDefeat": {
+      "kind": "text",
+      "text": "I haven't trained enough!"
+    },
+    "Route115_Text_CyndyIntro": {
+      "kind": "text",
+      "text": "This beach is my secret training spot!\\nDon't come butting in!"
+    },
+    "Route115_EventScript_Nob": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_NOB_1",
+            "Route115_Text_NobIntro",
+            "Route115_Text_NobDefeat",
+            "Route115_EventScript_RegisterNob"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "ShouldTryRematchBattle"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "Route115_EventScript_RematchNob"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_NobPostBattle",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_NobPostBattle": {
+      "kind": "text",
+      "text": "I've been teaching my POKéMON karate.\\pIt looks like they'll get a lot better\\nthan me. I'm excited about that."
+    },
+    "Route115_EventScript_RematchNob": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_rematch",
+          "args": [
+            "TRAINER_NOB_1",
+            "Route115_Text_NobRematchIntro",
+            "Route115_Text_NobRematchDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_NobPostRematch",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_NobPostRematch": {
+      "kind": "text",
+      "text": "My POKéMON will grow stronger!\\nI'll redouble my training!"
+    },
+    "Route115_Text_NobRematchDefeat": {
+      "kind": "text",
+      "text": "Ugwaaah!\\nWe lost again!"
+    },
+    "Route115_Text_NobRematchIntro": {
+      "kind": "text",
+      "text": "After you beat me, we trained hard to\\nimprove our skills.\\lCome on, give us a rematch!"
+    },
+    "Route115_EventScript_RegisterNob": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "PlayerFaceTrainerAfterBattle"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_NobRegister",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "register_matchcall",
+          "args": [
+            "TRAINER_NOB_1"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_NobRegister": {
+      "kind": "text",
+      "text": "You impress me! Give me a rematch\\nafter I redo my training!"
+    },
+    "Route115_Text_NobDefeat": {
+      "kind": "text",
+      "text": "Ugwaaaah!\\nMy head is busted!"
+    },
+    "Route115_Text_NobIntro": {
+      "kind": "text",
+      "text": "My strongest skill is busting bricks\\nwith my forehead!"
+    },
+    "Route115_EventScript_Timothy": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_single",
+          "args": [
+            "TRAINER_TIMOTHY_1",
+            "Route115_Text_TimothyIntro",
+            "Route115_Text_TimothyDefeat",
+            "Route115_EventScript_RegisterTimothy"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "ShouldTryRematchBattle"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "Route115_EventScript_RematchTimothy"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_TimothyPostBattle",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_TimothyPostBattle": {
+      "kind": "text",
+      "text": "There is no such thing as a born genius.\\nIt all depends on effort!\\lThat is what I believe…"
+    },
+    "Route115_EventScript_RematchTimothy": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trainerbattle_rematch",
+          "args": [
+            "TRAINER_TIMOTHY_1",
+            "Route115_Text_TimothyRematchIntro",
+            "Route115_Text_TimothyRematchDefeat"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_TimothyPostRematch",
+            "MSGBOX_AUTOCLOSE"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_TimothyPostRematch": {
+      "kind": "text",
+      "text": "All it takes is effort!\\pI lost because I haven't put in enough\\neffort!"
+    },
+    "Route115_Text_TimothyRematchDefeat": {
+      "kind": "text",
+      "text": "As strong as ever!"
+    },
+    "Route115_Text_TimothyRematchIntro": {
+      "kind": "text",
+      "text": "Hm… As always, your agility speaks\\nfor itself.\\lCome, keep me company!"
+    },
+    "Route115_EventScript_RegisterTimothy": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "PlayerFaceTrainerAfterBattle"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_TimothyRegister",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "register_matchcall",
+          "args": [
+            "TRAINER_TIMOTHY_1"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_TimothyRegister": {
+      "kind": "text",
+      "text": "Hmm… A loss this thorough has been\\na distant memory.\\pIf you would allow it, I wish for\\nanother opportunity to do battle."
+    },
+    "Route115_Text_TimothyDefeat": {
+      "kind": "text",
+      "text": "You're much stronger than\\nI'd imagined!"
+    },
+    "Route115_Text_TimothyIntro": {
+      "kind": "text",
+      "text": "Hm…\\nYou seem rather capable…\\lLet me keep you company!"
+    },
+    "Route115_EventScript_Woman": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "Route115_Text_NeverKnowWhenCavePokemonWillAppear",
+            "MSGBOX_NPC"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Route115_Text_NeverKnowWhenCavePokemonWillAppear": {
+      "kind": "text",
+      "text": "Exploring a cave isn't like walking\\non a road.\\pYou never know when wild POKéMON will\\nappear. It's full of suspense."
+    },
+    "Route115_OnLoad": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_ABNORMAL_WEATHER_LOCATION",
+            3,
+            "AbnormalWeather_EventScript_PlaceTilesRoute115West"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_ABNORMAL_WEATHER_LOCATION",
+            4,
+            "AbnormalWeather_EventScript_PlaceTilesRoute115East"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "AbnormalWeather_EventScript_PlaceTilesRoute115East": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmetatile",
+          "args": [
+            36,
+            9,
+            601,
+            1
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            36,
+            10,
+            609,
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "AbnormalWeather_EventScript_PlaceTilesRoute115West": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmetatile",
+          "args": [
+            21,
+            5,
+            601,
+            1
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            21,
+            6,
+            609,
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Route115_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_SHOULD_END_ABNORMAL_WEATHER",
+            1,
+            "AbnormalWeather_EventScript_HideMapNamePopup"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_ABNORMAL_WEATHER_LOCATION",
+            3,
+            "AbnormalWeather_StartGroudonWeather"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_ABNORMAL_WEATHER_LOCATION",
+            4,
+            "AbnormalWeather_StartGroudonWeather"
           ]
         },
         {
@@ -221439,6 +223376,19 @@
       ],
       "onWarpInto": []
     },
+    "Route115": {
+      "onTransition": "Route115_OnTransition",
+      "onLoad": "Route115_OnLoad",
+      "onResume": null,
+      "onFrame": [
+        {
+          "variable": "VAR_SHOULD_END_ABNORMAL_WEATHER",
+          "value": 1,
+          "script": "AbnormalWeather_EventScript_EndEventAndCleanup_1"
+        }
+      ],
+      "onWarpInto": []
+    },
     "Route114_FossilManiacsHouse": {
       "onTransition": "Route114_FossilManiacsHouse_OnTransition",
       "onLoad": null,
@@ -221600,6 +223550,62 @@
       "onTransition": "JaggedPass_OnTransition",
       "onLoad": "JaggedPass_OnLoad",
       "onResume": "JaggedPass_OnResume",
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_1F": {
+      "onTransition": "MagmaHideout_1F_OnTransition",
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_2F_1R": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_3F_1R": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_2F_2R": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_3F_2R": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_2F_3R": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_3F_3R": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "MagmaHideout_4F": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
       "onFrame": [],
       "onWarpInto": []
     },

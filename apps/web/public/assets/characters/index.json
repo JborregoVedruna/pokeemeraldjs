@@ -222,6 +222,18 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "groudon_asleep": {
+      "sheet": "characters/groudon_asleep.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "groudon_front": {
+      "sheet": "characters/groudon_front.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "groudon_side": {
       "sheet": "characters/groudon_side.png",
       "frameWidth": 32,
@@ -534,12 +546,6 @@
       "frameHeight": 32,
       "shadow": "m"
     },
-    "rival_brendan_mach_bike": {
-      "sheet": "characters/rival_brendan_mach_bike.png",
-      "frameWidth": 32,
-      "frameHeight": 32,
-      "shadow": "m"
-    },
     "rival_brendan_normal": {
       "sheet": "characters/rival_brendan_normal.png",
       "frameWidth": 16,
@@ -549,12 +555,6 @@
     "rival_brendan_normal_running": {
       "sheet": "characters/rival_brendan_normal_running.png",
       "frameWidth": 16,
-      "frameHeight": 32,
-      "shadow": "m"
-    },
-    "rival_may_mach_bike": {
-      "sheet": "characters/rival_may_mach_bike.png",
-      "frameWidth": 32,
       "frameHeight": 32,
       "shadow": "m"
     },

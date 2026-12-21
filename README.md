@@ -1207,7 +1207,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Casino de Mossdeep** (añadido el 2026-12-21): sus dos plantas, los carteles de récords de Pokémon Salto y Dodrio
   Bayas (`specials.recordBoards`) y el anciano, que sin adaptador inalámbrico lo dice. Partida
   `21p-mossdeep-game-corner`. Arreglado de paso que los menús `multichoice` no salían desde la tanda 7.
-- **Falta** (apuntado en CLAUDE.md): la Ruta 115 y la Guarida Magma, que debían venir en fases anteriores (FASE 22); la Cámara Sellada, las
+- **Ruta 115 y Guarida Magma** (huecos de fases anteriores, hechos el 2026-12-21): la ruta al norte de Rustboro y las siete
+  salas de la guarida, con la entrada que abre el Emblema Magma y la escena de Maxie y Groudon. Partidas `04e-route115`,
+  `18e-jagged-pass-hideout` y `18f-magma-hideout-4f`.
+- **Falta** (apuntado en CLAUDE.md): la Cámara Sellada, las
   cuevas Terra y Marina, y las baldosas de giro y el suelo de la Casa Trampa (FASE 22); la animación afín de Kyogre en
   el mapa, las mezclas del GBA de la escena de Rayquaza y el tiempo anormal que alterna con la sequía (FASE 26); el
   entrenador del e-Reader y los minijuegos del Casino de Mossdeep (FASE MULTIJUGADOR). Sin probar en el navegador (cubierto por tests o por mecanismos ya

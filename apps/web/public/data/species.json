@@ -12657,6 +12657,9 @@
     "regionalDex": 144,
     "category": "Balloon",
     "description": "Nothing can avoid falling asleep hearing a\nJigglypuff's song. The sound waves of its\nsinging voice match the brain waves of\nsomeone in a deep sleep.",
+    "areas": [
+      "MAPSEC_ROUTE_115"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -19784,6 +19787,7 @@
       "MAPSEC_ROUTE_108",
       "MAPSEC_ROUTE_109",
       "MAPSEC_ROUTE_110",
+      "MAPSEC_ROUTE_115",
       "MAPSEC_ROUTE_118",
       "MAPSEC_ROUTE_119",
       "MAPSEC_ROUTE_121",
@@ -20128,6 +20132,7 @@
     "description": "It climbs mountain paths using only the\npower of its arms. Because they look just\nlike boulders lining paths, hikers may step\non them without noticing.",
     "areas": [
       "MAPSEC_GRANITE_CAVE",
+      "MAPSEC_MAGMA_HIDEOUT",
       "MAPSEC_ROUTE_111",
       "MAPSEC_ROUTE_114",
       "MAPSEC_SAFARI_ZONE"
@@ -20471,6 +20476,9 @@
     "regionalDex": 60,
     "category": "Rock",
     "description": "They descend from mountains by tumbling\ndown steep slopes. They are so brutal,\nthey smash aside obstructing trees and\nmassive boulders with thunderous tackles.",
+    "areas": [
+      "MAPSEC_MAGMA_HIDEOUT"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -34011,6 +34019,7 @@
       "MAPSEC_ROUTE_110",
       "MAPSEC_ROUTE_111",
       "MAPSEC_ROUTE_114",
+      "MAPSEC_ROUTE_115",
       "MAPSEC_ROUTE_117",
       "MAPSEC_ROUTE_118",
       "MAPSEC_ROUTE_119",
@@ -66272,6 +66281,7 @@
     "areas": [
       "MAPSEC_PETALBURG_WOODS",
       "MAPSEC_ROUTE_104",
+      "MAPSEC_ROUTE_115",
       "MAPSEC_ROUTE_116"
     ],
     "levelUpMoves": [
@@ -66430,6 +66440,9 @@
     "regionalDex": 27,
     "category": "Swallow",
     "description": "A Swellow dives upon prey from far above.\nIt never misses its targets. It takes to\nthe skies in search of lands with a warm\nclimate.",
+    "areas": [
+      "MAPSEC_ROUTE_115"
+    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -66599,6 +66612,7 @@
       "MAPSEC_ROUTE_108",
       "MAPSEC_ROUTE_109",
       "MAPSEC_ROUTE_110",
+      "MAPSEC_ROUTE_115",
       "MAPSEC_ROUTE_118",
       "MAPSEC_ROUTE_119",
       "MAPSEC_ROUTE_121",
@@ -66784,6 +66798,7 @@
       "MAPSEC_ROUTE_108",
       "MAPSEC_ROUTE_109",
       "MAPSEC_ROUTE_110",
+      "MAPSEC_ROUTE_115",
       "MAPSEC_ROUTE_118",
       "MAPSEC_ROUTE_119",
       "MAPSEC_ROUTE_121",
@@ -75112,6 +75127,7 @@
       "MAPSEC_ROUTE_108",
       "MAPSEC_ROUTE_109",
       "MAPSEC_ROUTE_110",
+      "MAPSEC_ROUTE_115",
       "MAPSEC_ROUTE_121",
       "MAPSEC_ROUTE_122",
       "MAPSEC_ROUTE_123",
@@ -76005,7 +76021,8 @@
     "category": "Coal",
     "description": "It battles using energy it gets from\nburning coal. When loosing smoke from its\nnostrils, it lets off a sound that is\nsimilar to a locomotive's horn.",
     "areas": [
-      "MAPSEC_FIERY_PATH"
+      "MAPSEC_FIERY_PATH",
+      "MAPSEC_MAGMA_HIDEOUT"
     ],
     "levelUpMoves": [
       {
@@ -77533,7 +77550,8 @@
     "category": "Cotton Bird",
     "description": "A Pokémon that has wings like cottony\nclouds. After enduring winter, in which\nlittle food is available, Swablu flocks\nmove closer to towns in the spring.",
     "areas": [
-      "MAPSEC_ROUTE_114"
+      "MAPSEC_ROUTE_114",
+      "MAPSEC_ROUTE_115"
     ],
     "levelUpMoves": [
       {

@@ -185,6 +185,8 @@ export const INITIAL_SCOPE = {
     'Route113',
     'Route113_GlassWorkshop',
     'Route114',
+    // Ruta 115 (de Rustboro a las Cataratas Meteoro; se exporta en la FASE 22 por un hueco de la FASE 13/16).
+    'Route115',
     'Route114_FossilManiacsHouse',
     'Route114_FossilManiacsTunnel',
     'Route114_LanettesHouse',
@@ -196,6 +198,10 @@ export const INITIAL_SCOPE = {
     'FallarborTown_PokemonCenter_2F',
     'FieryPath',
     'JaggedPass',
+    // Guarida Magma (desde la Senda Escarpada; hueco de la FASE 18 hecho antes de la FASE 22).
+    'MagmaHideout_1F',
+    ...['1R', '2R', '3R'].flatMap((r) => [`MagmaHideout_2F_${r}`, `MagmaHideout_3F_${r}`]),
+    'MagmaHideout_4F',
     'LavaridgeTown',
     'LavaridgeTown_Gym_1F',
     'LavaridgeTown_Gym_B1F',

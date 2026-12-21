@@ -16,6 +16,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `04b-rustboro-mart` | Tienda de Ciudad Férrica, delante del dependiente (para probar comprar y vender). | Petra (ROCA): swampert, ludicolo, breloom |
 | `04c-rustboro-pc` | Centro Pokémon de Ciudad Férrica, delante del PC (para probar las cajas). | Petra (ROCA): swampert, ludicolo, breloom |
 | `04d-route104-twins` | Ruta 104, delante de las gemelas Gina y Mía (combate doble). | Petra (ROCA): swampert, ludicolo, breloom |
+| `04e-route115` | Ruta 115, a la salida norte de Rustboro (exportada en la revisión de la FASE 22). | Petra (ROCA): swampert, ludicolo, breloom |
 | `05-gym-roxanne` | Gimnasio de Férrica, delante de Petra. | Petra (ROCA): swampert, ludicolo, breloom |
 | `05b-gym-roxanne-pair` | Gimnasio de Férrica, un paso antes de donde te ven a la vez Tommy y Marc (combate contra los dos). | Petra (ROCA): swampert, ludicolo, breloom |
 | `06-dewford` | Pueblo Azuliza, al bajar del barco del señor Briney (tras la Cueva Granito). | Marcial (LUCHA): alakazam, gardevoir, swellow |
@@ -38,6 +39,8 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `18b-fortree` | Fortree, delante del Centro Pokémon (FASE 18), tras el Instituto Meteorológico y el rival de la Ruta 119 (con Vuelo). | Alana (VOLADOR): swampert, golem, starmie |
 | `18c-gym-winona` | Gimnasio de Fortree, en la entrada (FASE 18), con el Detector Devon. | Alana (VOLADOR): swampert, golem, starmie |
 | `18d-lilycove` | Lilycove, delante del Centro Pokémon (FASE 18), con 6 medallas. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
+| `18e-jagged-pass-hideout` | Senda Escarpada, dos pasos debajo de donde se abre la Guarida Magma (con el Emblema Magma). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
+| `18f-magma-hideout-4f` | Guarida Magma 4F, al lado de Maxie y Groudon dormido. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `19-safari-entrance` | Entrada de la Zona Safari (Ruta 121), a tres pasos del mostrador (FASE 19), con el Estuche de Pokécubos y dinero. | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `19b-safari-zone` | Dentro de la Zona Safari (zona sur), con el modo safari activo: 30 Safari Balls y 500 pasos, y 12 Pokécubos de todos los sabores en el estuche (FASE 19). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
 | `20-contest-lobby` | Vestíbulo de concursos de Lilycove, delante de la licuadora de 3 jugadores, con bayas y el Estuche de Pokécubos (FASE 20). | Tate y Liza (PSÍQUICO): swampert, golem, starmie |
