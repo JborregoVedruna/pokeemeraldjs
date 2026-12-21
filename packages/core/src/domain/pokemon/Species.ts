@@ -139,4 +139,9 @@ export interface SpeciesSprites {
   readonly overworld?: string;
   readonly overworldShiny?: string;
   readonly overworldSize?: number;
+  /**
+   * Diferencias de las hembras (P_GENDER_DIFFERENCES: frontPicFemale, backPicFemale, paletteFemale, iconSpriteFemale):
+   * solo lo que cambia; lo demás es lo de la especie.
+   */
+  readonly female?: Partial<Pick<SpeciesSprites, 'front' | 'frontShiny' | 'frontFrames' | 'back' | 'backShiny' | 'icon'>>;
 }

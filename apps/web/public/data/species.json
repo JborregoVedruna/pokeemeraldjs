@@ -473,6 +473,13 @@
       "back": "pokemon/venusaur/back.png",
       "backShiny": "pokemon/venusaur/back_shiny.png",
       "icon": "pokemon/venusaur/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/venusaur/front_f.png",
+        "frontShiny": "pokemon/venusaur/front_shiny_f.png",
+        "back": "pokemon/venusaur/back_f.png",
+        "backShiny": "pokemon/venusaur/back_shiny_f.png"
+      },
       "overworld": "pokemon/venusaur/overworld.png",
       "overworldShiny": "pokemon/venusaur/overworld_shiny.png",
       "overworldSize": 32
@@ -3068,6 +3075,13 @@
       "back": "pokemon/butterfree/back.png",
       "backShiny": "pokemon/butterfree/back_shiny.png",
       "icon": "pokemon/butterfree/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/butterfree/front_f.png",
+        "frontShiny": "pokemon/butterfree/front_shiny_f.png",
+        "back": "pokemon/butterfree/back_f.png",
+        "backShiny": "pokemon/butterfree/back_shiny_f.png"
+      },
       "overworld": "pokemon/butterfree/overworld.png",
       "overworldShiny": "pokemon/butterfree/overworld_shiny.png",
       "overworldSize": 32
@@ -4581,6 +4595,13 @@
       "back": "pokemon/rattata/back.png",
       "backShiny": "pokemon/rattata/back_shiny.png",
       "icon": "pokemon/rattata/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/rattata/front_f.png",
+        "frontShiny": "pokemon/rattata/front_shiny_f.png",
+        "back": "pokemon/rattata/back_f.png",
+        "backShiny": "pokemon/rattata/back_shiny_f.png"
+      },
       "overworld": "pokemon/rattata/overworld.png",
       "overworldShiny": "pokemon/rattata/overworld_shiny.png",
       "overworldSize": 32
@@ -4922,6 +4943,13 @@
       "back": "pokemon/raticate/back.png",
       "backShiny": "pokemon/raticate/back_shiny.png",
       "icon": "pokemon/raticate/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/raticate/front_f.png",
+        "frontShiny": "pokemon/raticate/front_shiny_f.png",
+        "back": "pokemon/raticate/back_f.png",
+        "backShiny": "pokemon/raticate/back_shiny_f.png"
+      },
       "overworld": "pokemon/raticate/overworld.png",
       "overworldShiny": "pokemon/raticate/overworld_shiny.png",
       "overworldSize": 32
@@ -5935,9 +5963,6 @@
     "regionalDex": 164,
     "category": "Mouse",
     "description": "",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -6086,6 +6111,14 @@
       "back": "pokemon/pikachu/back.png",
       "backShiny": "pokemon/pikachu/back_shiny.png",
       "icon": "pokemon/pikachu/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/pikachu/front_f.png",
+        "frontShiny": "pokemon/pikachu/front_shiny_f.png",
+        "back": "pokemon/pikachu/back_f.png",
+        "backShiny": "pokemon/pikachu/back_shiny_f.png",
+        "icon": "pokemon/pikachu/icon_f.png"
+      },
       "overworld": "pokemon/pikachu/overworld.png",
       "overworldShiny": "pokemon/pikachu/overworld_shiny.png",
       "overworldSize": 32
@@ -8878,6 +8911,14 @@
       "back": "pokemon/pikachu_starter/back.png",
       "backShiny": "pokemon/pikachu_starter/back_shiny.png",
       "icon": "pokemon/pikachu_starter/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/pikachu_starter/front_f.png",
+        "frontShiny": "pokemon/pikachu_starter/front_shiny_f.png",
+        "back": "pokemon/pikachu_starter/back_f.png",
+        "backShiny": "pokemon/pikachu_starter/back_shiny_f.png",
+        "icon": "pokemon/pikachu_starter/icon_f.png"
+      },
       "overworld": "pokemon/pikachu_starter/overworld.png",
       "overworldShiny": "pokemon/pikachu_starter/overworld_shiny.png",
       "overworldSize": 32
@@ -9057,6 +9098,11 @@
       "back": "pokemon/raichu/back.png",
       "backShiny": "pokemon/raichu/back_shiny.png",
       "icon": "pokemon/raichu/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/raichu/front_f.png",
+        "frontShiny": "pokemon/raichu/front_shiny_f.png"
+      },
       "overworld": "pokemon/raichu/overworld.png",
       "overworldShiny": "pokemon/raichu/overworld_shiny.png",
       "overworldSize": 32
@@ -9714,10 +9760,6 @@
     "regionalDex": 118,
     "category": "Mouse",
     "description": "When it curls up in a ball, it can make any\nattack bounce off harmlessly. Its hide has\nturned tough and solid as a result of\nliving in the desert.",
-    "areas": [
-      "MAPSEC_MIRAGE_TOWER",
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -11962,9 +12004,6 @@
     "regionalDex": 161,
     "category": "Fox",
     "description": "It can freely control fire, making fiery\norbs fly like will-o'-the-wisps. Just\nbefore evolution, its six tails grow hot \nas if on fire.",
-    "areas": [
-      "MAPSEC_MT_PYRE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -12980,13 +13019,6 @@
     "regionalDex": 66,
     "category": "Bat",
     "description": "While living in pitch-black caverns, their\neyes gradually grew shut and deprived\nthem of vision. They use ultrasonic waves\nto detect obstacles.",
-    "areas": [
-      "MAPSEC_CAVE_OF_ORIGIN",
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13079,6 +13111,13 @@
       "back": "pokemon/zubat/back.png",
       "backShiny": "pokemon/zubat/back_shiny.png",
       "icon": "pokemon/zubat/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/zubat/front_f.png",
+        "frontShiny": "pokemon/zubat/front_shiny_f.png",
+        "back": "pokemon/zubat/back_f.png",
+        "backShiny": "pokemon/zubat/back_shiny_f.png"
+      },
       "overworld": "pokemon/zubat/overworld.png",
       "overworldShiny": "pokemon/zubat/overworld_shiny.png",
       "overworldSize": 32
@@ -13147,13 +13186,6 @@
     "regionalDex": 67,
     "category": "Bat",
     "description": "Its fangs easily puncture even thick\nanimal hide. It loves to feast on the blood\nof people and Pokémon. It flits about in\ndarkness and strikes from behind.",
-    "areas": [
-      "MAPSEC_CAVE_OF_ORIGIN",
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13257,6 +13289,13 @@
       "back": "pokemon/golbat/back.png",
       "backShiny": "pokemon/golbat/back_shiny.png",
       "icon": "pokemon/golbat/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/golbat/front_f.png",
+        "frontShiny": "pokemon/golbat/front_shiny_f.png",
+        "back": "pokemon/golbat/back_f.png",
+        "backShiny": "pokemon/golbat/back_shiny_f.png"
+      },
       "overworld": "pokemon/golbat/overworld.png",
       "overworldShiny": "pokemon/golbat/overworld_shiny.png",
       "overworldSize": 32
@@ -13309,15 +13348,6 @@
     "regionalDex": 92,
     "category": "Weed",
     "description": "This Pokémon grows by absorbing moonlight.\nDuring the daytime, it buries itself in the\nground, leaving only its leaves exposed to\navoid detection by its enemies.",
-    "areas": [
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13478,11 +13508,6 @@
     "regionalDex": 93,
     "category": "Weed",
     "description": "A horribly noxious honey drools from its\nmouth. One whiff of the honey can result\nin memory loss. Some fans are said to\nenjoy this overwhelming stink, however.",
-    "areas": [
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13585,6 +13610,13 @@
       "back": "pokemon/gloom/back.png",
       "backShiny": "pokemon/gloom/back_shiny.png",
       "icon": "pokemon/gloom/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/gloom/front_f.png",
+        "frontShiny": "pokemon/gloom/front_shiny_f.png",
+        "back": "pokemon/gloom/back_f.png",
+        "backShiny": "pokemon/gloom/back_shiny_f.png"
+      },
       "overworld": "pokemon/gloom/overworld.png",
       "overworldShiny": "pokemon/gloom/overworld_shiny.png",
       "overworldSize": 32
@@ -13730,6 +13762,13 @@
       "back": "pokemon/vileplume/back.png",
       "backShiny": "pokemon/vileplume/back_shiny.png",
       "icon": "pokemon/vileplume/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/vileplume/front_f.png",
+        "frontShiny": "pokemon/vileplume/front_shiny_f.png",
+        "back": "pokemon/vileplume/back_f.png",
+        "backShiny": "pokemon/vileplume/back_shiny_f.png"
+      },
       "overworld": "pokemon/vileplume/overworld.png",
       "overworldShiny": "pokemon/vileplume/overworld_shiny.png",
       "overworldSize": 32
@@ -15977,9 +16016,6 @@
     "regionalDex": 166,
     "category": "Duck",
     "description": "When its headache intensifies, it starts\nusing strange powers. However, it has no\nrecollection of its powers, so it always\nlooks befuddled and bewildered.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -16158,9 +16194,6 @@
     "regionalDex": 167,
     "category": "Duck",
     "description": "A Golduck is an adept swimmer.\nIt sometimes joins competitive swimmers\nin training. It uses psychic powers when\nits forehead shimmers with light.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -17784,10 +17817,6 @@
     "regionalDex": 41,
     "category": "Psi",
     "description": "A Pokémon that sleeps 18 hours a day.\nObservation revealed that it uses\nTeleport to change its location once\nevery hour.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -18014,6 +18043,13 @@
       "back": "pokemon/kadabra/back.png",
       "backShiny": "pokemon/kadabra/back_shiny.png",
       "icon": "pokemon/kadabra/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/kadabra/front_f.png",
+        "frontShiny": "pokemon/kadabra/front_shiny_f.png",
+        "back": "pokemon/kadabra/back_f.png",
+        "backShiny": "pokemon/kadabra/back_shiny_f.png"
+      },
       "overworld": "pokemon/kadabra/overworld.png",
       "overworldShiny": "pokemon/kadabra/overworld_shiny.png",
       "overworldSize": 32
@@ -18160,6 +18196,13 @@
       "back": "pokemon/alakazam/back.png",
       "backShiny": "pokemon/alakazam/back_shiny.png",
       "icon": "pokemon/alakazam/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/alakazam/front_f.png",
+        "frontShiny": "pokemon/alakazam/front_shiny_f.png",
+        "back": "pokemon/alakazam/back_f.png",
+        "backShiny": "pokemon/alakazam/back_shiny_f.png"
+      },
       "overworld": "pokemon/alakazam/overworld.png",
       "overworldShiny": "pokemon/alakazam/overworld_shiny.png",
       "overworldSize": 32
@@ -18396,10 +18439,6 @@
     "regionalDex": 76,
     "category": "Superpower",
     "description": "It continually undertakes strenuous\ntraining to master all forms of martial\narts. Its strength lets it easily hoist\na sumo wrestler onto its shoulders.",
-    "areas": [
-      "MAPSEC_FIERY_PATH",
-      "MAPSEC_JAGGED_PASS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -19680,40 +19719,6 @@
     "regionalDex": 69,
     "category": "Jellyfish",
     "description": "Its body is almost entirely composed of\nwater. It ensnares its foe with its two\nlong tentacles, then stabs with the poison\nstingers at their tips.",
-    "areas": [
-      "MAPSEC_ABANDONED_SHIP",
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SLATEPORT_CITY",
-      "MAPSEC_SOOTOPOLIS_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -19881,9 +19886,6 @@
     "regionalDex": 70,
     "category": "Jellyfish",
     "description": "It lives in complex rock formations on\nthe ocean floor and traps prey using its\n80 tentacles. Its red orbs glow when it\ngrows excited or agitated.",
-    "areas": [
-      "MAPSEC_ABANDONED_SHIP"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -20035,12 +20037,6 @@
     "regionalDex": 59,
     "category": "Rock",
     "description": "It climbs mountain paths using only the\npower of its arms. Because they look just\nlike boulders lining paths, hikers may step\non them without noticing.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -22556,9 +22552,6 @@
     "regionalDex": 85,
     "category": "Magnet",
     "description": "The units at its sides are extremely\npowerful magnets. They generate enough\nmagnetism to draw in iron objects from\nover 300 feet away.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -22713,9 +22706,6 @@
     "regionalDex": 86,
     "category": "Magnet",
     "description": "It is actually three Magnemite linked\nby magnetism. It generates powerful radio\nwaves that raise temperatures by 3.6\ndegrees F within a 3,300-foot radius.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -23221,9 +23211,6 @@
     "regionalDex": 96,
     "category": "Twin Bird",
     "description": "Even while eating or sleeping, one of the\nheads remains always vigilant for any sign\nof danger. When threatened, it flees at\nover 60 miles per hour.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -23314,6 +23301,13 @@
       "back": "pokemon/doduo/back.png",
       "backShiny": "pokemon/doduo/back_shiny.png",
       "icon": "pokemon/doduo/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/doduo/front_f.png",
+        "frontShiny": "pokemon/doduo/front_shiny_f.png",
+        "back": "pokemon/doduo/back_f.png",
+        "backShiny": "pokemon/doduo/back_shiny_f.png"
+      },
       "overworld": "pokemon/doduo/overworld.png",
       "overworldShiny": "pokemon/doduo/overworld_shiny.png",
       "overworldSize": 32
@@ -23379,9 +23373,6 @@
     "regionalDex": 97,
     "category": "Triple Bird",
     "description": "A peculiar Pokémon species with three\nheads. It vigorously races across grassy\nplains even in arid seasons with little\nrainfall.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -23470,6 +23461,13 @@
       "back": "pokemon/dodrio/back.png",
       "backShiny": "pokemon/dodrio/back_shiny.png",
       "icon": "pokemon/dodrio/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/dodrio/front_f.png",
+        "frontShiny": "pokemon/dodrio/front_shiny_f.png",
+        "back": "pokemon/dodrio/back_f.png",
+        "backShiny": "pokemon/dodrio/back_shiny_f.png"
+      },
       "overworld": "pokemon/dodrio/overworld.png",
       "overworldShiny": "pokemon/dodrio/overworld_shiny.png",
       "overworldSize": 32
@@ -23859,9 +23857,6 @@
     "regionalDex": 112,
     "category": "Sludge",
     "description": "Born from polluted sludge in the sea,\nGrimer's favorite food is anything filthy.\nThey feed on wastewater pumped out from\nfactories.",
-    "areas": [
-      "MAPSEC_FIERY_PATH"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -26173,6 +26168,13 @@
       "back": "pokemon/hypno/back.png",
       "backShiny": "pokemon/hypno/back_shiny.png",
       "icon": "pokemon/hypno/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/hypno/front_f.png",
+        "frontShiny": "pokemon/hypno/front_shiny_f.png",
+        "back": "pokemon/hypno/back_f.png",
+        "backShiny": "pokemon/hypno/back_shiny_f.png"
+      },
       "overworld": "pokemon/hypno/overworld.png",
       "overworldShiny": "pokemon/hypno/overworld_shiny.png",
       "overworldSize": 32
@@ -26730,9 +26732,6 @@
     "regionalDex": 88,
     "category": "Ball",
     "description": "It bears an uncanny and unexplained\nresemblance to a Poké Ball. Because it\nexplodes at the slightest shock, even\nveteran Trainers treat it with caution.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -27056,9 +27055,6 @@
     "regionalDex": 89,
     "category": "Ball",
     "description": "They appear in great numbers at electric\npower plants. Because they feed on\nelectricity, they cause massive and\nchaotic blackouts in nearby cities.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -29062,9 +29058,6 @@
     "regionalDex": 114,
     "category": "Poison Gas",
     "description": "Getting up close to a Koffing will give\nyou a chance to observe, through its thin\nskin, the toxic gases swirling inside. It\nblows up at the slightest stimulation.",
-    "areas": [
-      "MAPSEC_FIERY_PATH"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -29585,9 +29578,6 @@
     "regionalDex": 178,
     "category": "Spikes",
     "description": "Once it starts running, it doesn't stop.\nIts tiny brain makes it so stupid that it\ncan't remember why it started running in\nthe first place.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -29691,6 +29681,13 @@
       "back": "pokemon/rhyhorn/back.png",
       "backShiny": "pokemon/rhyhorn/back_shiny.png",
       "icon": "pokemon/rhyhorn/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/rhyhorn/front_f.png",
+        "frontShiny": "pokemon/rhyhorn/front_shiny_f.png",
+        "back": "pokemon/rhyhorn/back_f.png",
+        "backShiny": "pokemon/rhyhorn/back_shiny_f.png"
+      },
       "overworld": "pokemon/rhyhorn/overworld.png",
       "overworldShiny": "pokemon/rhyhorn/overworld_shiny.png",
       "overworldSize": 32
@@ -29888,6 +29885,13 @@
       "back": "pokemon/rhydon/back.png",
       "backShiny": "pokemon/rhydon/back_shiny.png",
       "icon": "pokemon/rhydon/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/rhydon/front_f.png",
+        "frontShiny": "pokemon/rhydon/front_shiny_f.png",
+        "back": "pokemon/rhydon/back_f.png",
+        "backShiny": "pokemon/rhydon/back_shiny_f.png"
+      },
       "overworld": "pokemon/rhydon/overworld.png",
       "overworldShiny": "pokemon/rhydon/overworld_shiny.png",
       "overworldSize": 32
@@ -30711,11 +30715,6 @@
     "regionalDex": 196,
     "category": "Dragon",
     "description": "By cleverly flicking the fins on its back\nside to side, it moves in any direction\nwhile facing forward. It spits ink to\nescape if it senses danger.",
-    "areas": [
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -31032,16 +31031,6 @@
     "regionalDex": 52,
     "category": "Goldfish",
     "description": "In the springtime, schools of Goldeen\ncan be seen swimming up falls and rivers.\nIt metes out staggering damage with its\nsingle horn.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -31130,6 +31119,13 @@
       "back": "pokemon/goldeen/back.png",
       "backShiny": "pokemon/goldeen/back_shiny.png",
       "icon": "pokemon/goldeen/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/goldeen/front_f.png",
+        "frontShiny": "pokemon/goldeen/front_shiny_f.png",
+        "back": "pokemon/goldeen/back_f.png",
+        "backShiny": "pokemon/goldeen/back_shiny_f.png"
+      },
       "overworld": "pokemon/goldeen/overworld.png",
       "overworldShiny": "pokemon/goldeen/overworld_shiny.png",
       "overworldSize": 32
@@ -31195,9 +31191,6 @@
     "regionalDex": 53,
     "category": "Goldfish",
     "description": "It punches holes in boulders on stream-\nbeds. This is a clever innovation that\nprevents its eggs from being attacked or\nwashed away by the current.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -31279,6 +31272,13 @@
       "back": "pokemon/seaking/back.png",
       "backShiny": "pokemon/seaking/back_shiny.png",
       "icon": "pokemon/seaking/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/seaking/front_f.png",
+        "frontShiny": "pokemon/seaking/front_shiny_f.png",
+        "back": "pokemon/seaking/back_f.png",
+        "backShiny": "pokemon/seaking/back_shiny_f.png"
+      },
       "overworld": "pokemon/seaking/overworld.png",
       "overworldShiny": "pokemon/seaking/overworld_shiny.png",
       "overworldSize": 32
@@ -31331,9 +31331,6 @@
     "regionalDex": 149,
     "category": "Star Shape",
     "description": "It gathers with others in the night and\nmakes its red core glow on and off with\nthe twinkling stars. It can regenerate\nlimbs if they are severed from its body.",
-    "areas": [
-      "MAPSEC_LILYCOVE_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -32362,6 +32359,11 @@
       "back": "pokemon/scyther/back.png",
       "backShiny": "pokemon/scyther/back_shiny.png",
       "icon": "pokemon/scyther/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/scyther/front_f.png",
+        "frontShiny": "pokemon/scyther/front_shiny_f.png"
+      },
       "overworld": "pokemon/scyther/overworld.png",
       "overworldShiny": "pokemon/scyther/overworld_shiny.png",
       "overworldSize": 32
@@ -32917,9 +32919,6 @@
     "regionalDex": 176,
     "category": "Stag Beetle",
     "description": "Their pincers are strong enough to\nshatter thick logs. Because they dislike\ncold, Pinsir burrow and sleep under\nthe ground on chilly nights.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -33847,49 +33846,6 @@
     "regionalDex": 54,
     "category": "Fish",
     "description": "Its swimming muscles are weak, so it is\neasily washed away by currents. In places\nwhere water pools, you can see many\nMagikarp deposited there by the flow.",
-    "areas": [
-      "MAPSEC_ABANDONED_SHIP",
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SAFARI_ZONE",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SLATEPORT_CITY",
-      "MAPSEC_SOOTOPOLIS_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -33920,6 +33876,13 @@
       "back": "pokemon/magikarp/back.png",
       "backShiny": "pokemon/magikarp/back_shiny.png",
       "icon": "pokemon/magikarp/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/magikarp/front_f.png",
+        "frontShiny": "pokemon/magikarp/front_shiny_f.png",
+        "back": "pokemon/magikarp/back_f.png",
+        "backShiny": "pokemon/magikarp/back_shiny_f.png"
+      },
       "overworld": "pokemon/magikarp/overworld.png",
       "overworldShiny": "pokemon/magikarp/overworld_shiny.png",
       "overworldSize": 32
@@ -33973,9 +33936,6 @@
     "regionalDex": 55,
     "category": "Atrocious",
     "description": "It is an extremely vicious and violent\nPokémon. When humans begin to fight,\nit will appear and burn everything to the\nground with intensely hot flames.",
-    "areas": [
-      "MAPSEC_SOOTOPOLIS_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -34093,6 +34053,13 @@
       "back": "pokemon/gyarados/back.png",
       "backShiny": "pokemon/gyarados/back_shiny.png",
       "icon": "pokemon/gyarados/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/gyarados/front_f.png",
+        "frontShiny": "pokemon/gyarados/front_shiny_f.png",
+        "back": "pokemon/gyarados/back_f.png",
+        "backShiny": "pokemon/gyarados/back_shiny_f.png"
+      },
       "overworld": "pokemon/gyarados/overworld.png",
       "overworldShiny": "pokemon/gyarados/overworld_shiny.png",
       "overworldSize": 32
@@ -34995,6 +34962,13 @@
       "back": "pokemon/eevee/back.png",
       "backShiny": "pokemon/eevee/back_shiny.png",
       "icon": "pokemon/eevee/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/eevee/front_f.png",
+        "frontShiny": "pokemon/eevee/front_shiny_f.png",
+        "back": "pokemon/eevee/back_f.png",
+        "backShiny": "pokemon/eevee/back_shiny_f.png"
+      },
       "overworld": "pokemon/eevee/overworld.png",
       "overworldShiny": "pokemon/eevee/overworld_shiny.png",
       "overworldSize": 32
@@ -35346,6 +35320,14 @@
       "back": "pokemon/eevee_starter/back.png",
       "backShiny": "pokemon/eevee_starter/back_shiny.png",
       "icon": "pokemon/eevee_starter/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/eevee_starter/front_f.png",
+        "frontShiny": "pokemon/eevee_starter/front_shiny_f.png",
+        "back": "pokemon/eevee_starter/back_f.png",
+        "backShiny": "pokemon/eevee_starter/back_shiny_f.png",
+        "icon": "pokemon/eevee_starter/icon_f.png"
+      },
       "overworld": "pokemon/eevee_starter/overworld.png",
       "overworldShiny": "pokemon/eevee_starter/overworld_shiny.png",
       "overworldSize": 32
@@ -40373,6 +40355,13 @@
       "back": "pokemon/meganium/back.png",
       "backShiny": "pokemon/meganium/back_shiny.png",
       "icon": "pokemon/meganium/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/meganium/front_f.png",
+        "frontShiny": "pokemon/meganium/front_shiny_f.png",
+        "back": "pokemon/meganium/back_f.png",
+        "backShiny": "pokemon/meganium/back_shiny_f.png"
+      },
       "overworld": "pokemon/meganium/overworld.png",
       "overworldShiny": "pokemon/meganium/overworld_shiny.png",
       "overworldSize": 32
@@ -42272,9 +42261,6 @@
     "weightHg": 212,
     "category": "Owl",
     "description": "It has an internal organ that senses\nthe earth's rotation. Using this special\norgan, a Hoothoot begins hooting at\nprecisely the same time every day.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -42592,9 +42578,6 @@
     "weightHg": 108,
     "category": "Five Star",
     "description": "Ledyba communicate using a fluid that\nthey secrete from where the legs join the\nbody. They are said to convey feelings to\nothers by altering the fluid's scent.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -42695,6 +42678,13 @@
       "back": "pokemon/ledyba/back.png",
       "backShiny": "pokemon/ledyba/back_shiny.png",
       "icon": "pokemon/ledyba/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/ledyba/front_f.png",
+        "frontShiny": "pokemon/ledyba/front_shiny_f.png",
+        "back": "pokemon/ledyba/back_f.png",
+        "backShiny": "pokemon/ledyba/back_shiny_f.png"
+      },
       "overworld": "pokemon/ledyba/overworld.png",
       "overworldShiny": "pokemon/ledyba/overworld_shiny.png",
       "overworldSize": 32
@@ -42866,6 +42856,13 @@
       "back": "pokemon/ledian/back.png",
       "backShiny": "pokemon/ledian/back_shiny.png",
       "icon": "pokemon/ledian/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/ledian/front_f.png",
+        "frontShiny": "pokemon/ledian/front_shiny_f.png",
+        "back": "pokemon/ledian/back_f.png",
+        "backShiny": "pokemon/ledian/back_shiny_f.png"
+      },
       "overworld": "pokemon/ledian/overworld.png",
       "overworldShiny": "pokemon/ledian/overworld_shiny.png",
       "overworldSize": 32
@@ -42918,9 +42915,6 @@
     "weightHg": 85,
     "category": "String Spit",
     "description": "The web it spins can be considered its\nsecond nervous system. It is said that a\nSpinarak determines its prey by the tiny\nvibrations it feels through the web.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -43413,10 +43407,6 @@
     "regionalDex": 193,
     "category": "Angler",
     "description": "When it senses danger, it discharges\npositive and negative electricity from its\ntwo antennae. It lives in depths beyond\nsunlight's reach.",
-    "areas": [
-      "MAPSEC_UNDERWATER_124",
-      "MAPSEC_UNDERWATER_126"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -44672,9 +44662,6 @@
     "regionalDex": 170,
     "category": "Tiny Bird",
     "description": "It runs up short trees that grow on the\nsavanna to peck at new shoots.\nA Natu's eyes look as if they are\nalways observing something.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -44834,9 +44821,6 @@
     "regionalDex": 171,
     "category": "Mystic",
     "description": "It has the enigmatic power of foreseeing\nthe future. Some people in different lands\nhave long believed that Xatu are\nemissaries from another world.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -44933,6 +44917,11 @@
       "back": "pokemon/xatu/back.png",
       "backShiny": "pokemon/xatu/back_shiny.png",
       "icon": "pokemon/xatu/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/xatu/front_f.png",
+        "frontShiny": "pokemon/xatu/front_shiny_f.png"
+      },
       "overworld": "pokemon/xatu/overworld.png",
       "overworldShiny": "pokemon/xatu/overworld_shiny.png",
       "overworldSize": 32
@@ -44983,9 +44972,6 @@
     "weightHg": 78,
     "category": "Wool",
     "description": "Its fluffy wool rubs together and builds\na static charge. The more energy is\ncharged, the more brightly the lightbulb\nat the tip of its tail glows.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -45840,17 +45826,6 @@
     "regionalDex": 57,
     "category": "Aqua Mouse",
     "description": "Its body is covered with water-repellent\nfur. Because of the fur, it can swim\nthrough water at high speed without being\nslowed by the water's resistance.",
-    "areas": [
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_112",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -46304,6 +46279,13 @@
       "back": "pokemon/sudowoodo/back.png",
       "backShiny": "pokemon/sudowoodo/back_shiny.png",
       "icon": "pokemon/sudowoodo/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/sudowoodo/front_f.png",
+        "frontShiny": "pokemon/sudowoodo/front_shiny_f.png",
+        "back": "pokemon/sudowoodo/back_f.png",
+        "backShiny": "pokemon/sudowoodo/back_shiny_f.png"
+      },
       "overworld": "pokemon/sudowoodo/overworld.png",
       "overworldShiny": "pokemon/sudowoodo/overworld_shiny.png",
       "overworldSize": 32
@@ -46466,6 +46448,13 @@
       "back": "pokemon/politoed/back.png",
       "backShiny": "pokemon/politoed/back_shiny.png",
       "icon": "pokemon/politoed/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/politoed/front_f.png",
+        "frontShiny": "pokemon/politoed/front_shiny_f.png",
+        "back": "pokemon/politoed/back_f.png",
+        "backShiny": "pokemon/politoed/back_shiny_f.png"
+      },
       "overworld": "pokemon/politoed/overworld.png",
       "overworldShiny": "pokemon/politoed/overworld_shiny.png",
       "overworldSize": 32
@@ -47019,9 +47008,6 @@
     "weightHg": 115,
     "category": "Long Tail",
     "description": "Its tail ends with a dexterous, handlike\nappendage. However, because it uses the\ntail so much, Aipom's real hands have\nbecome rather clumsy.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -47132,6 +47118,13 @@
       "back": "pokemon/aipom/back.png",
       "backShiny": "pokemon/aipom/back_shiny.png",
       "icon": "pokemon/aipom/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/aipom/front_f.png",
+        "frontShiny": "pokemon/aipom/front_shiny_f.png",
+        "back": "pokemon/aipom/back_f.png",
+        "backShiny": "pokemon/aipom/back_shiny_f.png"
+      },
       "overworld": "pokemon/aipom/overworld.png",
       "overworldShiny": "pokemon/aipom/overworld_shiny.png",
       "overworldSize": 32
@@ -47200,9 +47193,6 @@
     "weightHg": 18,
     "category": "Seed",
     "description": "Sunkern try to minimize movement to\nconserve the nutrients they have stored\nin their bodies for evolution. They will\nnot eat, subsisting only on morning dew.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -47683,9 +47673,6 @@
     "weightHg": 85,
     "category": "Water Fish",
     "description": "Wooper usually live in water but come\nout onto land seeking food occasionally.\nOn land, they coat their bodies with a\ngooey, toxic film.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -47785,6 +47772,13 @@
       "back": "pokemon/wooper/back.png",
       "backShiny": "pokemon/wooper/back_shiny.png",
       "icon": "pokemon/wooper/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/wooper/front_f.png",
+        "frontShiny": "pokemon/wooper/front_shiny_f.png",
+        "back": "pokemon/wooper/back_f.png",
+        "backShiny": "pokemon/wooper/back_shiny_f.png"
+      },
       "overworld": "pokemon/wooper/overworld.png",
       "overworldShiny": "pokemon/wooper/overworld_shiny.png",
       "overworldSize": 32
@@ -48009,9 +48003,6 @@
     "weightHg": 750,
     "category": "Water Fish",
     "description": "A Quagsire hunts by leaving its mouth wide\nopen in water and waiting for its prey to\nblunder in. Because it doesn't move, it\ndoes not get very hungry.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -48107,6 +48098,13 @@
       "back": "pokemon/quagsire/back.png",
       "backShiny": "pokemon/quagsire/back_shiny.png",
       "icon": "pokemon/quagsire/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/quagsire/front_f.png",
+        "frontShiny": "pokemon/quagsire/front_shiny_f.png",
+        "back": "pokemon/quagsire/back_f.png",
+        "backShiny": "pokemon/quagsire/back_shiny_f.png"
+      },
       "overworld": "pokemon/quagsire/overworld.png",
       "overworldShiny": "pokemon/quagsire/overworld_shiny.png",
       "overworldSize": 32
@@ -48616,6 +48614,13 @@
       "back": "pokemon/murkrow/back.png",
       "backShiny": "pokemon/murkrow/back_shiny.png",
       "icon": "pokemon/murkrow/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/murkrow/front_f.png",
+        "frontShiny": "pokemon/murkrow/front_shiny_f.png",
+        "back": "pokemon/murkrow/back_f.png",
+        "backShiny": "pokemon/murkrow/back_shiny_f.png"
+      },
       "overworld": "pokemon/murkrow/overworld.png",
       "overworldShiny": "pokemon/murkrow/overworld_shiny.png",
       "overworldSize": 32
@@ -51175,9 +51180,6 @@
     "regionalDex": 169,
     "category": "Patient",
     "description": "Usually docile, a Wobbuffet strikes back\nferociously if its black tail is attacked.\nIt makes its lair in caves where it waits\nfor nightfall.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -51239,6 +51241,14 @@
       "back": "pokemon/wobbuffet/back.png",
       "backShiny": "pokemon/wobbuffet/back_shiny.png",
       "icon": "pokemon/wobbuffet/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/wobbuffet/front_f.png",
+        "frontShiny": "pokemon/wobbuffet/front_shiny_f.png",
+        "back": "pokemon/wobbuffet/back_f.png",
+        "backShiny": "pokemon/wobbuffet/back_shiny_f.png",
+        "icon": "pokemon/wobbuffet/icon_f.png"
+      },
       "overworld": "pokemon/wobbuffet/overworld.png",
       "overworldShiny": "pokemon/wobbuffet/overworld_shiny.png",
       "overworldSize": 32
@@ -51292,9 +51302,6 @@
     "regionalDex": 172,
     "category": "Long Neck",
     "description": "A Girafarig is an herbivore--it eats\ngrass and tree shoots. While it is eating,\nits tail makes chewing and swallowing\nmotions as if it were also eating.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -51410,6 +51417,13 @@
       "back": "pokemon/girafarig/back.png",
       "backShiny": "pokemon/girafarig/back_shiny.png",
       "icon": "pokemon/girafarig/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/girafarig/front_f.png",
+        "frontShiny": "pokemon/girafarig/front_shiny_f.png",
+        "back": "pokemon/girafarig/back_f.png",
+        "backShiny": "pokemon/girafarig/back_shiny_f.png"
+      },
       "overworld": "pokemon/girafarig/overworld.png",
       "overworldShiny": "pokemon/girafarig/overworld_shiny.png",
       "overworldSize": 32
@@ -51477,9 +51491,6 @@
     "weightHg": 72,
     "category": "Bagworm",
     "description": "A Pineco hangs from a tree branch and\nwaits for prey. While eating, if it is\ndisturbed by someone shaking its tree, it\nfalls on the ground and suddenly explodes.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -52007,9 +52018,6 @@
     "weightHg": 648,
     "category": "Fly Scorpion",
     "description": "It glides without making a single sound.\nIt grasps the face of its foe using its\nhind and large front claws, then stabs\nwith its poison barb.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -52134,6 +52142,13 @@
       "back": "pokemon/gligar/back.png",
       "backShiny": "pokemon/gligar/back_shiny.png",
       "icon": "pokemon/gligar/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/gligar/front_f.png",
+        "frontShiny": "pokemon/gligar/front_shiny_f.png",
+        "back": "pokemon/gligar/back_f.png",
+        "backShiny": "pokemon/gligar/back_shiny_f.png"
+      },
       "overworld": "pokemon/gligar/overworld.png",
       "overworldShiny": "pokemon/gligar/overworld_shiny.png",
       "overworldSize": 32
@@ -52333,6 +52348,13 @@
       "back": "pokemon/steelix/back.png",
       "backShiny": "pokemon/steelix/back_shiny.png",
       "icon": "pokemon/steelix/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/steelix/front_f.png",
+        "frontShiny": "pokemon/steelix/front_shiny_f.png",
+        "back": "pokemon/steelix/back_f.png",
+        "backShiny": "pokemon/steelix/back_shiny_f.png"
+      },
       "overworld": "pokemon/steelix/overworld.png",
       "overworldShiny": "pokemon/steelix/overworld_shiny.png",
       "overworldSize": 64
@@ -52606,9 +52628,6 @@
     "weightHg": 78,
     "category": "Fairy",
     "description": "By baring its fangs and making a scary\nface, it sends smaller Pokémon scurrying\nin terror. The Snubbull does seem a\nlittle sad at making its foes flee.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -53410,6 +53429,11 @@
       "back": "pokemon/scizor/back.png",
       "backShiny": "pokemon/scizor/back_shiny.png",
       "icon": "pokemon/scizor/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/scizor/front_f.png",
+        "frontShiny": "pokemon/scizor/front_shiny_f.png"
+      },
       "overworld": "pokemon/scizor/overworld.png",
       "overworldShiny": "pokemon/scizor/overworld_shiny.png",
       "overworldSize": 32
@@ -53658,9 +53682,6 @@
     "weightHg": 205,
     "category": "Mold",
     "description": "A Shuckle hides under rocks, keeping its\nbody concealed inside its shell while\neating stored berries. The berries mix with\nits body fluids to become a juice.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -53822,9 +53843,6 @@
     "regionalDex": 177,
     "category": "Single Horn",
     "description": "They gather in forests seeking the sweet\nsap of trees. It is completely clad in a\nsteel-hard shell. It is proud of its horn,\nwhich it uses to fling foes.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -53923,6 +53941,13 @@
       "back": "pokemon/heracross/back.png",
       "backShiny": "pokemon/heracross/back_shiny.png",
       "icon": "pokemon/heracross/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/heracross/front_f.png",
+        "frontShiny": "pokemon/heracross/front_shiny_f.png",
+        "back": "pokemon/heracross/back_f.png",
+        "backShiny": "pokemon/heracross/back_shiny_f.png"
+      },
       "overworld": "pokemon/heracross/overworld.png",
       "overworldShiny": "pokemon/heracross/overworld_shiny.png",
       "overworldSize": 32
@@ -54308,6 +54333,13 @@
       "back": "pokemon/sneasel/back.png",
       "backShiny": "pokemon/sneasel/back_shiny.png",
       "icon": "pokemon/sneasel/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/sneasel/front_f.png",
+        "frontShiny": "pokemon/sneasel/front_shiny_f.png",
+        "back": "pokemon/sneasel/back_f.png",
+        "backShiny": "pokemon/sneasel/back_shiny_f.png"
+      },
       "overworld": "pokemon/sneasel/overworld.png",
       "overworldShiny": "pokemon/sneasel/overworld_shiny.png",
       "overworldSize": 32
@@ -54492,6 +54524,13 @@
       "back": "pokemon/sneasel_hisui/back.png",
       "backShiny": "pokemon/sneasel_hisui/back_shiny.png",
       "icon": "pokemon/sneasel_hisui/icon.png",
+      "female": {
+        "frontFrames": 1,
+        "front": "pokemon/sneasel_hisui/front_f.png",
+        "frontShiny": "pokemon/sneasel_hisui/front_shiny_f.png",
+        "back": "pokemon/sneasel_hisui/back_f.png",
+        "backShiny": "pokemon/sneasel_hisui/back_shiny_f.png"
+      },
       "overworld": "pokemon/sneasel_hisui/overworld.png",
       "overworldShiny": "pokemon/sneasel_hisui/overworld_shiny.png",
       "overworldSize": 32
@@ -54554,9 +54593,6 @@
     "weightHg": 88,
     "category": "Little Bear",
     "description": "It licks its palms that are sweetened by\nbeing soaked in honey. A Teddiursa makes\nits own honey by blending fruits and pollen\ncollected by Beedrill.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -54860,6 +54896,13 @@
       "back": "pokemon/ursaring/back.png",
       "backShiny": "pokemon/ursaring/back_shiny.png",
       "icon": "pokemon/ursaring/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/ursaring/front_f.png",
+        "frontShiny": "pokemon/ursaring/front_shiny_f.png",
+        "back": "pokemon/ursaring/back_f.png",
+        "backShiny": "pokemon/ursaring/back_shiny_f.png"
+      },
       "overworld": "pokemon/ursaring/overworld.png",
       "overworldShiny": "pokemon/ursaring/overworld_shiny.png",
       "overworldSize": 32
@@ -54912,10 +54955,6 @@
     "regionalDex": 109,
     "category": "Lava",
     "description": "It is a species of Pokémon that lives in\nvolcanic areas. If its body cools, its skin\nhardens and immobilizes it. To avoid that,\nit sleeps near magma.",
-    "areas": [
-      "MAPSEC_FIERY_PATH",
-      "MAPSEC_ROUTE_113"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -55503,6 +55542,13 @@
       "back": "pokemon/piloswine/back.png",
       "backShiny": "pokemon/piloswine/back_shiny.png",
       "icon": "pokemon/piloswine/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/piloswine/front_f.png",
+        "frontShiny": "pokemon/piloswine/front_shiny_f.png",
+        "back": "pokemon/piloswine/back_f.png",
+        "backShiny": "pokemon/piloswine/back_shiny_f.png"
+      },
       "overworld": "pokemon/piloswine/overworld.png",
       "overworldShiny": "pokemon/piloswine/overworld_shiny.png",
       "overworldSize": 32
@@ -55556,9 +55602,6 @@
     "regionalDex": 191,
     "category": "Coral",
     "description": "Corsola live in warm southern seas.\nIf the sea becomes polluted, the beautiful\ncoral stalks become discolored and crumble\naway in tatters.",
-    "areas": [
-      "MAPSEC_ROUTE_128"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -55873,9 +55916,6 @@
     "weightHg": 120,
     "category": "Jet",
     "description": "A Remoraid uses its abdominal muscles\nto forcefully expel swallowed water, then\nshoot down flying prey. When evolution\napproaches, it travels down rivers.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -56041,9 +56081,6 @@
     "weightHg": 285,
     "category": "Jet",
     "description": "It ensnares its foe with its suction-\ncupped tentacles before delivering the\nfinishing blow. If the foe turns out to be\ntoo strong, it spews ink to escape.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -56154,6 +56191,13 @@
       "back": "pokemon/octillery/back.png",
       "backShiny": "pokemon/octillery/back_shiny.png",
       "icon": "pokemon/octillery/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/octillery/front_f.png",
+        "frontShiny": "pokemon/octillery/front_shiny_f.png",
+        "back": "pokemon/octillery/back_f.png",
+        "backShiny": "pokemon/octillery/back_shiny_f.png"
+      },
       "overworld": "pokemon/octillery/overworld.png",
       "overworldShiny": "pokemon/octillery/overworld_shiny.png",
       "overworldSize": 32
@@ -56488,9 +56532,6 @@
     "regionalDex": 121,
     "category": "Armor Bird",
     "description": "A Pokémon that has a body and wings of\nsteel. People in the past used feathers\nfallen from Skarmory to make swords and\nknives.",
-    "areas": [
-      "MAPSEC_ROUTE_113"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -56837,9 +56878,6 @@
     "weightHg": 108,
     "category": "Dark",
     "description": "Houndour communicate with each other\nusing a variety of cries to corner their\nprey. This Pokémon's remarkable teamwork\nis simply unparalleled.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -57116,6 +57154,13 @@
       "back": "pokemon/houndoom/back.png",
       "backShiny": "pokemon/houndoom/back_shiny.png",
       "icon": "pokemon/houndoom/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/houndoom/front_f.png",
+        "frontShiny": "pokemon/houndoom/front_shiny_f.png",
+        "back": "pokemon/houndoom/back_f.png",
+        "backShiny": "pokemon/houndoom/back_shiny_f.png"
+      },
       "overworld": "pokemon/houndoom/overworld.png",
       "overworldShiny": "pokemon/houndoom/overworld_shiny.png",
       "overworldSize": 32
@@ -57511,9 +57556,6 @@
     "regionalDex": 174,
     "category": "Long Nose",
     "description": "Phanpy's big ears serve as broad fans.\nWhen it becomes hot, it flaps the ears\nbusily to cool down. Even the young are\nvery strong.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -57765,6 +57807,13 @@
       "back": "pokemon/donphan/back.png",
       "backShiny": "pokemon/donphan/back_shiny.png",
       "icon": "pokemon/donphan/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/donphan/front_f.png",
+        "frontShiny": "pokemon/donphan/front_shiny_f.png",
+        "back": "pokemon/donphan/back_f.png",
+        "backShiny": "pokemon/donphan/back_shiny_f.png"
+      },
       "overworld": "pokemon/donphan/overworld.png",
       "overworldShiny": "pokemon/donphan/overworld_shiny.png",
       "overworldSize": 32
@@ -57982,9 +58031,6 @@
     "weightHg": 712,
     "category": "Big Horn",
     "description": "Stantler's magnificent antlers were\nonce traded at high prices as works of art.\nAs a result, this Pokémon was hunted\nclose to extinction.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -59047,9 +59093,6 @@
     "weightHg": 755,
     "category": "Milk Cow",
     "description": "It gives over five gallons of milk daily.\nIts sweet milk is enjoyed by children and\ngrown-ups alike. People who can't drink\nmilk turn it into yogurt and eat it instead.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -61904,6 +61947,10 @@
       "back": "pokemon/torchic/back.png",
       "backShiny": "pokemon/torchic/back_shiny.png",
       "icon": "pokemon/torchic/icon.png",
+      "female": {
+        "back": "pokemon/torchic/back_f.png",
+        "backShiny": "pokemon/torchic/back_shiny_f.png"
+      },
       "overworld": "pokemon/torchic/overworld.png",
       "overworldShiny": "pokemon/torchic/overworld_shiny.png",
       "overworldSize": 32
@@ -62091,6 +62138,13 @@
       "back": "pokemon/combusken/back.png",
       "backShiny": "pokemon/combusken/back_shiny.png",
       "icon": "pokemon/combusken/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/combusken/front_f.png",
+        "frontShiny": "pokemon/combusken/front_shiny_f.png",
+        "back": "pokemon/combusken/back_f.png",
+        "backShiny": "pokemon/combusken/back_shiny_f.png"
+      },
       "overworld": "pokemon/combusken/overworld.png",
       "overworldShiny": "pokemon/combusken/overworld_shiny.png",
       "overworldSize": 32
@@ -62264,6 +62318,13 @@
       "back": "pokemon/blaziken/back.png",
       "backShiny": "pokemon/blaziken/back_shiny.png",
       "icon": "pokemon/blaziken/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/blaziken/front_f.png",
+        "frontShiny": "pokemon/blaziken/front_shiny_f.png",
+        "back": "pokemon/blaziken/back_f.png",
+        "backShiny": "pokemon/blaziken/back_shiny_f.png"
+      },
       "overworld": "pokemon/blaziken/overworld.png",
       "overworldShiny": "pokemon/blaziken/overworld_shiny.png",
       "overworldSize": 32
@@ -63247,19 +63308,6 @@
     "regionalDex": 10,
     "category": "Bite",
     "description": "It savagely threatens foes with bared\nfangs. It chases after fleeing targets\ntenaciously. It turns tail and runs,\nhowever, if the foe strikes back.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS",
-      "MAPSEC_ROUTE_101",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_116",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -63425,11 +63473,6 @@
     "regionalDex": 11,
     "category": "Bite",
     "description": "In the wild, Mightyena live in a pack.\nThey never defy their leader's orders.\nThey defeat foes with perfectly\ncoordinated teamwork.",
-    "areas": [
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -63594,13 +63637,6 @@
     "regionalDex": 12,
     "category": "Tiny Raccoon",
     "description": "Rubbing its nose against the ground, it\nalways wanders about back and forth in\nsearch of something. It is distinguished\nby the zigzag footprints it leaves.",
-    "areas": [
-      "MAPSEC_ROUTE_101",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -63919,10 +63955,6 @@
     "regionalDex": 13,
     "category": "Rushing",
     "description": "It is exceedingly fast if it only has to run\nin a straight line. When it spots pond-\ndwelling prey underwater, it quickly leaps\nin and catches it with its sharp claws.",
-    "areas": [
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -64265,12 +64297,6 @@
     "regionalDex": 15,
     "category": "Worm",
     "description": "It sticks to tree branches and eats\nleaves. The thread it spits from its mouth,\nwhich becomes gooey when it touches\nair, slows the movement of its foes.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS",
-      "MAPSEC_ROUTE_101",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_104"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -64379,9 +64405,6 @@
     "regionalDex": 16,
     "category": "Cocoon",
     "description": "It prepares for evolution using the\nenergy it stored while it was a Wurmple.\nIt keeps watch over the surroundings with\nits two eyes.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -64568,6 +64591,13 @@
       "back": "pokemon/beautifly/back.png",
       "backShiny": "pokemon/beautifly/back_shiny.png",
       "icon": "pokemon/beautifly/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/beautifly/front_f.png",
+        "frontShiny": "pokemon/beautifly/front_shiny_f.png",
+        "back": "pokemon/beautifly/back_f.png",
+        "backShiny": "pokemon/beautifly/back_shiny_f.png"
+      },
       "overworld": "pokemon/beautifly/overworld.png",
       "overworldShiny": "pokemon/beautifly/overworld_shiny.png",
       "overworldSize": 32
@@ -64619,9 +64649,6 @@
     "regionalDex": 18,
     "category": "Cocoon",
     "description": "To avoid detection by its enemies, it hides\nmotionlessly beneath large leaves and in\nthe gaps of branches. It also attaches\ndead leaves to its body for camouflage.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -64809,6 +64836,13 @@
       "back": "pokemon/dustox/back.png",
       "backShiny": "pokemon/dustox/back_shiny.png",
       "icon": "pokemon/dustox/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/dustox/front_f.png",
+        "frontShiny": "pokemon/dustox/front_shiny_f.png",
+        "back": "pokemon/dustox/back_f.png",
+        "backShiny": "pokemon/dustox/back_shiny_f.png"
+      },
       "overworld": "pokemon/dustox/overworld.png",
       "overworldShiny": "pokemon/dustox/overworld_shiny.png",
       "overworldSize": 32
@@ -64862,10 +64896,6 @@
     "regionalDex": 20,
     "category": "Water Weed",
     "description": "This Pokémon lives in ponds with clean\nwater. It is known to ferry small Pokémon\nacross ponds by carrying them on the\nbroad leaf on its head.",
-    "areas": [
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -65025,9 +65055,6 @@
     "regionalDex": 21,
     "category": "Jolly",
     "description": "In the evening, it takes great delight in\npopping out of rivers and startling people.\nIt feeds on aquatic moss that grows on\nrocks in the riverbed.",
-    "areas": [
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -65303,6 +65330,13 @@
       "back": "pokemon/ludicolo/back.png",
       "backShiny": "pokemon/ludicolo/back_shiny.png",
       "icon": "pokemon/ludicolo/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/ludicolo/front_f.png",
+        "frontShiny": "pokemon/ludicolo/front_shiny_f.png",
+        "back": "pokemon/ludicolo/back_f.png",
+        "backShiny": "pokemon/ludicolo/back_shiny_f.png"
+      },
       "overworld": "pokemon/ludicolo/overworld.png",
       "overworldShiny": "pokemon/ludicolo/overworld_shiny.png",
       "overworldSize": 32
@@ -65356,11 +65390,6 @@
     "regionalDex": 23,
     "category": "Acorn",
     "description": "It hangs off branches and absorbs\nnutrients. When it finishes eating, its\nbody becomes so heavy that it drops to\nthe ground with a thump.",
-    "areas": [
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -65522,9 +65551,6 @@
     "regionalDex": 24,
     "category": "Wily",
     "description": "A forest-dwelling Pokémon that is skilled\nat climbing trees. Its long and pointed\nnose is its weak point. It loses power if\nthe nose is gripped.",
-    "areas": [
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -65648,6 +65674,13 @@
       "back": "pokemon/nuzleaf/back.png",
       "backShiny": "pokemon/nuzleaf/back_shiny.png",
       "icon": "pokemon/nuzleaf/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/nuzleaf/front_f.png",
+        "frontShiny": "pokemon/nuzleaf/front_shiny_f.png",
+        "back": "pokemon/nuzleaf/back_f.png",
+        "backShiny": "pokemon/nuzleaf/back_shiny_f.png"
+      },
       "overworld": "pokemon/nuzleaf/overworld.png",
       "overworldShiny": "pokemon/nuzleaf/overworld_shiny.png",
       "overworldSize": 32
@@ -65831,6 +65864,13 @@
       "back": "pokemon/shiftry/back.png",
       "backShiny": "pokemon/shiftry/back_shiny.png",
       "icon": "pokemon/shiftry/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/shiftry/front_f.png",
+        "frontShiny": "pokemon/shiftry/front_shiny_f.png",
+        "back": "pokemon/shiftry/back_f.png",
+        "backShiny": "pokemon/shiftry/back_shiny_f.png"
+      },
       "overworld": "pokemon/shiftry/overworld.png",
       "overworldShiny": "pokemon/shiftry/overworld_shiny.png",
       "overworldSize": 32
@@ -65884,11 +65924,6 @@
     "regionalDex": 26,
     "category": "Tiny Swallow",
     "description": "Although it is small, it is very courageous.\nIt will take on a larger Skarmory on an\nequal footing. However, its will weakens if\nit becomes hungry.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -66200,38 +66235,6 @@
     "regionalDex": 28,
     "category": "Seagull",
     "description": "It makes its nest on a sheer cliff at the\nedge of the sea. It has trouble keeping\nits wings flapping in flight. Instead, it\nsoars on updrafts.",
-    "areas": [
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_MT_PYRE",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SLATEPORT_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -66386,37 +66389,6 @@
     "regionalDex": 29,
     "category": "Water Bird",
     "description": "It skims the tops of waves as it flies.\nWhen it spots prey, it uses its large beak\nto scoop up the victim with water.\nIt protects its eggs in its beak.",
-    "areas": [
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SLATEPORT_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -66583,9 +66555,6 @@
     "regionalDex": 30,
     "category": "Feeling",
     "description": "A Ralts has the power to sense the\nemotions of people and Pokémon with the\nhorns on its head. It takes cover if it\nsenses any hostility.",
-    "areas": [
-      "MAPSEC_ROUTE_102"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -67609,9 +67578,6 @@
     "regionalDex": 36,
     "category": "Mushroom",
     "description": "It loves to eat damp, composted soil in\nforests. If you enter a forest after a\nlong rain, you can see many Shroomish\nfeasting on composted soil.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -67933,9 +67899,6 @@
     "regionalDex": 38,
     "category": "Slacker",
     "description": "It sleeps virtually all day and night long.\nIt doesn't change its nest its entire life,\nbut it sometimes travels great distances\nby swimming in rivers.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -68402,9 +68365,6 @@
     "regionalDex": 44,
     "category": "Trainee",
     "description": "It makes its nest at the roots of a mighty\ntree. Using its whiskerlike antennae, it\nprobes its surroundings in the\npitch-black darkness of soil.",
-    "areas": [
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -68889,10 +68849,6 @@
     "regionalDex": 47,
     "category": "Whisper",
     "description": "Its cries equal a jet plane in volume.\nIt inhales through its ear canals. Because\nof this system, it can cry continually\nwithout having to catch its breath.",
-    "areas": [
-      "MAPSEC_ROUTE_116",
-      "MAPSEC_RUSTURF_TUNNEL"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -69379,9 +69335,6 @@
     "regionalDex": 50,
     "category": "Guts",
     "description": "It loves to toughen up its body above all\nelse. If you hear quaking rumbles in a cave,\nit is the sound of Makuhita undertaking\nstrenuous training.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -69872,9 +69825,6 @@
     "regionalDex": 62,
     "category": "Compass",
     "description": "Its body emits a powerful magnetism.\nIt feeds on prey that is pulled in by the\nforce. Its magnetism is stronger in cold\nseasons.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -70056,9 +70006,6 @@
     "regionalDex": 64,
     "category": "Kitten",
     "description": "A Skitty's adorably cute behavior makes it\nhighly popular. In battle, it makes its tail\npuff out. It threatens foes with a sharp\ngrowl.",
-    "areas": [
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -70401,11 +70348,6 @@
     "regionalDex": 71,
     "category": "Darkness",
     "description": "It digs branching holes in caves using its\nsharp claws in search of food--raw gems.\nA Sableye lurks in darkness and is seen\nonly rarely.",
-    "areas": [
-      "MAPSEC_CAVE_OF_ORIGIN",
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -71186,9 +71128,6 @@
     "regionalDex": 73,
     "category": "Iron Armor",
     "description": "A Pokémon that is clad in steel armor.\nA new suit of armor is made when it evolves.\nThe old, discarded armor is salvaged as\nmetal for making iron products.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -72017,6 +71956,13 @@
       "back": "pokemon/meditite/back.png",
       "backShiny": "pokemon/meditite/back_shiny.png",
       "icon": "pokemon/meditite/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/meditite/front_f.png",
+        "frontShiny": "pokemon/meditite/front_shiny_f.png",
+        "back": "pokemon/meditite/back_f.png",
+        "backShiny": "pokemon/meditite/back_shiny_f.png"
+      },
       "overworld": "pokemon/meditite/overworld.png",
       "overworldShiny": "pokemon/meditite/overworld_shiny.png",
       "overworldSize": 32
@@ -72202,6 +72148,13 @@
       "back": "pokemon/medicham/back.png",
       "backShiny": "pokemon/medicham/back_shiny.png",
       "icon": "pokemon/medicham/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/medicham/front_f.png",
+        "frontShiny": "pokemon/medicham/front_shiny_f.png",
+        "back": "pokemon/medicham/back_f.png",
+        "backShiny": "pokemon/medicham/back_shiny_f.png"
+      },
       "overworld": "pokemon/medicham/overworld.png",
       "overworldShiny": "pokemon/medicham/overworld_shiny.png",
       "overworldSize": 32
@@ -72462,10 +72415,6 @@
     "regionalDex": 81,
     "category": "Lightning",
     "description": "It generates electricity using friction\nfrom the atmosphere. In seasons with\nespecially arid air, its entire body blazes\nwith violent showers of sparks.",
-    "areas": [
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_118"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -72628,9 +72577,6 @@
     "regionalDex": 82,
     "category": "Discharge",
     "description": "Because lightning falls in their vicinities,\nManectric were thought to have been born\nfrom lightning. In battle, they create\nthunderclouds.",
-    "areas": [
-      "MAPSEC_ROUTE_118"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -72964,9 +72910,6 @@
     "regionalDex": 83,
     "category": "Cheering",
     "description": "It has the trait of cheering on its fellow\nPokémon. By shorting out the electricity\nit releases from its paws, it creates\npom-poms for cheering.",
-    "areas": [
-      "MAPSEC_ROUTE_110"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73141,9 +73084,6 @@
     "regionalDex": 84,
     "category": "Cheering",
     "description": "At a meeting of Pokémon academics, it was\nannounced that simultaneous exposure to\nelectricity from a Plusle and Minun will\npromote circulation and boost vitality.",
-    "areas": [
-      "MAPSEC_ROUTE_110"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73319,9 +73259,6 @@
     "regionalDex": 90,
     "category": "Firefly",
     "description": "With their taillights lit, Volbeat fly in\na swarm, drawing geometric designs in the\nnight sky. They move their nests if their\npond water becomes dirty.",
-    "areas": [
-      "MAPSEC_ROUTE_117"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73479,9 +73416,6 @@
     "regionalDex": 91,
     "category": "Firefly",
     "description": "A nocturnal Pokémon that becomes active\nupon nightfall. It leads a Volbeat swarm\nto draw patterns in the night sky. Over 200\ndifferent patterns have been confirmed.",
-    "areas": [
-      "MAPSEC_ROUTE_117"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73755,6 +73689,13 @@
       "back": "pokemon/roselia/back.png",
       "backShiny": "pokemon/roselia/back_shiny.png",
       "icon": "pokemon/roselia/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/roselia/front_f.png",
+        "frontShiny": "pokemon/roselia/front_shiny_f.png",
+        "back": "pokemon/roselia/back_f.png",
+        "backShiny": "pokemon/roselia/back_shiny_f.png"
+      },
       "overworld": "pokemon/roselia/overworld.png",
       "overworldShiny": "pokemon/roselia/overworld_shiny.png",
       "overworldSize": 32
@@ -73824,9 +73765,6 @@
     "regionalDex": 101,
     "category": "Stomach",
     "description": "This Pokémon's stomach fluid can even\ndigest scrap iron. In one gulp, it can\nswallow something that is as large as\nitself.",
-    "areas": [
-      "MAPSEC_ROUTE_110"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73936,6 +73874,13 @@
       "back": "pokemon/gulpin/back.png",
       "backShiny": "pokemon/gulpin/back_shiny.png",
       "icon": "pokemon/gulpin/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/gulpin/front_f.png",
+        "frontShiny": "pokemon/gulpin/front_shiny_f.png",
+        "back": "pokemon/gulpin/back_f.png",
+        "backShiny": "pokemon/gulpin/back_shiny_f.png"
+      },
       "overworld": "pokemon/gulpin/overworld.png",
       "overworldShiny": "pokemon/gulpin/overworld_shiny.png",
       "overworldSize": 32
@@ -74102,6 +74047,13 @@
       "back": "pokemon/swalot/back.png",
       "backShiny": "pokemon/swalot/back_shiny.png",
       "icon": "pokemon/swalot/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/swalot/front_f.png",
+        "frontShiny": "pokemon/swalot/front_shiny_f.png",
+        "back": "pokemon/swalot/back_f.png",
+        "backShiny": "pokemon/swalot/back_shiny_f.png"
+      },
       "overworld": "pokemon/swalot/overworld.png",
       "overworldShiny": "pokemon/swalot/overworld_shiny.png",
       "overworldSize": 32
@@ -74154,10 +74106,6 @@
     "regionalDex": 103,
     "category": "Savage",
     "description": "Carvanha attack ships in swarms, making\nthem sink. Although it is said to be a very\nvicious Pokémon, it timidly flees as soon\nas it finds itself alone.",
-    "areas": [
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -74314,23 +74262,6 @@
     "regionalDex": 104,
     "category": "Brutal",
     "description": "The vicious and sly gangster of the sea.\nIts skin is specially textured to minimize\ndrag in water. Its speed tops out at over\n75 miles per hour.",
-    "areas": [
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -74680,36 +74611,6 @@
     "regionalDex": 105,
     "category": "Ball Whale",
     "description": "While this Pokémon usually lives in the sea,\nit can survive on land, although not too\nlong. It loses vitality if its body becomes\ndried out.",
-    "areas": [
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SLATEPORT_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -74886,9 +74787,6 @@
     "regionalDex": 106,
     "category": "Float Whale",
     "description": "It breathes through nostrils that it\nraises above the sea. By inhaling to its\nmaximum capacity, a Wailord can dive close\nto 10,000 feet beneath the waves.",
-    "areas": [
-      "MAPSEC_ROUTE_129"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75052,11 +74950,6 @@
     "regionalDex": 107,
     "category": "Numb",
     "description": "A Numel stores boiling magma in the hump\non its back. It is a hardy Pokémon that can\ntransport a 220-pound load. It has served\nhumans at work since long ago.",
-    "areas": [
-      "MAPSEC_FIERY_PATH",
-      "MAPSEC_JAGGED_PASS",
-      "MAPSEC_ROUTE_112"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75155,6 +75048,13 @@
       "back": "pokemon/numel/back.png",
       "backShiny": "pokemon/numel/back_shiny.png",
       "icon": "pokemon/numel/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/numel/front_f.png",
+        "frontShiny": "pokemon/numel/front_shiny_f.png",
+        "back": "pokemon/numel/back_f.png",
+        "backShiny": "pokemon/numel/back_shiny_f.png"
+      },
       "overworld": "pokemon/numel/overworld.png",
       "overworldShiny": "pokemon/numel/overworld_shiny.png",
       "overworldSize": 32
@@ -75327,6 +75227,13 @@
       "back": "pokemon/camerupt/back.png",
       "backShiny": "pokemon/camerupt/back_shiny.png",
       "icon": "pokemon/camerupt/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/camerupt/front_f.png",
+        "frontShiny": "pokemon/camerupt/front_shiny_f.png",
+        "back": "pokemon/camerupt/back_f.png",
+        "backShiny": "pokemon/camerupt/back_shiny_f.png"
+      },
       "overworld": "pokemon/camerupt/overworld.png",
       "overworldShiny": "pokemon/camerupt/overworld_shiny.png",
       "overworldSize": 32
@@ -75570,9 +75477,6 @@
     "regionalDex": 111,
     "category": "Coal",
     "description": "It battles using energy it gets from\nburning coal. When loosing smoke from its\nnostrils, it lets off a sound that is\nsimilar to a locomotive's horn.",
-    "areas": [
-      "MAPSEC_FIERY_PATH"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75743,9 +75647,6 @@
     "regionalDex": 116,
     "category": "Bounce",
     "description": "A Pokémon that manipulates psychic power\nat will. It doesn't stop bouncing even when\nit is asleep. It loves eating mushrooms\nthat grow underground.",
-    "areas": [
-      "MAPSEC_JAGGED_PASS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -76054,9 +75955,6 @@
     "regionalDex": 120,
     "category": "Spot Panda",
     "description": "It is distinguished by a pattern of\nspots that is always different. Its\nunsteady, tottering walk has the\neffect of fouling its foe's aim.",
-    "areas": [
-      "MAPSEC_ROUTE_113"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -76217,10 +76115,6 @@
     "regionalDex": 122,
     "category": "Ant Pit",
     "description": "Its big jaws crunch through boulders.\nBecause its head is so big, it has a hard\ntime getting back upright if it tips over\nonto its back.",
-    "areas": [
-      "MAPSEC_MIRAGE_TOWER",
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -76745,9 +76639,6 @@
     "regionalDex": 125,
     "category": "Cactus",
     "description": "Cacnea live in deserts with virtually no\nrainfall. It battles by swinging its thick,\nspiked arms. Once a year, a yellow flower\nblooms.",
-    "areas": [
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -77040,6 +76931,11 @@
       "back": "pokemon/cacturne/back.png",
       "backShiny": "pokemon/cacturne/back_shiny.png",
       "icon": "pokemon/cacturne/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/cacturne/front_f.png",
+        "frontShiny": "pokemon/cacturne/front_shiny_f.png"
+      },
       "overworld": "pokemon/cacturne/overworld.png",
       "overworldShiny": "pokemon/cacturne/overworld_shiny.png",
       "overworldSize": 32
@@ -77093,9 +76989,6 @@
     "regionalDex": 127,
     "category": "Cotton Bird",
     "description": "A Pokémon that has wings like cottony\nclouds. After enduring winter, in which\nlittle food is available, Swablu flocks\nmove closer to towns in the spring.",
-    "areas": [
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -77253,9 +77146,6 @@
     "regionalDex": 128,
     "category": "Humming",
     "description": "It hums in a beautiful soprano voice.\nIt flies among white clouds in the blue\nsky. It launches intensely hot fireballs\nfrom its mouth.",
-    "areas": [
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -77828,9 +77718,6 @@
     "regionalDex": 130,
     "category": "Fang Snake",
     "description": "Seviper and Zangoose are eternal rivals.\nIt counters a Zangoose's dazzling agility\nwith its swordlike tail, which also oozes\na horrible poison.",
-    "areas": [
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78155,9 +78042,6 @@
     "regionalDex": 132,
     "category": "Meteorite",
     "description": "Solar energy is the source of this \nPokémon's power. On sunny days, groups of\nSolrock line up facing the sun and absorb\nits light.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78313,12 +78197,6 @@
     "regionalDex": 133,
     "category": "Whiskers",
     "description": "Its body is covered with a slimy film.\nThe film acts as a barrier to prevent germs\nin muddy water from entering the\nBarboach's body.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_120"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78468,9 +78346,6 @@
     "regionalDex": 134,
     "category": "Whiskers",
     "description": "Mysteriously, it can foretell earthquakes.\nIn the daytime, it sleeps in mud at the\nbottom of a pond. When it awakens, it\ncontinually feeds throughout the night.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -78619,11 +78494,6 @@
     "regionalDex": 135,
     "category": "Ruffian",
     "description": "Once it grips prey with its large pincers,\nit will never let go, no matter what.\nIt is a hardy Pokémon that can thrive\nin any environment.",
-    "areas": [
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_117"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78962,9 +78832,6 @@
     "regionalDex": 137,
     "category": "Clay Doll",
     "description": "A Baltoy moves by spinning on its single\nfoot. It has been depicted in murals \nadorning the walls of a once-bustling city\nin an ancient age.",
-    "areas": [
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -79128,9 +78995,6 @@
     "regionalDex": 138,
     "category": "Clay Doll",
     "description": "A Claydol sleeps while hovering in midair.\nIts arms are separate from its body.\nThey are kept floating by the Pokémon's\nmanipulation of psychic power.",
-    "areas": [
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -80161,6 +80025,13 @@
       "back": "pokemon/milotic/back.png",
       "backShiny": "pokemon/milotic/back_shiny.png",
       "icon": "pokemon/milotic/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/milotic/front_f.png",
+        "frontShiny": "pokemon/milotic/front_shiny_f.png",
+        "back": "pokemon/milotic/back_f.png",
+        "backShiny": "pokemon/milotic/back_shiny_f.png"
+      },
       "overworld": "pokemon/milotic/overworld.png",
       "overworldShiny": "pokemon/milotic/overworld_shiny.png",
       "overworldSize": 32
@@ -81041,13 +80912,6 @@
     "regionalDex": 151,
     "category": "Color Swap",
     "description": "A Pokémon that has the ability to alter its\nbody colors to match its surroundings.\nA Kecleon reverts to its original colors if\nit is startled.",
-    "areas": [
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -81236,11 +81100,6 @@
     "regionalDex": 152,
     "category": "Puppet",
     "description": "This Pokémon roams about deep in the\nnight seeking such negative emotions as\ngrudges and envy. It retreats to its nest\nwhen the sun begins to rise.",
-    "areas": [
-      "MAPSEC_MT_PYRE",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -81400,9 +81259,6 @@
     "regionalDex": 153,
     "category": "Marionette",
     "description": "An abandoned plush doll became this\nPokémon. They are said to live in garbage\ndumps and wander about in search of the\nchildren that threw them away.",
-    "areas": [
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -81718,9 +81574,6 @@
     "regionalDex": 154,
     "category": "Requiem",
     "description": "A glare from its single scarlet eye makes\neven burly grown-ups freeze in utter fear.\nIt is a nocturnal Pokémon that roams\nabout under the cloak of darkness.",
-    "areas": [
-      "MAPSEC_MT_PYRE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -82064,9 +81917,6 @@
     "regionalDex": 157,
     "category": "Fruit",
     "description": "It flies by flapping its broad leaves.\nThe bunch of fruit that grows around its\nneck is deliciously sweet. In the spring,\nit scatters pollen from its neck.",
-    "areas": [
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -82233,9 +82083,6 @@
     "regionalDex": 159,
     "category": "Wind Chime",
     "description": "They fly about very actively when the hot\nseason arrives. They communicate among\nthemselves using seven different and\ndistinguishing cries.",
-    "areas": [
-      "MAPSEC_MT_PYRE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -82582,9 +82429,6 @@
     "regionalDex": 160,
     "category": "Disaster",
     "description": "It sharply senses even subtle changes in\nthe sky and the land to predict natural\ndisasters. It is a long-lived Pokémon that\nhas a life-span of 100 years.",
-    "areas": [
-      "MAPSEC_ROUTE_120"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -83155,9 +82999,6 @@
     "regionalDex": 168,
     "category": "Bright",
     "description": "A Wynaut loves to eat sweet fruits.\nIt cleverly picks fruits using its earlike\narms. They gather in fruit gardens, drawn\nby the fragrance.",
-    "areas": [
-      "MAPSEC_ROUTE_130"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -83263,9 +83104,6 @@
     "regionalDex": 181,
     "category": "Snow Hat",
     "description": "They tend to move about in groups of\naround five Snorunt. In snowy regions,\nit is said that when they are seen late at\nnight, snowfall will arrive by morning.",
-    "areas": [
-      "MAPSEC_SHOAL_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -83795,9 +83633,6 @@
     "regionalDex": 184,
     "category": "Clap",
     "description": "It is completely covered with plushy fur.\nAs a result, it never feels the cold even\nwhen it is rolling about on ice floes or\ndiving in the sea.",
-    "areas": [
-      "MAPSEC_SHOAL_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -84298,10 +84133,6 @@
     "regionalDex": 187,
     "category": "Bivalve",
     "description": "A Clamperl slams its shell closed on prey\nto prevent escape. The pearl it creates\nupon evolution is said to be infused with\na mysterious energy.",
-    "areas": [
-      "MAPSEC_UNDERWATER_124",
-      "MAPSEC_UNDERWATER_126"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -84767,10 +84598,6 @@
     "regionalDex": 190,
     "category": "Longevity",
     "description": "A Pokémon that was once believed to have\nbeen extinct. The species has not changed\nits form for 100 million years. It walks on\nthe seafloor using its pectoral fins.",
-    "areas": [
-      "MAPSEC_UNDERWATER_124",
-      "MAPSEC_UNDERWATER_126"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -84859,6 +84686,13 @@
       "back": "pokemon/relicanth/back.png",
       "backShiny": "pokemon/relicanth/back_shiny.png",
       "icon": "pokemon/relicanth/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/relicanth/front_f.png",
+        "frontShiny": "pokemon/relicanth/front_shiny_f.png",
+        "back": "pokemon/relicanth/back_f.png",
+        "backShiny": "pokemon/relicanth/back_shiny_f.png"
+      },
       "overworld": "pokemon/relicanth/overworld.png",
       "overworldShiny": "pokemon/relicanth/overworld_shiny.png",
       "overworldSize": 32
@@ -84925,9 +84759,6 @@
     "regionalDex": 195,
     "category": "Rendezvous",
     "description": "Luvdisc make the branches of Corsola\ntheir nests. There is a custom from long\nago of giving a Luvdisc as a gift to\nexpress one's feelings of love.",
-    "areas": [
-      "MAPSEC_ROUTE_128"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -85087,9 +84918,6 @@
     "regionalDex": 199,
     "category": "Rock Head",
     "description": "Although it is small, this Pokémon is very\npowerful because its body is a bundle of\nmuscles. It launches head-butts with its\nironlike skull.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -90850,6 +90678,13 @@
       "back": "pokemon/starly/back.png",
       "backShiny": "pokemon/starly/back_shiny.png",
       "icon": "pokemon/starly/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/starly/front_f.png",
+        "frontShiny": "pokemon/starly/front_shiny_f.png",
+        "back": "pokemon/starly/back_f.png",
+        "backShiny": "pokemon/starly/back_shiny_f.png"
+      },
       "overworld": "pokemon/starly/overworld.png",
       "overworldShiny": "pokemon/starly/overworld_shiny.png",
       "overworldSize": 32
@@ -91000,6 +90835,13 @@
       "back": "pokemon/staravia/back.png",
       "backShiny": "pokemon/staravia/back_shiny.png",
       "icon": "pokemon/staravia/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/staravia/front_f.png",
+        "frontShiny": "pokemon/staravia/front_shiny_f.png",
+        "back": "pokemon/staravia/back_f.png",
+        "backShiny": "pokemon/staravia/back_shiny_f.png"
+      },
       "overworld": "pokemon/staravia/overworld.png",
       "overworldShiny": "pokemon/staravia/overworld_shiny.png",
       "overworldSize": 32
@@ -91132,6 +90974,11 @@
       "back": "pokemon/staraptor/back.png",
       "backShiny": "pokemon/staraptor/back_shiny.png",
       "icon": "pokemon/staraptor/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/staraptor/front_f.png",
+        "frontShiny": "pokemon/staraptor/front_shiny_f.png"
+      },
       "overworld": "pokemon/staraptor/overworld.png",
       "overworldShiny": "pokemon/staraptor/overworld_shiny.png",
       "overworldSize": 32
@@ -91452,6 +91299,13 @@
       "back": "pokemon/bidoof/back.png",
       "backShiny": "pokemon/bidoof/back_shiny.png",
       "icon": "pokemon/bidoof/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/bidoof/front_f.png",
+        "frontShiny": "pokemon/bidoof/front_shiny_f.png",
+        "back": "pokemon/bidoof/back_f.png",
+        "backShiny": "pokemon/bidoof/back_shiny_f.png"
+      },
       "overworld": "pokemon/bidoof/overworld.png",
       "overworldShiny": "pokemon/bidoof/overworld_shiny.png",
       "overworldSize": 32
@@ -91630,6 +91484,11 @@
       "back": "pokemon/bibarel/back.png",
       "backShiny": "pokemon/bibarel/back_shiny.png",
       "icon": "pokemon/bibarel/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/bibarel/front_f.png",
+        "frontShiny": "pokemon/bibarel/front_shiny_f.png"
+      },
       "overworld": "pokemon/bibarel/overworld.png",
       "overworldShiny": "pokemon/bibarel/overworld_shiny.png",
       "overworldSize": 32
@@ -91715,6 +91574,13 @@
       "back": "pokemon/kricketot/back.png",
       "backShiny": "pokemon/kricketot/back_shiny.png",
       "icon": "pokemon/kricketot/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/kricketot/front_f.png",
+        "frontShiny": "pokemon/kricketot/front_shiny_f.png",
+        "back": "pokemon/kricketot/back_f.png",
+        "backShiny": "pokemon/kricketot/back_shiny_f.png"
+      },
       "overworld": "pokemon/kricketot/overworld.png",
       "overworldShiny": "pokemon/kricketot/overworld_shiny.png",
       "overworldSize": 32
@@ -91858,6 +91724,13 @@
       "back": "pokemon/kricketune/back.png",
       "backShiny": "pokemon/kricketune/back_shiny.png",
       "icon": "pokemon/kricketune/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/kricketune/front_f.png",
+        "frontShiny": "pokemon/kricketune/front_shiny_f.png",
+        "back": "pokemon/kricketune/back_f.png",
+        "backShiny": "pokemon/kricketune/back_shiny_f.png"
+      },
       "overworld": "pokemon/kricketune/overworld.png",
       "overworldShiny": "pokemon/kricketune/overworld_shiny.png",
       "overworldSize": 32
@@ -92006,6 +91879,13 @@
       "back": "pokemon/shinx/back.png",
       "backShiny": "pokemon/shinx/back_shiny.png",
       "icon": "pokemon/shinx/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/shinx/front_f.png",
+        "frontShiny": "pokemon/shinx/front_shiny_f.png",
+        "back": "pokemon/shinx/back_f.png",
+        "backShiny": "pokemon/shinx/back_shiny_f.png"
+      },
       "overworld": "pokemon/shinx/overworld.png",
       "overworldShiny": "pokemon/shinx/overworld_shiny.png",
       "overworldSize": 32
@@ -92170,6 +92050,13 @@
       "back": "pokemon/luxio/back.png",
       "backShiny": "pokemon/luxio/back_shiny.png",
       "icon": "pokemon/luxio/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/luxio/front_f.png",
+        "frontShiny": "pokemon/luxio/front_shiny_f.png",
+        "back": "pokemon/luxio/back_f.png",
+        "backShiny": "pokemon/luxio/back_shiny_f.png"
+      },
       "overworld": "pokemon/luxio/overworld.png",
       "overworldShiny": "pokemon/luxio/overworld_shiny.png",
       "overworldSize": 32
@@ -92315,6 +92202,13 @@
       "back": "pokemon/luxray/back.png",
       "backShiny": "pokemon/luxray/back_shiny.png",
       "icon": "pokemon/luxray/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/luxray/front_f.png",
+        "frontShiny": "pokemon/luxray/front_shiny_f.png",
+        "back": "pokemon/luxray/back_f.png",
+        "backShiny": "pokemon/luxray/back_shiny_f.png"
+      },
       "overworld": "pokemon/luxray/overworld.png",
       "overworldShiny": "pokemon/luxray/overworld_shiny.png",
       "overworldSize": 32
@@ -92605,6 +92499,13 @@
       "back": "pokemon/roserade/back.png",
       "backShiny": "pokemon/roserade/back_shiny.png",
       "icon": "pokemon/roserade/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/roserade/front_f.png",
+        "frontShiny": "pokemon/roserade/front_shiny_f.png",
+        "back": "pokemon/roserade/back_f.png",
+        "backShiny": "pokemon/roserade/back_shiny_f.png"
+      },
       "overworld": "pokemon/roserade/overworld.png",
       "overworldShiny": "pokemon/roserade/overworld_shiny.png",
       "overworldSize": 32
@@ -94760,6 +94661,13 @@
       "back": "pokemon/combee/back.png",
       "backShiny": "pokemon/combee/back_shiny.png",
       "icon": "pokemon/combee/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/combee/front_f.png",
+        "frontShiny": "pokemon/combee/front_shiny_f.png",
+        "back": "pokemon/combee/back_f.png",
+        "backShiny": "pokemon/combee/back_shiny_f.png"
+      },
       "overworld": "pokemon/combee/overworld.png",
       "overworldShiny": "pokemon/combee/overworld_shiny.png",
       "overworldSize": 32
@@ -95063,6 +94971,11 @@
       "back": "pokemon/pachirisu/back.png",
       "backShiny": "pokemon/pachirisu/back_shiny.png",
       "icon": "pokemon/pachirisu/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/pachirisu/front_f.png",
+        "frontShiny": "pokemon/pachirisu/front_shiny_f.png"
+      },
       "overworld": "pokemon/pachirisu/overworld.png",
       "overworldShiny": "pokemon/pachirisu/overworld_shiny.png",
       "overworldSize": 32
@@ -95237,6 +95150,10 @@
       "back": "pokemon/buizel/back.png",
       "backShiny": "pokemon/buizel/back_shiny.png",
       "icon": "pokemon/buizel/icon.png",
+      "female": {
+        "back": "pokemon/buizel/back_f.png",
+        "backShiny": "pokemon/buizel/back_shiny_f.png"
+      },
       "overworld": "pokemon/buizel/overworld.png",
       "overworldShiny": "pokemon/buizel/overworld_shiny.png",
       "overworldSize": 32
@@ -95411,6 +95328,10 @@
       "back": "pokemon/floatzel/back.png",
       "backShiny": "pokemon/floatzel/back_shiny.png",
       "icon": "pokemon/floatzel/icon.png",
+      "female": {
+        "back": "pokemon/floatzel/back_f.png",
+        "backShiny": "pokemon/floatzel/back_shiny_f.png"
+      },
       "overworld": "pokemon/floatzel/overworld.png",
       "overworldShiny": "pokemon/floatzel/overworld_shiny.png",
       "overworldSize": 32
@@ -96650,6 +96571,13 @@
       "back": "pokemon/ambipom/back.png",
       "backShiny": "pokemon/ambipom/back_shiny.png",
       "icon": "pokemon/ambipom/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/ambipom/front_f.png",
+        "frontShiny": "pokemon/ambipom/front_shiny_f.png",
+        "back": "pokemon/ambipom/back_f.png",
+        "backShiny": "pokemon/ambipom/back_shiny_f.png"
+      },
       "overworld": "pokemon/ambipom/overworld.png",
       "overworldShiny": "pokemon/ambipom/overworld_shiny.png",
       "overworldSize": 32
@@ -99836,6 +99764,13 @@
       "back": "pokemon/gible/back.png",
       "backShiny": "pokemon/gible/back_shiny.png",
       "icon": "pokemon/gible/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/gible/front_f.png",
+        "frontShiny": "pokemon/gible/front_shiny_f.png",
+        "back": "pokemon/gible/back_f.png",
+        "backShiny": "pokemon/gible/back_shiny_f.png"
+      },
       "overworld": "pokemon/gible/overworld.png",
       "overworldShiny": "pokemon/gible/overworld_shiny.png",
       "overworldSize": 32
@@ -99994,6 +99929,13 @@
       "back": "pokemon/gabite/back.png",
       "backShiny": "pokemon/gabite/back_shiny.png",
       "icon": "pokemon/gabite/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/gabite/front_f.png",
+        "frontShiny": "pokemon/gabite/front_shiny_f.png",
+        "back": "pokemon/gabite/back_f.png",
+        "backShiny": "pokemon/gabite/back_shiny_f.png"
+      },
       "overworld": "pokemon/gabite/overworld.png",
       "overworldShiny": "pokemon/gabite/overworld_shiny.png",
       "overworldSize": 32
@@ -100135,6 +100077,11 @@
       "back": "pokemon/garchomp/back.png",
       "backShiny": "pokemon/garchomp/back_shiny.png",
       "icon": "pokemon/garchomp/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/garchomp/front_f.png",
+        "frontShiny": "pokemon/garchomp/front_shiny_f.png"
+      },
       "overworld": "pokemon/garchomp/overworld.png",
       "overworldShiny": "pokemon/garchomp/overworld_shiny.png",
       "overworldSize": 32
@@ -101671,6 +101618,14 @@
       "back": "pokemon/hippopotas/back.png",
       "backShiny": "pokemon/hippopotas/back_shiny.png",
       "icon": "pokemon/hippopotas/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/hippopotas/front_f.png",
+        "frontShiny": "pokemon/hippopotas/front_shiny_f.png",
+        "back": "pokemon/hippopotas/back_f.png",
+        "backShiny": "pokemon/hippopotas/back_shiny_f.png",
+        "icon": "pokemon/hippopotas/icon_f.png"
+      },
       "overworld": "pokemon/hippopotas/overworld.png",
       "overworldShiny": "pokemon/hippopotas/overworld_shiny.png",
       "overworldSize": 32
@@ -101836,6 +101791,14 @@
       "back": "pokemon/hippowdon/back.png",
       "backShiny": "pokemon/hippowdon/back_shiny.png",
       "icon": "pokemon/hippowdon/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/hippowdon/front_f.png",
+        "frontShiny": "pokemon/hippowdon/front_shiny_f.png",
+        "back": "pokemon/hippowdon/back_f.png",
+        "backShiny": "pokemon/hippowdon/back_shiny_f.png",
+        "icon": "pokemon/hippowdon/icon_f.png"
+      },
       "overworld": "pokemon/hippowdon/overworld.png",
       "overworldShiny": "pokemon/hippowdon/overworld_shiny.png",
       "overworldSize": 32
@@ -102343,6 +102306,13 @@
       "back": "pokemon/croagunk/back.png",
       "backShiny": "pokemon/croagunk/back_shiny.png",
       "icon": "pokemon/croagunk/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/croagunk/front_f.png",
+        "frontShiny": "pokemon/croagunk/front_shiny_f.png",
+        "back": "pokemon/croagunk/back_f.png",
+        "backShiny": "pokemon/croagunk/back_shiny_f.png"
+      },
       "overworld": "pokemon/croagunk/overworld.png",
       "overworldShiny": "pokemon/croagunk/overworld_shiny.png",
       "overworldSize": 32
@@ -102505,6 +102475,13 @@
       "back": "pokemon/toxicroak/back.png",
       "backShiny": "pokemon/toxicroak/back_shiny.png",
       "icon": "pokemon/toxicroak/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/toxicroak/front_f.png",
+        "frontShiny": "pokemon/toxicroak/front_shiny_f.png",
+        "back": "pokemon/toxicroak/back_f.png",
+        "backShiny": "pokemon/toxicroak/back_shiny_f.png"
+      },
       "overworld": "pokemon/toxicroak/overworld.png",
       "overworldShiny": "pokemon/toxicroak/overworld_shiny.png",
       "overworldSize": 32
@@ -102799,6 +102776,13 @@
       "back": "pokemon/finneon/back.png",
       "backShiny": "pokemon/finneon/back_shiny.png",
       "icon": "pokemon/finneon/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/finneon/front_f.png",
+        "frontShiny": "pokemon/finneon/front_shiny_f.png",
+        "back": "pokemon/finneon/back_f.png",
+        "backShiny": "pokemon/finneon/back_shiny_f.png"
+      },
       "overworld": "pokemon/finneon/overworld.png",
       "overworldShiny": "pokemon/finneon/overworld_shiny.png",
       "overworldSize": 32
@@ -102950,6 +102934,13 @@
       "back": "pokemon/lumineon/back.png",
       "backShiny": "pokemon/lumineon/back_shiny.png",
       "icon": "pokemon/lumineon/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/lumineon/front_f.png",
+        "frontShiny": "pokemon/lumineon/front_shiny_f.png",
+        "back": "pokemon/lumineon/back_f.png",
+        "backShiny": "pokemon/lumineon/back_shiny_f.png"
+      },
       "overworld": "pokemon/lumineon/overworld.png",
       "overworldShiny": "pokemon/lumineon/overworld_shiny.png",
       "overworldSize": 32
@@ -103256,6 +103247,13 @@
       "back": "pokemon/snover/back.png",
       "backShiny": "pokemon/snover/back_shiny.png",
       "icon": "pokemon/snover/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/snover/front_f.png",
+        "frontShiny": "pokemon/snover/front_shiny_f.png",
+        "back": "pokemon/snover/back_f.png",
+        "backShiny": "pokemon/snover/back_shiny_f.png"
+      },
       "overworld": "pokemon/snover/overworld.png",
       "overworldShiny": "pokemon/snover/overworld_shiny.png",
       "overworldSize": 32
@@ -103414,6 +103412,11 @@
       "back": "pokemon/abomasnow/back.png",
       "backShiny": "pokemon/abomasnow/back_shiny.png",
       "icon": "pokemon/abomasnow/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/abomasnow/front_f.png",
+        "frontShiny": "pokemon/abomasnow/front_shiny_f.png"
+      },
       "overworld": "pokemon/abomasnow/overworld.png",
       "overworldShiny": "pokemon/abomasnow/overworld_shiny.png",
       "overworldSize": 32
@@ -103763,6 +103766,13 @@
       "back": "pokemon/weavile/back.png",
       "backShiny": "pokemon/weavile/back_shiny.png",
       "icon": "pokemon/weavile/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/weavile/front_f.png",
+        "frontShiny": "pokemon/weavile/front_shiny_f.png",
+        "back": "pokemon/weavile/back_f.png",
+        "backShiny": "pokemon/weavile/back_shiny_f.png"
+      },
       "overworld": "pokemon/weavile/overworld.png",
       "overworldShiny": "pokemon/weavile/overworld_shiny.png",
       "overworldSize": 32
@@ -104227,6 +104237,13 @@
       "back": "pokemon/rhyperior/back.png",
       "backShiny": "pokemon/rhyperior/back_shiny.png",
       "icon": "pokemon/rhyperior/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/rhyperior/front_f.png",
+        "frontShiny": "pokemon/rhyperior/front_shiny_f.png",
+        "back": "pokemon/rhyperior/back_f.png",
+        "backShiny": "pokemon/rhyperior/back_shiny_f.png"
+      },
       "overworld": "pokemon/rhyperior/overworld.png",
       "overworldShiny": "pokemon/rhyperior/overworld_shiny.png",
       "overworldSize": 32
@@ -104384,6 +104401,11 @@
       "back": "pokemon/tangrowth/back.png",
       "backShiny": "pokemon/tangrowth/back_shiny.png",
       "icon": "pokemon/tangrowth/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/tangrowth/front_f.png",
+        "frontShiny": "pokemon/tangrowth/front_shiny_f.png"
+      },
       "overworld": "pokemon/tangrowth/overworld.png",
       "overworldShiny": "pokemon/tangrowth/overworld_shiny.png",
       "overworldSize": 32
@@ -105682,6 +105704,11 @@
       "back": "pokemon/mamoswine/back.png",
       "backShiny": "pokemon/mamoswine/back_shiny.png",
       "icon": "pokemon/mamoswine/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/mamoswine/front_f.png",
+        "frontShiny": "pokemon/mamoswine/front_shiny_f.png"
+      },
       "overworld": "pokemon/mamoswine/overworld.png",
       "overworldShiny": "pokemon/mamoswine/overworld_shiny.png",
       "overworldSize": 32
@@ -123723,6 +123750,14 @@
       "back": "pokemon/unfezant/back.png",
       "backShiny": "pokemon/unfezant/back_shiny.png",
       "icon": "pokemon/unfezant/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/unfezant/front_f.png",
+        "frontShiny": "pokemon/unfezant/front_shiny_f.png",
+        "back": "pokemon/unfezant/back_f.png",
+        "backShiny": "pokemon/unfezant/back_shiny_f.png",
+        "icon": "pokemon/unfezant/icon_f.png"
+      },
       "overworld": "pokemon/unfezant/overworld.png",
       "overworldShiny": "pokemon/unfezant/overworld_shiny.png",
       "overworldSize": 32
@@ -138204,6 +138239,14 @@
       "back": "pokemon/frillish/back.png",
       "backShiny": "pokemon/frillish/back_shiny.png",
       "icon": "pokemon/frillish/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/frillish/front_f.png",
+        "frontShiny": "pokemon/frillish/front_shiny_f.png",
+        "back": "pokemon/frillish/back_f.png",
+        "backShiny": "pokemon/frillish/back_shiny_f.png",
+        "icon": "pokemon/frillish/icon_f.png"
+      },
       "overworld": "pokemon/frillish/overworld.png",
       "overworldShiny": "pokemon/frillish/overworld_shiny.png",
       "overworldSize": 32
@@ -138361,6 +138404,14 @@
       "back": "pokemon/jellicent/back.png",
       "backShiny": "pokemon/jellicent/back_shiny.png",
       "icon": "pokemon/jellicent/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/jellicent/front_f.png",
+        "frontShiny": "pokemon/jellicent/front_shiny_f.png",
+        "back": "pokemon/jellicent/back_f.png",
+        "backShiny": "pokemon/jellicent/back_shiny_f.png",
+        "icon": "pokemon/jellicent/icon_f.png"
+      },
       "overworld": "pokemon/jellicent/overworld.png",
       "overworldShiny": "pokemon/jellicent/overworld_shiny.png",
       "overworldSize": 32
@@ -159686,6 +159737,14 @@
       "back": "pokemon/pyroar/back.png",
       "backShiny": "pokemon/pyroar/back_shiny.png",
       "icon": "pokemon/pyroar/icon.png",
+      "female": {
+        "frontFrames": 2,
+        "front": "pokemon/pyroar/front_f.png",
+        "frontShiny": "pokemon/pyroar/front_shiny_f.png",
+        "back": "pokemon/pyroar/back_f.png",
+        "backShiny": "pokemon/pyroar/back_shiny_f.png",
+        "icon": "pokemon/pyroar/icon_f.png"
+      },
       "overworld": "pokemon/pyroar/overworld.png",
       "overworldShiny": "pokemon/pyroar/overworld_shiny.png",
       "overworldSize": 32

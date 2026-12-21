@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { appearanceSpeciesId, hasText, registerTexts, text as tr, type BattleCatalog, type GameApplication, type IAudioPort, type PokemonData, type Species } from '@pokejs/core';
+import { appearanceSpeciesId, monSprites, hasText, registerTexts, text as tr, type BattleCatalog, type GameApplication, type IAudioPort, type PokemonData, type Species } from '@pokejs/core';
 import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
 import { GbaText, TEXT_COLORS, type GbaTextStyle } from '../gba/GbaText';
 import { getFrameType } from '../gba/GbaWindow';
@@ -177,6 +177,7 @@ export const textureKey = (path: string): string => `asset:${path}`;
 export const lookSpecies = (catalog: BattleCatalog, p: PokemonData): Species | undefined => {
   const species = catalog.species.get(appearanceSpeciesId(catalog.species.get(p.speciesId), p.speciesId, p.personality)) ?? catalog.species.get(p.speciesId);
   // Un huevo se dibuja como huevo (graphics/pokemon/egg).
+  if (species && !p.isEgg && p.gender === 'female' && species.sprites.female) return { ...species, sprites: monSprites(species, p) };
   if (species && p.isEgg) return { ...species, sprites: { ...species.sprites, front: EGG_SPRITES.front, frontShiny: EGG_SPRITES.front, frontFrames: 1, icon: EGG_SPRITES.icon } };
   return species;
 };

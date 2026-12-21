@@ -92,6 +92,10 @@ export const unownLetter = (personality: number): number =>
  * Especie con la que se dibuja un Pokémon (GetUnownSpeciesId): Unown sigue siendo Unown, pero su
  * aspecto es el de su letra; el resto se dibuja como su especie.
  */
+/** Los sprites con los que se dibuja un Pokémon: los de hembra si los tiene y lo es (P_GENDER_DIFFERENCES). */
+export const monSprites = (species: Species, mon: { readonly gender?: string }): Species['sprites'] =>
+  mon.gender === 'female' && species.sprites.female ? { ...species.sprites, ...species.sprites.female } : species.sprites;
+
 export const appearanceSpeciesId = (species: Species | undefined, speciesId: string, personality: number): string => {
   if (!species || species.id !== 'unown') return speciesId;
   const letter = unownLetter(personality);

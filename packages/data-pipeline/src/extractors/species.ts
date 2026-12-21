@@ -147,6 +147,17 @@ export const speciesExtractor: Extractor = {
         shinyPalette: graphics.get(resolve(get('shinyPalette', ''))),
         icon: graphics.get(resolve(get('iconSprite', ''))),
       }, warnings);
+      // P_GENDER_DIFFERENCES: los sprites de hembra (con su paleta si la tiene, si no la de la especie).
+      const paletteOnly = get('paletteFemale', '') !== '';
+      const femaleSources = {
+        front: graphics.get(resolve(get('frontPicFemale', ''))) ?? (paletteOnly ? graphics.get(resolve(get('frontPic', ''))) : undefined),
+        back: graphics.get(resolve(get('backPicFemale', ''))) ?? (paletteOnly ? graphics.get(resolve(get('backPic', ''))) : undefined),
+        palette: graphics.get(resolve(get('paletteFemale', ''))) ?? graphics.get(resolve(get('palette', ''))),
+        shinyPalette: graphics.get(resolve(get('shinyPaletteFemale', ''))) ?? graphics.get(resolve(get('shinyPalette', ''))),
+        icon: graphics.get(resolve(get('iconSpriteFemale', ''))),
+      };
+      const female = get('frontPicFemale', '') || get('backPicFemale', '') || get('iconSpriteFemale', '') || paletteOnly ? exportFemaleSprites(ctx, id, femaleSources) : null;
+      if (female) (sprites as { female?: Species['sprites']['female'] }).female = female;
 
       const formInfo = (): Partial<Pick<Species, 'baseSpecies' | 'formKind' | 'forms' | 'formChanges'>> => {
         const changes = formChangeTables.get(resolve(get('formChangeTable', ''))) ?? [];
@@ -341,6 +352,45 @@ interface SpriteSources {
   readonly shinyPalette: string | undefined;
   readonly icon: string | undefined;
 }
+
+/**
+ * Sprites de hembra: los dibujos propios (front/back/icon con sufijo `_f`) o, si solo cambia la paleta, los de la
+ * especie con la paleta de hembra.
+ */
+const exportFemaleSprites = (ctx: ExtractContext, id: string, src: SpriteSources): NonNullable<Species['sprites']['female']> | null => {
+  const root = ctx.source.root;
+  const rel = (name: string): string => `pokemon/${id}/${name}`;
+  const target = (name: string): string => join(ctx.assetsDir, rel(name));
+  const load = (path: string | undefined): Buffer | null => (path && existsSync(join(root, path)) ? readFileSync(join(root, path)) : null);
+  const palette = (path: string | undefined) => (path && existsSync(join(root, path)) ? parseJascPal(readFileSync(join(root, path), 'utf8')) : null);
+  const normal = palette(src.palette);
+  const shiny = palette(src.shinyPalette);
+  if (!normal || !shiny) return null;
+  const out: { -readonly [K in keyof NonNullable<Species['sprites']['female']>]?: NonNullable<Species['sprites']['female']>[K] } = {};
+  const front = load(src.front);
+  if (front) {
+    out.frontFrames = Math.max(1, Math.round(readHeader(readChunks(front)).height / FRAME));
+    writeBinary(target('front_f.png'), repalette(front, normal));
+    writeBinary(target('front_shiny_f.png'), repalette(front, shiny));
+    out.front = rel('front_f.png');
+    out.frontShiny = rel('front_shiny_f.png');
+  }
+  const back = load(src.back);
+  if (back) {
+    writeBinary(target('back_f.png'), repalette(back, normal));
+    writeBinary(target('back_shiny_f.png'), repalette(back, shiny));
+    out.back = rel('back_f.png');
+    out.backShiny = rel('back_shiny_f.png');
+  }
+  const icon = load(src.icon);
+  const plte = icon ? readChunks(icon).find((c) => c.type === 'PLTE') : undefined;
+  if (icon && plte) {
+    const colors = Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const);
+    writeBinary(target('icon_f.png'), repalette(icon, colors));
+    out.icon = rel('icon_f.png');
+  }
+  return Object.keys(out).length > 0 ? out : null;
+};
 
 /** Copia los PNG indexados aplicando la paleta normal/shiny e índice 0 transparente. */
 const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warnings: string[]): Species['sprites'] => {

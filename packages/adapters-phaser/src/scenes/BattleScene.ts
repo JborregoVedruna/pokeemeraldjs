@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import {
   type IAudioPort,
   appearanceSpeciesId,
+  monSprites,
   errorText,
   text as tr,
   expForLevel,
@@ -809,8 +810,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private spritePath(p: PokemonData, side: SideId): string | null {
     const s = this.catalog?.species.get(this.looksLike(p) as never);
     if (!s) return null;
-    if (side === 'opponent') return p.shiny ? s.sprites.frontShiny : s.sprites.front;
-    return p.shiny ? s.sprites.backShiny : s.sprites.back;
+    const sprites = monSprites(s, p);
+    if (side === 'opponent') return p.shiny ? sprites.frontShiny : sprites.front;
+    return p.shiny ? sprites.backShiny : sprites.back;
   }
 
   private async loadSprites(state: BattleState): Promise<void> {
