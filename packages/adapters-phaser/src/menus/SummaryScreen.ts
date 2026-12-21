@@ -53,8 +53,44 @@ const NEW_MOVE_SLOT = 4;
  * concursos, sin cambiar de Pokémon), la lista tiene un quinto hueco con el nuevo y siempre se ve el elegido;
  * A olvida el elegido (si es una MO, "¡No se pueden olvidar las MO!") y B sale. Devuelve el hueco (0..3) o 4.
  */
-export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[], start: number, forget?: SummaryForget): Promise<number> => {
+/**
+ * Lo que la ficha deja hacer con el Pokémon que se mira (P_SUMMARY_SCREEN_RENAME / _MOVE_RELEARNER): el que llama
+ * sabe dónde está (equipo o caja); `rename` y `relearn` devuelven el Pokémon actualizado.
+ */
+export interface SummaryExtras {
+  options(index: number): Promise<{ readonly rename: boolean; readonly relearn: boolean }>;
+  rename(index: number): Promise<PokemonData | null>;
+  relearn(index: number): Promise<PokemonData | null>;
+}
+
+/** Las opciones de la ficha para un Pokémon del equipo o de una caja (con la aplicación del menú). */
+export const summaryExtrasFor = (ctx: MenuContext, locate: (index: number) => Parameters<MenuContext['app']['summary']['rename']>[0] | null): SummaryExtras => {
+  const current = (index: number): PokemonData | null => {
+    const loc = locate(index);
+    const player = ctx.app.session.player;
+    if (!loc || !player) return null;
+    return loc.area === 'party' ? player.data.party[loc.index] ?? null : player.data.boxes[loc.box]?.[loc.index] ?? null;
+  };
+  const act = async (index: number, fn: (loc: Parameters<MenuContext['app']['summary']['rename']>[0]) => Promise<void>): Promise<PokemonData | null> => {
+    const loc = locate(index);
+    if (!loc) return null;
+    await ctx.inWorld(() => fn(loc));
+    return current(index);
+  };
+  return {
+    options: async (index) => {
+      const loc = locate(index);
+      return loc ? ctx.app.summary.options(loc) : { rename: false, relearn: false };
+    },
+    rename: (index) => act(index, (loc) => ctx.app.summary.rename(loc)),
+    relearn: (index) => act(index, (loc) => ctx.app.summary.relearn(loc)),
+  };
+};
+
+export const runSummary = async (ctx: MenuContext, initialParty: readonly PokemonData[], start: number, forget?: SummaryForget, extras?: SummaryExtras): Promise<number> => {
   const { scene, catalog } = ctx;
+  const party = [...initialParty];
+  let options = { rename: false, relearn: false };
   let index = start;
   let page = forget ? 2 : 0;
   const minPage = forget ? 2 : 0;
@@ -155,11 +191,19 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     drawTabs(bg);
     // Título de la página (0,0 de 11×2; x=2) y la indicación de arriba a la derecha (22,0).
     put(2, 1, tr(PAGE_TITLES[page] ?? ''), 1);
+    // ShowUtilityPrompt: RENAME en la página INFO si se puede cambiar el mote.
     if (page === 0 || page >= 2) {
-      const prompt = tr(page === 0 ? 'gText_Cancel' : forget ? 'gText_Switch' : 'gText_Info');
+      const prompt = tr(page === 0 ? (options.rename ? 'summary.rename' : 'gText_Cancel') : forget ? 'gText_Switch' : 'gText_Info');
       const t = put(0, 1, prompt, 0);
       t.setX(22 * 8 + 62 - t.width);
       if (scene.textures.exists('summary:a_button')) objects.push(scene.add.image(t.x - 16, 0, 'summary:a_button').setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
+    }
+    // UpdateRelearnPrompt: "{START_BUTTON} RELEARN" con la fuente pequeña, alineado a la derecha de la ventana
+    // PSS_LABEL_WINDOW_PROMPT_RELEARN (18, 2; 11 casillas de ancho), en y = 4.
+    if (page >= 2 && !forget && options.relearn && selected === null) {
+      const t = new GbaText(scene, 0, 2 * 8 + 4, tr('summary.relearn'), { colors: color(0), font: 'small' }).setDepth(MENU_DEPTH + 3).setScrollFactor(0);
+      t.setX(18 * 8 + 11 * 8 - t.width);
+      objects.push(t);
     }
     // Columna izquierda.
     const look = lookSpecies(catalog, mon) ?? species;
@@ -405,6 +449,10 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
     }
   };
 
+  const refreshOptions = async (): Promise<void> => {
+    options = extras && !forget ? await extras.options(index) : { rename: false, relearn: false };
+  };
+  await refreshOptions();
   await draw();
   try {
     if (forget) return await runForget();
@@ -417,6 +465,17 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
       }
       if (button === 'a') {
         if (page === 0) {
+          // CB2_PssChangePokemonNickname: se cierra la ficha, se escribe el mote y se vuelve a ella.
+          if (extras && options.rename) {
+            ctx.sound('select');
+            destroyAll(objects);
+            objects = [];
+            const updated = await extras.rename(index);
+            if (updated) party[index] = updated;
+            await refreshOptions();
+            await draw();
+            continue;
+          }
           ctx.sound('cancel');
           return index;
         }
@@ -439,6 +498,17 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
         }
         continue;
       }
+      // HandleMoveRelearnerInput: START en las páginas de movimientos abre el Recordador y vuelve a la ficha.
+      if (button === 'start' && page >= 2 && extras && options.relearn) {
+        ctx.sound('select');
+        destroyAll(objects);
+        objects = [];
+        const updated = await extras.relearn(index);
+        if (updated) party[index] = updated;
+        await refreshOptions();
+        await draw();
+        continue;
+      }
       if (button === 'left' && page > 0 && !mon?.isEgg) page--;
       else if (button === 'right' && page < maxPage && !mon?.isEgg) page++;
       else if (button === 'up' && index > 0) index--;
@@ -446,6 +516,7 @@ export const runSummary = async (ctx: MenuContext, party: readonly PokemonData[]
       else continue;
       if (party[index]?.isEgg) page = 0;
       ctx.sound('select');
+      if (button === 'up' || button === 'down') await refreshOptions();
       await draw();
     }
   } finally {

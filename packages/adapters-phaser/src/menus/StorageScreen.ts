@@ -6,7 +6,7 @@ import { ScrollArrow } from '../gba/ScrollArrow';
 import { chooseItemToGive } from './BagScreen';
 import { runGbaMenu, runYesNo } from './GbaMenu';
 import { loadIcons } from './PartyScreen';
-import { runSummary } from './SummaryScreen';
+import { runSummary, summaryExtrasFor } from './SummaryScreen';
 import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
 const DATA_KEY = 'storage:data';
@@ -243,11 +243,16 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     // En la caja, la ficha pasa por los Pokémon que hay (se salta los huecos).
     if (cursor.area === 'box') {
       const mon = monAtCursor();
-      const list = monsOf(c.current());
-      await runSummary(ctx, list, Math.max(0, list.findIndex((m) => m === mon)));
+      const box = c.current();
+      const list = monsOf(box);
+      // SUMMARY_MODE_BOX: la ficha sabe en qué hueco de la caja está cada uno (para el mote y el Recordador).
+      const slots = c.boxMons(box).flatMap((m, slot) => (m ? [slot] : []));
+      await runSummary(ctx, list, Math.max(0, list.findIndex((m) => m === mon)), undefined, summaryExtrasFor(ctx, (i) => (slots[i] === undefined ? null : { area: 'box', box, index: slots[i] })));
+      redraw();
       return;
     }
-    await runSummary(ctx, c.party(), cursor.area === 'party' ? cursor.index : 0);
+    // Con un Pokémon en la mano (SUMMARY_MODE_BOX_CURSOR) la ficha no deja cambiar el mote ni recordar.
+    await runSummary(ctx, c.party(), cursor.area === 'party' ? cursor.index : 0, undefined, c.holding() ? undefined : summaryExtrasFor(ctx, (i) => ({ area: 'party', index: i })));
   };
   const show = async (messages: readonly string[]): Promise<void> => {
     for (const m of messages) if (m) await tell(m);

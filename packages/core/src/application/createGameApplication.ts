@@ -1,3 +1,4 @@
+import type { StorageLoc } from '../domain/storage/PokemonStorage';
 import { PokeblockService } from './pokeblock/PokeblockService';
 import { PokenavService } from './pokenav/PokenavService';
 import { MailService } from './mail/MailService';
@@ -86,6 +87,12 @@ export interface GameApplication {
   readonly mail: MailService;
   /** Estuche de Pokécubos: tirarlos y ordenarlos. */
   readonly pokeblocks: PokeblockService;
+  /** Lo que se puede hacer desde la ficha: cambiar el mote y recordar movimientos (P_SUMMARY_SCREEN_*). */
+  readonly summary: {
+    options(loc: StorageLoc): Promise<{ readonly rename: boolean; readonly relearn: boolean }>;
+    rename(loc: StorageLoc): Promise<void>;
+    relearn(loc: StorageLoc): Promise<void>;
+  };
 }
 
 /** Composition root del hexágono: conecta puertos, servicios y casos de uso. */
@@ -351,5 +358,6 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
-  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events) };
+  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events),
+    summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), relearn: (loc) => scripts.relearnFromSummary(loc) } };
 };

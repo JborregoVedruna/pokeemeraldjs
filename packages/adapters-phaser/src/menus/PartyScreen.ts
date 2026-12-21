@@ -5,7 +5,7 @@ import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
 import { chooseItemToGive } from './BagScreen';
 import { runGbaMenu } from './GbaMenu';
-import { runSummary } from './SummaryScreen';
+import { runSummary, summaryExtrasFor } from './SummaryScreen';
 import { giveMailTo, mailMenu } from './mailFlows';
 import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
@@ -491,7 +491,7 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
       }
       if (action.kind === 'summary') {
         view.clear();
-        index = await runSummary(ctx, party, index);
+        index = await runSummary(ctx, party, index, undefined, summaryExtrasFor(ctx, (i) => ({ area: 'party', index: i })));
         party = await redraw();
         continue;
       }

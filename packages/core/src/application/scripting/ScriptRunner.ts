@@ -2566,7 +2566,10 @@ export class ScriptRunner {
    * de su especie hasta su nivel que no sabe, sin repetir, en el orden de la tabla.
    */
   private async relearnableMoves(temps: Readonly<Record<string, number>>): Promise<MoveId[]> {
-    const loc = this.chosenLoc(temps);
+    return this.relearnableAt(this.chosenLoc(temps));
+  }
+
+  private async relearnableAt(loc: StorageLoc | null): Promise<MoveId[]> {
     const mon = loc ? Storage.monAt(this.session.requirePlayer(), loc) : null;
     if (!mon || mon.isEgg) return [];
     const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
@@ -2585,14 +2588,44 @@ export class ScriptRunner {
    * pregunta "¿Dejar de enseñarle un movimiento nuevo?". Devuelve si ha aprendido alguno.
    */
   private async teachRelearnerMove(temps: Readonly<Record<string, number>>, messageOpen: boolean): Promise<boolean> {
-    const loc = this.chosenLoc(temps);
+    return this.teachRelearnerAt(this.chosenLoc(temps), messageOpen);
+  }
+
+  /**
+   * Lo que la ficha deja hacer con un Pokémon (ShouldShowRename / ShouldShowMoveRelearner de
+   * pokemon_summary_screen.c): cambiarle el mote si no es un huevo y el EO es el jugador, y recordar movimientos si
+   * tiene alguno que recordar.
+   */
+  async summaryOptions(loc: StorageLoc): Promise<{ readonly rename: boolean; readonly relearn: boolean }> {
+    const config = (await this.gameConfig()).summaryScreen;
+    const player = this.session.requirePlayer();
+    const mon = Storage.monAt(player, loc);
+    if (!mon || !config) return { rename: false, relearn: false };
+    const rename = config.rename && !mon.isEgg && mon.originalTrainer?.id === player.data.trainerId;
+    const relearn = config.moveRelearner && !mon.isEgg && (await this.relearnableAt(loc)).length > 0;
+    return { rename, relearn };
+  }
+
+  /** CB2_PssChangePokemonNickname: la pantalla del mote desde la ficha. */
+  async renameFromSummary(loc: StorageLoc): Promise<void> {
+    await this.renameMon(loc);
+    this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+  }
+
+  /** CB2_InitLearnMove desde la ficha (START en las páginas de movimientos). */
+  async relearnFromSummary(loc: StorageLoc): Promise<void> {
+    await this.teachRelearnerAt(loc, false);
+    this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+  }
+
+  private async teachRelearnerAt(loc: StorageLoc | null, messageOpen: boolean): Promise<boolean> {
     const mon = loc ? Storage.monAt(this.session.requirePlayer(), loc) : null;
     if (!mon || !this.evolution) return false;
     if (messageOpen) await this.presenter.closeMessage();
     const evolution = this.evolution;
     const name = mon.nickname ?? this.speciesName(mon.speciesId);
     // CreateLearnableMovesList (sin ordenar: P_SORT_MOVES es FALSE) con los datos de la ventana de combate.
-    const moves = await this.relearnableMoves(temps);
+    const moves = await this.relearnableAt(loc);
     const data = await Promise.all(moves.map((id) => this.repository.getMove(id).catch(() => null)));
     const contestEffects = (await this.contest.data())?.effects ?? {};
     const view = {

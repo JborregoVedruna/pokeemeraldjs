@@ -218,6 +218,11 @@ export interface BreedingConfig {
 }
 
 export interface GameConfig {
+  /**
+   * Extras de la ficha (P_SUMMARY_SCREEN_RENAME / P_SUMMARY_SCREEN_MOVE_RELEARNER de pokemon_summary_screen.c): A en la
+   * página INFO cambia el mote (solo si el EO es el jugador) y START en las de movimientos abre el Recordador.
+   */
+  readonly summaryScreen?: { readonly rename: boolean; readonly moveRelearner: boolean };
   /** Crianza y guardería. */
   readonly breeding?: BreedingConfig;
   /** Pokémon iniciales (SPECIES_*) en el orden en que se ofrecen, y su nivel. */

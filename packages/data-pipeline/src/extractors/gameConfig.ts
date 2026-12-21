@@ -157,6 +157,7 @@ export const gameConfigExtractor: Extractor = {
     };
 
     const config: GameConfig = {
+      summaryScreen: { rename: source.number('P_SUMMARY_SCREEN_RENAME') !== 0, moveRelearner: source.number('P_SUMMARY_SCREEN_MOVE_RELEARNER') !== 0 },
       breeding,
       unforgettableMoves,
       rematch: rematchConfig(source),
