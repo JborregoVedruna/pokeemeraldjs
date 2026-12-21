@@ -3280,6 +3280,7 @@
       "defaultHole": 567
     },
     "bikeMusic": "mus_cycling",
+    "healBoxes": true,
     "thinIce": {
       "stepVar": "VAR_ICE_STEP_COUNT",
       "crackedMetatile": 526,
@@ -3378,11 +3379,11 @@
       }
     }
   },
-  "regionalDexSize": 212,
+  "regionalDexSize": 0,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 214,
-    "nationalSize": 1025,
+    "regionalSize": 0,
+    "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {

@@ -425,6 +425,8 @@ export const gameConfigExtractor: Extractor = {
           waterfall: 'EventScript_UseWaterfall',
           waterfallBlocked: 'EventScript_CannotUseWaterfall',
           dive: 'EventScript_UseDive',
+          // UpdateRepelCounter (wild_encounter.c): al llegar a 0 pasos.
+          repelWoreOff: 'EventScript_SprayWoreOff',
           emerge: 'EventScript_UseDiveUnderwater',
           // Desde el menú del equipo (CreateFieldMoveTask y FieldCallback_* de pokeemerald).
           cutTree: 'EventScript_UseCut',
@@ -463,6 +465,10 @@ export const gameConfigExtractor: Extractor = {
           defaultHole: metatile('METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole'),
         },
         bikeMusic: 'mus_cycling',
+        // sprays.c (GetLastUsedSprayType siempre da ITEM_REPEL: el motor no tiene Cebos).
+        sprays: ['repel', 'super_repel', 'max_repel'],
+        // HealPlayerBoxes (script_pokemon_util.c): con OW_PC_HEAL >= GEN_8 la curación llega a las cajas.
+        healBoxes: source.number('OW_PC_HEAL') >= source.number('GEN_8'),
         // SootopolisGymIcePerStepCallback y sSootopolisGymIceRowVars (field_tasks.c).
         thinIce: (() => {
           const tasks = source.read('src/field_tasks.c');

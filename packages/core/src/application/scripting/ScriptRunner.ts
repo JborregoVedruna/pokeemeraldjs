@@ -490,6 +490,12 @@ export class ScriptRunner {
       case 'orb_effect.fade_out':
         if (!silent) void this.presenter.fadeOutOrbEffect?.();
         return run;
+      case 'spray.last_type':
+      case 'spray.count':
+      case 'spray.first':
+      case 'spray.menu':
+      case 'spray.apply':
+        return this.spraySpecial(action as string, run, silent, resultVar);
       case 'weekly_gift.days_left': {
         // GetDaysUntilPacifidlogTMAvailable: 0 si han pasado 7 días desde el último regalo; si no, los que faltan.
         const engine = await this.engineReady();
@@ -647,6 +653,43 @@ export class ScriptRunner {
     const cycle = (await this.gameConfig()).weatherCycles?.[weather];
     if (!cycle?.length) return weather;
     return cycle[(this.session.requirePlayer().data.weatherCycleStage ?? 0) % cycle.length] ?? weather;
+  }
+
+  /**
+   * sprays.c: al acabarse el Repelente, el script pregunta si usar otro. Los repelentes son los de `field.sprays` (los
+   * tres seguidos desde ITEM_REPEL); los números van como en el original (los ITEM_* de los scripts).
+   */
+  private async spraySpecial(action: string, run: ScriptRun, silent: boolean, resultVar?: string): Promise<ScriptRun> {
+    const engine = await this.engineReady();
+    const config = await this.gameConfig();
+    const sprays = config.field.sprays ?? [];
+    const number = (id: string): number => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0;
+    const player = this.session.requirePlayer();
+    const owned = sprays.filter((id) => player.inventory.quantityOf(ItemId(id)) > 0);
+    const temps: Record<string, number> = { ...run.temps };
+    const result = resultVar ?? 'VAR_RESULT';
+    if (action === 'spray.last_type') temps[result] = number(sprays[0] ?? 'repel');
+    else if (action === 'spray.count') temps[result] = owned.length;
+    else if (action === 'spray.first') temps[result] = owned[0] ? number(owned[0]) : 0;
+    else if (action === 'spray.menu') {
+      // DrawSprayMenu: los que hay (sus números en VAR_0x8004 y siguientes), CANCEL al final y VAR_0x8003 = cuántos.
+      owned.forEach((id, i) => (temps[`VAR_0x${(0x8004 + i).toString(16).toUpperCase()}`] = number(id)));
+      temps['VAR_0x8003'] = owned.length;
+      const items = await this.repository.getAllItems().catch(() => new Map());
+      const names = owned.map((id) => (items.get(ItemId(id)) as { name?: string } | undefined)?.name ?? id.toUpperCase());
+      const index = silent ? -1 : await this.presenter.choose('', [...names, text('gText_Cancel2')], { cancellable: true, initial: 0 });
+      temps['VAR_RESULT'] = index < 0 ? 127 : index;
+    } else if (action === 'spray.apply') {
+      // HandleSprayMenuChoice: el elegido (VAR_0x8004 + VAR_RESULT) y sus pasos (GetItemHoldEffectParam).
+      const varName = `VAR_0x${(0x8004 + (temps['VAR_RESULT'] ?? 0)).toString(16).toUpperCase()}`;
+      const chosenNumber = temps[varName] ?? temps['VAR_0x8004'] ?? 0;
+      temps['VAR_0x8004'] = chosenNumber;
+      const id = sprays.find((s) => number(s) === chosenNumber);
+      const item = id ? await this.repository.getItem(ItemId(id)).catch(() => null) : null;
+      const steps = item && item.effect.kind === 'repel' ? item.effect.steps : 0;
+      this.session.player = this.session.requirePlayer().with({ repelStepsLeft: steps });
+    }
+    return engine.patch(run, { temps });
   }
 
   /** gLocalTime.days: días desde que empezó el reloj del juego. */
@@ -2273,7 +2316,7 @@ export class ScriptRunner {
   private async healParty(): Promise<void> {
     const player = this.session.requirePlayer();
     const moves = await this.repository.getAllMoves();
-    const healed = player.data.party.map((p) => ({
+    const heal = (p: PokemonData): PokemonData => ({
       ...p,
       currentHp: p.stats.hp,
       status: { kind: 'none' as const },
@@ -2281,9 +2324,16 @@ export class ScriptRunner {
         const move = moves.get(m.moveId);
         return move ? { ...m, pp: maxPp(move, m.ppUps) } : m;
       }),
-    }));
+    });
+    const healed = player.data.party.map(heal);
     const result = player.withParty(healed.map((p) => PokemonInstance.create(p)));
-    if (result.ok) this.session.player = result.value;
+    if (!result.ok) return;
+    // HealPlayerBoxes (OW_PC_HEAL >= GEN_8): al guardarlos en el PC ya no se curan, así que la curación llega también
+    // a las cajas. Los huevos no tienen nada que curar.
+    const healBoxes = (await this.gameConfig()).field.healBoxes === true;
+    this.session.player = healBoxes
+      ? result.value.with({ boxes: result.value.data.boxes.map((box) => box.map((m) => (m && !m.isEgg ? heal(m) : m))) })
+      : result.value;
   }
 
   /**

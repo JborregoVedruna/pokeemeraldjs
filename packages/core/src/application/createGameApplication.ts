@@ -132,6 +132,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const bikeSpeed = session.bikeSpeed;
     lastMoveAt = ports.clock.now();
     const stepsBefore = session.requirePlayer().stat('steps');
+    const repelBefore = session.requirePlayer().data.repelStepsLeft;
     const before = session.requirePlayer().position;
     const mapBefore = session.requirePlayer().mapId;
     const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(c.forced ? { forced: c.forced } : {}) });
@@ -150,6 +151,15 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       // Al cruzar una conexión se comprueba el disparador de la casilla de llegada.
       if (enteredMap === 'connection' && session.mode === 'overworld' && !session.suspendedScript) await scripts.checkCoordTrigger();
       return continueForced();
+    }
+    // UpdateRepelCounter: en el paso en que el Repelente llega a 0 sale su aviso (EventScript_SprayWoreOff) y no hay
+    // encuentro.
+    if (repelBefore > 0 && session.requirePlayer().data.repelStepsLeft === 0) {
+      const wore = (await scripts.gameConfig()).field.scripts.repelWoreOff;
+      if (wore) {
+        await scripts.run(wore);
+        return ok(undefined);
+      }
     }
     // Pasos de la guardería y de los huevos (TryStartStepCountScript): si eclosiona uno, no hay encuentro.
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.daycareStep())) return ok(undefined);

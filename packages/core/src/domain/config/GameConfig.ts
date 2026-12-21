@@ -63,6 +63,8 @@ export interface FieldScripts {
   readonly waterfall?: string;
   readonly waterfallBlocked?: string;
   readonly dive?: string;
+  /** EventScript_SprayWoreOff: al acabarse el Repelente (aviso y, si quedan, usar otro). */
+  readonly repelWoreOff?: string;
   readonly emerge?: string;
   /** Desde el menú del equipo: cortar el árbol de delante o la hierba, romper la roca, Fuerza, Destello… */
   readonly cutTree?: string;
@@ -143,6 +145,10 @@ export interface FieldConfig {
   readonly fortreeBridge?: { readonly pairs: readonly (readonly [raised: number, lowered: number])[]; readonly sound: string };
   /** Teletransporte que conserva los objetos (DoMossdeepGymWarp): sonido al irse y al llegar. */
   readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
+  /** Repelentes que se ofrecen al acabarse uno (sprays.c: los NUM_SPRAY_STRENGTH seguidos desde ITEM_REPEL). */
+  readonly sprays?: readonly string[];
+  /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
+  readonly healBoxes?: boolean;
   /** Bici: música mientras se va en bici (MUS_CYCLING). */
   readonly bikeMusic?: string;
   /**

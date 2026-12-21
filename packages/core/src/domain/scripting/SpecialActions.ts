@@ -91,6 +91,8 @@ export const SPECIAL_ACTIONS = [
   'thin_ice.restore',
   // ---- el regalo semanal (GetDaysUntilPacifidlogTMAvailable / SetPacifidlogTMReceivedDay) y la isla Espejismo
   'weekly_gift.days_left', 'weekly_gift.set_received', 'mirage.is_present',
+  // ---- repelentes al acabarse (sprays.c): el tipo, cuántos hay, el primero, el menú y usar el elegido
+  'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
 ] as const;
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];

@@ -288,6 +288,7 @@ export interface ScriptStep {
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
+  'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -547,6 +548,8 @@ export class ScriptEngine {
       // trainerbattle_lavaridge (los entrenadores escondidos en la arena del gimnasio de Lavacalda): un combate
       // individual con el local id delante y un script para después.
       if (cmd?.op === 'trainerbattle_lavaridge') cmd = { op: 'trainerbattle_single', args: cmd.args.slice(1, 5) };
+      // callnative de una función que el juego asocia a una acción (DrawSprayMenu…): como un special.
+      if (cmd?.op === 'callnative' && typeof cmd.args[0] === 'string' && this.specialAction(cmd.args[0])) cmd = { op: 'special', args: [cmd.args[0]] };
       if (!cmd) {
         // Fin de etiqueta sin "end": se comporta como return.
         stack.pop();
