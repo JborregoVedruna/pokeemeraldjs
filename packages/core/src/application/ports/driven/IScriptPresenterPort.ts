@@ -388,6 +388,11 @@ export interface IScriptPresenterPort {
    * centerY) de la pantalla y la cámara que tiembla. Resuelve cuando el círculo ha crecido; sigue hasta fadeOutOrbEffect.
    */
   startOrbEffect?(orb: { readonly blue: boolean; readonly centerX: number; readonly centerY: number }): Promise<void>;
+  /**
+   * FldEff_PokecenterHeal: una bola cada 25 fotogramas (`hooks.ball` al ponerla), 32 después la sintonía
+   * (`hooks.fanfare`), el parpadeo de las bolas y del monitor; se resuelve al quitar las bolas.
+   */
+  playHealMachine?(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void>;
   /** Tinte del mapa según la hora (OW_ENABLE_DNS): multiplicador por canal de 0 a 256, o null sin tinte. */
   setTimeTint?(tint: readonly [number, number, number] | null): void;
   /** FieldCB_RushInjuredPokemonToCenter: el texto blanco sobre la pantalla en negro tras perder (espera A). */

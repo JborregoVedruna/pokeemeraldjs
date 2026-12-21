@@ -4753,6 +4753,560 @@
       "kind": "text",
       "text": "{PLAYER} booted up the PC."
     },
+    "EventScript_AfterWhiteOutMomHeal": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "textcolor",
+          "args": [
+            1
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_PLAYERS_HOUSE_1F_MOM",
+            "Common_Movement_WalkInPlaceFasterDown"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_HadQuiteAnExperienceTakeRest"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_OutOfCenterPartyHeal"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_MomExplainHPGetPotions"
+          ]
+        },
+        {
+          "op": "fadedefaultbgm",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_MomExplainHPGetPotions": {
+      "kind": "text",
+      "text": "MOM: Oh, good! You and your\\nPOKéMON are looking great.\\pI just heard from {STR_VAR_1}.\\pHe said that POKéMON's energy is\\nmeasured in HP.\\pIf your POKéMON lose their HP,\\nyou can restore them at any\\lPOKéMON CENTER.\\pIf you're going to travel far away,\\nthe smart TRAINER stocks up on\\lPOTIONS at the POKéMON MART.\\pMake me proud, honey!\\pTake care!"
+    },
+    "Common_EventScript_OutOfCenterPartyHeal": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreenswapbuffers",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "playfanfare",
+          "args": [
+            "MUS_HEAL"
+          ]
+        },
+        {
+          "op": "waitfanfare",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "HealPlayerParty"
+          ]
+        },
+        {
+          "op": "callnative",
+          "args": [
+            "UpdateFollowingPokemon"
+          ]
+        },
+        {
+          "op": "fadescreenswapbuffers",
+          "args": [
+            "FADE_FROM_BLACK"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "gText_HadQuiteAnExperienceTakeRest": {
+      "kind": "text",
+      "text": "MOM: {PLAYER}!\\nWelcome home.\\pIt sounds like you had quite\\nan experience.\\pMaybe you should take a quick\\nrest."
+    },
+    "Common_Movement_WalkInPlaceFasterDown": {
+      "kind": "movement",
+      "steps": [
+        "walk_in_place_faster_down"
+      ]
+    },
+    "EventScript_AfterWhiteOutHeal": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_FirstShouldRestoreMonsHealth"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_PkmnCenterNurse_TakeAndHealPkmn"
+          ]
+        },
+        {
+          "op": "call_if_unset",
+          "args": [
+            "FLAG_DEFEATED_RUSTBORO_GYM",
+            "EventScript_AfterWhiteOutHealMsgPreFirstBoss"
+          ]
+        },
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_DEFEATED_RUSTBORO_GYM",
+            "EventScript_AfterWhiteOutHealMsg"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_LAST_TALKED",
+            "Movement_PkmnCenterNurse_Bow"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "fadedefaultbgm",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Movement_PkmnCenterNurse_Bow": {
+      "kind": "movement",
+      "steps": [
+        "nurse_joy_bow",
+        "delay_4"
+      ]
+    },
+    "EventScript_AfterWhiteOutHealMsg": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_MonsHealed"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "gText_MonsHealed": {
+      "kind": "text",
+      "text": "Your POKéMON have been healed\\nto perfect health.\\pWe hope you excel!"
+    },
+    "EventScript_AfterWhiteOutHealMsgPreFirstBoss": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_MonsHealedShouldBuyPotions"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "gText_MonsHealedShouldBuyPotions": {
+      "kind": "text",
+      "text": "Your POKéMON have been healed\\nto perfect health.\\pIf your POKéMON's energy, HP,\\nis down, please come see us.\\pIf you're planning to go far in the\\nfield, you should buy some POTIONS\\lat the POKéMON MART.\\pWe hope you excel!"
+    },
+    "EventScript_PkmnCenterNurse_TakeAndHealPkmn": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "hidefollower",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_0x800B",
+            "Movement_PkmnCenterNurse_Turn"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "dofieldeffect",
+          "args": [
+            "FLDEFF_POKECENTER_HEAL"
+          ]
+        },
+        {
+          "op": "waitfieldeffect",
+          "args": [
+            "FLDEFF_POKECENTER_HEAL"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_0x800B",
+            "Common_Movement_WalkInPlaceFasterDown"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "HealPlayerParty"
+          ]
+        },
+        {
+          "op": "callnative",
+          "args": [
+            "UpdateFollowingPokemon"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Movement_PkmnCenterNurse_Turn": {
+      "kind": "movement",
+      "steps": [
+        "walk_in_place_faster_left"
+      ]
+    },
+    "gText_FirstShouldRestoreMonsHealth": {
+      "kind": "text",
+      "text": "First, you should restore your\\nPOKéMON to full health."
+    },
+    "EventScript_WhiteOut": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call",
+          "args": [
+            "EverGrandeCity_HallOfFame_EventScript_ResetEliteFour"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_ResetMrBriney"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_ResetMrBriney": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_BRINEY_LOCATION",
+            1,
+            "EventScript_MoveMrBrineyToHouse"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_BRINEY_LOCATION",
+            2,
+            "EventScript_MoveMrBrineyToDewford"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_BRINEY_LOCATION",
+            3,
+            "EventScript_MoveMrBrineyToRoute109"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_MoveMrBrineyToRoute109": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_104_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_BRINEYS_HOUSE_PEEKO"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_109_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_MoveMrBrineyToDewford": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_109_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_104_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_BRINEYS_HOUSE_PEEKO"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_MoveMrBrineyToHouse": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_109_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_BRINEYS_HOUSE_PEEKO"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EverGrandeCity_HallOfFame_EventScript_ResetEliteFour": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_DEFEATED_ELITE_4_SIDNEY"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_DEFEATED_ELITE_4_PHOEBE"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_DEFEATED_ELITE_4_GLACIA"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_DEFEATED_ELITE_4_DRAKE"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_ELITE_4_STATE",
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
     "EventScript_FailSweetScent": {
       "kind": "script",
       "commands": [
@@ -5733,6 +6287,456 @@
     "Text_CantSurface": {
       "kind": "text",
       "text": "Light is filtering down from above.\\nA POKéMON may be able to surface."
+    },
+    "EventScript_SprayWoreOff": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_BufferSprayName"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_0x8005",
+            "GetNumberSprayStrength"
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "EventScript_SprayWoreOffMessage"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "EventScript_UseSingleSpray"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_HandleMultipleSprays"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_HandleMultipleSprays": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_ChooseWhichSpray"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_ChooseWhichSpray": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "Text_SprayWoreOffAskUseAnother"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "callnative",
+          "args": [
+            "DrawSprayMenu"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_RESULT",
+            127
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "EventScript_ChooseWhichSpray_3"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_ChooseWhichSpray_1"
+          ]
+        }
+      ]
+    },
+    "EventScript_ChooseWhichSpray_1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_ChooseWhichSpray_3": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "compare",
+          "args": [
+            "VAR_RESULT",
+            "VAR_0x8003"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "EventScript_ChooseWhichSpray_2"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_ChooseWhichSpray_1"
+          ]
+        }
+      ]
+    },
+    "EventScript_ChooseWhichSpray_2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call",
+          "args": [
+            "EventScript_UseSpray"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_ChooseWhichSpray_1"
+          ]
+        }
+      ]
+    },
+    "EventScript_UseSpray": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "playse",
+          "args": [
+            "SE_REPEL"
+          ]
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "callnative",
+          "args": [
+            "HandleSprayMenuChoice"
+          ]
+        },
+        {
+          "op": "removeitem",
+          "args": [
+            "VAR_0x8004",
+            1
+          ]
+        },
+        {
+          "op": "bufferitemname",
+          "args": [
+            "STR_VAR_2",
+            "VAR_0x8004"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Text_SprayWoreOffUseX",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Text_SprayWoreOffUseX": {
+      "kind": "text",
+      "text": "{PLAYER} used the\\n{STR_VAR_2}."
+    },
+    "Text_SprayWoreOffAskUseAnother": {
+      "kind": "text",
+      "text": "{STR_VAR_1}'s effect wore off!\\nUse another?"
+    },
+    "EventScript_UseSingleSpray": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call",
+          "args": [
+            "EventScript_UseDifferentSpray"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_UseSingleSpray_1"
+          ]
+        }
+      ]
+    },
+    "EventScript_UseSingleSpray_1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_UseDifferentSpray": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_0x8007",
+            "GetSprayId"
+          ]
+        },
+        {
+          "op": "bufferitemname",
+          "args": [
+            "STR_VAR_2",
+            "VAR_0x8007"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Text_SprayWoreOffAskUseX",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_RESULT",
+            "YES"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "EventScript_UseDifferentSpray_2"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_UseDifferentSpray_1"
+          ]
+        }
+      ]
+    },
+    "EventScript_UseDifferentSpray_1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_UseDifferentSpray_2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8004",
+            "VAR_0x8007"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_SetSingleSprayAndUse"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_UseDifferentSpray_1"
+          ]
+        }
+      ]
+    },
+    "EventScript_SetSingleSprayAndUse": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            0
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_UseSpray"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Text_SprayWoreOffAskUseX": {
+      "kind": "text",
+      "text": "{STR_VAR_1}'s effect wore off…\\nUse a {STR_VAR_2}?"
+    },
+    "EventScript_SprayWoreOffMessage": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "Text_SprayWoreOff",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Text_SprayWoreOff": {
+      "kind": "text",
+      "text": "{STR_VAR_1}'s effect wore off…"
+    },
+    "EventScript_BufferSprayName": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_0x8009",
+            "GetLastUsedSprayType"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_0x8009",
+            "ITEM_REPEL"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "EventScript_BufferSprayName_2"
+          ]
+        },
+        {
+          "op": "bufferitemname",
+          "args": [
+            "STR_VAR_1",
+            "ITEM_LURE"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_BufferSprayName_1"
+          ]
+        }
+      ]
+    },
+    "EventScript_BufferSprayName_1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_BufferSprayName_2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "bufferitemname",
+          "args": [
+            "STR_VAR_1",
+            "ITEM_REPEL"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_BufferSprayName_1"
+          ]
+        }
+      ]
     },
     "EventScript_UseDive": {
       "kind": "script",
@@ -10326,13 +11330,6 @@
         }
       ]
     },
-    "Movement_PkmnCenterNurse_Bow": {
-      "kind": "movement",
-      "steps": [
-        "nurse_joy_bow",
-        "delay_4"
-      ]
-    },
     "CableClub_Text_PlayerIsWaiting": {
       "kind": "text",
       "text": "It appears as if {STR_VAR_1} is playing\\nright now.\\lGo for it!"
@@ -10489,83 +11486,6 @@
     "gText_PokerusExplanation": {
       "kind": "text",
       "text": "Your POKéMON may be infected with\\nPOKéRUS.\\pLittle is known about the POKéRUS\\nexcept that they are microscopic life-\\lforms that attach to POKéMON.\\pWhile infected, POKéMON are said to\\ngrow exceptionally well."
-    },
-    "EventScript_PkmnCenterNurse_TakeAndHealPkmn": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "hidefollower",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "VAR_0x800B",
-            "Movement_PkmnCenterNurse_Turn"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "dofieldeffect",
-          "args": [
-            "FLDEFF_POKECENTER_HEAL"
-          ]
-        },
-        {
-          "op": "waitfieldeffect",
-          "args": [
-            "FLDEFF_POKECENTER_HEAL"
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "VAR_0x800B",
-            "Common_Movement_WalkInPlaceFasterDown"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "HealPlayerParty"
-          ]
-        },
-        {
-          "op": "callnative",
-          "args": [
-            "UpdateFollowingPokemon"
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "Common_Movement_WalkInPlaceFasterDown": {
-      "kind": "movement",
-      "steps": [
-        "walk_in_place_faster_down"
-      ]
-    },
-    "Movement_PkmnCenterNurse_Turn": {
-      "kind": "movement",
-      "steps": [
-        "walk_in_place_faster_left"
-      ]
     },
     "EventScript_PkmnCenterNurse_IllTakeYourPkmn2": {
       "kind": "script",
@@ -91932,49 +92852,6 @@
         },
         {
           "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "Common_EventScript_OutOfCenterPartyHeal": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "fadescreenswapbuffers",
-          "args": [
-            "FADE_TO_BLACK"
-          ]
-        },
-        {
-          "op": "playfanfare",
-          "args": [
-            "MUS_HEAL"
-          ]
-        },
-        {
-          "op": "waitfanfare",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "HealPlayerParty"
-          ]
-        },
-        {
-          "op": "callnative",
-          "args": [
-            "UpdateFollowingPokemon"
-          ]
-        },
-        {
-          "op": "fadescreenswapbuffers",
-          "args": [
-            "FADE_FROM_BLACK"
-          ]
-        },
-        {
-          "op": "return",
           "args": []
         }
       ]
@@ -222230,6 +223107,8 @@
   "multichoices": {},
   "constants": {
     "MOVE_SECRET_POWER": 290,
+    "ITEM_REPEL": 114,
+    "ITEM_LURE": 117,
     "MOVE_EXPLOSION": 153,
     "SPECIES_AZURILL": 298,
     "ITEM_TM_FRUSTRATION": 602,
@@ -222405,7 +223284,6 @@
     "ITEM_FLUFFY_TAIL": 130,
     "ITEM_POTION": 28,
     "ITEM_SUPER_POTION": 29,
-    "ITEM_REPEL": 114,
     "ITEM_SUPER_REPEL": 115,
     "ITEM_WAVE_MAIL": 204,
     "ITEM_MECH_MAIL": 202,

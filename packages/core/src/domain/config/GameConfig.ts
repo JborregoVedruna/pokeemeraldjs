@@ -165,6 +165,11 @@ export interface FieldConfig {
    * luz natural (MapHasNaturalLight).
    */
   readonly dayNight?: { readonly tints: import('../world/TimeOfDay').TimeTints; readonly mapTypes: readonly string[] };
+  /**
+   * Máquina del Centro Pokémon (FldEff_PokecenterHeal): dónde salen las bolas y el monitor (en la pantalla), si cuentan
+   * los huevos (OW_IGNORE_EGGS_ON_HEAL <= GEN_3) y el sonido de cada bola.
+   */
+  readonly healMachine?: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number]; readonly countEggs: boolean; readonly ballSound: string };
   readonly ambientCries?: { readonly halveAbility: string; readonly waterOnly: readonly { readonly map: string; readonly unlessMirage: boolean }[] };
   /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
   readonly healBoxes?: boolean;

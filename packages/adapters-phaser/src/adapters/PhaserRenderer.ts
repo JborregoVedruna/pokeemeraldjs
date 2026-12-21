@@ -157,6 +157,10 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playCableCar(down);
   }
 
+  playHealMachine(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void> {
+    return this.overworld()?.playHealMachine(count, layout, hooks) ?? Promise.resolve();
+  }
+
   setTimeTint(tint: readonly [number, number, number] | null): void {
     this.overworld()?.setTimeTint(tint);
   }

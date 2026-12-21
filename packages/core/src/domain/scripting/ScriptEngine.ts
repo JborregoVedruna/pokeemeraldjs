@@ -193,6 +193,9 @@ export type ScriptEffect =
   /** dofieldeffectsparkle / waitfieldeffect FLDEFF_SPARKLE. */
   | { readonly kind: 'sparkle'; readonly x: number; readonly y: number }
   | { readonly kind: 'wait_sparkle' }
+  /** FldEff_PokecenterHeal: las bolas en la máquina, el monitor y la sintonía; y esperar a que acabe. */
+  | { readonly kind: 'heal_machine' }
+  | { readonly kind: 'wait_heal_machine' }
   | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
   | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean }
@@ -1675,7 +1678,7 @@ export class ScriptEngine {
           continue;
         // Efectos de campo: la máquina del Centro Pokémon suena con su sintonía (MUS_HEAL).
         case 'dofieldeffect':
-          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'fanfare', id: this.config.audio.heal || null });
+          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish(this.config.field.healMachine ? { kind: 'heal_machine' } : { kind: 'audio', action: 'fanfare', id: this.config.audio.heal || null });
           if (typeof a0 === 'string' && a0 in FIELD_EFFECTS) {
             return finish({ kind: 'field_effect', effect: FIELD_EFFECTS[a0] as FieldEffect, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           }
@@ -1685,7 +1688,7 @@ export class ScriptEngine {
           }
           continue;
         case 'waitfieldeffect':
-          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'wait_fanfare', id: null });
+          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish(this.config.field.healMachine ? { kind: 'wait_heal_machine' } : { kind: 'audio', action: 'wait_fanfare', id: null });
           if (a0 === 'FLDEFF_SPARKLE') return finish({ kind: 'wait_sparkle' });
           continue;
         case 'fadescreenswapbuffers':

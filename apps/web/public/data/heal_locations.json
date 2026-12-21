@@ -4,6 +4,8 @@
     "mapId": "LittlerootTown_BrendansHouse_1F",
     "x": 2,
     "y": 7,
+    "home": true,
+    "healer": "LOCALID_PLAYERS_HOUSE_1F_MOM",
     "fly": {
       "mapId": "LittlerootTown_BrendansHouse_2F",
       "x": 4,
@@ -15,6 +17,8 @@
     "mapId": "LittlerootTown_MaysHouse_1F",
     "x": 8,
     "y": 7,
+    "home": true,
+    "healer": "LOCALID_PLAYERS_HOUSE_1F_MOM",
     "fly": {
       "mapId": "LittlerootTown_MaysHouse_2F",
       "x": 4,
@@ -26,6 +30,7 @@
     "mapId": "PetalburgCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_PETALBURG_NURSE",
     "fly": {
       "mapId": "PetalburgCity",
       "x": 20,
@@ -37,6 +42,7 @@
     "mapId": "SlateportCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_SLATEPORT_NURSE",
     "fly": {
       "mapId": "SlateportCity",
       "x": 19,
@@ -48,6 +54,7 @@
     "mapId": "MauvilleCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_MAUVILLE_NURSE",
     "fly": {
       "mapId": "MauvilleCity",
       "x": 22,
@@ -59,6 +66,7 @@
     "mapId": "RustboroCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_RUSTBORO_NURSE",
     "fly": {
       "mapId": "RustboroCity",
       "x": 16,
@@ -70,6 +78,7 @@
     "mapId": "FortreeCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_FORTREE_NURSE",
     "fly": {
       "mapId": "FortreeCity",
       "x": 5,
@@ -81,6 +90,7 @@
     "mapId": "LilycoveCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_LILYCOVE_NURSE",
     "fly": {
       "mapId": "LilycoveCity",
       "x": 24,
@@ -92,6 +102,7 @@
     "mapId": "MossdeepCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_MOSSDEEP_NURSE",
     "fly": {
       "mapId": "MossdeepCity",
       "x": 28,
@@ -103,6 +114,7 @@
     "mapId": "SootopolisCity_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_SOOTOPOLIS_NURSE",
     "fly": {
       "mapId": "SootopolisCity",
       "x": 43,
@@ -114,6 +126,8 @@
     "mapId": "LittlerootTown_BrendansHouse_1F",
     "x": 2,
     "y": 7,
+    "home": true,
+    "healer": "LOCALID_PLAYERS_HOUSE_1F_MOM",
     "fly": {
       "mapId": "LittlerootTown",
       "x": 5,
@@ -125,6 +139,8 @@
     "mapId": "LittlerootTown_MaysHouse_1F",
     "x": 8,
     "y": 7,
+    "home": true,
+    "healer": "LOCALID_PLAYERS_HOUSE_1F_MOM",
     "fly": {
       "mapId": "LittlerootTown",
       "x": 14,
@@ -136,6 +152,7 @@
     "mapId": "OldaleTown_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_OLDALE_NURSE",
     "fly": {
       "mapId": "OldaleTown",
       "x": 6,
@@ -147,6 +164,7 @@
     "mapId": "DewfordTown_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_DEWFORD_NURSE",
     "fly": {
       "mapId": "DewfordTown",
       "x": 2,
@@ -158,6 +176,7 @@
     "mapId": "LavaridgeTown_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_LAVARIDGE_NURSE",
     "fly": {
       "mapId": "LavaridgeTown",
       "x": 9,
@@ -169,6 +188,7 @@
     "mapId": "FallarborTown_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_FALLARBOR_NURSE",
     "fly": {
       "mapId": "FallarborTown",
       "x": 14,
@@ -180,6 +200,7 @@
     "mapId": "VerdanturfTown_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_VERDANTURF_NURSE",
     "fly": {
       "mapId": "VerdanturfTown",
       "x": 16,
@@ -191,6 +212,7 @@
     "mapId": "PacifidlogTown_PokemonCenter_1F",
     "x": 7,
     "y": 4,
+    "healer": "LOCALID_PACIFIDLOG_NURSE",
     "fly": {
       "mapId": "PacifidlogTown",
       "x": 8,

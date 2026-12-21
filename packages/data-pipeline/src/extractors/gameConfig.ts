@@ -482,6 +482,8 @@ export const gameConfigExtractor: Extractor = {
         },
         // OW_ENABLE_DNS: gTimeOfDayBlend (tintes: el byte bajo es el rojo) y MapHasNaturalLight de overworld.c.
         ...(source.number('OW_ENABLE_DNS') !== 0 ? { dayNight: dayNightConfig(source.read('src/overworld.c')) } : {}),
+        // FldEff_PokecenterHeal (field_effect.c): tFirstBallX/Y y tMonitorX/Y.
+        healMachine: { firstBall: [93, 36], monitor: [124, 24], countEggs: source.number('OW_IGNORE_EGGS_ON_HEAL') <= source.number('GEN_3'), ballSound: 'se_ball' },
         // UpdateAmbientCry / ChooseAmbientCrySpecies (OW_AMBIENT_CRIES = OW_AMBIENT_CRIES_VANILLA).
         ...(source.number('OW_AMBIENT_CRIES') === source.number('OW_AMBIENT_CRIES_VANILLA')
           ? { ambientCries: { halveAbility: 'swarm', waterOnly: [{ map: 'Route130', unlessMirage: true }] } }

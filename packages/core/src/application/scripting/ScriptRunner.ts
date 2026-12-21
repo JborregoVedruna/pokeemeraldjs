@@ -283,6 +283,8 @@ export class ScriptRunner {
 
   /** La pantalla quedó en negro por un fadescreen y aún no ha vuelto. */
   private screenFaded = false;
+  /** La animación de la máquina del Centro Pokémon en curso (hasta que se quitan las bolas). */
+  private pendingHealMachine: Promise<void> | null = null;
   private pendingFanfare: Promise<void> | null = null;
   private pendingCry: Promise<void> | null = null;
 
@@ -2070,6 +2072,27 @@ export class ScriptRunner {
       case 'wait_sparkle':
         await this.pendingSparkle;
         this.pendingSparkle = null;
+        return same;
+      case 'heal_machine': {
+        if (opts.silent) return same;
+        const config = await this.gameConfig();
+        const machine = config.field.healMachine;
+        const party = this.session.requirePlayer().data.party;
+        const count = machine?.countEggs ? party.length : party.filter((m) => !m.isEgg).length;
+        const fanfare = (): void => {
+          if (config.audio.heal) this.pendingFanfare = this.audio.playFanfare(config.audio.heal);
+        };
+        if (machine && this.presenter.playHealMachine) {
+          this.pendingHealMachine = this.presenter.playHealMachine(count, machine, { ball: () => void this.audio.playSound(machine.ballSound), fanfare });
+        } else fanfare();
+        return same;
+      }
+      case 'wait_heal_machine':
+        // PokeballGlowEffect_WaitForSound: las bolas se quitan y se espera a que acabe la sintonía.
+        await this.pendingHealMachine;
+        this.pendingHealMachine = null;
+        await this.pendingFanfare;
+        this.pendingFanfare = null;
         return same;
       case 'audio':
         if (!opts.silent) await this.playAudio(effect.action, effect.id);

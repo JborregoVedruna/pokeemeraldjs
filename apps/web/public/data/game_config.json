@@ -3319,6 +3319,18 @@
         "ocean_route"
       ]
     },
+    "healMachine": {
+      "firstBall": [
+        93,
+        36
+      ],
+      "monitor": [
+        124,
+        24
+      ],
+      "countEggs": false,
+      "ballSound": "se_ball"
+    },
     "ambientCries": {
       "halveAbility": "swarm",
       "waterOnly": [
@@ -3432,11 +3444,11 @@
       }
     }
   },
-  "regionalDexSize": 0,
+  "regionalDexSize": 212,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 0,
-    "nationalSize": 0,
+    "regionalSize": 214,
+    "nationalSize": 1025,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {

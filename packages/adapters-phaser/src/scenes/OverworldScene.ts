@@ -1040,6 +1040,125 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength, options.naming) : Promise.resolve(options.initial);
   }
 
+  /**
+   * FldEff_PokecenterHeal (field_effect.c), fotograma a fotograma: PokeballGlowEffect_PlaceBalls pone una bola cada 25
+   * (sPokeballCoordOffsets, dos columnas), 32 después suena la sintonía, aparece el monitor (parpadea 8 veces de 16
+   * fotogramas) y las bolas brillan (Flash1: tres vueltas de 4 fases de 8 fotogramas, con un desfase por color; Flash2:
+   * una vuelta igual para todos); 30 fotogramas después se quitan. La hoja de la bola trae las 9 paletas.
+   */
+  async playHealMachine(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void> {
+    const ballKey = 'fx:pokeball_glow';
+    const monitorKey = 'fx:pokecenter_monitor';
+    await this.loadOnce(() => {
+      if (!this.textures.exists(ballKey)) this.load.spritesheet(ballKey, 'field_effects/pokeball_glow.png', { frameWidth: 8, frameHeight: 8 });
+      if (!this.textures.exists(monitorKey)) this.load.spritesheet(monitorKey, 'field_effects/pokecenter_monitor.png', { frameWidth: 24, frameHeight: 16 });
+    });
+    if (!this.textures.exists(ballKey)) {
+      hooks.fanfare();
+      return;
+    }
+    const OFFSETS = [[0, 0], [6, 0], [0, 4], [6, 4], [0, 8], [6, 8]] as const;
+    const depth = DEPTH.overhead - 1;
+    const balls: Phaser.GameObjects.Image[] = [];
+    const monitor = this.textures.exists(monitorKey)
+      ? this.add.image(layout.monitor[0], layout.monitor[1], monitorKey, 0).setScrollFactor(0).setDepth(depth).setVisible(false)
+      : null;
+    let state = 0;
+    let timer = 0;
+    let counter = 0;
+    let laps = 0;
+    let left = Math.max(1, count);
+    let monitorFrame = -1;
+    const frameMs = 1000 / 60;
+    await new Promise<void>((resolve) => {
+      let acc = 0;
+      const step = (): boolean => {
+        // El monitor (SpriteCB_PokecenterMonitor con sAnim_Flicker) va por su cuenta desde que se activa.
+        if (monitor && monitorFrame >= 0) {
+          monitor.setFrame(Math.floor(monitorFrame / 16) % 2);
+          if (++monitorFrame >= 128) {
+            monitor.destroy();
+            monitorFrame = -2;
+          }
+        }
+        switch (state) {
+          case 0: // PlaceBalls
+            if (timer === 0 || --timer === 0) {
+              timer = 25;
+              const [dx, dy] = OFFSETS[counter] ?? [0, 0];
+              balls.push(this.add.image(layout.firstBall[0] + dx, layout.firstBall[1] + dy, ballKey, 0).setScrollFactor(0).setDepth(depth));
+              counter++;
+              left--;
+              hooks.ball();
+            }
+            if (left === 0) {
+              timer = 32;
+              state = 1;
+            }
+            break;
+          case 1: // TryPlaySe
+            if (--timer === 0) {
+              state = 2;
+              timer = 8;
+              counter = 0;
+              laps = 0;
+              hooks.fanfare();
+              if (monitor) {
+                monitor.setVisible(true);
+                monitorFrame = 0;
+              }
+            }
+            break;
+          case 2: // Flash1
+            if (--timer === 0) {
+              timer = 8;
+              counter = (counter + 1) & 3;
+              if (counter === 0) laps++;
+            }
+            for (const b of balls) b.setFrame(1 + counter);
+            if (laps > 2) {
+              state = 3;
+              timer = 8;
+              counter = 0;
+            }
+            break;
+          case 3: // Flash2
+            if (--timer === 0) {
+              timer = 8;
+              counter = (counter + 1) & 3;
+              if (counter === 3) {
+                state = 4;
+                timer = 30;
+              }
+            }
+            for (const b of balls) b.setFrame(5 + counter);
+            break;
+          case 4: // WaitAfterFlash
+            if (--timer === 0) {
+              for (const b of balls) b.destroy();
+              return true;
+            }
+            break;
+        }
+        return false;
+      };
+      const onUpdate = (_t: number, delta: number): void => {
+        acc += delta;
+        while (acc >= frameMs) {
+          acc -= frameMs;
+          if (step()) {
+            this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
+            // El monitor termina su parpadeo solo.
+            if (monitor && monitorFrame >= 0) this.time.delayedCall((128 - monitorFrame) * frameMs, () => monitor.destroy());
+            resolve();
+            return;
+          }
+        }
+      };
+      this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+    });
+  }
+
   /** El tinte por la hora (OW_ENABLE_DNS): un rectángulo que multiplica el mapa y los objetos, bajo el clima. */
   private timeTintLayer: Phaser.GameObjects.Rectangle | null = null;
 

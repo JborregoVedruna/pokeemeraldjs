@@ -1123,6 +1123,29 @@ Por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
 - **Borde de los mapas**: fuera del mapa ya no se ve negro, sino el borde de su layout (`border.bin`, los 2×2
   metatiles repetidos como en `GetBorderBlockAt`), por debajo de los mapas conectados.
 
+## Opciones de pokeemerald-expansion (revisión del 2026-12-21)
+
+Se compararon las opciones de `include/config/*.h` con lo que hace el motor y se hicieron las que estaban activadas
+por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeline, no escritas en el motor):
+
+- **Tinte del mapa según la hora** (`OW_ENABLE_DNS`): `timeTint` (core) sigue `UpdateTimeOfDay` y mezcla los tintes
+  de `gTimeOfDayBlend`; el mapa con luz natural se multiplica por ese color (capa con mezcla MULTIPLY).
+- **Sprites de hembra** (`P_GENDER_DIFFERENCES`): 101 especies con `sprites.female` (`front_f.png`, `back_f.png`,
+  `icon_f.png`), usados en menús y combate (`monSprites`).
+- **Gritos de ambiente** (`OW_AMBIENT_CRIES`): `AmbientCries` (core) elige un salvaje del mapa y lo hace sonar cada
+  20-40 s con volumen y paneo al azar (solo los de agua en la Ruta 130 sin la isla Espejismo).
+- **Derrota de la Gen 4+** (`OW_WHITEOUT_CUTSCENE`): el texto sobre negro y la enfermera (o la madre) que cura;
+  también se lanza `EventScript_WhiteOut` (recoloca al señor Briney y reinicia el Alto Mando).
+- **Ficha**: A en INFO cambia el mote (si el EO es el jugador) y START en las páginas de movimientos abre el
+  Recordador (`P_SUMMARY_SCREEN_RENAME` / `_MOVE_RELEARNER`).
+- **Teclado** que pasa a minúsculas tras la primera letra (`AUTO_LOWERCASE_KEYBOARD`), **intro de RHH** tras el
+  copyright (`EXPANSION_INTRO`), **aviso de fin del Repelente** con su menú (`I_REPEL_LURE_MENU`), **cajas del PC
+  curadas** (`OW_PC_HEAL`) y la **máquina del Centro Pokémon** con sus bolas, el monitor y sin contar los huevos
+  (`OW_IGNORE_EGGS_ON_HEAL`).
+- **Falta** (apuntado en la FASE 26 de CLAUDE.md): la sombra bajo todos los objetos (`OW_OBJECT_VANILLA_SHADOWS` a
+  FALSE); en el tinte por hora, las luces y las ventanas encendidas; el grito de la intro de RHH; el sprite de hembra
+  en la eclosión; revisar a fondo las opciones de combate e IA.
+
 ## Historia IV (FASE 21) — hecha
 
 - **Tanda 1 (mapas)**: Rutas 124–134 (y su fondo marino), Mossdeep, Centro Espacial, Cueva Cardumen, Cueva Submarina,

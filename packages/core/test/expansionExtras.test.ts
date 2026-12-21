@@ -1,0 +1,86 @@
+import { TEST_BASE_CONFIG } from './emeraldConfig';
+import { describe, expect, it } from 'vitest';
+import { MapId, PlayerState, ScriptEngine, isMiragePresent, monSprites, timeTint, type GameConfig, type ScriptData, type Species, type TimeTints, type TimesOfDay } from '../src';
+
+// Datos de prueba propios (no son textos del juego).
+const TIMES: TimesOfDay = { morning: [4, 10], day: [10, 18], evening: [18, 20], night: [20, 4] };
+const TINTS: TimeTints = { morning: [224, 176, 168], evening: [224, 176, 168], night: [116, 116, 157] };
+
+describe('tinte por la hora (OW_ENABLE_DNS)', () => {
+  it('de día no tiñe y de noche usa el tinte de la noche', () => {
+    expect(timeTint(12, 0, TIMES, TINTS)).toEqual([256, 256, 256]);
+    expect(timeTint(23, 30, TIMES, TINTS)).toEqual([116, 116, 157]);
+    expect(timeTint(2, 0, TIMES, TINTS)).toEqual([116, 116, 157]);
+  });
+
+  it('pasa poco a poco de la noche a la mañana y de la tarde a la noche', () => {
+    // 4:00: empieza en la noche (peso 256).
+    expect(timeTint(4, 0, TIMES, TINTS)).toEqual([116, 116, 157]);
+    // 5:30: a mitad de camino entre la noche y la mañana.
+    expect(timeTint(5, 30, TIMES, TINTS)).toEqual([170, 146, 162]);
+    // 7:00: la mañana; 18:00: el día; 20:00: la tarde.
+    expect(timeTint(7, 0, TIMES, TINTS)).toEqual([224, 176, 168]);
+    expect(timeTint(18, 0, TIMES, TINTS)).toEqual([256, 256, 256]);
+    expect(timeTint(20, 0, TIMES, TINTS)).toEqual([224, 176, 168]);
+  });
+});
+
+const player = (patch: Partial<PlayerState['data']> = {}): PlayerState =>
+  PlayerState.fromJSON({
+    name: 'Ana', gender: 'male', trainerId: 1, location: { mapId: MapId('Test'), position: { x: 0, y: 0 }, facing: 'down' },
+    movementMode: 'walk', party: [], boxes: [], inventory: { items: [], poke_balls: [], tm_hm: [], berries: [], key_items: [] },
+    money: 0, flags: [], vars: {}, pokedex: { seen: [], caught: [] }, badges: [], repelStepsLeft: 0, playTimeMs: 0, ...patch,
+  });
+
+describe('isla Espejismo', () => {
+  it('está si algún Pokémon del equipo tiene los 16 bits bajos de la personalidad iguales al número', () => {
+    const mon = { personality: 0x1234abcd } as PlayerState['data']['party'][number];
+    const p = player({ party: [mon], vars: { VAR_MIRAGE_RND_H: 0xabcd } });
+    expect(isMiragePresent(p, { highVar: 'VAR_MIRAGE_RND_H' })).toBe(true);
+    expect(isMiragePresent(player({ party: [mon], vars: { VAR_MIRAGE_RND_H: 1 } }), { highVar: 'VAR_MIRAGE_RND_H' })).toBe(false);
+    expect(isMiragePresent(p, undefined)).toBe(false);
+  });
+});
+
+describe('sprites de hembra (P_GENDER_DIFFERENCES)', () => {
+  const species = { sprites: { front: 'f.png', frontShiny: 'fs.png', frontFrames: 2, back: 'b.png', backShiny: 'bs.png', icon: 'i.png', female: { front: 'f_f.png', frontShiny: 'fs_f.png' } } } as unknown as Species;
+  it('solo cambia lo que tiene la hembra', () => {
+    expect(monSprites(species, { gender: 'female' })).toMatchObject({ front: 'f_f.png', frontShiny: 'fs_f.png', back: 'b.png', icon: 'i.png' });
+    expect(monSprites(species, { gender: 'male' }).front).toBe('f.png');
+  });
+});
+
+describe('máquina del Centro Pokémon (FldEff_PokecenterHeal)', () => {
+  const DATA: ScriptData = {
+    labels: {
+      Test_Heal: {
+        kind: 'script',
+        commands: [
+          { op: 'dofieldeffect', args: ['FLDEFF_POKECENTER_HEAL'] },
+          { op: 'waitfieldeffect', args: ['FLDEFF_POKECENTER_HEAL'] },
+          { op: 'end', args: [] },
+        ],
+      },
+    },
+  } as unknown as ScriptData;
+  const effects = (config: GameConfig): string[] => {
+    const engine = new ScriptEngine(DATA, config);
+    let run = engine.start('Test_Heal', null);
+    let current = player();
+    const out: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const step = engine.next(run, { player: current, speciesName: (s: string) => s });
+      run = step.run;
+      current = step.player;
+      if (!step.effect) break;
+      out.push(step.effect.kind);
+    }
+    return out;
+  };
+  it('con la máquina en la config pide su animación; sin ella, solo la sintonía', () => {
+    const withMachine = { ...TEST_BASE_CONFIG, field: { ...TEST_BASE_CONFIG.field, healMachine: { firstBall: [93, 36], monitor: [124, 24], countEggs: false, ballSound: 'se_test' } } } as GameConfig;
+    expect(effects(withMachine).slice(0, 2)).toEqual(['heal_machine', 'wait_heal_machine']);
+    const without = { ...TEST_BASE_CONFIG, field: { ...TEST_BASE_CONFIG.field, healMachine: undefined } } as unknown as GameConfig;
+    expect(effects(without).slice(0, 2)).toEqual(['audio', 'audio']);
+  });
+});

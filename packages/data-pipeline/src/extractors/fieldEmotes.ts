@@ -53,6 +53,41 @@ export const fieldEmotesExtractor: Extractor = {
       outputs.push(out);
       effects['sparkle'] = { sheet: 'field_effects/sparkle.png', frameWidth: 16, frameHeight: 16, durations: [8, 8, 8, 8] };
     }
+    // Máquina del Centro Pokémon (FldEff_PokecenterHeal): la bola que brilla con sus 9 estados de paleta (normal,
+    // PokeballGlowEffect_Flash1 con el contador 0-3 y Flash2 con el contador 0-3: MultiplyInvertedPaletteRGBComponents
+    // de los colores 8, 6, 2, 5 y 3 con sPokeballGlowReds/Greens/Blues) y el monitor (dos dibujos de 24×16, general_0).
+    const fxPal = (n: string): string => join(root, 'graphics/field_effects/palettes', `${n}.pal`);
+    const glow = pic('pokeball_glow');
+    if (existsSync(glow) && existsSync(fxPal('pokeball_glow'))) {
+      const base = loadPalette(fxPal('pokeball_glow'));
+      const reds = [16, 12, 8, 0];
+      const blues = [0, 0, 0, 0];
+      const brighten = (c: number, k: number): number => {
+        const v = c >> 3;
+        const out = v + (((0x1f - v) * k) >> 4);
+        return (out << 3) | (out >> 2);
+      };
+      const variant = (phases: Readonly<Record<number, number>>): typeof base =>
+        base.map((rgb, i) => {
+          const phase = phases[i];
+          if (phase === undefined) return rgb;
+          return [brighten(rgb[0], reds[phase] ?? 0), brighten(rgb[1], reds[phase] ?? 0), brighten(rgb[2], blues[phase] ?? 0)] as const;
+        });
+      const frames = [base];
+      for (let c = 0; c < 4; c++) frames.push(variant({ 8: (c + 3) & 3, 6: (c + 2) & 3, 2: (c + 1) & 3, 5: c, 3: c }));
+      for (let c = 0; c < 4; c++) frames.push(variant({ 8: c, 6: c, 2: c, 5: c, 3: c }));
+      const img = hstack(frames.map((p) => spriteRgba(glow, p)));
+      const out = join(ctx.assetsDir, 'field_effects', 'pokeball_glow.png');
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    }
+    const monitorFrames = [0, 1].map((i) => join(root, 'graphics/field_effects/pics/pokecenter_monitor', `${i}.png`));
+    if (monitorFrames.every((f) => existsSync(f)) && existsSync(fxPal('general_0'))) {
+      const img = hstack(monitorFrames.map((f) => spriteRgba(f, loadPalette(fxPal('general_0')))));
+      const out = join(ctx.assetsDir, 'field_effects', 'pokecenter_monitor.png');
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    }
     const pillarPal = join(root, 'data/tilesets/primary/secret_base/palettes/05.pal');
     const pillarFrames = [0, 1, 2].map((i) => join(root, 'graphics/field_effects/pics/sand_pillar', `${i}.png`));
     if (existsSync(pillarPal) && pillarFrames.every((f) => existsSync(f))) {
