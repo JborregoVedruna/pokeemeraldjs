@@ -107,10 +107,27 @@ export const introExtractor: Extractor = {
     const sparkleCoords = [...(/sSparkleCoords\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(introC)?.[1] ?? '').matchAll(/\{\s*(\d+)\s*,\s*(\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
     if (Object.keys(timers).length === 0) warnings.push('Sin tiempos de la película de introducción');
 
+    // Intro de RHH (expansion_intro.c, EXPANSION_INTRO): "POWERED BY" (BG3, 4bpp) y los créditos (BG2, 8bpp) con
+    // credits.pal; el huevo mareado (32×32 por fotograma) y Porygon (64×64) con su paleta y la variocolor.
+    let expansionIntro: Record<string, unknown> | undefined;
+    if (source.number('EXPANSION_INTRO') !== 0) {
+      const creditsPal = new PaletteRam().load(loadPalette(g('expansion_intro/credits.pal')), 0, 48);
+      const shiny = loadPalette(g('expansion_intro/sprites/shiny.pal'));
+      expansionIntro = {
+        poweredBy: save('expansion_powered_by.png', composeTilemap({ tiles: g('expansion_intro/powered_by.png'), map: g('expansion_intro/powered_by.bin'), palette: creditsPal, mapWidth: 32, widthTiles: 30, heightTiles: 20 })),
+        credits: save('expansion_credits.png', composeTilemap({ tiles: g('expansion_intro/rhh_credits.png'), map: g('expansion_intro/rhh_credits.bin'), palette: creditsPal, mapWidth: 32, widthTiles: 30, heightTiles: 20, bpp8: true, transparentZero: true })),
+        dizzy: save('expansion_dizzy_egg.png', spriteRgba(g('expansion_intro/sprites/dizzy_egg.png'), undefined, 0xf)),
+        porygon: save('expansion_porygon.png', spriteRgba(g('expansion_intro/sprites/porygon.png'), undefined, 0xf)),
+        porygonShiny: save('expansion_porygon_shiny.png', spriteRgba(g('expansion_intro/sprites/porygon.png'), shiny, 0xf)),
+        sounds: { hop: 'se_bike_hop', slap: 'se_m_double_slap' },
+      };
+    }
+
     const labels = source.read('include/constants/metatile_labels.h');
     const metatile = (name: string): number => Number(new RegExp(`METATILE_InsideOfTruck_${name}\\s+(0x[0-9A-Fa-f]+)`).exec(labels)?.[1] ?? 0);
     const data = {
       copyright,
+      ...(expansionIntro ? { expansionIntro } : {}),
       title: { rayquaza, markings, clouds, logo, version, pressStart, copyright: titleCopyright, music: 'mus_title' },
       mainMenu: { background: menuBg[0] ?? [0, 0, 0], window: menuBg[1] ?? [255, 255, 255] },
       birch: {

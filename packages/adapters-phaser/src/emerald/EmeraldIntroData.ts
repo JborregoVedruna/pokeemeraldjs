@@ -5,6 +5,15 @@
  */
 export interface EmeraldIntroData {
   readonly copyright: string;
+  /** Intro de RHH tras el copyright (expansion_intro.c, EXPANSION_INTRO). */
+  readonly expansionIntro?: {
+    readonly poweredBy: string;
+    readonly credits: string;
+    readonly dizzy: string;
+    readonly porygon: string;
+    readonly porygonShiny: string;
+    readonly sounds: { readonly hop: string; readonly slap: string };
+  };
   readonly title: {
     readonly rayquaza: string;
     /** Píxeles de las marcas de Rayquaza en blanco (se tintan con el color que late). */

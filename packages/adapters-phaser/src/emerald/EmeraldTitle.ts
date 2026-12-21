@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { MenuContext, ScreenFade, TitleSequence } from '../index';
 import { BLACK, MENU_DEPTH, WHITE, destroyAll, disposables, everyFrame, image, loadImages, textureKey, tween, waitOrPress, FRAME_MS } from '../index';
 import type { EmeraldIntroData } from './EmeraldIntroData';
+import { runExpansionIntro } from './ExpansionIntro';
 import { runIntroMovie } from './IntroMovie';
 
 /**
@@ -12,6 +13,8 @@ export const emeraldTitle = (intro: EmeraldIntroData): TitleSequence => ({
   intro: async (ctx, fade) => {
     // Copyright y la película (cualquier botón la corta y pasa al título).
     if (!(await runCopyright(ctx, intro.copyright, fade)) && intro.movie) {
+      // COPYRIGHT_START_INTRO con EXPANSION_INTRO: la intro de RHH y después la película (cortarla no la salta).
+      if (intro.expansionIntro) await runExpansionIntro(ctx, intro.expansionIntro, fade);
       fade.set(BLACK, 0);
       await runIntroMovie(ctx, intro.movie);
       fade.set(BLACK, 1);

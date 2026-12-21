@@ -99,8 +99,9 @@ export const audioExtractor: Extractor = {
       const intro = JSON.parse(readFileSync(introFile, 'utf8')) as {
         title: { music: string }; birch: { music: string }; truck: { sounds: Record<string, string> };
         movie?: { music: Record<string, string>; sounds: Record<string, string> };
+        expansionIntro?: { sounds: Record<string, string> };
       };
-      for (const id of [intro.title.music, intro.birch.music, ...Object.values(intro.truck.sounds), ...Object.values(intro.movie?.music ?? {}), ...Object.values(intro.movie?.sounds ?? {})]) if (id) wanted.add(id);
+      for (const id of [intro.title.music, intro.birch.music, ...Object.values(intro.truck.sounds), ...Object.values(intro.movie?.music ?? {}), ...Object.values(intro.movie?.sounds ?? {}), ...Object.values(intro.expansionIntro?.sounds ?? {})]) if (id) wanted.add(id);
     }
     // Efectos de sonido de las animaciones de los movimientos (battle_anims.json).
     const animsFile = join(ctx.dataDir, 'battle_anims.json');
