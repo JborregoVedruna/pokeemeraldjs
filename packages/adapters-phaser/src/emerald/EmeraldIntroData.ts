@@ -13,6 +13,8 @@ export interface EmeraldIntroData {
     readonly porygon: string;
     readonly porygonShiny: string;
     readonly sounds: { readonly hop: string; readonly slap: string };
+    /** El grito del choque (especie y volumen). */
+    readonly cry?: { readonly species: string; readonly volume: number };
   };
   readonly title: {
     readonly rayquaza: string;

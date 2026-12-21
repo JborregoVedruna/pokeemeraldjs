@@ -8,4 +8,6 @@ export interface FieldPropSprite {
   readonly frameWidth: number;
   readonly frameHeight: number;
   readonly frames: number;
+  /** Tamaño de su sombra (shadowSize), si lleva. */
+  readonly shadow?: 's' | 'm' | 'l';
 }

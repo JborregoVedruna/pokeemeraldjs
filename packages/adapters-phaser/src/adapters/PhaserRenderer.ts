@@ -374,8 +374,8 @@ export class PhaserRenderer implements IRendererPort {
     return (await this.overworld()?.playEvolution(from, to, canStop)) ?? true;
   }
 
-  async playEggHatch(speciesId: string, shiny: boolean, personality: number): Promise<void> {
-    await this.overworld()?.playEggHatch(speciesId, shiny, personality);
+  async playEggHatch(speciesId: string, shiny: boolean, personality: number, gender?: string): Promise<void> {
+    await this.overworld()?.playEggHatch(speciesId, shiny, personality, gender);
   }
 
   async showFieldMoveMon(speciesId: string): Promise<void> {

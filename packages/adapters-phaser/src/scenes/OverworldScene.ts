@@ -30,6 +30,8 @@ import {
   type NamingRequest,
   type BattleCatalog,
   appearanceSpeciesId,
+  isSurfable,
+  monSprites,
   OBJ_EVENT_MON,
   OBJ_EVENT_MON_SHINY,
 } from '@pokejs/core';
@@ -53,7 +55,8 @@ const BIKE_TEXTURES = { mach_bike: 'pokejs.bike_mach', acro_bike: 'pokejs.bike_a
 /** Hojas de personas y Pokémon de los mapas (assets/characters, extractor characters). */
 const charTexture = (id: string): string => `char:${id}`;
 interface CharacterIndex {
-  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number }>>;
+  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l' }>>;
+  readonly shadows?: Readonly<Record<'s' | 'm' | 'l', string>>;
   /** OBJ_EVENT_GFX_* por valor (lo que guardan las VAR_OBJ_GFX_ID_n). */
   readonly gfx: readonly string[];
   readonly player: Readonly<Record<'male' | 'female', Readonly<Record<string, string>>>>;
@@ -187,6 +190,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       if (this.surfBlob.texture.key === charTexture('surf_blob')) this.surfBlob.setFrame(characterFrame((this.player.getData('facing') as Direction | undefined) ?? 'down'));
     }
     this.weather?.update(delta);
+    this.updateShadows();
     this.sinceTick += delta;
     if (this.sinceTick >= WORLD_TICK_MS) {
       this.sinceTick = 0;
@@ -258,6 +262,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.setupCamera(map.data.width * TILE_SIZE, map.data.height * TILE_SIZE);
     this.applyFlash(map.data.flashLevel ?? 0, false);
     this.weather?.set(map.data.weather ?? 'none');
+    this.weatherName = map.data.weather ?? 'none';
+    void this.loadShadows();
     const region = map.data.regionName ?? null;
     if (map.data.showMapName && region && region !== this.lastRegion) void this.showRegionName(region, map.data.regionMapSection, map.data.weather ?? undefined);
     if (map.data.showMapName || !region) this.lastRegion = region;
@@ -363,6 +369,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
     actor.setOrigin(0.5, 1).setDepth(DEPTH.actors + y);
     actor.setData('facing', event.facing).setData('originalFacing', event.facing);
+    // shadowSize de su gráfico (las bolas de objeto: la del gráfico de la bola).
+    const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);
+    if (shadow && event.berryTreeId === undefined) actor.setData('shadow', shadow);
     this.mapObjects.set(event.localId, actor);
   }
 
@@ -1159,6 +1168,64 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
   }
 
+  /** El clima del mapa (para los que quitan las sombras: niebla diagonal y burbujas bajo el agua). */
+  private weatherName = 'none';
+  /** La sombra de cada objeto del mapa y del jugador. */
+  private readonly shadows = new Map<Phaser.GameObjects.GameObject, Phaser.GameObjects.Image>();
+
+  private async loadShadows(): Promise<void> {
+    const index = await this.characterIndex();
+    const paths = index.shadows;
+    if (!paths) return;
+    await this.loadOnce(() => {
+      for (const [size, path] of Object.entries(paths)) if (!this.textures.exists(`shadow:${size}`)) this.load.image(`shadow:${size}`, path);
+    }).catch(() => undefined);
+  }
+
+  /**
+   * Sombras de OW_OBJECT_VANILLA_SHADOWS = FALSE (SetUpShadow / UpdateShadowFieldEffect): cada objeto con shadowSize
+   * lleva su sombra 4 px por encima de sus pies, semitransparente (OBJ_BLEND), salvo en las cuevas
+   * (CurrentMapHasShadows), con niebla diagonal o burbujas (noShadows) y sobre hierba alta, charcos, agua, arena
+   * profunda o aguas termales.
+   */
+  private updateShadows(): void {
+    const map = this.shownMap;
+    const enabled = !!map && map.data.mapType !== 'underground' && this.weatherName !== 'fog_diagonal' && this.weatherName !== 'underwater_bubbles';
+    const actors: [Phaser.GameObjects.GameObject & { x: number; y: number; depth: number; visible: boolean; active: boolean }, string | undefined][] = [];
+    for (const a of this.mapObjects.values()) actors.push([a as never, (a as Phaser.GameObjects.Sprite).getData?.('shadow') as string | undefined]);
+    if (this.player) {
+      const gender = (this.player.getData('gender') as 'male' | 'female' | undefined) ?? 'male';
+      const gfx = this.chars?.player[gender]?.['normal'];
+      actors.push([this.player, (gfx && this.chars?.sprites[gfx]?.shadow) ?? 'm']);
+    }
+    const seen = new Set<Phaser.GameObjects.GameObject>();
+    for (const [actor, size] of actors) {
+      if (!size || !actor.active) continue;
+      let show = enabled && actor.visible && this.textures.exists(`shadow:${size}`);
+      if (show && map) {
+        const at = { x: Math.floor(actor.x / TILE_SIZE), y: Math.floor((actor.y - 1) / TILE_SIZE) };
+        const behavior = map.contains(at as never) ? map.tileAt(at as never).behavior : 'normal';
+        if (behavior === 'tall_grass' || behavior === 'long_grass' || behavior === 'puddle' || behavior === 'deep_sand' || isSurfable(behavior)) show = false;
+        if (actor === this.player && this.surfBlob?.visible) show = false;
+      }
+      if (!show) continue;
+      seen.add(actor);
+      let shadow = this.shadows.get(actor);
+      if (!shadow) {
+        shadow = this.add.image(0, 0, `shadow:${size}`).setAlpha(0.35);
+        this.shadows.set(actor, shadow);
+      }
+      shadow.setPosition(actor.x, actor.y - 4).setDepth(actor.depth - 0.5).setVisible(true);
+    }
+    for (const [actor, shadow] of this.shadows) {
+      if (seen.has(actor)) continue;
+      if (!actor.active) {
+        shadow.destroy();
+        this.shadows.delete(actor);
+      } else shadow.setVisible(false);
+    }
+  }
+
   /** El tinte por la hora (OW_ENABLE_DNS): un rectángulo que multiplica el mapa y los objetos, bajo el clima. */
   private timeTintLayer: Phaser.GameObjects.Rectangle | null = null;
 
@@ -1505,6 +1572,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   async setWeather(weather: string): Promise<void> {
     this.weather?.set(weather);
+    this.weatherName = weather;
   }
 
   /** Efecto de los orbes en marcha (Task_OrbEffect). */
@@ -2087,14 +2155,16 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
    * la pantalla se funde a blanco con una lluvia de trozos y el estallido, y aparece el Pokémon. Los tiempos son
    * los de SpriteCB_Egg_Shake1..3, WaitHatch, Hatch y Reveal (en fotogramas de 60 Hz).
    */
-  async playEggHatch(speciesId: string, shiny: boolean, personality: number): Promise<void> {
+  async playEggHatch(speciesId: string, shiny: boolean, personality: number, gender?: string): Promise<void> {
     const frames = (n: number): number => Math.round((n * 1000) / 60);
     const eggKey = 'egg:hatch';
     const shardKey = 'egg:shard';
     const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
     const look = appearanceSpeciesId(catalog?.species.get(speciesId), speciesId, personality);
     const lookSpecies = catalog?.species.get(look);
-    const frontPath = lookSpecies ? (shiny ? lookSpecies.sprites.frontShiny : lookSpecies.sprites.front) : `pokemon/${look}/front.png`;
+    // Con P_GENDER_DIFFERENCES, la hembra sale con su sprite.
+    const sprites = lookSpecies ? monSprites(lookSpecies, gender ? { gender } : {}) : null;
+    const frontPath = sprites ? (shiny ? sprites.frontShiny : sprites.front) : `pokemon/${look}/front.png`;
     const monKey = `hatchmon:${frontPath}`;
     await this.loadOnce(() => {
       if (!this.textures.exists(eggKey)) this.load.spritesheet(eggKey, 'pokemon/egg/hatch.png', { frameWidth: 32, frameHeight: 32 });

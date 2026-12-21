@@ -267,7 +267,7 @@ export class DaycareService {
     const egg = player.data.party[index];
     if (!egg?.isEgg) return none;
     const hatched = hatchEgg(egg, { name: player.data.name, id: player.data.trainerId }, this.session.currentMap?.data.regionMapSection ?? null);
-    await this.presenter.playEggHatch?.(hatched.speciesId, hatched.shiny, hatched.personality);
+    await this.presenter.playEggHatch?.(hatched.speciesId, hatched.shiny, hatched.personality, hatched.gender);
     const updated = player.withParty(player.data.party.map((p, i) => PokemonInstance.create(i === index ? hatched : p)));
     if (!updated.ok) return none;
     player = markCaught(updated.value, await pokedexId(this.repository, hatched.speciesId));

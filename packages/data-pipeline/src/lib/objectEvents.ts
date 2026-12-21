@@ -21,6 +21,8 @@ export interface ObjectEventGraphics {
   readonly width: number;
   readonly height: number;
   readonly inanimate: boolean;
+  /** shadowSize (SHADOW_SIZE_S/M/L; sin él, SHADOW_SIZE_NONE): la sombra que lleva con OW_OBJECT_VANILLA_SHADOWS a FALSE. */
+  readonly shadow?: 's' | 'm' | 'l';
   /** Fotogramas lógicos (los que numeran las animaciones), ya resueltos desde la tabla de imágenes. */
   readonly frames: readonly RgbaFrame[];
 }
@@ -113,6 +115,13 @@ export class ObjectEventGraphicsReader {
       if (f) frames.push(f);
     }
     if (frames.length === 0) return null;
-    return { width, height, inanimate: /\.inanimate\s*=\s*TRUE/.test(body), frames };
+    const shadow = shadowSizeOf(body);
+    return { width, height, inanimate: /\.inanimate\s*=\s*TRUE/.test(body), ...(shadow ? { shadow } : {}), frames };
   }
 }
+
+/** El tamaño de sombra de un gObjectEventGraphicsInfo (SHADOW_SIZE_NONE o sin campo: ninguna). */
+export const shadowSizeOf = (body: string): 's' | 'm' | 'l' | undefined => {
+  const size = /\.shadowSize\s*=\s*SHADOW_SIZE_(\w+)/.exec(body)?.[1];
+  return size === 'S' ? 's' : size === 'M' ? 'm' : size === 'L' ? 'l' : undefined;
+};

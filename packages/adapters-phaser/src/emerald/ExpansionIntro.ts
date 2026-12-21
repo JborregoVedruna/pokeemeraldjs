@@ -96,6 +96,7 @@ export const runExpansionIntro = async (ctx: MenuContext, data: ExpansionIntroDa
             pory.setFrame(1);
             poryTimer = -1;
             ctx.audio?.playSound(data.sounds.slap);
+            if (data.cry) void ctx.audio?.playCry(data.cry.species, { volume: data.cry.volume });
           }
         }
         poryTimer++;

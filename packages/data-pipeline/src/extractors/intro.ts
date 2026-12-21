@@ -120,6 +120,8 @@ export const introExtractor: Extractor = {
         porygon: save('expansion_porygon.png', spriteRgba(g('expansion_intro/sprites/porygon.png'), undefined, 0xf)),
         porygonShiny: save('expansion_porygon_shiny.png', spriteRgba(g('expansion_intro/sprites/porygon.png'), shiny, 0xf)),
         sounds: { hop: 'se_bike_hop', slap: 'se_m_double_slap' },
+        // PlayCryInternal(SPECIES_NONE, 0, 120, …): el grito de SPECIES_NONE (su cryId) a volumen 120.
+        cry: { species: (/\[SPECIES_NONE\]\s*=\s*\{[\s\S]*?\.cryId\s*=\s*CRY_(\w+)/.exec(source.read('src/data/pokemon/species_info.h'))?.[1] ?? 'PORYGON').toLowerCase(), volume: 120 },
       };
     }
 

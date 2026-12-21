@@ -61,7 +61,9 @@ const standardSheet = (frames: readonly RgbaFrame[], base: number): { width: num
 };
 
 export interface CharacterSpriteIndex {
-  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number }>>;
+  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l' }>>;
+  /** Las sombras (field_effects/pics/shadow_*.png) como máscara negra: se dibujan semitransparentes. */
+  readonly shadows?: Readonly<Record<'s' | 'm' | 'l', string>>;
   /** OBJ_EVENT_GFX_* por valor (para VAR_OBJ_GFX_ID_n): id en minúsculas sin prefijo. */
   readonly gfx: readonly string[];
   readonly player: Readonly<Record<'male' | 'female', Readonly<Record<string, string>>>>;
@@ -93,12 +95,12 @@ export const charactersExtractor: Extractor = {
       for (const name of Object.keys(constants)) if (name.startsWith('OBJ_EVENT_GFX_')) wanted.add(name.replace(/^OBJ_EVENT_GFX_/, '').toLowerCase());
     }
 
-    const sprites: Record<string, { sheet: string; frameWidth: number; frameHeight: number }> = {};
-    const save = (id: string, frames: readonly RgbaFrame[], base: number): void => {
+    const sprites: Record<string, { sheet: string; frameWidth: number; frameHeight: number; shadow?: 's' | 'm' | 'l' }> = {};
+    const save = (id: string, frames: readonly RgbaFrame[], base: number, shadow?: 's' | 'm' | 'l'): void => {
       const sheet = standardSheet(frames, base);
       const path = `characters/${id}.png`;
       writeBinary(join(ctx.assetsDir, path), encodeRgba(sheet.width, sheet.height, sheet.rgba));
-      sprites[id] = { sheet: path, frameWidth: sheet.width / 3, frameHeight: sheet.height / 4 };
+      sprites[id] = { sheet: path, frameWidth: sheet.width / 3, frameHeight: sheet.height / 4, ...(shadow ? { shadow } : {}) };
     };
     for (const id of [...wanted].sort()) {
       const g = reader.read(id);
@@ -107,9 +109,9 @@ export const charactersExtractor: Extractor = {
         continue;
       }
       if (g.inanimate) continue;
-      save(id, g.frames, 0);
+      save(id, g.frames, 0, g.shadow);
       // El avatar normal lleva detrás los fotogramas de correr (andar + correr en la misma imagen).
-      if (g.frames.length >= 18) save(`${id}_running`, g.frames, 9);
+      if (g.frames.length >= 18) save(`${id}_running`, g.frames, 9, g.shadow);
     }
     // Pescar (OBJ_EVENT_GFX_*_FISHING): los 12 fotogramas tal cual (0-3 oeste, 4-7 norte, 8-11 sur; el este en
     // espejo), para las animaciones de sacar y guardar la caña y de que pique (sAnimTable_Fishing).
@@ -138,7 +140,18 @@ export const charactersExtractor: Extractor = {
       male: { ...PLAYER_GFX.male, running: `${PLAYER_GFX.male.normal}_running`, fishing: 'brendan_fishing' },
       female: { ...PLAYER_GFX.female, running: `${PLAYER_GFX.female.normal}_running`, fishing: 'may_fishing' },
     };
-    const index: CharacterSpriteIndex = { sprites, gfx, player };
+    // Las sombras (FLDEFFOBJ_SHADOW_S/M/L): el dibujo como máscara negra (su paleta es la del clima y se mezclan).
+    const shadows: Record<string, string> = {};
+    for (const [size, name] of [['s', 'small'], ['m', 'medium'], ['l', 'large']] as const) {
+      const file = join(source.root, `graphics/field_effects/pics/shadow_${name}.png`);
+      if (!existsSync(file)) continue;
+      const img = spriteRgba(file);
+      for (let i = 0; i < img.rgba.length; i += 4) if (img.rgba[i + 3]) img.rgba.set([0, 0, 0, 255], i);
+      const path = `characters/shadow_${size}.png`;
+      writeBinary(join(ctx.assetsDir, path), encodeRgba(img.width, img.height, img.rgba));
+      shadows[size] = path;
+    }
+    const index: CharacterSpriteIndex = { sprites, gfx, player, ...(Object.keys(shadows).length === 3 ? { shadows: shadows as Record<'s' | 'm' | 'l', string> } : {}) };
     const file = join(ctx.assetsDir, 'characters', 'index.json');
     writeJson(file, index);
     return { name: 'characters', outputs: [file], count: Object.keys(sprites).length, warnings };

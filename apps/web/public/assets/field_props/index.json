@@ -3,342 +3,399 @@
     "sprite": "field_props/azurill_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "ball_cushion": {
     "sprite": "field_props/ball_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "baltoy_doll": {
     "sprite": "field_props/baltoy_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "big_blastoise_doll": {
     "sprite": "field_props/big_blastoise_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_charizard_doll": {
     "sprite": "field_props/big_charizard_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_lapras_doll": {
     "sprite": "field_props/big_lapras_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_regice_doll": {
     "sprite": "field_props/big_regice_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_regirock_doll": {
     "sprite": "field_props/big_regirock_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_registeel_doll": {
     "sprite": "field_props/big_registeel_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_rhydon_doll": {
     "sprite": "field_props/big_rhydon_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_snorlax_doll": {
     "sprite": "field_props/big_snorlax_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_venusaur_doll": {
     "sprite": "field_props/big_venusaur_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "big_wailmer_doll": {
     "sprite": "field_props/big_wailmer_doll.png",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "birchs_bag": {
     "sprite": "field_props/birchs_bag.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "breakable_rock": {
     "sprite": "field_props/breakable_rock.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 4
+    "frames": 4,
+    "shadow": "s"
   },
   "brendan_decorating": {
     "sprite": "field_props/brendan_decorating.png",
     "frameWidth": 16,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "cable_car": {
     "sprite": "field_props/cable_car.png",
     "frameWidth": 64,
     "frameHeight": 64,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "chikorita_doll": {
     "sprite": "field_props/chikorita_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "clefairy_doll": {
     "sprite": "field_props/clefairy_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "cuttable_tree": {
     "sprite": "field_props/cuttable_tree.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 4
+    "frames": 4,
+    "shadow": "s"
   },
   "cyndaquil_doll": {
     "sprite": "field_props/cyndaquil_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "diamond_cushion": {
     "sprite": "field_props/diamond_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "ditto_doll": {
     "sprite": "field_props/ditto_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "duskull_doll": {
     "sprite": "field_props/duskull_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "fire_cushion": {
     "sprite": "field_props/fire_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "fossil": {
     "sprite": "field_props/fossil.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "grass_cushion": {
     "sprite": "field_props/grass_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "gulpin_doll": {
     "sprite": "field_props/gulpin_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "item_ball": {
     "sprite": "field_props/item_ball.png",
     "frameWidth": 16,
     "frameHeight": 32,
-    "frames": 5
+    "frames": 5,
+    "shadow": "m"
   },
   "jigglypuff_doll": {
     "sprite": "field_props/jigglypuff_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "kecleon_doll": {
     "sprite": "field_props/kecleon_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "kiss_cushion": {
     "sprite": "field_props/kiss_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "lotad_doll": {
     "sprite": "field_props/lotad_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "marill_doll": {
     "sprite": "field_props/marill_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "may_decorating": {
     "sprite": "field_props/may_decorating.png",
     "frameWidth": 16,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "meowth_doll": {
     "sprite": "field_props/meowth_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "moving_box": {
     "sprite": "field_props/moving_box.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "mudkip_doll": {
     "sprite": "field_props/mudkip_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "pichu_doll": {
     "sprite": "field_props/pichu_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "pika_cushion": {
     "sprite": "field_props/pika_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "pikachu_doll": {
     "sprite": "field_props/pikachu_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "pushable_boulder": {
     "sprite": "field_props/pushable_boulder.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "round_cushion": {
     "sprite": "field_props/round_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "seedot_doll": {
     "sprite": "field_props/seedot_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "skitty_doll": {
     "sprite": "field_props/skitty_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "smoochum_doll": {
     "sprite": "field_props/smoochum_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "spin_cushion": {
     "sprite": "field_props/spin_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "swablu_doll": {
     "sprite": "field_props/swablu_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "togepi_doll": {
     "sprite": "field_props/togepi_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "torchic_doll": {
     "sprite": "field_props/torchic_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "totodile_doll": {
     "sprite": "field_props/totodile_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "treecko_doll": {
     "sprite": "field_props/treecko_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "trick_house_statue": {
     "sprite": "field_props/trick_house_statue.png",
     "frameWidth": 16,
     "frameHeight": 32,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "truck": {
     "sprite": "field_props/truck.png",
     "frameWidth": 48,
     "frameHeight": 48,
-    "frames": 1
+    "frames": 1,
+    "shadow": "m"
   },
   "water_cushion": {
     "sprite": "field_props/water_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "wynaut_doll": {
     "sprite": "field_props/wynaut_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   },
   "zigzag_cushion": {
     "sprite": "field_props/zigzag_cushion.png",
     "frameWidth": 16,
     "frameHeight": 16,
-    "frames": 1
+    "frames": 1,
+    "shadow": "s"
   }
 }

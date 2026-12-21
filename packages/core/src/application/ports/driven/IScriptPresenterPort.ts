@@ -458,7 +458,7 @@ export interface IScriptPresenterPort {
   /** Escena de un intercambio: se va un Pokémon y llega el otro. */
   playTrade(sentSpeciesId: string, receivedSpeciesId: string): Promise<void>;
   /** Escena de eclosión (egg_hatch.c): el huevo se mueve, se agrieta, estalla y aparece el Pokémon. */
-  playEggHatch?(speciesId: string, shiny: boolean, personality: number): Promise<void>;
+  playEggHatch?(speciesId: string, shiny: boolean, personality: number, gender?: string): Promise<void>;
   /**
    * Pantalla del sistema de frases: el jugador elige palabras de los grupos para cada
    * hueco. Devuelve la frase (EC_EMPTY_WORD en los huecos vacíos) o null si cancela.
