@@ -147,6 +147,15 @@ export interface FieldConfig {
   readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
   /** Repelentes que se ofrecen al acabarse uno (sprays.c: los NUM_SPRAY_STRENGTH seguidos desde ITEM_REPEL). */
   readonly sprays?: readonly string[];
+  /**
+   * Derrota (DoWhiteOut y, con OW_WHITEOUT_CUTSCENE >= GEN_4, FieldCB_RushInjuredPokemonToCenter): el script que se
+   * lanza antes (EventScript_WhiteOut) y, si hay escena, el texto sobre negro (al Centro o a casa) y el script de quien
+   * cura (la enfermera o la madre).
+   */
+  readonly whiteout?: {
+    readonly beforeScript?: string;
+    readonly cutscene?: { readonly centerText: string; readonly homeText: string; readonly centerScript: string; readonly homeScript: string };
+  };
   /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
   readonly healBoxes?: boolean;
   /** Bici: música mientras se va en bici (MUS_CYCLING). */

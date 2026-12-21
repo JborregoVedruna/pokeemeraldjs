@@ -2341,19 +2341,35 @@ export class ScriptRunner {
    * curación (setrespawn) o, si no hay, en su casa (DoWhiteOut).
    */
   private async whiteOut(): Promise<void> {
+    const config = await this.gameConfig();
     const player = this.session.requirePlayer();
-    const home = genderedValue((await this.gameConfig()).playerHome, player.data.gender);
+    const home = genderedValue(config.playerHome, player.data.gender);
     const locations = await this.repository.getHealLocations().catch(() => []);
     const target = locations.find((l) => l.id === (player.data.respawn ?? home)) ?? locations.find((l) => l.id === home);
+    // DoWhiteOut: EventScript_WhiteOut (reinicia el Alto Mando, recoloca al señor Briney…) y se cura el equipo.
+    const before = config.field.whiteout?.beforeScript;
+    if (before) await this.execute(before, null, { silent: true });
     await this.healParty();
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+    const cutscene = config.field.whiteout?.cutscene;
+    const withScene = cutscene && target && (target.healer || target.home);
     if (target) {
       this.session.player = this.session.requirePlayer().face('up');
+      if (withScene && this.presenter.showWhiteoutMessage) {
+        // FieldCB_RushInjuredPokemonToCenter: con la pantalla en negro, el texto del jugador que corre al Centro (o a
+        // casa); luego aparece el mapa y quien cura habla (EventScript_AfterWhiteOutHeal / ...MomHeal).
+        await this.presenter.showWhiteoutMessage(textPages(target.home ? cutscene.homeText : cutscene.centerText, { PLAYER: player.data.name }));
+      }
       await this.warp(target.mapId, null, target.x, target.y);
     } else {
       this.playMapMusic();
     }
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
+    if (withScene && target && cutscene) {
+      // gSpecialVar_LastTalked = la enfermera (SetWhiteoutRespawnWarpAndHealerNPC).
+      const healer = target.healer ? this.localIdOf(target.healer) : undefined;
+      await this.execute(target.home ? cutscene.homeScript : cutscene.centerScript, healer ?? null, { silent: false });
+    }
   }
 
   /**

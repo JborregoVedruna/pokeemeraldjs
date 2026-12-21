@@ -180,13 +180,15 @@ export const trainersExtractor: Extractor = {
       const fly = flyFolder ? { fly: { mapId: flyFolder, x: h.x, y: h.y } } : {};
       const respawnFolder = h.respawn_map ? folderOf.get(h.respawn_map) : undefined;
       if (respawnFolder && h.respawn_x !== undefined && h.respawn_y !== undefined) {
-        healLocations.push({ id: h.id, mapId: respawnFolder, x: h.respawn_x, y: h.respawn_y, ...fly });
+        // IsLastHealLocationPlayerHouse: la casa del jugador (en Esmeralda, las dos de Littleroot).
+        const home = /_HOUSE/.test(h.id) ? { home: true as const } : {};
+        healLocations.push({ id: h.id, mapId: respawnFolder, x: h.respawn_x, y: h.respawn_y, ...home, ...(h.respawn_npc ? { healer: h.respawn_npc } : {}), ...fly });
         continue;
       }
       // Centros Pokémon: delante del mostrador (dos casillas por debajo de la enfermera, mirando hacia ella).
       const nurse = respawnFolder && h.respawn_npc ? npcAt.get(`${respawnFolder}:${h.respawn_npc}`) : undefined;
       if (respawnFolder && nurse) {
-        healLocations.push({ id: h.id, mapId: respawnFolder, x: nurse.x, y: nurse.y + 2, ...fly });
+        healLocations.push({ id: h.id, mapId: respawnFolder, x: nurse.x, y: nurse.y + 2, ...(h.respawn_npc ? { healer: h.respawn_npc } : {}), ...fly });
         continue;
       }
       const folder = folderOf.get(h.map);

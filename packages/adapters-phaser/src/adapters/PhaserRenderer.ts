@@ -157,6 +157,10 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playCableCar(down);
   }
 
+  async showWhiteoutMessage(pages: readonly string[]): Promise<void> {
+    await this.overworld()?.showWhiteoutMessage(pages);
+  }
+
   async spawnCameraObject(at: { readonly x: number; readonly y: number }): Promise<void> {
     await this.overworld()?.spawnCameraObject(at);
   }

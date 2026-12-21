@@ -114,6 +114,8 @@ export const namingScreenExtractor: Extractor = {
       });
     }
     const data = {
+      // SwapKeyboardToLowerAfterFirstCapitalLetter (AUTO_LOWERCASE_KEYBOARD >= GEN_6).
+      autoLowercase: ctx.source.number('AUTO_LOWERCASE_KEYBOARD') >= ctx.source.number('GEN_6'),
       pages: ['upper', 'lower', 'symbols'],
       keyboard,
       templates,

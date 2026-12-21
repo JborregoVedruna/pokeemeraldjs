@@ -59,6 +59,10 @@ export interface HealLocation {
   readonly mapId: string;
   readonly x: number;
   readonly y: number;
+  /** Quién cura al reaparecer tras perder (respawn_npc: LOCALID_* de la enfermera). */
+  readonly healer?: string;
+  /** Es la casa del jugador (IsLastHealLocationPlayerHouse): cura la madre. */
+  readonly home?: true;
   /** A dónde se llega volando (o con Teletransporte): fuera del Centro Pokémon. */
   readonly fly?: { readonly mapId: string; readonly x: number; readonly y: number };
 }

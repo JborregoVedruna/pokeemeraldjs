@@ -24,6 +24,8 @@ export interface NamingTarget {
 
 /** naming_screen.json (layout) y naming_screen-en.json (textos) del pipeline. */
 interface NamingData {
+  /** Tras la primera mayúscula el teclado pasa a minúsculas (AUTO_LOWERCASE_KEYBOARD >= GEN_6). */
+  readonly autoLowercase?: boolean;
   readonly pages: readonly ('upper' | 'lower' | 'symbols')[];
   readonly keyboard: Readonly<Record<string, { readonly rows: readonly string[]; readonly columns: number; readonly columnX: readonly number[] }>>;
   readonly templates: Readonly<Record<string, { readonly maxChars: number; readonly icon: string; readonly genderIcon: boolean; readonly title: string }>>;
@@ -257,7 +259,10 @@ export class NameEntry {
       return;
     }
     const ch = rows[this.y]?.[this.x];
-    if (ch !== undefined) this.type(ch);
+    if (ch === undefined) return;
+    this.type(ch);
+    // SwapKeyboardToLowerAfterFirstCapitalLetter: con la primera letra en mayúsculas, a la página de minúsculas.
+    if (this.data.autoLowercase && this.page === 'upper' && this.value.length === 1) this.swapPage();
   }
 
   private type(ch: string): void {

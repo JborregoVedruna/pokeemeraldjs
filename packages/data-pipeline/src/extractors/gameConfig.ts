@@ -465,6 +465,20 @@ export const gameConfigExtractor: Extractor = {
           defaultHole: metatile('METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole'),
         },
         bikeMusic: 'mus_cycling',
+        // DoWhiteOut (overworld.c) y la escena de la Gen 4+ (field_screen_effect.c, OW_WHITEOUT_CUTSCENE).
+        whiteout: {
+          beforeScript: 'EventScript_WhiteOut',
+          ...(source.number('OW_WHITEOUT_CUTSCENE') >= source.number('GEN_4')
+            ? {
+                cutscene: {
+                  centerText: 'field_screen_effect.sText_PlayerScurriedToCenter',
+                  homeText: 'field_screen_effect.sText_PlayerScurriedBackHome',
+                  centerScript: 'EventScript_AfterWhiteOutHeal',
+                  homeScript: 'EventScript_AfterWhiteOutMomHeal',
+                },
+              }
+            : {}),
+        },
         // sprays.c (GetLastUsedSprayType siempre da ITEM_REPEL: el motor no tiene Cebos).
         sprays: ['repel', 'super_repel', 'max_repel'],
         // HealPlayerBoxes (script_pokemon_util.c): con OW_PC_HEAL >= GEN_8 la curación llega a las cajas.

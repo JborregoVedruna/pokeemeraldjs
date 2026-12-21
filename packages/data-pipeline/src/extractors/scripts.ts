@@ -115,13 +115,15 @@ export const scriptsExtractor: Extractor = {
     const configFile = join(ctx.dataDir, 'game_config.json');
     if (existsSync(configFile)) {
       const config = JSON.parse(readFileSync(configFile, 'utf8')) as {
-        field?: { scripts?: Record<string, string> };
+        field?: { scripts?: Record<string, string>; whiteout?: { beforeScript?: string; cutscene?: { centerScript: string; homeScript: string } } };
         breeding?: { hatchScript?: string };
         behaviorScripts?: Record<string, { script: string }>;
         secretBases?: { scripts: { checkEntrance: string; enter: string; pcCancel?: string; useSecretPower: Record<string, string> } };
         safari?: { scripts: Record<string, string> };
       };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
+      const wo = config.field?.whiteout;
+      for (const label of [wo?.beforeScript, wo?.cutscene?.centerScript, wo?.cutscene?.homeScript]) if (label) roots.add(label);
       // Casillas con script del juego y bases secretas (los lanza el motor).
       for (const entry of Object.values(config.behaviorScripts ?? {})) roots.add(entry.script);
       const sb = config.secretBases?.scripts;

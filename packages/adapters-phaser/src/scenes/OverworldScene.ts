@@ -241,6 +241,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.setSurfing(state.data.movementMode === 'surf');
     this.setBike(state.data.movementMode === 'mach_bike' || state.data.movementMode === 'acro_bike' ? state.data.movementMode : null);
     this.placePlayer(state.position.toJSON(), state.facing);
+    for (const o of this.whiteoutOverlay.splice(0)) o.destroy();
     // Al cargar un mapa el jugador vuelve a verse (lo oculta un set_invisible antes de caer por un agujero).
     this.player?.setVisible(true);
     const covered = await this.drawNeighbors(map);
@@ -1037,6 +1038,23 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {
     return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength, options.naming) : Promise.resolve(options.initial);
+  }
+
+  /** La pantalla negra con el texto tras perder (se quita al dibujar el mapa al que se reaparece). */
+  private whiteoutOverlay: { destroy(): void }[] = [];
+
+  /**
+   * FieldCB_RushInjuredPokemonToCenter: la pantalla en negro y el texto en blanco con sombra gris
+   * (sWhiteoutTextColors) en (2, 48) de la ventana de 30×11 casillas, una página tras otra con A.
+   */
+  async showWhiteoutMessage(pages: readonly string[]): Promise<void> {
+    const depth = DEPTH.ui + 200;
+    this.whiteoutOverlay.push(this.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x000000).setOrigin(0).setScrollFactor(0).setDepth(depth));
+    for (const page of pages) {
+      const text = new GbaText(this, 2, 5 * 8 + 8, page, { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 1);
+      await this.waitForButton();
+      text.destroy();
+    }
   }
 
   /** El objeto invisible que sigue la cámara (SpawnCameraObject). */
