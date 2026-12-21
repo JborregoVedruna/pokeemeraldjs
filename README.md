@@ -1142,9 +1142,12 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   copyright (`EXPANSION_INTRO`), **aviso de fin del Repelente** con su menú (`I_REPEL_LURE_MENU`), **cajas del PC
   curadas** (`OW_PC_HEAL`) y la **máquina del Centro Pokémon** con sus bolas, el monitor y sin contar los huevos
   (`OW_IGNORE_EGGS_ON_HEAL`).
-- **Falta** (apuntado en la FASE 26 de CLAUDE.md): la sombra bajo todos los objetos (`OW_OBJECT_VANILLA_SHADOWS` a
-  FALSE); en el tinte por hora, las luces y las ventanas encendidas; el grito de la intro de RHH; el sprite de hembra
-  en la eclosión; revisar a fondo las opciones de combate e IA.
+- **Sombras** bajo todos los objetos (`OW_OBJECT_VANILLA_SHADOWS` a FALSE; no en cuevas, hierba alta, charcos, agua ni
+  arena profunda), sprite de hembra en la eclosión y el grito de la intro de RHH.
+- **Falta** (apuntado en la FASE 26 de CLAUDE.md): las opciones de combate activadas que el motor no hace (captura
+  crítica, última bola con R, afecto, huir de entrenadores, fondo según el campo, tormenta con Campo Eléctrico, ocultar
+  los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
+  animaciones tras debilitarse o escapar) y tres de la IA.
 
 ## Historia IV (FASE 21) — hecha
 

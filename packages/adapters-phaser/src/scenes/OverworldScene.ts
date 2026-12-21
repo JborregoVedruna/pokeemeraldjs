@@ -1226,13 +1226,17 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
   }
 
-  /** El tinte por la hora (OW_ENABLE_DNS): un rectángulo que multiplica el mapa y los objetos, bajo el clima. */
+  /**
+   * El tinte por la hora (OW_ENABLE_DNS): un rectángulo que multiplica el mapa, los objetos y los sprites del clima
+   * (en el original también son objetos), por debajo de la oscuridad de las cuevas y de la interfaz.
+   */
   private timeTintLayer: Phaser.GameObjects.Rectangle | null = null;
 
   /**
    * UpdatePalettesWithTime: TimeMixPalettes multiplica cada color de las paletas del mapa y de los objetos por el
-   * factor de cada canal; aquí, una capa con mezcla MULTIPLY. Las luces (colores con el bit alto) y las paletas de
-   * ventanas encendidas (swapPalettes) no se separan.
+   * factor de cada canal; aquí, una capa con mezcla MULTIPLY. Las luces (lightPalettes, customLightColor) y las
+   * paletas de noche (swapPalettes) no las usa ningún tileset de Esmeralda (todas a 0), y los únicos sprites que no se
+   * tiñen (BLEND_IMMUNE_FLAG) son de interfaz, que va por encima de esta capa.
    */
   setTimeTint(tint: readonly [number, number, number] | null): void {
     if (!tint) {
@@ -1242,7 +1246,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     const channel = (v: number): number => Math.max(0, Math.min(255, Math.round((v / 256) * 255)));
     const color = (channel(tint[0]) << 16) | (channel(tint[1]) << 8) | channel(tint[2]);
     if (!this.timeTintLayer) {
-      this.timeTintLayer = this.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, color).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overhead + 4).setBlendMode(Phaser.BlendModes.MULTIPLY);
+      this.timeTintLayer = this.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, color).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overhead + 8).setBlendMode(Phaser.BlendModes.MULTIPLY);
     }
     this.timeTintLayer.setFillStyle(color).setVisible(true);
   }
