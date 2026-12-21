@@ -35,6 +35,7 @@ export interface IAudioPort {
   /** Fanfarria (mus_obtain_item…): pausa la música, suena una vez y la reanuda. Resuelve al terminar. */
   playFanfare(trackId: string): Promise<void>;
   /** Grito de un Pokémon. Resuelve al terminar. */
-  playCry(speciesId: string): Promise<void>;
+  /** `options`: volumen (0-127) y paneo (-64 … 63), para los gritos de ambiente. */
+  playCry(speciesId: string, options?: { readonly volume?: number; readonly pan?: number }): Promise<void>;
   setVolume(channel: 'music' | 'sfx', volume: number): void;
 }

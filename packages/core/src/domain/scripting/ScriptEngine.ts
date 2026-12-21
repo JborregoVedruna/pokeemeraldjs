@@ -1,4 +1,5 @@
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
+import { isMiragePresent } from '../world/Mirage';
 import { DEFAULT_SIZE_RECORD, compareSize, formatSizeRecord, monSize } from '../pokemon/SizeRecord';
 import { trainerStars } from '../player/TrainerCard';
 import type { SpecialAction } from './SpecialActions';
@@ -1337,9 +1338,7 @@ export class ScriptEngine {
             if ((action as string | undefined) === 'mirage.is_present') {
               // IsMirageIslandPresent: algún Pokémon del equipo con los 16 bits bajos de la personalidad iguales a la
               // mitad alta del número de la isla.
-              const mirage = this.config.specials.mirage;
-              const rnd = mirage ? player.getVar(mirage.highVar) & 0xffff : -1;
-              temps['VAR_RESULT'] = player.data.party.some((m) => (m.personality & 0xffff) === rnd) ? 1 : 0;
+              temps['VAR_RESULT'] = isMiragePresent(player, this.config.specials.mirage) ? 1 : 0;
               continue;
             }
             if ((action as string | undefined) === 'lead_mon.favorite_pokeblock_name') {

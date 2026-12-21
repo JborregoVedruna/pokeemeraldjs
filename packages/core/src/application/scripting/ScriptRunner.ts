@@ -38,6 +38,7 @@ import type { MovementStep } from '../../domain/scripting/Movement';
 import { PC_MON_CHOSEN, ScriptEngine, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
+import { AmbientCries } from '../world/AmbientCries';
 import { DIRECTION_DELTA, oppositeDirection, type Direction } from '../../domain/world/Direction';
 import { TrainerId, trainerFlag, type Trainer } from '../../domain/trainer/Trainer';
 import { clearRematchWant, rematchTrainerFor, requestRematch, shouldRequestBattle, stepRematchCounter, updateRandomRematches, wantsRematch } from '../../domain/trainer/Rematch';
@@ -110,6 +111,7 @@ export class ScriptRunner {
     private readonly clock: IClockPort | null = null,
   ) {
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
+    this.ambient = new AmbientCries(session, audio, random, clock ?? undefined);
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
@@ -367,6 +369,7 @@ export class ScriptRunner {
       this.session.queuedWeather = null;
     }
     this.playMapMusic();
+    this.ambient.onMapLoaded(this.session.requireMap(), config);
     return this.session.effectiveMap();
   }
 
@@ -1137,6 +1140,14 @@ export class ScriptRunner {
       }
     }
     return engine.patch(run, { temps, strVars });
+  }
+
+  /** Gritos de ambiente del mapa (UpdateAmbientCry). */
+  private readonly ambient: AmbientCries;
+
+  /** Un paso del mundo con el jugador libre (Task_RunTimeBasedEvents): los gritos de ambiente. */
+  async worldTick(): Promise<void> {
+    this.ambient.tick(await this.gameConfig());
   }
 
   /** Destino de `setwarp` (sWarpDestination): lo usa quien llame después a WarpIntoMap. */

@@ -479,6 +479,10 @@ export const gameConfigExtractor: Extractor = {
               }
             : {}),
         },
+        // UpdateAmbientCry / ChooseAmbientCrySpecies (OW_AMBIENT_CRIES = OW_AMBIENT_CRIES_VANILLA).
+        ...(source.number('OW_AMBIENT_CRIES') === source.number('OW_AMBIENT_CRIES_VANILLA')
+          ? { ambientCries: { halveAbility: 'swarm', waterOnly: [{ map: 'Route130', unlessMirage: true }] } }
+          : {}),
         // sprays.c (GetLastUsedSprayType siempre da ITEM_REPEL: el motor no tiene Cebos).
         sprays: ['repel', 'super_repel', 'max_repel'],
         // HealPlayerBoxes (script_pokemon_util.c): con OW_PC_HEAL >= GEN_8 la curación llega a las cajas.

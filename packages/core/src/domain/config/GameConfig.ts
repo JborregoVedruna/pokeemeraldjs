@@ -156,6 +156,11 @@ export interface FieldConfig {
     readonly beforeScript?: string;
     readonly cutscene?: { readonly centerText: string; readonly homeText: string; readonly centerScript: string; readonly homeScript: string };
   };
+  /**
+   * Gritos de ambiente (UpdateAmbientCry / ChooseAmbientCrySpecies de overworld.c): la habilidad que acorta la espera a
+   * la mitad y los mapas en los que solo suenan los de agua (salvo con el special `unlessSpecial`, la isla Espejismo).
+   */
+  readonly ambientCries?: { readonly halveAbility: string; readonly waterOnly: readonly { readonly map: string; readonly unlessMirage: boolean }[] };
   /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
   readonly healBoxes?: boolean;
   /** Bici: música mientras se va en bici (MUS_CYCLING). */

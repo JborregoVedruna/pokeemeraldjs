@@ -178,9 +178,9 @@ export class PhaserAudio implements IAudioPort {
     if (this.fanfares === 0) this.music?.player?.resume();
   }
 
-  async playCry(speciesId: string): Promise<void> {
+  async playCry(speciesId: string, options?: { readonly volume?: number; readonly pan?: number }): Promise<void> {
     if (!this.synth || !this.sfxBus) return;
-    await this.synth.playCry(speciesId, this.sfxBus);
+    await this.synth.playCry(speciesId, this.sfxBus, options);
   }
 
   setVolume(channel: 'music' | 'sfx', volume: number): void {

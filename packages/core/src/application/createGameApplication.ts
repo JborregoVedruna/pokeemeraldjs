@@ -209,6 +209,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       await handleMove({ type: 'player.move', direction: 'down', running: true, slide: true });
       return ok(undefined);
     }
+    await scripts.worldTick();
     // Un entrenador que mira a su alrededor puede descubrir al jugador al girarse.
     if (updateWorld.execute()) await scripts.checkTrainerSight();
     return ok(undefined);

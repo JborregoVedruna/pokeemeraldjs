@@ -330,7 +330,8 @@ export class M4aSynth {
     return new SongPlayer(this, song, destination, loop).start();
   }
 
-  async playCry(species: string, destination: AudioNode): Promise<void> {
+  /** `options`: volumen (0-127) y paneo (-64 izquierda … 63 derecha), como PlayCry_NormalNoDucking. */
+  async playCry(species: string, destination: AudioNode, options?: { readonly volume?: number; readonly pan?: number }): Promise<void> {
     const bank = await this.loadBank();
     const cry = bank.cryAliases?.[species] ?? species;
     if (!bank.cries.includes(cry)) return;
@@ -338,7 +339,13 @@ export class M4aSynth {
     if (!buffer) return;
     const source = this.context.createBufferSource();
     source.buffer = buffer;
-    source.connect(destination);
+    if (options?.volume !== undefined || options?.pan !== undefined) {
+      const gain = this.context.createGain();
+      gain.gain.value = (options.volume ?? 127) / 127;
+      const panner = this.context.createStereoPanner();
+      panner.pan.value = Math.max(-1, Math.min(1, (options.pan ?? 0) / 64));
+      source.connect(gain).connect(panner).connect(destination);
+    } else source.connect(destination);
     source.start();
     await new Promise<void>((resolve) => {
       source.onended = () => resolve();
