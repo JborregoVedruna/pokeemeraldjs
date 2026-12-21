@@ -157,6 +157,10 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playCableCar(down);
   }
 
+  setTimeTint(tint: readonly [number, number, number] | null): void {
+    this.overworld()?.setTimeTint(tint);
+  }
+
   async showWhiteoutMessage(pages: readonly string[]): Promise<void> {
     await this.overworld()?.showWhiteoutMessage(pages);
   }

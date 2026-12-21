@@ -39,6 +39,7 @@ import { PC_MON_CHOSEN, ScriptEngine, type AudioAction, type ObjectRef, type Scr
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { AmbientCries } from '../world/AmbientCries';
+import { timeTint, type TimeTint } from '../../domain/world/TimeOfDay';
 import { DIRECTION_DELTA, oppositeDirection, type Direction } from '../../domain/world/Direction';
 import { TrainerId, trainerFlag, type Trainer } from '../../domain/trainer/Trainer';
 import { clearRematchWant, rematchTrainerFor, requestRematch, shouldRequestBattle, stepRematchCounter, updateRandomRematches, wantsRematch } from '../../domain/trainer/Rematch';
@@ -370,6 +371,7 @@ export class ScriptRunner {
     }
     this.playMapMusic();
     this.ambient.onMapLoaded(this.session.requireMap(), config);
+    this.updateTimeTint(config, true);
     return this.session.effectiveMap();
   }
 
@@ -1147,7 +1149,27 @@ export class ScriptRunner {
 
   /** Un paso del mundo con el jugador libre (Task_RunTimeBasedEvents): los gritos de ambiente. */
   async worldTick(): Promise<void> {
-    this.ambient.tick(await this.gameConfig());
+    const config = await this.gameConfig();
+    this.ambient.tick(config);
+    this.updateTimeTint(config);
+  }
+
+  private lastTint = '';
+
+  /** UpdateTimeOfDay + UpdatePalettesWithTime: el tinte del mapa según la hora (solo con luz natural). */
+  private updateTimeTint(config: GameConfig, force = false): void {
+    const dns = config.field.dayNight;
+    const map = this.session.currentMap;
+    let tint: TimeTint | null = null;
+    if (dns && map && dns.mapTypes.includes(map.data.mapType ?? '')) {
+      const now = new Date(this.clock?.now() ?? Date.now());
+      tint = timeTint(now.getHours(), now.getMinutes(), config.timesOfDay, dns.tints);
+      if (tint.every((v) => v >= 256)) tint = null;
+    }
+    const key = tint ? tint.join(',') : '';
+    if (!force && key === this.lastTint) return;
+    this.lastTint = key;
+    this.presenter.setTimeTint?.(tint);
   }
 
   /** Destino de `setwarp` (sWarpDestination): lo usa quien llame después a WarpIntoMap. */

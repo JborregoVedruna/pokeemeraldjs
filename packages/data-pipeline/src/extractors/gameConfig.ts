@@ -480,6 +480,8 @@ export const gameConfigExtractor: Extractor = {
               }
             : {}),
         },
+        // OW_ENABLE_DNS: gTimeOfDayBlend (tintes: el byte bajo es el rojo) y MapHasNaturalLight de overworld.c.
+        ...(source.number('OW_ENABLE_DNS') !== 0 ? { dayNight: dayNightConfig(source.read('src/overworld.c')) } : {}),
         // UpdateAmbientCry / ChooseAmbientCrySpecies (OW_AMBIENT_CRIES = OW_AMBIENT_CRIES_VANILLA).
         ...(source.number('OW_AMBIENT_CRIES') === source.number('OW_AMBIENT_CRIES_VANILLA')
           ? { ambientCries: { halveAbility: 'swarm', waterOnly: [{ map: 'Route130', unlessMirage: true }] } }
@@ -1073,4 +1075,32 @@ const rematchConfig = (source: ExtractContext['source']): NonNullable<GameConfig
 const mirageTowerTiles = (source: ExtractContext['source'], metatile: (name: string) => number): MetatileChange[] => {
   const block = /sInvisibleMirageTowerMetatiles\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/mirage_tower.c'))?.[1] ?? '';
   return [...block.matchAll(/\{\s*(\d+),\s*(\d+),\s*(METATILE_\w+)\s*\}/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), metatile: metatile(m[3] ?? ''), impassable: false }));
+};
+
+/**
+ * gTimeOfDayBlend y MapHasNaturalLight (overworld.c): el tinte de cada parte del día como multiplicadores de 0 a 256
+ * (los de `isTint = TRUE`; los demás no tiñen) y los tipos de mapa que se tiñen.
+ */
+const dayNightConfig = (c: string): { tints: Record<string, [number, number, number]>; mapTypes: string[] } => {
+  const defines = new Map<string, string>();
+  for (const m of c.matchAll(/^#define (TINT_\w+) (.+)$/gm)) defines.set(m[1] ?? '', m[2] ?? '');
+  const q88 = (v: string): number => Math.trunc(Number(v) * 256);
+  const tints: Record<string, [number, number, number]> = {};
+  for (const m of c.matchAll(/\[TIME_(\w+)\]\s*=\s*\{\s*\.coeff = \d+,\s*\.blendColor = (\w+),\s*\.isTint = (TRUE|FALSE)\}/g)) {
+    if (m[3] !== 'TRUE') continue;
+    const value = m[2] ?? '0';
+    const define = defines.get(value);
+    let rgb: [number, number, number];
+    if (define) {
+      const parts = [...define.matchAll(/Q_8_8\(([\d.]+)\)/g)].map((q) => q88(q[1] ?? '0'));
+      rgb = [parts[0] ?? 256, parts[1] ?? 256, parts[2] ?? 256];
+    } else {
+      const n = Number(value);
+      rgb = [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff];
+    }
+    tints[(m[1] ?? '').toLowerCase()] = rgb;
+  }
+  const natural = /bool32 MapHasNaturalLight\([^)]*\)\s*\{([\s\S]*?)\n\}/.exec(c)?.[1] ?? '';
+  const mapTypes = [...natural.matchAll(/MAP_TYPE_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase());
+  return { tints, mapTypes };
 };

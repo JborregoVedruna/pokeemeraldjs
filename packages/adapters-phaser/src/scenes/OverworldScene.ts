@@ -1040,6 +1040,27 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength, options.naming) : Promise.resolve(options.initial);
   }
 
+  /** El tinte por la hora (OW_ENABLE_DNS): un rectángulo que multiplica el mapa y los objetos, bajo el clima. */
+  private timeTintLayer: Phaser.GameObjects.Rectangle | null = null;
+
+  /**
+   * UpdatePalettesWithTime: TimeMixPalettes multiplica cada color de las paletas del mapa y de los objetos por el
+   * factor de cada canal; aquí, una capa con mezcla MULTIPLY. Las luces (colores con el bit alto) y las paletas de
+   * ventanas encendidas (swapPalettes) no se separan.
+   */
+  setTimeTint(tint: readonly [number, number, number] | null): void {
+    if (!tint) {
+      this.timeTintLayer?.setVisible(false);
+      return;
+    }
+    const channel = (v: number): number => Math.max(0, Math.min(255, Math.round((v / 256) * 255)));
+    const color = (channel(tint[0]) << 16) | (channel(tint[1]) << 8) | channel(tint[2]);
+    if (!this.timeTintLayer) {
+      this.timeTintLayer = this.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, color).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overhead + 4).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    }
+    this.timeTintLayer.setFillStyle(color).setVisible(true);
+  }
+
   /** La pantalla negra con el texto tras perder (se quita al dibujar el mapa al que se reaparece). */
   private whiteoutOverlay: { destroy(): void }[] = [];
 

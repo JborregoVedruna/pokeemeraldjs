@@ -1,4 +1,8 @@
 {
+  "summaryScreen": {
+    "rename": true,
+    "moveRelearner": true
+  },
   "breeding": {
     "pendingEggFlag": "FLAG_PENDING_DAYCARE_EGG",
     "eggCycleLength": 128,
@@ -3116,6 +3120,7 @@
       "waterfall": "EventScript_UseWaterfall",
       "waterfallBlocked": "EventScript_CannotUseWaterfall",
       "dive": "EventScript_UseDive",
+      "repelWoreOff": "EventScript_SprayWoreOff",
       "emerge": "EventScript_UseDiveUnderwater",
       "cutTree": "EventScript_UseCut",
       "cutGrass": "EventScript_UseCutGrass",
@@ -3280,6 +3285,54 @@
       "defaultHole": 567
     },
     "bikeMusic": "mus_cycling",
+    "whiteout": {
+      "beforeScript": "EventScript_WhiteOut",
+      "cutscene": {
+        "centerText": "field_screen_effect.sText_PlayerScurriedToCenter",
+        "homeText": "field_screen_effect.sText_PlayerScurriedBackHome",
+        "centerScript": "EventScript_AfterWhiteOutHeal",
+        "homeScript": "EventScript_AfterWhiteOutMomHeal"
+      }
+    },
+    "dayNight": {
+      "tints": {
+        "morning": [
+          224,
+          176,
+          168
+        ],
+        "evening": [
+          224,
+          176,
+          168
+        ],
+        "night": [
+          116,
+          116,
+          157
+        ]
+      },
+      "mapTypes": [
+        "town",
+        "city",
+        "route",
+        "ocean_route"
+      ]
+    },
+    "ambientCries": {
+      "halveAbility": "swarm",
+      "waterOnly": [
+        {
+          "map": "Route130",
+          "unlessMirage": true
+        }
+      ]
+    },
+    "sprays": [
+      "repel",
+      "super_repel",
+      "max_repel"
+    ],
     "healBoxes": true,
     "thinIce": {
       "stepVar": "VAR_ICE_STEP_COUNT",
@@ -4654,6 +4707,11 @@
       "GetDaysUntilPacifidlogTMAvailable": "weekly_gift.days_left",
       "SetPacifidlogTMReceivedDay": "weekly_gift.set_received",
       "IsMirageIslandPresent": "mirage.is_present",
+      "GetLastUsedSprayType": "spray.last_type",
+      "GetNumberSprayStrength": "spray.count",
+      "GetSprayId": "spray.first",
+      "DrawSprayMenu": "spray.menu",
+      "HandleSprayMenuChoice": "spray.apply",
       "CheckLeadMonCool": "lead_mon.cool",
       "CheckLeadMonBeauty": "lead_mon.beauty",
       "CheckLeadMonCute": "lead_mon.cute",

@@ -388,6 +388,8 @@ export interface IScriptPresenterPort {
    * centerY) de la pantalla y la cámara que tiembla. Resuelve cuando el círculo ha crecido; sigue hasta fadeOutOrbEffect.
    */
   startOrbEffect?(orb: { readonly blue: boolean; readonly centerX: number; readonly centerY: number }): Promise<void>;
+  /** Tinte del mapa según la hora (OW_ENABLE_DNS): multiplicador por canal de 0 a 256, o null sin tinte. */
+  setTimeTint?(tint: readonly [number, number, number] | null): void;
   /** FieldCB_RushInjuredPokemonToCenter: el texto blanco sobre la pantalla en negro tras perder (espera A). */
   showWhiteoutMessage?(pages: readonly string[]): Promise<void>;
   /** SpawnCameraObject: la cámara pasa a seguir a un objeto invisible en esa casilla. */

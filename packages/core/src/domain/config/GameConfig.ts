@@ -160,6 +160,11 @@ export interface FieldConfig {
    * Gritos de ambiente (UpdateAmbientCry / ChooseAmbientCrySpecies de overworld.c): la habilidad que acorta la espera a
    * la mitad y los mapas en los que solo suenan los de agua (salvo con el special `unlessSpecial`, la isla Espejismo).
    */
+  /**
+   * Tinte del mapa según la hora (OW_ENABLE_DNS): el de cada parte del día (gTimeOfDayBlend) y los tipos de mapa con
+   * luz natural (MapHasNaturalLight).
+   */
+  readonly dayNight?: { readonly tints: import('../world/TimeOfDay').TimeTints; readonly mapTypes: readonly string[] };
   readonly ambientCries?: { readonly halveAbility: string; readonly waterOnly: readonly { readonly map: string; readonly unlessMirage: boolean }[] };
   /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
   readonly healBoxes?: boolean;
