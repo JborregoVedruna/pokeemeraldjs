@@ -194,6 +194,8 @@ export type ScriptEffect =
   | { readonly kind: 'sparkle'; readonly x: number; readonly y: number }
   | { readonly kind: 'wait_sparkle' }
   /** FldEff_PokecenterHeal: las bolas en la máquina, el monitor y la sintonía; y esperar a que acabe. */
+  /** Ventana de récords de un minijuego (specials.recordBoards). */
+  | { readonly kind: 'records_board'; readonly board: string }
   | { readonly kind: 'heal_machine' }
   | { readonly kind: 'wait_heal_machine' }
   | { readonly kind: 'wait_button' }
@@ -1297,6 +1299,7 @@ export class ScriptEngine {
               temps['VAR_RESULT'] = constant;
               continue;
             }
+            if (this.config.specials.recordBoards?.[a0]) return finish({ kind: 'records_board', board: a0 });
             // Récords de tamaño (CompareSeedotSize, GetLotadSizeRecordInfo…).
             const sizeRecord = this.config.specials.sizeRecords?.[a0];
             if (sizeRecord) {

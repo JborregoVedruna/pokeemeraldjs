@@ -84,3 +84,14 @@ describe('máquina del Centro Pokémon (FldEff_PokecenterHeal)', () => {
     expect(effects(without).slice(0, 2)).toEqual(['audio', 'audio']);
   });
 });
+
+describe('carteles de récords de minijuegos (specials.recordBoards)', () => {
+  it('el special de la tabla pide su ventana', () => {
+    const DATA = { labels: { Test_Records: { kind: 'script', commands: [{ op: 'special', args: ['ShowTestRecords'] }, { op: 'end', args: [] }] } } } as unknown as ScriptData;
+    const board = { title: 't', top: 1, height: 9, numberPad: 38, rows: [] };
+    const config = { ...TEST_BASE_CONFIG, specials: { ...TEST_BASE_CONFIG.specials, recordBoards: { ShowTestRecords: board } } } as GameConfig;
+    const engine = new ScriptEngine(DATA, config);
+    const step = engine.next(engine.start('Test_Records', null), { player: player(), speciesName: (s: string) => s });
+    expect(step.effect).toEqual({ kind: 'records_board', board: 'ShowTestRecords' });
+  });
+});

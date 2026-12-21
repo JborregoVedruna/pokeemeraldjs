@@ -57,5 +57,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `21m-shoal-cave-ice` | Cueva Cardumen, sala de hielo, al lado del hielo (FASE 21): resbala hasta chocar. | Plubio (AGUA): swampert, golem, starmie |
 | `21n-sootopolis-seedot-house` | Arrecípolis, casa de los hermanos de Seedot y Lotad, delante del de Seedot (FASE 21): el concurso de tamaño. | Plubio (AGUA): swampert, golem, starmie |
 | `21o-fortree-bridge` | Fortree, sobre un puente de tablas (FASE 21, de la FASE 18): bajan al pisarlas. | Plubio (AGUA): swampert, golem, starmie |
+| `21p-mossdeep-game-corner` | Casino de Mossdeep, delante del cartel de récords de Pokémon Salto (a la izquierda, el de Dodrio Bayas). | Plubio (AGUA): swampert, golem, starmie |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

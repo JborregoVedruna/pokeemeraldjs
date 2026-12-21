@@ -3444,11 +3444,11 @@
       }
     }
   },
-  "regionalDexSize": 212,
+  "regionalDexSize": 0,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 214,
-    "nationalSize": 1025,
+    "regionalSize": 0,
+    "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {
@@ -5782,6 +5782,60 @@
       }
     },
     "sizeRecordHolder": "gText_Marco",
+    "recordBoards": {
+      "ShowPokemonJumpRecords": {
+        "title": "gText_PkmnJumpRecords",
+        "top": 1,
+        "height": 9,
+        "numberPad": 38,
+        "rows": [
+          {
+            "text": "gText_JumpsInARow",
+            "record": "pokemonJump.jumpsInRow",
+            "textY": 25,
+            "numberY": 25
+          },
+          {
+            "text": "gText_BestScore2",
+            "record": "pokemonJump.bestScore",
+            "textY": 41,
+            "numberY": 41
+          },
+          {
+            "text": "gText_ExcellentsInARow",
+            "record": "pokemonJump.excellentsInRow",
+            "textY": 57,
+            "numberY": 57
+          }
+        ]
+      },
+      "ShowDodrioBerryPickingRecords": {
+        "title": "gText_BerryPickingRecords",
+        "top": 1,
+        "height": 11,
+        "numberPad": 50,
+        "rows": [
+          {
+            "text": "gText_BerriesPicked",
+            "record": "dodrioBerryPicking.berriesPicked",
+            "textY": 25,
+            "numberY": 25
+          },
+          {
+            "text": "gText_BestScore",
+            "record": "dodrioBerryPicking.bestScore",
+            "textY": 41,
+            "numberY": 41
+          },
+          {
+            "text": "gText_BerriesInRowFivePlayers",
+            "record": "dodrioBerryPicking.berriesPickedInRow",
+            "textY": 57,
+            "numberY": 73
+          }
+        ]
+      }
+    },
     "mirage": {
       "highVar": "VAR_MIRAGE_RND_H",
       "lowVar": "VAR_MIRAGE_RND_L"

@@ -48,15 +48,17 @@ export const scriptsExtractor: Extractor = {
     // Intercambios dentro del juego (INGAME_TRADE_*) y modos de chooseboxmon (SELECT_PC_MON_*).
     for (const [k, v] of source.enumValues(source.read('include/constants/trade.h'), 'INGAME_TRADE_SEEDOT')) defines.set(k, String(v));
     for (const [k, v] of source.enumValues(source.read('include/constants/party_menu.h'), 'SELECT_PC_MON_NORMAL')) defines.set(k, String(v));
-    // Y el resto de enum de include/constants (COMPARE_SIZE_* de pokemon_size_record.h…): cualquier valor de enum que
-    // usen los scripts en una comparación. Los que ya están definidos no se tocan.
+    // Y el resto de enum de include/constants (COMPARE_SIZE_* de pokemon_size_record.h…): solo para los valores que
+    // usen los scripts en una comparación (goto_if_*, compare, case, setvar). En el resto de argumentos el motor puede
+    // esperar el nombre (los menús MULTI_* de multichoice, por ejemplo), así que ahí no se tocan.
+    const comparisonEnums = new Map<string, number>();
     for (const file of readdirSync(join(source.root, 'include/constants')).filter((f) => f.endsWith('.h'))) {
       const text = source.read(`include/constants/${file}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
       for (const m of text.matchAll(/\benum\b[^{;]*\{([^}]*)\}/g)) {
         const first = /([A-Za-z_]\w*)/.exec(m[1] ?? '')?.[1];
         if (!first) continue;
         try {
-          for (const [k, v] of source.enumValues(m[0], first)) if (!defines.has(k)) defines.set(k, String(v));
+          for (const [k, v] of source.enumValues(m[0], first)) if (!defines.has(k)) comparisonEnums.set(k, v);
         } catch {
           // Un enum con valores que no se pueden calcular aquí: se deja.
         }
@@ -167,8 +169,18 @@ export const scriptsExtractor: Extractor = {
         continue;
       }
       const parsedRaw = toLabel(label, defines, raw, macros);
+      const comparisonArg = (op: string): number => (op === 'case' ? 0 : /^(goto|call)_if_(eq|ne|lt|le|gt|ge)$|^compare$|^setvar$/.test(op) ? 1 : -1);
       const parsed: ScriptLabel = parsedRaw.kind === 'script'
-        ? { kind: 'script', commands: parsedRaw.commands.map((c) => ({ op: c.op, args: c.args.map(toMapId) })) }
+        ? {
+            kind: 'script',
+            commands: parsedRaw.commands.map((c) => {
+              const at = comparisonArg(c.op);
+              return {
+                op: c.op,
+                args: c.args.map((a, i) => (i === at && typeof a === 'string' && comparisonEnums.has(a) ? (comparisonEnums.get(a) ?? a) : toMapId(a))),
+              };
+            }),
+          }
         : parsedRaw;
       labels[name] = parsed;
       if (parsed.kind === 'script') {

@@ -80,6 +80,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     shakeCamera: (s) => renderer?.shakeCamera(s) ?? Promise.resolve(),
     startOrbEffect: (o) => renderer?.startOrbEffect?.(o) ?? Promise.resolve(),
     spawnCameraObject: (at) => renderer?.spawnCameraObject?.(at) ?? Promise.resolve(),
+    showRecordsBoard: (b) => renderer?.showRecordsBoard?.(b) ?? Promise.resolve(),
     playHealMachine: (n, l, h) => renderer?.playHealMachine?.(n, l, h) ?? Promise.resolve(),
     setTimeTint: (t) => renderer?.setTimeTint?.(t),
     showWhiteoutMessage: (p) => renderer?.showWhiteoutMessage?.(p) ?? Promise.resolve(),

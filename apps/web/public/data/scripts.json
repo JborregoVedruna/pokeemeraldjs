@@ -3424,7 +3424,7 @@
           "args": [
             0,
             0,
-            5,
+            "MULTI_BASE_PC_NO_REGISTRY",
             0
           ]
         },
@@ -3556,7 +3556,7 @@
           "args": [
             0,
             0,
-            6,
+            "MULTI_BASE_PC_WITH_REGISTRY",
             0
           ]
         },
@@ -3747,7 +3747,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            10
+            "FIELD_MOVE_SECRET_POWER"
           ]
         },
         {
@@ -4139,7 +4139,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            10
+            "FIELD_MOVE_SECRET_POWER"
           ]
         },
         {
@@ -6144,7 +6144,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            6
+            "FIELD_MOVE_DIVE"
           ]
         },
         {
@@ -6687,7 +6687,7 @@
           "op": "compare",
           "args": [
             "VAR_0x8009",
-            "ITEM_REPEL"
+            114
           ]
         },
         {
@@ -6748,7 +6748,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            6
+            "FIELD_MOVE_DIVE"
           ]
         },
         {
@@ -6945,7 +6945,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            7
+            "FIELD_MOVE_WATERFALL"
           ]
         },
         {
@@ -7030,7 +7030,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            4
+            "FIELD_MOVE_SURF"
           ]
         },
         {
@@ -10851,7 +10851,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_EXPLOSION"
+            153
           ]
         },
         {
@@ -13229,7 +13229,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "SPECIES_RAYQUAZA"
+            384
           ]
         },
         {
@@ -13352,7 +13352,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_RAYQUAZA_SLEEPING",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -13972,7 +13972,7 @@
         {
           "op": "setweather",
           "args": [
-            15
+            "WEATHER_ABNORMAL"
           ]
         },
         {
@@ -14222,7 +14222,7 @@
         {
           "op": "setweather",
           "args": [
-            15
+            "WEATHER_ABNORMAL"
           ]
         },
         {
@@ -14379,7 +14379,7 @@
           "args": [
             0,
             0,
-            110,
+            "MULTI_WHERES_RAYQUAZA",
             0
           ]
         },
@@ -14731,7 +14731,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_DOUBLE_EDGE"
+            38
           ]
         },
         {
@@ -16310,7 +16310,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8009",
-            "SPECIES_SEEDOT"
+            273
           ]
         },
         {
@@ -16541,7 +16541,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8009",
-            "SPECIES_LOTAD"
+            270
           ]
         },
         {
@@ -21814,7 +21814,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -21837,7 +21837,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -22108,7 +22108,7 @@
         {
           "op": "setweather",
           "args": [
-            0
+            "WEATHER_NONE"
           ]
         },
         {
@@ -22673,7 +22673,7 @@
         {
           "op": "setweather",
           "args": [
-            0
+            "WEATHER_NONE"
           ]
         },
         {
@@ -22874,7 +22874,7 @@
         {
           "op": "setweather",
           "args": [
-            15
+            "WEATHER_ABNORMAL"
           ]
         },
         {
@@ -23418,7 +23418,7 @@
         {
           "op": "setweather",
           "args": [
-            15
+            "WEATHER_ABNORMAL"
           ]
         },
         {
@@ -24535,7 +24535,7 @@
         {
           "op": "setweather",
           "args": [
-            13
+            "WEATHER_DOWNPOUR"
           ]
         },
         {
@@ -24743,7 +24743,7 @@
         {
           "op": "setweather",
           "args": [
-            0
+            "WEATHER_NONE"
           ]
         },
         {
@@ -27644,7 +27644,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_TRANSFERRED_SPECIES",
-            "SPECIES_BELDUM"
+            374
           ]
         },
         {
@@ -29079,7 +29079,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_SPACE_CENTER_2F_SCIENTIST",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -29094,7 +29094,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_SPACE_CENTER_2F_GENTLEMAN",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -29109,7 +29109,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_SPACE_CENTER_2F_RICH_BOY",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -29267,7 +29267,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_SPACE_CENTER_2F_STEVEN",
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -29283,7 +29283,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_SPACE_CENTER_2F_STEVEN",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -33760,6 +33760,1047 @@
         }
       ]
     },
+    "MossdeepCity_GameCorner_1F_EventScript_PokemonJumpRecords": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShowPokemonJumpRecords"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_DodrioBerryPickingRecords": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShowDodrioBerryPickingRecords"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "RS_MysteryEventsHouse_EventScript_Door": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "RS_MysteryEventsHouse_Text_DoorIsLocked",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "RS_MysteryEventsHouse_Text_DoorIsLocked": {
+      "kind": "text",
+      "text": "The door appears to be locked."
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_InfoMan": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "MossdeepCity_GameCorner_1F_EventScript_InfoMan2"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_InfoMan2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_DescribeWhichGame"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "multichoice",
+          "args": [
+            0,
+            0,
+            "MULTI_WIRELESS_MINIGAME",
+            0
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_PokemonJumpInfo"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "MossdeepCity_GameCorner_1F_EventScript_DodrioBerryPickingInfo"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "MossdeepCity_GameCorner_1F_EventScript_MinigameInfoExit"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            127,
+            "MossdeepCity_GameCorner_1F_EventScript_MinigameInfoExit"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_MinigameInfoExit": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_TalkToOldManToPlay",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_TalkToOldManToPlay": {
+      "kind": "text",
+      "text": "If you want to play a game,\\nplease tell the old man beside me."
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_DodrioBerryPickingInfo": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_DodrioBerryPickingInfo",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_DodrioBerryPickingInfo": {
+      "kind": "text",
+      "text": "“DODRIO BERRY-PICKING”\\pCommand DODRIO's three heads to\\ncatch falling BERRIES.\\pPress right, up, or left on the\\n{PLUS} Control Pad to move the heads.\\pTo play this game, you must have\\na DODRIO."
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_PokemonJumpInfo": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_PokemonJumpInfo",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_PokemonJumpInfo": {
+      "kind": "text",
+      "text": "“POKéMON JUMP”\\pMake your POKéMON skip the VINE WHIP\\nrope with the A Button.\\pOnly mini POKéMON around 28 inches\\nor less may participate.\\pPOKéMON that only swim, burrow,\\nor fly are not good at jumping.\\pAs a result, those POKéMON may not\\nparticipate.\\pGood things happen if everyone\\njumps in time."
+    },
+    "MossdeepCity_GameCorner_1F_Text_DescribeWhichGame": {
+      "kind": "text",
+      "text": "I can explain game rules to you,\\nif you'd like.\\pWhich game should I describe?"
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_OldMan": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "MossdeepCity_GameCorner_1F_EventScript_OldMan2"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_OldMan2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_WelcomeCanYouWait"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "IsWirelessAdapterConnected"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_AdapterNotConnected"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            60
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_PlayWhichGame"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "multichoice",
+          "args": [
+            0,
+            0,
+            "MULTI_WIRELESS_MINIGAME",
+            0
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_PlayPokemonJump"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "MossdeepCity_GameCorner_1F_EventScript_PlayDodrioBerryPicking"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            127,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "CloseLink"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_ComeAgain",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_ComeAgain": {
+      "kind": "text",
+      "text": "All right, come again!"
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_PlayDodrioBerryPicking": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "IsDodrioInParty"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_DontHaveRequiredMon"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_EnterWhichPokemon",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ChooseMonForWirelessMinigame"
+          ]
+        },
+        {
+          "op": "goto_if_ge",
+          "args": [
+            "VAR_0x8004",
+            6,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_SaveGame"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            6
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "MossdeepCity_GameCorner_1F_EventScript_ChooseLinkLeader"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_ChooseLinkLeader": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "CableClub_Text_ChooseGroupLeader"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "multichoice",
+          "args": [
+            16,
+            6,
+            "MULTI_LINK_LEADER",
+            0
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_TryJoinLinkGroup"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "MossdeepCity_GameCorner_1F_EventScript_TryBecomeLinkLeader"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            127,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_TryBecomeLinkLeader": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call",
+          "args": [
+            "CableClub_EventScript_TryBecomeLinkLeader"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "MossdeepCity_GameCorner_1F_EventScript_EnterMinigameRoom"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "MossdeepCity_GameCorner_1F_EventScript_ChooseLinkLeader"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            8,
+            "MossdeepCity_GameCorner_1F_EventScript_TryBecomeLinkLeader"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_EnterMinigameRoom": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "messageautoscroll",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_AllGoodToGo"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "delay",
+          "args": [
+            60
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8007",
+            "VAR_LAST_TALKED"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_OpenMossdeepGameCornerBarrier"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "DrawWholeMapView"
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_CLICK"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            60
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_LAST_TALKED",
+            "Movement_AttendantFaceLeft"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_PLAYER",
+            "Movement_PlayerEnterMinigameRoom"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "hideplayer",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Movement_PlayerEnterMinigameRoom": {
+      "kind": "movement",
+      "steps": [
+        "walk_left",
+        "walk_up",
+        "walk_up",
+        "walk_up"
+      ]
+    },
+    "Movement_AttendantFaceLeft": {
+      "kind": "movement",
+      "steps": [
+        "face_left"
+      ]
+    },
+    "EventScript_OpenMossdeepGameCornerBarrier": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmetatile",
+          "args": [
+            5,
+            2,
+            556,
+            0
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            5,
+            3,
+            564,
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_AllGoodToGo": {
+      "kind": "text",
+      "text": "Okay, you're all good to go.\\nDon't let the others beat you!"
+    },
+    "CableClub_EventScript_TryBecomeLinkLeader": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "TryBecomeLinkLeader"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_TryJoinLinkGroup": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call",
+          "args": [
+            "CableClub_EventScript_TryJoinLinkGroup"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "MossdeepCity_GameCorner_1F_EventScript_EnterMinigameRoom"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "MossdeepCity_GameCorner_1F_EventScript_ChooseLinkLeader"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            8,
+            "MossdeepCity_GameCorner_1F_EventScript_TryJoinLinkGroup"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "CableClub_EventScript_TryJoinLinkGroup": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "TryJoinLinkGroup"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "CableClub_Text_ChooseGroupLeader": {
+      "kind": "text",
+      "text": "Please decide which of you will\\nbecome the GROUP LEADER.\\pThe other players must then choose\\n“JOIN GROUP.”"
+    },
+    "MossdeepCity_GameCorner_1F_Text_EnterWhichPokemon": {
+      "kind": "text",
+      "text": "Which POKéMON would you like to\\nenter?"
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_DontHaveRequiredMon": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_ExplainRequiredMon",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_0x8005",
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_ExplainPokemonJumpRequirements"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_0x8005",
+            1,
+            "MossdeepCity_GameCorner_1F_EventScript_ExplainDodrioBerryPickingRequirements"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_ExplainDodrioBerryPickingRequirements": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_OnlyDodrioAllowed",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_OnlyDodrioAllowed": {
+      "kind": "text",
+      "text": "DODRIO BERRY-PICKING is a game that \\nonly DODRIO may enter."
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_ExplainPokemonJumpRequirements": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_ShortJumpingPokemonAllowed",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_ShortJumpingPokemonAllowed": {
+      "kind": "text",
+      "text": "“POKéMON JUMP” is open to POKéMON\\naround 28 inches or less.\\pWhat you can't enter are those\\nPOKéMON that can't jump.\\pYou know, like POKéMON that only\\nswim, burrow, or fly.\\pThat's all you need to know."
+    },
+    "MossdeepCity_GameCorner_1F_Text_ExplainRequiredMon": {
+      "kind": "text",
+      "text": "It doesn't look like you have any\\nPOKéMON that you can enter…\\pWould you like me to explain what\\nkinds of POKéMON can enter?"
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_PlayPokemonJump": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "IsPokemonJumpSpeciesInParty"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_DontHaveRequiredMon"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_EnterWhichPokemon",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ChooseMonForWirelessMinigame"
+          ]
+        },
+        {
+          "op": "goto_if_ge",
+          "args": [
+            "VAR_0x8004",
+            6,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_SaveGame"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "MossdeepCity_GameCorner_1F_EventScript_AbortMinigame"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            4
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "MossdeepCity_GameCorner_1F_EventScript_ChooseLinkLeader"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_PlayWhichGame": {
+      "kind": "text",
+      "text": "All right, which game did you want\\nto play?"
+    },
+    "MossdeepCity_GameCorner_1F_EventScript_AdapterNotConnected": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "delay",
+          "args": [
+            60
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MossdeepCity_GameCorner_1F_Text_AdapterNotConnected",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_1F_Text_AdapterNotConnected": {
+      "kind": "text",
+      "text": "The Wireless Adapter isn't connected.\\nCome back when it's hooked up!"
+    },
+    "MossdeepCity_GameCorner_1F_Text_WelcomeCanYouWait": {
+      "kind": "text",
+      "text": "Hi, welcome!\\nAre you here to play games using\\lWireless Communication?\\pCan you wait just a little bit?"
+    },
     "MossdeepCity_EventScript_WhiteRock": {
       "kind": "script",
       "commands": [
@@ -34381,7 +35422,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_DYNAMIC_PUNCH"
+            223
           ]
         },
         {
@@ -35634,7 +36675,7 @@
           "args": [
             0,
             0,
-            72,
+            "MULTI_SHARDS_RYBG",
             0
           ]
         },
@@ -35722,14 +36763,14 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_GREEN_SHARD"
+            151
           ]
         },
         {
           "op": "setvar",
           "args": [
             "VAR_0x8009",
-            "ITEM_LEAF_STONE"
+            214
           ]
         },
         {
@@ -36068,14 +37109,14 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_BLUE_SHARD"
+            149
           ]
         },
         {
           "op": "setvar",
           "args": [
             "VAR_0x8009",
-            "ITEM_WATER_STONE"
+            212
           ]
         },
         {
@@ -36093,14 +37134,14 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_YELLOW_SHARD"
+            150
           ]
         },
         {
           "op": "setvar",
           "args": [
             "VAR_0x8009",
-            "ITEM_THUNDER_STONE"
+            213
           ]
         },
         {
@@ -36118,14 +37159,14 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_RED_SHARD"
+            148
           ]
         },
         {
           "op": "setvar",
           "args": [
             "VAR_0x8009",
-            "ITEM_FIRE_STONE"
+            211
           ]
         },
         {
@@ -36144,7 +37185,7 @@
           "args": [
             0,
             0,
-            71,
+            "MULTI_SHARDS_YBG",
             0
           ]
         },
@@ -36202,7 +37243,7 @@
           "args": [
             0,
             0,
-            70,
+            "MULTI_SHARDS_RBG",
             0
           ]
         },
@@ -36260,7 +37301,7 @@
           "args": [
             0,
             0,
-            69,
+            "MULTI_SHARDS_BG",
             0
           ]
         },
@@ -36311,7 +37352,7 @@
           "args": [
             0,
             0,
-            68,
+            "MULTI_SHARDS_RYG",
             0
           ]
         },
@@ -36369,7 +37410,7 @@
           "args": [
             0,
             0,
-            67,
+            "MULTI_SHARDS_YG",
             0
           ]
         },
@@ -36420,7 +37461,7 @@
           "args": [
             0,
             0,
-            66,
+            "MULTI_SHARDS_RG",
             0
           ]
         },
@@ -36471,7 +37512,7 @@
           "args": [
             0,
             0,
-            65,
+            "MULTI_SHARDS_G",
             0
           ]
         },
@@ -36515,7 +37556,7 @@
           "args": [
             0,
             0,
-            64,
+            "MULTI_SHARDS_RYB",
             0
           ]
         },
@@ -36573,7 +37614,7 @@
           "args": [
             0,
             0,
-            63,
+            "MULTI_SHARDS_YB",
             0
           ]
         },
@@ -36624,7 +37665,7 @@
           "args": [
             0,
             0,
-            62,
+            "MULTI_SHARDS_RB",
             0
           ]
         },
@@ -36675,7 +37716,7 @@
           "args": [
             0,
             0,
-            61,
+            "MULTI_SHARDS_B",
             0
           ]
         },
@@ -36719,7 +37760,7 @@
           "args": [
             0,
             0,
-            60,
+            "MULTI_SHARDS_RY",
             0
           ]
         },
@@ -36770,7 +37811,7 @@
           "args": [
             0,
             0,
-            59,
+            "MULTI_SHARDS_Y",
             0
           ]
         },
@@ -36814,7 +37855,7 @@
           "args": [
             0,
             0,
-            58,
+            "MULTI_SHARDS_R",
             0
           ]
         },
@@ -38913,7 +39954,7 @@
         {
           "op": "setweather",
           "args": [
-            13
+            "WEATHER_DOWNPOUR"
           ]
         },
         {
@@ -42517,7 +43558,7 @@
             2,
             3,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42528,7 +43569,7 @@
             2,
             4,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42539,7 +43580,7 @@
             2,
             7,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42550,7 +43591,7 @@
             2,
             8,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42561,7 +43602,7 @@
             1,
             3,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42572,7 +43613,7 @@
             1,
             5,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42583,7 +43624,7 @@
             1,
             6,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42594,7 +43635,7 @@
             1,
             8,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42605,7 +43646,7 @@
             12,
             3,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42616,7 +43657,7 @@
             12,
             4,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42627,7 +43668,7 @@
             12,
             7,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42638,7 +43679,7 @@
             12,
             8,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42649,7 +43690,7 @@
             13,
             3,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42660,7 +43701,7 @@
             13,
             4,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42671,7 +43712,7 @@
             13,
             6,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42682,7 +43723,7 @@
             13,
             7,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42693,7 +43734,7 @@
             13,
             8,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42704,7 +43745,7 @@
             3,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42715,7 +43756,7 @@
             6,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42726,7 +43767,7 @@
             7,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42737,7 +43778,7 @@
             11,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42748,7 +43789,7 @@
             3,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42759,7 +43800,7 @@
             4,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42770,7 +43811,7 @@
             5,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42781,7 +43822,7 @@
             9,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42792,7 +43833,7 @@
             10,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42803,7 +43844,7 @@
             11,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42823,7 +43864,7 @@
             2,
             3,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42834,7 +43875,7 @@
             2,
             4,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42845,7 +43886,7 @@
             2,
             7,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42856,7 +43897,7 @@
             2,
             8,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -42867,7 +43908,7 @@
             12,
             3,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42878,7 +43919,7 @@
             12,
             4,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42889,7 +43930,7 @@
             12,
             7,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42900,7 +43941,7 @@
             12,
             8,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -42911,7 +43952,7 @@
             3,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42922,7 +43963,7 @@
             6,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42933,7 +43974,7 @@
             7,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42944,7 +43985,7 @@
             8,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42955,7 +43996,7 @@
             11,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -42966,7 +44007,7 @@
             3,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42977,7 +44018,7 @@
             4,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42988,7 +44029,7 @@
             5,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -42999,7 +44040,7 @@
             9,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -43010,7 +44051,7 @@
             10,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -43021,7 +44062,7 @@
             11,
             9,
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -43041,7 +44082,7 @@
             2,
             3,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43052,7 +44093,7 @@
             2,
             4,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43063,7 +44104,7 @@
             2,
             7,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43074,7 +44115,7 @@
             2,
             8,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43085,7 +44126,7 @@
             12,
             3,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43096,7 +44137,7 @@
             12,
             4,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43107,7 +44148,7 @@
             12,
             7,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43118,7 +44159,7 @@
             12,
             8,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43129,7 +44170,7 @@
             3,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43140,7 +44181,7 @@
             11,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43160,7 +44201,7 @@
             3,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43171,7 +44212,7 @@
             11,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43191,7 +44232,7 @@
             2,
             3,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43202,7 +44243,7 @@
             2,
             4,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43213,7 +44254,7 @@
             2,
             7,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43224,7 +44265,7 @@
             2,
             8,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43235,7 +44276,7 @@
             1,
             3,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43246,7 +44287,7 @@
             1,
             5,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43257,7 +44298,7 @@
             1,
             6,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43268,7 +44309,7 @@
             1,
             8,
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -43279,7 +44320,7 @@
             12,
             3,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43290,7 +44331,7 @@
             12,
             4,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43301,7 +44342,7 @@
             12,
             7,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43312,7 +44353,7 @@
             12,
             8,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43323,7 +44364,7 @@
             13,
             3,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43334,7 +44375,7 @@
             13,
             4,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43345,7 +44386,7 @@
             13,
             6,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43356,7 +44397,7 @@
             13,
             7,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43367,7 +44408,7 @@
             13,
             8,
             3,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -43378,7 +44419,7 @@
             3,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43389,7 +44430,7 @@
             6,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43400,7 +44441,7 @@
             7,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43411,7 +44452,7 @@
             11,
             2,
             3,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -43979,105 +45020,105 @@
           "op": "turnvobject",
           "args": [
             0,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             2,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             4,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             6,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             8,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             10,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             12,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             14,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             16,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             18,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             20,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             22,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             25,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             27,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             28,
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -44090,105 +45131,105 @@
           "op": "turnvobject",
           "args": [
             0,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             2,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             4,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             6,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             8,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             10,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             12,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             14,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             16,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             18,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             20,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             22,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             25,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             27,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             28,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -44201,112 +45242,112 @@
           "op": "turnvobject",
           "args": [
             1,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             3,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             5,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             7,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             9,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             11,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             15,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             13,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             17,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             19,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             21,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             23,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             24,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             26,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             29,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             30,
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -44319,112 +45360,112 @@
           "op": "turnvobject",
           "args": [
             1,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             3,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             5,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             7,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             9,
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             11,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             15,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             13,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             17,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             19,
-            3
+            "DIR_WEST"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             21,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             23,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             24,
-            1
+            "DIR_SOUTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             26,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             29,
-            2
+            "DIR_NORTH"
           ]
         },
         {
           "op": "turnvobject",
           "args": [
             30,
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -49582,7 +50623,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_SCIENTIST_1"
+            46
           ]
         },
         {
@@ -49598,7 +50639,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_BEAUTY"
+            45
           ]
         },
         {
@@ -49614,7 +50655,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_BLACK_BELT"
+            44
           ]
         },
         {
@@ -49630,7 +50671,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_SCHOOL_KID_M"
+            38
           ]
         },
         {
@@ -49646,7 +50687,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_PSYCHIC_M"
+            37
           ]
         },
         {
@@ -49662,7 +50703,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_BUG_CATCHER"
+            36
           ]
         },
         {
@@ -49678,7 +50719,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_YOUNGSTER"
+            35
           ]
         },
         {
@@ -49694,7 +50735,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_WOMAN_5"
+            34
           ]
         },
         {
@@ -49710,7 +50751,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_MAN_3"
+            33
           ]
         },
         {
@@ -49726,7 +50767,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_PICNICKER"
+            32
           ]
         },
         {
@@ -49742,7 +50783,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_CAMPER"
+            31
           ]
         },
         {
@@ -49758,7 +50799,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_OLD_WOMAN"
+            30
           ]
         },
         {
@@ -49774,7 +50815,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_LASS"
+            47
           ]
         },
         {
@@ -49790,7 +50831,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_COOK"
+            27
           ]
         },
         {
@@ -49806,7 +50847,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_WOMAN_4"
+            26
           ]
         },
         {
@@ -49822,7 +50863,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_POKEFAN_M"
+            25
           ]
         },
         {
@@ -49838,7 +50879,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_EXPERT_F"
+            22
           ]
         },
         {
@@ -49854,7 +50895,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_EXPERT_M"
+            21
           ]
         },
         {
@@ -49870,7 +50911,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_WOMAN_2"
+            20
           ]
         },
         {
@@ -49886,7 +50927,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_MAN_1"
+            19
           ]
         },
         {
@@ -49902,7 +50943,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_POKEFAN_F"
+            18
           ]
         },
         {
@@ -49918,7 +50959,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_FAT_MAN"
+            17
           ]
         },
         {
@@ -49934,7 +50975,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_RICH_BOY"
+            15
           ]
         },
         {
@@ -49950,7 +50991,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_GIRL_3"
+            14
           ]
         },
         {
@@ -49966,7 +51007,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_BOY_3"
+            13
           ]
         },
         {
@@ -49982,7 +51023,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_LITTLE_GIRL"
+            12
           ]
         },
         {
@@ -49998,7 +51039,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_LITTLE_BOY"
+            11
           ]
         },
         {
@@ -50014,7 +51055,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_GIRL_2"
+            10
           ]
         },
         {
@@ -50030,7 +51071,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_GIRL_1"
+            8
           ]
         },
         {
@@ -50046,7 +51087,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_BOY_1"
+            7
           ]
         },
         {
@@ -50062,7 +51103,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_TWIN"
+            6
           ]
         },
         {
@@ -50078,7 +51119,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_1",
-            "OBJ_EVENT_GFX_NINJA_BOY"
+            5
           ]
         },
         {
@@ -61346,7 +62387,7 @@
           "args": [
             20,
             8,
-            16,
+            "MULTI_VIEWED_PAINTINGS",
             1
           ]
         },
@@ -65419,7 +66460,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_DEPARTMENT_STORE_STAIRS_WOMAN",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -66324,7 +67365,7 @@
           "op": "goto_if_ne",
           "args": [
             "VAR_POKELOT_PRIZE_ITEM",
-            "ITEM_NONE",
+            0,
             "LilycoveCity_DepartmentStore_1F_EventScript_GivePrizeFromEarlier"
           ]
         },
@@ -66886,7 +67927,7 @@
           "op": "setvar",
           "args": [
             "VAR_POKELOT_PRIZE_ITEM",
-            "ITEM_NONE"
+            0
           ]
         },
         {
@@ -66974,7 +68015,7 @@
           "args": [
             16,
             0,
-            42,
+            "MULTI_VENDING_MACHINE",
             0
           ]
         },
@@ -67059,7 +68100,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_0",
-            "ITEM_LEMONADE"
+            37
           ]
         },
         {
@@ -67532,7 +68573,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_0",
-            "ITEM_SODA_POP"
+            36
           ]
         },
         {
@@ -67554,7 +68595,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_0",
-            "ITEM_FRESH_WATER"
+            35
           ]
         },
         {
@@ -67627,7 +68668,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_SUBSTITUTE"
+            164
           ]
         },
         {
@@ -68133,7 +69174,7 @@
           "args": [
             0,
             0,
-            57,
+            "MULTI_FLOORS",
             4,
             0
           ]
@@ -68544,7 +69585,7 @@
           "args": [
             0,
             0,
-            57,
+            "MULTI_FLOORS",
             3,
             0
           ]
@@ -68569,7 +69610,7 @@
           "args": [
             0,
             0,
-            57,
+            "MULTI_FLOORS",
             2,
             0
           ]
@@ -68594,7 +69635,7 @@
           "args": [
             0,
             0,
-            57,
+            "MULTI_FLOORS",
             1,
             0
           ]
@@ -68619,7 +69660,7 @@
           "args": [
             0,
             0,
-            57,
+            "MULTI_FLOORS",
             0,
             0
           ]
@@ -71507,7 +72548,7 @@
           "args": [
             16,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -72873,7 +73914,7 @@
           "args": [
             0,
             0,
-            2,
+            "MULTI_ENTERINFO",
             0
           ]
         },
@@ -72965,7 +74006,7 @@
           "args": [
             0,
             0,
-            84,
+            "MULTI_LINK_CONTEST_INFO",
             0
           ]
         },
@@ -73152,7 +74193,7 @@
           "args": [
             0,
             0,
-            85,
+            "MULTI_LINK_CONTEST_MODE",
             0
           ]
         },
@@ -73244,7 +74285,7 @@
           "args": [
             0,
             0,
-            4,
+            "MULTI_CONTEST_TYPE",
             0
           ]
         },
@@ -74387,7 +75428,7 @@
           "args": [
             16,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -74967,7 +76008,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_3",
-            "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+            105
           ]
         },
         {
@@ -74983,7 +76024,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_3",
-            "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+            100
           ]
         },
         {
@@ -75277,7 +76318,7 @@
           "args": [
             0,
             0,
-            2,
+            "MULTI_ENTERINFO",
             0
           ]
         },
@@ -75359,7 +76400,7 @@
           "args": [
             0,
             0,
-            3,
+            "MULTI_CONTEST_INFO",
             0
           ]
         },
@@ -75510,7 +76551,7 @@
           "args": [
             0,
             0,
-            82,
+            "MULTI_CONTEST_RANK",
             0
           ]
         },
@@ -75608,7 +76649,7 @@
           "args": [
             0,
             0,
-            4,
+            "MULTI_CONTEST_TYPE",
             0
           ]
         },
@@ -79696,7 +80737,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_0",
-            "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+            100
           ]
         },
         {
@@ -79712,7 +80753,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_0",
-            "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+            105
           ]
         },
         {
@@ -82257,7 +83298,7 @@
         {
           "op": "setweather",
           "args": [
-            2
+            "WEATHER_SUNNY"
           ]
         },
         {
@@ -82276,7 +83317,7 @@
         {
           "op": "setweather",
           "args": [
-            6
+            "WEATHER_FOG_HORIZONTAL"
           ]
         },
         {
@@ -82334,7 +83375,7 @@
         {
           "op": "setweather",
           "args": [
-            6
+            "WEATHER_FOG_HORIZONTAL"
           ]
         },
         {
@@ -83102,7 +84143,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_SLEEP_TALK"
+            214
           ]
         },
         {
@@ -83230,7 +84271,7 @@
           "args": [
             21,
             8,
-            54,
+            "MULTI_RIGHTLEFT",
             1
           ]
         },
@@ -83259,7 +84300,7 @@
           "args": [
             21,
             8,
-            54,
+            "MULTI_RIGHTLEFT",
             1
           ]
         },
@@ -83288,7 +84329,7 @@
           "args": [
             21,
             8,
-            54,
+            "MULTI_RIGHTLEFT",
             1
           ]
         },
@@ -89749,7 +90790,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_IAPAPA_BERRY"
+            528
           ]
         },
         {
@@ -89815,7 +90856,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_AGUAV_BERRY"
+            527
           ]
         },
         {
@@ -89837,7 +90878,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_MAGO_BERRY"
+            526
           ]
         },
         {
@@ -89859,7 +90900,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_WIKI_BERRY"
+            525
           ]
         },
         {
@@ -89881,7 +90922,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_FIGY_BERRY"
+            524
           ]
         },
         {
@@ -91270,7 +92311,7 @@
         {
           "op": "setweather",
           "args": [
-            1
+            "WEATHER_SUNNY_CLOUDS"
           ]
         },
         {
@@ -91316,7 +92357,7 @@
         {
           "op": "setweather",
           "args": [
-            3
+            "WEATHER_RAIN"
           ]
         },
         {
@@ -91331,7 +92372,7 @@
         {
           "op": "setweather",
           "args": [
-            2
+            "WEATHER_SUNNY"
           ]
         },
         {
@@ -91934,7 +92975,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_TRANSFERRED_SPECIES",
-            "SPECIES_CASTFORM_NORMAL"
+            351
           ]
         },
         {
@@ -95542,7 +96583,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_3",
-            "OBJ_EVENT_GFX_RIVAL_BRENDAN_MACH_BIKE"
+            101
           ]
         },
         {
@@ -95558,7 +96599,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_3",
-            "OBJ_EVENT_GFX_RIVAL_MAY_MACH_BIKE"
+            106
           ]
         },
         {
@@ -96862,7 +97903,7 @@
         {
           "op": "setweather",
           "args": [
-            12
+            "WEATHER_DROUGHT"
           ]
         },
         {
@@ -100756,7 +101797,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_MIMIC"
+            102
           ]
         },
         {
@@ -104511,7 +105552,7 @@
         {
           "op": "setweather",
           "args": [
-            7
+            "WEATHER_VOLCANIC_ASH"
           ]
         },
         {
@@ -104541,7 +105582,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            3,
+            "FIELD_MOVE_STRENGTH",
             1
           ]
         },
@@ -105357,7 +106398,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_METRONOME"
+            118
           ]
         },
         {
@@ -105857,7 +106898,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_METEORITE"
+            743
           ]
         },
         {
@@ -108733,7 +109774,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_BLACK_FLUTE"
+            112
           ]
         },
         {
@@ -108806,7 +109847,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_WHITE_FLUTE"
+            113
           ]
         },
         {
@@ -108879,7 +109920,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_RED_FLUTE"
+            111
           ]
         },
         {
@@ -108952,7 +109993,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_YELLOW_FLUTE"
+            110
           ]
         },
         {
@@ -109025,7 +110066,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_BLUE_FLUTE"
+            109
           ]
         },
         {
@@ -109361,7 +110402,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_BLACK_FLUTE"
+            112
           ]
         },
         {
@@ -109397,7 +110438,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_WHITE_FLUTE"
+            113
           ]
         },
         {
@@ -109433,7 +110474,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_RED_FLUTE"
+            111
           ]
         },
         {
@@ -109469,7 +110510,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_YELLOW_FLUTE"
+            110
           ]
         },
         {
@@ -109505,7 +110546,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_BLUE_FLUTE"
+            109
           ]
         },
         {
@@ -110353,7 +111394,7 @@
         {
           "op": "setweather",
           "args": [
-            7
+            "WEATHER_VOLCANIC_ASH"
           ]
         },
         {
@@ -112112,7 +113153,7 @@
         {
           "op": "setweather",
           "args": [
-            2
+            "WEATHER_SUNNY"
           ]
         },
         {
@@ -112170,7 +113211,7 @@
         {
           "op": "setweather",
           "args": [
-            8
+            "WEATHER_SANDSTORM"
           ]
         },
         {
@@ -114587,7 +115628,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -115074,7 +116115,7 @@
         {
           "op": "setweather",
           "args": [
-            8
+            "WEATHER_SANDSTORM"
           ]
         },
         {
@@ -115146,7 +116187,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_0",
-            "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+            105
           ]
         },
         {
@@ -115162,7 +116203,7 @@
           "op": "setvar",
           "args": [
             "VAR_OBJ_GFX_ID_0",
-            "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+            100
           ]
         },
         {
@@ -119445,7 +120486,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_WALDAS_DAD",
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -120023,7 +121064,7 @@
           "args": [
             0,
             0,
-            78,
+            "MULTI_WIRELESS_NO_RECORD",
             0
           ]
         },
@@ -120244,7 +121285,7 @@
           "args": [
             16,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -120482,12 +121523,6 @@
         "walk_up"
       ]
     },
-    "Movement_AttendantFaceLeft": {
-      "kind": "movement",
-      "steps": [
-        "face_left"
-      ]
-    },
     "CableClub_EventScript_OpenDirectCornerBarrier": {
       "kind": "script",
       "commands": [
@@ -120518,21 +121553,6 @@
     "CableClub_Text_DirectYouToYourRoom": {
       "kind": "text",
       "text": "I'll direct you to your room now."
-    },
-    "CableClub_EventScript_TryBecomeLinkLeader": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "TryBecomeLinkLeader"
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
     },
     "CableClub_EventScript_TryJoinGroupXPlayers": {
       "kind": "script",
@@ -120577,25 +121597,6 @@
         }
       ]
     },
-    "CableClub_EventScript_TryJoinLinkGroup": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "TryJoinLinkGroup"
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_ChooseGroupLeader": {
-      "kind": "text",
-      "text": "Please decide which of you will\\nbecome the GROUP LEADER.\\pThe other players must then choose\\n“JOIN GROUP.”"
-    },
     "CableClub_EventScript_ChooseLinkLeaderFrom4": {
       "kind": "script",
       "commands": [
@@ -120614,7 +121615,7 @@
           "args": [
             16,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -120766,7 +121767,7 @@
           "args": [
             16,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -120948,7 +121949,7 @@
           "args": [
             0,
             0,
-            18,
+            "MULTI_BATTLE_MODE",
             0
           ]
         },
@@ -121305,7 +122306,7 @@
           "args": [
             0,
             0,
-            79,
+            "MULTI_WIRELESS_ALL_SERVICES",
             0
           ]
         },
@@ -121419,7 +122420,7 @@
           "args": [
             0,
             0,
-            75,
+            "MULTI_WIRELESS_NO_RECORD_BERRY",
             0
           ]
         },
@@ -121471,7 +122472,7 @@
           "args": [
             0,
             0,
-            77,
+            "MULTI_WIRELESS_NO_BERRY",
             0
           ]
         },
@@ -121579,7 +122580,7 @@
           "args": [
             0,
             0,
-            74,
+            "MULTI_CABLE_CLUB_NO_RECORD_MIX",
             0
           ]
         },
@@ -121663,7 +122664,7 @@
           "args": [
             0,
             0,
-            18,
+            "MULTI_BATTLE_MODE",
             0
           ]
         },
@@ -122756,7 +123757,7 @@
           "args": [
             0,
             0,
-            76,
+            "MULTI_CABLE_CLUB_WITH_RECORD_MIX",
             0
           ]
         },
@@ -123244,7 +124245,7 @@
           "args": [
             0,
             0,
-            78,
+            "MULTI_WIRELESS_NO_RECORD",
             0
           ]
         },
@@ -123469,7 +124470,7 @@
           "args": [
             13,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -123822,7 +124823,7 @@
           "args": [
             13,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -123986,7 +124987,7 @@
           "args": [
             13,
             6,
-            81,
+            "MULTI_LINK_LEADER",
             0
           ]
         },
@@ -124167,7 +125168,7 @@
           "args": [
             0,
             0,
-            18,
+            "MULTI_BATTLE_MODE",
             0
           ]
         },
@@ -124520,7 +125521,7 @@
           "args": [
             0,
             0,
-            75,
+            "MULTI_WIRELESS_NO_RECORD_BERRY",
             0
           ]
         },
@@ -124614,7 +125615,7 @@
           "args": [
             0,
             0,
-            74,
+            "MULTI_CABLE_CLUB_NO_RECORD_MIX",
             0
           ]
         },
@@ -124698,7 +125699,7 @@
           "args": [
             0,
             0,
-            18,
+            "MULTI_BATTLE_MODE",
             0
           ]
         },
@@ -126159,7 +127160,7 @@
           "args": [
             17,
             6,
-            17,
+            "MULTI_YESNOINFO",
             0
           ]
         },
@@ -126681,7 +127682,7 @@
           "args": [
             18,
             6,
-            17,
+            "MULTI_YESNOINFO",
             0
           ]
         },
@@ -127120,7 +128121,7 @@
           "op": "turnobject",
           "args": [
             "VAR_0x8007",
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -128018,33 +129019,6 @@
         }
       ]
     },
-    "EventScript_OpenMossdeepGameCornerBarrier": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setmetatile",
-          "args": [
-            5,
-            2,
-            556,
-            0
-          ]
-        },
-        {
-          "op": "setmetatile",
-          "args": [
-            5,
-            3,
-            564,
-            0
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
     "CableClub_EventScript_OnLoadFromBerryCrush": {
       "kind": "script",
       "commands": [
@@ -128666,7 +129640,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_FURY_CUTTER"
+            210
           ]
         },
         {
@@ -136838,7 +137812,7 @@
           "args": [
             12,
             0,
-            55,
+            "MULTI_GAME_CORNER_TMS",
             0
           ]
         },
@@ -138214,7 +139188,7 @@
           "args": [
             12,
             0,
-            48,
+            "MULTI_GAME_CORNER_DOLLS",
             0
           ]
         },
@@ -138795,7 +139769,7 @@
           "args": [
             15,
             0,
-            49,
+            "MULTI_GAME_CORNER_COINS",
             0,
             0
           ]
@@ -139201,7 +140175,7 @@
           "args": [
             0,
             0,
-            44,
+            "MULTI_ACRO_BIKE_INFO",
             0
           ]
         },
@@ -139389,7 +140363,7 @@
           "args": [
             0,
             0,
-            43,
+            "MULTI_MACH_BIKE_INFO",
             0
           ]
         },
@@ -139694,7 +140668,7 @@
           "args": [
             21,
             8,
-            12,
+            "MULTI_BIKE",
             1
           ]
         },
@@ -140227,7 +141201,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_ROLLOUT"
+            205
           ]
         },
         {
@@ -142180,7 +143154,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_TRICK_MASTER_END",
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -142274,7 +143248,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_TRICK_MASTER_END",
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -142660,7 +143634,7 @@
           "args": [
             0,
             0,
-            88,
+            "MULTI_TENT",
             1
           ]
         },
@@ -143363,7 +144337,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_TRICK_MASTER_END",
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -144369,7 +145343,7 @@
           "args": [
             0,
             0,
-            88,
+            "MULTI_TENT",
             1
           ]
         },
@@ -145265,7 +146239,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_TRICK_MASTER",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -145295,7 +146269,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_TRICK_MASTER",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -145559,14 +146533,14 @@
           "op": "turnobject",
           "args": [
             "LOCALID_TRICK_MASTER",
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -150496,7 +151470,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "MOVE_SWAGGER"
+            207
           ]
         },
         {
@@ -153299,7 +154273,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_DEVON_PARTS"
+            733
           ]
         },
         {
@@ -155063,7 +156037,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_RESULT",
-            "SPECIES_EGG",
+            1573,
             "SlateportCity_NameRatersHouse_EventScript_CantRateEgg"
           ]
         },
@@ -156211,7 +157185,7 @@
           "args": [
             0,
             0,
-            46,
+            "MULTI_STERN_DEEPSEA",
             0
           ]
         },
@@ -156695,7 +157669,7 @@
           "args": [
             18,
             8,
-            56,
+            "MULTI_SSTIDAL_SLATEPORT_NO_BF",
             2,
             0
           ]
@@ -156997,7 +157971,7 @@
           "args": [
             17,
             6,
-            52,
+            "MULTI_SSTIDAL_SLATEPORT_WITH_BF",
             2,
             0
           ]
@@ -157935,7 +158909,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_PP_UP"
+            71
           ]
         },
         {
@@ -158146,7 +159120,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_HP_UP"
+            65
           ]
         },
         {
@@ -158182,7 +159156,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_ZINC"
+            69
           ]
         },
         {
@@ -158218,7 +159192,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_CALCIUM"
+            68
           ]
         },
         {
@@ -158254,7 +159228,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_CARBOS"
+            70
           ]
         },
         {
@@ -158290,7 +159264,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_IRON"
+            67
           ]
         },
         {
@@ -158326,7 +159300,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_PROTEIN"
+            66
           ]
         },
         {
@@ -158362,7 +159336,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_REVIVAL_HERB"
+            42
           ]
         },
         {
@@ -158398,7 +159372,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_HEAL_POWDER"
+            41
           ]
         },
         {
@@ -158434,7 +159408,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_ENERGY_ROOT"
+            40
           ]
         },
         {
@@ -158470,7 +159444,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8008",
-            "ITEM_ENERGY_POWDER"
+            39
           ]
         },
         {
@@ -163019,7 +163993,7 @@
           "args": [
             21,
             8,
-            14,
+            "MULTI_BRINEY_OFF_DEWFORD",
             1,
             0
           ]
@@ -164507,7 +165481,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            "ITEM_LETTER"
+            732
           ]
         },
         {
@@ -168537,7 +169511,7 @@
           "args": [
             20,
             8,
-            50,
+            "MULTI_HOWS_FISHING",
             1
           ]
         },
@@ -168648,7 +169622,7 @@
           "args": [
             21,
             6,
-            0,
+            "MULTI_BRINEY_ON_DEWFORD",
             2,
             0
           ]
@@ -170991,7 +171965,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -171730,7 +172704,7 @@
           "args": [
             17,
             6,
-            93,
+            "MULTI_FOSSIL",
             0
           ]
         },
@@ -172065,7 +173039,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_TRANSFERRED_SPECIES",
-            "SPECIES_ANORITH"
+            347
           ]
         },
         {
@@ -172327,7 +173301,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_TRANSFERRED_SPECIES",
-            "SPECIES_LILEEP"
+            345
           ]
         },
         {
@@ -173422,7 +174396,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            2,
+            "FIELD_MOVE_ROCK_SMASH",
             1
           ]
         },
@@ -176117,7 +177091,7 @@
         {
           "op": "setweather",
           "args": [
-            2
+            "WEATHER_SUNNY"
           ]
         },
         {
@@ -178618,7 +179592,7 @@
           "args": [
             8,
             1,
-            13,
+            "MULTI_STATUS_INFO",
             3,
             0
           ]
@@ -186459,7 +187433,7 @@
           "args": [
             20,
             8,
-            14,
+            "MULTI_BRINEY_OFF_DEWFORD",
             1,
             0
           ]
@@ -190471,14 +191445,14 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            4
+            "DIR_EAST"
           ]
         },
         {
           "op": "turnobject",
           "args": [
             "LOCALID_WALLYS_HOUSE_WALLYS_DAD",
-            3
+            "DIR_WEST"
           ]
         },
         {
@@ -190781,7 +191755,7 @@
           "args": [
             17,
             6,
-            20,
+            "MULTI_YESNOINFO_2",
             0
           ]
         },
@@ -191052,7 +192026,7 @@
           "args": [
             17,
             6,
-            20,
+            "MULTI_YESNOINFO_2",
             0
           ]
         },
@@ -196565,7 +197539,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -199571,7 +200545,7 @@
         {
           "op": "checkfieldmove",
           "args": [
-            0,
+            "FIELD_MOVE_CUT",
             1
           ]
         },
@@ -204051,7 +205025,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_TRANSFERRED_SPECIES",
-            "SPECIES_CHIKORITA"
+            152
           ]
         },
         {
@@ -204417,7 +205391,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_TRANSFERRED_SPECIES",
-            "SPECIES_TOTODILE"
+            158
           ]
         },
         {
@@ -204694,7 +205668,7 @@
           "op": "setvar",
           "args": [
             "VAR_TEMP_TRANSFERRED_SPECIES",
-            "SPECIES_CYNDAQUIL"
+            155
           ]
         },
         {
@@ -205869,7 +206843,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_CYNDAQUIL_BALL",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -205884,7 +206858,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_TOTODILE_BALL",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -205899,7 +206873,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_CHIKORITA_BALL",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -205914,7 +206888,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_BIRCH",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -205929,7 +206903,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_RIVAL",
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -205968,7 +206942,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -205987,7 +206961,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_RIVAL",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -206002,7 +206976,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_BIRCH",
-            1
+            "DIR_SOUTH"
           ]
         },
         {
@@ -206017,7 +206991,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_BIRCHS_LAB_AIDE",
-            4
+            "DIR_EAST"
           ]
         },
         {
@@ -206041,7 +207015,7 @@
           "op": "turnobject",
           "args": [
             "LOCALID_PLAYER",
-            2
+            "DIR_NORTH"
           ]
         },
         {
@@ -212749,7 +213723,7 @@
           "args": [
             22,
             8,
-            108,
+            "MULTI_TV_LATI",
             1
           ]
         },
@@ -221849,6 +222823,32 @@
       "onFrame": [],
       "onWarpInto": []
     },
+    "MossdeepCity_GameCorner_1F": {
+      "onTransition": null,
+      "onLoad": "CableClub_OnLoad",
+      "onResume": null,
+      "onFrame": [
+        {
+          "variable": "VAR_CABLE_CLUB_STATE",
+          "value": null,
+          "script": "CableClub_EventScript_ExitMinigameRoom"
+        }
+      ],
+      "onWarpInto": [
+        {
+          "variable": "VAR_CABLE_CLUB_STATE",
+          "value": null,
+          "script": "CableClub_EventScript_CheckTurnAttendant"
+        }
+      ]
+    },
+    "MossdeepCity_GameCorner_B1F": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
     "MossdeepCity_Gym": {
       "onTransition": "MossdeepCity_Gym_OnTransition",
       "onLoad": "MossdeepCity_Gym_OnLoad",
@@ -223104,17 +224104,314 @@
       ]
     }
   },
-  "multichoices": {},
+  "multichoices": {
+    "MULTI_BRINEY_ON_DEWFORD": [
+      "PETALBURG",
+      "SLATEPORT",
+      "EXIT"
+    ],
+    "MULTI_ENTERINFO": [
+      "ENTER",
+      "INFO",
+      "EXIT"
+    ],
+    "MULTI_CONTEST_INFO": [
+      "What's a CONTEST?",
+      "Types of CONTESTS",
+      "Ranks",
+      "CANCEL"
+    ],
+    "MULTI_CONTEST_TYPE": [
+      "COOLNESS CONTEST",
+      "BEAUTY CONTEST",
+      "CUTENESS CONTEST",
+      "SMARTNESS CONTEST",
+      "TOUGHNESS CONTEST",
+      "EXIT"
+    ],
+    "MULTI_BASE_PC_NO_REGISTRY": [
+      "DECORATION",
+      "PACK UP",
+      "EXIT"
+    ],
+    "MULTI_BASE_PC_WITH_REGISTRY": [
+      "DECORATION",
+      "PACK UP",
+      "REGISTRY",
+      "EXIT"
+    ],
+    "MULTI_BIKE": [
+      "MACH",
+      "ACRO"
+    ],
+    "MULTI_STATUS_INFO": [
+      "PSN",
+      "PAR",
+      "SLP",
+      "BRN",
+      "FRZ",
+      "EXIT"
+    ],
+    "MULTI_BRINEY_OFF_DEWFORD": [
+      "DEWFORD",
+      "EXIT"
+    ],
+    "MULTI_VIEWED_PAINTINGS": [
+      "Saw it",
+      "Not yet"
+    ],
+    "MULTI_YESNOINFO": [
+      "YES",
+      "NO",
+      "INFO"
+    ],
+    "MULTI_BATTLE_MODE": [
+      "SINGLE BATTLE",
+      "DOUBLE BATTLE",
+      "MULTI BATTLE",
+      "INFO",
+      "EXIT"
+    ],
+    "MULTI_YESNOINFO_2": [
+      "YES",
+      "NO",
+      "INFO"
+    ],
+    "MULTI_VENDING_MACHINE": [
+      "FRESH WATER¥200",
+      "SODA POP¥300",
+      "LEMONADE¥350",
+      "EXIT"
+    ],
+    "MULTI_MACH_BIKE_INFO": [
+      "HOW TO RIDE",
+      "HOW TO TURN",
+      "SANDY SLOPES",
+      "EXIT"
+    ],
+    "MULTI_ACRO_BIKE_INFO": [
+      "WHEELIES",
+      "BUNNY-HOPS",
+      "JUMP",
+      "EXIT"
+    ],
+    "MULTI_STERN_DEEPSEA": [
+      "DEEPSEATOOTH",
+      "DEEPSEASCALE",
+      "EXIT"
+    ],
+    "MULTI_GAME_CORNER_DOLLS": [
+      "TREECKO DOLL 1,000 COINS",
+      "TORCHIC DOLL 1,000 COINS",
+      "MUDKIP DOLL   1,000 COINS",
+      "EXIT"
+    ],
+    "MULTI_GAME_CORNER_COINS": [
+      "  50 COINS    ¥1,000",
+      "500 COINS  ¥10,000",
+      "EXIT"
+    ],
+    "MULTI_HOWS_FISHING": [
+      "Excellent",
+      "Not so good"
+    ],
+    "MULTI_SSTIDAL_SLATEPORT_WITH_BF": [
+      "LILYCOVE CITY",
+      "BATTLE FRONTIER",
+      "EXIT"
+    ],
+    "MULTI_RIGHTLEFT": [
+      "Right",
+      "Left"
+    ],
+    "MULTI_GAME_CORNER_TMS": [
+      "TM321,500 COINS",
+      "TM293,500 COINS",
+      "TM354,000 COINS",
+      "TM244,000 COINS",
+      "TM134,000 COINS",
+      "EXIT"
+    ],
+    "MULTI_SSTIDAL_SLATEPORT_NO_BF": [
+      "LILYCOVE CITY",
+      "EXIT"
+    ],
+    "MULTI_FLOORS": [
+      "5F",
+      "4F",
+      "3F",
+      "2F",
+      "1F",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_R": [
+      "RED SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_Y": [
+      "YELLOW SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_RY": [
+      "RED SHARD",
+      "YELLOW SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_B": [
+      "BLUE SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_RB": [
+      "RED SHARD",
+      "BLUE SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_YB": [
+      "YELLOW SHARD",
+      "BLUE SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_RYB": [
+      "RED SHARD",
+      "YELLOW SHARD",
+      "BLUE SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_G": [
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_RG": [
+      "RED SHARD",
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_YG": [
+      "YELLOW SHARD",
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_RYG": [
+      "RED SHARD",
+      "YELLOW SHARD",
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_BG": [
+      "BLUE SHARD",
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_RBG": [
+      "RED SHARD",
+      "BLUE SHARD",
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_YBG": [
+      "YELLOW SHARD",
+      "BLUE SHARD",
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_SHARDS_RYBG": [
+      "RED SHARD",
+      "YELLOW SHARD",
+      "BLUE SHARD",
+      "GREEN SHARD",
+      "EXIT"
+    ],
+    "MULTI_CABLE_CLUB_NO_RECORD_MIX": [
+      "TRADE CENTER",
+      "COLOSSEUM",
+      "EXIT"
+    ],
+    "MULTI_WIRELESS_NO_RECORD_BERRY": [
+      "TRADE CENTER",
+      "COLOSSEUM",
+      "EXIT"
+    ],
+    "MULTI_CABLE_CLUB_WITH_RECORD_MIX": [
+      "TRADE CENTER",
+      "COLOSSEUM",
+      "RECORD CORNER",
+      "EXIT"
+    ],
+    "MULTI_WIRELESS_NO_BERRY": [
+      "TRADE CENTER",
+      "COLOSSEUM",
+      "RECORD CORNER",
+      "EXIT"
+    ],
+    "MULTI_WIRELESS_NO_RECORD": [
+      "TRADE CENTER",
+      "COLOSSEUM",
+      "BERRY CRUSH",
+      "EXIT"
+    ],
+    "MULTI_WIRELESS_ALL_SERVICES": [
+      "TRADE CENTER",
+      "COLOSSEUM",
+      "RECORD CORNER",
+      "BERRY CRUSH",
+      "EXIT"
+    ],
+    "MULTI_WIRELESS_MINIGAME": [
+      "POKéMON JUMP",
+      "DODRIO BERRY-PICKING",
+      "EXIT"
+    ],
+    "MULTI_LINK_LEADER": [
+      "JOIN GROUP",
+      "BECOME LEADER",
+      "EXIT"
+    ],
+    "MULTI_CONTEST_RANK": [
+      "NORMAL RANK",
+      "SUPER RANK",
+      "HYPER RANK",
+      "MASTER RANK",
+      "EXIT"
+    ],
+    "MULTI_LINK_CONTEST_INFO": [
+      "LINK CONTEST",
+      "ABOUT E-MODE",
+      "ABOUT G-MODE",
+      "CANCEL"
+    ],
+    "MULTI_LINK_CONTEST_MODE": [
+      "E-MODE",
+      "G-MODE",
+      "EXIT"
+    ],
+    "MULTI_TENT": [
+      "RED TENT",
+      "BLUE TENT"
+    ],
+    "MULTI_FOSSIL": [
+      "CLAW FOSSIL",
+      "ROOT FOSSIL",
+      "EXIT"
+    ],
+    "MULTI_TV_LATI": [
+      "RED",
+      "BLUE"
+    ],
+    "MULTI_WHERES_RAYQUAZA": [
+      "CAVE OF ORIGIN",
+      "MT. PYRE",
+      "SKY PILLAR",
+      "Don't remember"
+    ]
+  },
   "constants": {
     "MOVE_SECRET_POWER": 290,
-    "ITEM_REPEL": 114,
     "ITEM_LURE": 117,
-    "MOVE_EXPLOSION": 153,
+    "ITEM_REPEL": 114,
     "SPECIES_AZURILL": 298,
     "ITEM_TM_FRUSTRATION": 602,
     "ITEM_TM_RETURN": 608,
     "SPECIES_RAYQUAZA": 384,
-    "MOVE_DOUBLE_EDGE": 38,
     "ITEM_ULTRA_BALL": 3,
     "ITEM_HYPER_POTION": 30,
     "ITEM_MAX_POTION": 31,
@@ -223124,9 +224421,7 @@
     "ITEM_X_ATTACK": 121,
     "ITEM_X_DEFENSE": 122,
     "ITEM_SHADOW_MAIL": 206,
-    "SPECIES_SEEDOT": 273,
     "ITEM_ELIXIR": 51,
-    "SPECIES_LOTAD": 270,
     "DECOR_WAILMER_DOLL": 117,
     "SPECIES_AZUMARILL": 184,
     "SPECIES_KECLEON": 352,
@@ -223150,16 +224445,11 @@
     "ITEM_SUPER_ROD": 711,
     "SPECIES_WINGULL": 278,
     "ITEM_TM_CALM_MIND": 585,
-    "MOVE_DYNAMIC_PUNCH": 223,
     "ITEM_KINGS_ROCK": 465,
-    "ITEM_GREEN_SHARD": 151,
-    "ITEM_LEAF_STONE": 214,
     "ITEM_RED_SHARD": 148,
     "ITEM_YELLOW_SHARD": 150,
     "ITEM_BLUE_SHARD": 149,
-    "ITEM_WATER_STONE": 212,
-    "ITEM_THUNDER_STONE": 213,
-    "ITEM_FIRE_STONE": 211,
+    "ITEM_GREEN_SHARD": 151,
     "OBJ_EVENT_GFX_BEAUTY": 45,
     "OBJ_EVENT_GFX_MAN_5": 66,
     "OBJ_EVENT_GFX_HIKER": 55,
@@ -223190,22 +224480,6 @@
     "OBJ_EVENT_GFX_FAT_MAN": 17,
     "OBJ_EVENT_GFX_LASS": 47,
     "ITEM_LUXURY_BALL": 14,
-    "OBJ_EVENT_GFX_BLACK_BELT": 44,
-    "OBJ_EVENT_GFX_PSYCHIC_M": 37,
-    "OBJ_EVENT_GFX_BUG_CATCHER": 36,
-    "OBJ_EVENT_GFX_PICNICKER": 32,
-    "OBJ_EVENT_GFX_OLD_WOMAN": 30,
-    "OBJ_EVENT_GFX_COOK": 27,
-    "OBJ_EVENT_GFX_EXPERT_M": 21,
-    "OBJ_EVENT_GFX_MAN_1": 19,
-    "OBJ_EVENT_GFX_POKEFAN_F": 18,
-    "OBJ_EVENT_GFX_RICH_BOY": 15,
-    "OBJ_EVENT_GFX_GIRL_3": 14,
-    "OBJ_EVENT_GFX_BOY_3": 13,
-    "OBJ_EVENT_GFX_GIRL_2": 10,
-    "OBJ_EVENT_GFX_GIRL_1": 8,
-    "OBJ_EVENT_GFX_BOY_1": 7,
-    "OBJ_EVENT_GFX_TWIN": 6,
     "SPECIES_ELECTRODE": 101,
     "ITEM_POKEBLOCK_CASE": 722,
     "DECOR_GLASS_ORNAMENT": 44,
@@ -223287,11 +224561,6 @@
     "ITEM_SUPER_REPEL": 115,
     "ITEM_WAVE_MAIL": 204,
     "ITEM_MECH_MAIL": 202,
-    "ITEM_NONE": 0,
-    "ITEM_LEMONADE": 37,
-    "ITEM_SODA_POP": 36,
-    "ITEM_FRESH_WATER": 35,
-    "MOVE_SUBSTITUTE": 164,
     "DECOR_MUD_BALL": 39,
     "DECOR_FENCE_LENGTH": 35,
     "DECOR_FENCE_WIDTH": 36,
@@ -223306,15 +224575,12 @@
     "DECOR_CUTE_TV": 47,
     "DECOR_RHYDON_DOLL": 112,
     "ITEM_PECHA_BERRY": 516,
-    "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL": 105,
-    "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL": 100,
     "ITEM_CONTEST_PASS": 745,
     "ITEM_MAGMA_EMBLEM": 744,
     "ITEM_CLEANSE_TAG": 467,
     "ITEM_WOOD_MAIL": 203,
     "SPECIES_ZIGZAGOON": 263,
     "ITEM_MENTAL_HERB": 464,
-    "MOVE_SLEEP_TALK": 214,
     "ITEM_TM_HIDDEN_POWER": 591,
     "ITEM_TM_AERIAL_ACE": 621,
     "DECOR_SMALL_CHAIR": 10,
@@ -223340,20 +224606,14 @@
     "ITEM_PAMTRE_BERRY": 545,
     "ITEM_SPELON_BERRY": 544,
     "ITEM_TM_GIGA_DRAIN": 600,
-    "ITEM_AGUAV_BERRY": 527,
-    "ITEM_MAGO_BERRY": 526,
-    "ITEM_WIKI_BERRY": 525,
     "SPECIES_CASTFORM_NORMAL": 351,
     "ITEM_MYSTIC_WATER": 427,
     "ITEM_HM_FLY": 683,
-    "OBJ_EVENT_GFX_RIVAL_BRENDAN_MACH_BIKE": 101,
-    "OBJ_EVENT_GFX_RIVAL_MAY_MACH_BIKE": 106,
     "ITEM_GOOD_ROD": 710,
     "ITEM_CLAW_FOSSIL": 169,
     "ITEM_ROOT_FOSSIL": 168,
     "ITEM_METEORITE": 743,
     "ITEM_LAVA_COOKIE": 59,
-    "MOVE_MIMIC": 102,
     "ITEM_CHARCOAL": 426,
     "ITEM_ENERGY_POWDER": 39,
     "ITEM_ENERGY_ROOT": 40,
@@ -223363,7 +224623,6 @@
     "SPECIES_WYNAUT": 360,
     "ITEM_GO_GOGGLES": 734,
     "ITEM_HEART_SCALE": 152,
-    "MOVE_METRONOME": 118,
     "DECOR_LOTAD_DOLL": 99,
     "ITEM_TM_DIG": 609,
     "SPECIES_POOCHYENA": 261,
@@ -223371,11 +224630,6 @@
     "ITEM_SOOT_SACK": 723,
     "DECOR_PRETTY_DESK": 6,
     "DECOR_PRETTY_CHAIR": 13,
-    "ITEM_BLACK_FLUTE": 112,
-    "ITEM_WHITE_FLUTE": 113,
-    "ITEM_RED_FLUTE": 111,
-    "ITEM_YELLOW_FLUTE": 110,
-    "ITEM_BLUE_FLUTE": 109,
     "ITEM_MACHO_BRACE": 418,
     "ITEM_TM_SECRET_POWER": 624,
     "ITEM_RAZZ_BERRY": 529,
@@ -223389,7 +224643,6 @@
     "ITEM_STORAGE_KEY": 738,
     "ITEM_PREMIER_BALL": 5,
     "ITEM_POWDER_JAR": 719,
-    "MOVE_FURY_CUTTER": 210,
     "ITEM_NEST_BALL": 8,
     "SPECIES_PIKACHU": 25,
     "ITEM_HARBOR_MAIL": 200,
@@ -223406,7 +224659,6 @@
     "DECOR_TREECKO_DOLL": 88,
     "ITEM_ACRO_BIKE": 708,
     "ITEM_MACH_BIKE": 707,
-    "MOVE_ROLLOUT": 205,
     "DECOR_BLUE_TENT": 32,
     "DECOR_RED_TENT": 31,
     "ITEM_PP_MAX": 72,
@@ -223417,14 +224669,12 @@
     "ITEM_TIMER_BALL": 11,
     "ITEM_RARE_CANDY": 102,
     "ITEM_DOWSING_MACHINE": 712,
-    "MOVE_SWAGGER": 207,
     "ITEM_YELLOW_SCARF": 417,
     "ITEM_GREEN_SCARF": 416,
     "ITEM_PINK_SCARF": 415,
     "ITEM_BLUE_SCARF": 414,
     "ITEM_RED_SCARF": 413,
     "ITEM_SOOTHE_BELL": 463,
-    "ITEM_DEVON_PARTS": 733,
     "ITEM_TM_THIEF": 627,
     "ITEM_DEEP_SEA_SCALE": 398,
     "ITEM_DEEP_SEA_TOOTH": 399,
@@ -223443,8 +224693,8 @@
     "DECOR_A_NOTE_MAT": 56,
     "DECOR_B_NOTE_MAT": 57,
     "DECOR_C_HIGH_NOTE_MAT": 58,
+    "ITEM_SODA_POP": 36,
     "ITEM_SOFT_SAND": 433,
-    "ITEM_LETTER": 732,
     "ITEM_TM_STEEL_WING": 628,
     "ITEM_HM_FLASH": 686,
     "ITEM_SILK_SCARF": 425,
@@ -223452,8 +224702,10 @@
     "ITEM_TM_BULK_UP": 589,
     "ITEM_OLD_ROD": 709,
     "ITEM_EXP_SHARE": 461,
+    "ITEM_LETTER": 732,
     "SPECIES_ANORITH": 347,
     "SPECIES_LILEEP": 345,
+    "ITEM_DEVON_PARTS": 733,
     "MOVE_ROCK_SMASH": 249,
     "ITEM_HM_STRENGTH": 685,
     "ITEM_BLACK_GLASSES": 440,

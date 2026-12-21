@@ -809,6 +809,22 @@ export const gameConfigExtractor: Extractor = {
           ]),
         ),
         sizeRecordHolder: 'gText_Marco',
+        // Los carteles de récords del Casino de Mossdeep (pokemon_jump.c y dodrio_berry_picking.c: sWindowTemplate_Records,
+        // el ancho del texto + 38 / + 50 y las filas en y = 25 + 16·i; la última de Dodrio, con su número en y = 73).
+        recordBoards: {
+          ShowPokemonJumpRecords: {
+            title: 'gText_PkmnJumpRecords', top: 1, height: 9, numberPad: 38,
+            rows: [['gText_JumpsInARow', 'pokemonJump.jumpsInRow'], ['gText_BestScore2', 'pokemonJump.bestScore'], ['gText_ExcellentsInARow', 'pokemonJump.excellentsInRow']].map(([text, record], i) => ({ text: text ?? '', record: record ?? '', textY: 25 + i * 16, numberY: 25 + i * 16 })),
+          },
+          ShowDodrioBerryPickingRecords: {
+            title: 'gText_BerryPickingRecords', top: 1, height: 11, numberPad: 50,
+            rows: [
+              { text: 'gText_BerriesPicked', record: 'dodrioBerryPicking.berriesPicked', textY: 25, numberY: 25 },
+              { text: 'gText_BestScore', record: 'dodrioBerryPicking.bestScore', textY: 41, numberY: 41 },
+              { text: 'gText_BerriesInRowFivePlayers', record: 'dodrioBerryPicking.berriesPickedInRow', textY: 57, numberY: 73 },
+            ],
+          },
+        },
         // time_events.c / clock.c (DoDailyEvents) y el regalo semanal de Pacifidlog (field_specials.c).
         mirage: { highVar: 'VAR_MIRAGE_RND_H', lowVar: 'VAR_MIRAGE_RND_L' },
         dailySetFlags: ['FLAG_SYS_SHOAL_ITEM'],

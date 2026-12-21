@@ -157,6 +157,10 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playCableCar(down);
   }
 
+  showRecordsBoard(board: Parameters<NonNullable<IRendererPort['showRecordsBoard']>>[0]): Promise<void> {
+    return this.overworld()?.showRecordsBoard(board) ?? Promise.resolve();
+  }
+
   playHealMachine(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void> {
     return this.overworld()?.playHealMachine(count, layout, hooks) ?? Promise.resolve();
   }

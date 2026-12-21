@@ -1204,10 +1204,13 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   teletransporte), las mareas, el buceo hasta la Cueva Submarina, la escena de Kyogre con el orbe, la cámara de
   Arrecípolis y el Pilar Celeste, la escena de Rayquaza entera, el hielo del gimnasio de Plubio, las corrientes, los
   troncos de Pacifidlog, el hielo de la Cueva Cardumen, el concurso de Seedot y los puentes de Fortree.
+- **Casino de Mossdeep** (añadido el 2026-12-21): sus dos plantas, los carteles de récords de Pokémon Salto y Dodrio
+  Bayas (`specials.recordBoards`) y el anciano, que sin adaptador inalámbrico lo dice. Partida
+  `21p-mossdeep-game-corner`. Arreglado de paso que los menús `multichoice` no salían desde la tanda 7.
 - **Falta** (apuntado en CLAUDE.md): la Ruta 115 y la Guarida Magma, que debían venir en fases anteriores (FASE 22); la Cámara Sellada, las
   cuevas Terra y Marina, y las baldosas de giro y el suelo de la Casa Trampa (FASE 22); la animación afín de Kyogre en
   el mapa, las mezclas del GBA de la escena de Rayquaza y el tiempo anormal que alterna con la sequía (FASE 26); el
-  entrenador del e-Reader (FASE MULTIJUGADOR). Sin probar en el navegador (cubierto por tests o por mecanismos ya
+  entrenador del e-Reader y los minijuegos del Casino de Mossdeep (FASE MULTIJUGADOR). Sin probar en el navegador (cubierto por tests o por mecanismos ya
   probados): el combate doble del Centro Espacial con Máximo, la casa de Máximo (Beldum y Buceo), la Cueva Abisal,
   el combate con Plubio, Cascada y los encuentros en las algas.
 

@@ -393,6 +393,11 @@ export interface IScriptPresenterPort {
    * (`hooks.fanfare`), el parpadeo de las bolas y del monitor; se resuelve al quitar las bolas.
    */
   playHealMachine?(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void>;
+  /**
+   * Ventana de récords (ShowPokemonJumpRecords…): centrada, del ancho del título o del texto más largo + `numberPad`
+   * (en casillas pares); el título centrado arriba y cada fila con su número a la derecha. Espera A o B.
+   */
+  showRecordsBoard?(board: { readonly title: string; readonly top: number; readonly height: number; readonly numberPad: number; readonly rows: readonly { readonly text: string; readonly value: string; readonly textY: number; readonly numberY: number }[] }): Promise<void>;
   /** Tinte del mapa según la hora (OW_ENABLE_DNS): multiplicador por canal de 0 a 256, o null sin tinte. */
   setTimeTint?(tint: readonly [number, number, number] | null): void;
   /** FieldCB_RushInjuredPokemonToCenter: el texto blanco sobre la pantalla en negro tras perder (espera A). */

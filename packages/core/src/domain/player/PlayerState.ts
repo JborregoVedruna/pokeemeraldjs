@@ -103,6 +103,8 @@ export interface PlayerStateData {
   readonly playTimeMs: number;
   /** Lugar de curación (HEAL_LOCATION_*) al que se vuelve tras perder; lo fija setrespawn. */
   readonly respawn?: string;
+  /** Récords de minijuegos (p. ej. `pokemonJump.jumpsInRow`); los que faltan valen 0. */
+  readonly minigameRecords?: Readonly<Record<string, number>>;
   /** Salida de Excavar / Cuerda Huida: delante de la última entrada desde el exterior (escapeWarp). */
   readonly escape?: { readonly mapId: string; readonly x: number; readonly y: number };
   /** Estadísticas de partida (GAME_STAT_*): pasos, combates, capturas… */

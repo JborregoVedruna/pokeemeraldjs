@@ -227,6 +227,15 @@ export interface BreedingConfig {
   };
 }
 
+/** Una ventana de récords (ver `specials.recordBoards`). */
+export interface RecordBoard {
+  readonly title: string;
+  readonly top: number;
+  readonly height: number;
+  readonly numberPad: number;
+  readonly rows: readonly { readonly text: string; readonly record: string; readonly textY: number; readonly numberY: number }[];
+}
+
 export interface GameConfig {
   /**
    * Extras de la ficha (P_SUMMARY_SCREEN_RENAME / P_SUMMARY_SCREEN_MOVE_RELEARNER de pokemon_summary_screen.c): A en la
@@ -556,6 +565,12 @@ export interface GameConfig {
      * tamaño en STR_VAR_2) y `info` pone la especie, quién tiene el récord y el tamaño en STR_VAR_1..3.
      */
     readonly sizeRecords?: Readonly<Record<string, { readonly species: string; readonly variable: string; readonly action: 'compare' | 'info' }>>;
+    /**
+     * Ventanas de récords de minijuegos (ShowPokemonJumpRecords, ShowDodrioBerryPickingRecords): el título, la fila de
+     * la ventana y su alto, lo que se suma al texto más ancho para el número, y cada fila (texto, récord de
+     * `PlayerData.minigameRecords`, y la y del texto y del número).
+     */
+    readonly recordBoards?: Readonly<Record<string, RecordBoard>>;
     /** Quien tiene el récord de partida (gText_Marco). */
     readonly sizeRecordHolder?: string;
     /** IsMirageIslandPresent: el número de la isla (dos variables de 16 bits) que cambia cada día (UpdateMirageRnd). */

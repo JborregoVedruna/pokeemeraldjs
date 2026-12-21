@@ -689,6 +689,52 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.dialog?.close();
   }
 
+  /**
+   * Task_ShowPokemonJumpRecords / Task_ShowDodrioBerryPickingRecords: el ancho es el del título o el del texto más
+   * largo + `numberPad`, en casillas pares; la ventana va centrada (tilemapLeft = (30 - ancho) / 2). Título centrado en
+   * y = 1, cada texto a la izquierda y su número a la derecha. A o B la cierra.
+   */
+  async showRecordsBoard(board: { readonly title: string; readonly top: number; readonly height: number; readonly numberPad: number; readonly rows: readonly { readonly text: string; readonly value: string; readonly textY: number; readonly numberY: number }[] }): Promise<void> {
+    const widest = (s: string): number => Math.max(...s.split('\n').map((l) => measureText('normal', l)));
+    let width = widest(board.title);
+    for (const r of board.rows) width = Math.max(width, widest(r.text) + board.numberPad);
+    width = Math.ceil(width / 8);
+    if (width & 1) width++;
+    const left = Math.floor((30 - width) / 2);
+    const depth = DEPTH.ui - 30;
+    const objects: { destroy(): void }[] = [];
+    objects.push(new GbaWindow(this, { left, top: board.top, width, height: board.height }, { depth }));
+    const x0 = left * 8;
+    const y0 = board.top * 8;
+    const text = (x: number, y: number, s: string): GbaText => {
+      const t = new GbaText(this, x0 + x, y0 + y, s, { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 1);
+      objects.push(t);
+      return t;
+    };
+    const title = text(0, 1, board.title);
+    title.setX(x0 + Math.floor((width * 8 - title.width) / 2));
+    for (const r of board.rows) {
+      text(0, r.textY, r.text);
+      const n = text(0, r.numberY, r.value);
+      n.setX(x0 + width * 8 - n.width);
+    }
+    try {
+      await new Promise<void>((resolve) => {
+        const dialog = this.dialog;
+        if (!dialog) return resolve();
+        dialog.capture = (button) => {
+          if (button === 'a' || button === 'b') {
+            dialog.capture = null;
+            resolve();
+          }
+          return true;
+        };
+      });
+    } finally {
+      for (const o of objects) o.destroy();
+    }
+  }
+
   /** ShowContestEntryMonPic: el Pokémon en su ventana (10,3 de 8×8 casillas), con su grito. */
   private contestPic: { destroy(): void }[] = [];
   async showContestMonPic(speciesId: string): Promise<void> {

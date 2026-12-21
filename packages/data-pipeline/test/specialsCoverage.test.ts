@@ -33,6 +33,8 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'TryContestEModeLinkup', 'TryContestGModeLinkup',
     // Entrenador del e-Reader (casa de los eventos misteriosos de Arrecípolis).
     'BufferEReaderTrainerName', 'CopyEReaderTrainerGreeting', 'SetEReaderTrainerGfxId',
+    // Minijuegos inalámbricos del Casino de Mossdeep (solo con adaptador: IsWirelessAdapterConnected es 0).
+    'ChooseMonForWirelessMinigame', 'IsDodrioInParty', 'IsPokemonJumpSpeciesInParty',
   ],
 };
 
@@ -55,7 +57,7 @@ describe('cobertura de los special de los scripts', () => {
   const sp = config.specials;
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
-    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
+    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.recordBoards ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
     sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];
@@ -76,5 +78,15 @@ describe('cobertura de los special de los scripts', () => {
     const known = new Set<string>(SPECIAL_ACTIONS);
     const unknown = Object.entries(sp.actions).filter(([, action]) => !known.has(action));
     expect(unknown).toEqual([]);
+  });
+});
+
+describe('menús multichoice de los scripts', () => {
+  it('todo multichoice de los scripts exportados tiene su menú (MULTI_* por nombre)', () => {
+    const scripts = read<{ labels: Record<string, { kind: string; commands?: { op: string; args: unknown[] }[] }>; multichoices: Record<string, string[]> }>('scripts.json');
+    const used = new Set<unknown>();
+    for (const l of Object.values(scripts.labels)) for (const c of l.commands ?? []) if (c.op.startsWith('multichoice')) used.add(c.args[2]);
+    const missing = [...used].filter((m) => typeof m !== 'string' || !scripts.multichoices[m]);
+    expect(missing).toEqual([]);
   });
 });

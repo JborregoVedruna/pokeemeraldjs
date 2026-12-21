@@ -283,6 +283,9 @@ export const INITIAL_SCOPE = {
     'Underwater_SeafloorCavern',
     'Underwater_SootopolisCity',
     'MossdeepCity',
+    // El Casino de Mossdeep (minijuegos inalámbricos: jugar es de la FASE MULTIJUGADOR; sin adaptador, el anciano lo dice).
+    'MossdeepCity_GameCorner_1F',
+    'MossdeepCity_GameCorner_B1F',
     'MossdeepCity_Gym',
     ...[1, 2, 3, 4].map((n) => `MossdeepCity_House${n}`),
     'MossdeepCity_Mart',

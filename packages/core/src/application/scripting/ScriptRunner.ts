@@ -2073,6 +2073,20 @@ export class ScriptRunner {
         await this.pendingSparkle;
         this.pendingSparkle = null;
         return same;
+      case 'records_board': {
+        // Task_ShowPokemonJumpRecords / Task_ShowDodrioBerryPickingRecords: la ventana hasta pulsar A o B.
+        const board = (await this.gameConfig()).specials.recordBoards?.[effect.board];
+        if (!board || opts.silent || !this.presenter.showRecordsBoard) return same;
+        const records = this.session.requirePlayer().data.minigameRecords ?? {};
+        await this.presenter.showRecordsBoard({
+          title: textPages(board.title).join(' '),
+          top: board.top,
+          height: board.height,
+          numberPad: board.numberPad,
+          rows: board.rows.map((r) => ({ text: textPages(r.text).join('\n'), value: String(records[r.record] ?? 0), textY: r.textY, numberY: r.numberY })),
+        });
+        return same;
+      }
       case 'heal_machine': {
         if (opts.silent) return same;
         const config = await this.gameConfig();
