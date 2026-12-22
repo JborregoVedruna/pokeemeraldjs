@@ -405,6 +405,11 @@ export interface IScriptPresenterPort {
    * con `wait`, espera A o B y la cierra (braillemsgbox).
    */
   showBraille?(codes: readonly number[], options: { readonly wait: boolean }): Promise<void>;
+  /**
+   * El ojo de buey del S.S. Tidal: el barco fijo en la pantalla mientras `step` mueve al jugador (true al acabar el
+   * viaje); con A, se sale tras el paso en curso.
+   */
+  porthole?(view: { readonly ship: string; readonly facing: 'left' | 'right'; readonly screen: readonly [number, number] }, step: () => Promise<boolean>): Promise<void>;
   /** closebraillemessage. */
   closeBraille?(): Promise<void>;
   /** El Salón de la Fama del PC (CB2_DoHallOfFamePC): los equipos guardados; se vuelve al menú del PC. */

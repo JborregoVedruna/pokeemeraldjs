@@ -1172,7 +1172,9 @@ pruebas y documentación.
   ventana, los puzles de Excavar, Golpe Roca y Destello de la Cámara Sellada, las Ruinas del Desierto y la Tumba Antigua,
   la vuelta de Regice, Wailord y Relicanth en la sala interior con sus temblores y el combate de los Regi con su música.
   Partidas `22e-sealed-chamber-outer` a `22i-ancient-tomb`.
-- **Falta** (apuntado en CLAUDE.md): las tandas 4–7; las transiciones de entrada al combate (`battle_transition.c`)
+- **Tanda 4 (post-game, en curso)**: el S.S. Tidal (el menú de destinos del puerto con los billetes, el viaje por
+  pasos y el ojo de buey con el barco). Sin probar en el navegador.
+- **Falta** (apuntado en CLAUDE.md): el resto de la tanda 4 y las tandas 5–7; las transiciones de entrada al combate (`battle_transition.c`)
   van a la FASE 26; las
   animaciones de frente de los Pokémon (`pokemon_animation.c`), que no hay en ninguna pantalla, van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
   Origen) van con el Regalo Misterioso (FASE MULTIJUGADOR).

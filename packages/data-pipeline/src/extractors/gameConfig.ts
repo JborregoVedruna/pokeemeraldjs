@@ -623,6 +623,37 @@ export const gameConfigExtractor: Extractor = {
         // el estado 2, hasta 3 fans, y a partir de 20.
         counter: { mask: 0x7f, increments: [2, 1, 2, 1], stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE', state: 2, maxFans: 3, threshold: 20 },
       },
+      // El S.S. Tidal (field_specials.c, field_special_scene.c): FLAG_SYS_CRUISE_MODE, VAR_CRUISE_STEP_COUNT hasta
+      // SS_TIDAL_MAX_STEPS y SSTidalCorridor_EventScript_ReachedStepCount; el ojo de buey con los tramos de
+      // GetSSTidalLocation (y = 20) y el barco en (112, 80) mirando al este al salir de Slateport.
+      cruise: (() => {
+        const fs = source.read('include/constants/field_specials.h');
+        const state = new Map(source.enumValues(fs, 'SS_TIDAL_BOARD_SLATEPORT'));
+        const v = (name: string): number => Number(state.get(name) ?? 0);
+        return {
+          flag: 'FLAG_SYS_CRUISE_MODE',
+          stepVar: 'VAR_CRUISE_STEP_COUNT',
+          maxSteps: Number(/#define SS_TIDAL_MAX_STEPS (\d+)/.exec(fs)?.[1] ?? 205),
+          reachedScript: 'SSTidalCorridor_EventScript_ReachedStepCount',
+          stateVar: 'VAR_SS_TIDAL_STATE',
+          porthole: {
+            flags: ['FLAG_DONT_TRANSITION_MUSIC', 'FLAG_HIDE_MAP_NAME_POPUP'],
+            y: 20,
+            ship: 'ss_tidal',
+            screen: [112, 80] as const,
+            routes: {
+              [String(v('SS_TIDAL_DEPART_SLATEPORT'))]: {
+                facing: 'right' as const, exitState: v('SS_TIDAL_EXIT_CURRENTS_RIGHT'),
+                segments: [{ until: 60, mapId: 'Route134', base: 19, sign: 1 as const }, { until: 140, mapId: 'Route133', base: -60, sign: 1 as const }, { until: 9999, mapId: 'Route132', base: -140, sign: 1 as const }],
+              },
+              [String(v('SS_TIDAL_HALFWAY_SLATEPORT'))]: {
+                facing: 'left' as const, exitState: v('SS_TIDAL_EXIT_CURRENTS_LEFT'),
+                segments: [{ until: 66, mapId: 'Route132', base: 65, sign: -1 as const }, { until: 146, mapId: 'Route133', base: 145, sign: -1 as const }, { until: 9999, mapId: 'Route134', base: 224, sign: -1 as const }],
+              },
+            },
+          },
+        };
+      })(),
       // GameClear (post_battle_event_funcs.c): FLAG_SYS_GAME_CLEAR, SetContinueGameWarpToHealLocation (el cuarto del
       // jugador), la cinta de campeón, GAME_STAT_RECEIVED_RIBBONS / ENTERED_HOF / FIRST_HOF_PLAY_TIME y
       // HALL_OF_FAME_MAX_TEAMS (hall_of_fame.c); la música de CB2_DoHallOfFameScreen.
@@ -775,6 +806,8 @@ export const gameConfigExtractor: Extractor = {
       specials: {
         actions: EMERALD_SPECIAL_ACTIONS,
         ignored: [
+          // GetLilycoveSSTidalSelection: el menú del S.S. Tidal ya devuelve el SSTIDAL_SELECTION_* de cada opción.
+          'GetLilycoveSSTidalSelection',
           // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
           'SetMauvilleOldManObjEventGfx',
           // Concursos por cable / inalámbricos (FASE MULTIJUGADOR).
@@ -811,6 +844,25 @@ export const gameConfigExtractor: Extractor = {
               { text: "{PLAYER}'s PC" },
               { text: 'HALL OF FAME', flag: 'FLAG_SYS_GAME_CLEAR' },
               { text: 'LOG OFF' },
+            ],
+          },
+          // CreateLilycoveSSTidalMultichoice (script_menu.c): con VAR_0x8004 = 0, Slateport, el Frente Batalla (tras ver a
+          // Scott en el barco) y cada isla de evento con su billete; con 1 (al enseñar varios billetes a la vez), solo los
+          // que no se han enseñado aún (y se marcan). Al final SALIR, con el cursor en ella; cada una devuelve su
+          // SSTIDAL_SELECTION_*.
+          ScriptMenu_CreateLilycoveSSTidalMultichoice: {
+            initial: -1,
+            options: [
+              { text: 'gText_SlateportCity', whenVar: { name: 'VAR_0x8004', value: 0 }, value: 0 },
+              { text: 'gText_BattleFrontier', whenVar: { name: 'VAR_0x8004', value: 0 }, flag: 'FLAG_MET_SCOTT_ON_SS_TIDAL', value: 1 },
+              ...([['gText_SouthernIsland', 'eon_ticket', 'FLAG_ENABLE_SHIP_SOUTHERN_ISLAND', 'FLAG_SHOWN_EON_TICKET', 2],
+                ['gText_NavelRock', 'mystic_ticket', 'FLAG_ENABLE_SHIP_NAVEL_ROCK', 'FLAG_SHOWN_MYSTIC_TICKET', 3],
+                ['gText_BirthIsland', 'aurora_ticket', 'FLAG_ENABLE_SHIP_BIRTH_ISLAND', 'FLAG_SHOWN_AURORA_TICKET', 4],
+                ['gText_FarawayIsland', 'old_sea_map', 'FLAG_ENABLE_SHIP_FARAWAY_ISLAND', 'FLAG_SHOWN_OLD_SEA_MAP', 5]] as const).flatMap(([text, item, flag, shown, value]) => [
+                { text, item, flag, whenVar: { name: 'VAR_0x8004', value: 0 }, value },
+                { text, item, flag, whenVar: { name: 'VAR_0x8004', value: 1 }, unlessFlag: shown, setFlag: shown, value },
+              ]),
+              { text: 'gText_Exit', value: 6 },
             ],
           },
           // Tutorial del MATCH CALL: el menú de inicio con el cursor en POKéNAV.

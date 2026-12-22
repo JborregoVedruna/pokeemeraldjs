@@ -106,7 +106,7 @@ export type ScriptEffect =
   | { readonly kind: 'rotating_tiles'; readonly action: 'move'; readonly puzzle: number }
   | { readonly kind: 'rotating_tiles'; readonly action: 'turn' | 'free' }
   /** Menú de opciones (multichoice): la elección queda en VAR_RESULT (127 = cancelado con B). */
-  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number }
+  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[] }
   /** Clima: setweather lo pone en cola, doweather lo aplica, resetweather vuelve al del mapa. */
   | { readonly kind: 'weather'; readonly action: 'set' | 'apply' | 'reset'; readonly weather: string | null }
   /** setflashlevel / animateflash: oscuridad del mapa (0 = luz normal … 8 = a oscuras). */
@@ -299,7 +299,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc',
+  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -970,10 +970,16 @@ export class ScriptEngine {
             }
             const menu = specials.menus[a0];
             if (menu) {
-              const options = menu.options
-                .filter((o) => (!o.flag || player.hasFlag(o.flag)) && (!o.unlessFlag || !player.hasFlag(o.unlessFlag)))
-                .map((o) => o.text.replace(/\{PLAYER\}/g, player.data.name));
-              return finish({ kind: 'multichoice', options, cancellable: true, initial: menu.initial });
+              const shown = menu.options.filter(
+                (o) =>
+                  (!o.flag || player.hasFlag(o.flag)) && (!o.unlessFlag || !player.hasFlag(o.unlessFlag)) &&
+                  (!o.item || player.inventory.quantityOf(o.item as never) > 0) && (!o.whenVar || value(o.whenVar.name) === o.whenVar.value),
+              );
+              for (const o of shown) if (o.setFlag) player = player.setFlag(o.setFlag);
+              const options = shown.map((o) => (o.text.startsWith('gText_') ? gameText(o.text) : o.text).replace(/\{PLAYER\}/g, player.data.name));
+              const values = shown.some((o) => o.value !== undefined) ? shown.map((o, i) => o.value ?? i) : undefined;
+              const initial = menu.initial < 0 ? options.length - 1 : menu.initial;
+              return finish({ kind: 'multichoice', options, cancellable: true, initial, ...(values ? { values } : {}) });
             }
             const remap = specials.metatileRemaps?.[a0];
             if (remap) return finish({ kind: 'metatile_remap', special: a0, selected: remap.select ? value(remap.select.variable) : -1 });
@@ -1153,6 +1159,15 @@ export class ScriptEngine {
               if (after) jump(after, false);
               return finish({ kind: 'field_special', action: name as SpecialAction });
             }
+          }
+          // ---- SetSSTidalFlag / ResetSSTidalFlag: empieza el viaje (con los pasos a 0) o se acaba.
+          if ((action as string | undefined) === 'cruise.start' && this.config.cruise) {
+            player = player.setFlag(this.config.cruise.flag).setVar(this.config.cruise.stepVar, 0);
+            continue;
+          }
+          if ((action as string | undefined) === 'cruise.end' && this.config.cruise) {
+            player = player.clearFlag(this.config.cruise.flag);
+            continue;
           }
           // ---- ShouldDoBrailleRegicePuzzle: la casilla del jugador cuenta para la vuelta (VAR_RESULT: completado).
           if ((action as string | undefined) === 'puzzle.lap_step') {

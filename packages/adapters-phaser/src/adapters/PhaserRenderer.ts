@@ -165,6 +165,10 @@ export class PhaserRenderer implements IRendererPort {
     return this.overworld()?.showBraille(codes, options) ?? Promise.resolve();
   }
 
+  porthole(view: { readonly ship: string; readonly facing: 'left' | 'right'; readonly screen: readonly [number, number] }, step: () => Promise<boolean>): Promise<void> {
+    return this.overworld()?.porthole(view, step) ?? Promise.resolve();
+  }
+
   closeBraille(): Promise<void> {
     return this.overworld()?.closeBraille() ?? Promise.resolve();
   }

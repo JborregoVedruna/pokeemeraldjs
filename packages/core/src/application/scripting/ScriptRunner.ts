@@ -689,6 +689,9 @@ export class ScriptRunner {
       case 'game.clear':
         if (!silent) await this.gameClear();
         return run;
+      case 'cruise.porthole':
+        if (!silent) await this.porthole();
+        return run;
       case 'hall_of_fame.pc': {
         // AccessHallOfFamePC (hof_pc.c, CB2_DoHallOfFamePC): los equipos guardados, del más reciente al más antiguo.
         if (silent || !this.presenter.showHallOfFamePC) return run;
@@ -704,6 +707,68 @@ export class ScriptRunner {
       default:
         return run;
     }
+  }
+
+  /**
+   * LookThroughPorthole + Task_HandlePorthole (field_special_scene.c): con el viaje en marcha, el jugador (invisible)
+   * aparece en las corrientes de su tramo (GetSSTidalLocation) con el barco en la pantalla, y avanza una casilla
+   * rápido por paso hacia su lado; cada paso cuenta (CountSSTidalStep) y, al llegar, el barco sale de las corrientes.
+   * Con A se vuelve antes. Al salir, se vuelve al camarote (SetWarpDestinationToDynamicWarp + DoDiveWarp).
+   */
+  private async porthole(): Promise<void> {
+    const config = await this.gameConfig();
+    const cruise = config.cruise;
+    if (!cruise) return;
+    let player = this.session.requirePlayer();
+    const route = cruise.porthole.routes[String(player.getVar(cruise.stateVar))];
+    if (!route) return;
+    const back = { mapId: String(player.mapId), x: player.position.x, y: player.position.y };
+    player = player.setFlag(cruise.flag);
+    for (const f of cruise.porthole.flags) player = player.setFlag(f);
+    this.session.player = player;
+    const where = (steps: number): { mapId: string; x: number } => {
+      const seg = route.segments.find((s) => steps < s.until) ?? route.segments[route.segments.length - 1]!;
+      return { mapId: seg.mapId, x: seg.base + seg.sign * steps };
+    };
+    const y = cruise.porthole.y;
+    const start = where(player.getVar(cruise.stepVar));
+    await this.warp(start.mapId, null, start.x, y);
+    await this.presenter.moveObject('player', [{ kind: 'visibility', visible: false }]);
+    let first = true;
+    const step = async (): Promise<boolean> => {
+      let p = this.session.requirePlayer();
+      if (!first) {
+        // IDLE_CHECK: CountSSTidalStep(1).
+        const steps = p.getVar(cruise.stepVar) + 1;
+        p = p.setVar(cruise.stepVar, steps);
+        this.session.player = p;
+        if (steps >= cruise.maxSteps) {
+          this.session.player = p.setVar(cruise.stateVar, route.exitState);
+          return true;
+        }
+      }
+      first = false;
+      // EXECUTE_MOVEMENT: una casilla rápido; al cambiar de tramo, el mapa de al lado (por su conexión).
+      const next = where(p.getVar(cruise.stepVar) + 1);
+      const map = this.session.requireMap();
+      if (next.mapId !== map.id) {
+        const nextMap = await this.repository.getMap(next.mapId as MapId);
+        this.session.player = p.moveTo(nextMap.id, TilePosition.of(next.x, y), route.facing);
+        await this.presenter.showMap(await this.prepareMap(nextMap), this.session.requirePlayer());
+        await this.presenter.moveObject('player', [{ kind: 'visibility', visible: false }]);
+        return false;
+      }
+      this.session.player = p.moveTo(map.id, TilePosition.of(next.x, y), route.facing);
+      await this.presenter.moveObject('player', [{ kind: 'walk', direction: route.facing, speed: 'fast' }]);
+      return false;
+    };
+    if (this.presenter.porthole) await this.presenter.porthole({ ship: cruise.porthole.ship, facing: route.facing, screen: cruise.porthole.screen }, step);
+    else while (!(await step()));
+    // EXIT_PORTHOLE.
+    player = this.session.requirePlayer();
+    for (const f of cruise.porthole.flags) player = player.clearFlag(f);
+    this.session.player = player;
+    await this.warp(back.mapId, null, back.x, back.y);
   }
 
   /**
@@ -882,6 +947,18 @@ export class ScriptRunner {
       this.session.player = walker.with({ safari: { ...walker.data.safari, steps, feeders } });
       if (steps <= 0) {
         await this.run(safari.scripts.timesUp);
+        await this.checkFrameScripts();
+        return;
+      }
+    }
+    // CountSSTidalStep: en el viaje del S.S. Tidal cada paso cuenta; al llegar, SSTidalCorridor_EventScript_ReachedStepCount.
+    const cruise = (await this.gameConfig()).cruise;
+    const sailor = this.session.requirePlayer();
+    if (cruise && sailor.hasFlag(cruise.flag)) {
+      const steps = sailor.getVar(cruise.stepVar) + 1;
+      this.session.player = sailor.setVar(cruise.stepVar, steps);
+      if (steps >= cruise.maxSteps) {
+        await this.run(cruise.reachedScript);
         await this.checkFrameScripts();
         return;
       }
@@ -1857,8 +1934,8 @@ export class ScriptRunner {
         if (opts.silent) return { ...same, run: (await this.engineReady()).setResult(run, effect.initial) };
         await this.ensureVisible();
         const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial: effect.initial });
-        // MULTI_B_PRESSED = 127, como en el original.
-        return { ...same, run: (await this.engineReady()).setResult(run, index < 0 ? 127 : index) };
+        // MULTI_B_PRESSED = 127, como en el original; si las opciones tienen valor propio, ese (GetLilycoveSSTidalSelection).
+        return { ...same, run: (await this.engineReady()).setResult(run, index < 0 ? 127 : (effect.values?.[index] ?? index)) };
       }
       case 'berry_tree': {
         await Promise.all(pendingMoves);

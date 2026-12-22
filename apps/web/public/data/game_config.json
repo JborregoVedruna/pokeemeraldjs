@@ -3899,6 +3899,75 @@
       "threshold": 20
     }
   },
+  "cruise": {
+    "flag": "FLAG_SYS_CRUISE_MODE",
+    "stepVar": "VAR_CRUISE_STEP_COUNT",
+    "maxSteps": 205,
+    "reachedScript": "SSTidalCorridor_EventScript_ReachedStepCount",
+    "stateVar": "VAR_SS_TIDAL_STATE",
+    "porthole": {
+      "flags": [
+        "FLAG_DONT_TRANSITION_MUSIC",
+        "FLAG_HIDE_MAP_NAME_POPUP"
+      ],
+      "y": 20,
+      "ship": "ss_tidal",
+      "screen": [
+        112,
+        80
+      ],
+      "routes": {
+        "2": {
+          "facing": "right",
+          "exitState": 9,
+          "segments": [
+            {
+              "until": 60,
+              "mapId": "Route134",
+              "base": 19,
+              "sign": 1
+            },
+            {
+              "until": 140,
+              "mapId": "Route133",
+              "base": -60,
+              "sign": 1
+            },
+            {
+              "until": 9999,
+              "mapId": "Route132",
+              "base": -140,
+              "sign": 1
+            }
+          ]
+        },
+        "7": {
+          "facing": "left",
+          "exitState": 10,
+          "segments": [
+            {
+              "until": 66,
+              "mapId": "Route132",
+              "base": 65,
+              "sign": -1
+            },
+            {
+              "until": 146,
+              "mapId": "Route133",
+              "base": 145,
+              "sign": -1
+            },
+            {
+              "until": 9999,
+              "mapId": "Route134",
+              "base": 224,
+              "sign": -1
+            }
+          ]
+        }
+      }
+    }
+  },
   "gameClear": {
     "flag": "FLAG_SYS_GAME_CLEAR",
     "continueAt": {
@@ -4959,6 +5028,9 @@
       "GameClear": "game.clear",
       "AccessHallOfFamePC": "hall_of_fame.pc",
       "ShouldDoBrailleRegicePuzzle": "puzzle.lap_step",
+      "SetSSTidalFlag": "cruise.start",
+      "ResetSSTidalFlag": "cruise.end",
+      "LookThroughPorthole": "cruise.porthole",
       "InterviewBefore": "tv.interview_before",
       "EnterSafariMode": "safari.enter",
       "ExitSafariMode": "safari.exit",
@@ -5179,6 +5251,7 @@
       "ShouldShowBoxWasFullMessage": "pc.box_full_message"
     },
     "ignored": [
+      "GetLilycoveSSTidalSelection",
       "SetMauvilleOldManObjEventGfx",
       "LinkContestTryShowWirelessIndicator",
       "LinkContestTryHideWirelessIndicator",
@@ -5240,6 +5313,120 @@
           },
           {
             "text": "LOG OFF"
+          }
+        ]
+      },
+      "ScriptMenu_CreateLilycoveSSTidalMultichoice": {
+        "initial": -1,
+        "options": [
+          {
+            "text": "gText_SlateportCity",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 0
+            },
+            "value": 0
+          },
+          {
+            "text": "gText_BattleFrontier",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 0
+            },
+            "flag": "FLAG_MET_SCOTT_ON_SS_TIDAL",
+            "value": 1
+          },
+          {
+            "text": "gText_SouthernIsland",
+            "item": "eon_ticket",
+            "flag": "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 0
+            },
+            "value": 2
+          },
+          {
+            "text": "gText_SouthernIsland",
+            "item": "eon_ticket",
+            "flag": "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 1
+            },
+            "unlessFlag": "FLAG_SHOWN_EON_TICKET",
+            "setFlag": "FLAG_SHOWN_EON_TICKET",
+            "value": 2
+          },
+          {
+            "text": "gText_NavelRock",
+            "item": "mystic_ticket",
+            "flag": "FLAG_ENABLE_SHIP_NAVEL_ROCK",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 0
+            },
+            "value": 3
+          },
+          {
+            "text": "gText_NavelRock",
+            "item": "mystic_ticket",
+            "flag": "FLAG_ENABLE_SHIP_NAVEL_ROCK",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 1
+            },
+            "unlessFlag": "FLAG_SHOWN_MYSTIC_TICKET",
+            "setFlag": "FLAG_SHOWN_MYSTIC_TICKET",
+            "value": 3
+          },
+          {
+            "text": "gText_BirthIsland",
+            "item": "aurora_ticket",
+            "flag": "FLAG_ENABLE_SHIP_BIRTH_ISLAND",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 0
+            },
+            "value": 4
+          },
+          {
+            "text": "gText_BirthIsland",
+            "item": "aurora_ticket",
+            "flag": "FLAG_ENABLE_SHIP_BIRTH_ISLAND",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 1
+            },
+            "unlessFlag": "FLAG_SHOWN_AURORA_TICKET",
+            "setFlag": "FLAG_SHOWN_AURORA_TICKET",
+            "value": 4
+          },
+          {
+            "text": "gText_FarawayIsland",
+            "item": "old_sea_map",
+            "flag": "FLAG_ENABLE_SHIP_FARAWAY_ISLAND",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 0
+            },
+            "value": 5
+          },
+          {
+            "text": "gText_FarawayIsland",
+            "item": "old_sea_map",
+            "flag": "FLAG_ENABLE_SHIP_FARAWAY_ISLAND",
+            "whenVar": {
+              "name": "VAR_0x8004",
+              "value": 1
+            },
+            "unlessFlag": "FLAG_SHOWN_OLD_SEA_MAP",
+            "setFlag": "FLAG_SHOWN_OLD_SEA_MAP",
+            "value": 5
+          },
+          {
+            "text": "gText_Exit",
+            "value": 6
           }
         ]
       },

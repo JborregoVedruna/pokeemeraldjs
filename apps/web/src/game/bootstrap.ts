@@ -87,6 +87,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     showHallOfFamePC: (v) => renderer?.showHallOfFamePC?.(v) ?? Promise.resolve(),
     showBraille: (c, o) => renderer?.showBraille?.(c, o) ?? Promise.resolve(),
     closeBraille: () => renderer?.closeBraille?.() ?? Promise.resolve(),
+    porthole: (v, s) => renderer?.porthole?.(v, s) ?? Promise.resolve(),
     // DoSoftReset: de vuelta al título (sin la partida de pruebas de ?save=).
     softReset: async () => {
       location.assign(location.pathname);

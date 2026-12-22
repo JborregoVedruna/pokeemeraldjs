@@ -75,6 +75,8 @@ export const SPECIAL_ACTIONS = [
   'game.clear', 'hall_of_fame.pc',
   // ---- puzles de braille (ShouldDoBrailleRegicePuzzle)
   'puzzle.lap_step',
+  // ---- el S.S. Tidal (SetSSTidalFlag, ResetSSTidalFlag, LookThroughPorthole)
+  'cruise.start', 'cruise.end', 'cruise.porthole',
   'lottery.computer_on', 'lottery.computer_off', 'elevator.show_floor', 'elevator.close_window', 'elevator.move',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',

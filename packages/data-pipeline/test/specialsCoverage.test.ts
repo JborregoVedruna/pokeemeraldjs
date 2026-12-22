@@ -13,11 +13,11 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
     'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',
-    'GetLilycoveSSTidalSelection', 'ScriptMenu_CreateLilycoveSSTidalMultichoice', 'Special_ShowDiploma',
+    'Special_ShowDiploma',
     // Noticias de la televisión: el ganador de la lotería.
     'TryPutLotteryWinnerReportOnAir',
-    // El S.S. Tidal (el ojo de buey y el flag del viaje) y la Colina Entrenador.
-    'LookThroughPorthole', 'ResetSSTidalFlag', 'SetSSTidalFlag', 'ShowTrainerHillRecords',
+    // La Colina Entrenador.
+    'ShowTrainerHillRecords',
   ],
   // Vestíbulos del Frente Batalla.
   'FASE 23': ['SaveGame'],

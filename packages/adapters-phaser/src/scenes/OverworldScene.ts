@@ -764,6 +764,33 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
   }
 
+  /**
+   * El ojo de buey (FieldCB_ShowPortholeView / Task_HandlePorthole): el S.S. Tidal fijo en (112, 80) mirando hacia su
+   * lado mientras `step` mueve al jugador invisible; A pide salir tras el paso en curso.
+   */
+  async porthole(view: { readonly ship: string; readonly facing: 'left' | 'right'; readonly screen: readonly [number, number] }, step: () => Promise<boolean>): Promise<void> {
+    await this.loadCharacters([view.ship]);
+    const ship = this.textures.exists(charTexture(view.ship))
+      ? this.add.sprite(view.screen[0], view.screen[1], charTexture(view.ship), characterFrame(view.facing)).setScrollFactor(0).setDepth(DEPTH.overhead + 1)
+      : null;
+    let exit = false;
+    const dialog = this.dialog;
+    if (dialog) {
+      dialog.capture = (button) => {
+        if (button === 'a') exit = true;
+        return true;
+      };
+    }
+    try {
+      while (!exit) {
+        if (await step()) break;
+      }
+    } finally {
+      if (dialog) dialog.capture = null;
+      ship?.destroy();
+    }
+  }
+
   async closeBraille(): Promise<void> {
     this.closeBrailleNow();
   }

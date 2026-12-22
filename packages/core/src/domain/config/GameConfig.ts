@@ -51,10 +51,18 @@ export interface GenderedText {
 
 /** Opción de un menú de special: se muestra solo si `flag` está activa y/o `unlessFlag` no lo está. */
 export interface MenuOptionConfig {
-  /** Texto; admite {PLAYER}. */
+  /** Texto (o una clave gText_* de los textos del juego); admite {PLAYER}. */
   readonly text: string;
   readonly flag?: string;
   readonly unlessFlag?: string;
+  /** Solo si se lleva este objeto en la mochila. */
+  readonly item?: string;
+  /** Solo si la variable vale esto (gSpecialVar_0x8004 en CreateLilycoveSSTidalMultichoice). */
+  readonly whenVar?: { readonly name: string; readonly value: number };
+  /** Lo que devuelve en VAR_RESULT al elegirla (sin poner, su posición en el menú). */
+  readonly value?: number;
+  /** Flag que se pone al mostrarla (FLAG_SHOWN_EON_TICKET…). */
+  readonly setFlag?: string;
 }
 
 /** Scripts comunes que lanza el motor al interactuar con el agua (vacío = ninguno). */
@@ -379,6 +387,29 @@ export interface GameConfig {
     readonly counter?: { readonly mask: number; readonly increments: readonly number[]; readonly stateVar: string; readonly state: number; readonly maxFans: number; readonly threshold: number };
   };
   /**
+   * El viaje en el S.S. Tidal (field_specials.c, field_special_scene.c): la flag del viaje, los pasos que dura y el
+   * script al llegar; el ojo de buey (LookThroughPorthole) con el tramo de ruta de cada estado (GetSSTidalLocation).
+   */
+  readonly cruise?: {
+    readonly flag: string;
+    readonly stepVar: string;
+    readonly maxSteps: number;
+    readonly reachedScript: string;
+    readonly stateVar: string;
+    readonly porthole: {
+      readonly flags: readonly string[];
+      readonly y: number;
+      readonly ship: string;
+      readonly screen: readonly [number, number];
+      /** Por estado: hacia dónde va, el estado al salir de las corrientes y los tramos (x = base + sign × pasos). */
+      readonly routes: Readonly<Record<string, {
+        readonly facing: 'left' | 'right';
+        readonly exitState: number;
+        readonly segments: readonly { readonly until: number; readonly mapId: string; readonly base: number; readonly sign: 1 | -1 }[];
+      }>>;
+    };
+  };
+  /**
    * Fin del juego (GameClear de post_battle_event_funcs.c y el Salón de la Fama de hall_of_fame.c): la flag, dónde se
    * continúa (por género), la cinta de campeón, las estadísticas y cuántos equipos guarda el Salón.
    */
@@ -547,6 +578,7 @@ export interface GameConfig {
     /** Escriben un texto según el género del jugador en STR_VAR_n (0 = STR_VAR_1). */
     readonly genderedStrings: Readonly<Record<string, GenderedText & { readonly strVar: number }>>;
     /** Muestran un menú de opciones; la elección queda en VAR_RESULT. */
+    /** `initial` −1: la última opción. */
     readonly menus: Readonly<Record<string, { readonly options: readonly MenuOptionConfig[]; readonly initial: number }>>;
     /** Cambian casillas según el valor de una variable (p. ej. abrir puertas). */
     readonly metatileTables: Readonly<Record<string, {
