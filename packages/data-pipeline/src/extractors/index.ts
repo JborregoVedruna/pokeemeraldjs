@@ -33,6 +33,7 @@ import { battleInterfaceExtractor } from './battleInterface';
 import { mapPopupExtractor } from './mapPopup';
 import { fieldEmotesExtractor } from './fieldEmotes';
 import { hallOfFameExtractor } from './hallOfFame';
+import { creditsExtractor } from './credits';
 import { pokemonStorageExtractor } from './pokemonStorage';
 import { optionMenuExtractor } from './optionMenu';
 import { flyMapExtractor } from './flyMap';
@@ -73,6 +74,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   mapPopupExtractor,
   fieldEmotesExtractor,
   hallOfFameExtractor,
+  creditsExtractor,
   pokemonStorageExtractor,
   optionMenuExtractor,
   flyMapExtractor,

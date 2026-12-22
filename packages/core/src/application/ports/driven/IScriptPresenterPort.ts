@@ -516,4 +516,8 @@ export interface HallOfFameView {
 export interface CreditsView {
   readonly gender: 'male' | 'female';
   readonly caught: readonly string[];
+  /** El inicial (GetStarterPokemon(VAR_STARTER_MON)): la última diapositiva. */
+  readonly starter: string | null;
+  /** gHasHallOfFameRecords: ya se había terminado antes, y con B se aceleran. */
+  readonly replay: boolean;
 }

@@ -68,6 +68,10 @@ export const stringsExtractor: Extractor = {
     for (const m of ctx.source.read('src/data/types_info.h').matchAll(/\[(TYPE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*_\("([^"]*)"\)/g)) {
       strings[`gTypesInfo_${(m[1] ?? '').replace(/^TYPE_/, '')}`] = m[2] ?? '';
     }
+    // Los créditos (src/data/credits.h): cada sCreditsText_* como "credits.sCreditsText_*".
+    for (const m of ctx.source.read('src/data/credits.h').matchAll(/static const u8 (sCreditsText_\w+)\[\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\);/g)) {
+      strings[`credits.${m[1] ?? ''}`] = (m[2] ?? '').replace(/\\n/g, '\n');
+    }
     // Nombres fijos de field_specials.c (los entrenadores de los que hablan en el club de fans de Lilycove).
     for (const m of ctx.source.read('src/field_specials.c').matchAll(/static const u8 (sText_\w+)\[\]\s*=\s*_\("([^"]*)"\);/g)) {
       strings[`field_specials.${m[1] ?? ''}`] = m[2] ?? '';

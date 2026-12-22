@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, BerryBlenderController, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -29,6 +29,7 @@ import { runContestPainting } from '../menus/ContestPaintingScreen';
 import { runRayquazaScene } from '../menus/RayquazaScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 import { runHallOfFame } from '../menus/HallOfFameScreen';
+import { runCredits } from '../menus/CreditsScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -68,7 +69,9 @@ export type MenuRequest =
   | { readonly kind: 'contestPainting'; readonly painting: ContestPainting }
   | { readonly kind: 'rayquazaScene'; readonly full: boolean }
   /** El Salón de la Fama al terminar la Liga (hall_of_fame.c). */
-  | { readonly kind: 'hallOfFame'; readonly view: HallOfFameView; readonly save: () => Promise<void> };
+  | { readonly kind: 'hallOfFame'; readonly view: HallOfFameView; readonly save: () => Promise<void> }
+  /** Los créditos (credits.c). */
+  | { readonly kind: 'credits'; readonly view: CreditsView };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -263,6 +266,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'hallOfFame':
           await runHallOfFame(ctx, this.request.view, this.request.save);
+          break;
+        case 'credits':
+          await runCredits(ctx, this.request.view);
           break;
         case 'contestResults':
           await runContestResults(ctx, this.request.controller);

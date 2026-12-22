@@ -1164,8 +1164,10 @@ pruebas y documentación.
 - **Tanda 2 (Liga, en curso)**: el fin del juego (`GameClear`: cinta de campeón, el equipo al Salón de la Fama y
   continuar en el cuarto del jugador), el club de fans al terminar, la máquina de grabar del Salón con sus monitores
   (`field.ballMachines`) y la pantalla del Salón de la Fama de `hall_of_fame.c` (guarda, los Pokémon uno a uno, el
-  confeti y el jugador); después vuelve al título. Partidas `22b-pokemon-league` y `22c-hall-of-fame`.
-- **Falta** (apuntado en CLAUDE.md): los créditos y el Salón de la Fama del PC (tanda 2) y las tandas 3–7; las
+  confeti y el jugador); después los créditos de `credits.c` (la bici con el rival por el mar, el bosque y la ciudad,
+  las páginas de nombres, los Pokémon capturados y "THE END") y vuelta al título. Partidas `22b-pokemon-league` y
+  `22c-hall-of-fame`.
+- **Falta** (apuntado en CLAUDE.md): el Salón de la Fama del PC (tanda 2) y las tandas 3–7; las
   animaciones de frente de los Pokémon (`pokemon_animation.c`), que no hay en ninguna pantalla, van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
   Origen) van con el Regalo Misterioso (FASE MULTIJUGADOR).
 

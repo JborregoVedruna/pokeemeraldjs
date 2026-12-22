@@ -703,6 +703,7 @@ export class ScriptRunner {
     const clear = config.gameClear;
     if (!clear) return;
     await this.healParty();
+    const replay = this.session.requirePlayer().hasFlag(clear.flag);
     let player = this.session.requirePlayer().setFlag(clear.flag);
     const elapsed = this.session.playClockStartedAt === null || !this.clock ? 0 : Math.max(0, this.clock.now() - this.session.playClockStartedAt);
     const playTimeMs = player.data.playTimeMs + elapsed;
@@ -753,7 +754,8 @@ export class ScriptRunner {
         },
       },
     );
-    await this.presenter.showCredits?.({ gender: player.data.gender, caught: player.data.pokedex.caught });
+    const starter = config.starters[player.getVar(config.vars.starterMon)] ?? null;
+    await this.presenter.showCredits?.({ gender: player.data.gender, caught: player.data.pokedex.caught, starter, replay });
     await this.presenter.softReset?.();
   }
 

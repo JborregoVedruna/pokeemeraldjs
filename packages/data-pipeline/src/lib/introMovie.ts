@@ -5,7 +5,7 @@ import type { Rgb } from './png';
 import { decodeIndexed } from './png';
 
 /** Tiles 8×8 de un PNG en orden de lectura (como los convierte el original a .4bpp/.8bpp). */
-const readTiles = (file: string, bpp: 4 | 8): Uint8Array[] => {
+export const readTiles = (file: string, bpp: 4 | 8): Uint8Array[] => {
   const { header, pixels } = decodeIndexed(readFileSync(file));
   const out: Uint8Array[] = [];
   for (let ty = 0; ty < header.height / 8; ty++) {
@@ -36,7 +36,7 @@ interface BgOptions {
 }
 
 /** Dibuja un fondo; los fondos de texto de 64 casillas de ancho van en bloques de 32×32. */
-const composeBg = (o: BgOptions): RgbaImage => {
+export const composeBg = (o: BgOptions): RgbaImage => {
   const width = o.widthTiles * 8;
   const height = o.heightTiles * 8;
   const rgba = new Uint8Array(width * height * 4);
@@ -64,7 +64,7 @@ const composeBg = (o: BgOptions): RgbaImage => {
 };
 
 /** Un sprite de `w`×`h` desde el tile `start` (mapeo 1D de OBJ), color 0 transparente. */
-const objFrame = (tiles: Uint8Array[], palette: readonly Rgb[], start: number, w: number, h: number): RgbaImage => {
+export const objFrame = (tiles: Uint8Array[], palette: readonly Rgb[], start: number, w: number, h: number): RgbaImage => {
   const tw = w / 8;
   const rgba = new Uint8Array(w * h * 4);
   for (let i = 0; i < tw * (h / 8); i++) {
@@ -83,7 +83,7 @@ const objFrame = (tiles: Uint8Array[], palette: readonly Rgb[], start: number, w
 };
 
 /** Fotogramas en vertical (hoja de una columna). */
-const vstack = (frames: readonly RgbaImage[]): RgbaImage => {
+export const vstack = (frames: readonly RgbaImage[]): RgbaImage => {
   const width = Math.max(...frames.map((f) => f.width));
   const height = frames.reduce((n, f) => n + f.height, 0);
   const rgba = new Uint8Array(width * height * 4);
@@ -108,7 +108,7 @@ const beside = (a: RgbaImage, b: RgbaImage): RgbaImage => {
 };
 
 /** Hoja de sprites por fotogramas de tamaño fijo a partir de los tiles indicados. */
-const sheet = (file: string, palette: readonly Rgb[], w: number, h: number, starts: readonly number[]): RgbaImage => {
+export const sheet = (file: string, palette: readonly Rgb[], w: number, h: number, starts: readonly number[]): RgbaImage => {
   const tiles = readTiles(file, 4);
   return vstack(starts.map((s) => objFrame(tiles, palette, s, w, h)));
 };

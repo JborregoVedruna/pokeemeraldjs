@@ -33,6 +33,8 @@ export interface GbaTextStyle {
   readonly wrapWidth?: number;
   /** Alineación de cada línea dentro del bloque. */
   readonly align?: 'left' | 'center' | 'right';
+  /** Píxeles extra entre letras (letterSpacing de AddTextPrinterParameterized4). */
+  readonly letterSpacing?: number;
 }
 
 /**
@@ -47,6 +49,7 @@ export class GbaText extends Phaser.GameObjects.Container {
   private colors: TextColors;
   private wrapWidth: number;
   private lineSpacing: number;
+  private letterSpacing: number;
   private align: 'left' | 'center' | 'right';
   private ox = 0;
   private oy = 0;
@@ -61,6 +64,7 @@ export class GbaText extends Phaser.GameObjects.Container {
     this.colors = style.colors ?? TEXT_COLORS.dark;
     this.wrapWidth = style.wrapWidth ?? 0;
     this.lineSpacing = style.lineSpacing ?? 0;
+    this.letterSpacing = style.letterSpacing ?? 0;
     this.align = style.align ?? 'left';
     const ready = gbaUiReady();
     this.shadowLayer = scene.make.bitmapText({ x: 0, y: 0, font: ready ? fontKey(this.font, 'shadow') : '', text: '' }, false);
@@ -79,12 +83,13 @@ export class GbaText extends Phaser.GameObjects.Container {
     this.value = Array.isArray(value) ? value.join('\n') : String(value);
     const shown = this.wrapWidth > 0 ? wrapText(this.font, this.value, this.wrapWidth) : this.value;
     const lines = toFontText(shown).split('\n');
-    this.textWidth = Math.max(0, ...lines.map((l) => measureText(this.font, l)));
+    this.textWidth = Math.max(0, ...lines.map((l) => measureText(this.font, l) + this.letterSpacing * [...l].length));
     const lineHeight = fontHeight(this.font) + this.lineSpacing;
     this.textHeight = lines.length * lineHeight - this.lineSpacing;
     this.setSize(this.textWidth, this.textHeight);
     for (const layer of [this.shadowLayer, this.fgLayer]) {
       layer.setLineSpacing(this.lineSpacing);
+      layer.setLetterSpacing(this.letterSpacing);
       layer.setCenterAlign();
       if (this.align === 'left') layer.setLeftAlign();
       else if (this.align === 'right') layer.setRightAlign();
