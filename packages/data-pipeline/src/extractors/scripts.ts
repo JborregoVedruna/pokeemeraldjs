@@ -124,7 +124,9 @@ export const scriptsExtractor: Extractor = {
         behaviorScripts?: Record<string, { script: string }>;
         secretBases?: { scripts: { checkEntrance: string; enter: string; pcCancel?: string; useSecretPower: Record<string, string> } };
         safari?: { scripts: Record<string, string> };
-      };
+        cruise?: { reachedScript?: string };
+        specials?: { continueAt?: Record<string, string> };
+      } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
       const wo = config.field?.whiteout;
       for (const label of [wo?.beforeScript, wo?.cutscene?.centerScript, wo?.cutscene?.homeScript]) if (label) roots.add(label);
@@ -134,6 +136,10 @@ export const scriptsExtractor: Extractor = {
       if (sb) for (const label of [sb.checkEntrance, sb.enter, ...(sb.pcCancel ? [sb.pcCancel] : []), ...Object.values(sb.useSecretPower)]) roots.add(label);
       if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
       for (const label of Object.values(config.safari?.scripts ?? {})) roots.add(label);
+      // Los que lanza el motor desde C: la llegada del S.S. Tidal, la apertura de Regice y la vuelta al menú del PC.
+      if (config.cruise?.reachedScript) roots.add(config.cruise.reachedScript);
+      for (const p of config.field?.lapPuzzles ?? []) roots.add(p.script);
+      for (const label of Object.values(config.specials?.continueAt ?? {})) roots.add(label);
     }
 
     // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c).

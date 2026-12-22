@@ -841,6 +841,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   waitForButton(): Promise<void> {
+    // ScrCmd_waitbuttonpress: A o B. Sin cuadro de texto en pantalla (tras braillemessage), sin flecha.
+    if (this.dialog && !this.dialog.isActive) return this.waitAOrB();
     return this.dialog ? this.dialog.waitForButton() : Promise.resolve();
   }
 

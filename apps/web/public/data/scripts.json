@@ -2864,6 +2864,498 @@
       "kind": "text",
       "text": "Greetings!\\nIt's time for POKéMON NEWS.\\pSLATEPORT's most popular kind of guy,\\nthe ENERGY GURU, is in the news again!\\pHe promises to, “Stupendously go for\\nit in just this many days: {STR_VAR_1}!”\\pWhile he refused to elaborate on what\\nhe will stupendously go for, the\\lENERGY GURU advised, “Save up your\\lmoney. That'll be good…”\\pIt sounds like a trip to SLATEPORT\\nwould be well worth your while that day.\\pThat's the news on POKéMON NEWS."
     },
+    "EventScript_PCMainMenu": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "gText_WhichPCShouldBeAccessed"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "ScriptMenu_CreatePCMultichoice"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_AccessPC"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_AccessPC": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "EventScript_AccessPokemonStorage"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "EventScript_AccessPlayersPC"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "EventScript_AccessHallOfFame"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            3,
+            "EventScript_TurnOffPC"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            127,
+            "EventScript_TurnOffPC"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_TurnOffPC": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            0
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_PC_OFF"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "DoPCTurnOffEffect"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_AccessHallOfFame": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_unset",
+          "args": [
+            "FLAG_SYS_GAME_CLEAR",
+            "EventScript_TurnOffPC"
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_PC_LOGIN"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "AccessHallOfFamePC"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_AccessPC"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_AccessPlayersPC": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "playse",
+          "args": [
+            "SE_PC_LOGIN"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_AccessedPlayersPC",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "PlayerPC"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_PCMainMenu"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_AccessedPlayersPC": {
+      "kind": "text",
+      "text": "Accessed {PLAYER}'s PC."
+    },
+    "EventScript_AccessPokemonStorage": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "playse",
+          "args": [
+            "SE_PC_LOGIN"
+          ]
+        },
+        {
+          "op": "call_if_unset",
+          "args": [
+            "FLAG_SYS_PC_LANETTE",
+            "EventScript_AccessSomeonesPC"
+          ]
+        },
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_SYS_PC_LANETTE",
+            "EventScript_AccessLanettesPC"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_StorageSystemOpened",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShowPokemonStorageSystemPC"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_PCMainMenu"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_StorageSystemOpened": {
+      "kind": "text",
+      "text": "POKéMON Storage System opened."
+    },
+    "EventScript_AccessLanettesPC": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_AccessedBillsPC",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_AccessedLanettesPC",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "gText_AccessedLanettesPC": {
+      "kind": "text",
+      "text": "Accessed LANETTE's PC."
+    },
+    "gText_AccessedBillsPC": {
+      "kind": "text",
+      "text": "Accessed BILL's PC."
+    },
+    "EventScript_AccessSomeonesPC": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_AccessedSomeonesPC",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "gText_AccessedSomeonesPC": {
+      "kind": "text",
+      "text": "Accessed SOMEONE'S PC."
+    },
+    "gText_WhichPCShouldBeAccessed": {
+      "kind": "text",
+      "text": "Which PC should be accessed?"
+    },
+    "IslandCave_EventScript_OpenRegiEntrance": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmetatile",
+          "args": [
+            7,
+            19,
+            554,
+            1
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            8,
+            19,
+            555,
+            1
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            9,
+            19,
+            556,
+            1
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            7,
+            20,
+            562,
+            1
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            8,
+            20,
+            563,
+            0
+          ]
+        },
+        {
+          "op": "setmetatile",
+          "args": [
+            9,
+            20,
+            564,
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "DrawWholeMapView"
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_BANG"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SYS_BRAILLE_REGICE_COMPLETED"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SSTidalCorridor_EventScript_ReachedStepCount": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_SS_TIDAL_STATE",
+            2,
+            "SSTidalCorridor_EventScript_HalfwayToLilycove"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_SS_TIDAL_STATE",
+            7,
+            "SSTidalCorridor_EventScript_ArrivedInSlateport"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SSTidalCorridor_EventScript_ArrivedInSlateport": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ResetSSTidalFlag"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_SS_TIDAL_STATE",
+            8
+          ]
+        },
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_DING_DONG"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "SSTidal_Text_MadeLandInSlateport",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SSTidal_Text_MadeLandInSlateport": {
+      "kind": "text",
+      "text": "We have made land in SLATEPORT CITY.\\nThank you for sailing with us."
+    },
+    "SSTidalCorridor_EventScript_HalfwayToLilycove": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ResetSSTidalFlag"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_SS_TIDAL_STATE",
+            3
+          ]
+        },
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_DING_DONG"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "SSTidal_Text_HopeYouEnjoyVoyage",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SSTidal_Text_HopeYouEnjoyVoyage": {
+      "kind": "text",
+      "text": "We hope you enjoy your voyage on\\nour ferry."
+    },
     "SafariZone_EventScript_OutOfBallsMidBattle": {
       "kind": "script",
       "commands": [
@@ -7754,298 +8246,6 @@
           "args": []
         }
       ]
-    },
-    "EventScript_PCMainMenu": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "message",
-          "args": [
-            "gText_WhichPCShouldBeAccessed"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "ScriptMenu_CreatePCMultichoice"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "EventScript_AccessPC"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "EventScript_AccessPC": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "EventScript_AccessPokemonStorage"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "EventScript_AccessPlayersPC"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "EventScript_AccessHallOfFame"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            3,
-            "EventScript_TurnOffPC"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "EventScript_TurnOffPC"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "EventScript_TurnOffPC": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            0
-          ]
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_PC_OFF"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DoPCTurnOffEffect"
-          ]
-        },
-        {
-          "op": "releaseall",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "EventScript_AccessHallOfFame": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "goto_if_unset",
-          "args": [
-            "FLAG_SYS_GAME_CLEAR",
-            "EventScript_TurnOffPC"
-          ]
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_PC_LOGIN"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "AccessHallOfFamePC"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "EventScript_AccessPC"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "EventScript_AccessPlayersPC": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "playse",
-          "args": [
-            "SE_PC_LOGIN"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "gText_AccessedPlayersPC",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "PlayerPC"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "EventScript_PCMainMenu"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "gText_AccessedPlayersPC": {
-      "kind": "text",
-      "text": "Accessed {PLAYER}'s PC."
-    },
-    "EventScript_AccessPokemonStorage": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "playse",
-          "args": [
-            "SE_PC_LOGIN"
-          ]
-        },
-        {
-          "op": "call_if_unset",
-          "args": [
-            "FLAG_SYS_PC_LANETTE",
-            "EventScript_AccessSomeonesPC"
-          ]
-        },
-        {
-          "op": "call_if_set",
-          "args": [
-            "FLAG_SYS_PC_LANETTE",
-            "EventScript_AccessLanettesPC"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "gText_StorageSystemOpened",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "ShowPokemonStorageSystemPC"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "EventScript_PCMainMenu"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "gText_StorageSystemOpened": {
-      "kind": "text",
-      "text": "POKéMON Storage System opened."
-    },
-    "EventScript_AccessLanettesPC": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "gText_AccessedBillsPC",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "gText_AccessedLanettesPC",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "gText_AccessedLanettesPC": {
-      "kind": "text",
-      "text": "Accessed LANETTE's PC."
-    },
-    "gText_AccessedBillsPC": {
-      "kind": "text",
-      "text": "Accessed BILL's PC."
-    },
-    "EventScript_AccessSomeonesPC": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "gText_AccessedSomeonesPC",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "gText_AccessedSomeonesPC": {
-      "kind": "text",
-      "text": "Accessed SOMEONE'S PC."
-    },
-    "gText_WhichPCShouldBeAccessed": {
-      "kind": "text",
-      "text": "Which PC should be accessed?"
     },
     "Text_BootUpPC": {
       "kind": "text",
@@ -21484,10 +21684,6 @@
         }
       ]
     },
-    "SSTidal_Text_MadeLandInSlateport": {
-      "kind": "text",
-      "text": "We have made land in SLATEPORT CITY.\\nThank you for sailing with us."
-    },
     "SSTidalRooms_EventScript_HalfwayToSlateport": {
       "kind": "script",
       "commands": [
@@ -22531,96 +22727,6 @@
           "args": []
         }
       ]
-    },
-    "SSTidalCorridor_EventScript_ArrivedInSlateport": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "ResetSSTidalFlag"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_SS_TIDAL_STATE",
-            8
-          ]
-        },
-        {
-          "op": "lockall",
-          "args": []
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_DING_DONG"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "SSTidal_Text_MadeLandInSlateport",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "releaseall",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SSTidalCorridor_EventScript_HalfwayToLilycove": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "ResetSSTidalFlag"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_SS_TIDAL_STATE",
-            3
-          ]
-        },
-        {
-          "op": "lockall",
-          "args": []
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_DING_DONG"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "SSTidal_Text_HopeYouEnjoyVoyage",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "releaseall",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "SSTidal_Text_HopeYouEnjoyVoyage": {
-      "kind": "text",
-      "text": "We hope you enjoy your voyage on\\nour ferry."
     },
     "SSTidalCorridor_EventScript_DepartLilycoveForSlateport": {
       "kind": "script",

@@ -1168,7 +1168,7 @@ pruebas y documentación.
   las páginas de nombres, los Pokémon capturados y "THE END") y vuelta al título. El Salón de la Fama del PC de los
   Centros Pokémon (los equipos guardados, con el efecto de encender la pantalla). Partidas `22b-pokemon-league`,
   `22c-hall-of-fame` y `22d-hall-of-fame-pc`.
-- **Tanda 3 (los Regi y el braille, programada; falta probarla en el navegador)**: el texto en braille con su fuente y su
+- **Tanda 3 (los Regi y el braille, hecha y probada)**: el texto en braille con su fuente y su
   ventana, los puzles de Excavar, Golpe Roca y Destello de la Cámara Sellada, las Ruinas del Desierto y la Tumba Antigua,
   la vuelta de Regice, Wailord y Relicanth en la sala interior con sus temblores y el combate de los Regi con su música.
   Partidas `22e-sealed-chamber-outer` a `22i-ancient-tomb`.

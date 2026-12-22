@@ -1,4 +1,4 @@
-import { text as tr } from '@pokejs/core';
+import { rawText, text as tr } from '@pokejs/core';
 import { measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { BLACK, ScreenFade } from './screenFx';
@@ -31,7 +31,11 @@ export const runDiploma = async (ctx: MenuContext, view: { readonly playerName: 
   bg.setX(view.national ? -diploma.nationalX : 0);
   root.add(bg);
   // DisplayDiplomaText: gText_PokedexDiploma con el nombre y NACIONAL / HOENN, desde (0, 1) de la ventana (40, 16).
-  const text = tr('gText_PokedexDiploma', { PLAYER: view.playerName, STR_VAR_1: tr(view.national ? 'gText_DexNational' : 'gText_DexHoenn') });
+  // rawText: con sus códigos de color y posición (text() los quita).
+  const text = (rawText('gText_PokedexDiploma') ?? '')
+    .replace(/\{PLAYER\}/g, view.playerName)
+    .replace(/\{STR_VAR_1\}/g, tr(view.national ? 'gText_DexNational' : 'gText_DexHoenn'))
+    .replace(/\\n/g, '\n');
   const ox = 40;
   let y = 17;
   for (const line of text.split('\n')) {
