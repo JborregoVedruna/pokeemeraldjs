@@ -27,7 +27,7 @@ export const SPECIAL_ACTIONS = [
   'daycare.selected_mon_name', 'egg.hatch',
   // ---- televisión
   'tv.player_house_news', 'tv.parent_string', 'tv.screen_off', 'tv.screen_on', 'tv.random_show', 'tv.show', 'tv.news',
-  'tv.trainer_search_show', 'tv.reporters_on_air',
+  'tv.trainer_search_show', 'tv.reporters_on_air', 'tv.lotto_winner',
   // ---- bayas, polvo de bayas
   'berry.data', 'berry.name', 'berry.count', 'berry.choose', 'berry.plant', 'berry.pick', 'berry.remove', 'berry.water',
   'berry.water_anim', 'berry.has_any', 'berry.can_water',

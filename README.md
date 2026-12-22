@@ -1184,7 +1184,8 @@ pruebas y documentación.
   sprites y la lógica de `field_weather_effect.c` (extractor `weather`).
 - **Noticias y brotes (tanda 6):** las noticias Pokémon con sus días especiales (rebajas de Slateport, día de servicio
   del Casino) y los brotes masivos que anuncia la tele (partidas `22s` y `22t`).
-- **Falta** (apuntado en CLAUDE.md): las tandas 6–7; el sonido de la lluvia (FASE 25) y las tablas de color exactas con un shader (FASE 26); rendirse en los combates de instalación va a la FASE 23; las transiciones de entrada al combate (`battle_transition.c`)
+- **Falta** (apuntado en CLAUDE.md): la tanda 7; los programas de TV que solo salen con otros jugadores o por la mezcla
+  de registros van a la FASE MULTIJUGADOR; el sonido de la lluvia (FASE 25) y las tablas de color exactas con un shader (FASE 26); rendirse en los combates de instalación va a la FASE 23; las transiciones de entrada al combate (`battle_transition.c`)
   van a la FASE 26; las
   animaciones de frente de los Pokémon (`pokemon_animation.c`), que no hay en ninguna pantalla, van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
   Origen) van con el Regalo Misterioso (FASE MULTIJUGADOR).

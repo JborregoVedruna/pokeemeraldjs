@@ -395,6 +395,17 @@ export class TvService {
       }
       case 'tv.reporters_on_air':
         return result(player.data.interviewers?.onAir ? 1 : 0);
+      case 'tv.lotto_winner': {
+        // TryPutLotteryWinnerReportOnAir: el premio (4 - VAR_0x8004: 0 el gordo…) y el objeto (VAR_0x8005). Como en el
+        // original, no sale en antena hasta pasar por la mezcla de registros (FASE MULTIJUGADOR).
+        if (this.shows(player).some((s) => s.kind === 'lotto_winner')) return none;
+        const scripts = await this.repository.getScripts().catch(() => null);
+        const itemNumber = temps['VAR_0x8005'] ?? 0;
+        const item = Object.entries(scripts?.constants ?? {}).find(([k, v]) => k.startsWith('ITEM_') && v === itemNumber)?.[0] ?? '';
+        const show: TvShow = { kind: 'lotto_winner', active: false, data: { playerName: player.data.name, whichPrize: 4 - (temps['VAR_0x8004'] ?? 0), item: item.replace(/^ITEM_/, '').toLowerCase() } };
+        this.session.player = player.with({ tv: { ...player.data.tv, shows: addTvShow(this.shows(player), show) } });
+        return none;
+      }
       default:
         return none;
     }

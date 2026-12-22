@@ -214,6 +214,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   DoPokeNews: 'tv.news',
   DoTVShowInSearchOfTrainers: 'tv.trainer_search_show',
   IsGabbyAndTyShowOnTheAir: 'tv.reporters_on_air',
+  TryPutLotteryWinnerReportOnAir: 'tv.lotto_winner',
   ObjectEventInteractionGetBerryTreeData: 'berry.data',
   ObjectEventInteractionGetBerryName: 'berry.name',
   ObjectEventInteractionGetBerryCountString: 'berry.count',

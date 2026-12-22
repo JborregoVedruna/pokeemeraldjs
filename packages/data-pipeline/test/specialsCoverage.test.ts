@@ -11,11 +11,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 21, por tandas (se van quitando al hacerlas).
   // Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
-  'FASE 22': [
-    // Noticias de la televisión: el ganador de la lotería.
-    'TryPutLotteryWinnerReportOnAir',
-  ],
-  // Vestíbulos del Frente Batalla.
   // Cable, Salón Unión, mezcla de registros y Regalo Misterioso.
   'FASE MULTIJUGADOR': [
     'CloseLink', 'DoCableClubWarp', 'LoadPlayerBag', 'RunUnionRoom', 'Script_ResetUnionRoomTrade', 'SetCableClubWarp',
