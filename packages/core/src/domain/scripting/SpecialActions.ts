@@ -81,6 +81,8 @@ export const SPECIAL_ACTIONS = [
   'diploma.show',
   // ---- los errantes (InitRoamer)
   'roamer.init',
+  // ---- el tiempo anormal (CreateAbnormalWeatherEvent, GetAbnormalWeatherMapNameAndType)
+  'abnormal_weather.create', 'abnormal_weather.map_name_type',
   'lottery.computer_on', 'lottery.computer_off', 'elevator.show_floor', 'elevator.close_window', 'elevator.move',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',

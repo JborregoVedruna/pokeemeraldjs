@@ -625,6 +625,32 @@ export const gameConfigExtractor: Extractor = {
         // el estado 2, hasta 3 fans, y a partir de 20.
         counter: { mask: 0x7f, increments: [2, 1, 2, 1], stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE', state: 2, maxFans: 3, threshold: 20 },
       },
+      // El tiempo anormal (field_specials.c): sAbnormalWeatherMapNumbers (ruta de cada ABNORMAL_WEATHER_* desde 1),
+      // TERRA/MARINE_CAVE_LOCATIONS(_START) de weather.h, más de 999 pasos y dónde se espera a salir (las cuevas Terra y
+      // Marina y el fondo marino de sus rutas, AbnormalWeatherHasExpired).
+      abnormalWeather: (() => {
+        const fs = source.read('src/field_specials.c');
+        const body = /bool32 GetAbnormalWeatherMapNameAndType\(void\)\s*\{([\s\S]*?)\n\}/.exec(fs)?.[1] ?? '';
+        const maps = [...body.matchAll(/MAP_NUM\((MAP_\w+)\)/g)].map((m) => mapFolders.get(m[1] ?? '') ?? '');
+        const w = source.read('include/constants/weather.h');
+        const num = (name: string, fallback: number): number => Number(new RegExp(String.raw`#define ${name}\s+(\d+)\b`).exec(w)?.[1] ?? fallback);
+        const expired = /bool8 AbnormalWeatherHasExpired\(void\)\s*\{([\s\S]*?)\n\}/.exec(fs)?.[1] ?? '';
+        const keepMaps = [...expired.matchAll(/case MAP_NUM\((MAP_\w+)\):/g)].map((m) => mapFolders.get(m[1] ?? '') ?? '').filter(Boolean);
+        return {
+          maps,
+          marineStart: num('MARINE_CAVE_LOCATIONS_START', 9),
+          terraCount: num('TERRA_CAVE_LOCATIONS', 8),
+          marineCount: num('MARINE_CAVE_LOCATIONS', 8),
+          locationVar: 'VAR_ABNORMAL_WEATHER_LOCATION',
+          stepVar: 'VAR_ABNORMAL_WEATHER_STEP_COUNTER',
+          shouldEndVar: 'VAR_SHOULD_END_ABNORMAL_WEATHER',
+          defeatedKyogreFlag: 'FLAG_DEFEATED_KYOGRE',
+          defeatedGroudonFlag: 'FLAG_DEFEATED_GROUDON',
+          maxSteps: 999,
+          keepMaps,
+          endScript: 'AbnormalWeather_EventScript_EndEventAndCleanup_1',
+        };
+      })(),
       // Los errantes (roamer.c): InitRoamer (Latias si VAR_0x8004 = 0, Latios si no, nivel 40), sRoamerLocations (los
       // juegos de rutas; MAP_UNDEFINED son huecos), 1/4 de salir en un encuentro, 1/16 de saltar a otro juego y ROAMER_COUNT.
       roamers: (() => {

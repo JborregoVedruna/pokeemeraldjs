@@ -390,6 +390,25 @@ export interface GameConfig {
     /** TryGainNewFanFromCounter: el contador (bits bajos), lo que suma cada suceso (VAR_0x8004) y el estado del club en que se ganan fans. */
     readonly counter?: { readonly mask: number; readonly increments: readonly number[]; readonly stateVar: string; readonly state: number; readonly maxFans: number; readonly threshold: number };
   };
+  /**
+   * El tiempo anormal (field_specials.c): la ruta de cada ABNORMAL_WEATHER_* (1…), desde cuál es de Kyogre (cueva
+   * Marina), las variables, las flags de Kyogre y Groudon derrotados, cuántos pasos dura, dónde no se acaba (dentro de
+   * las cuevas y bajo el agua) y el script que lo termina.
+   */
+  readonly abnormalWeather?: {
+    readonly maps: readonly string[];
+    readonly marineStart: number;
+    readonly terraCount: number;
+    readonly marineCount: number;
+    readonly locationVar: string;
+    readonly stepVar: string;
+    readonly shouldEndVar: string;
+    readonly defeatedKyogreFlag: string;
+    readonly defeatedGroudonFlag: string;
+    readonly maxSteps: number;
+    readonly keepMaps: readonly string[];
+    readonly endScript: string;
+  };
   /** Pokémon errantes (roamer.c). */
   readonly roamers?: import('../world/Roamer').RoamersConfig;
   /**

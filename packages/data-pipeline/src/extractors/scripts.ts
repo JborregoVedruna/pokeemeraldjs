@@ -125,6 +125,7 @@ export const scriptsExtractor: Extractor = {
         secretBases?: { scripts: { checkEntrance: string; enter: string; pcCancel?: string; useSecretPower: Record<string, string> } };
         safari?: { scripts: Record<string, string> };
         cruise?: { reachedScript?: string };
+        abnormalWeather?: { endScript?: string };
         specials?: { continueAt?: Record<string, string> };
       } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
@@ -138,6 +139,7 @@ export const scriptsExtractor: Extractor = {
       for (const label of Object.values(config.safari?.scripts ?? {})) roots.add(label);
       // Los que lanza el motor desde C: la llegada del S.S. Tidal, la apertura de Regice y la vuelta al menú del PC.
       if (config.cruise?.reachedScript) roots.add(config.cruise.reachedScript);
+      if (config.abnormalWeather?.endScript) roots.add(config.abnormalWeather.endScript);
       for (const p of config.field?.lapPuzzles ?? []) roots.add(p.script);
       for (const label of Object.values(config.specials?.continueAt ?? {})) roots.add(label);
     }

@@ -701,6 +701,31 @@ export class ScriptRunner {
       case 'cruise.porthole':
         if (!silent) await this.porthole();
         return run;
+      case 'abnormal_weather.create': {
+        // CreateAbnormalWeatherEvent: Terra si se derrotó a Kyogre, Marina si a Groudon; si no, al azar.
+        const aw = config.abnormalWeather;
+        if (!aw) return run;
+        let player = this.session.requirePlayer().setVar(aw.stepVar, 0);
+        const r = this.random.nextInt(0x10000);
+        const terra = (): number => (this.random.nextInt(0x10000) % aw.terraCount) + 1;
+        const marine = (): number => (this.random.nextInt(0x10000) % aw.marineCount) + aw.marineStart;
+        const location = player.hasFlag(aw.defeatedKyogreFlag) ? (r % aw.terraCount) + 1
+          : player.hasFlag(aw.defeatedGroudonFlag) ? (r % aw.marineCount) + aw.marineStart
+            : (r & 1) === 0 ? terra() : marine();
+        player = player.setVar(aw.locationVar, location);
+        this.session.player = player;
+        return run;
+      }
+      case 'abnormal_weather.map_name_type': {
+        // GetAbnormalWeatherMapNameAndType: el nombre de la ruta en STR_VAR_1; 1 si es de Kyogre.
+        const aw = config.abnormalWeather;
+        if (!aw) return run;
+        const location = this.session.requirePlayer().getVar(aw.locationVar);
+        const mapId = aw.maps[location - 1];
+        const name = mapId ? (await this.repository.getMap(mapId as MapId).catch(() => null))?.data.regionName ?? '' : '';
+        const engine = await this.engineReady();
+        return engine.patch(run, { strVars: { 0: name }, temps: { [resultVar ?? 'VAR_RESULT']: location >= aw.marineStart ? 1 : 0 } });
+      }
       case 'roamer.init':
         // InitRoamer: VAR_0x8004 es lo elegido en la tele (0 rojo, 1 azul).
         await this.roamers?.init(run.temps['VAR_0x8004'] ?? this.session.requirePlayer().getVar('VAR_0x8004'));
@@ -983,6 +1008,26 @@ export class ScriptRunner {
         await this.checkFrameScripts();
         return;
       }
+    }
+    // AbnormalWeatherHasExpired: a los 1000 pasos se acaba; dentro de las cuevas o bajo el agua, al salir (marca para
+    // terminarlo); en su ruta, ahora con su script; en otro sitio, sin más.
+    const aw = (await this.gameConfig()).abnormalWeather;
+    const walker2 = this.session.requirePlayer();
+    if (aw && walker2.getVar(aw.locationVar) !== 0) {
+      const steps = walker2.getVar(aw.stepVar) + 1;
+      if (steps > aw.maxSteps) {
+        let p = walker2.setVar(aw.stepVar, 0);
+        const here = String(p.mapId);
+        const location = p.getVar(aw.locationVar);
+        if (aw.keepMaps.includes(here)) p = p.setVar(aw.shouldEndVar, 1);
+        else if (aw.maps[location - 1] === here) {
+          this.session.player = p;
+          await this.run(aw.endScript);
+          await this.checkFrameScripts();
+          return;
+        } else p = p.setVar(aw.locationVar, 0);
+        this.session.player = p;
+      } else this.session.player = walker2.setVar(aw.stepVar, steps);
     }
     // ShouldDoBrailleRegicePuzzle (TryStartStepCountScript): cada paso cuenta para la vuelta; al completarla, su script.
     for (const puzzle of (await this.gameConfig()).field.lapPuzzles ?? []) {

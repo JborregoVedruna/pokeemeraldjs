@@ -3901,6 +3901,47 @@
       "threshold": 20
     }
   },
+  "abnormalWeather": {
+    "maps": [
+      "Route114",
+      "Route114",
+      "Route115",
+      "Route115",
+      "Route116",
+      "Route116",
+      "Route118",
+      "Route118",
+      "Route105",
+      "Route105",
+      "Route125",
+      "Route125",
+      "Route127",
+      "Route127",
+      "Route129",
+      "Route129"
+    ],
+    "marineStart": 9,
+    "terraCount": 8,
+    "marineCount": 8,
+    "locationVar": "VAR_ABNORMAL_WEATHER_LOCATION",
+    "stepVar": "VAR_ABNORMAL_WEATHER_STEP_COUNTER",
+    "shouldEndVar": "VAR_SHOULD_END_ABNORMAL_WEATHER",
+    "defeatedKyogreFlag": "FLAG_DEFEATED_KYOGRE",
+    "defeatedGroudonFlag": "FLAG_DEFEATED_GROUDON",
+    "maxSteps": 999,
+    "keepMaps": [
+      "Underwater_MarineCave",
+      "MarineCave_Entrance",
+      "MarineCave_End",
+      "TerraCave_Entrance",
+      "TerraCave_End",
+      "Underwater_Route127",
+      "Underwater_Route129",
+      "Underwater_Route105",
+      "Underwater_Route125"
+    ],
+    "endScript": "AbnormalWeather_EventScript_EndEventAndCleanup_1"
+  },
   "roamers": {
     "species": [
       "latias",
@@ -5157,6 +5198,8 @@
       "LookThroughPorthole": "cruise.porthole",
       "Special_ShowDiploma": "diploma.show",
       "InitRoamer": "roamer.init",
+      "CreateAbnormalWeatherEvent": "abnormal_weather.create",
+      "GetAbnormalWeatherMapNameAndType": "abnormal_weather.map_name_type",
       "InterviewBefore": "tv.interview_before",
       "EnterSafariMode": "safari.enter",
       "ExitSafariMode": "safari.exit",

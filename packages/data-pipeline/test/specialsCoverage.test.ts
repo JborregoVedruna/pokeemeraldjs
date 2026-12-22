@@ -12,7 +12,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 21, por tandas (se van quitando al hacerlas).
   // Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
-    'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',
     // Noticias de la televisión: el ganador de la lotería.
     'TryPutLotteryWinnerReportOnAir',
     // La Colina Entrenador.
