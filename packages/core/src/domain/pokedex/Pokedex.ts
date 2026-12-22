@@ -12,6 +12,8 @@ export interface PokedexSummary {
   readonly national: PokedexCount;
   /** Capturados todos los de la regional que cuentan (sin singulares): HasAllHoennMons. */
   readonly regionalComplete: boolean;
+  /** HasAllMons (pokedex.c): capturados todos los de la nacional menos los singulares. */
+  readonly nationalComplete: boolean;
   /** Capturados de la regional que cuentan para la valoración del profesor. */
   readonly ratingCaught: number;
 }
@@ -31,7 +33,9 @@ export const pokedexSummary = (player: PlayerState, species: Iterable<Species>, 
     const s = byId.get(id);
     return s?.regionalDex !== undefined && !s.mythical;
   }).length;
+  const national = [...byId.values()].filter((s) => !s.baseSpecies && s.nationalDex > 0 && !s.mythical);
   return {
+    nationalComplete: national.length > 0 && national.every((s) => caught.has(s.id as string)),
     regional: { seen: regional(seen), caught: regional(caught) },
     national: { seen: seen.size, caught: caught.size },
     regionalComplete: ratingMax > 0 && ratingCaught >= ratingMax,

@@ -173,6 +173,10 @@ export class PhaserRenderer implements IRendererPort {
     return this.overworld()?.closeBraille() ?? Promise.resolve();
   }
 
+  async showDiploma(view: { readonly playerName: string; readonly national: boolean }): Promise<void> {
+    await openMenu(this.game, { kind: 'diploma', view });
+  }
+
   async showHallOfFamePC(view: HallOfFamePcView): Promise<void> {
     await openMenu(this.game, { kind: 'hallOfFamePC', view });
   }

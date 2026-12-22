@@ -4,6 +4,7 @@ import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor'
 import { writeBinary, writeJson } from '../lib/io';
 import { loadPalette, pngPalette, spriteRgba } from '../lib/gbaGraphics';
 import { decodeIndexed, encodeRgba } from '../lib/png';
+import { composeBg, readTiles } from '../lib/introMovie';
 
 /** Las filas de un `static const s16 nombre[][4] = { {a, b, c, d}, ... };` de C. */
 const positions = (source: string, name: string): number[][] => {
@@ -72,6 +73,19 @@ export const hallOfFameExtractor: Extractor = {
     writeBinary(confettiOut, encodeRgba(confetti.width, confetti.height, confetti.rgba));
     outputs.push(confettiOut);
 
+    // El diploma (diploma.c): el mapa de 64×32 casillas con las paletas nacional (0) y de Hoenn (1); a la izquierda el
+    // de Hoenn y a la derecha el nacional (BG1HOFS = 0 o DISPLAY_WIDTH + 16).
+    const dg = (p: string): string => join(root, 'graphics/diploma', p);
+    if (existsSync(dg('tiles.png')) && existsSync(dg('tilemap.bin'))) {
+      const img = composeBg({
+        tiles: readTiles(dg('tiles.png'), 4), map: readFileSync(dg('tilemap.bin')),
+        palette: [...loadPalette(dg('national.pal')).slice(0, 16), ...loadPalette(dg('hoenn.pal')).slice(0, 16)], widthTiles: 64, heightTiles: 32, transparent: false,
+      });
+      const out = join(ctx.assetsDir, 'hall_of_fame', 'diploma.png');
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    }
+
     const source = ctx.source.read('src/hall_of_fame.c');
     const full = positions(source, 'sHallOfFame_MonFullTeamPositions');
     const half = positions(source, 'sHallOfFame_MonHalfTeamPositions');
@@ -80,6 +94,7 @@ export const hallOfFameExtractor: Extractor = {
     writeJson(json, {
       bg: 'hall_of_fame/bg.png',
       bg3: 'hall_of_fame/bg3.png',
+      diploma: { image: 'hall_of_fame/diploma.png', nationalX: 256 },
       // Filas de 8 píxeles de BG1 (las bandas): 0–1 y 14–19.
       bands: [[0, 16], [112, 48]],
       confetti: { sheet: 'hall_of_fame/confetti.png', frames: confetti.height / 8 },

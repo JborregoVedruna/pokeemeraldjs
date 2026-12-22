@@ -13,7 +13,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   'FASE 22': [
     'InitRoamer', 'CreateAbnormalWeatherEvent', 'GetAbnormalWeatherMapNameAndType',
-    'Special_ShowDiploma',
     // Noticias de la televisión: el ganador de la lotería.
     'TryPutLotteryWinnerReportOnAir',
     // La Colina Entrenador.

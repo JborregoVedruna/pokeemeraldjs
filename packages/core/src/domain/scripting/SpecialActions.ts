@@ -77,6 +77,8 @@ export const SPECIAL_ACTIONS = [
   'puzzle.lap_step',
   // ---- el S.S. Tidal (SetSSTidalFlag, ResetSSTidalFlag, LookThroughPorthole)
   'cruise.start', 'cruise.end', 'cruise.porthole',
+  // ---- el diploma de la Pokédex (Special_ShowDiploma)
+  'diploma.show',
   'lottery.computer_on', 'lottery.computer_off', 'elevator.show_floor', 'elevator.close_window', 'elevator.move',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',

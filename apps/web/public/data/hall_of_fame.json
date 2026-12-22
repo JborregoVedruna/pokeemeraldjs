@@ -1,6 +1,10 @@
 {
   "bg": "hall_of_fame/bg.png",
   "bg3": "hall_of_fame/bg3.png",
+  "diploma": {
+    "image": "hall_of_fame/diploma.png",
+    "nationalX": 256
+  },
   "bands": [
     [
       0,

@@ -77,5 +77,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `22g-desert-ruins` | Ruinas del Desierto, en la casilla donde se usa Golpe Roca (Regirock). | — |
 | `22h-island-cave` | Cueva Isla, delante del braille (la vuelta de Regice). | — |
 | `22i-ancient-tomb` | Tumba Antigua, en la casilla donde se usa Destello (Registeel). | — |
+| `22j-diploma` | Motel de Lilycove (2F), delante del diseñador del juego, con la Pokédex de Hoenn completa (el diploma). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

@@ -692,6 +692,14 @@ export class ScriptRunner {
       case 'cruise.porthole':
         if (!silent) await this.porthole();
         return run;
+      case 'diploma.show': {
+        // Special_ShowDiploma (diploma.c): el nacional si se han capturado todos (HasAllMons); si no, el de Hoenn.
+        if (silent || !this.presenter.showDiploma) return run;
+        const player = this.session.requirePlayer();
+        const dex = pokedexSummary(player, await this.allSpecies(), config.regionalDexSize);
+        await this.presenter.showDiploma({ playerName: player.data.name, national: dex.nationalComplete });
+        return run;
+      }
       case 'hall_of_fame.pc': {
         // AccessHallOfFamePC (hof_pc.c, CB2_DoHallOfFamePC): los equipos guardados, del más reciente al más antiguo.
         if (silent || !this.presenter.showHallOfFamePC) return run;

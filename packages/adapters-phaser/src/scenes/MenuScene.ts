@@ -30,6 +30,7 @@ import { runRayquazaScene } from '../menus/RayquazaScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 import { runHallOfFame, runHallOfFamePC } from '../menus/HallOfFameScreen';
 import { runCredits } from '../menus/CreditsScreen';
+import { runDiploma } from '../menus/DiplomaScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -73,7 +74,9 @@ export type MenuRequest =
   /** Los créditos (credits.c). */
   | { readonly kind: 'credits'; readonly view: CreditsView }
   /** El Salón de la Fama del PC. */
-  | { readonly kind: 'hallOfFamePC'; readonly view: HallOfFamePcView };
+  | { readonly kind: 'hallOfFamePC'; readonly view: HallOfFamePcView }
+  /** El diploma de la Pokédex. */
+  | { readonly kind: 'diploma'; readonly view: { readonly playerName: string; readonly national: boolean } };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -274,6 +277,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'hallOfFamePC':
           await runHallOfFamePC(ctx, this.request.view);
+          break;
+        case 'diploma':
+          await runDiploma(ctx, this.request.view);
           break;
         case 'contestResults':
           await runContestResults(ctx, this.request.controller);

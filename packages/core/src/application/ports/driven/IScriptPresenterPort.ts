@@ -410,6 +410,8 @@ export interface IScriptPresenterPort {
    * viaje); con A, se sale tras el paso en curso.
    */
   porthole?(view: { readonly ship: string; readonly facing: 'left' | 'right'; readonly screen: readonly [number, number] }, step: () => Promise<boolean>): Promise<void>;
+  /** El diploma de la Pokédex (CB2_ShowDiploma): el nacional o el de Hoenn, hasta pulsar A o B. */
+  showDiploma?(view: { readonly playerName: string; readonly national: boolean }): Promise<void>;
   /** closebraillemessage. */
   closeBraille?(): Promise<void>;
   /** El Salón de la Fama del PC (CB2_DoHallOfFamePC): los equipos guardados; se vuelve al menú del PC. */

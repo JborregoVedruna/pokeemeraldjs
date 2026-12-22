@@ -53,6 +53,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   SetSSTidalFlag: 'cruise.start',
   ResetSSTidalFlag: 'cruise.end',
   LookThroughPorthole: 'cruise.porthole',
+  Special_ShowDiploma: 'diploma.show',
   InterviewBefore: 'tv.interview_before',
   EnterSafariMode: 'safari.enter',
   ExitSafariMode: 'safari.exit',
