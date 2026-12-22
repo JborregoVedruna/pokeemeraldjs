@@ -1427,7 +1427,7 @@
   "vars": {
     "starterMon": "VAR_STARTER_MON",
     "pcBoxToSendMon": "VAR_PC_BOX_TO_SEND_MON",
-    "transferredSpecies": "VAR_TEMP_TRANSFERRED_SPECIES"
+    "transferredSpecies": "VAR_TEMP_1"
   },
   "audio": {
     "wildBattle": "mus_vs_wild",
@@ -3947,11 +3947,11 @@
       }
     }
   },
-  "regionalDexSize": 212,
+  "regionalDexSize": 0,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 214,
-    "nationalSize": 1025,
+    "regionalSize": 0,
+    "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {
@@ -4766,7 +4766,163 @@
         ]
       }
     ],
-    "frontierBrainTrainer": "TRAINER_FRONTIER_BRAIN"
+    "frontierBrainTrainer": "TRAINER_FRONTIER_BRAIN",
+    "trainerRanges": [
+      [
+        0,
+        99
+      ],
+      [
+        80,
+        119
+      ],
+      [
+        100,
+        139
+      ],
+      [
+        120,
+        159
+      ],
+      [
+        140,
+        179
+      ],
+      [
+        160,
+        199
+      ],
+      [
+        180,
+        219
+      ],
+      [
+        200,
+        299
+      ]
+    ],
+    "trainerRangesHard": [
+      [
+        100,
+        119
+      ],
+      [
+        120,
+        139
+      ],
+      [
+        140,
+        159
+      ],
+      [
+        160,
+        179
+      ],
+      [
+        180,
+        199
+      ],
+      [
+        200,
+        219
+      ],
+      [
+        220,
+        239
+      ],
+      [
+        200,
+        299
+      ]
+    ],
+    "fixedIvs": [
+      {
+        "upTo": 99,
+        "iv": 3
+      },
+      {
+        "upTo": 119,
+        "iv": 6
+      },
+      {
+        "upTo": 139,
+        "iv": 9
+      },
+      {
+        "upTo": 159,
+        "iv": 12
+      },
+      {
+        "upTo": 179,
+        "iv": 15
+      },
+      {
+        "upTo": 199,
+        "iv": 18
+      },
+      {
+        "upTo": 219,
+        "iv": 21
+      },
+      {
+        "upTo": 9999,
+        "iv": 31
+      }
+    ],
+    "highTierIndex": 849,
+    "minLevelOpen": 60,
+    "towerFunctions": {
+      "init": 0,
+      "getData": 1,
+      "setData": 2,
+      "setOpponent": 3,
+      "setBattleWon": 4,
+      "giveRibbons": 5,
+      "save": 6,
+      "getOpponentIntro": 7,
+      "nop": 8,
+      "nop2": 9,
+      "loadPartners": 10,
+      "partnerMsg": 11,
+      "loadLinkOpponents": 12,
+      "tryCloseLink": 13,
+      "setPartnerGfx": 14,
+      "setInterviewData": 15
+    },
+    "elevatorThresholds": [
+      7,
+      14,
+      21,
+      28,
+      35,
+      49,
+      63,
+      77,
+      91
+    ],
+    "multiPartnerFlag": "FLAG_CHOSEN_MULTI_BATTLE_NPC_PARTNER",
+    "reporter": {
+      "var": "VAR_BRAVO_TRAINER_BATTLE_TOWER_ON",
+      "localId": "LOCALID_TOWER_LOBBY_REPORTER",
+      "flag": "FLAG_HIDE_BATTLE_TOWER_REPORTER",
+      "cancelFlag": "FLAG_CANCEL_BATTLE_ROOM_CHALLENGE"
+    },
+    "facilityIds": {
+      "tower": 0,
+      "dome": 1,
+      "palace": 2,
+      "arena": 3,
+      "factory": 4,
+      "pikeSingle": 5,
+      "pikeDouble": 6,
+      "pyramid": 7,
+      "trainerHill": 8
+    },
+    "towerData": {
+      "winStreak": 1,
+      "winStreakActive": 2,
+      "lvlMode": 3
+    }
   },
   "abnormalWeather": {
     "maps": [
@@ -6231,6 +6387,9 @@
       "UpdateBattlePointsWindow": "frontier.points_window",
       "CloseBattlePointsWindow": "frontier.close_points_window",
       "ChoosePartyForBattleFrontier": "frontier.choose_party",
+      "CallBattleTowerFunc": "tower.call",
+      "BufferBattleTowerElevatorFloors": "tower.elevator_floors",
+      "TryHideBattleTowerReporter": "tower.hide_reporter",
       "OffsetCameraForBattle": "camera.offset_for_battle",
       "ObjectEventInteractionGetBerryTreeData": "berry.data",
       "ObjectEventInteractionGetBerryName": "berry.name",

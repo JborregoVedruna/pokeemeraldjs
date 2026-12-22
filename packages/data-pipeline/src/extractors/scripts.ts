@@ -106,7 +106,7 @@ export const scriptsExtractor: Extractor = {
       // Los mapas que comparten scripts (las bases secretas: shared_scripts_map "SecretBase") usan la tabla de ese.
       const shared = (JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${map}/map.json`)) as { shared_scripts_map?: string }).shared_scripts_map;
       const table = raw.get(`${shared ?? map}_MapScripts`);
-      const ms = table ? parseMapScripts(table, raw) : emptyMapScripts();
+      const ms = table ? parseMapScripts(table, raw, defines, comparisonEnums) : emptyMapScripts();
       mapScripts[map] = ms;
       for (const s of [ms.onTransition, ms.onLoad, ms.onResume, ...ms.onFrame.map((e) => e.script), ...ms.onWarpInto.map((e) => e.script)]) {
         if (s) roots.add(s);
@@ -364,10 +364,18 @@ const splitArgs = (rest: string): string[] => {
   return out;
 };
 
+/** Una variable que es alias de otra (vars.h: VAR_TEMP_CHALLENGE_STATUS = VAR_TEMP_0): la de verdad. */
+const varAlias = (name: string, defines: Defines): string => {
+  const target = defines.get(name);
+  return typeof target === 'string' && /^VAR_\w+$/.test(target) ? target : name;
+};
+
 /** Números y constantes sencillas se resuelven; los símbolos (VAR_, FLAG_, etiquetas…) se mantienen. */
 const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabel>): ScriptArg => {
   if (/^-?(0x[0-9a-fA-F]+|\d+)$/.test(token)) return Number(token);
   if (labels.has(token)) return token;
+  // #define VAR_TEMP_CHALLENGE_STATUS VAR_TEMP_0: el nombre de la variable de verdad (el motor guarda por nombre).
+  if (/^VAR_/.test(token)) return varAlias(token, defines);
   if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_(?!HILL_)|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
   // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
   const alias = defines.get(token);
@@ -523,7 +531,7 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
 const emptyMapScripts = (): MapScripts => ({ onTransition: null, onLoad: null, onResume: null, onFrame: [], onWarpInto: [] });
 
 /** Tabla <Mapa>_MapScripts: map_script MAP_SCRIPT_X, Etiqueta (las *_TABLE apuntan a listas map_script_2). */
-const parseMapScripts = (table: RawLabel, labels: Map<string, RawLabel>): MapScripts => {
+const parseMapScripts = (table: RawLabel, labels: Map<string, RawLabel>, defines: Defines, enums: ReadonlyMap<string, number>): MapScripts => {
   const result = { ...emptyMapScripts(), onFrame: [] as MapScriptTableEntry[], onWarpInto: [] as MapScriptTableEntry[] };
   for (const line of table.lines) {
     const m = /^map_script\s+(MAP_SCRIPT_\w+)\s*,\s*(\w+)/.exec(line);
@@ -533,7 +541,16 @@ const parseMapScripts = (table: RawLabel, labels: Map<string, RawLabel>): MapScr
       (labels.get(target)?.lines ?? [])
         .map((l) => /^map_script_2\s+(\w+)\s*,\s*(\w+)\s*,\s*(\w+)/.exec(l))
         .filter((x): x is RegExpExecArray => !!x)
-        .map((x) => ({ variable: x[1] ?? '', value: Number(x[2]), script: x[3] ?? '' }));
+        // El valor puede ser una constante (CHALLENGE_STATUS_SAVING) y la variable un alias (VAR_TEMP_CHALLENGE_STATUS).
+        .map((x) => {
+          const raw = x[2] ?? '';
+          const variable = varAlias(x[1] ?? '', defines);
+          const script = x[3] ?? '';
+          // TryRunOnFrameMapScript compara con VarGet(valor): si el valor es una variable, su contenido.
+          if (/^VAR_/.test(raw)) return { variable, value: 0, valueVar: varAlias(raw, defines), script };
+          const value = enums.get(raw) ?? resolveArg(raw, defines, labels);
+          return { variable, value: typeof value === 'number' ? value : Number(value), script };
+        });
     switch (kind) {
       case 'MAP_SCRIPT_ON_TRANSITION': result.onTransition = target; break;
       case 'MAP_SCRIPT_ON_LOAD': result.onLoad = target; break;

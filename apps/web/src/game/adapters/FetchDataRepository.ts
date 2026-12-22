@@ -16,6 +16,7 @@ import {
   type MatchCallData,
   type EasyChatData,
   type TrainerHillData,
+  type FrontierData,
   type DecorationData,
   type BerryData,
   type GameConfig,
@@ -97,6 +98,10 @@ export class FetchDataRepository implements IDataRepositoryPort {
   /** La Colina Entrenador (trainer_hill.json). */
   getTrainerHill(): Promise<TrainerHillData> {
     return this.json<TrainerHillData>('trainer_hill.json');
+  }
+  /** El Frente Batalla y las Carpas (frontier.json). */
+  getFrontier(): Promise<FrontierData> {
+    return this.json<FrontierData>('frontier.json');
   }
   getEasyChat(): Promise<EasyChatData> {
     return this.json<EasyChatData>('easy_chat.json');

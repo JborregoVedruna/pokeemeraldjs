@@ -13183,7 +13183,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -13306,7 +13306,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -13383,7 +13383,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -13829,7 +13829,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -13872,7 +13872,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -14009,7 +14009,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -14210,7 +14210,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -14274,7 +14274,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -16364,7 +16364,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -16487,7 +16487,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -16564,7 +16564,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -17002,7 +17002,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -17041,7 +17041,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -17178,7 +17178,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -17386,7 +17386,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -17454,7 +17454,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -19435,7 +19435,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -19552,7 +19552,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -19610,7 +19610,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -19951,7 +19951,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -20280,7 +20280,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -20351,7 +20351,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -26956,7 +26956,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_ID",
+            "VAR_TEMP_E",
             1
           ]
         },
@@ -26983,7 +26983,7 @@
         {
           "op": "copyvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_SELECTION",
+            "VAR_TEMP_D",
             "VAR_RESULT"
           ]
         },
@@ -27219,7 +27219,7 @@
         {
           "op": "goto_if_eq",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_ID",
+            "VAR_TEMP_E",
             0,
             "BattleFrontier_Lounge7_EventScript_ChooseNewLeftTutorMove"
           ]
@@ -27252,7 +27252,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_ID",
+            "VAR_TEMP_E",
             1
           ]
         },
@@ -27279,7 +27279,7 @@
         {
           "op": "copyvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_SELECTION",
+            "VAR_TEMP_D",
             "VAR_RESULT"
           ]
         },
@@ -27660,7 +27660,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_ID",
+            "VAR_TEMP_E",
             0
           ]
         },
@@ -27687,7 +27687,7 @@
         {
           "op": "copyvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_SELECTION",
+            "VAR_TEMP_D",
             "VAR_RESULT"
           ]
         },
@@ -28291,7 +28291,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_ID",
+            "VAR_TEMP_E",
             0
           ]
         },
@@ -28318,7 +28318,7 @@
         {
           "op": "copyvar",
           "args": [
-            "VAR_TEMP_FRONTIER_TUTOR_SELECTION",
+            "VAR_TEMP_D",
             "VAR_RESULT"
           ]
         },
@@ -38149,7 +38149,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -38265,7 +38265,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -38902,7 +38902,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -40651,7 +40651,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -40747,7 +40747,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -41150,7 +41150,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -41246,7 +41246,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -45034,7 +45034,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -45130,7 +45130,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -45361,7 +45361,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -45735,7 +45735,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -46039,7 +46039,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -49932,7 +49932,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_PLAYING_PYRAMID_MUSIC",
+            "VAR_TEMP_E",
             1
           ]
         },
@@ -50006,7 +50006,7 @@
         {
           "op": "switch",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS"
+            "VAR_TEMP_0"
           ]
         },
         {
@@ -51729,7 +51729,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -51905,7 +51905,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -52022,7 +52022,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -52651,7 +52651,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -52901,7 +52901,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -53332,7 +53332,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -53407,7 +53407,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_PLAYING_PYRAMID_MUSIC",
+            "VAR_TEMP_E",
             1
           ]
         },
@@ -53539,7 +53539,7 @@
         {
           "op": "switch",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS"
+            "VAR_TEMP_0"
           ]
         },
         {
@@ -55565,7 +55565,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -60912,7 +60912,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -61082,7 +61082,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -61186,7 +61186,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -61681,7 +61681,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -61928,7 +61928,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -62101,7 +62101,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -63071,7 +63071,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -63221,7 +63221,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -63298,7 +63298,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -63984,7 +63984,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -64399,7 +64399,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -64501,7 +64501,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -64615,7 +64615,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -70566,7 +70566,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -70683,7 +70683,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -70777,7 +70777,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -71444,7 +71444,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -71735,7 +71735,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -71900,7 +71900,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -75847,7 +75847,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -75970,7 +75970,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -76079,7 +76079,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -77147,7 +77147,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -77522,7 +77522,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -77671,7 +77671,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -83322,7 +83322,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -83472,7 +83472,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -83579,7 +83579,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             0
           ]
         },
@@ -84140,7 +84140,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -84428,7 +84428,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -84553,7 +84553,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -84671,7 +84671,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_CHALLENGE_STATUS",
+            "VAR_TEMP_0",
             255
           ]
         },
@@ -124096,7 +124096,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_TRANSFERRED_SPECIES",
+            "VAR_TEMP_1",
             374
           ]
         },
@@ -124261,7 +124261,7 @@
           "op": "bufferspeciesname",
           "args": [
             "STR_VAR_2",
-            "VAR_TEMP_TRANSFERRED_SPECIES"
+            "VAR_TEMP_1"
           ]
         },
         {
@@ -189050,7 +189050,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_TRANSFERRED_SPECIES",
+            "VAR_TEMP_1",
             351
           ]
         },
@@ -270913,7 +270913,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_TRANSFERRED_SPECIES",
+            "VAR_TEMP_1",
             347
           ]
         },
@@ -271175,7 +271175,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_TRANSFERRED_SPECIES",
+            "VAR_TEMP_1",
             345
           ]
         },
@@ -302899,7 +302899,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_TRANSFERRED_SPECIES",
+            "VAR_TEMP_1",
             152
           ]
         },
@@ -303265,7 +303265,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_TRANSFERRED_SPECIES",
+            "VAR_TEMP_1",
             158
           ]
         },
@@ -303542,7 +303542,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_TEMP_TRANSFERRED_SPECIES",
+            "VAR_TEMP_1",
             155
           ]
         },
@@ -318290,84 +318290,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -318384,84 +318384,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -318478,84 +318478,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -318572,84 +318572,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -318666,84 +318666,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -318760,84 +318760,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -318854,84 +318854,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -319229,84 +319229,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -319448,84 +319448,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -319736,7 +319736,8 @@
       "onWarpInto": [
         {
           "variable": "VAR_TEMP_0",
-          "value": null,
+          "value": 0,
+          "valueVar": "VAR_TEMP_0",
           "script": "FortreeCity_Gym_EventScript_InitRotatingGates"
         }
       ]
@@ -319802,84 +319803,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -320131,84 +320132,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -320608,14 +320609,14 @@
       "onFrame": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -320688,84 +320689,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -321099,84 +321100,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -321343,84 +321344,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -321472,84 +321473,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -321573,84 +321574,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -321965,22 +321966,22 @@
         },
         {
           "variable": "VAR_SS_TIDAL_STATE",
-          "value": null,
+          "value": 1,
           "script": "SSTidalCorridor_EventScript_DepartSlateportForLilycove"
         },
         {
           "variable": "VAR_SS_TIDAL_STATE",
-          "value": null,
+          "value": 5,
           "script": "SSTidalCorridor_EventScript_DepartLilycoveForSlateport"
         },
         {
           "variable": "VAR_SS_TIDAL_STATE",
-          "value": null,
+          "value": 9,
           "script": "SSTidalCorridor_EventScript_HalfwayToLilycove"
         },
         {
           "variable": "VAR_SS_TIDAL_STATE",
-          "value": null,
+          "value": 10,
           "script": "SSTidalCorridor_EventScript_ArrivedInSlateport"
         }
       ],
@@ -322179,7 +322180,8 @@
       "onWarpInto": [
         {
           "variable": "VAR_TEMP_0",
-          "value": null,
+          "value": 0,
+          "valueVar": "VAR_TEMP_0",
           "script": "Route110_TrickHousePuzzle6_EventScript_InitPuzzle"
         }
       ]
@@ -322242,28 +322244,28 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattleArenaLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattleArenaLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "BattleFrontier_BattleArenaLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "BattleFrontier_BattleArenaLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "BattleFrontier_BattleArenaLobby_EventScript_LostChallenge"
         }
       ],
@@ -322313,28 +322315,28 @@
       "onResume": "BattleFrontier_BattleDomeLobby_OnResume",
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattleDomeLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattleDomeLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "BattleFrontier_BattleDomeLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "BattleFrontier_BattleDomeLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "BattleFrontier_BattleDomeLobby_EventScript_LostChallenge"
         }
       ],
@@ -322390,28 +322392,28 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattleFactoryLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattleFactoryLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "BattleFrontier_BattleFactoryLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "BattleFrontier_BattleFactoryLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "BattleFrontier_BattleFactoryLobby_EventScript_LostChallenge"
         }
       ],
@@ -322480,28 +322482,28 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattlePalaceLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattlePalaceLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "BattleFrontier_BattlePalaceLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "BattleFrontier_BattlePalaceLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "BattleFrontier_BattlePalaceLobby_EventScript_LostChallenge"
         }
       ],
@@ -322538,23 +322540,23 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattlePikeLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattlePikeLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "BattleFrontier_BattlePikeLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "BattleFrontier_BattlePikeLobby_EventScript_LostChallenge"
         }
       ],
@@ -322634,18 +322636,18 @@
       "onResume": "BattleFrontier_BattlePikeRoom_OnResume",
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattlePikeThreePathRoom_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattlePikeThreePathRoom_EventScript_WarpToLobby"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "BattleFrontier_BattlePikeThreePathRoom_EventScript_ResumeChallenge"
         },
         {
@@ -322678,7 +322680,7 @@
           "script": "BattleFrontier_BattlePyramidFloor_EventScript_UpdateLight"
         },
         {
-          "variable": "VAR_TEMP_PLAYING_PYRAMID_MUSIC",
+          "variable": "VAR_TEMP_E",
           "value": 0,
           "script": "BattleFrontier_BattlePyramidFloor_EventScript_PlayPyramidMusic"
         },
@@ -322696,28 +322698,28 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattlePyramidLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattlePyramidLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "BattleFrontier_BattlePyramidLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "BattleFrontier_BattlePyramidLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "BattleFrontier_BattlePyramidLobby_EventScript_LostChallenge"
         }
       ],
@@ -322735,7 +322737,7 @@
       "onResume": "BattleFrontier_BattlePyramidTop_OnResume",
       "onFrame": [
         {
-          "variable": "VAR_TEMP_PLAYING_PYRAMID_MUSIC",
+          "variable": "VAR_TEMP_E",
           "value": 0,
           "script": "BattleFrontier_BattlePyramidTop_EventScript_PlayPyramidMusic"
         },
@@ -322810,28 +322812,28 @@
       "onResume": "BattleFrontier_BattleTowerLobby_OnResume",
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "BattleFrontier_BattleTowerLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "BattleFrontier_BattleTowerLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "BattleFrontier_BattleTowerLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "BattleFrontier_BattleTowerLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "BattleFrontier_BattleTowerLobby_EventScript_LostChallenge"
         }
       ],
@@ -323015,84 +323017,84 @@
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_ExitTradeCenter"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_ExitRecordCorner"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_ExitUnionRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_ExitLinkRoom"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_ExitMinigameRoom"
         }
       ],
       "onWarpInto": [
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 1,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 2,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 5,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 3,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 4,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 6,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 7,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         },
         {
           "variable": "VAR_CABLE_CLUB_STATE",
-          "value": null,
+          "value": 8,
           "script": "CableClub_EventScript_CheckTurnAttendant"
         }
       ]
@@ -323130,28 +323132,28 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "SlateportCity_BattleTentLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "SlateportCity_BattleTentLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "SlateportCity_BattleTentLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "SlateportCity_BattleTentLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "SlateportCity_BattleTentLobby_EventScript_LostChallenge"
         }
       ],
@@ -323207,28 +323209,28 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "VerdanturfTown_BattleTentLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "VerdanturfTown_BattleTentLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "VerdanturfTown_BattleTentLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "VerdanturfTown_BattleTentLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "VerdanturfTown_BattleTentLobby_EventScript_LostChallenge"
         }
       ],
@@ -323278,28 +323280,28 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
+          "variable": "VAR_TEMP_0",
           "value": 0,
           "script": "FallarborTown_BattleTentLobby_EventScript_GetChallengeStatus"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 1,
           "script": "FallarborTown_BattleTentLobby_EventScript_QuitWithoutSaving"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 2,
           "script": "FallarborTown_BattleTentLobby_EventScript_ResumeChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 3,
           "script": "FallarborTown_BattleTentLobby_EventScript_WonChallenge"
         },
         {
-          "variable": "VAR_TEMP_CHALLENGE_STATUS",
-          "value": null,
+          "variable": "VAR_TEMP_0",
+          "value": 4,
           "script": "FallarborTown_BattleTentLobby_EventScript_LostChallenge"
         }
       ],

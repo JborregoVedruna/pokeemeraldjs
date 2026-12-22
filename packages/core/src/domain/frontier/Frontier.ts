@@ -127,3 +127,87 @@ export const eligibleMons = (
   });
   return out;
 };
+
+/** Un Pokémon del Frente (struct TrainerMon de frontier.json). */
+export interface FrontierMonData {
+  readonly index: number;
+  readonly speciesId: string;
+  readonly heldItemId?: string;
+  readonly moves: readonly string[];
+  readonly evs: Readonly<Record<string, number>>;
+  readonly nature: string;
+  readonly ball: string;
+}
+
+/** Un entrenador del Frente o de una Carpa (frontier.json). */
+export interface FrontierTrainerData {
+  readonly id: string;
+  readonly index: number;
+  readonly trainerClass: string;
+  readonly name: string;
+  readonly gender: 'male' | 'female';
+  readonly sprite: string;
+  readonly graphicsId: string;
+  readonly graphicsNum: number;
+  readonly battleMusic: string;
+  readonly speech: { readonly before: readonly number[]; readonly win: readonly number[]; readonly lose: readonly number[] };
+  readonly monSet: readonly string[];
+}
+
+export interface FrontierRosterData {
+  readonly trainers: readonly FrontierTrainerData[];
+  readonly mons: Readonly<Record<string, FrontierMonData>>;
+}
+
+export interface FrontierData {
+  readonly rosters: Readonly<Record<string, FrontierRosterData>>;
+}
+
+/**
+ * GetRandomScaledFrontierTrainerId: hasta el desafío 7, un entrenador del rango del desafío (el último combate de cada
+ * uno, del rango difícil); después, siempre del último.
+ */
+export const randomScaledTrainer = (config: FrontierConfig, challengeNum: number, battleNum: number, roll: (n: number) => number): number => {
+  const stages = config.stagesPerChallenge ?? 7;
+  const ranges = config.trainerRanges ?? [];
+  const range = challengeNum <= 7
+    ? (battleNum === stages - 1 ? config.trainerRangesHard ?? ranges : ranges)[challengeNum]
+    : ranges[7];
+  const [first = 0, last = 0] = range ?? [0, 0];
+  return first + roll(last - first + 1);
+};
+
+/** GetFrontierTrainerFixedIvs. */
+export const fixedIvFor = (config: FrontierConfig, trainerIndex: number): number =>
+  (config.fixedIvs ?? []).find((t) => trainerIndex <= t.upTo)?.iv ?? 31;
+
+/** GetFrontierEnemyMonLevel: 50, o en el modo abierto el más alto del equipo (al menos 60). */
+export const frontierEnemyLevel = (config: FrontierConfig, lvlMode: number, party: readonly PokemonData[]): number =>
+  lvlMode === 0 ? config.maxLevel50 ?? 50 : Math.max(config.minLevelOpen ?? 60, ...party.filter((m) => !m.isEgg).map((m) => m.level));
+
+/**
+ * FillTrainerParty: Pokémon al azar de su lista hasta tener `count`, sin especies ni objetos repetidos; los de nivel
+ * alto (más allá de FRONTIER_MONS_HIGH_TIER) solo en el modo abierto.
+ */
+export const pickFrontierMons = (
+  config: FrontierConfig,
+  monSet: readonly string[],
+  mons: Readonly<Record<string, FrontierMonData>>,
+  count: number,
+  level: number,
+  roll: (n: number) => number,
+): FrontierMonData[] => {
+  const pool = monSet.map((k) => mons[k]).filter((m): m is FrontierMonData => !!m);
+  const out: FrontierMonData[] = [];
+  const highTier = config.highTierIndex ?? 849;
+  if (pool.length === 0) return out;
+  for (let guard = 0; out.length < count && guard < 10_000; guard++) {
+    const mon = pool[roll(pool.length)];
+    if (!mon) continue;
+    if (level === (config.maxLevel50 ?? 50) && mon.index > highTier) continue;
+    if (out.some((m) => m.speciesId === mon.speciesId)) continue;
+    if (mon.heldItemId && out.some((m) => m.heldItemId === mon.heldItemId)) continue;
+    out.push(mon);
+  }
+  return out;
+};

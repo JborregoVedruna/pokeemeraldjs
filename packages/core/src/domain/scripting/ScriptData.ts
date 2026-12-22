@@ -18,6 +18,8 @@ export interface MapScriptTableEntry {
   readonly variable: string;
   readonly value: number;
   readonly script: string;
+  /** El valor es otra variable (map_script_2 VAR_TEMP_0, VAR_TEMP_0): se compara con su contenido. */
+  readonly valueVar?: string;
 }
 
 /** map_script MAP_SCRIPT_* de cada mapa. */

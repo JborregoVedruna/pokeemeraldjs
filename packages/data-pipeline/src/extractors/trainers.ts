@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { HealLocation, MoveId, Nature, SpeciesId, Trainer, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 import { readFrontierRosters } from '../lib/frontier';
+import { objectEventGfxIds } from '../lib/objectEvents';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
@@ -355,13 +356,17 @@ const frontierData = (
 ): unknown => {
   const { facility, word, sprite } = facilityKit(ctx, picOf);
   const rosters = readFrontierRosters(ctx.source);
+  // OBJ_EVENT_GFX_* por valor (SetBattleFacilityTrainerGfxId pone el número en VAR_OBJ_GFX_ID_n).
+  const gfxIds = objectEventGfxIds(ctx.source.read('include/constants/event_objects.h'));
   const lower = (c: string, prefix: string): string => c.replace(new RegExp(`^${prefix}`), '').toLowerCase();
   const out: Record<string, unknown> = {};
   for (const [name, roster] of Object.entries(rosters)) {
-    const mons = Object.fromEntries(Object.entries(roster.mons).map(([key, m]) => {
+    const mons = Object.fromEntries(Object.entries(roster.mons).map(([key, m], index) => {
       ctx.state.requiredSpecies.add(m.species);
       for (const mv of m.moves) ctx.state.requiredMoves.add(mv);
       return [key, {
+        // El orden en la tabla (FRONTIER_MONS_HIGH_TIER: los de más allá solo en el modo abierto).
+        index,
         speciesId: lower(m.species, 'SPECIES_'),
         ...(m.heldItem !== 'ITEM_NONE' ? { heldItemId: lower(m.heldItem, 'ITEM_') } : {}),
         moves: m.moves.map((mv) => lower(mv, 'MOVE_')),
@@ -370,16 +375,18 @@ const frontierData = (
         ball: lower(m.ball, 'BALL_'),
       }];
     }));
-    const trainers = roster.trainers.map((t) => {
+    const trainers = roster.trainers.map((t, index) => {
       const info = facility.get(t.facilityClass);
       const trainerClass = info?.trainerClass ?? 'TRAINER_CLASS_PKMN_TRAINER_1';
       return {
         id: t.key,
+        index,
         trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
         name: t.name,
         gender: info?.female ? 'female' : 'male',
         sprite: info ? sprite(info.pic) : '',
         graphicsId: info?.gfx ?? 'boy_1',
+        graphicsNum: Math.max(0, gfxIds.indexOf(`OBJ_EVENT_GFX_${(info?.gfx ?? 'boy_1').toUpperCase()}`)),
         battleMusic: BATTLE_MUSIC[trainerClass] ?? 'mus_vs_trainer',
         speech: { before: t.speechBefore.map(word), win: t.speechWin.map(word), lose: t.speechLose.map(word) },
         monSet: t.monSet,

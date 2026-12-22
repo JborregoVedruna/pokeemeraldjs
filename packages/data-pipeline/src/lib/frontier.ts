@@ -85,6 +85,13 @@ const monLists = (text: string): Map<string, string[]> => {
   for (const m of text.matchAll(/#define\s+(\w+)\s*\\\n((?:[^\n]*\\\n)*[^\n]*)/g)) {
     out.set(m[1] ?? '', [...(m[2] ?? '').matchAll(/\b([A-Z][A-Z0-9_]*_MON_\w+)\b/g)].map((x) => x[1] ?? ''));
   }
+  // Las de parámetros (`#define FRONTIER_MONS_X_EXTRA(species1, species2) … FRONTIER_MON_##species1 …`): se guarda
+  // la plantilla (primero los nombres de los parámetros, luego los Pokémon con `$nombre`) y se rellena al usarla.
+  for (const m of text.matchAll(/#define\s+(\w+)\(([^)]*)\)\s*\\\n((?:[^\n]*\\\n)*[^\n]*)/g)) {
+    const params = (m[2] ?? '').split(',').map((x) => x.trim());
+    const body = (m[3] ?? '').replace(/##(\w+)/g, (_, x: string) => (params.includes(x) ? `\${${x}}` : x));
+    out.set(`${m[1] ?? ''}()`, [params.join(','), ...[...body.matchAll(/\b([A-Z][A-Z0-9_]*_MON_[\w${}]+)/g)].map((x) => x[1] ?? '')]);
+  }
   for (const m of text.matchAll(/const\s+u16\s+(\w+)\[\]\s*=\s*\{([^}]*)\}/g)) {
     out.set(m[1] ?? '', [...(m[2] ?? '').matchAll(/\b([A-Z][A-Z0-9_]*_MON_\w+)\b/g)].map((x) => x[1] ?? ''));
   }
@@ -100,8 +107,17 @@ const readTrainers = (text: string, name: string, lists: ReadonlyMap<string, rea
     const o = obj(v);
     const monSetExpr = str(o['monSet']);
     // (const u16[]){FRONTIER_MONS_X} o el nombre de la lista.
-    const refs = [...monSetExpr.matchAll(/\b(\w+)\b/g)].map((m) => m[1] ?? '').filter((t) => lists.has(t) || /_MON_/.test(t));
-    const monSet = refs.flatMap((r) => lists.get(r) ?? [r]);
+    // FRONTIER_MONS_X_EXTRA(METAPOD, KAKUNA): la plantilla con sus argumentos.
+    const calls = [...monSetExpr.matchAll(/\b(\w+)\(([^)]*)\)/g)];
+    const rest = monSetExpr.replace(/\b\w+\([^)]*\)/g, ' ');
+    const refs = [...rest.matchAll(/\b(\w+)\b/g)].map((m) => m[1] ?? '').filter((t) => lists.has(t) || /_MON_/.test(t));
+    const expanded = calls.flatMap((c) => {
+      const [params = '', ...tpl] = lists.get(`${c[1] ?? ''}()`) ?? [];
+      const names = params.split(',');
+      const args = (c[2] ?? '').split(',').map((a) => a.trim());
+      return tpl.map((t) => t.replace(/\$\{(\w+)\}/g, (_, x: string) => args[names.indexOf(x)] ?? x));
+    });
+    const monSet = [...expanded, ...refs.flatMap((r) => lists.get(r) ?? [r])];
     return {
       key,
       name: (/"([^"]*)"/.exec(str(o['trainerName']))?.[1] ?? '').trim(),

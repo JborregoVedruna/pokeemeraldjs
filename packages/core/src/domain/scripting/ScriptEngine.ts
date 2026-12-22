@@ -92,6 +92,8 @@ export type ScriptEffect =
       readonly rematch?: boolean;
       /** Combate de instalación (FacilityTrainerBattle: la Colina Entrenador): sin dinero ni desmayo al perder. */
       readonly facility?: boolean;
+      /** Combate del Frente Batalla: el script sigue también al perder. */
+      readonly frontier?: boolean;
     }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
@@ -221,7 +223,7 @@ export type ScriptEffect =
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
   /** Especiales con animación o azar que hace el runner (ascensor, ordenador de la lotería, perder fans). */
   /** `resultVar`: la variable de `specialvar` (si no, cada acción deja su resultado donde lo deja el original). */
-  | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string }
+  | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string; /** El argumento del comando (dofacilitytrainerbattle). */ readonly arg?: number }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
   /** La dama de Lilycove (lilycove_lady.c). */
@@ -302,7 +304,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle',
+  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -516,7 +518,8 @@ export class ScriptEngine {
     };
     const text = (label: ScriptArg | undefined): string[] => {
       const entry = typeof label === 'string' ? this.data.labels[label] : undefined;
-      const raw = entry?.kind === 'text' ? entry.text : String(label ?? '');
+      // gStringVar4 (msgbox gStringVar4): el texto preparado por un special (la presentación del rival del Frente).
+      const raw = entry?.kind === 'text' ? entry.text : label === 'gStringVar4' ? strVars[3] ?? '' : String(label ?? '');
       return formatScriptText(raw, {
         playerName: player.data.name,
         rivalName: genderedValue(this.config.rivalName, player.data.gender),
@@ -1776,6 +1779,10 @@ export class ScriptEngine {
           // FacilityTrainerBattle: el combate del entrenador de instalación que habla (la Colina Entrenador); lo hace el
           // runner con sus datos. Los de la Pirámide Batalla son de la FASE 23.
           return finish({ kind: 'field_special', action: 'trainer_hill.battle' });
+        case 'dofacilitytrainerbattle':
+          // DoFacilityTrainerBattle: el combate de la instalación con su rival de ahora (TRAINER_BATTLE_PARAM); lo hace el
+          // runner.
+          return finish({ kind: 'field_special', action: 'frontier.facility_battle', arg: value(a0) });
         case 'frontier_get':
           // GetFrontierData: de momento solo FRONTIER_DATA_BATTLE_OUTCOME (gBattleOutcome), lo que mira la Colina
           // Entrenador al volver de un combate; el resto de datos del Frente Batalla son de la FASE 23.

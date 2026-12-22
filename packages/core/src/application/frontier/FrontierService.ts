@@ -206,6 +206,14 @@ export class FrontierService {
     }
   }
 
+  /** LoadPlayerParty: el equipo entero de antes del reto vuelve (lo que cambió en los elegidos se pierde). */
+  restoreParty(): void {
+    const state = this.state();
+    if (!state.savedParty) return;
+    this.session.player = this.session.requirePlayer().with({ party: state.savedParty });
+    this.save({ ...state, savedParty: null });
+  }
+
   /** La especie no puede entrar (para las listas de elegir). */
   async isBanned(speciesId: SpeciesId): Promise<boolean> {
     return (await this.bannedSet()).has(String(speciesId));

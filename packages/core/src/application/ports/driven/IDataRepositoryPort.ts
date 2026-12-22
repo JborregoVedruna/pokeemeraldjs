@@ -57,6 +57,8 @@ export interface IDataRepositoryPort {
   getEasyChat(): Promise<EasyChatData>;
   /** La Colina Entrenador (trainer_hill.json), si el juego la tiene. */
   getTrainerHill?(): Promise<import('../../../domain/trainerhill/TrainerHill').TrainerHillData>;
+  /** El Frente Batalla y las Carpas (frontier.json). */
+  getFrontier?(): Promise<import('../../../domain/frontier/Frontier').FrontierData>;
   /** Adornos de las bases secretas y lo que cabe de cada categoría. */
   getDecorations(): Promise<DecorationData>;
 }

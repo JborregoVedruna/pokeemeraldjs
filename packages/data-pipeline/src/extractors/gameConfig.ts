@@ -188,6 +188,9 @@ export const gameConfigExtractor: Extractor = {
           won: [0, 1].map((i) => `frontier.brain_won_${f}_${i}`),
         };
       });
+      const trainerIndex = new Map([...source.read('include/constants/battle_frontier_trainers.h').matchAll(/#define\s+(FRONTIER_TRAINER_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+      const ranges = (name: string): number[][] => [...(new RegExp(String.raw`${name}\[\]\[2\]\s*=\s*\{([\s\S]*?)\};`).exec(code)?.[1] ?? '').matchAll(/\{\s*(FRONTIER_TRAINER_\w+)\s*,\s*(FRONTIER_TRAINER_\w+)\s*\}/g)]
+        .map((m) => [trainerIndex.get(m[1] ?? '') ?? 0, trainerIndex.get(m[2] ?? '') ?? 0]);
       const flagNames = [...source.read('include/constants/flags.h').matchAll(/#define\s+(FLAG_SYS_(\w+)_(SILVER|GOLD))\s/g)].map((m) => m[1] ?? '');
       return {
         dataIds: Object.fromEntries([...fu.matchAll(/#define\s+FRONTIER_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
@@ -208,6 +211,24 @@ export const gameConfigExtractor: Extractor = {
         bpAwards,
         brains,
         frontierBrainTrainer: 'TRAINER_FRONTIER_BRAIN',
+        // GetRandomScaledFrontierTrainerId (sFrontierTrainerIdRanges / Hard), GetFrontierTrainerFixedIvs,
+        // FRONTIER_MONS_HIGH_TIER y FRONTIER_MIN_LEVEL_OPEN.
+        trainerRanges: ranges('sFrontierTrainerIdRanges'),
+        trainerRangesHard: ranges('sFrontierTrainerIdRangesHard'),
+        fixedIvs: [
+          ...[...(/u8 GetFrontierTrainerFixedIvs[\s\S]*?\n\}/.exec(code)?.[0] ?? '').matchAll(/trainerId <= (FRONTIER_TRAINER_\w+)\)[^\n]*\n\s*fixedIv = (\w+)/g)]
+            .map((m) => ({ upTo: trainerIndex.get(m[1] ?? '') ?? 0, iv: m[2] === 'MAX_PER_STAT_IVS' ? 31 : Number(m[2]) })),
+          { upTo: 9999, iv: 31 },
+        ],
+        highTierIndex: def(source.read('include/constants/battle_frontier_mons.h'), 'FRONTIER_MONS_HIGH_TIER', 849),
+        minLevelOpen: def(bf, 'FRONTIER_MIN_LEVEL_OPEN', 60),
+        towerFunctions: Object.fromEntries([...source.read('include/constants/battle_tower.h').matchAll(/#define\s+BATTLE_TOWER_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        // BufferBattleTowerElevatorFloors (sBattleTowerStreakThresholds) y HideBattleTowerReporter (tv.c).
+        elevatorThresholds: [...(/sBattleTowerStreakThresholds\[\]\s*=\s*\{([^}]*)\}/.exec(source.read('src/field_specials.c'))?.[1] ?? '').matchAll(/\d+/g)].map(Number).filter((n) => n > 0),
+        multiPartnerFlag: 'FLAG_CHOSEN_MULTI_BATTLE_NPC_PARTNER',
+        reporter: { var: 'VAR_BRAVO_TRAINER_BATTLE_TOWER_ON', localId: 'LOCALID_TOWER_LOBBY_REPORTER', flag: 'FLAG_HIDE_BATTLE_TOWER_REPORTER', cancelFlag: 'FLAG_CANCEL_BATTLE_ROOM_CHALLENGE' },
+        facilityIds: Object.fromEntries([...bf.matchAll(/#define\s+FACILITY_BATTLE_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        towerData: Object.fromEntries([...source.read('include/constants/battle_tower.h').matchAll(/#define\s+TOWER_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
       };
     };
     const config: GameConfig = {
@@ -351,7 +372,8 @@ export const gameConfigExtractor: Extractor = {
       starterLevel: 5,
       // BATTLE_TYPE_FIRST_BATTLE (battle_controllers.c): CreateWildMon(SPECIES_ZIGZAGOON, 2).
       starterBattle: { species: 'SPECIES_ZIGZAGOON', level: 2 },
-      vars: { starterMon: 'VAR_STARTER_MON', pcBoxToSendMon: 'VAR_PC_BOX_TO_SEND_MON', transferredSpecies: 'VAR_TEMP_TRANSFERRED_SPECIES' },
+      // transferredSpecies: VAR_TEMP_TRANSFERRED_SPECIES es alias de VAR_TEMP_1 (vars.h) y los scripts se exportan con la de verdad.
+      vars: { starterMon: 'VAR_STARTER_MON', pcBoxToSendMon: 'VAR_PC_BOX_TO_SEND_MON', transferredSpecies: 'VAR_TEMP_1' },
       audio: {
         wildBattle: 'mus_vs_wild',
         // BattleSetup_StartLegendaryBattle (battle_setup.c).

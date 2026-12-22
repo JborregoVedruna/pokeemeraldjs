@@ -54,6 +54,8 @@ import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import type { RoamerService } from '../world/RoamerService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
+import { BattleTowerService } from '../frontier/BattleTowerService';
+import { streakKey } from '../../domain/frontier/Frontier';
 import { MAX_STACK } from '../../domain/items/Inventory';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
@@ -122,6 +124,7 @@ export class ScriptRunner {
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
     this.frontier = new FrontierService(session, repository);
+    this.tower = new BattleTowerService(session, repository, random);
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -299,6 +302,7 @@ export class ScriptRunner {
   trainerHill: TrainerHillService | null = null;
   /** Lo común del Frente Batalla. */
   readonly frontier: FrontierService;
+  readonly tower: BattleTowerService;
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -783,6 +787,70 @@ export class ScriptRunner {
         }
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
       }
+      case 'tower.call': {
+        // CallBattleTowerFunc (battle_tower.c): la función de VAR_0x8004 (BattleTowerService).
+        const frontier = config.frontier;
+        if (!frontier) return run;
+        const engine = await this.engineReady();
+        const out = await this.tower.call(frontier, run.temps);
+        if (out.dynamicWarpHere) {
+          // SetDynamicWarp(0, mapa de ahora, WARP_ID_NONE): volver aquí (al vestíbulo) al acabar.
+          const player = this.session.requirePlayer();
+          this.session.player = player.with({ dynamicWarp: { mapConstant: String(player.mapId), warpId: null, x: player.position.x, y: player.position.y } });
+        }
+        if (out.save && !silent && this.saveGame) {
+          // SaveGameFrontier: se guarda con el equipo entero (LoadPlayerParty) y continuando en el warp dinámico (el
+          // vestíbulo: SetContinueGameWarpStatusToDynamicWarp); después sigue todo como estaba.
+          const now = this.session.requirePlayer();
+          const warp = now.data.dynamicWarp;
+          const full = this.frontier.state().savedParty;
+          let saved = full ? now.with({ party: full }) : now;
+          if (warp && warp.x !== null && warp.y !== null) saved = saved.moveTo(warp.mapConstant as MapId, TilePosition.of(warp.x, warp.y), 'up');
+          this.session.player = saved;
+          try {
+            await this.saveGame();
+          } finally {
+            this.session.player = now;
+          }
+        }
+        return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+      }
+      case 'tower.elevator_floors': {
+        // BufferBattleTowerElevatorFloors: del piso 4 (VAR_0x8005) al de la racha (VAR_0x8006); múltiple sin compañero, del 5 al 4.
+        const frontier = config.frontier;
+        if (!frontier) return run;
+        const engine = await this.engineReady();
+        const player = this.session.requirePlayer();
+        const mode = player.getVar(frontier.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
+        if (mode === frontier.modes?.['multis'] && frontier.multiPartnerFlag && !player.hasFlag(frontier.multiPartnerFlag)) {
+          return engine.patch(run, { temps: { VAR_0x8005: 5, VAR_0x8006: 4 } });
+        }
+        const state = this.frontier.state();
+        const streak = state.streaks[streakKey(frontier, 0, mode, state.lvlMode)] ?? 0;
+        const thresholds = frontier.elevatorThresholds ?? [];
+        const i = thresholds.findIndex((t) => t > streak);
+        return engine.patch(run, { temps: { VAR_0x8005: 4, VAR_0x8006: i >= 0 ? i + 5 : thresholds.length + 3 } });
+      }
+      case 'tower.hide_reporter': {
+        // TryHideBattleTowerReporter: con el reto guardándose o cancelado, se va el reportero (HideBattleTowerReporter).
+        const frontier = config.frontier;
+        const reporter = frontier?.reporter;
+        if (!frontier || !reporter) return run;
+        let player = this.session.requirePlayer();
+        const saving = this.frontier.state().challengeStatus === (frontier.challengeStatus?.['saving'] ?? 1);
+        const cancel = player.hasFlag(reporter.cancelFlag);
+        if (!saving && !cancel) return run;
+        player = player.setVar(reporter.var, 0).setFlag(reporter.flag);
+        if (cancel) player = player.clearFlag(reporter.cancelFlag);
+        this.session.player = player;
+        const localId = this.localIdOf(reporter.localId);
+        const state = localId !== undefined ? this.session.objects.get(localId) : undefined;
+        if (state && localId !== undefined) {
+          state.visible = false;
+          if (!silent) await this.presenter.setObjectVisible(localId, false, { ...state.event, at: { x: state.x, y: state.y }, facing: state.facing });
+        }
+        return run;
+      }
       case 'frontier.get_points': {
         const engine = await this.engineReady();
         return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: this.frontier.battlePoints() } });
@@ -809,6 +877,8 @@ export class ScriptRunner {
         const { count, eligible } = await this.frontier.selection(config.frontier);
         const chosen = await this.presenter.chooseHalfParty(count, { eligible, min: count, distinct: true });
         this.frontier.chosenOrder = chosen ?? [];
+        // CB2_ReturnToFieldContinueScript: el campo vuelve desde negro (el script hizo fadescreen antes).
+        await this.ensureVisible();
         return engine.patch(run, { temps: { VAR_RESULT: chosen && chosen.length > 0 ? 1 : 0 } });
       }
       case 'camera.offset_for_battle':
@@ -1593,13 +1663,14 @@ export class ScriptRunner {
       await this.whiteOut();
       return;
     }
-    // Perder en la Colina: sin desmayo; se vuelve al piso y su ON_RESUME lo lleva a la entrada (frontier_get).
-    if (outcome?.kind === 'lose') this.session.suspendedScript = null;
+    // Perder en la Colina: sin desmayo; se vuelve al piso y su ON_RESUME lo lleva a la entrada (frontier_get). En el
+    // Frente, el script sigue y mira el resultado.
+    if (outcome?.kind === 'lose' && !pending?.frontier) this.session.suspendedScript = null;
     if (pending) {
       // HandleRematchVarsOnBattleEnd: tras la revancha ya no la quiere.
       const rematch = (await this.gameConfig()).rematch;
       if (pending.rematchOf && rematch) this.session.player = clearRematchWant(this.session.requirePlayer(), rematch, pending.rematchOf);
-      if (outcome?.kind === 'win') {
+      if (outcome?.kind === 'win' && !pending.frontier) {
         this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.trainerId));
         if (pending.secondTrainerId) this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.secondTrainerId));
       }
@@ -1670,12 +1741,45 @@ export class ScriptRunner {
 
   /** Un entrenador por su id: los de la Colina Entrenador se hacen al vuelo; los demás, de trainers.json. */
   private async trainerById(id: string): Promise<Trainer | null> {
-    const hill = (await this.gameConfig()).trainerHill;
+    const config = await this.gameConfig();
+    // Los rivales del Frente (frontier.json), con su equipo al azar del tamaño del modo.
+    if (config.frontier && this.tower.opponents.includes(id)) {
+      const built = await this.tower.trainer(config.frontier, id, this.towerPartySize(config.frontier));
+      if (built) return built;
+    }
+    const hill = config.trainerHill;
     if (hill && this.trainerHill) {
       const built = await this.trainerHill.trainer(hill, id);
       if (built) return built;
     }
     return this.repository.getTrainer(TrainerId(id)).catch(() => null);
+  }
+
+  /** FillFrontierTrainerParty: 3 Pokémon en individuales (FRONTIER_PARTY_SIZE), 4 en dobles, 2 en múltiples. */
+  private towerPartySize(frontier: NonNullable<GameConfig['frontier']>): number {
+    const mode = this.session.requirePlayer().getVar(frontier.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
+    const modes = frontier.modes ?? {};
+    const sizes = frontier.partySizes ?? { singles: 3, doubles: 4, multis: 2 };
+    return mode === modes['doubles'] ? sizes.doubles : mode === modes['multis'] || mode === modes['linkMultis'] ? sizes.multis : sizes.singles;
+  }
+
+  /**
+   * DoFacilityTrainerBattle (battle_frontier.c): el combate con el rival de ahora de la instalación (sin presentación:
+   * la dice el script antes); en dobles, combate doble. Su frase al perder es su speechLose.
+   */
+  private async frontierBattle(facility: number): Promise<Extract<ScriptEffect, { kind: 'trainer_battle' }> | null> {
+    const frontier = (await this.gameConfig()).frontier;
+    const id = this.tower.opponents[0];
+    if (!frontier || !id) return null;
+    void facility;
+    const data = await this.tower.trainerData(id);
+    const defeat = data ? await this.tower.speech(data.speech.lose) : '';
+    const mode = this.session.requirePlayer().getVar(frontier.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
+    return {
+      kind: 'trainer_battle', trainer: id, intro: null, defeat: defeat ? formatScriptText(defeat, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] }) : null,
+      after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true,
+      ...(mode === frontier.modes?.['doubles'] ? { double: true } : {}),
+    };
   }
 
   /** El combate de instalación del objeto (la Colina): su presentación y su frase al perder, sin repetirse. */
@@ -2110,6 +2214,7 @@ export class ScriptRunner {
           ...(second ? { secondTrainerId: effect.trainerB } : {}),
           ...(effect.rematch ? { rematchOf: effect.trainer } : {}),
           ...(effect.facility ? { facility: true } : {}),
+          ...(effect.frontier ? { frontier: true } : {}),
         };
         this.session.suspendedScript = run;
         const started = await this.startTrainerBattle(
@@ -2125,11 +2230,13 @@ export class ScriptRunner {
         return { run, pendingMoves: [], messageOpen: false, suspend: true };
       }
       case 'half_party': {
-        if (opts.silent) return same;
         if (effect.action === 'clear') {
+          // LoadPlayerParty: también vuelve el equipo entero que guardó el Frente al reducirlo a los elegidos.
           this.session.halfParty = null;
+          this.frontier.restoreParty();
           return same;
         }
+        if (opts.silent) return same;
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
         await this.ensureVisible();
@@ -2384,6 +2491,11 @@ export class ScriptRunner {
           await Promise.all(pendingMoves);
           await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
           return { run, pendingMoves: [], messageOpen: true };
+        }
+        if (effect.action === 'frontier.facility_battle') {
+          const battle = await this.frontierBattle(effect.arg ?? 0);
+          if (!battle) return same;
+          return this.perform(battle, run, pendingMoves, messageOpen, opts);
         }
         if (effect.action === 'trainer_hill.battle') {
           // FacilityTrainerBattle (BattleSetup_ConfigureFacilityTrainerBattle): el entrenador del objeto que habla; si
@@ -3624,7 +3736,7 @@ export class ScriptRunner {
   }
 
   private firstMatching(table: readonly MapScriptTableEntry[]): MapScriptTableEntry | null {
-    return table.find((e) => this.scriptVar(e.variable) === e.value) ?? null;
+    return table.find((e) => this.scriptVar(e.variable) === (e.valueVar ? this.scriptVar(e.valueVar) : e.value)) ?? null;
   }
 
   /** Una variable como la leen los scripts: las temporales del mapa (VAR_TEMP_*, en scriptTemps) y si no, las del jugador. */
@@ -3744,8 +3856,12 @@ export class ScriptRunner {
     let { x, y } = this.positionOf(target);
     let facing = this.facingOf(target);
     let locked = false;
+    // set_invisible / set_visible: el objeto queda así (también en los scripts silenciosos, como un ON_WARP).
+    let visible: boolean | null = null;
     for (const step of steps) {
-      if (step.kind === 'lock_facing') {
+      if (step.kind === 'visibility') {
+        visible = step.visible;
+      } else if (step.kind === 'lock_facing') {
         locked = step.locked;
       } else if (locked && (step.kind === 'walk' || step.kind === 'jump' || step.kind === 'walk_diag')) {
         // facingDirectionLocked: se mueve sin girarse.
@@ -3778,6 +3894,7 @@ export class ScriptRunner {
         state.x = x;
         state.y = y;
         state.facing = facing;
+        if (visible !== null) state.visible = visible;
       }
     }
   }

@@ -471,6 +471,22 @@ export interface GameConfig {
       readonly won: readonly string[];
     }[];
     readonly frontierBrainTrainer?: string;
+    /** sFrontierTrainerIdRanges / Hard: por desafío, el primer y el último entrenador (por índice). */
+    readonly trainerRanges?: readonly (readonly number[])[];
+    readonly trainerRangesHard?: readonly (readonly number[])[];
+    /** GetFrontierTrainerFixedIvs: hasta qué índice de entrenador, qué IV. */
+    readonly fixedIvs?: readonly { readonly upTo: number; readonly iv: number }[];
+    readonly highTierIndex?: number;
+    readonly minLevelOpen?: number;
+    readonly towerFunctions?: Readonly<Record<string, number>>;
+    readonly towerData?: Readonly<Record<string, number>>;
+    /** BufferBattleTowerElevatorFloors: las rachas que suben de piso. */
+    readonly elevatorThresholds?: readonly number[];
+    readonly multiPartnerFlag?: string;
+    /** HideBattleTowerReporter: la variable del programa, el reportero del vestíbulo y su flag; la de cancelar. */
+    readonly reporter?: { readonly var: string; readonly localId: string; readonly flag: string; readonly cancelFlag: string };
+    /** FACILITY_BATTLE_*: el argumento de dofacilitytrainerbattle. */
+    readonly facilityIds?: Readonly<Record<string, number>>;
   };
   /** Pokémon errantes (roamer.c). */
   readonly roamers?: import('../world/Roamer').RoamersConfig;

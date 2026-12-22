@@ -120,6 +120,8 @@ class PartyView {
   private selected = 0;
   private swapping: number | null = null;
   private party: readonly PokemonData[] = [];
+  /** Ranuras con descripción (CAPAZ, PRIMERO…): sin el marco de PS (blitFunc con hideHP). */
+  private hideHp: readonly boolean[] = [];
 
   /** PARTY_LAYOUT_SINGLE (una caja grande) o PARTY_LAYOUT_DOUBLE (dos, en los combates dobles). */
   /** Botones CONFIRMAR (6) y CANCELAR (7) de PARTY_MENU_TYPE_CHOOSE_HALF, en vez de SALIR. */
@@ -148,6 +150,7 @@ class PartyView {
     const { scene, catalog } = this.ctx;
     this.clear();
     this.party = party;
+    this.hideHp = party.map((_, i) => !!tags[i]);
     const o = this.objects;
     const depth = MENU_DEPTH;
     o.push(scene.add.image(0, 0, IMG('bg')).setOrigin(0).setDepth(depth).setScrollFactor(0));
@@ -241,7 +244,7 @@ class PartyView {
   private boxKey(slot: number, state: BoxState): string {
     const p = this.party[slot];
     const wide = this.isMain(slot) ? 'slot_main' : 'slot_wide';
-    return `${wide}${p?.isEgg ? '_no_hp' : ''}_${state}`;
+    return `${wide}${p?.isEgg || this.hideHp[slot] ? '_no_hp' : ''}_${state}`;
   }
 
   /** Paleta de cada caja según si está elegida, debilitada o en un cambio (LoadPartyBoxPalette). */

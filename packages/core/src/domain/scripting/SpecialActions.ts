@@ -90,6 +90,7 @@ export const SPECIAL_ACTIONS = [
   // ---- el Frente Batalla (CallFrontierUtilFunc)
   'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window',
   'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle',
+  'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'frontier.facility_battle',
   'lottery.computer_on', 'lottery.computer_off', 'elevator.show_floor', 'elevator.close_window', 'elevator.move',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',
