@@ -1174,7 +1174,8 @@ pruebas y documentación.
   Partidas `22e-sealed-chamber-outer` a `22i-ancient-tomb`.
 - **Tanda 4 (post-game, en curso)**: el S.S. Tidal (el menú de destinos del puerto con los billetes, el viaje por
   pasos y el ojo de buey con el barco; probado, partida `22k-ss-tidal`), el diploma de la Pokédex (Hoenn o nacional; partida `22j-diploma`) y Latios o
-  Latias errantes (cambian de ruta, salen en la hierba de su ruta, huyen y guardan sus PS). Sin probar en el navegador.
+  Latias errantes (cambian de ruta, salen en la hierba de su ruta, huyen, guardan sus PS y se ven en el mapa de zonas de
+  la Pokédex). Probado todo en el navegador.
 - **Falta** (apuntado en CLAUDE.md): el resto de la tanda 4 y las tandas 5–7; las transiciones de entrada al combate (`battle_transition.c`)
   van a la FASE 26; las
   animaciones de frente de los Pokémon (`pokemon_animation.c`), que no hay en ninguna pantalla, van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla

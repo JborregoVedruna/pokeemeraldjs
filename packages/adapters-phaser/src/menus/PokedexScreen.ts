@@ -202,7 +202,21 @@ const runEntry = async (ctx: MenuContext, s: Species, number: number, owned: boo
   /** ÁREA: el mapa de Hoenn con las zonas donde aparece, parpadeando (pokedex_area_screen.c). */
   const drawArea = async (): Promise<void> => {
     objects.push(scene.add.rectangle(0, 0, 240, 160, 0x000000).setOrigin(0).setDepth(ENTRY_DEPTH).setScrollFactor(0));
-    const sections = (s.areas ?? []).map((a) => map?.sections[map.aliases[a] ?? a]).filter((x): x is NonNullable<typeof x> => !!x);
+    // Los errantes de esta especie, en la sección del mapa en el que están ahora (pokedex_area_screen.c).
+    const session = ctx.app.session;
+    const roamerMaps = (session.player?.data.roamers ?? [])
+      .map((r, i) => (r.active && r.mon.speciesId === s.id ? session.roamerLocations[i] : null))
+      .filter((m): m is string => !!m);
+    const roamerSections: string[] = [];
+    for (const id of roamerMaps) {
+      const key = `map:${id}`;
+      await ctx.load(() => {
+        if (!scene.cache.json.exists(key)) scene.load.json(key, ctx.asset(`../data/maps/${id}.json`));
+      });
+      const section = (scene.cache.json.get(key) as { regionMapSection?: string } | undefined)?.regionMapSection;
+      if (section) roamerSections.push(section);
+    }
+    const sections = [...(s.areas ?? []), ...roamerSections].map((a) => map?.sections[map.aliases[a] ?? a]).filter((x): x is NonNullable<typeof x> => !!x);
     if (map) {
       const key = textureKey(map.image);
       await ctx.load(() => {
