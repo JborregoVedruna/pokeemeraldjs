@@ -1210,16 +1210,16 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Pruebas en el navegador (2026-12-21)**: intro de RHH, tinte por hora, sombras, ficha, aviso del Repelente, derrota
   de la Gen 4+, Plubio, Cascada y bucear. Arreglados de paso: `compare` de un argumento, el cursor de movimientos (fondo
   oscuro), el resumen del equipo al empezar (barra y bolas del original), el sprite bajo el agua y el compañero de los
-  combates `multi_2_vs_*`. **Falta** probar: Centro Espacial con Máximo, casa de Máximo, Cueva Abisal y algas.
+  combates `multi_2_vs_*`. Probados el 2026-12-22: el Centro Espacial con Máximo, la casa de Máximo (Buceo y Beldum),
+  la Cueva Abisal con Plubio y los encuentros en las algas.
 - **Ruta 115 y Guarida Magma** (huecos de fases anteriores, hechos el 2026-12-21): la ruta al norte de Rustboro y las siete
   salas de la guarida, con la entrada que abre el Emblema Magma y la escena de Maxie y Groudon. Partidas `04e-route115`,
   `18e-jagged-pass-hideout` y `18f-magma-hideout-4f`.
 - **Falta** (apuntado en CLAUDE.md): la Cámara Sellada, las
-  cuevas Terra y Marina, y las baldosas de giro y el suelo de la Casa Trampa (FASE 22); la animación afín de Kyogre en
+  cuevas Terra y Marina, las baldosas de giro y el suelo de la Casa Trampa, y el clima del mapa con los gráficos del
+  original (hoy se aproxima con líneas, puntos y un velo de color) (FASE 22); la animación afín de Kyogre en
   el mapa, las mezclas del GBA de la escena de Rayquaza y el tiempo anormal que alterna con la sequía (FASE 26); el
-  entrenador del e-Reader y los minijuegos del Casino de Mossdeep (FASE MULTIJUGADOR). Sin probar en el navegador (cubierto por tests o por mecanismos ya
-  probados): el combate doble del Centro Espacial con Máximo, la casa de Máximo (Beldum y Buceo), la Cueva Abisal,
-  el combate con Plubio, Cascada y los encuentros en las algas.
+  entrenador del e-Reader y los minijuegos del Casino de Mossdeep (FASE MULTIJUGADOR).
 
 ## Concursos (FASE 20) — hecha
 
