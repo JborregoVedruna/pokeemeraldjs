@@ -109,3 +109,18 @@ describe('compare y goto_if_* de un argumento (la forma antigua)', () => {
     expect(step.run.temps['VAR_RESULT']).toBe(2);
   });
 });
+
+describe('multi_2_vs_2 con el compañero como número', () => {
+  it('PARTNER_STEVEN (1, un #define) se vuelve a su nombre para buscarlo en battle_partners', () => {
+    const DATA = {
+      constants: { PARTNER_NONE: 0, PARTNER_STEVEN: 1 },
+      labels: {
+        Test_Multi: { kind: 'script', commands: [{ op: 'multi_2_vs_2', args: ['TRAINER_MAXIE_MOSSDEEP', 'Text_A', 'TRAINER_TABITHA_MOSSDEEP', 'Text_B', 1] }, { op: 'end', args: [] }] },
+      },
+      texts: { Text_A: ['a'], Text_B: ['b'] },
+    } as unknown as ScriptData;
+    const engine = new ScriptEngine(DATA, TEST_BASE_CONFIG);
+    const step = engine.next(engine.start('Test_Multi', null), { player: player(), speciesName: (s: string) => s });
+    expect(step.effect).toMatchObject({ kind: 'trainer_battle', partner: 'PARTNER_STEVEN', trainerB: 'TRAINER_TABITHA_MOSSDEEP', double: true });
+  });
+});

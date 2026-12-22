@@ -1809,7 +1809,6 @@ export class ScriptRunner {
         return same;
       }
       case 'rotating_tiles':
-      case 'rotating_tiles':
         return this.rotatingTiles(effect, same, opts.silent === true);
       case 'set_metatiles': {
         const map = this.session.requireMap();
