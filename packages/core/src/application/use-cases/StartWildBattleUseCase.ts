@@ -1,3 +1,4 @@
+import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { feederWithinRange, safariFeederNature } from '../../domain/pokeblock/Pokeblock';
 import type { Nature } from '../../domain/pokemon/Nature';
@@ -81,6 +82,11 @@ export class StartWildBattleUseCase {
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.
     this.session.player = markSeen(this.session.requirePlayer(), opponentsSentOut(transition.events)).incrementStat('total_battles').incrementStat('wild_battles');
+    // TryUpdateGymLeaderRematchFromWild: cada `wildEvery` combates salvajes, UpdateGymLeaderRematch.
+    const every = config.rematch?.gymLeaders?.wildEvery ?? 0;
+    if (config.rematch && every > 0 && this.session.requirePlayer().stat('wild_battles') % every === 0) {
+      this.session.player = updateGymLeaderRematch(this.session.requirePlayer(), config.rematch, (n) => this.random.nextInt(n));
+    }
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);
     await this.renderer.updateBattle(state, context);

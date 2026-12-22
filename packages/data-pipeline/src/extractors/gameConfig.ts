@@ -1270,6 +1270,25 @@ const rematchConfig = (source: ExtractContext['source']): NonNullable<GameConfig
       { mapSec: 'MAPSEC_MT_CHIMNEY', flag: 'FLAG_MET_ARCHIE_METEOR_FALLS', unlessFlag: 'FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY' },
     ],
     callChanceAbility: 'lightning_rod',
+    // gym_leader_rematch.c: las dos listas (con Erico tras la Nueva Malvalona: FLAG_WATTSON_REMATCH_AVAILABLE) y sus
+    // máximos (5 y 1); Random() % 100 <= 30; TryUpdateGymLeaderRematchFromWild (60) / FromTrainer (20).
+    gymLeaders: (() => {
+      const gym = source.read('src/gym_leader_rematch.c');
+      const first = (name: string): string => rows.get(name)?.trainers[0] ?? '';
+      const list = (array: string): string[] =>
+        [...(new RegExp(String.raw`${array}\[\]\s*=\s*\{([\s\S]*?)\};`).exec(gym)?.[1] ?? '').matchAll(/(REMATCH_\w+)/g)].map((m) => first(m[1] ?? '')).filter(Boolean);
+      return {
+        gameClearFlag: 'FLAG_SYS_GAME_CLEAR',
+        chance: 30,
+        afterFlag: 'FLAG_WATTSON_REMATCH_AVAILABLE',
+        after: list('GymLeaderRematches_AfterNewMauville'),
+        afterMax: 5,
+        before: list('GymLeaderRematches_BeforeNewMauville'),
+        beforeMax: 1,
+        wildEvery: Number(/GAME_STAT_WILD_BATTLES\)\s*%\s*(\d+)/.exec(table)?.[1] ?? 60),
+        trainerEvery: Number(/GAME_STAT_TRAINER_BATTLES\)\s*%\s*(\d+)/.exec(table)?.[1] ?? 20),
+      };
+    })(),
   };
 };
 

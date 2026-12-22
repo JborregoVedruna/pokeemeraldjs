@@ -81,5 +81,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `22k-ss-tidal` | S.S. Tidal saliendo de Slateport, en el pasillo delante de un ojo de buey (el viaje por pasos y el ojo de buey). | — |
 | `22l-weather-institute` | Instituto Meteorológico (2F) tras terminar el juego, delante del científico (el tiempo anormal: cuevas Terra y Marina). | — |
 | `22m-route114-terra` | Ruta 114 (norte) con la sequía, debajo de la entrada a la Cueva Terra (Groudon). | — |
+| `22n-roxanne-rematch` | Gimnasio de Rustboro tras terminar el juego, delante de Petra, que quiere revancha (combate doble). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

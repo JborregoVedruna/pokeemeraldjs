@@ -1,3 +1,4 @@
+import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { BattleState } from '../../domain/battle/BattleTypes';
@@ -81,6 +82,7 @@ export class StartTrainerBattleUseCase {
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.
     this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events))).incrementStat('total_battles').incrementStat('trainer_battles');
+    await this.tryGymLeaderRematch();
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);
     await this.renderer.updateBattle(state, context);
@@ -123,9 +125,19 @@ export class StartTrainerBattleUseCase {
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events))).incrementStat('total_battles').incrementStat('trainer_battles');
+    await this.tryGymLeaderRematch();
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);
     await this.renderer.updateBattle(state, context);
     return ok(state);
+  }
+
+  /** TryUpdateGymLeaderRematchFromTrainer: cada `trainerEvery` combates de entrenador, UpdateGymLeaderRematch. */
+  private async tryGymLeaderRematch(): Promise<void> {
+    const rematch = (await this.data.getGameConfig().catch(() => null))?.rematch;
+    const player = this.session.requirePlayer();
+    const every = rematch?.gymLeaders?.trainerEvery ?? 0;
+    if (!rematch || every <= 0 || player.stat('trainer_battles') % every !== 0) return;
+    this.session.player = updateGymLeaderRematch(player, rematch, (n) => this.random.nextInt(n));
   }
 }

@@ -18,6 +18,22 @@ export interface RematchConfig {
   readonly stepMax: number;
   /** Probabilidad (de 100, Random() % 100 <= chance - 1) de que un registrado quiera revancha al entrar en su mapa. */
   readonly chancePercent: number;
+  /**
+   * UpdateGymLeaderRematch (gym_leader_rematch.c): tras terminar el juego, cada `wildEvery` combates salvajes o
+   * `trainerEvery` de entrenador, `Random() % 100 <= chance` de que un líder quiera revancha; los de la lista (con
+   * Erico si ya está `afterFlag`) y hasta qué equipo.
+   */
+  readonly gymLeaders?: {
+    readonly gameClearFlag: string;
+    readonly chance: number;
+    readonly afterFlag: string;
+    readonly after: readonly string[];
+    readonly afterMax: number;
+    readonly before: readonly string[];
+    readonly beforeMax: number;
+    readonly wildEvery: number;
+    readonly trainerEvery: number;
+  };
 }
 
 /** Estado de las revanchas en la partida: qué fila quiere revancha (con el índice de su equipo) y el contador. */
@@ -153,4 +169,31 @@ export const shouldRequestBattle = (
   const rand = (((seed.dayCount ^ seed.trendRand) + (seed.trendRand ^ seed.trainerBattles)) ^ otId) >>> 0;
   const n = rand % max;
   return n < count && config.entries[foughtRows[n]?.i ?? -1]?.trainers[0] === firstTrainer;
+};
+
+/**
+ * UpdateGymLeaderRematch + UpdateGymLeaderRematchFromArray: de los líderes que aún no quieren revancha, los que van
+ * por el equipo más bajo (GetRematchIndex: el primero sin vencer); si ese equipo no pasa del máximo, uno de ellos al
+ * azar pasa a quererla.
+ */
+export const updateGymLeaderRematch = (player: PlayerState, config: RematchConfig, roll: (n: number) => number): PlayerState => {
+  const gym = config.gymLeaders;
+  if (!gym || !player.hasFlag(gym.gameClearFlag) || roll(100) > gym.chance) return player;
+  const after = player.hasFlag(gym.afterFlag);
+  const leaders = after ? gym.after : gym.before;
+  const max = after ? gym.afterMax : gym.beforeMax;
+  const state = stateOf(player);
+  const indexOf = (first: string): number => {
+    const trainers = config.entries[rematchRowOfFirst(config, first)]?.trainers ?? [];
+    for (let i = 0; i < 5; i++) if (!fought(player, trainers[i] ?? '')) return i;
+    return 5;
+  };
+  const free = leaders.filter((l) => !state.wants[l]);
+  if (free.length === 0) return player;
+  const lowest = Math.min(5, ...free.map(indexOf));
+  if (lowest > max) return player;
+  const candidates = free.filter((l) => indexOf(l) === lowest);
+  const pick = candidates[roll(candidates.length)];
+  if (!pick || lowest === 0) return player;
+  return withState(player, { ...state, wants: { ...state.wants, [pick]: lowest } });
 };

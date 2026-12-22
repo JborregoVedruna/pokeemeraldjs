@@ -930,7 +930,35 @@
         "unlessFlag": "FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY"
       }
     ],
-    "callChanceAbility": "lightning_rod"
+    "callChanceAbility": "lightning_rod",
+    "gymLeaders": {
+      "gameClearFlag": "FLAG_SYS_GAME_CLEAR",
+      "chance": 30,
+      "afterFlag": "FLAG_WATTSON_REMATCH_AVAILABLE",
+      "after": [
+        "TRAINER_ROXANNE_1",
+        "TRAINER_BRAWLY_1",
+        "TRAINER_WATTSON_1",
+        "TRAINER_FLANNERY_1",
+        "TRAINER_NORMAN_1",
+        "TRAINER_WINONA_1",
+        "TRAINER_TATE_AND_LIZA_1",
+        "TRAINER_JUAN_1"
+      ],
+      "afterMax": 5,
+      "before": [
+        "TRAINER_ROXANNE_1",
+        "TRAINER_BRAWLY_1",
+        "TRAINER_FLANNERY_1",
+        "TRAINER_NORMAN_1",
+        "TRAINER_WINONA_1",
+        "TRAINER_TATE_AND_LIZA_1",
+        "TRAINER_JUAN_1"
+      ],
+      "beforeMax": 1,
+      "wildEvery": 60,
+      "trainerEvery": 20
+    }
   },
   "interviewers": {
     "localIds": {
