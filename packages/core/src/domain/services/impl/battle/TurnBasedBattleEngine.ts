@@ -124,6 +124,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     };
     const draft = new BattleDraft(state);
     if (setup.shiftStyle) draft.setField('shiftStyle', 1);
+    if (setup.roamer) draft.setField('roamer', 1);
     if (setup.safari) {
       // Zona Safari: safariCatchFactor = ratio de captura × 100 / 1275 y safariEscapeFactor = 3.
       const wild = this.catalog.species.get(opponentLeads[0]!.speciesId);
@@ -226,11 +227,15 @@ export class TurnBasedBattleEngine implements BattleEngine {
     this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
     // AI_Safari: el salvaje huye con probabilidad safariEscapeFactor × 5 % y si no, observa.
     const safari = draft.fieldNum('safari') > 0;
+    // AI_Roaming: el errante huye salvo que lo tengan atrapado.
+    const roamer = draft.fieldNum('roamer') > 0;
     const opponentActions = draft.activeRefs('opponent')
       .filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0)
       .map((ref): BattleAction => (safari
         ? this.random.nextInt(100) < draft.fieldNum('safariEscape') * 5 ? { kind: 'run', actor: ref } : { kind: 'safari_watch', actor: ref }
-        : this.ai.chooseAction(draft, ref, this.legalActions(state, ref))));
+        : roamer && !isTrappedIn(state, ref, this.catalog) && !this.moves.abilities.trapsFoe(draft, ref)
+          ? { kind: 'run', actor: ref }
+          : this.ai.chooseAction(draft, ref, this.legalActions(state, ref))));
     const partnerActions = partnered
       ? draft.activeRefs('player').filter((r) => r.slot === 1 && (draft.pokemon(r)?.currentHp ?? 0) > 0).map((ref) => this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))
       : [];
@@ -607,6 +612,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
         return;
       case 'run': {
         // El salvaje de la Zona Safari que huye (AI_Flee); el jugador huye siempre (HandleAction_SafariZoneRun).
+        // El salvaje que huye (el errante, AI_Roaming): "¡El POKéMON salvaje huyó!".
+        if (draft.fieldNum('roamer') > 0 && action.actor.side === 'opponent') {
+          draft.message('STRINGID_WILDPKMNFLED', { buff1: this.moves.nameOf(draft, action.actor) });
+          this.finish(draft, { kind: 'opponent_fled' });
+          return;
+        }
         if (draft.fieldNum('safari') > 0) {
           if (action.actor.side === 'opponent') {
             draft.message('STRINGID_WILDPKMNFLED', { buff1: this.moves.nameOf(draft, action.actor) });

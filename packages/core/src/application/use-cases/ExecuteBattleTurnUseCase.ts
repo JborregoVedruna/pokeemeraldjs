@@ -1,3 +1,4 @@
+import type { RoamerService } from '../world/RoamerService';
 import { removePokeblock, safariPokeblockReaction } from '../../domain/pokeblock/Pokeblock';
 import { text, textPages } from '../../shared/Texts';
 import type { RandomSource } from '../../domain/services/RandomSource';
@@ -33,6 +34,9 @@ export type BattleTurnInput =
 const MAX_MONEY = 999_999;
 
 export class ExecuteBattleTurnUseCase {
+  /** Los errantes (lo pone createGameApplication). */
+  roamers: RoamerService | null = null;
+
   constructor(
     private readonly session: GameSession,
     private readonly engine: BattleEngine,
@@ -322,6 +326,8 @@ export class ExecuteBattleTurnUseCase {
         },
       });
     }
+    // UpdateRoamerHPStatus / SetRoamerInactive (BATTLE_TYPE_ROAMER).
+    this.roamers?.afterBattle(state, outcome ?? null);
     this.session.battle = null;
     this.session.mode = 'overworld';
     await this.renderer.setMode('overworld');

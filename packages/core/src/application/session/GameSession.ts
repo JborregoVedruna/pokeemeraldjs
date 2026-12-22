@@ -42,6 +42,11 @@ export class GameSession {
   playClockStartedAt: number | null = null;
   /** Ranura de la partida cargada o guardada por última vez (donde guarda el Salón de la Fama). */
   saveSlot: string | null = null;
+  /** Dónde está cada errante (sRoamerLocation: no se guarda) y los tres últimos mapas del jugador (sLocationHistory). */
+  roamerLocations: (string | null)[] = [];
+  roamerHistory: string[] = [];
+  /** El errante del combate en curso (gEncounteredRoamerIndex), o null. */
+  roamerBattle: number | null = null;
   /** Bici Carrera: pasos seguidos en la misma dirección (0-2). */
   bikeSpeed = 0;
   /** sCurSecretBaseId: el hueco de base secreta con el que se está tratando (el de delante al usar Poder Secreto). */

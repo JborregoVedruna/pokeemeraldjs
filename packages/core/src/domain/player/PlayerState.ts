@@ -125,6 +125,8 @@ export interface PlayerStateData {
   readonly respawn?: string;
   /** Récords de minijuegos (p. ej. `pokemonJump.jumpsInRow`); los que faltan valen 0. */
   readonly minigameRecords?: Readonly<Record<string, number>>;
+  /** Pokémon errantes (gSaveBlock1Ptr->roamer). */
+  readonly roamers?: readonly import('../world/Roamer').RoamerData[];
   /** Salón de la Fama (hall_of_fame.c): los equipos campeones, del más antiguo al más reciente. */
   readonly hallOfFame?: readonly HallOfFameTeam[];
   /** Salida de Excavar / Cuerda Huida: delante de la última entrada desde el exterior (escapeWarp). */

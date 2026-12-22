@@ -51,6 +51,7 @@ import { isSurfable } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
+import type { RoamerService } from '../world/RoamerService';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -288,6 +289,8 @@ export class ScriptRunner {
   private pendingHealMachine: Promise<void> | null = null;
   /** Guarda la partida en su ranura (lo pone createGameApplication; lo usa el Salón de la Fama). */
   saveGame: (() => Promise<void>) | null = null;
+  /** Los errantes (lo pone createGameApplication). */
+  roamers: RoamerService | null = null;
   private pendingFanfare: Promise<void> | null = null;
   private pendingCry: Promise<void> | null = null;
 
@@ -691,6 +694,10 @@ export class ScriptRunner {
         return run;
       case 'cruise.porthole':
         if (!silent) await this.porthole();
+        return run;
+      case 'roamer.init':
+        // InitRoamer: VAR_0x8004 es lo elegido en la tele (0 rojo, 1 azul).
+        await this.roamers?.init(run.temps['VAR_0x8004'] ?? this.session.requirePlayer().getVar('VAR_0x8004'));
         return run;
       case 'diploma.show': {
         // Special_ShowDiploma (diploma.c): el nacional si se han capturado todos (HasAllMons); si no, el de Hoenn.

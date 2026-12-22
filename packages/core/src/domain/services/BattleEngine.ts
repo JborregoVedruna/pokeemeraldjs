@@ -25,6 +25,8 @@ export interface BattleSetup {
   readonly initialWeather: WeatherState;
   /** Combate de la Zona Safari: las Safari Balls que quedan, la Safari Ball y el nombre del jugador (para los textos). */
   readonly safari?: { readonly balls: number; readonly ball: string; readonly playerName: string };
+  /** BATTLE_TYPE_ROAMER (Latios/Latias errantes): con AI_Roaming, el salvaje huye en su turno salvo que esté atrapado. */
+  readonly roamer?: boolean;
   /** Por defecto true. */
   readonly canEscape?: boolean;
   /** ESTILO DE COMBATE CAMBIO: preguntar si cambiar cuando el rival entrenador va a sacar a otro (individuales). */

@@ -623,6 +623,25 @@ export const gameConfigExtractor: Extractor = {
         // el estado 2, hasta 3 fans, y a partir de 20.
         counter: { mask: 0x7f, increments: [2, 1, 2, 1], stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE', state: 2, maxFans: 3, threshold: 20 },
       },
+      // Los errantes (roamer.c): InitRoamer (Latias si VAR_0x8004 = 0, Latios si no, nivel 40), sRoamerLocations (los
+      // juegos de rutas; MAP_UNDEFINED son huecos), 1/4 de salir en un encuentro, 1/16 de saltar a otro juego y ROAMER_COUNT.
+      roamers: (() => {
+        const src = source.read('src/roamer.c');
+        const body = /sRoamerLocations\[\]\[6\]\s*=\s*\{([\s\S]*?)\n\};/.exec(src)?.[1] ?? '';
+        const locationSets = [...body.matchAll(/\{([^{}]*)\}/g)]
+          .map((m) => [...(m[1] ?? '').matchAll(/MAP_NUM\((MAP_\w+)\)/g)].map((x) => mapFolders.get(x[1] ?? '') ?? '').filter(Boolean))
+          .filter((set) => set.length > 0);
+        const init = /void InitRoamer\(void\)\s*\{([\s\S]*?)\n\}/.exec(src)?.[1] ?? '';
+        const adds = [...init.matchAll(/TryAddRoamer\(SPECIES_(\w+),\s*(\d+)\)/g)];
+        return {
+          species: adds.map((m) => (m[1] ?? '').toLowerCase()),
+          level: Number(adds[0]?.[2] ?? 40),
+          locationSets,
+          encounterOdds: 4,
+          otherSetOdds: 16,
+          max: Number(/#define ROAMER_COUNT (\d+)/.exec(source.read('include/constants/global.h'))?.[1] ?? 1),
+        };
+      })(),
       // El S.S. Tidal (field_specials.c, field_special_scene.c): FLAG_SYS_CRUISE_MODE, VAR_CRUISE_STEP_COUNT hasta
       // SS_TIDAL_MAX_STEPS y SSTidalCorridor_EventScript_ReachedStepCount; el ojo de buey con los tramos de
       // GetSSTidalLocation (y = 20) y el barco en (112, 80) mirando al este al salir de Slateport.

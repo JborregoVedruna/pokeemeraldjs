@@ -22,6 +22,7 @@ export * from './pokeblock/Pokeblock';
 export * from './pokemon/SizeRecord';
 export * from './world/Mirage';
 export * from './world/LapPuzzle';
+export * from './world/Roamer';
 export * from './blender/BerryBlender';
 export * from './contest/ContestEngine';
 export * from './contest/ContestAi';

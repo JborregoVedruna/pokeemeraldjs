@@ -386,6 +386,8 @@ export interface GameConfig {
     /** TryGainNewFanFromCounter: el contador (bits bajos), lo que suma cada suceso (VAR_0x8004) y el estado del club en que se ganan fans. */
     readonly counter?: { readonly mask: number; readonly increments: readonly number[]; readonly stateVar: string; readonly state: number; readonly maxFans: number; readonly threshold: number };
   };
+  /** Pokémon errantes (roamer.c). */
+  readonly roamers?: import('../world/Roamer').RoamersConfig;
   /**
    * El viaje en el S.S. Tidal (field_specials.c, field_special_scene.c): la flag del viaje, los pasos que dura y el
    * script al llegar; el ojo de buey (LookThroughPorthole) con el tramo de ruta de cada estado (GetSSTidalLocation).

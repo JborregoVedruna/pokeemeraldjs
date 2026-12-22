@@ -34,6 +34,7 @@ import { ScriptRunner } from './scripting/ScriptRunner';
 import type { SaveData, SaveSlotSummary } from './ports/driven/ISaveStoragePort';
 import type { PlayerStateData } from '../domain/player/PlayerState';
 import { SaveGameUseCase } from './use-cases/SaveGameUseCase';
+import { RoamerService } from './world/RoamerService';
 import { UpdateWorldUseCase } from './use-cases/UpdateWorldUseCase';
 import { StartTrainerBattleUseCase } from './use-cases/StartTrainerBattleUseCase';
 import { StartWildBattleUseCase } from './use-cases/StartWildBattleUseCase';
@@ -118,12 +119,17 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
   const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, ports.clock);
   scripts.evolution = evolution;
+  // Los errantes (roamer.c): se mueven al cambiar de mapa y se actualizan al acabar su combate.
+  const roamers = new RoamerService(session, ports.data, ports.random, services.pokemonFactory);
+  scripts.roamers = roamers;
+  ports.events.subscribe('map.changed', (e) => void roamers.onMapChanged(String(e.to), e.via));
   scripts.saveGame = async () => {
     if (session.saveSlot) await saveGame.execute(session.saveSlot);
   };
   const battleTurn = new ExecuteBattleTurnUseCase(session, services.battle, ports.data, ports.events, ports.renderer, ports.audio, (outcome) =>
     scripts.afterBattle(outcome), evolution, ports.random,
   );
+  battleTurn.roamers = roamers;
   const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution);
   const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events);
   const newGame = new NewGameUseCase(session, ports.data, services.pokemonFactory, ports.random, ports.events, ports.renderer, ports.clock, scripts);
@@ -177,7 +183,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.matchCallStep())) return ok(undefined);
     // Los entrenadores que te ven tienen prioridad sobre los Pokémon salvajes.
     if (await scripts.checkTrainerSight()) return ok(undefined);
-    if (encounter) return done(await startWildBattle.execute(encounter));
+    if (encounter) {
+      // TryStartRoamerEncounter: en la ruta del errante, a veces es él (con Repelente, solo si su nivel lo deja).
+      const walker = session.requirePlayer();
+      const lead = walker.data.party.find((m) => !m.isEgg && m.currentHp > 0);
+      const roamer = await roamers.tryEncounter(String(walker.mapId), walker.data.repelStepsLeft > 0 && lead ? lead.level : null);
+      if (roamer) return done(await startWildBattle.execute(encounter, { opponent: roamer, roamer: true }));
+      return done(await startWildBattle.execute(encounter));
+    }
     await scripts.checkFrameScripts();
     return continueForced();
   };

@@ -1,3 +1,4 @@
+import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { feederWithinRange, safariFeederNature } from '../../domain/pokeblock/Pokeblock';
 import type { Nature } from '../../domain/pokemon/Nature';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
@@ -27,7 +28,8 @@ export class StartWildBattleUseCase {
     private readonly audio: IAudioPort,
   ) {}
 
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string } = {}): Promise<Result<BattleState>> {
+  /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -56,13 +58,14 @@ export class StartWildBattleUseCase {
       kind: 'wild',
       format: 'single',
       playerParty: player.data.party,
-      opponentParty: [wild.toJSON()],
+      opponentParty: [options.opponent ?? wild.toJSON()],
       opponentTrainer: null,
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       canEscape: options.canEscape ?? true,
       playerTrainerId: player.data.trainerId,
       ...(safari ? { safari } : {}),
+      ...(options.roamer ? { roamer: true } : {}),
     });
     // El motor asigna el id; si no lo hace (stub), generamos uno determinista.
     const state: BattleState = transition.state.id
