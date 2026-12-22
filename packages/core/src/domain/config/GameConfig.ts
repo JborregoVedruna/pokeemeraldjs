@@ -502,6 +502,20 @@ export interface GameConfig {
     readonly screenOff: number;
     readonly mom: string;
     readonly dad: string;
+    /** Los brotes masivos (sPokeOutbreakSpeciesList de mass_outbreak.c). */
+    readonly outbreaks?: readonly import('../tv/TvNews').MassOutbreakData[];
+    /**
+     * Las noticias (PokeNews): cuántos tipos hay (POKENEWS_*), los días de aviso (POKENEWS_COUNTDOWN) y dónde se aplica
+     * cada una (ShouldApplyPokeNewsEffect: el gurú de la energía de Slateport, la azotea de los grandes almacenes).
+     */
+    readonly pokeNews?: {
+      readonly kinds: number;
+      readonly countdown: number;
+      readonly slateport: { readonly kind: number; readonly mapId: string; readonly localIdName: string };
+      readonly lilycove: { readonly kind: number; readonly mapId: string };
+      readonly gameCorner: number;
+      readonly gameClearFlag: string;
+    };
   };
   /** Pokérus: contagio tras los combates y cepas. */
   readonly pokerus: PokerusRules;

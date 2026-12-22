@@ -190,6 +190,12 @@ const nameRaterShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): 
   ].filter((p) => p.label);
 };
 
+/** Noticias del brote masivo (DoTVShowPokemonNewsMassOutbreak): la ruta y la especie. */
+const massOutbreakShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): TvShowPage[] => {
+  const label = ctx.groups['sTVMassOutbreakTextGroup']?.[0] ?? '';
+  return label ? [{ label, strVars: [String(show.data['mapName'] ?? ''), ctx.speciesName(String(show.data['species'] ?? '')), ''] }] : [];
+};
+
 /** Programas que sabe emitir el motor: tipo -> páginas del guion. Cada fase añade los suyos. */
 export const TV_SHOW_SCRIPTS: Record<string, (show: TvShow, player: PlayerState, ctx: TvShowContext) => readonly TvShowPage[]> = {
   name_rater_show: nameRaterShow,
@@ -198,6 +204,7 @@ export const TV_SHOW_SCRIPTS: Record<string, (show: TvShow, player: PlayerState,
   pkmn_fan_club_opinions: fanClubOpinionsShow,
   lilycove_contest_lady: contestLadyShow,
   bravo_trainer_pokemon_profile: bravoTrainerShow,
+  mass_outbreak: massOutbreakShow,
 };
 
 export const tvShowPages = (show: TvShow, player: PlayerState, ctx: TvShowContext): readonly TvShowPage[] =>
@@ -217,13 +224,13 @@ export const addTvShow = (shows: readonly TvShow[], show: TvShow): TvShow[] => {
  * GetRandomActiveShowIdx: empieza en un programa al azar y busca hacia atrás
  * uno activo que se sepa emitir. null si no hay ninguno.
  */
-export const activeShowIndex = (shows: readonly TvShow[], random: (n: number) => number): number | null => {
+export const activeShowIndex = (shows: readonly TvShow[], random: (n: number) => number, ready: (show: TvShow) => boolean = () => true): number | null => {
   if (shows.length === 0) return null;
   const start = random(shows.length);
   for (let k = 0; k < shows.length; k++) {
     const j = (start - k + shows.length) % shows.length;
     const show = shows[j];
-    if (show?.active && TV_SHOW_SCRIPTS[show.kind]) return j;
+    if (show?.active && TV_SHOW_SCRIPTS[show.kind] && ready(show)) return j;
   }
   return null;
 };

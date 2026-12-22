@@ -360,6 +360,28 @@ export const gameConfigExtractor: Extractor = {
         screenOff: metatile('METATILE_Building_TV_Off'),
         mom: 'MOM',
         dad: 'DAD',
+        // sPokeOutbreakSpeciesList (mass_outbreak.c).
+        outbreaks: [...(/sPokeOutbreakSpeciesList\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};/.exec(source.read('src/mass_outbreak.c'))?.[1] ?? '').matchAll(/\[OUTBREAK_ID_\w+\]\s*=\s*\{([\s\S]*?)\}\s*,?\s*(?=\[|$)/g)].map((m) => {
+          const body = m[1] ?? '';
+          const field = (name: string): string => new RegExp(String.raw`\.${name}\s*=\s*([^,\n]+)`).exec(body)?.[1]?.trim() ?? '';
+          return {
+            species: field('species').replace(/^SPECIES_/, '').toLowerCase(),
+            moves: [...(/\.moves\s*=\s*\{([^}]*)\}/.exec(body)?.[1] ?? '').matchAll(/MOVE_(\w+)/g)].map((mv) => (mv[1] ?? '').toLowerCase()),
+            level: Number(field('level')),
+            probability: Number(field('probability')),
+            duration: Number(field('duration')),
+            mapId: mapFolders.get(field('location')) ?? '',
+          };
+        }),
+        // POKENEWS_* (include/constants/tv.h) y ShouldApplyPokeNewsEffect (tv.c).
+        pokeNews: {
+          kinds: tvConst('NUM_POKENEWS_TYPES'),
+          countdown: tvConst('POKENEWS_COUNTDOWN'),
+          slateport: { kind: tvConst('POKENEWS_SLATEPORT'), mapId: mapFolders.get('MAP_SLATEPORT_CITY') ?? '', localIdName: 'LOCALID_SLATEPORT_ENERGY_GURU' },
+          lilycove: { kind: tvConst('POKENEWS_LILYCOVE'), mapId: mapFolders.get('MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP') ?? '' },
+          gameCorner: tvConst('POKENEWS_GAME_CORNER'),
+          gameClearFlag: 'FLAG_SYS_GAME_CLEAR',
+        },
       },
       // include/config/pokerus.h; cepas como en Esmeralda y la 4.ª generación (GetRandomPokerusStrain).
       pokerus: {

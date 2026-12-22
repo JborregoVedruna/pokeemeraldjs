@@ -38,3 +38,4 @@ export * from './gamecorner/Roulette';
 export * from './storage/Wallpaper';
 export * from './breeding/Daycare';
 export * from './trainerhill/TrainerHill';
+export * from './tv/TvNews';

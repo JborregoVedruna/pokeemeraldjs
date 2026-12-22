@@ -144,7 +144,13 @@ export interface PlayerStateData {
   /** Frases de moda (la primera es la actual). */
   readonly trendyPhrases?: readonly TrendyPhrase[];
   /** Programas de televisión guardados. */
-  readonly tv?: { readonly shows?: readonly TvShow[] };
+  readonly tv?: {
+    readonly shows?: readonly TvShow[];
+    /** Las noticias Pokémon (gSaveBlock1Ptr->pokeNews). */
+    readonly pokeNews?: readonly import('../tv/TvNews').PokeNews[];
+    /** El brote masivo en curso (gSaveBlock1Ptr->outbreak*). */
+    readonly outbreak?: import('../tv/TvNews').ActiveOutbreak | null;
+  };
   /** Día (desde 1970) en que empezó a contar el reloj del juego (gLocalTime.days = 0). */
   readonly clockStartDay?: number;
   /** Último día (desde 1970) en que se aplicaron los sucesos diarios. */

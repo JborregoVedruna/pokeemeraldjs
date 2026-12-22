@@ -36,6 +36,8 @@ const MAX_MONEY = 999_999;
 export class ExecuteBattleTurnUseCase {
   /** Los errantes (lo pone createGameApplication). */
   roamers: RoamerService | null = null;
+  /** Lo que pasa en la tele tras un combate salvaje. */
+  afterWildBattle: (() => Promise<void>) | null = null;
 
   constructor(
     private readonly session: GameSession,
@@ -334,6 +336,8 @@ export class ExecuteBattleTurnUseCase {
     }
     // UpdateRoamerHPStatus / SetRoamerInactive (BATTLE_TYPE_ROAMER).
     this.roamers?.afterBattle(state, outcome ?? null);
+    // TryPutPokemonTodayOnAir: tras un combate salvaje, las noticias y los brotes de la tele.
+    if (state.kind === 'wild') await this.afterWildBattle?.();
     this.session.battle = null;
     this.session.mode = 'overworld';
     await this.renderer.setMode('overworld');

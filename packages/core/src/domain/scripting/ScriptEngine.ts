@@ -1,3 +1,4 @@
+import { isPokeNewsActive } from '../tv/TvNews';
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
 import { isMiragePresent } from '../world/Mirage';
 import { lapPuzzleStep } from '../world/LapPuzzle';
@@ -1319,9 +1320,10 @@ export class ScriptEngine {
           }
           // ---- Casino (GetSlotMachineId, PlayRoulette, BufferTMHMMoveName)
           if (action === 'slots.machine_luck') {
-            // Los días de servicio dependen de las noticias de la TV (FASE 22): de momento nunca.
+            // Día de servicio: con la noticia del Casino en su día (IsPokeNewsActive(POKENEWS_GAME_CORNER)).
             const gc = this.config.gameCorner;
-            temps['VAR_RESULT'] = gc ? slotMachineLuck(gc.slots, value('VAR_0x8004'), player.data.trendyPhrases?.[0] ?? null, false) : 0;
+            const serviceDay = isPokeNewsActive(player.data.tv?.pokeNews ?? [], this.config.tv.pokeNews?.gameCorner ?? -1);
+            temps['VAR_RESULT'] = gc ? slotMachineLuck(gc.slots, value('VAR_0x8004'), player.data.trendyPhrases?.[0] ?? null, serviceDay) : 0;
             continue;
           }
           if (action === 'roulette.play') {
@@ -1759,6 +1761,17 @@ export class ScriptEngine {
         case 'setobjectsubpriority':
         case 'resetobjectsubpriority':
           continue;
+        case 'getpokenewsactive': {
+          // IsPokeNewsActive + ShouldApplyPokeNewsEffect: la de Slateport solo hablando con el gurú de la energía, la de
+          // Lilycove en la azotea de los grandes almacenes.
+          const kind = value(a0);
+          const news = this.config.tv.pokeNews;
+          let active = isPokeNewsActive(player.data.tv?.pokeNews ?? [], kind);
+          if (active && news && kind === news.slateport.kind) active = String(player.mapId) === news.slateport.mapId && env.localIdOf?.(news.slateport.localIdName) === run.triggeredBy;
+          else if (active && news && kind === news.lilycove.kind) active = String(player.mapId) === news.lilycove.mapId;
+          temps['VAR_RESULT'] = active ? 1 : 0;
+          continue;
+        }
         case 'facilitytrainerbattle':
           // FacilityTrainerBattle: el combate del entrenador de instalación que habla (la Colina Entrenador); lo hace el
           // runner con sus datos. Los de la Pirámide Batalla son de la FASE 23.

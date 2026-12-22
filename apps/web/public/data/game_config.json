@@ -1607,7 +1607,88 @@
     "screenOn": 3,
     "screenOff": 2,
     "mom": "MOM",
-    "dad": "DAD"
+    "dad": "DAD",
+    "outbreaks": [
+      {
+        "species": "seedot",
+        "moves": [
+          "bide",
+          "harden",
+          "leech_seed"
+        ],
+        "level": 3,
+        "probability": 100,
+        "duration": 1,
+        "mapId": "Route102"
+      },
+      {
+        "species": "nuzleaf",
+        "moves": [
+          "harden",
+          "growth",
+          "nature_power",
+          "leech_seed"
+        ],
+        "level": 15,
+        "probability": 50,
+        "duration": 1,
+        "mapId": "Route114"
+      },
+      {
+        "species": "seedot",
+        "moves": [
+          "harden",
+          "growth",
+          "nature_power",
+          "leech_seed"
+        ],
+        "level": 13,
+        "probability": 50,
+        "duration": 1,
+        "mapId": "Route117"
+      },
+      {
+        "species": "seedot",
+        "moves": [
+          "giga_drain",
+          "frustration",
+          "solar_beam",
+          "leech_seed"
+        ],
+        "level": 25,
+        "probability": 50,
+        "duration": 1,
+        "mapId": "Route120"
+      },
+      {
+        "species": "skitty",
+        "moves": [
+          "growl",
+          "tackle",
+          "tail_whip",
+          "attract"
+        ],
+        "level": 8,
+        "probability": 50,
+        "duration": 1,
+        "mapId": "Route116"
+      }
+    ],
+    "pokeNews": {
+      "kinds": 4,
+      "countdown": 4,
+      "slateport": {
+        "kind": 1,
+        "mapId": "SlateportCity",
+        "localIdName": "LOCALID_SLATEPORT_ENERGY_GURU"
+      },
+      "lilycove": {
+        "kind": 3,
+        "mapId": "LilycoveCity_DepartmentStoreRooftop"
+      },
+      "gameCorner": 2,
+      "gameClearFlag": "FLAG_SYS_GAME_CLEAR"
+    }
   },
   "pokerus": {
     "enabled": true,
@@ -3866,11 +3947,11 @@
       }
     }
   },
-  "regionalDexSize": 212,
+  "regionalDexSize": 0,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 214,
-    "nationalSize": 1025,
+    "regionalSize": 0,
+    "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {

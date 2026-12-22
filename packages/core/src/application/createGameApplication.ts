@@ -36,6 +36,7 @@ import type { PlayerStateData } from '../domain/player/PlayerState';
 import { SaveGameUseCase } from './use-cases/SaveGameUseCase';
 import { RoamerService } from './world/RoamerService';
 import { TrainerHillService } from './trainerhill/TrainerHillService';
+import { outbreakEncounter } from '../domain/tv/TvNews';
 import { UpdateWorldUseCase } from './use-cases/UpdateWorldUseCase';
 import { StartTrainerBattleUseCase } from './use-cases/StartTrainerBattleUseCase';
 import { StartWildBattleUseCase } from './use-cases/StartWildBattleUseCase';
@@ -137,6 +138,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     scripts.afterBattle(outcome), evolution, ports.random,
   );
   battleTurn.roamers = roamers;
+  battleTurn.afterWildBattle = () => scripts.afterWildBattle();
   const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution);
   const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events);
   const newGame = new NewGameUseCase(session, ports.data, services.pokemonFactory, ports.random, ports.events, ports.renderer, ports.clock, scripts);
@@ -196,6 +198,15 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       const lead = walker.data.party.find((m) => !m.isEgg && m.currentHp > 0);
       const roamer = await roamers.tryEncounter(String(walker.mapId), walker.data.repelStepsLeft > 0 && lead ? lead.level : null);
       if (roamer) return done(await startWildBattle.execute(encounter, { opponent: roamer, roamer: true }));
+      // DoMassOutbreakEncounterTest + SetUpMassOutbreakEncounter: en la hierba de la ruta del brote, su Pokémon con sus
+      // movimientos (con Repelente, solo si su nivel lo deja: IsWildLevelAllowedByRepel).
+      const outbreak = scripts.outbreak();
+      if (outbreak && encounter.method === 'land' && outbreakEncounter(outbreak, String(walker.mapId), (n) => ports.random.nextInt(n))
+        && !(walker.data.repelStepsLeft > 0 && lead && outbreak.level < lead.level)) {
+        const [species, moves] = await Promise.all([ports.data.getSpecies(outbreak.species as never), ports.data.getAllMoves()]);
+        const mon = services.pokemonFactory.create({ species, level: outbreak.level, moves, template: { speciesId: species.id, level: outbreak.level, moves: outbreak.moves as never } }, ports.random).toJSON();
+        return done(await startWildBattle.execute(encounter, { opponent: mon }));
+      }
       return done(await startWildBattle.execute(encounter));
     }
     await scripts.checkFrameScripts();

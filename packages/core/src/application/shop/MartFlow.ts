@@ -51,8 +51,9 @@ export class MartFlow {
     private readonly events: IEventPublisherPort,
   ) {}
 
-  async run(itemConstants: readonly string[]): Promise<void> {
-    const stock = await this.load(itemConstants);
+  /** `halfPrice`: la noticia de Slateport en su día (GetItemPrice >> IsPokeNewsActive(POKENEWS_SLATEPORT)). */
+  async run(itemConstants: readonly string[], halfPrice = false): Promise<void> {
+    const stock = (await this.load(itemConstants)).map((item) => (halfPrice ? { ...item, price: item.price >> 1 } : item));
     let first = true;
     for (;;) {
       if (!first) await this.presenter.showMessage([TEXT.anythingElse()], { ask: 'none', waitForButton: false });

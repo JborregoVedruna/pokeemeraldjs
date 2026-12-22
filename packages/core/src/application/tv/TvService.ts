@@ -4,6 +4,11 @@ import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { activeShowIndex, addTvShow, tvShowPages, type TvShow } from '../../domain/tv/TvShow';
+import {
+  isPokeNewsActive, newsOnTheAir, outbreakShowReady, POKENEWS_STATE, randomOutbreakShow, tryAddPokeNews, updateOutbreak,
+  updateOutbreakShows, updatePokeNews, type ActiveOutbreak, type PokeNews,
+} from '../../domain/tv/TvNews';
+import type { MapId } from '../../domain/world/WorldMap';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { rawText, text } from '../../shared/Texts';
 import { wordText } from '../../domain/easychat/EasyChat';
@@ -86,7 +91,9 @@ export class TvService {
     } else if (
       news !== tv.houseNews.movie && tv.startFlag && player.hasFlag(tv.startFlag)
       // Algún programa, o el de los reporteros (IsGabbyAndTyShowOnTheAir).
-      && (activeShowIndex(this.shows(player), () => 0) !== null || player.data.interviewers?.onAir === true)
+      && (activeShowIndex(this.shows(player), () => 0, (s) => this.ready(s, player)) !== null || player.data.interviewers?.onAir === true
+        // FindAnyPokeNewsOnTheAir.
+        || newsOnTheAir(this.news(player), config.tv.pokeNews?.countdown ?? 4) >= 0)
     ) {
       if (tv.watchFlag) player = player.clearFlag(tv.watchFlag);
       await this.setScreens(tv.screenOn, false);
@@ -94,9 +101,93 @@ export class TvService {
     this.session.player = player;
   }
 
-  /** Avance diario de los programas (UpdateTVShowsPerDay). */
-  daily(player: PlayerState, _days: number): PlayerState {
-    return player;
+  /** Si un programa puede salir ya (el del brote, cuando le toca y no hay otro en curso). */
+  private ready(show: TvShow, player: PlayerState): boolean {
+    return show.kind !== 'mass_outbreak' || outbreakShowReady(show, (player.data.tv?.outbreak?.daysLeft ?? 0) > 0);
+  }
+
+  private news(player: PlayerState): readonly PokeNews[] {
+    return player.data.tv?.pokeNews ?? [];
+  }
+
+  /**
+   * UpdateTVShowsPerDay (UpdateTimeBeforeMassOutbreak, UpdatePokeNewsCountdown) y UpdateMassOutbreakDaysLeft (clock.c):
+   * los días que le faltan al programa del brote, a las noticias y al brote en curso.
+   */
+  daily(player: PlayerState, days: number): PlayerState {
+    if (days <= 0) return player;
+    const tv = player.data.tv ?? {};
+    const outbreak = updateOutbreak(tv.outbreak, days);
+    const gameClear = !!this.config?.tv.pokeNews && player.hasFlag(this.config.tv.pokeNews.gameClearFlag);
+    return player.with({
+      tv: {
+        ...tv,
+        shows: updateOutbreakShows(tv.shows ?? [], days, (tv.outbreak?.daysLeft ?? 0) > 0),
+        pokeNews: updatePokeNews(tv.pokeNews ?? [], days, gameClear),
+        outbreak: outbreak && outbreak.daysLeft > 0 ? outbreak : null,
+      },
+    });
+  }
+
+  /**
+   * TryPutPokemonTodayOnAir (tras un combate salvaje): TryPutRandomPokeNewsOnAir y TryStartRandomMassOutbreak, que
+   * solo se tiran tras terminar el juego.
+   */
+  async afterWildBattle(): Promise<void> {
+    const config = await this.gameConfig();
+    const news = config.tv.pokeNews;
+    let player = this.session.requirePlayer();
+    if (!news || !player.hasFlag(news.gameClearFlag)) return;
+    const roll = (n: number): number => this.random.nextInt(Math.max(1, n));
+    const added = tryAddPokeNews(this.news(player), news.kinds, news.countdown, roll);
+    if (added) player = player.with({ tv: { ...player.data.tv, pokeNews: added } });
+    const show = randomOutbreakShow(this.shows(player), config.tv.outbreaks ?? [], roll);
+    if (show) {
+      // El nombre de la ruta (GetMapName) se guarda con el programa.
+      const map = await this.repository.getMap(String(show.data['mapId']) as MapId).catch(() => null);
+      const withName: TvShow = { ...show, data: { ...show.data, mapName: map?.data.regionName ?? '' } };
+      player = player.with({ tv: { ...player.data.tv, shows: addTvShow(this.shows(player), withName) } });
+    }
+    this.session.player = player;
+  }
+
+  /** IsPokeNewsActive con ShouldApplyPokeNewsEffect: la de Slateport solo con el gurú, la de Lilycove en la azotea. */
+  pokeNewsActive(kind: number, lastTalkedName: string | null): boolean {
+    const player = this.session.requirePlayer();
+    const news = this.config?.tv.pokeNews;
+    if (!isPokeNewsActive(this.news(player), kind)) return false;
+    if (news && kind === news.slateport.kind) return String(player.mapId) === news.slateport.mapId && lastTalkedName === news.slateport.localIdName;
+    if (news && kind === news.lilycove.kind) return String(player.mapId) === news.lilycove.mapId;
+    return true;
+  }
+
+  /** DoMassOutbreakEncounterTest: el brote en curso (para el encuentro), o null. */
+  outbreak(): ActiveOutbreak | null {
+    const o = this.session.requirePlayer().data.tv?.outbreak;
+    return o && o.daysLeft > 0 ? o : null;
+  }
+
+  /**
+   * DoPokeNews: la primera noticia que se avisa; en su día dice que está pasando (o que acaba, desde las 20:00) y la
+   * marca activa; antes, cuántos días faltan (y deja de avisarse hasta el día siguiente). VAR_RESULT = TRUE si hay.
+   */
+  private async pokeNews(player: PlayerState, hour: number): Promise<TvOutcome> {
+    const config = await this.gameConfig();
+    const news = this.news(player);
+    const i = newsOnTheAir(news, config.tv.pokeNews?.countdown ?? 4);
+    const item = news[i];
+    if (!item) return { temps: { VAR_RESULT: 0 }, strVars: {}, messageOpen: false };
+    const scripts = await this.repository.getScripts().catch(() => null);
+    const groups = scripts?.textGroups ?? {};
+    const today = item.dayCountdown === 0;
+    const group = today ? (hour < 20 ? 'sPokeNewsTextGroup_Ongoing' : 'sPokeNewsTextGroup_Ending') : 'sPokeNewsTextGroup_Upcoming';
+    const label = groups[group]?.[item.kind] ?? '';
+    const entry = label ? scripts?.labels[label] : undefined;
+    const pages = entry?.kind === 'text' ? formatScriptText(entry.text, { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars: [String(item.dayCountdown), '', ''] }) : [];
+    const updated = news.map((n, k) => (k === i ? { ...n, state: today ? POKENEWS_STATE.active : POKENEWS_STATE.inactive } : n));
+    this.session.player = player.with({ tv: { ...player.data.tv, pokeNews: updated } });
+    if (pages.length > 0) await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
+    return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: pages.length > 0 };
   }
 
   /** Páginas de un programa con sus textos del juego (grupos sTV*TextGroup de scripts.json). */
@@ -225,7 +316,7 @@ export class TvService {
     this.session.player = player.with({ tv: { ...player.data.tv, shows: addTvShow(this.shows(player), { kind, active: true, data }) } });
   }
 
-  async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<TvOutcome> {
+  async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null, hour = 12): Promise<TvOutcome> {
     const config = await this.gameConfig();
     const tv = config.tv;
     let player = this.session.requirePlayer();
@@ -249,7 +340,7 @@ export class TvService {
         await this.setScreens(tv.screenOn, true);
         return none;
       case 'tv.random_show':
-        return result(activeShowIndex(this.shows(player), (n) => this.random.nextInt(n)) ?? 0xff);
+        return result(activeShowIndex(this.shows(player), (n) => this.random.nextInt(n), (s) => this.ready(s, player)) ?? 0xff);
       case 'tv.show': {
         // Un programa sale página a página; VAR_RESULT = 1 en la última (DoTVShow + TVShowDone).
         const index = temps['VAR_0x8004'] ?? 0;
@@ -259,6 +350,9 @@ export class TvService {
           await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
           const shows = this.shows(player).map((s, i) => (i === index ? { ...s, active: false } : s));
           player = player.with({ tv: { ...player.data.tv, shows } });
+          // StartMassOutbreakFromShow: al verlo empieza el brote.
+          const outbreak = show.kind === 'mass_outbreak' ? config.tv.outbreaks?.[Number(show.data['outbreakIndex'] ?? 0) - 1] : undefined;
+          if (outbreak) player = player.with({ tv: { ...player.data.tv, outbreak: { ...outbreak, daysLeft: outbreak.duration } } });
           this.session.player = player;
           return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: true };
         }
@@ -266,7 +360,7 @@ export class TvService {
       }
       // Noticias Pokémon (después de la Liga) y "En busca de entrenadores" (Gabby y Ty): sin emisión aún.
       case 'tv.news':
-        return { ...none, temps: { VAR_RESULT: 0 } };
+        return this.pokeNews(player, hour);
       case 'tv.trainer_search_show':
         return this.reportersShow(player);
       case 'tv.interview_before':

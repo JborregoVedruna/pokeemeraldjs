@@ -295,6 +295,16 @@ export class ScriptRunner {
   roamers: RoamerService | null = null;
   /** La Colina Entrenador (la pone createGameApplication). */
   trainerHill: TrainerHillService | null = null;
+  /** El brote masivo en curso (para el encuentro). */
+  outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
+    return this.tv.outbreak();
+  }
+
+  /** Tras un combate salvaje: las noticias y los brotes (TryPutPokemonTodayOnAir). */
+  async afterWildBattle(): Promise<void> {
+    await this.tv.afterWildBattle();
+  }
+
   /** Guarda en una ranura sin pasar por el bus de comandos (el script ya corre dentro de un comando). */
   saveToSlot: ((slot: string) => Promise<boolean>) | null = null;
   private pendingFanfare: Promise<void> | null = null;
@@ -2119,7 +2129,12 @@ export class ScriptRunner {
         await this.ensureVisible();
         const mart = new MartFlow(this.session, this.repository, this.presenter, this.audio, this.events);
         if (effect.decor) await mart.runDecorations(effect.items, effect.decor);
-        else await mart.run(effect.items);
+        else {
+          // Las rebajas de Slateport (POKENEWS_SLATEPORT): con la noticia en su día, hablando con el gurú de la energía.
+          const news = (await this.gameConfig()).tv.pokeNews;
+          const talked = run.triggeredBy !== null ? this.session.objects.get(run.triggeredBy)?.event.localIdName ?? null : null;
+          await mart.run(effect.items, !!news && this.tv.pokeNewsActive(news.slateport.kind, talked));
+        }
         return same;
       }
       case 'weather':
@@ -2538,7 +2553,7 @@ export class ScriptRunner {
       case 'tv': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
-        const outcome = await this.tv.run(effect.action, run.temps, effect.resultVar);
+        const outcome = await this.tv.run(effect.action, run.temps, effect.resultVar, this.hour());
         if (outcome.messageOpen && messageOpen) await this.presenter.closeMessage();
         const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
         return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || messageOpen };
