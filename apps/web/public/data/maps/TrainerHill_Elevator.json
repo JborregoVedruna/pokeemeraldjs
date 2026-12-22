@@ -1,0 +1,322 @@
+{
+  "id": "TrainerHill_Elevator",
+  "name": "TrainerHill_Elevator",
+  "width": 5,
+  "height": 7,
+  "tiles": [
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 1,
+        "y": 6
+      },
+      "destinationMap": "TrainerHill_Roof",
+      "destinationWarpId": 1
+    },
+    {
+      "at": {
+        "x": 2,
+        "y": 6
+      },
+      "destinationMap": "TrainerHill_Roof",
+      "destinationWarpId": 1
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "localIdName": "LOCALID_TRAINER_HILL_ELEVATOR_ATTENDANT",
+      "at": {
+        "x": 0,
+        "y": 6
+      },
+      "graphicsId": "teala",
+      "facing": "down",
+      "scriptId": "TrainerHill_Elevator_EventScript_Attendant",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    }
+  ],
+  "music": "mus_b_tower_rs",
+  "metatiles": {
+    "4": {
+      "behavior": "pc",
+      "above": false
+    },
+    "5": {
+      "behavior": "pc",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": true
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": true
+    },
+    "647": {
+      "behavior": "normal",
+      "above": true
+    }
+  },
+  "metatileIds": [
+    808,
+    810,
+    810,
+    810,
+    812,
+    816,
+    817,
+    817,
+    817,
+    820,
+    824,
+    825,
+    825,
+    825,
+    828,
+    604,
+    605,
+    605,
+    605,
+    605,
+    612,
+    613,
+    613,
+    613,
+    613,
+    612,
+    613,
+    613,
+    613,
+    613,
+    612,
+    591,
+    599,
+    613,
+    613
+  ],
+  "border": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "regionName": "TRAINER HILL",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_TRAINER_HILL",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/TrainerHill_Elevator.tmj"
+}

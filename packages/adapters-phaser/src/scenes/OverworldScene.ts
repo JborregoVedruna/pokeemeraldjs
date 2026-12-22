@@ -41,7 +41,7 @@ import { KeyboardInput } from '../input/KeyboardInput';
 import { DialogBox } from '../overworld/DialogBox';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
-import { measureText } from '../gba/GbaFonts';
+import { fontToFit, measureText } from '../gba/GbaFonts';
 import { WeatherLayer } from '../overworld/WeatherLayer';
 import { CableCarBackground, type CableCarTilemaps } from '../overworld/CableCarBackground';
 import { CableCarSprites, CABLE_CAR_FRAMES } from '../overworld/CableCarSprites';
@@ -649,7 +649,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   /**
    * Cartel con el nombre del lugar (map_name_popup.c): el tema de la zona (madera, mármol, piedra, ladrillo…)
    * en la esquina, que baja 2 px por fotograma desde 40 px más arriba, se queda 2 s y vuelve a subir.
-   * El nombre va centrado en sus 80 px (FONT_NORMAL, o la estrecha si no cabe) en y = 3.
+   * El nombre va centrado en sus 80 px (GetFontIdToFit: FONT_NORMAL, o más estrecha si no cabe) en y = 3.
    */
   private async showRegionName(name: string, section: string | undefined, weather: string | undefined): Promise<void> {
     await this.loadOnce(() => {
@@ -664,11 +664,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     });
     this.regionPopup?.destroy();
     const colors = data?.text[theme] ?? TEXT_COLORS.dark;
-    let label = new GbaText(this, 0, 8 + 3, name, { colors });
-    if (label.width > 80) {
-      label.destroy();
-      label = new GbaText(this, 0, 8 + 3, name, { colors, font: 'narrow' });
-    }
+    const label = new GbaText(this, 0, 8 + 3, name, { colors, font: fontToFit(name, 'normal', 80) });
     label.setX(8 + Math.floor((80 - label.width) / 2));
     const parts: Phaser.GameObjects.GameObject[] = [label];
     if (this.textures.exists(key)) parts.unshift(this.add.image(0, 0, key).setOrigin(0));

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 /** Fuentes del original (FONT_NORMAL, FONT_SHORT, FONT_SMALL, FONT_NARROW…). */
-export type GbaFontId = 'normal' | 'short' | 'small' | 'narrow' | 'small_narrow' | 'short_narrow';
+export type GbaFontId = 'normal' | 'short' | 'small' | 'narrow' | 'small_narrow' | 'short_narrow' | 'narrower' | 'small_narrower' | 'short_narrower';
 
 /** Lo que exporta el pipeline en data/ui.json. */
 export interface GbaUiData {
@@ -26,7 +26,21 @@ export interface KeypadIcon {
 export const KEYPAD_TEXTURE = 'gba:keypad_icons';
 
 export const UI_DATA_KEY = 'gba:ui';
-const FONT_IDS: readonly GbaFontId[] = ['normal', 'short', 'small', 'narrow', 'small_narrow', 'short_narrow'];
+const FONT_IDS: readonly GbaFontId[] = ['normal', 'short', 'small', 'narrow', 'small_narrow', 'short_narrow', 'narrower', 'small_narrower', 'short_narrower'];
+
+/** sNarrowerFontIds de text.c: la siguiente fuente más estrecha (sin ella, la última). */
+const NARROWER: Partial<Record<GbaFontId, GbaFontId>> = {
+  small: 'small_narrow', normal: 'narrow', short: 'short_narrow', narrow: 'narrower', small_narrow: 'small_narrower', short_narrow: 'short_narrower',
+};
+
+/** GetFontIdToFit: la fuente (desde `font`, cada vez más estrecha) con la que el texto cabe en `width`. */
+export const fontToFit = (text: string, font: GbaFontId, width: number): GbaFontId => {
+  for (;;) {
+    const next = NARROWER[font];
+    if (!next || measureText(font, text) <= width) return font;
+    font = next;
+  }
+};
 
 /** Primer carácter de uso privado: U+E000 + n es el glifo n del original (los especiales como {LV} o {PK}). */
 export const GLYPH_BASE = 0xe000;

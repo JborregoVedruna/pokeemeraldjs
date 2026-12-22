@@ -7847,6 +7847,24 @@
       "lunge": false,
       "shake": true
     },
+    "needle_arm": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_GREEN_SPIKE",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_horn_attack",
+        "se_m_vital_throw2"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "night_daze": {
       "sprites": [
         {

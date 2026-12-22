@@ -17462,6 +17462,45 @@
     ]
   },
   {
+    "id": "needle_arm",
+    "name": "Needle Arm",
+    "type": "grass",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Attacks with thorny arms. May cause flinching.",
+    "contest": {
+      "category": "smart",
+      "effect": "highly_appealing",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
+  },
+  {
     "id": "night_daze",
     "name": "Night Daze",
     "type": "dark",

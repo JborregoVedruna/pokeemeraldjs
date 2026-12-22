@@ -1,0 +1,1629 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 15,
+  "height": 22,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 32,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "Route110_TrickHousePuzzle5"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_trick_house"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 22,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1029,
+        1247,
+        1033,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1045,
+        1263,
+        1049,
+        1233,
+        1233,
+        1057,
+        1057,
+        1057,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1057,
+        1057,
+        1057,
+        1057,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1233,
+        1059,
+        1061,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1233,
+        1041,
+        1063,
+        1041,
+        1233,
+        1233
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 22,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 0,
+          "y": 336,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHouseEntrance"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 336,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHouseEntrance"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 208,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHouseEnd"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll1"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 0,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll2"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 224,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll3"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 224,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll4"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll5"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 80,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll1Trigger0"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 64,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll1Trigger1"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 48,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll1Trigger2"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 32,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll1Trigger3"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 16,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll2Trigger0"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 32,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll2Trigger1"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 208,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll3Trigger0"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 192,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll3Trigger1"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 176,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll3Trigger2"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 208,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll4Trigger0"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_4"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 192,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll4Trigger1"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_4"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 176,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll5Trigger0"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_5"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 16,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll1Trigger4"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll2Trigger2"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll2Trigger3"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 80,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll2Trigger4"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll2Trigger5"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 160,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll3Trigger3"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 144,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll3Trigger4"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 176,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll4Trigger2"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_4"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 160,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll4Trigger3"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_4"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 144,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Mechadoll4Trigger4"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_4"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "sign",
+          "type": "sign",
+          "x": 176,
+          "y": 336,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle5_EventScript_Scroll"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-trickhousepuzzle",
+      "image": "../tilesets/building-trickhousepuzzle.png",
+      "imagewidth": 512,
+      "imageheight": 704,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1402,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

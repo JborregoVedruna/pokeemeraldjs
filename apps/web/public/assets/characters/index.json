@@ -162,6 +162,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "drake": {
+      "sheet": "characters/drake.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "expert_f": {
       "sheet": "characters/expert_f.png",
       "frameWidth": 16,
@@ -218,6 +224,12 @@
     },
     "girl_3": {
       "sheet": "characters/girl_3.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "glacia": {
+      "sheet": "characters/glacia.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -474,6 +486,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "phoebe": {
+      "sheet": "characters/phoebe.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "picnicker": {
       "sheet": "characters/picnicker.png",
       "frameWidth": 16,
@@ -620,6 +638,12 @@
     },
     "scott": {
       "sheet": "characters/scott.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "sidney": {
+      "sheet": "characters/sidney.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"

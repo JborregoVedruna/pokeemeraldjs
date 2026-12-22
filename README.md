@@ -1149,6 +1149,21 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
 
+## Historia V: Liga y post-game (FASE 22) — en curso
+
+Por tandas: 1) mapas; 2) la Liga (Alto Mando, campeón, Salón de la Fama, créditos); 3) los Regi y el braille; 4) el
+resto del post-game (errantes, tiempo anormal, cuevas Terra y Marina, S.S. Tidal, diploma, revanchas de líderes,
+lotería, Casa Trampa y Colina Entrenador); 5) el clima con los gráficos del original; 6) las noticias de la TV; 7)
+pruebas y documentación.
+
+- **Tanda 1 (mapas, 2026-12-22)**: Calle Victoria, Ever Grande y las salas de la Liga, la Cámara Sellada y las cuevas
+  de los Regi, las cuevas Terra y Marina, la Cueva de Máximo, el Pasadizo del Desierto, las cuevas Alterada y
+  Artesana, el S.S. Tidal, la Colina Entrenador y los puzles 2–8 de la Casa Trampa (55 mapas). Las fuentes
+  `narrower` del original y la elección de fuente que cabe (`fontToFit`, GetFontIdToFit) en el cartel del nombre del
+  mapa. Partida `22-ever-grande`.
+- **Falta** (apuntado en CLAUDE.md): las tandas 2–7. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
+  Origen) van con el Regalo Misterioso (FASE MULTIJUGADOR).
+
 ## Historia IV (FASE 21) — hecha
 
 - **Tanda 1 (mapas)**: Rutas 124–134 (y su fondo marino), Mossdeep, Centro Espacial, Cueva Cardumen, Cueva Submarina,

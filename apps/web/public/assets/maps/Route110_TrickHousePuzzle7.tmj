@@ -1,0 +1,1527 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 15,
+  "height": 22,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 28,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "Route110_TrickHousePuzzle7"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_trick_house"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 22,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1027,
+        1029,
+        1247,
+        1033,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1043,
+        1045,
+        1263,
+        1049,
+        1281,
+        1057,
+        1057,
+        1281,
+        1057,
+        1057,
+        1281,
+        1057,
+        1057,
+        1057,
+        1379,
+        1381,
+        1057,
+        1057,
+        1281,
+        1297,
+        1295,
+        1295,
+        1297,
+        1295,
+        1041,
+        1297,
+        1295,
+        1041,
+        1041,
+        1377,
+        1383,
+        1299,
+        1285,
+        1303,
+        1297,
+        1041,
+        1041,
+        1297,
+        1041,
+        1041,
+        1305,
+        1285,
+        1285,
+        1285,
+        1285,
+        1285,
+        1303,
+        1295,
+        1297,
+        1297,
+        1041,
+        1041,
+        1313,
+        1041,
+        1283,
+        1321,
+        1285,
+        1301,
+        1041,
+        1041,
+        1041,
+        1297,
+        1041,
+        1297,
+        1297,
+        1041,
+        1041,
+        1363,
+        1365,
+        1041,
+        1369,
+        1041,
+        1315,
+        1285,
+        1287,
+        1041,
+        1297,
+        1041,
+        1297,
+        1315,
+        1285,
+        1287,
+        1361,
+        1367,
+        1281,
+        1041,
+        1041,
+        1041,
+        1385,
+        1041,
+        1041,
+        1297,
+        1041,
+        1297,
+        1041,
+        1041,
+        1041,
+        1041,
+        1299,
+        1321,
+        1285,
+        1285,
+        1285,
+        1285,
+        1287,
+        1041,
+        1297,
+        1041,
+        1297,
+        1041,
+        1299,
+        1285,
+        1285,
+        1317,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1297,
+        1041,
+        1297,
+        1041,
+        1297,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1299,
+        1285,
+        1301,
+        1041,
+        1041,
+        1297,
+        1041,
+        1297,
+        1295,
+        1297,
+        1041,
+        1299,
+        1285,
+        1285,
+        1301,
+        1297,
+        1041,
+        1315,
+        1301,
+        1041,
+        1297,
+        1295,
+        1297,
+        1283,
+        1317,
+        1041,
+        1297,
+        1041,
+        1041,
+        1297,
+        1297,
+        1295,
+        1041,
+        1297,
+        1041,
+        1305,
+        1285,
+        1303,
+        1041,
+        1041,
+        1041,
+        1297,
+        1295,
+        1041,
+        1297,
+        1297,
+        1041,
+        1299,
+        1317,
+        1041,
+        1313,
+        1041,
+        1297,
+        1353,
+        1041,
+        1041,
+        1315,
+        1285,
+        1285,
+        1317,
+        1315,
+        1285,
+        1317,
+        1041,
+        1041,
+        1041,
+        1041,
+        1297,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1281,
+        1041,
+        1297,
+        1299,
+        1285,
+        1285,
+        1285,
+        1285,
+        1285,
+        1285,
+        1319,
+        1285,
+        1285,
+        1301,
+        1041,
+        1297,
+        1041,
+        1297,
+        1297,
+        1295,
+        1041,
+        1347,
+        1349,
+        1041,
+        1063,
+        1297,
+        1331,
+        1333,
+        1297,
+        1041,
+        1313,
+        1041,
+        1297,
+        1315,
+        1285,
+        1301,
+        1345,
+        1351,
+        1299,
+        1285,
+        1317,
+        1329,
+        1335,
+        1313,
+        1041,
+        1041,
+        1041,
+        1297,
+        1041,
+        1041,
+        1315,
+        1285,
+        1301,
+        1297,
+        1041,
+        1041,
+        1337,
+        1041,
+        1041,
+        1041,
+        1281,
+        1041,
+        1297,
+        1041,
+        1041,
+        1041,
+        1041,
+        1315,
+        1317,
+        1041,
+        1281,
+        1331,
+        1333,
+        1281,
+        1041,
+        1297,
+        1041,
+        1297,
+        1059,
+        1061,
+        1041,
+        1041,
+        1041,
+        1041,
+        1041,
+        1313,
+        1329,
+        1335,
+        1315,
+        1285,
+        1321,
+        1285,
+        1317
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 22,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 0,
+          "y": 336,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHouseEntrance"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 336,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHouseEntrance"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 208,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHouseEnd"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "warp",
+          "type": "warp",
+          "x": 208,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "warp",
+          "type": "warp",
+          "x": 112,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "warp",
+          "type": "warp",
+          "x": 208,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "warp",
+          "type": "warp",
+          "x": 0,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 7
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "warp",
+          "type": "warp",
+          "x": 32,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 11
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 12
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "warp",
+          "type": "warp",
+          "x": 128,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 12
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 11
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 144,
+          "y": 320,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_Joshua"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "psychic_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 160,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_Alexis"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "lass"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 128,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_Patricia"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "hex_maniac"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 80,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Common_EventScript_FindItem"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 144,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_Alvaro"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "psychic_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 128,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_Mariela"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "lass"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 144,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_Everett"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "gentleman"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "trick_house_statue"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "trick_house_statue"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 128,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_YellowButton"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 0,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_BlueButton"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_GreenButton"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 144,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_PurpleButton"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "sign",
+          "type": "sign",
+          "x": 96,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route110_TrickHousePuzzle7_EventScript_Scroll"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-trickhousepuzzle",
+      "image": "../tilesets/building-trickhousepuzzle.png",
+      "imagewidth": 512,
+      "imageheight": 704,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1402,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

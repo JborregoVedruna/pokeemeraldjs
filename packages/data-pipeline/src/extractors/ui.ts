@@ -13,6 +13,9 @@ const FONTS = [
   { id: 'narrow', file: 'latin_narrow', widths: 'gFontNarrowLatinGlyphWidths', height: 16 },
   { id: 'small_narrow', file: 'latin_small_narrow', widths: 'gFontSmallNarrowLatinGlyphWidths', height: 12 },
   { id: 'short_narrow', file: 'latin_short_narrow', widths: 'gFontShortNarrowLatinGlyphWidths', height: 14 },
+  { id: 'narrower', file: 'latin_narrower', widths: 'gFontNarrowerLatinGlyphWidths', height: 16 },
+  { id: 'small_narrower', file: 'latin_small_narrower', widths: 'gFontSmallNarrowerLatinGlyphWidths', height: 12 },
+  { id: 'short_narrower', file: 'latin_short_narrower', widths: 'gFontShortNarrowerLatinGlyphWidths', height: 14 },
 ] as const;
 
 /**

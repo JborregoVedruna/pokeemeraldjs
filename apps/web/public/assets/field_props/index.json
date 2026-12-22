@@ -293,6 +293,27 @@
     "frames": 1,
     "shadow": "s"
   },
+  "regice": {
+    "sprite": "field_props/regice.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "m"
+  },
+  "regirock": {
+    "sprite": "field_props/regirock.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "m"
+  },
+  "registeel": {
+    "sprite": "field_props/registeel.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "m"
+  },
   "round_cushion": {
     "sprite": "field_props/round_cushion.png",
     "frameWidth": 16,

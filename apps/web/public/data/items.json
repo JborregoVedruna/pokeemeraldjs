@@ -7789,6 +7789,19 @@
     "icon": "items/tm_steel_wing.png"
   },
   {
+    "id": "tm_snatch",
+    "name": "TM49",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "snatch"
+    },
+    "description": "Steals the next healing or stat- changing move.",
+    "icon": "items/tm_snatch.png"
+  },
+  {
     "id": "tm_overheat",
     "name": "TM50",
     "pocket": "tm_hm",
