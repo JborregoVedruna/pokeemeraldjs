@@ -1,4 +1,4 @@
-import type { BallMachine, BerryBlenderController, CreditsView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -159,6 +159,10 @@ export class PhaserRenderer implements IRendererPort {
 
   async showHallOfFame(view: HallOfFameView, hooks: { save(): Promise<void> }): Promise<void> {
     await openMenu(this.game, { kind: 'hallOfFame', view, save: () => hooks.save() });
+  }
+
+  async showHallOfFamePC(view: HallOfFamePcView): Promise<void> {
+    await openMenu(this.game, { kind: 'hallOfFamePC', view });
   }
 
   async showCredits(view: CreditsView): Promise<void> {

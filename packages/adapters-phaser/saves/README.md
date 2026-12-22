@@ -71,5 +71,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `22-ever-grande` | Ever Grande, delante del Centro Pokémon, con las 8 medallas (Calle Victoria y Liga). | Alto Mando: swampert, golem, starmie |
 | `22b-pokemon-league` | Liga Pokémon 1F, delante de los guardias de la puerta del Alto Mando. | Alto Mando: swampert, golem, starmie |
 | `22c-hall-of-fame` | Salón de la Fama, recién entrado con Plubio (la escena, el Salón de la Fama y los créditos). | — |
+| `22d-hall-of-fame-pc` | Centro Pokémon de Ever Grande tras terminar el juego, delante del PC, con dos equipos en el Salón de la Fama. | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

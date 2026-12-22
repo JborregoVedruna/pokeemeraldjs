@@ -295,7 +295,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear',
+  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -1132,6 +1132,9 @@ export class ScriptEngine {
           {
             const name = String(action ?? '');
             if (name.startsWith('elevator.') || name.startsWith('lottery.computer_') || name === 'fan_club.lose_from_play_time' || RUNNER_ACTIONS.has(name)) {
+              // Al volver, algunos siguen en otra etiqueta (el gFieldCallback que vuelve a abrir un menú).
+              const after = typeof a0 === 'string' ? this.config.specials.continueAt?.[a0] : undefined;
+              if (after) jump(after, false);
               return finish({ kind: 'field_special', action: name as SpecialAction });
             }
           }

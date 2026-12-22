@@ -71,8 +71,8 @@ export const SPECIAL_ACTIONS = [
   'safari.enter', 'safari.exit', 'contest.try_enter', 'contest.mon_condition', 'contest.rand', 'contest.buffer_names', 'contest.player_id', 'contest.winner_id', 'contest.buffer_winner_mon', 'contest.buffer_winner_trainer', 'contest.give_ribbon', 'contest.has_won_before', 'contest.should_ready_artist', 'contest.trainer_gfx', 'contest.show_mon_pic', 'contest.hide_mon_pic', 'contest.is_wireless', 'contest.multiplayer_id', 'contest.hall_warp', 'contest.save_museum_painting', 'contest.give_artist_ribbon', 'contest.count_museum_paintings', 'blender.start', 'blender.show_records', 'records.hide', 'pokeblock.first_free_slot', 'safari.feeder_in_front', 'safari.feeder_place', 'storage.has_free_space',
   'tv.interview_before', 'tv.interview_after', 'tv.hide_fan_club_interviewer', 'tv.fan_club_special_on_air', 'tv.trainer_fan_club_on_air',
   'fan_club.is_fan', 'fan_club.count', 'fan_club.lose_from_play_time', 'fan_club.buffer_trainer_name', 'fan_club.game_clear', 'fan_club.gain_from_counter',
-  // ---- fin del juego: el Salón de la Fama y los créditos (GameClear)
-  'game.clear',
+  // ---- fin del juego: el Salón de la Fama y los créditos (GameClear) y el Salón de la Fama del PC
+  'game.clear', 'hall_of_fame.pc',
   'lottery.computer_on', 'lottery.computer_off', 'elevator.show_floor', 'elevator.close_window', 'elevator.move',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',

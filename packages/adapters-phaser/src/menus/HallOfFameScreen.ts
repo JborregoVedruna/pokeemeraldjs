@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { text as tr, type HallOfFameMon, type HallOfFameView } from '@pokejs/core';
+import { text as tr, type HallOfFameMon, type HallOfFamePcView, type HallOfFameView } from '@pokejs/core';
 import { fontToFit, measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { gbaWindow } from '../gba/GbaWindow';
@@ -16,6 +16,7 @@ interface HallOfFameData {
   /** [x de salida, y de salida, x de llegada, y de llegada] de cada hueco. */
   readonly fullTeam: readonly (readonly number[])[];
   readonly halfTeam: readonly (readonly number[])[];
+  readonly topBar: number;
 }
 
 /** RGB(16, 29, 24) de los Pokémon ya vistos (BeginNormalPaletteFade(…, 12, 12, …)). */
@@ -242,4 +243,179 @@ const printPlayerInfo = (
   const hours = Math.min(999, Math.floor(minutes / 60));
   const h = String(hours).padStart(3, '0').replace(/^0/, ' ');
   right(49, `${h}:${String(minutes % 60).padStart(2, '0')}`);
+};
+
+/**
+ * ComputerScreenOpenEffect / CloseEffect (fldeff_misc.c): una raya blanca que se abre desde el centro 16 px por fotograma
+ * y luego la pantalla, 20 px por fotograma en vertical (y al cerrar, al revés). Fuera de la ventana, negro.
+ */
+const computerScreen = async (scene: Phaser.Scene, content: Phaser.GameObjects.Container, depth: number, open: boolean): Promise<void> => {
+  const maskShape = scene.make.graphics({}, false);
+  content.setMask(maskShape.createGeometryMask());
+  const black = scene.add.rectangle(0, 0, 240, 160, BLACK).setOrigin(0).setScrollFactor(0).setDepth(depth - 1);
+  const white = scene.add.rectangle(0, 0, 240, 160, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(depth + 100);
+  let left = open ? 120 : 0;
+  let right = open ? 120 : 240;
+  let top = open ? 80 : 0;
+  let bottom = open ? 81 : 160;
+  let phase = open ? 'horizontal' : 'vertical';
+  const draw = (): void => {
+    maskShape.clear().fillStyle(0xffffff).fillRect(left, top, right - left, bottom - top);
+    white.setPosition(left, top).setSize(right - left, bottom - top).setVisible(open ? phase === 'horizontal' : phase === 'horizontal');
+  };
+  draw();
+  await everyFrame(scene, () => {
+    if (open) {
+      if (phase === 'horizontal') {
+        left -= 16;
+        right += 16;
+        if (left < 1 || right > 239) {
+          left = 0;
+          right = 240;
+          phase = 'vertical';
+        }
+      } else {
+        top -= 20;
+        bottom += 20;
+        if (top < 1 || bottom > 159) {
+          top = 0;
+          bottom = 160;
+          draw();
+          return true;
+        }
+      }
+    } else if (phase === 'vertical') {
+      top += 20;
+      bottom -= 20;
+      if (top >= 80 || bottom <= 81) {
+        top = 80;
+        bottom = 81;
+        phase = 'horizontal';
+      }
+    } else {
+      left += 16;
+      right -= 16;
+      if (left >= 120 || right <= 120) {
+        draw();
+        return true;
+      }
+    }
+    draw();
+    return false;
+  }).done;
+  content.clearMask(true);
+  white.destroy();
+  if (open) black.destroy();
+  else content.setVisible(false);
+  if (!open) black.destroy();
+};
+
+/**
+ * El Salón de la Fama del PC (CB2_DoHallOfFamePC): se enciende la pantalla y sale el último equipo, con la barra de
+ * arriba ("SALÓN DE LA FAMA Nº", ↕ ELEGIR A SIGUIENTE B SALIR), todos teñidos menos el elegido, que grita y muestra
+ * sus datos. Arriba/abajo cambian de Pokémon, A pasa al equipo anterior (o sale tras el más antiguo) y B sale.
+ */
+export const runHallOfFamePC = async (ctx: MenuContext, view: HallOfFamePcView): Promise<void> => {
+  const { scene, catalog } = ctx;
+  const depth = MENU_DEPTH + 40;
+  await ctx.load(() => {
+    if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/hall_of_fame.json'));
+  });
+  const data = scene.cache.json.get(DATA_KEY) as HallOfFameData | undefined;
+  if (!data) return;
+  const pics = [...new Set(view.teams.flatMap((t) => t.mons.map((m) => monPic(ctx, m))))];
+  await ctx.load(() => {
+    if (!scene.textures.exists(textureKey(data.bg))) scene.load.image(textureKey(data.bg), ctx.asset(data.bg));
+    for (const p of pics) if (!scene.textures.exists(textureKey(p))) scene.load.spritesheet(textureKey(p), ctx.asset(p), { frameWidth: 64, frameHeight: 64 });
+  });
+  const content = scene.add.container(0, 0).setScrollFactor(0).setDepth(depth);
+  content.add(scene.add.image(0, 0, textureKey(data.bg)).setOrigin(0));
+  const bar = scene.add.rectangle(0, 0, 240, 16, data.topBar).setOrigin(0);
+  content.add(bar);
+  let dynamic: Phaser.GameObjects.GameObject[] = [];
+  const put = (x: number, y: number, value: string, colors: TextColors = TEXT_COLORS.white, font: Parameters<typeof fontToFit>[1] = 'normal'): GbaText => {
+    const t = new GbaText(scene, x, y, value, { colors, font });
+    content.add(t);
+    dynamic.push(t);
+    return t;
+  };
+  const clear = (): void => {
+    for (const o of dynamic) o.destroy();
+    dynamic = [];
+  };
+  let teamNo = view.teams.length - 1;
+  let pageNo = view.entered;
+  let monSprites: { sprite: Phaser.GameObjects.Sprite; seen: Phaser.GameObjects.Sprite }[] = [];
+  // Task_HofPC_DrawSpritesPrintText.
+  const drawTeam = (): void => {
+    for (const m of monSprites) {
+      m.sprite.destroy();
+      m.seen.destroy();
+    }
+    monSprites = [];
+    const team = view.teams[teamNo]?.mons.filter((m) => m.speciesId) ?? [];
+    const positions = team.length > 3 ? data.fullTeam : data.halfTeam;
+    team.forEach((mon, i) => {
+      const [, , x = 120, yBase = 64] = positions[i] ?? [];
+      const y = yBase + (mon.isEgg ? 10 : 0);
+      const key = textureKey(monPic(ctx, mon));
+      const sprite = scene.add.sprite(x, y, key, 0);
+      const seen = scene.add.sprite(x, y, key, 0).setTintFill(SEEN_TINT).setAlpha(SEEN_ALPHA);
+      content.add([sprite, seen]);
+      monSprites.push({ sprite, seen });
+    });
+  };
+  const printBar = (): void => {
+    clear();
+    // ConvertIntToDecimalStringN(…, STR_CONV_MODE_RIGHT_ALIGN, 3).
+    const title = tr('gText_HOFNumber', { STR_VAR_1: String(pageNo).padStart(3, ' ') });
+    put(4, 1, title);
+    const help = tr(teamNo <= 0 ? 'gText_PickCancel' : 'gText_PickNextCancel');
+    put(236 - measureText('small', help), 1, help, TEXT_COLORS.white, 'small');
+  };
+  // Task_HofPC_PrintMonInfo: el elegido sin teñir y delante, su grito y sus datos.
+  const showMon = (index: number): void => {
+    const team = view.teams[teamNo]?.mons.filter((m) => m.speciesId) ?? [];
+    monSprites.forEach((m, i) => {
+      m.seen.setVisible(i !== index);
+      content.bringToTop(i === index ? m.sprite : m.seen);
+    });
+    const mon = team[index];
+    if (!mon) return;
+    printBar();
+    if (!mon.isEgg) void ctx.audio?.playCry(mon.speciesId);
+    printMonInfo(mon, view.nationalDex, catalog, put);
+  };
+  const team = (): number => view.teams[teamNo]?.mons.filter((m) => m.speciesId).length ?? 0;
+  try {
+    if (teamNo < 0) {
+      // Task_HofPC_PrintDataIsCorrupted.
+      put(236 - measureText('small', tr('gText_AButtonExit')), 1, tr('gText_AButtonExit'), TEXT_COLORS.white, 'small');
+      await computerScreen(scene, content, depth, true);
+      content.add(gbaWindow(scene, { left: 2, top: 15, width: 27, height: 4 }, { frame: 'dialog' }));
+      put(TEXT_X, TEXT_Y + 1, tr('gText_HOFCorrupted'), TEXT_COLORS.dark);
+      await ctx.input.next(['a']);
+    } else {
+      drawTeam();
+      await computerScreen(scene, content, depth, true);
+      let current = 0;
+      showMon(current);
+      for (;;) {
+        const button = await ctx.input.next(['a', 'b', 'up', 'down']);
+        if (button === 'a') {
+          if (teamNo === 0) break;
+          teamNo--;
+          if (pageNo !== 0) pageNo--;
+          current = 0;
+          drawTeam();
+          showMon(current);
+        } else if (button === 'b') break;
+        else if (button === 'up' && current !== 0) showMon(--current);
+        else if (button === 'down' && current < team() - 1) showMon(++current);
+      }
+    }
+    await computerScreen(scene, content, depth, false);
+  } finally {
+    content.destroy(true);
+  }
 };

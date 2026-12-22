@@ -876,6 +876,9 @@ export const gameConfigExtractor: Extractor = {
           },
         },
         scrollableMultichoices: scrollableMultichoices(source, fieldSpecials),
+        // ReshowPCMenuAfterHallOfFamePC (hof_pc.c): tras el Salón de la Fama del PC, "¿A qué PC quieres acceder?" y su
+        // menú otra vez, que es lo que hace EventScript_PCMainMenu.
+        continueAt: { AccessHallOfFamePC: 'EventScript_PCMainMenu' },
         // Funciones de field_specials.c que solo ponen, quitan o miran una flag fija.
         flagSpecials: Object.fromEntries(
           [...fieldSpecials.matchAll(/\n(?:void|bool8) (\w+)\(void\)\s*\{\s*u16 \*specVar = &gSpecialVar_0x8004;\s*u16 flag = (FLAG_\w+);\s*\*specVar = flag;\s*(FlagSet\(flag\);|FlagClear\(flag\);|if \(!FlagGet\(flag\)\)\s*return FALSE;\s*return TRUE;)\s*\}/g)].map((m) => [

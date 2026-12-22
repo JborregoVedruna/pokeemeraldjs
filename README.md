@@ -1161,13 +1161,14 @@ pruebas y documentación.
   Artesana, el S.S. Tidal, la Colina Entrenador y los puzles 2–8 de la Casa Trampa (55 mapas). Las fuentes
   `narrower` del original y la elección de fuente que cabe (`fontToFit`, GetFontIdToFit) en el cartel del nombre del
   mapa. Partida `22-ever-grande`.
-- **Tanda 2 (Liga, en curso)**: el fin del juego (`GameClear`: cinta de campeón, el equipo al Salón de la Fama y
+- **Tanda 2 (Liga, hecha)**: el fin del juego (`GameClear`: cinta de campeón, el equipo al Salón de la Fama y
   continuar en el cuarto del jugador), el club de fans al terminar, la máquina de grabar del Salón con sus monitores
   (`field.ballMachines`) y la pantalla del Salón de la Fama de `hall_of_fame.c` (guarda, los Pokémon uno a uno, el
   confeti y el jugador); después los créditos de `credits.c` (la bici con el rival por el mar, el bosque y la ciudad,
-  las páginas de nombres, los Pokémon capturados y "THE END") y vuelta al título. Partidas `22b-pokemon-league` y
-  `22c-hall-of-fame`.
-- **Falta** (apuntado en CLAUDE.md): el Salón de la Fama del PC (tanda 2) y las tandas 3–7; las
+  las páginas de nombres, los Pokémon capturados y "THE END") y vuelta al título. El Salón de la Fama del PC de los
+  Centros Pokémon (los equipos guardados, con el efecto de encender la pantalla). Partidas `22b-pokemon-league`,
+  `22c-hall-of-fame` y `22d-hall-of-fame-pc`.
+- **Falta** (apuntado en CLAUDE.md): las tandas 3–7; las
   animaciones de frente de los Pokémon (`pokemon_animation.c`), que no hay en ninguna pantalla, van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
   Origen) van con el Regalo Misterioso (FASE MULTIJUGADOR).
 

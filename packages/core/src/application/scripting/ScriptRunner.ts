@@ -688,6 +688,18 @@ export class ScriptRunner {
       case 'game.clear':
         if (!silent) await this.gameClear();
         return run;
+      case 'hall_of_fame.pc': {
+        // AccessHallOfFamePC (hof_pc.c, CB2_DoHallOfFamePC): los equipos guardados, del más reciente al más antiguo.
+        if (silent || !this.presenter.showHallOfFamePC) return run;
+        const player = this.session.requirePlayer();
+        const clear = config.gameClear;
+        await this.presenter.showHallOfFamePC({
+          teams: player.data.hallOfFame ?? [],
+          entered: clear ? (player.data.stats?.[clear.enteredStat] ?? 0) : 0,
+          nationalDex: player.hasFlag(config.pokedex.nationalFlag),
+        });
+        return run;
+      }
       default:
         return run;
     }

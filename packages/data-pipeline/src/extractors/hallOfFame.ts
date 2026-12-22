@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { pngPalette, spriteRgba } from '../lib/gbaGraphics';
+import { loadPalette, pngPalette, spriteRgba } from '../lib/gbaGraphics';
 import { decodeIndexed, encodeRgba } from '../lib/png';
 
 /** Las filas de un `static const s16 nombre[][4] = { {a, b, c, d}, ... };` de C. */
@@ -83,6 +83,8 @@ export const hallOfFameExtractor: Extractor = {
       // Filas de 8 píxeles de BG1 (las bandas): 0–1 y 14–19.
       bands: [[0, 16], [112, 48]],
       confetti: { sheet: 'hall_of_fame/confetti.png', frames: confetti.height / 8 },
+      // La barra superior del PC (HofPCTopBar_AddWindow con hof_pc_topbar.pal; se rellena con el color 15).
+      topBar: ((c) => (c ? (c[0] << 16) | (c[1] << 8) | c[2] : 0))(loadPalette(join(root, 'graphics/interface/hof_pc_topbar.pal'))[15]),
       fullTeam: full,
       halfTeam: half,
     });

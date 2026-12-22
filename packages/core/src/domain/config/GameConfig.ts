@@ -576,6 +576,11 @@ export interface GameConfig {
     readonly scrollableMultichoices?: Readonly<Record<string, readonly string[]>>;
     readonly flagSpecials?: Readonly<Record<string, { readonly flag: string; readonly action: 'set' | 'clear' | 'check' }>>;
     /**
+     * Specials tras los que el script sigue en otra etiqueta: el original vuelve al mapa con un gFieldCallback que
+     * vuelve a abrir el menú (ReshowPCMenuAfterHallOfFamePC: el mensaje y el menú del PC).
+     */
+    readonly continueAt?: Readonly<Record<string, string>>;
+    /**
      * Specials que ponen o quitan una flag según la hora (UpdateShoalTideFlag): `hours[h]` = 1 la pone a esa hora.
      * Con `fromOutdoors`, solo si el último warp salió de un mapa exterior.
      */

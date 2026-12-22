@@ -7,7 +7,7 @@ import type { FallingSprite } from '../../../domain/scripting/ScriptEngine';
 import type { MoveLearnDialog } from '../../pokemon/MoveLearnFlow';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
 import type { BallMachine } from '../../../domain/config/GameConfig';
-import type { HallOfFameMon } from '../../../domain/player/PlayerState';
+import type { HallOfFameMon, HallOfFameTeam } from '../../../domain/player/PlayerState';
 import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
 import type { RouletteGame } from '../../../domain/gamecorner/Roulette';
 
@@ -400,6 +400,8 @@ export interface IScriptPresenterPort {
    * guarda la partida (tras "Guardando… no apagues").
    */
   showHallOfFame?(view: HallOfFameView, hooks: { save(): Promise<void> }): Promise<void>;
+  /** El Salón de la Fama del PC (CB2_DoHallOfFamePC): los equipos guardados; se vuelve al menú del PC. */
+  showHallOfFamePC?(view: HallOfFamePcView): Promise<void>;
   /** Créditos (credits.c), hasta "THE END". */
   showCredits?(view: CreditsView): Promise<void>;
   /** Reinicio del juego (DoSoftReset): de vuelta a la pantalla de título. */
@@ -509,6 +511,13 @@ export interface HallOfFameView {
   readonly playTimeMs: number;
   readonly gender: 'male' | 'female';
   /** IsNationalPokedexEnabled: el número de la Pokédex nacional (4 cifras) o el regional (3). */
+  readonly nationalDex: boolean;
+}
+
+/** El Salón de la Fama del PC: los equipos (del más antiguo al más reciente) y cuántas veces se entró (GAME_STAT_ENTERED_HOF). */
+export interface HallOfFamePcView {
+  readonly teams: readonly HallOfFameTeam[];
+  readonly entered: number;
   readonly nationalDex: boolean;
 }
 

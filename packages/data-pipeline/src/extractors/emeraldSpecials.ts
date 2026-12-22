@@ -48,6 +48,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   UpdateTrainerFanClubGameClear: 'fan_club.game_clear',
   Script_TryGainNewFanFromCounter: 'fan_club.gain_from_counter',
   GameClear: 'game.clear',
+  AccessHallOfFamePC: 'hall_of_fame.pc',
   InterviewBefore: 'tv.interview_before',
   EnterSafariMode: 'safari.enter',
   ExitSafariMode: 'safari.exit',
