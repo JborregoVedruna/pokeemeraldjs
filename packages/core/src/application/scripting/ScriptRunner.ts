@@ -53,6 +53,7 @@ import { isOnBike, type HallOfFameTeam } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import type { RoamerService } from '../world/RoamerService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
+import { FrontierService } from '../frontier/FrontierService';
 import { MAX_STACK } from '../../domain/items/Inventory';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
@@ -120,6 +121,7 @@ export class ScriptRunner {
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
+    this.frontier = new FrontierService(session, repository);
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -295,6 +297,8 @@ export class ScriptRunner {
   roamers: RoamerService | null = null;
   /** La Colina Entrenador (la pone createGameApplication). */
   trainerHill: TrainerHillService | null = null;
+  /** Lo común del Frente Batalla. */
+  readonly frontier: FrontierService;
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -766,15 +770,51 @@ export class ScriptRunner {
         });
       }
       case 'frontier.util': {
-        // CallFrontierUtilFunc (frontier_util.c): la función de VAR_0x8004. De momento, GET_DATA de
-        // FRONTIER_DATA_BATTLE_OUTCOME (gBattleOutcome, lo que mira la Colina Entrenador); el resto, en la FASE 23.
+        // CallFrontierUtilFunc (frontier_util.c): la función de VAR_0x8004 (FrontierService).
         const frontier = config.frontier;
+        if (!frontier) return run;
         const engine = await this.engineReady();
-        if (frontier && run.temps['VAR_0x8004'] === frontier.functions?.['getData'] && run.temps['VAR_0x8005'] === frontier.battleOutcomeData) {
-          return engine.patch(run, { temps: { VAR_RESULT: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0 } });
+        const out = await this.frontier.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0);
+        // FRONTIER_DATA_BATTLE_OUTCOME se lee una vez (gBattleOutcome = 0).
+        if (run.temps['VAR_0x8004'] === frontier.functions?.['getData'] && run.temps['VAR_0x8005'] === frontier.battleOutcomeData) this.session.lastBattleOutcome = null;
+        if (out.softReset && !silent) {
+          await this.presenter.softReset?.();
+          return run;
         }
+        return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+      }
+      case 'frontier.get_points': {
+        const engine = await this.engineReady();
+        return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: this.frontier.battlePoints() } });
+      }
+      case 'frontier.give_points':
+      case 'frontier.take_points': {
+        // GiveFrontierBattlePoints / TakeFrontierBattlePoints: VAR_0x8004 PB.
+        if (!config.frontier) return run;
+        const amount = run.temps['VAR_0x8004'] ?? 0;
+        this.frontier.addBattlePoints(config.frontier, action === 'frontier.give_points' ? amount : -amount);
         return run;
       }
+      case 'frontier.points_window':
+        if (!silent) await this.presenter.showBattlePoints?.(this.frontier.battlePoints());
+        return run;
+      case 'frontier.close_points_window':
+        if (!silent) await this.presenter.closeBattlePoints?.();
+        return run;
+      case 'frontier.choose_party': {
+        // ChoosePartyForBattleFrontier: elegir los Pokémon de la instalación (los que pueden entrar, sin repetir
+        // especie ni objeto); VAR_RESULT = TRUE si se eligieron.
+        const engine = await this.engineReady();
+        if (silent || !config.frontier) return engine.patch(run, { temps: { VAR_RESULT: 0 } });
+        const { count, eligible } = await this.frontier.selection(config.frontier);
+        const chosen = await this.presenter.chooseHalfParty(count, { eligible, min: count, distinct: true });
+        this.frontier.chosenOrder = chosen ?? [];
+        return engine.patch(run, { temps: { VAR_RESULT: chosen && chosen.length > 0 ? 1 : 0 } });
+      }
+      case 'camera.offset_for_battle':
+        // OffsetCameraForBattle: la cámara se desplaza 8 píxeles a la derecha (SetCameraPanning(8, 0)).
+        if (!silent) await this.presenter.setCameraPanning?.(8, 0);
+        return run;
       case 'save.game': {
         // SaveGame (start_menu.c): el diálogo de guardar; VAR_RESULT = 1 si se guardó (SAVE_SUCCESS), 0 si no.
         const engine = await this.engineReady();

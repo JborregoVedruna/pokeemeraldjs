@@ -994,6 +994,20 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.dialog?.showMoney(amount);
   }
 
+  async showBattlePoints(points: number): Promise<void> {
+    this.dialog?.showBattlePoints(points);
+  }
+
+  async closeBattlePoints(): Promise<void> {
+    this.dialog?.showBattlePoints(null);
+  }
+
+  /** SetCameraPanning: la cámara se desplaza esos píxeles respecto al jugador. */
+  async setCameraPanning(x: number, y: number): Promise<void> {
+    const cam = this.cameras.main;
+    if (this.player) cam.startFollow(this.player, true, 1, 1, -x, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2 - y);
+  }
+
   /** La ficha para olvidar un movimiento (como menú encima del mapa). */
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
     return chooseMoveToForget(this.game, request);

@@ -54,7 +54,7 @@ export type MenuRequest =
   /** La ficha para olvidar un movimiento (SUMMARY_MODE_SELECT_MOVE): devuelve el hueco (0..3) o 4. */
   | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest }
   /** Elegir la mitad del equipo para un combate con pareja: índices en orden o null. */
-  | { readonly kind: 'chooseHalfParty'; readonly max: number }
+  | { readonly kind: 'chooseHalfParty'; readonly max: number; readonly rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean } }
   /** special SaveGame: el mismo diálogo de GUARDAR del menú START. */
   | { readonly kind: 'saveGame'; readonly write: (slot: string) => Promise<boolean> }
   /** Leer una carta (mail.c). */
@@ -260,7 +260,7 @@ export class MenuScene extends Phaser.Scene {
           result = await forgetMoveScreen(ctx, this.request.request);
           break;
         case 'chooseHalfParty':
-          result = await chooseHalfParty(ctx, this.request.max);
+          result = await chooseHalfParty(ctx, this.request.max, this.request.rules?.min ?? 1, this.request.rules ?? {});
           break;
         case 'saveGame':
           result = await runSave(ctx, this.request.write);

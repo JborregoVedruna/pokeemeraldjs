@@ -1156,7 +1156,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   y las Carpas de Slateport, Verdanturf y Fallarbor; `frontier.json` con los 300 entrenadores y 882 Pokémon del Frente
   y los de las Carpas (lector `lib/frontier.ts`); las macros de las instalaciones se expanden en el pipeline. Partida
   `23-battle-frontier` (la recepción y el Pase del Frente funcionan).
-- **Falta** (apuntado en CLAUDE.md): las tandas 2–10 (lo común, las siete instalaciones y las Carpas, y el resto).
+- **Tanda 2 (lo común):** el reto, el modo de nivel, el equipo elegido (con las reglas del Frente), las rachas y
+  récords, los Puntos de Batalla y su ventana, los símbolos y cuándo sale cada Ás.
+- **Falta** (apuntado en CLAUDE.md): las tandas 3–10 (las siete instalaciones y las Carpas, y el resto).
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

@@ -68,6 +68,20 @@ export const stringsExtractor: Extractor = {
     for (const m of ctx.source.read('src/data/types_info.h').matchAll(/\[(TYPE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*_\("([^"]*)"\)/g)) {
       strings[`gTypesInfo_${(m[1] ?? '').replace(/^TYPE_/, '')}`] = m[2] ?? '';
     }
+    // Las frases de los Ases del Frente (gFrontierBrainInfo de frontier_util.c): "frontier.brain_<lost|won>_<instalación>_<0 plata|1 oro>".
+    {
+      const fu = ctx.source.read('src/frontier_util.c').replace(/\r/g, '');
+      const table = /gFrontierBrainInfo\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};/.exec(fu)?.[1] ?? '';
+      const joined = (expr: string): string => [...expr.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] ?? '').join('').replace(/\\n/g, '\n');
+      [...table.matchAll(/\[FRONTIER_FACILITY_\w+\]\s*=\s*\{([\s\S]*?)\n    \}/g)].forEach((m, f) => {
+        for (const kind of ['lost', 'won'] as const) {
+          const body = new RegExp(String.raw`\.${kind}Texts\s*=\s*\{([\s\S]*?)\}\s*,`).exec(m[1] ?? '')?.[1] ?? '';
+          [...body.matchAll(/COMPOUND_STRING\(([\s\S]*?)\)\s*,?\s*(?:\/\/[^\n]*)?\n/g)].forEach((t, i) => {
+            strings[`frontier.brain_${kind}_${f}_${i}`] = joined(t[1] ?? '');
+          });
+        }
+      });
+    }
     // Los créditos (src/data/credits.h): cada sCreditsText_* como "credits.sCreditsText_*".
     for (const m of ctx.source.read('src/data/credits.h').matchAll(/static const u8 (sCreditsText_\w+)\[\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\);/g)) {
       strings[`credits.${m[1] ?? ''}`] = (m[2] ?? '').replace(/\\n/g, '\n');

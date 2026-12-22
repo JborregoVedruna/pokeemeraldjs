@@ -437,7 +437,41 @@ export interface GameConfig {
    * El Frente Batalla (frontier_util.c): FRONTIER_DATA_BATTLE_OUTCOME y los FRONTIER_UTIL_FUNC_* de CallFrontierUtilFunc
    * (en camelCase).
    */
-  readonly frontier?: { readonly battleOutcomeData: number; readonly functions?: Readonly<Record<string, number>> };
+  readonly frontier?: {
+    readonly battleOutcomeData: number;
+    readonly functions?: Readonly<Record<string, number>>;
+    /** FRONTIER_DATA_* en camelCase. */
+    readonly dataIds?: Readonly<Record<string, number>>;
+    /** FRONTIER_FACILITY_* en orden (tower, dome, palace, arena, factory, pike, pyramid). */
+    readonly facilities?: readonly string[];
+    readonly modes?: Readonly<Record<string, number>>;
+    readonly challengeStatus?: Readonly<Record<string, number>>;
+    readonly brainStatus?: Readonly<Record<string, number>>;
+    readonly facilityVar?: string;
+    readonly battleModeVar?: string;
+    readonly challengeStatusVar?: string;
+    readonly maxPoints?: number;
+    readonly maxStreak?: number;
+    readonly stagesPerChallenge?: number;
+    readonly maxLevel50?: number;
+    readonly pikeRooms?: number;
+    readonly partySizes?: { readonly singles: number; readonly doubles: number; readonly multis: number };
+    /** Las flags de los símbolos de plata y oro de cada instalación. */
+    readonly symbolFlags?: readonly (readonly [string, string])[];
+    /** sBattlePointAwards[instalación][modo][desafío]. */
+    readonly bpAwards?: readonly (readonly (readonly number[])[])[];
+    /** gFrontierBrainInfo: el Ás de cada instalación (su entrenador, gráfico, bits y rachas de aparición, frases). */
+    readonly brains?: readonly {
+      readonly trainerId: string;
+      readonly gfx: string;
+      readonly female: boolean;
+      readonly battledBit: readonly number[];
+      readonly streakAppearances: readonly number[];
+      readonly lost: readonly string[];
+      readonly won: readonly string[];
+    }[];
+    readonly frontierBrainTrainer?: string;
+  };
   /** Pokémon errantes (roamer.c). */
   readonly roamers?: import('../world/Roamer').RoamersConfig;
   /**

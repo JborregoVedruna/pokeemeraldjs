@@ -3947,11 +3947,11 @@
       }
     }
   },
-  "regionalDexSize": 0,
+  "regionalDexSize": 212,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 0,
-    "nationalSize": 0,
+    "regionalSize": 214,
+    "nationalSize": 1025,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {
@@ -4089,7 +4089,684 @@
       "bufferTrainerName": 20,
       "resetSketchMoves": 21,
       "setBrainObject": 22
-    }
+    },
+    "dataIds": {
+      "challengeStatus": 0,
+      "lvlMode": 1,
+      "battleNum": 2,
+      "paused": 3,
+      "selectedMonOrder": 4,
+      "battleOutcome": 5,
+      "recordDisabled": 6,
+      "heardBrainSpeech": 7
+    },
+    "facilities": [
+      "tower",
+      "dome",
+      "palace",
+      "arena",
+      "factory",
+      "pike",
+      "pyramid"
+    ],
+    "modes": {
+      "singles": 0,
+      "doubles": 1,
+      "multis": 2,
+      "linkMultis": 3
+    },
+    "challengeStatus": {
+      "saving": 1,
+      "paused": 2,
+      "won": 3,
+      "lost": 4
+    },
+    "brainStatus": {
+      "notReady": 0,
+      "silver": 1,
+      "gold": 2,
+      "streak": 3,
+      "streakLong": 4
+    },
+    "facilityVar": "VAR_FRONTIER_FACILITY",
+    "battleModeVar": "VAR_FRONTIER_BATTLE_MODE",
+    "challengeStatusVar": "VAR_TEMP_0",
+    "maxPoints": 9999,
+    "maxStreak": 9999,
+    "stagesPerChallenge": 7,
+    "maxLevel50": 50,
+    "pikeRooms": 14,
+    "partySizes": {
+      "singles": 3,
+      "doubles": 4,
+      "multis": 2
+    },
+    "symbolFlags": [
+      [
+        "FLAG_SYS_TOWER_SILVER",
+        "FLAG_SYS_TOWER_GOLD"
+      ],
+      [
+        "FLAG_SYS_DOME_SILVER",
+        "FLAG_SYS_DOME_GOLD"
+      ],
+      [
+        "FLAG_SYS_PALACE_SILVER",
+        "FLAG_SYS_PALACE_GOLD"
+      ],
+      [
+        "FLAG_SYS_ARENA_SILVER",
+        "FLAG_SYS_ARENA_GOLD"
+      ],
+      [
+        "FLAG_SYS_FACTORY_SILVER",
+        "FLAG_SYS_FACTORY_GOLD"
+      ],
+      [
+        "FLAG_SYS_PIKE_SILVER",
+        "FLAG_SYS_PIKE_GOLD"
+      ],
+      [
+        "FLAG_SYS_PYRAMID_SILVER",
+        "FLAG_SYS_PYRAMID_GOLD"
+      ]
+    ],
+    "bpAwards": [
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          15
+        ],
+        [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          15
+        ]
+      ],
+      [
+        [
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        [
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      ],
+      [
+        [
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        [
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          2,
+          2,
+          2,
+          4,
+          4,
+          4,
+          8,
+          8,
+          8,
+          8,
+          10,
+          10,
+          10,
+          10,
+          12,
+          12,
+          12,
+          12,
+          12,
+          14,
+          14,
+          14,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      ],
+      [
+        [
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      ]
+    ],
+    "brains": [
+      {
+        "trainerId": "TRAINER_ANABEL",
+        "gfx": "anabel",
+        "female": true,
+        "battledBit": [
+          1,
+          2
+        ],
+        "streakAppearances": [
+          35,
+          70,
+          35,
+          1
+        ],
+        "lost": [
+          "frontier.brain_lost_0_0",
+          "frontier.brain_lost_0_1"
+        ],
+        "won": [
+          "frontier.brain_won_0_0",
+          "frontier.brain_won_0_1"
+        ]
+      },
+      {
+        "trainerId": "TRAINER_TUCKER",
+        "gfx": "tucker",
+        "female": false,
+        "battledBit": [
+          4,
+          8
+        ],
+        "streakAppearances": [
+          4,
+          9,
+          5,
+          0
+        ],
+        "lost": [
+          "frontier.brain_lost_1_0",
+          "frontier.brain_lost_1_1"
+        ],
+        "won": [
+          "frontier.brain_won_1_0",
+          "frontier.brain_won_1_1"
+        ]
+      },
+      {
+        "trainerId": "TRAINER_SPENSER",
+        "gfx": "spenser",
+        "female": false,
+        "battledBit": [
+          16,
+          32
+        ],
+        "streakAppearances": [
+          21,
+          42,
+          21,
+          1
+        ],
+        "lost": [
+          "frontier.brain_lost_2_0",
+          "frontier.brain_lost_2_1"
+        ],
+        "won": [
+          "frontier.brain_won_2_0",
+          "frontier.brain_won_2_1"
+        ]
+      },
+      {
+        "trainerId": "TRAINER_GRETA",
+        "gfx": "greta",
+        "female": true,
+        "battledBit": [
+          64,
+          128
+        ],
+        "streakAppearances": [
+          28,
+          56,
+          28,
+          1
+        ],
+        "lost": [
+          "frontier.brain_lost_3_0",
+          "frontier.brain_lost_3_1"
+        ],
+        "won": [
+          "frontier.brain_won_3_0",
+          "frontier.brain_won_3_1"
+        ]
+      },
+      {
+        "trainerId": "TRAINER_NOLAND",
+        "gfx": "noland",
+        "female": false,
+        "battledBit": [
+          256,
+          512
+        ],
+        "streakAppearances": [
+          21,
+          42,
+          21,
+          1
+        ],
+        "lost": [
+          "frontier.brain_lost_4_0",
+          "frontier.brain_lost_4_1"
+        ],
+        "won": [
+          "frontier.brain_won_4_0",
+          "frontier.brain_won_4_1"
+        ]
+      },
+      {
+        "trainerId": "TRAINER_LUCY",
+        "gfx": "lucy",
+        "female": true,
+        "battledBit": [
+          1024,
+          2048
+        ],
+        "streakAppearances": [
+          28,
+          140,
+          56,
+          1
+        ],
+        "lost": [
+          "frontier.brain_lost_5_0",
+          "frontier.brain_lost_5_1"
+        ],
+        "won": [
+          "frontier.brain_won_5_0",
+          "frontier.brain_won_5_1"
+        ]
+      },
+      {
+        "trainerId": "TRAINER_BRANDON",
+        "gfx": "brandon",
+        "female": false,
+        "battledBit": [
+          4096,
+          8192
+        ],
+        "streakAppearances": [
+          21,
+          70,
+          35,
+          0
+        ],
+        "lost": [
+          "frontier.brain_lost_6_0",
+          "frontier.brain_lost_6_1"
+        ],
+        "won": [
+          "frontier.brain_won_6_0",
+          "frontier.brain_won_6_1"
+        ]
+      }
+    ],
+    "frontierBrainTrainer": "TRAINER_FRONTIER_BRAIN"
   },
   "abnormalWeather": {
     "maps": [
@@ -5547,6 +6224,14 @@
       "IsGabbyAndTyShowOnTheAir": "tv.reporters_on_air",
       "TryPutLotteryWinnerReportOnAir": "tv.lotto_winner",
       "CallFrontierUtilFunc": "frontier.util",
+      "GetFrontierBattlePoints": "frontier.get_points",
+      "GiveFrontierBattlePoints": "frontier.give_points",
+      "TakeFrontierBattlePoints": "frontier.take_points",
+      "ShowBattlePointsWindow": "frontier.points_window",
+      "UpdateBattlePointsWindow": "frontier.points_window",
+      "CloseBattlePointsWindow": "frontier.close_points_window",
+      "ChoosePartyForBattleFrontier": "frontier.choose_party",
+      "OffsetCameraForBattle": "camera.offset_for_battle",
       "ObjectEventInteractionGetBerryTreeData": "berry.data",
       "ObjectEventInteractionGetBerryName": "berry.name",
       "ObjectEventInteractionGetBerryCountString": "berry.count",

@@ -13,10 +13,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
   // El Frente Batalla, por tandas.
   'FASE 23': [
-    // 2) lo común: CallFrontierUtilFunc, elegir equipo, los Puntos de Batalla y la cámara de las salas.
-    'ChoosePartyForBattleFrontier', 'GetFrontierBattlePoints', 'GiveFrontierBattlePoints',
-    'TakeFrontierBattlePoints', 'ShowBattlePointsWindow', 'CloseBattlePointsWindow', 'UpdateBattlePointsWindow',
-    'OffsetCameraForBattle',
     // 3) la Torre Batalla.
     'CallBattleTowerFunc', 'BufferBattleTowerElevatorFloors', 'TryHideBattleTowerReporter',
     // 4) el Palacio y la Carpa de Verdanturf; 5) la Arena y la Carpa de Fallarbor; 6) la Fábrica y la Carpa de Slateport.

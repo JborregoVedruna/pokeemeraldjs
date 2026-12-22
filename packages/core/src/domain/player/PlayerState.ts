@@ -127,6 +127,8 @@ export interface PlayerStateData {
   readonly minigameRecords?: Readonly<Record<string, number>>;
   /** Pokémon errantes (gSaveBlock1Ptr->roamer). */
   readonly roamers?: readonly import('../world/Roamer').RoamerData[];
+  /** El Frente Batalla (gSaveBlock2Ptr->frontier). */
+  readonly frontier?: import('../frontier/Frontier').FrontierState;
   /** El reto de la Colina Entrenador y sus mejores tiempos (trainer_hill.c). */
   readonly trainerHill?: import('../trainerhill/TrainerHill').TrainerHillState;
   /** Salón de la Fama (hall_of_fame.c): los equipos campeones, del más antiguo al más reciente. */

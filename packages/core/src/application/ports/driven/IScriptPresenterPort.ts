@@ -371,7 +371,8 @@ export interface IScriptPresenterPort {
    * Elegir la mitad del equipo para un combate con pareja (ChooseHalfPartyForBattle): hasta `max` Pokémon en orden;
    * devuelve sus índices o null si se cancela.
    */
-  chooseHalfParty(max: number): Promise<number[] | null>;
+  /** `rules`: en el Frente, quién puede entrar (puestos), el mínimo y sin especies ni objetos repetidos. */
+  chooseHalfParty(max: number, rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean }): Promise<number[] | null>;
   /** El menú del equipo para elegir un Pokémon (PARTY_ACTION_CHOOSE_MON): su índice o -1. */
   choosePartyMon?(): Promise<number>;
   /** showcontestpainting (contest_painting.c): el cuadro de un ganador; se cierra con A o B. */
@@ -417,6 +418,11 @@ export interface IScriptPresenterPort {
    * en la ranura elegida (el script corre dentro de un comando: no se puede usar el bus).
    */
   saveGame?(write: (slot: string) => Promise<boolean>): Promise<boolean>;
+  /** La ventana de los Puntos de Batalla (ShowBattlePointsWindow, UpdateBattlePointsWindow) y cerrarla. */
+  showBattlePoints?(points: number): Promise<void>;
+  closeBattlePoints?(): Promise<void>;
+  /** SetCameraPanning: la cámara desplazada esos píxeles respecto al jugador. */
+  setCameraPanning?(x: number, y: number): Promise<void>;
   /**
    * El tablón de tiempos de la Colina Entrenador (PrintOnTrainerHillRecordsWindow): el título, cada modo con su mejor
    * tiempo ("TIME CLEARED" y minutos, segundos y centésimas); se cierra con A o B.

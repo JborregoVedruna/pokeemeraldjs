@@ -655,19 +655,26 @@ const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mo
   }
 };
 
+/** Reglas de elegir del Frente Batalla: quién puede entrar y que no se repitan especies ni objetos. */
+export interface HalfPartyRules {
+  readonly eligible?: readonly number[];
+  readonly distinct?: boolean;
+}
+
 /**
  * Elegir la mitad del equipo para un combate con pareja (ChooseHalfPartyForBattle, PARTY_MENU_TYPE_CHOOSE_HALF con
  * FACILITY_MULTI_OR_EREADER): cada Pokémon dice APTO / NO APTO o PRIMERO / SEGUNDO / TERCERO; con A, ENTRAR o
  * NO ENTRAR, DATOS o CANCELAR; CONFIRMAR exige al menos uno. Devuelve los índices en orden, o null si se cancela.
  */
-export const chooseHalfParty = async (ctx: MenuContext, max = 3, min = 1): Promise<number[] | null> => {
+export const chooseHalfParty = async (ctx: MenuContext, max = 3, min = 1, rules: HalfPartyRules = {}): Promise<number[] | null> => {
   const view = new PartyView(ctx, 'single', true);
   const party = ctx.app.queries.player()?.party ?? [];
   await loadIcons(ctx, party);
   const order: number[] = [];
-  const places = ['gText_First_PM', 'gText_Second_PM', 'gText_Third_PM'];
-  // GetBattleEntryEligibility (FACILITY_MULTI_OR_EREADER): sin huevos y con PS.
-  const eligible = (p: PokemonData): boolean => !p.isEgg && p.currentHp > 0;
+  const places = ['gText_First_PM', 'gText_Second_PM', 'gText_Third_PM', 'gText_Fourth'];
+  // GetBattleEntryEligibility: en el Frente, los que dice su instalación; si no (FACILITY_MULTI_OR_EREADER), sin
+  // huevos y con PS.
+  const eligible = (p: PokemonData): boolean => (rules.eligible ? rules.eligible.includes(party.indexOf(p)) : !p.isEgg && p.currentHp > 0);
   const tags = () => party.map((p, i) => {
     const at = order.indexOf(i);
     return at >= 0 ? { label: tr(places[at] ?? ''), ok: true } : { label: tr(eligible(p) ? 'gText_Able' : 'gText_NotAble'), ok: eligible(p) };
@@ -687,10 +694,15 @@ export const chooseHalfParty = async (ctx: MenuContext, max = 3, min = 1): Promi
         return null;
       }
       if (button === 'a' && index === 6) {
-        // CheckBattleEntriesAndGetMessage: hace falta al menos uno.
-        if (order.length < min) {
+        // CheckBattleEntriesAndGetMessage: hacen falta los mínimos; en el Frente, sin especies ni objetos repetidos.
+        const chosen = order.map((i) => party[i]).filter((p): p is PokemonData => !!p);
+        const problem = order.length < min ? (min === 1 ? tr('gText_NoPokemonForBattle') : tr('gText_PokemonAreNeeded', { STR_VAR_1: String(min) }))
+          : rules.distinct && new Set(chosen.map((p) => String(p.speciesId))).size < chosen.length ? tr('gText_PokemonCantBeSame')
+            : rules.distinct && chosen.some((p, i) => p.heldItemId && chosen.findIndex((q) => q.heldItemId === p.heldItemId) !== i) ? tr('gText_NoIdenticalHoldItems')
+              : null;
+        if (problem) {
           ctx.sound('error');
-          view.showMessage(tr('gText_NoPokemonForBattle'));
+          view.showMessage(problem);
           await ctx.input.next();
           view.showMessage(tr('gText_ChoosePokemon'));
           continue;

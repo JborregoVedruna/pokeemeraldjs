@@ -101,6 +101,8 @@ export interface Species {
   readonly description?: string;
   /** Singular (Jirachi, Deoxys…): no cuenta para completar la Pokédex regional. */
   readonly mythical?: boolean;
+  /** No puede entrar en el Frente Batalla (isFrontierBanned). */
+  readonly frontierBanned?: boolean;
   /** Zonas del mapa de la región (MAPSEC_*) donde aparece en estado salvaje. */
   readonly areas?: readonly string[];
   readonly levelUpMoves: readonly LevelUpMove[];

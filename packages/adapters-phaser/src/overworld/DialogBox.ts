@@ -39,6 +39,7 @@ export class DialogBox {
   private quantity: QuantityPicker | null = null;
   private readonly money: MoneyBox;
   private readonly coins: MoneyBox;
+  private readonly battlePoints: MoneyBox;
   private readonly powder: MoneyBox;
   /** Pantalla completa (mapa de Hoenn) que se cierra con A o B. */
   /** Pantalla que se queda con los botones mientras está abierta (escena de evolución…). */
@@ -67,6 +68,7 @@ export class DialogBox {
     });
     this.money = new MoneyBox(scene);
     this.coins = new MoneyBox(scene, 'coins');
+    this.battlePoints = new MoneyBox(scene, 'battle_points');
     this.powder = new MoneyBox(scene, 'powder');
     scene.input.on('pointerdown', () => {
       if (this.overlay) return this.closeOverlay();
@@ -255,6 +257,10 @@ export class DialogBox {
 
   showBerryPowder(amount: number | null): void {
     this.powder.show(amount);
+  }
+
+  showBattlePoints(amount: number | null): void {
+    this.battlePoints.show(amount);
   }
 
   /** Pantalla de nombre del original (naming_screen.c) para el jugador, un Pokémon, una caja… */

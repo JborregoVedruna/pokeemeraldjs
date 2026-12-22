@@ -145,8 +145,8 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** Elegir la mitad del equipo (combates con pareja). */
-  chooseHalfParty(max: number): Promise<number[] | null> {
-    return openMenu(this.game, { kind: 'chooseHalfParty', max });
+  chooseHalfParty(max: number, rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean }): Promise<number[] | null> {
+    return openMenu(this.game, { kind: 'chooseHalfParty', max, ...(rules ? { rules } : {}) });
   }
 
   /** special SaveGame: el diálogo de guardar; true si se guardó. */
@@ -279,6 +279,18 @@ export class PhaserRenderer implements IRendererPort {
 
   async showBerryPowder(amount: number | null): Promise<void> {
     await this.overworld()?.showBerryPowder(amount);
+  }
+
+  async showBattlePoints(points: number): Promise<void> {
+    await this.overworld()?.showBattlePoints(points);
+  }
+
+  async closeBattlePoints(): Promise<void> {
+    await this.overworld()?.closeBattlePoints();
+  }
+
+  async setCameraPanning(x: number, y: number): Promise<void> {
+    await this.overworld()?.setCameraPanning(x, y);
   }
 
   async showMoney(amount: number | null): Promise<void> {

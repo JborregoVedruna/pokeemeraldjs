@@ -156,6 +156,60 @@ export const gameConfigExtractor: Extractor = {
       },
     };
 
+    // El Frente Batalla (frontier_util.c, include/constants/battle_frontier.h): las instalaciones y modos, las
+    // variables, los estados del reto, los topes, los tamaños de equipo, los símbolos (FLAG_SYS_TOWER_SILVER + 2 · f),
+    // los PB de sBattlePointAwards y los Ases de gFrontierBrainInfo.
+    const frontierConfig = () => {
+      const bf = source.read('include/constants/battle_frontier.h');
+      const fu = source.read('include/constants/frontier_util.h');
+      const glob = source.read('include/constants/global.h');
+      const def = (text: string, name: string, fallback: number): number => Number(new RegExp(String.raw`#define\s+${name}\s+(\d+)\b`).exec(text)?.[1] ?? fallback);
+      const camel = (s: string): string => s.toLowerCase().replace(/_([a-z])/g, (_, ch: string) => ch.toUpperCase());
+      const code = source.read('src/frontier_util.c').replace(/\r/g, '');
+      const awardsBody = /sBattlePointAwards\[[^\]]*\]\[[^\]]*\]\[\d+\]\s*=\s*\{([\s\S]*?)\n\};/.exec(code)?.[1] ?? '';
+      const facilities = [...bf.matchAll(/#define\s+FRONTIER_FACILITY_(\w+)\s+(\d+)/g)].map((m) => (m[1] ?? '').toLowerCase());
+      const modes = Object.fromEntries([...bf.matchAll(/#define\s+FRONTIER_MODE_(\w+)\s+(\d+)/g)].filter((m) => m[1] !== 'COUNT').map((m) => [camel(m[1] ?? ''), Number(m[2])]));
+      const bpAwards = [...awardsBody.matchAll(/\[FRONTIER_FACILITY_(\w+)\][^\n]*\n\s*\{([\s\S]*?)\n    \}/g)].map((f) => {
+        const out: number[][] = [];
+        for (const m of (f[2] ?? '').matchAll(/\[FRONTIER_MODE_(\w+)\]\s*=\s*\{([^}]*)\}/g)) out[modes[camel(m[1] ?? '')] ?? 0] = (m[2] ?? '').split(',').map((x) => Number(x.trim()));
+        return out;
+      });
+      const brainsBody = /gFrontierBrainInfo\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};/.exec(code)?.[1] ?? '';
+      const brains = [...brainsBody.matchAll(/\[FRONTIER_FACILITY_\w+\]\s*=\s*\{([\s\S]*?)\n    \}/g)].map((m, f) => {
+        const b = m[1] ?? '';
+        const nums = (field: string): number[] => [...(new RegExp(String.raw`\.${field}\s*=\s*\{([^}]*)\}`).exec(b)?.[1] ?? '').matchAll(/(\d+)\s*(?:<<\s*(\d+))?/g)].map((x) => (x[2] ? Number(x[1]) << Number(x[2]) : Number(x[1])));
+        return {
+          trainerId: /\.trainerId\s*=\s*(TRAINER_\w+)/.exec(b)?.[1] ?? '',
+          gfx: (/\.objEventGfx\s*=\s*OBJ_EVENT_GFX_(\w+)/.exec(b)?.[1] ?? '').toLowerCase(),
+          female: /\.isFemale\s*=\s*TRUE/.test(b),
+          battledBit: nums('battledBit'),
+          streakAppearances: nums('streakAppearances'),
+          lost: [0, 1].map((i) => `frontier.brain_lost_${f}_${i}`),
+          won: [0, 1].map((i) => `frontier.brain_won_${f}_${i}`),
+        };
+      });
+      const flagNames = [...source.read('include/constants/flags.h').matchAll(/#define\s+(FLAG_SYS_(\w+)_(SILVER|GOLD))\s/g)].map((m) => m[1] ?? '');
+      return {
+        dataIds: Object.fromEntries([...fu.matchAll(/#define\s+FRONTIER_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        facilities,
+        modes,
+        challengeStatus: Object.fromEntries([...bf.matchAll(/#define\s+CHALLENGE_STATUS_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        brainStatus: Object.fromEntries([...fu.matchAll(/#define\s+FRONTIER_BRAIN_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        facilityVar: 'VAR_FRONTIER_FACILITY',
+        battleModeVar: 'VAR_FRONTIER_BATTLE_MODE',
+        challengeStatusVar: 'VAR_TEMP_0',
+        maxPoints: def(bf, 'MAX_BATTLE_FRONTIER_POINTS', 9999),
+        maxStreak: def(bf, 'MAX_STREAK', 9999),
+        stagesPerChallenge: def(bf, 'FRONTIER_STAGES_PER_CHALLENGE', 7),
+        maxLevel50: def(bf, 'FRONTIER_MAX_LEVEL_50', 50),
+        pikeRooms: def(source.read('include/constants/battle_pike.h'), 'NUM_PIKE_ROOMS', 14),
+        partySizes: { singles: def(glob, 'FRONTIER_PARTY_SIZE', 3), doubles: def(glob, 'FRONTIER_DOUBLES_PARTY_SIZE', 4), multis: def(glob, 'FRONTIER_MULTI_PARTY_SIZE', 2) },
+        symbolFlags: facilities.map((_, f): [string, string] => [flagNames[f * 2] ?? '', flagNames[f * 2 + 1] ?? '']),
+        bpAwards,
+        brains,
+        frontierBrainTrainer: 'TRAINER_FRONTIER_BRAIN',
+      };
+    };
     const config: GameConfig = {
       summaryScreen: { rename: source.number('P_SUMMARY_SCREEN_RENAME') !== 0, moveRelearner: source.number('P_SUMMARY_SCREEN_MOVE_RELEARNER') !== 0 },
       breeding,
@@ -682,6 +736,7 @@ export const gameConfigExtractor: Extractor = {
         battleOutcomeData: Number(/#define\s+FRONTIER_DATA_BATTLE_OUTCOME\s+(\d+)/.exec(source.read('include/constants/frontier_util.h'))?.[1] ?? 5),
         functions: Object.fromEntries([...source.read('include/constants/frontier_util.h').matchAll(/#define\s+FRONTIER_UTIL_FUNC_(\w+)\s+(\d+)/g)]
           .map((m) => [(m[1] ?? '').toLowerCase().replace(/_([a-z])/g, (_, ch: string) => ch.toUpperCase()), Number(m[2])])),
+        ...frontierConfig(),
       },
       // El tiempo anormal (field_specials.c): sAbnormalWeatherMapNumbers (ruta de cada ABNORMAL_WEATHER_* desde 1),
       // TERRA/MARINE_CAVE_LOCATIONS(_START) de weather.h, más de 999 pasos y dónde se espera a salir (las cuevas Terra y
