@@ -519,6 +519,8 @@ export const gameConfigExtractor: Extractor = {
             script: 'IslandCave_EventScript_OpenRegiEntrance',
           }];
         })(),
+        hideMapNameFlag: 'FLAG_HIDE_MAP_NAME_POPUP',
+        dontTransitionMusicFlag: 'FLAG_DONT_TRANSITION_MUSIC',
         // FldEff_PokecenterHeal y FldEff_HallOfFameRecord (field_effect.c): tFirstBallX/Y, los monitores y sPlayHealSe.
         ballMachines: {
           FLDEFF_POKECENTER_HEAL: {

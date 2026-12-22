@@ -782,8 +782,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       };
     }
     try {
+      // MOVEMENT_ACTION_WALK_FAST_*: una casilla cada 8 fotogramas (aunque el jugador no se vea).
+      const stepMs = (8 * 1000) / 60;
       while (!exit) {
+        const started = this.time.now;
         if (await step()) break;
+        const left = stepMs - (this.time.now - started);
+        if (left > 0) await new Promise<void>((resolve) => this.time.delayedCall(left, () => resolve()));
       }
     } finally {
       if (dialog) dialog.capture = null;

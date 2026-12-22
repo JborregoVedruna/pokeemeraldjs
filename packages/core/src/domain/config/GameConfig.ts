@@ -179,6 +179,10 @@ export interface FieldConfig {
    * (OW_IGNORE_EGGS_ON_HEAL <= GEN_3) y el sonido de cada bola.
    */
   readonly ballMachines?: Readonly<Record<string, BallMachine>>;
+  /** FLAG_HIDE_MAP_NAME_POPUP: con ella puesta, al entrar en un mapa no sale el cartel de su nombre. */
+  readonly hideMapNameFlag?: string;
+  /** FLAG_DONT_TRANSITION_MUSIC: con ella puesta, al entrar en un mapa no cambia la música. */
+  readonly dontTransitionMusicFlag?: string;
   /**
    * Puzles que se resuelven con un movimiento de campo en una casilla (braille_puzzles.c: Excavar en la Cámara
    * Sellada, Golpe Roca en las Ruinas del Desierto, Destello en la Tumba Antigua): sale el Pokémon, cambian los

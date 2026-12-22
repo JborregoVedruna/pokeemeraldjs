@@ -3651,6 +3651,8 @@
         "script": "IslandCave_EventScript_OpenRegiEntrance"
       }
     ],
+    "hideMapNameFlag": "FLAG_HIDE_MAP_NAME_POPUP",
+    "dontTransitionMusicFlag": "FLAG_DONT_TRANSITION_MUSIC",
     "ballMachines": {
       "FLDEFF_POKECENTER_HEAL": {
         "firstBall": [

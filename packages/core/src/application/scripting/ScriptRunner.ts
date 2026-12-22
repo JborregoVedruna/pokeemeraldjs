@@ -377,10 +377,16 @@ export class ScriptRunner {
       this.session.weather = this.session.queuedWeather;
       this.session.queuedWeather = null;
     }
-    this.playMapMusic();
+    // FLAG_DONT_TRANSITION_MUSIC: la música sigue (Overworld_PlaySpecialMapMusic no cambia la canción).
+    if (!config.field.dontTransitionMusicFlag || !this.session.requirePlayer().hasFlag(config.field.dontTransitionMusicFlag)) this.playMapMusic();
     this.ambient.onMapLoaded(this.session.requireMap(), config);
     this.updateTimeTint(config, true);
-    return this.session.effectiveMap();
+    const effective = this.session.effectiveMap();
+    // FLAG_HIDE_MAP_NAME_POPUP: sin el cartel del nombre (ShowMapNamePopup no hace nada).
+    if (config.field.hideMapNameFlag && effective.data.showMapName && this.session.requirePlayer().hasFlag(config.field.hideMapNameFlag)) {
+      return new WorldMap({ ...effective.data, showMapName: false });
+    }
+    return effective;
   }
 
   /**
