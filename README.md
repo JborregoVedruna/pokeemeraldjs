@@ -1149,7 +1149,7 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
 
-## Historia V: Liga y post-game (FASE 22) — en curso
+## Historia V: Liga y post-game (FASE 22) — hecha
 
 Por tandas: 1) mapas; 2) la Liga (Alto Mando, campeón, Salón de la Fama, créditos); 3) los Regi y el braille; 4) el
 resto del post-game (errantes, tiempo anormal, cuevas Terra y Marina, S.S. Tidal, diploma, revanchas de líderes,
@@ -1184,7 +1184,7 @@ pruebas y documentación.
   sprites y la lógica de `field_weather_effect.c` (extractor `weather`).
 - **Noticias y brotes (tanda 6):** las noticias Pokémon con sus días especiales (rebajas de Slateport, día de servicio
   del Casino) y los brotes masivos que anuncia la tele (partidas `22s` y `22t`).
-- **Falta** (apuntado en CLAUDE.md): la tanda 7; los programas de TV que solo salen con otros jugadores o por la mezcla
+- **Falta** (apuntado en CLAUDE.md): nada de esta fase; los programas de TV que solo salen con otros jugadores o por la mezcla
   de registros van a la FASE MULTIJUGADOR; el sonido de la lluvia (FASE 25) y las tablas de color exactas con un shader (FASE 26); rendirse en los combates de instalación va a la FASE 23; las transiciones de entrada al combate (`battle_transition.c`)
   van a la FASE 26; las
   animaciones de frente de los Pokémon (`pokemon_animation.c`), que no hay en ninguna pantalla, van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
@@ -1256,10 +1256,8 @@ pruebas y documentación.
 - **Ruta 115 y Guarida Magma** (huecos de fases anteriores, hechos el 2026-12-21): la ruta al norte de Rustboro y las siete
   salas de la guarida, con la entrada que abre el Emblema Magma y la escena de Maxie y Groudon. Partidas `04e-route115`,
   `18e-jagged-pass-hideout` y `18f-magma-hideout-4f`.
-- **Falta** (apuntado en CLAUDE.md): la Cámara Sellada, las
-  cuevas Terra y Marina, las baldosas de giro y el suelo de la Casa Trampa, y el clima del mapa con los gráficos del
-  original (hoy se aproxima con líneas, puntos y un velo de color) (FASE 22); la animación afín de Kyogre en
-  el mapa, las mezclas del GBA de la escena de Rayquaza y el tiempo anormal que alterna con la sequía (FASE 26); el
+- **Falta** (apuntado en CLAUDE.md): la animación afín de Kyogre en el mapa y las mezclas del GBA de la escena de
+  Rayquaza (FASE 26); el
   entrenador del e-Reader y los minijuegos del Casino de Mossdeep (FASE MULTIJUGADOR).
 
 ## Concursos (FASE 20) — hecha
@@ -1295,7 +1293,7 @@ pruebas y documentación.
   premio, ganadores guardados y la ficha.
 - **Falta**: el público y los participantes en el mapa del salón, el ojo del juez que parpadea, los números de orden
   de turno, la animación del público y el confeti de los resultados (FASE 26); los programas de TV Contest Live Updates,
-  Spot the Cuties y 3 Cheers for Pokéblocks (FASE 22). Sin probar en el navegador: cuadros, dama de concursos,
+  Spot the Cuties y 3 Cheers for Pokéblocks, que solo salen con otros jugadores (FASE MULTIJUGADOR). Sin probar en el navegador: cuadros, dama de concursos,
   entrevista y vista de concurso del Recordador (cubiertos por tests).
 
 ## Zona Safari (FASE 19) — hecha
