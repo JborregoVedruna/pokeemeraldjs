@@ -119,6 +119,7 @@ Lista de extras propios que deben mantenerse siempre:
 - **Fast forward en el menú de opciones:** Se podrá elegir el multiplicador de fast forward entre **x1 (desactivado), x2, x4, x10 y x20** (por defecto x20; `FAST_FORWARD_SPEEDS` en `input/fastForwardToggle.ts`). El fast forward se activará manteniendo pulsada la tecla **Mayús izquierda**, y la tecla **Bloq Mayús** funcionará como activador/desactivador (toggle) del fast forward sin necesidad de mantenerla pulsada.
 - **Submenú Keyboard en el menú de opciones:** Habrá una opción **Keyboard** que, al entrar, abrirá un submenú para cambiar todas las teclas del juego.
 - **Exportar e importar save en el menú de opciones:** Habrá dos opciones para gestionar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).
+- **AUDIO en el menú de opciones:** una opción AUDIO (ON / OFF, por defecto ON) que silencia todo el juego (música, efectos y gritos) sin tocar las opciones de MÚSICA y EFECTOS (`channelVolumes` en `menus/audioOption.ts`). Al probar en el navegador algo que no sea de audio, se pone en OFF (en desarrollo, `window.pokejsOptions`).
 - **Botón FF en el mando táctil:** en móvil, un botón FF arriba en el centro activa/desactiva el avance rápido (igual que Bloq Mayús).
 - Sus tests están en `packages/adapters-phaser/test/optionsExtras.test.ts` y deben pasar siempre.
 

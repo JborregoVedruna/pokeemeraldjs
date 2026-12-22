@@ -8,7 +8,7 @@ import { BattleScene } from './scenes/BattleScene';
 import type { VirtualPad } from './input/VirtualPad';
 import { BootScene, type BootSceneData } from './scenes/BootScene';
 import { MenuScene, openMenu } from './scenes/MenuScene';
-import { getOptions, loadOptions, onOptionsChange, type GameOptions } from './menus/settings';
+import { getOptions, loadOptions, onOptionsChange, type GameOptions, channelVolumes } from './menus/settings';
 import { isFastForwardActive } from './input/KeyMap';
 import { OverworldScene } from './scenes/OverworldScene';
 
@@ -72,8 +72,10 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
       }
       // Opciones guardadas: volumen de la música y de los efectos.
       const applyOptions = (o: GameOptions): void => {
-        handle.audio.setVolume('music', o.music ? 1 : 0);
-        handle.audio.setVolume('sfx', o.sounds ? 1 : 0);
+        // AUDIO apaga los dos canales; si no, cada uno según MÚSICA y EFECTOS.
+        const volumes = channelVolumes(o);
+        handle.audio.setVolume('music', volumes.music);
+        handle.audio.setVolume('sfx', volumes.sfx);
         // ESTILO DE COMBATE: el motor pregunta si cambiar cuando el rival va a sacar a otro (CAMBIO).
         if (options.app) options.app.session.battleStyle = o.battleStyle;
       };

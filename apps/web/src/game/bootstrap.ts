@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, runOverworldCutscene, setLastSlot } from '@pokejs/adapters-phaser';
+import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, runOverworldCutscene, setLastSlot, getOptions, setOptions } from '@pokejs/adapters-phaser';
 import { loadEmeraldGame } from '@pokejs/adapters-phaser/emerald';
 import {
   InMemoryEventPublisher,
@@ -196,7 +196,8 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
   const game = await loadEmeraldGame(`${baseUrl}data/`);
   const phaser = await createPhaserGame({ parent: root, assetsBaseUrl: assetsBase, commandBus: app.commands, catalog, pad, app, game });
   renderer = phaser.renderer;
-  if (DEV_MODE) Object.assign(window, { pokejsGame: phaser.game });
+  // En desarrollo, las opciones también desde la consola (p. ej. AUDIO desactivado mientras se prueba).
+  if (DEV_MODE) Object.assign(window, { pokejsGame: phaser.game, pokejsOptions: { get: getOptions, set: setOptions } });
   audioProxy.current = phaser.audio;
   bindTouchControls(document, pad);
 

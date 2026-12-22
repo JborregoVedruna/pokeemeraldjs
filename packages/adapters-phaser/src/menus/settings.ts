@@ -1,5 +1,8 @@
 import { setFrameType } from '../gba/GbaWindow';
 import { FAST_FORWARD_SPEEDS } from '../input/fastForwardToggle';
+import { DEFAULT_AUDIO } from './audioOption';
+
+export { channelVolumes } from './audioOption';
 
 export { FAST_FORWARD_SPEEDS };
 /**
@@ -9,6 +12,8 @@ export { FAST_FORWARD_SPEEDS };
 export interface GameOptions {
   /** Velocidad del texto: 0 lenta, 1 media, 2 rápida. */
   textSpeed: 0 | 1 | 2;
+  /** AUDIO (extra propio): con sonido o en silencio todo (música, efectos y gritos), sin tocar MÚSICA ni EFECTOS. */
+  audio: boolean;
   music: boolean;
   sounds: boolean;
   /** Velocidad del avance rápido (mientras se mantiene su tecla). */
@@ -24,7 +29,7 @@ export interface GameOptions {
 }
 
 const KEY = 'pokejs.options';
-const DEFAULTS: GameOptions = { textSpeed: 1, music: true, sounds: true, fastForward: 20, battleScene: true, battleStyle: 'shift', sound: 'mono', frameType: 1 };
+const DEFAULTS: GameOptions = { textSpeed: 1, audio: DEFAULT_AUDIO, music: true, sounds: true, fastForward: 20, battleScene: true, battleStyle: 'shift', sound: 'mono', frameType: 1 };
 /** Fotogramas por letra de cada velocidad (lenta 8, media 4, rápida 1, como en el original). */
 export const FRAMES_PER_CHAR = [8, 4, 1] as const;
 
@@ -45,6 +50,7 @@ export const loadOptions = (): GameOptions => {
 };
 
 export const getOptions = (): GameOptions => current;
+
 
 export const setOptions = (next: GameOptions): void => {
   current = { ...next };

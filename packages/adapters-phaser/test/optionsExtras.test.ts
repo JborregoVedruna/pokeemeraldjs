@@ -85,3 +85,13 @@ describe('avance rápido', () => {
     expect(seen).toEqual([true, false]);
   });
 });
+
+describe('AUDIO (silenciar todo)', () => {
+  it('por defecto con sonido; desactivado apaga música y efectos sin cambiar sus opciones', async () => {
+    const { channelVolumes, DEFAULT_AUDIO } = await import('../src/menus/audioOption');
+    expect(DEFAULT_AUDIO).toBe(true);
+    expect(channelVolumes({ audio: true, music: true, sounds: true })).toEqual({ music: 1, sfx: 1 });
+    expect(channelVolumes({ audio: false, music: true, sounds: true })).toEqual({ music: 0, sfx: 0 });
+    expect(channelVolumes({ audio: true, music: false, sounds: true })).toEqual({ music: 0, sfx: 1 });
+  });
+});

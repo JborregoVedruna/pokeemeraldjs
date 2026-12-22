@@ -41,6 +41,7 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
     { kind: 'choice', label: tr('options.battle_style'), values: [value('option_menu.gText_BattleStyleShift'), value('option_menu.gText_BattleStyleSet')], get: () => (options.battleStyle === 'shift' ? 0 : 1), set: (v) => (options.battleStyle = v === 0 ? 'shift' : 'set') },
     { kind: 'choice', label: tr('options.sound'), values: [value('option_menu.gText_SoundMono'), value('option_menu.gText_SoundStereo')], get: () => (options.sound === 'mono' ? 0 : 1), set: (v) => (options.sound = v === 0 ? 'mono' : 'stereo') },
     { kind: 'frame', label: tr('options.frame') },
+    { kind: 'choice', label: tr('options.audio'), values: trs(['options.on', 'options.off']), get: () => (options.audio ? 0 : 1), set: (v) => (options.audio = v === 0) },
     { kind: 'choice', label: tr('options.music'), values: trs(['options.on', 'options.off']), get: () => (options.music ? 0 : 1), set: (v) => (options.music = v === 0) },
     { kind: 'choice', label: tr('options.sounds'), values: trs(['options.on', 'options.off']), get: () => (options.sounds ? 0 : 1), set: (v) => (options.sounds = v === 0) },
     { kind: 'choice', label: tr('options.fast_forward'), values: FAST_FORWARD_SPEEDS.map((s) => `x${s}`), get: () => Math.max(0, FAST_FORWARD_SPEEDS.findIndex((s) => s === options.fastForward)), set: (v) => (options.fastForward = FAST_FORWARD_SPEEDS[v] ?? 20) },
