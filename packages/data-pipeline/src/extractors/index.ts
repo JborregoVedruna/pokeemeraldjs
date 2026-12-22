@@ -41,6 +41,7 @@ import { mailExtractor } from './mail';
 import { battleAnimsExtractor } from './battleAnims';
 import { cableCarExtractor } from './cableCar';
 import { contestExtractor } from './contest';
+import { weatherExtractor } from './weather';
 
 /**
  * Orden relevante: los mapas declaran las especies de sus encuentros,
@@ -80,6 +81,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   flyMapExtractor,
   mailExtractor,
   cableCarExtractor,
+  weatherExtractor,
   // Después de los movimientos y antes del audio (sus efectos de sonido).
   battleAnimsExtractor,
   introExtractor,

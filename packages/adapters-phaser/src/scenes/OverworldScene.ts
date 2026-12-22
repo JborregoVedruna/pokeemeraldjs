@@ -168,7 +168,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     ensureBikeTexture(this, BIKE_TEXTURES.mach_bike, 0xe63946);
     ensureBikeTexture(this, BIKE_TEXTURES.acro_bike, 0x2a9d8f);
     this.bike = this.add.image(0, 0, BIKE_TEXTURES.mach_bike).setOrigin(0.5, 1).setVisible(false);
-    this.weather = new WeatherLayer(this);
+    this.weather = new WeatherLayer(this, undefined, (id) => this.audio()?.playSound(id));
     const dialog = new DialogBox(this);
     this.dialog = dialog;
 

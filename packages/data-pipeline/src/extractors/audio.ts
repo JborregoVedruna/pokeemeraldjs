@@ -32,6 +32,8 @@ const ENGINE_SONGS = [
   'se_downpour', 'se_downpour_stop', 'se_thunder', 'mus_rayquaza_appears', 'se_intro_blast', 'se_m_whirlpool', 'se_mugshot', 'se_sliding_door',
   // Salón de la Fama y créditos (hall_of_fame.c, credits.c).
   'mus_hall_of_fame', 'se_applause', 'mus_credits', 'mus_end',
+  // Los truenos de la tormenta (UpdateThunderSound).
+  'se_thunder', 'se_thunder2',
   // StartRegiBattle (battle_setup.c).
   'mus_vs_regi',
 ] as const;
