@@ -1,0 +1,194 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 5,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 2,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "BattleFrontier_BattlePikeRoomFinal"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_b_pike"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 5,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1355,
+        1357,
+        1359,
+        1345,
+        1347,
+        1371,
+        1373,
+        1375,
+        1361,
+        1363,
+        1387,
+        1389,
+        1391,
+        1377,
+        1379,
+        1131,
+        1405,
+        1407,
+        1393,
+        1131,
+        1147,
+        1665,
+        1667,
+        1669,
+        1147,
+        1459,
+        1681,
+        1683,
+        1685,
+        1461,
+        1129,
+        1697,
+        1699,
+        1701,
+        1467,
+        1145,
+        1713,
+        1715,
+        1717,
+        1523
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 5,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1356,
+        1358,
+        1360,
+        1346,
+        1348,
+        1372,
+        1374,
+        1376,
+        1362,
+        1364,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1132,
+        0,
+        0,
+        0,
+        1132,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1130,
+        0,
+        0,
+        0,
+        1468,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "link_receptionist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-battlepike",
+      "image": "../tilesets/building-battlepike.png",
+      "imagewidth": 512,
+      "imageheight": 864,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1718,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

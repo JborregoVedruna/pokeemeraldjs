@@ -1,0 +1,690 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 13,
+  "height": 11,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 12,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "BattleFrontier_BattlePikeThreePathRoom"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_b_pike"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 13,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1347,
+        1349,
+        1351,
+        1353,
+        1347,
+        1349,
+        1351,
+        1353,
+        1347,
+        1349,
+        1351,
+        1353,
+        1355,
+        1363,
+        1365,
+        1367,
+        1369,
+        1363,
+        1365,
+        1367,
+        1369,
+        1363,
+        1365,
+        1367,
+        1369,
+        1371,
+        1379,
+        1381,
+        1383,
+        1385,
+        1379,
+        1381,
+        1383,
+        1385,
+        1379,
+        1381,
+        1383,
+        1385,
+        1387,
+        1463,
+        1397,
+        1399,
+        1401,
+        1463,
+        1397,
+        1399,
+        1401,
+        1463,
+        1397,
+        1399,
+        1401,
+        1463,
+        1465,
+        1479,
+        1481,
+        1483,
+        1465,
+        1479,
+        1481,
+        1483,
+        1465,
+        1479,
+        1481,
+        1483,
+        1465,
+        1459,
+        1485,
+        1489,
+        1487,
+        1461,
+        1485,
+        1489,
+        1487,
+        1461,
+        1485,
+        1489,
+        1487,
+        1461,
+        1415,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1415,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1415,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1411,
+        1415,
+        1411,
+        1411,
+        1591,
+        1411,
+        1411,
+        1411,
+        1411,
+        1591,
+        1411,
+        1411,
+        1411,
+        1411,
+        1415,
+        1411,
+        1411,
+        1115,
+        1473,
+        1475,
+        1475,
+        1477,
+        1115,
+        1411,
+        1411,
+        1411,
+        1411
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 13,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1348,
+        1350,
+        1352,
+        1354,
+        1348,
+        1350,
+        1352,
+        1354,
+        1348,
+        1350,
+        1352,
+        1354,
+        1356,
+        1364,
+        1366,
+        1368,
+        1370,
+        1364,
+        1366,
+        1368,
+        1370,
+        1364,
+        1366,
+        1368,
+        1370,
+        1372,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1464,
+        0,
+        0,
+        0,
+        1464,
+        0,
+        0,
+        0,
+        1464,
+        0,
+        0,
+        0,
+        1464,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1592,
+        0,
+        0,
+        0,
+        0,
+        1592,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_Attendant"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "link_receptionist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "npc",
+          "type": "npc",
+          "x": 128,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_HintGiver"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "link_receptionist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 32,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_LeftRoomWarp"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_CenterRoomWarp"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 160,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_RightRoomWarp"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 80,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_NoTurningBack"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_NoTurningBack"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_SetEnteredRoom"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 80,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_SetEnteredRoom"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 112,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_SetEnteredRoom"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_2"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 112,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_BattlePikeThreePathRoom_EventScript_NoTurningBack"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_3"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-battlepike",
+      "image": "../tilesets/building-battlepike.png",
+      "imagewidth": 512,
+      "imageheight": 864,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1718,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

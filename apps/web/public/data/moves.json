@@ -3903,6 +3903,50 @@
     ]
   },
   {
+    "id": "clamp",
+    "name": "Clamp",
+    "type": "water",
+    "category": "physical",
+    "power": 35,
+    "accuracy": 85,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "wrap",
+        "chance": 100,
+        "params": {
+          "argument.wrapped": 0
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Traps and squeezes the foe for  turns.",
+    "contest": {
+      "category": "tough",
+      "effect": "dont_excite_audience",
+      "comboStarter": null,
+      "comboMoves": [
+        "rain_dance"
+      ]
+    },
+    "traits": []
+  },
+  {
     "id": "clanging_scales",
     "name": "Clanging Scales",
     "type": "dragon",
@@ -25233,6 +25277,79 @@
       "magicCoatAffected",
       "metronomeBanned"
     ]
+  },
+  {
+    "id": "spider_web",
+    "name": "Spider Web",
+    "type": "bug",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "mean_look",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Ensnares the foe to stop it from fleeing or switching.",
+    "contest": {
+      "category": "smart",
+      "effect": "make_following_mons_nervous",
+      "comboStarter": null,
+      "comboMoves": [
+        "string_shot"
+      ]
+    },
+    "traits": [
+      "magicCoatAffected"
+    ]
+  },
+  {
+    "id": "spike_cannon",
+    "name": "Spike Cannon",
+    "type": "normal",
+    "category": "physical",
+    "power": 20,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Launches sharp spikes that strike 2 to 5 times.",
+    "contest": {
+      "category": "cool",
+      "effect": "quality_depends_on_timing",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "multiHit": true,
+    "traits": []
   },
   {
     "id": "spikes",

@@ -4064,7 +4064,32 @@
     }
   },
   "frontier": {
-    "battleOutcomeData": 5
+    "battleOutcomeData": 5,
+    "functions": {
+      "getStatus": 0,
+      "getData": 1,
+      "setData": 2,
+      "setPartyOrder": 3,
+      "softReset": 4,
+      "setTrainers": 5,
+      "saveParty": 6,
+      "resultsWindow": 7,
+      "checkAirTvShow": 8,
+      "getBrainStatus": 9,
+      "isBrain": 10,
+      "giveBattlePoints": 11,
+      "getFacilitySymbols": 12,
+      "giveFacilitySymbol": 13,
+      "checkBattleType": 14,
+      "checkIneligible": 15,
+      "checkVisitTrainer": 16,
+      "incrementStreak": 17,
+      "restoreHeldItems": 18,
+      "saveBattle": 19,
+      "bufferTrainerName": 20,
+      "resetSketchMoves": 21,
+      "setBrainObject": 22
+    }
   },
   "abnormalWeather": {
     "maps": [
@@ -5521,6 +5546,7 @@
       "DoTVShowInSearchOfTrainers": "tv.trainer_search_show",
       "IsGabbyAndTyShowOnTheAir": "tv.reporters_on_air",
       "TryPutLotteryWinnerReportOnAir": "tv.lotto_winner",
+      "CallFrontierUtilFunc": "frontier.util",
       "ObjectEventInteractionGetBerryTreeData": "berry.data",
       "ObjectEventInteractionGetBerryName": "berry.name",
       "ObjectEventInteractionGetBerryCountString": "berry.count",

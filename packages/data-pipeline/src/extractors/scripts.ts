@@ -70,8 +70,14 @@ export const scriptsExtractor: Extractor = {
     // Macros que se expanden aquí (las demás las entiende el motor como comandos).
     const macros = parseMacros(source.read('asm/macros/event.inc'), EXPANDED_MACROS);
     // Las de la Colina Entrenador (asm/macros/trainer_hill.inc): setvar VAR_0x8004 + special CallTrainerHillFunction.
-    const hillMacros = source.read('asm/macros/trainer_hill.inc');
-    for (const [name, macro] of parseMacros(hillMacros, [...hillMacros.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? ''))) macros.set(name, macro);
+    // Y las del Frente Batalla y las Carpas (asm/macros/battle_frontier/*.inc, battle_tent.inc): setvar VAR_0x8004 +
+    // special Call…Func(tion).
+    const facilityMacroFiles = ['asm/macros/trainer_hill.inc', 'asm/macros/battle_tent.inc',
+      ...readdirSync(join(source.root, 'asm/macros/battle_frontier')).filter((f) => f.endsWith('.inc')).map((f) => `asm/macros/battle_frontier/${f}`)];
+    for (const file of facilityMacroFiles) {
+      const text = source.read(file);
+      for (const [name, macro] of parseMacros(text, [...text.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? ''))) macros.set(name, macro);
+    }
 
     // 1) Leer todas las etiquetas de los mapas exportados y de los scripts/textos comunes.
     const files = [

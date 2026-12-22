@@ -1,0 +1,797 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 15,
+  "height": 11,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 13,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "BattleFrontier_ExchangeServiceCorner"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_b_tower_rs"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1473,
+        1475,
+        1477,
+        1473,
+        1475,
+        1477,
+        1473,
+        1475,
+        1477,
+        1473,
+        1475,
+        1477,
+        1473,
+        1475,
+        1521,
+        1489,
+        1491,
+        1493,
+        1505,
+        1523,
+        1525,
+        1553,
+        1555,
+        1557,
+        1527,
+        1529,
+        1509,
+        1489,
+        1491,
+        9,
+        1909,
+        1921,
+        1923,
+        1805,
+        1531,
+        1533,
+        1569,
+        1571,
+        1573,
+        1559,
+        1561,
+        1805,
+        1909,
+        1921,
+        1903,
+        1821,
+        1907,
+        1905,
+        1805,
+        1547,
+        1549,
+        1905,
+        1907,
+        1905,
+        1575,
+        1577,
+        1805,
+        1945,
+        1907,
+        1905,
+        1837,
+        1905,
+        1907,
+        1805,
+        1947,
+        1905,
+        1907,
+        1905,
+        1907,
+        1905,
+        1907,
+        1805,
+        1947,
+        1905,
+        1907,
+        1853,
+        1907,
+        1905,
+        1805,
+        1869,
+        1959,
+        1961,
+        1959,
+        1961,
+        1959,
+        1961,
+        1805,
+        1945,
+        1907,
+        1905,
+        1947,
+        1905,
+        1907,
+        2033,
+        2021,
+        2021,
+        2021,
+        2021,
+        2021,
+        2021,
+        2021,
+        2041,
+        1947,
+        1905,
+        1907,
+        1821,
+        1907,
+        1905,
+        1923,
+        1921,
+        1923,
+        1921,
+        1923,
+        1921,
+        1923,
+        1921,
+        1923,
+        1963,
+        1907,
+        1905,
+        1853,
+        1905,
+        1907,
+        1905,
+        1907,
+        1905,
+        1907,
+        1905,
+        1907,
+        1905,
+        1907,
+        1905,
+        1907,
+        1905,
+        1907,
+        3,
+        1947,
+        1905,
+        1907,
+        1905,
+        1907,
+        1755,
+        1757,
+        1759,
+        1907,
+        1905,
+        1907,
+        1905,
+        1907,
+        3,
+        3,
+        3,
+        1947,
+        1905,
+        1907,
+        1905,
+        1771,
+        1773,
+        1775,
+        1905,
+        1907,
+        1905,
+        1907,
+        3,
+        3
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 15,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1870,
+        1960,
+        1962,
+        1960,
+        1962,
+        1960,
+        1962,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 112,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "BattleFrontier_OutsideEast"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 96,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "BattleFrontier_OutsideEast"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 128,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "BattleFrontier_OutsideEast"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_DecorClerk1"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "teala"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 0,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_RichBoy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "rich_boy"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 0,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_PokefanF"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pokefan_f"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 224,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_Sailor"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "sailor"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_Man"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "man_5"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_DecorClerk2"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "teala"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_VitaminClerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "teala"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_HoldItemClerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "teala"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "npc",
+          "type": "npc",
+          "x": 192,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattleFrontier_ExchangeServiceCorner_EventScript_Girl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-battlefrontier",
+      "image": "../tilesets/building-battlefrontier.png",
+      "imagewidth": 512,
+      "imageheight": 1024,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 2042,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

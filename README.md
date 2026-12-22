@@ -1149,6 +1149,15 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
 
+## Frente Batalla (FASE 23) — en curso
+
+- **Tanda 1 (mapas y datos):** los 56 mapas del Frente Batalla (sus siete instalaciones, la recepción, las zonas de
+  fuera, el Centro Pokémon, la tienda, los salones, el Salón de Clasificación, el servicio de canje y la casa de Scott)
+  y las Carpas de Slateport, Verdanturf y Fallarbor; `frontier.json` con los 300 entrenadores y 882 Pokémon del Frente
+  y los de las Carpas (lector `lib/frontier.ts`); las macros de las instalaciones se expanden en el pipeline. Partida
+  `23-battle-frontier` (la recepción y el Pase del Frente funcionan).
+- **Falta** (apuntado en CLAUDE.md): las tandas 2–10 (lo común, las siete instalaciones y las Carpas, y el resto).
+
 ## Historia V: Liga y post-game (FASE 22) — hecha
 
 Por tandas: 1) mapas; 2) la Liga (Alto Mando, campeón, Salón de la Fama, créditos); 3) los Regi y el braille; 4) el

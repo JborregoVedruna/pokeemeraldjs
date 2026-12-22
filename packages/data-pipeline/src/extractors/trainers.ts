@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { HealLocation, MoveId, Nature, SpeciesId, Trainer, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
+import { readFrontierRosters } from '../lib/frontier';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
@@ -164,6 +165,8 @@ export const trainersExtractor: Extractor = {
     writeJson(partnersOut, partners);
     const hillOut = join(ctx.dataDir, 'trainer_hill.json');
     writeJson(hillOut, trainerHillData(ctx, classes, picOf));
+    const frontierOut = join(ctx.dataDir, 'frontier.json');
+    writeJson(frontierOut, frontierData(ctx, classes, picOf));
 
     // 4) heal_locations.json: dónde se reaparece (respawn_map + respawn_x/y, o delante de la enfermera).
     const heal = JSON.parse(ctx.source.read('src/data/heal_locations.json')) as {
@@ -201,7 +204,7 @@ export const trainersExtractor: Extractor = {
     }
     const healOut = join(ctx.dataDir, 'heal_locations.json');
     writeJson(healOut, healLocations);
-    return { name: 'trainers', outputs: [out, partnersOut, hillOut, healOut], count: trainers.length, warnings };
+    return { name: 'trainers', outputs: [out, partnersOut, hillOut, frontierOut, healOut], count: trainers.length, warnings };
   },
 };
 
@@ -212,16 +215,23 @@ export const trainersExtractor: Extractor = {
  * (clase de gFacilityClassToTrainerClass, retrato de gFacilityClassToPicIndex, música de sTrainerClassesAndMusic), sus
  * frases en palabras de Easy Chat y sus seis Pokémon de Torre Batalla; y las listas de premios (sPrizeListSets).
  */
-const trainerHillData = (
+/**
+ * Lo común de los entrenadores de instalación (la Colina, el Frente, las Carpas): las clases de instalación, las
+ * palabras de Easy Chat, la música de sTrainerClassesAndMusic (trainer_hill.c) y los retratos.
+ */
+const facilityKit = (
   ctx: ExtractContext,
-  classes: ReadonlyMap<string, { name: string; money: number }>,
   picOf: ReadonlyMap<string, string>,
-): unknown => {
+): {
+  readonly facility: ReturnType<typeof readFacilityClasses>;
+  readonly word: (w: string) => number;
+  readonly music: ReadonlyMap<string, string>;
+  readonly sprite: (pic: string) => string;
+} => {
   const { source } = ctx;
   const root = source.root;
-  const modes = readTrainerHill(source);
-  const facility = readFacilityClasses(source);
   const code = source.read('src/trainer_hill.c');
+  const facility = readFacilityClasses(source);
   // Palabras de Easy Chat: EC_WORD_* por su valor; EC_MOVE(X)/EC_MOVE2(X) por la posición del movimiento en su grupo
   // (easy_chat.json numera las listas de especies y movimientos por orden).
   const ec = source.read('include/constants/easy_chat.h');
@@ -253,6 +263,19 @@ const trainerHillData = (
     writeBinary(join(ctx.assetsDir, path), colors.length > 0 ? repalette(bytes, colors) : bytes);
     return path;
   };
+  return { facility, word, music, sprite };
+};
+
+const trainerHillData = (
+  ctx: ExtractContext,
+  classes: ReadonlyMap<string, { name: string; money: number }>,
+  picOf: ReadonlyMap<string, string>,
+): unknown => {
+  const { source } = ctx;
+  const root = source.root;
+  const modes = readTrainerHill(source);
+  const code = source.read('src/trainer_hill.c');
+  const { facility, word, music, sprite } = facilityKit(ctx, picOf);
   const lower = (c: string, prefix: string): string => c.replace(new RegExp(`^${prefix}`), '').toLowerCase();
   const out = modes.map((mode) => ({
     mode: mode.mode,
@@ -316,6 +339,55 @@ const trainerHillData = (
     // HILL_MAX_TIME (trainer_hill.c): 60 minutos menos un fotograma.
     maxTime: Number(/#define\s+HILL_MAX_TIME\s+(\d+)/.exec(code)?.[1] ?? 215999),
   };
+};
+
+// ------------------------------------------------------------ Frente Batalla y Carpas
+
+/**
+ * frontier.json: los entrenadores del Frente Batalla y de las tres Carpas (fichas con su clase, retrato, gráfico del
+ * mapa, música de combate y frases) y sus Pokémon (struct TrainerMon: movimientos, objeto, EV, naturaleza y Ball),
+ * por claves (FRONTIER_MON_*, *_TENT_MON_*).
+ */
+const frontierData = (
+  ctx: ExtractContext,
+  classes: ReadonlyMap<string, { name: string; money: number }>,
+  picOf: ReadonlyMap<string, string>,
+): unknown => {
+  const { facility, word, sprite } = facilityKit(ctx, picOf);
+  const rosters = readFrontierRosters(ctx.source);
+  const lower = (c: string, prefix: string): string => c.replace(new RegExp(`^${prefix}`), '').toLowerCase();
+  const out: Record<string, unknown> = {};
+  for (const [name, roster] of Object.entries(rosters)) {
+    const mons = Object.fromEntries(Object.entries(roster.mons).map(([key, m]) => {
+      ctx.state.requiredSpecies.add(m.species);
+      for (const mv of m.moves) ctx.state.requiredMoves.add(mv);
+      return [key, {
+        speciesId: lower(m.species, 'SPECIES_'),
+        ...(m.heldItem !== 'ITEM_NONE' ? { heldItemId: lower(m.heldItem, 'ITEM_') } : {}),
+        moves: m.moves.map((mv) => lower(mv, 'MOVE_')),
+        evs: m.evs,
+        nature: lower(m.nature, 'NATURE_'),
+        ball: lower(m.ball, 'BALL_'),
+      }];
+    }));
+    const trainers = roster.trainers.map((t) => {
+      const info = facility.get(t.facilityClass);
+      const trainerClass = info?.trainerClass ?? 'TRAINER_CLASS_PKMN_TRAINER_1';
+      return {
+        id: t.key,
+        trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
+        name: t.name,
+        gender: info?.female ? 'female' : 'male',
+        sprite: info ? sprite(info.pic) : '',
+        graphicsId: info?.gfx ?? 'boy_1',
+        battleMusic: BATTLE_MUSIC[trainerClass] ?? 'mus_vs_trainer',
+        speech: { before: t.speechBefore.map(word), win: t.speechWin.map(word), lose: t.speechLose.map(word) },
+        monSet: t.monSet,
+      };
+    });
+    out[name] = { trainers, mons };
+  }
+  return { rosters: out };
 };
 
 // ------------------------------------------------------------ trainers.party

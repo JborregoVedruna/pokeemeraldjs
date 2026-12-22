@@ -374,6 +374,25 @@ export const INITIAL_SCOPE = {
     'TrainerHill_Roof',
     'TrainerHill_Elevator',
     ...[2, 3, 4, 5, 6, 7, 8].map((n) => `Route110_TrickHousePuzzle${n}`),
+    // FASE 23: el Frente Batalla (sus siete instalaciones con vestíbulos, pasillos y salas, la recepción, las dos zonas
+    // de fuera, el Centro Pokémon, la tienda, los salones, el Salón de Clasificación, el servicio de canje y la casa de
+    // Scott) y las Carpas Batalla de Slateport, Verdanturf y Fallarbor.
+    ...['ArenaBattleRoom', 'ArenaCorridor', 'ArenaLobby', 'DomeBattleRoom', 'DomeCorridor', 'DomeLobby', 'DomePreBattleRoom',
+      'FactoryBattleRoom', 'FactoryLobby', 'FactoryPreBattleRoom', 'PalaceBattleRoom', 'PalaceCorridor', 'PalaceLobby',
+      'PikeCorridor', 'PikeLobby', 'PikeRoomFinal', 'PikeRoomNormal', 'PikeRoomWildMons', 'PikeThreePathRoom',
+      'PyramidFloor', 'PyramidLobby', 'PyramidTop', 'TowerBattleRoom', 'TowerCorridor', 'TowerElevator', 'TowerLobby',
+      'TowerMultiBattleRoom', 'TowerMultiCorridor', 'TowerMultiPartnerRoom'].map((r) => `BattleFrontier_Battle${r}`),
+    'BattleFrontier_ExchangeServiceCorner',
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `BattleFrontier_Lounge${n}`),
+    'BattleFrontier_Mart',
+    'BattleFrontier_OutsideEast',
+    'BattleFrontier_OutsideWest',
+    'BattleFrontier_PokemonCenter_1F',
+    'BattleFrontier_PokemonCenter_2F',
+    'BattleFrontier_RankingHall',
+    'BattleFrontier_ReceptionGate',
+    'BattleFrontier_ScottsHouse',
+    ...['SlateportCity', 'VerdanturfTown', 'FallarborTown'].flatMap((t) => ['Lobby', 'Corridor', 'BattleRoom'].map((r) => `${t}_BattleTent${r}`)),
     // FASE 17: las bases secretas (4 de cada tipo: cuevas roja, marrón, azul y amarilla, árbol y arbusto).
     ...['RedCave', 'BrownCave', 'BlueCave', 'YellowCave', 'Tree', 'Shrub'].flatMap((kind) => [1, 2, 3, 4].map((n) => `SecretBase_${kind}${n}`)),
   ],

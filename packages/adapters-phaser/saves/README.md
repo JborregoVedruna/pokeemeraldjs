@@ -90,5 +90,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `22t-pokenews` | Casa de Oldale delante de la tele con la noticia del día de servicio del Casino en su día. | — |
 | `22u-meteor-falls-steven` | Cueva de Máximo (Cataratas Meteoro) tras terminar el juego, delante de Máximo (su combate). | — |
 | `22v-cable-car` | Estación del teleférico de la Ruta 112, delante de la encargada (el viaje con la ceniza). | — |
+| `23-battle-frontier` | Frente Batalla, zona oeste, delante de la puerta de la recepción (tras terminar el juego). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

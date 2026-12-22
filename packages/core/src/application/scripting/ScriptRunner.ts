@@ -765,6 +765,16 @@ export class ScriptRunner {
           ...(out.strVars ? { strVars: out.strVars } : {}),
         });
       }
+      case 'frontier.util': {
+        // CallFrontierUtilFunc (frontier_util.c): la función de VAR_0x8004. De momento, GET_DATA de
+        // FRONTIER_DATA_BATTLE_OUTCOME (gBattleOutcome, lo que mira la Colina Entrenador); el resto, en la FASE 23.
+        const frontier = config.frontier;
+        const engine = await this.engineReady();
+        if (frontier && run.temps['VAR_0x8004'] === frontier.functions?.['getData'] && run.temps['VAR_0x8005'] === frontier.battleOutcomeData) {
+          return engine.patch(run, { temps: { VAR_RESULT: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0 } });
+        }
+        return run;
+      }
       case 'save.game': {
         // SaveGame (start_menu.c): el diálogo de guardar; VAR_RESULT = 1 si se guardó (SAVE_SUCCESS), 0 si no.
         const engine = await this.engineReady();

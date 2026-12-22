@@ -242,5 +242,17 @@
       "x": 18,
       "y": 6
     }
+  },
+  {
+    "id": "HEAL_LOCATION_BATTLE_FRONTIER_OUTSIDE_EAST",
+    "mapId": "BattleFrontier_PokemonCenter_1F",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_FRONTIER_NURSE",
+    "fly": {
+      "mapId": "BattleFrontier_OutsideEast",
+      "x": 3,
+      "y": 52
+    }
   }
 ]

@@ -1,0 +1,194 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 5,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 2,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "FallarborTown_BattleTentCorridor"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_b_tower_rs"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 5,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1035,
+        1221,
+        1223,
+        1225,
+        1035,
+        1051,
+        1237,
+        1239,
+        1241,
+        1051,
+        1079,
+        1111,
+        1109,
+        1111,
+        1109,
+        1095,
+        1141,
+        1143,
+        1141,
+        1143,
+        1097,
+        1143,
+        1141,
+        1143,
+        1141,
+        1095,
+        1141,
+        1143,
+        1141,
+        1143,
+        1097,
+        1143,
+        1141,
+        1143,
+        1141,
+        1095,
+        1081,
+        1083,
+        1099,
+        1143
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 5,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "black_belt"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-battletent",
+      "image": "../tilesets/building-battletent.png",
+      "imagewidth": 512,
+      "imageheight": 784,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1562,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

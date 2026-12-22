@@ -433,8 +433,11 @@ export interface GameConfig {
       | 'setAllTrainerFlags' | 'getGameSaved' | 'setGameSaved' | 'clearGameSaved' | 'getWon' | 'setMode', number>>;
     readonly records: { readonly title: string; readonly cleared: string; readonly time: string; readonly modes: readonly string[] };
   };
-  /** frontier_get (GetFrontierData): el valor de FRONTIER_DATA_BATTLE_OUTCOME. */
-  readonly frontier?: { readonly battleOutcomeData: number };
+  /**
+   * El Frente Batalla (frontier_util.c): FRONTIER_DATA_BATTLE_OUTCOME y los FRONTIER_UTIL_FUNC_* de CallFrontierUtilFunc
+   * (en camelCase).
+   */
+  readonly frontier?: { readonly battleOutcomeData: number; readonly functions?: Readonly<Record<string, number>> };
   /** Pokémon errantes (roamer.c). */
   readonly roamers?: import('../world/Roamer').RoamersConfig;
   /**

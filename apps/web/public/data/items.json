@@ -8217,6 +8217,19 @@
     "reusable": true
   },
   {
+    "id": "ss_ticket",
+    "name": "S.S. Ticket",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "The ticket required for sailing on a ferry.",
+    "icon": "items/ss_ticket.png",
+    "reusable": true
+  },
+  {
     "id": "eon_ticket",
     "name": "Eon Ticket",
     "pocket": "key_items",

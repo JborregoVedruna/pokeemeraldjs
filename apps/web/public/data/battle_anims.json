@@ -2686,6 +2686,19 @@
       "lunge": true,
       "shake": false
     },
+    "clamp": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_vicegrip"
+      ],
+      "lunge": false,
+      "shake": true
+    },
     "clanging_scales": {
       "sprites": [
         {
@@ -10762,6 +10775,34 @@
         "se_m_bubble3",
         "se_m_flame_wheel",
         "se_m_tail_whip"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "spider_web": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_SPIDER_WEB",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_string_shot",
+        "se_m_string_shot2"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "spike_cannon": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_razor_wind2",
+        "se_m_horn_attack"
       ],
       "lunge": false,
       "shake": false

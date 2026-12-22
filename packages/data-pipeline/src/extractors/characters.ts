@@ -91,6 +91,12 @@ export const charactersExtractor: Extractor = {
       const events = [...map.events, ...Object.values(map.layouts ?? {}).flatMap((l) => l.events ?? [])];
       for (const e of events) if (e.graphicsId && !/^var_/.test(e.graphicsId)) wanted.add(e.graphicsId);
     }
+    // Los entrenadores del Frente y de las Carpas (salen en las salas con VAR_OBJ_GFX_ID_*).
+    const frontierFile = join(ctx.dataDir, 'frontier.json');
+    if (existsSync(frontierFile)) {
+      const frontier = JSON.parse(readFileSync(frontierFile, 'utf8')) as { rosters: Record<string, { trainers: { graphicsId?: string }[] }> };
+      for (const roster of Object.values(frontier.rosters)) for (const t of roster.trainers) if (t.graphicsId) wanted.add(t.graphicsId);
+    }
     const scriptsFile = join(ctx.dataDir, 'scripts.json');
     if (existsSync(scriptsFile)) {
       const constants = (JSON.parse(readFileSync(scriptsFile, 'utf8')) as { constants: Record<string, number> }).constants;

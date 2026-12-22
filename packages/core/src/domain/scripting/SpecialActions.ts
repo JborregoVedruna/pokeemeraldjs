@@ -87,6 +87,8 @@ export const SPECIAL_ACTIONS = [
   'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle',
   // ---- SaveGame: guardar desde un script (vestíbulos del Frente Batalla, la Colina Entrenador)
   'save.game',
+  // ---- el Frente Batalla (CallFrontierUtilFunc)
+  'frontier.util',
   'lottery.computer_on', 'lottery.computer_off', 'elevator.show_floor', 'elevator.close_window', 'elevator.move',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',

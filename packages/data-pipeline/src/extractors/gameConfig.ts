@@ -678,7 +678,11 @@ export const gameConfigExtractor: Extractor = {
         };
       })(),
       // frontier_get: FRONTIER_DATA_BATTLE_OUTCOME (include/constants/frontier_util.h).
-      frontier: { battleOutcomeData: Number(/#define\s+FRONTIER_DATA_BATTLE_OUTCOME\s+(\d+)/.exec(source.read('include/constants/frontier_util.h'))?.[1] ?? 5) },
+      frontier: {
+        battleOutcomeData: Number(/#define\s+FRONTIER_DATA_BATTLE_OUTCOME\s+(\d+)/.exec(source.read('include/constants/frontier_util.h'))?.[1] ?? 5),
+        functions: Object.fromEntries([...source.read('include/constants/frontier_util.h').matchAll(/#define\s+FRONTIER_UTIL_FUNC_(\w+)\s+(\d+)/g)]
+          .map((m) => [(m[1] ?? '').toLowerCase().replace(/_([a-z])/g, (_, ch: string) => ch.toUpperCase()), Number(m[2])])),
+      },
       // El tiempo anormal (field_specials.c): sAbnormalWeatherMapNumbers (ruta de cada ABNORMAL_WEATHER_* desde 1),
       // TERRA/MARINE_CAVE_LOCATIONS(_START) de weather.h, más de 999 pasos y dónde se espera a salir (las cuevas Terra y
       // Marina y el fondo marino de sus rutas, AbnormalWeatherHasExpired).

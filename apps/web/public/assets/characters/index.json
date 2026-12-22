@@ -66,6 +66,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "brandon": {
+      "sheet": "characters/brandon.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "brawly": {
       "sheet": "characters/brawly.png",
       "frameWidth": 16,
@@ -164,6 +170,12 @@
     },
     "drake": {
       "sheet": "characters/drake.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "dusclops": {
+      "sheet": "characters/dusclops.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -287,6 +299,12 @@
       "frameWidth": 16,
       "frameHeight": 16,
       "shadow": "m"
+    },
+    "kirlia": {
+      "sheet": "characters/kirlia.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "s"
     },
     "kyogre_asleep": {
       "sheet": "characters/kyogre_asleep.png",
@@ -669,6 +687,12 @@
     "submarine_shadow": {
       "sheet": "characters/submarine_shadow.png",
       "frameWidth": 88,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "sudowoodo": {
+      "sheet": "characters/sudowoodo.png",
+      "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
     },

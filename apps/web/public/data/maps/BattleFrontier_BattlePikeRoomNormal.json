@@ -1,0 +1,770 @@
+{
+  "id": "BattleFrontier_BattlePikeRoomNormal",
+  "name": "BattleFrontier_BattlePikeRoomNormal",
+  "width": 9,
+  "height": 8,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "door"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "door"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "door"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "localIdName": "LOCALID_PIKE_ROOM_NPC_1",
+      "at": {
+        "x": 4,
+        "y": 4
+      },
+      "graphicsId": "var_0",
+      "facing": "down",
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_NPC",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "localIdName": "LOCALID_PIKE_ROOM_NPC_2",
+      "at": {
+        "x": 3,
+        "y": 4
+      },
+      "graphicsId": "var_1",
+      "facing": "down",
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_StatusMon",
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 4,
+        "y": 3
+      },
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_Exit",
+      "condition": {
+        "variable": "VAR_TEMP_1",
+        "value": 0
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 3,
+        "y": 6
+      },
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_SetEnteredRoom",
+      "condition": {
+        "variable": "VAR_TEMP_2",
+        "value": 0
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 3,
+        "y": 7
+      },
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_NoTurningBack",
+      "condition": {
+        "variable": "VAR_TEMP_3",
+        "value": 1
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 4,
+        "y": 6
+      },
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_SetEnteredRoom",
+      "condition": {
+        "variable": "VAR_TEMP_2",
+        "value": 0
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 5,
+        "y": 6
+      },
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_SetEnteredRoom",
+      "condition": {
+        "variable": "VAR_TEMP_2",
+        "value": 0
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 4,
+        "y": 7
+      },
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_NoTurningBack",
+      "condition": {
+        "variable": "VAR_TEMP_3",
+        "value": 1
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 5,
+        "y": 7
+      },
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_NoTurningBack",
+      "condition": {
+        "variable": "VAR_TEMP_3",
+        "value": 1
+      }
+    }
+  ],
+  "music": "mus_b_pike",
+  "metatiles": {
+    "4": {
+      "behavior": "pc",
+      "above": false
+    },
+    "5": {
+      "behavior": "pc",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "522": {
+      "behavior": "normal",
+      "above": false
+    },
+    "529": {
+      "behavior": "normal",
+      "above": false
+    },
+    "530": {
+      "behavior": "normal",
+      "above": false
+    },
+    "531": {
+      "behavior": "normal",
+      "above": false
+    },
+    "537": {
+      "behavior": "normal",
+      "above": false
+    },
+    "538": {
+      "behavior": "normal",
+      "above": false
+    },
+    "539": {
+      "behavior": "normal",
+      "above": false
+    },
+    "545": {
+      "behavior": "normal",
+      "above": false
+    },
+    "546": {
+      "behavior": "normal",
+      "above": false
+    },
+    "547": {
+      "behavior": "normal",
+      "above": false
+    },
+    "554": {
+      "behavior": "normal",
+      "above": false
+    },
+    "561": {
+      "behavior": "normal",
+      "above": false
+    },
+    "562": {
+      "behavior": "normal",
+      "above": false
+    },
+    "563": {
+      "behavior": "normal",
+      "above": false
+    },
+    "569": {
+      "behavior": "normal",
+      "above": false
+    },
+    "570": {
+      "behavior": "normal",
+      "above": false
+    },
+    "571": {
+      "behavior": "normal",
+      "above": false
+    },
+    "577": {
+      "behavior": "normal",
+      "above": false
+    },
+    "578": {
+      "behavior": "normal",
+      "above": false
+    },
+    "579": {
+      "behavior": "normal",
+      "above": false
+    },
+    "586": {
+      "behavior": "normal",
+      "above": false
+    },
+    "593": {
+      "behavior": "normal",
+      "above": false
+    },
+    "594": {
+      "behavior": "normal",
+      "above": false
+    },
+    "595": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "603": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "611": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "normal",
+      "above": false
+    },
+    "683": {
+      "behavior": "normal",
+      "above": true
+    },
+    "690": {
+      "behavior": "normal",
+      "above": false
+    },
+    "691": {
+      "behavior": "normal",
+      "above": false
+    },
+    "692": {
+      "behavior": "normal",
+      "above": false
+    },
+    "698": {
+      "behavior": "door",
+      "above": false
+    },
+    "699": {
+      "behavior": "door",
+      "above": false
+    },
+    "700": {
+      "behavior": "door",
+      "above": false
+    },
+    "706": {
+      "behavior": "normal",
+      "above": false
+    },
+    "707": {
+      "behavior": "normal",
+      "above": false
+    },
+    "708": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    679,
+    672,
+    673,
+    674,
+    675,
+    676,
+    677,
+    678,
+    679,
+    687,
+    680,
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    695,
+    688,
+    689,
+    690,
+    691,
+    692,
+    693,
+    694,
+    695,
+    703,
+    696,
+    731,
+    698,
+    699,
+    700,
+    731,
+    702,
+    703,
+    729,
+    730,
+    556,
+    739,
+    740,
+    741,
+    556,
+    730,
+    730,
+    707,
+    705,
+    730,
+    734,
+    764,
+    735,
+    730,
+    705,
+    705,
+    707,
+    705,
+    795,
+    734,
+    764,
+    735,
+    795,
+    705,
+    705,
+    707,
+    705,
+    557,
+    742,
+    744,
+    743,
+    557,
+    705,
+    705
+  ],
+  "border": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "regionName": "BATTLE FRONTIER",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_BATTLE_FRONTIER",
+  "mapType": "indoor",
+  "weather": "none",
+  "tiledAsset": "maps/BattleFrontier_BattlePikeRoomNormal.tmj"
+}
