@@ -30,6 +30,8 @@ const ENGINE_SONGS = [
   'se_m_jump_kick', 'se_m_tail_whip',
   // Escena de Rayquaza (rayquaza_scene.c): lluvia, truenos, la música de Rayquaza, la carga, el remolino, el grito.
   'se_downpour', 'se_downpour_stop', 'se_thunder', 'mus_rayquaza_appears', 'se_intro_blast', 'se_m_whirlpool', 'se_mugshot', 'se_sliding_door',
+  // Salón de la Fama y créditos (hall_of_fame.c, credits.c).
+  'mus_hall_of_fame', 'se_applause', 'mus_credits', 'mus_end',
 ] as const;
 
 /**

@@ -1,4 +1,4 @@
-import type { BerryBlenderController, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BallMachine, BerryBlenderController, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -157,12 +157,16 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playCableCar(down);
   }
 
+  async showHallOfFame(view: HallOfFameView, hooks: { save(): Promise<void> }): Promise<void> {
+    await openMenu(this.game, { kind: 'hallOfFame', view, save: () => hooks.save() });
+  }
+
   showRecordsBoard(board: Parameters<NonNullable<IRendererPort['showRecordsBoard']>>[0]): Promise<void> {
     return this.overworld()?.showRecordsBoard(board) ?? Promise.resolve();
   }
 
-  playHealMachine(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void> {
-    return this.overworld()?.playHealMachine(count, layout, hooks) ?? Promise.resolve();
+  playHealMachine(count: number, machine: BallMachine, hooks: { ball(): void; fanfare(): void }): Promise<void> {
+    return this.overworld()?.playHealMachine(count, machine, hooks) ?? Promise.resolve();
   }
 
   setTimeTint(tint: readonly [number, number, number] | null): void {

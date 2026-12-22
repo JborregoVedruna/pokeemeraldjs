@@ -78,9 +78,9 @@ describe('máquina del Centro Pokémon (FldEff_PokecenterHeal)', () => {
     return out;
   };
   it('con la máquina en la config pide su animación; sin ella, solo la sintonía', () => {
-    const withMachine = { ...TEST_BASE_CONFIG, field: { ...TEST_BASE_CONFIG.field, healMachine: { firstBall: [93, 36], monitor: [124, 24], countEggs: false, ballSound: 'se_test' } } } as GameConfig;
+    const withMachine = { ...TEST_BASE_CONFIG, field: { ...TEST_BASE_CONFIG.field, ballMachines: { FLDEFF_POKECENTER_HEAL: { firstBall: [93, 36], monitors: [], fanfare: true, countEggs: false, ballSound: 'se_test' } } } } as GameConfig;
     expect(effects(withMachine).slice(0, 2)).toEqual(['heal_machine', 'wait_heal_machine']);
-    const without = { ...TEST_BASE_CONFIG, field: { ...TEST_BASE_CONFIG.field, healMachine: undefined } } as unknown as GameConfig;
+    const without = { ...TEST_BASE_CONFIG, field: { ...TEST_BASE_CONFIG.field, ballMachines: undefined } } as unknown as GameConfig;
     expect(effects(without).slice(0, 2)).toEqual(['audio', 'audio']);
   });
 });
@@ -122,5 +122,26 @@ describe('multi_2_vs_2 con el compañero como número', () => {
     const engine = new ScriptEngine(DATA, TEST_BASE_CONFIG);
     const step = engine.next(engine.start('Test_Multi', null), { player: player(), speciesName: (s: string) => s });
     expect(step.effect).toMatchObject({ kind: 'trainer_battle', partner: 'PARTNER_STEVEN', trainerB: 'TRAINER_TABITHA_MOSSDEEP', double: true });
+  });
+});
+
+describe('club de fans al terminar el juego (UpdateTrainerFanClubGameClear)', () => {
+  it('la primera vez da los tres primeros fans, abre el club y quita los flags', () => {
+    const fanClub = {
+      counterVar: 'VAR_FANCLUB_FAN_COUNTER', timerVar: 'VAR_FANCLUB_LOSE_FAN_TIMER', firstMemberBit: 8, members: 8, trainerNames: [], loseOrder: [],
+      gameClear: { gotFirstFansBit: 7, initialFans: [5, 0, 2], clearFlags: ['FLAG_HIDE_FANCLUB_BOY'], stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE', state: 1 },
+    };
+    const config = { ...TEST_BASE_CONFIG, fanClub, specials: { ...TEST_BASE_CONFIG.specials, actions: { ...TEST_BASE_CONFIG.specials.actions, UpdateTrainerFanClubGameClear: 'fan_club.game_clear' } } } as GameConfig;
+    const DATA = { labels: { Test_Clear: { kind: 'script', commands: [{ op: 'special', args: ['UpdateTrainerFanClubGameClear'] }, { op: 'end', args: [] }] } } } as unknown as ScriptData;
+    const engine = new ScriptEngine(DATA, config);
+    const before = player({ flags: ['FLAG_HIDE_FANCLUB_BOY'], playTimeMs: 3 * 3_600_000 });
+    const after = engine.next(engine.start('Test_Clear', null), { player: before, speciesName: (s: string) => s }).player;
+    expect(after.getVar('VAR_FANCLUB_FAN_COUNTER')).toBe((1 << 7) | (1 << 13) | (1 << 8) | (1 << 10));
+    expect(after.getVar('VAR_FANCLUB_LOSE_FAN_TIMER')).toBe(3);
+    expect(after.getVar('VAR_LILYCOVE_FAN_CLUB_STATE')).toBe(1);
+    expect(after.hasFlag('FLAG_HIDE_FANCLUB_BOY')).toBe(false);
+    // La segunda vez no cambia nada.
+    const again = engine.next(engine.start('Test_Clear', null), { player: after.setVar('VAR_LILYCOVE_FAN_CLUB_STATE', 2), speciesName: (s: string) => s }).player;
+    expect(again.getVar('VAR_LILYCOVE_FAN_CLUB_STATE')).toBe(2);
   });
 });

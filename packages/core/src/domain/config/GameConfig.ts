@@ -166,10 +166,11 @@ export interface FieldConfig {
    */
   readonly dayNight?: { readonly tints: import('../world/TimeOfDay').TimeTints; readonly mapTypes: readonly string[] };
   /**
-   * Máquina del Centro Pokémon (FldEff_PokecenterHeal): dónde salen las bolas y el monitor (en la pantalla), si cuentan
-   * los huevos (OW_IGNORE_EGGS_ON_HEAL <= GEN_3) y el sonido de cada bola.
+   * Máquinas de bolas que brillan, por efecto de campo (FldEff_PokecenterHeal, FldEff_HallOfFameRecord): dónde salen
+   * las bolas y los monitores (en la pantalla), si suena la sintonía de curar, si cuentan los huevos
+   * (OW_IGNORE_EGGS_ON_HEAL <= GEN_3) y el sonido de cada bola.
    */
-  readonly healMachine?: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number]; readonly countEggs: boolean; readonly ballSound: string };
+  readonly ballMachines?: Readonly<Record<string, BallMachine>>;
   readonly ambientCries?: { readonly halveAbility: string; readonly waterOnly: readonly { readonly map: string; readonly unlessMirage: boolean }[] };
   /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
   readonly healBoxes?: boolean;
@@ -364,6 +365,25 @@ export interface GameConfig {
     readonly members: number;
     readonly trainerNames: readonly string[];
     readonly loseOrder: readonly number[];
+    /** UpdateTrainerFanClubGameClear: el bit de "ya tiene fans", los primeros fans, los flags que se quitan y la variable de estado. */
+    readonly gameClear?: { readonly gotFirstFansBit: number; readonly initialFans: readonly number[]; readonly clearFlags: readonly string[]; readonly stateVar: string; readonly state: number };
+    /** TryGainNewFanFromCounter: el contador (bits bajos), lo que suma cada suceso (VAR_0x8004) y el estado del club en que se ganan fans. */
+    readonly counter?: { readonly mask: number; readonly increments: readonly number[]; readonly stateVar: string; readonly state: number; readonly maxFans: number; readonly threshold: number };
+  };
+  /**
+   * Fin del juego (GameClear de post_battle_event_funcs.c y el Salón de la Fama de hall_of_fame.c): la flag, dónde se
+   * continúa (por género), la cinta de campeón, las estadísticas y cuántos equipos guarda el Salón.
+   */
+  readonly gameClear?: {
+    readonly flag: string;
+    readonly continueAt: GenderedText;
+    readonly ribbon: string;
+    readonly ribbonFlag: string;
+    readonly ribbonStat: string;
+    readonly enteredStat: string;
+    readonly firstTimeStat: string;
+    readonly maxTeams: number;
+    readonly music: string;
   };
   /** Lotería de los grandes almacenes (lottery_corner.c): el número del día en dos variables y los premios por dígitos. */
   readonly lottery?: { readonly lowVar: string; readonly highVar: string; readonly prizes: readonly string[] };
@@ -734,4 +754,25 @@ export interface DecorationEffectsConfig {
   };
   /** Escudos y televisores: metatile -> VAR_RESULT (y en los escudos, STR_VAR_1 y la clave de STR_VAR_2). */
   readonly shieldsAndTvs: Readonly<Record<string, { readonly result: number; readonly number?: number; readonly text?: string }>>;
+}
+
+/** Un monitor de una máquina de bolas: su dibujo, su centro en la pantalla y cómo parpadea. */
+export interface BallMachineMonitor {
+  readonly image: string;
+  readonly frameWidth: number;
+  readonly frameHeight: number;
+  readonly x: number;
+  readonly y: number;
+  /** 'flicker': alterna sus dos dibujos cada 16 fotogramas (Centro Pokémon); 'blink': aparece y desaparece cada 16 (Salón de la Fama). */
+  readonly mode: 'flicker' | 'blink';
+}
+
+/** Máquina de bolas que brillan (CreateGlowingPokeballsEffect de field_effect.c). */
+export interface BallMachine {
+  readonly firstBall: readonly [number, number];
+  readonly monitors: readonly BallMachineMonitor[];
+  /** sPlayHealSe: suena la sintonía de curar y se espera a que acabe. */
+  readonly fanfare: boolean;
+  readonly countEggs: boolean;
+  readonly ballSound: string;
 }

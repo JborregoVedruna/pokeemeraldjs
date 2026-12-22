@@ -88,6 +88,14 @@ export const fieldEmotesExtractor: Extractor = {
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
     }
+    // Los monitores del Salón de la Fama (FldEff_HallOfFameRecord): el grande de 64×16 y el pequeño de 32×16.
+    for (const name of ['hof_monitor_big', 'hof_monitor_small']) {
+      if (!existsSync(pic(name)) || !existsSync(fxPal('hof_monitor'))) continue;
+      const img = spriteRgba(pic(name), loadPalette(fxPal('hof_monitor')));
+      const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    }
     const pillarPal = join(root, 'data/tilesets/primary/secret_base/palettes/05.pal');
     const pillarFrames = [0, 1, 2].map((i) => join(root, 'graphics/field_effects/pics/sand_pillar', `${i}.png`));
     if (existsSync(pillarPal) && pillarFrames.every((f) => existsSync(f))) {

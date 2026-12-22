@@ -118,6 +118,9 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
   const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, ports.clock);
   scripts.evolution = evolution;
+  scripts.saveGame = async () => {
+    if (session.saveSlot) await saveGame.execute(session.saveSlot);
+  };
   const battleTurn = new ExecuteBattleTurnUseCase(session, services.battle, ports.data, ports.events, ports.renderer, ports.audio, (outcome) =>
     scripts.afterBattle(outcome), evolution, ports.random,
   );

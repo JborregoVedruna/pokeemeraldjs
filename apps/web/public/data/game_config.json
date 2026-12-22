@@ -3319,17 +3319,77 @@
         "ocean_route"
       ]
     },
-    "healMachine": {
-      "firstBall": [
-        93,
-        36
-      ],
-      "monitor": [
-        124,
-        24
-      ],
-      "countEggs": false,
-      "ballSound": "se_ball"
+    "ballMachines": {
+      "FLDEFF_POKECENTER_HEAL": {
+        "firstBall": [
+          93,
+          36
+        ],
+        "fanfare": true,
+        "countEggs": false,
+        "ballSound": "se_ball",
+        "monitors": [
+          {
+            "image": "field_effects/pokecenter_monitor.png",
+            "frameWidth": 24,
+            "frameHeight": 16,
+            "x": 124,
+            "y": 24,
+            "mode": "flicker"
+          }
+        ]
+      },
+      "FLDEFF_HALL_OF_FAME_RECORD": {
+        "firstBall": [
+          117,
+          52
+        ],
+        "fanfare": false,
+        "countEggs": true,
+        "ballSound": "se_ball",
+        "monitors": [
+          {
+            "image": "field_effects/hof_monitor_big.png",
+            "frameWidth": 64,
+            "frameHeight": 16,
+            "x": 120,
+            "y": 24,
+            "mode": "blink"
+          },
+          {
+            "image": "field_effects/hof_monitor_small.png",
+            "frameWidth": 32,
+            "frameHeight": 16,
+            "x": 40,
+            "y": 8,
+            "mode": "blink"
+          },
+          {
+            "image": "field_effects/hof_monitor_small.png",
+            "frameWidth": 32,
+            "frameHeight": 16,
+            "x": 72,
+            "y": 8,
+            "mode": "blink"
+          },
+          {
+            "image": "field_effects/hof_monitor_small.png",
+            "frameWidth": 32,
+            "frameHeight": 16,
+            "x": 168,
+            "y": 8,
+            "mode": "blink"
+          },
+          {
+            "image": "field_effects/hof_monitor_small.png",
+            "frameWidth": 32,
+            "frameHeight": 16,
+            "x": 200,
+            "y": 8,
+            "mode": "blink"
+          }
+        ]
+      }
     },
     "ambientCries": {
       "halveAbility": "swarm",
@@ -3475,7 +3535,51 @@
       4,
       7,
       1
-    ]
+    ],
+    "gameClear": {
+      "gotFirstFansBit": 7,
+      "initialFans": [
+        5,
+        0,
+        2
+      ],
+      "clearFlags": [
+        "FLAG_HIDE_FANCLUB_OLD_LADY",
+        "FLAG_HIDE_FANCLUB_BOY",
+        "FLAG_HIDE_FANCLUB_LITTLE_BOY",
+        "FLAG_HIDE_FANCLUB_LADY",
+        "FLAG_HIDE_LILYCOVE_FAN_CLUB_INTERVIEWER"
+      ],
+      "stateVar": "VAR_LILYCOVE_FAN_CLUB_STATE",
+      "state": 1
+    },
+    "counter": {
+      "mask": 127,
+      "increments": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "stateVar": "VAR_LILYCOVE_FAN_CLUB_STATE",
+      "state": 2,
+      "maxFans": 3,
+      "threshold": 20
+    }
+  },
+  "gameClear": {
+    "flag": "FLAG_SYS_GAME_CLEAR",
+    "continueAt": {
+      "male": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+      "female": "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F"
+    },
+    "ribbon": "champion",
+    "ribbonFlag": "FLAG_SYS_RIBBON_GET",
+    "ribbonStat": "received_ribbons",
+    "enteredStat": "entered_hof",
+    "firstTimeStat": "first_hof_play_time",
+    "maxTeams": 30,
+    "music": "mus_hall_of_fame"
   },
   "contest": {
     "gameClearFlag": "FLAG_SYS_GAME_CLEAR",
@@ -4518,6 +4622,9 @@
       "CloseDeptStoreElevatorWindow": "elevator.close_window",
       "MoveElevator": "elevator.move",
       "IsFanClubMemberFanOfPlayer": "fan_club.is_fan",
+      "UpdateTrainerFanClubGameClear": "fan_club.game_clear",
+      "Script_TryGainNewFanFromCounter": "fan_club.gain_from_counter",
+      "GameClear": "game.clear",
       "InterviewBefore": "tv.interview_before",
       "EnterSafariMode": "safari.enter",
       "ExitSafariMode": "safari.exit",

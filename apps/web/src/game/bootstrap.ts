@@ -82,6 +82,13 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     spawnCameraObject: (at) => renderer?.spawnCameraObject?.(at) ?? Promise.resolve(),
     showRecordsBoard: (b) => renderer?.showRecordsBoard?.(b) ?? Promise.resolve(),
     playHealMachine: (n, l, h) => renderer?.playHealMachine?.(n, l, h) ?? Promise.resolve(),
+    showHallOfFame: (v, h) => renderer?.showHallOfFame?.(v, h) ?? Promise.resolve(),
+    showCredits: (v) => renderer?.showCredits?.(v) ?? Promise.resolve(),
+    // DoSoftReset: de vuelta al título (sin la partida de pruebas de ?save=).
+    softReset: async () => {
+      location.assign(location.pathname);
+      await new Promise(() => undefined);
+    },
     setTimeTint: (t) => renderer?.setTimeTint?.(t),
     showWhiteoutMessage: (p) => renderer?.showWhiteoutMessage?.(p) ?? Promise.resolve(),
     moveCameraObject: (s) => renderer?.moveCameraObject?.(s) ?? Promise.resolve(),

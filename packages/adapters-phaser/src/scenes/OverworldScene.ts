@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BallMachine, DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelearner } from './MenuScene';
 import {
@@ -1106,14 +1106,17 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
    * FldEff_PokecenterHeal (field_effect.c), fotograma a fotograma: PokeballGlowEffect_PlaceBalls pone una bola cada 25
    * (sPokeballCoordOffsets, dos columnas), 32 después suena la sintonía, aparece el monitor (parpadea 8 veces de 16
    * fotogramas) y las bolas brillan (Flash1: tres vueltas de 4 fases de 8 fotogramas, con un desfase por color; Flash2:
-   * una vuelta igual para todos); 30 fotogramas después se quitan. La hoja de la bola trae las 9 paletas.
+   * una vuelta igual para todos); 30 fotogramas después se quitan. La hoja de la bola trae las 9 paletas. Los monitores
+   * de FldEff_HallOfFameRecord (modo 'blink') aparecen y desaparecen cada 16 fotogramas durante 128 desde ese momento.
    */
-  async playHealMachine(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void> {
+  async playHealMachine(count: number, machine: BallMachine, hooks: { ball(): void; fanfare(): void }): Promise<void> {
     const ballKey = 'fx:pokeball_glow';
-    const monitorKey = 'fx:pokecenter_monitor';
+    const monitorKey = (image: string): string => `fx:${image}`;
     await this.loadOnce(() => {
       if (!this.textures.exists(ballKey)) this.load.spritesheet(ballKey, 'field_effects/pokeball_glow.png', { frameWidth: 8, frameHeight: 8 });
-      if (!this.textures.exists(monitorKey)) this.load.spritesheet(monitorKey, 'field_effects/pokecenter_monitor.png', { frameWidth: 24, frameHeight: 16 });
+      for (const m of machine.monitors) {
+        if (!this.textures.exists(monitorKey(m.image))) this.load.spritesheet(monitorKey(m.image), m.image, { frameWidth: m.frameWidth, frameHeight: m.frameHeight });
+      }
     });
     if (!this.textures.exists(ballKey)) {
       hooks.fanfare();
@@ -1122,9 +1125,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     const OFFSETS = [[0, 0], [6, 0], [0, 4], [6, 4], [0, 8], [6, 8]] as const;
     const depth = DEPTH.overhead - 1;
     const balls: Phaser.GameObjects.Image[] = [];
-    const monitor = this.textures.exists(monitorKey)
-      ? this.add.image(layout.monitor[0], layout.monitor[1], monitorKey, 0).setScrollFactor(0).setDepth(depth).setVisible(false)
-      : null;
+    const monitors = machine.monitors
+      .filter((m) => this.textures.exists(monitorKey(m.image)))
+      .map((m) => ({ mode: m.mode, image: this.add.image(m.x, m.y, monitorKey(m.image), 0).setScrollFactor(0).setDepth(depth).setVisible(false) }));
     let state = 0;
     let timer = 0;
     let counter = 0;
@@ -1135,11 +1138,14 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     await new Promise<void>((resolve) => {
       let acc = 0;
       const step = (): boolean => {
-        // El monitor (SpriteCB_PokecenterMonitor con sAnim_Flicker) va por su cuenta desde que se activa.
-        if (monitor && monitorFrame >= 0) {
-          monitor.setFrame(Math.floor(monitorFrame / 16) % 2);
+        // Los monitores (sAnim_Flicker del Centro Pokémon; SpriteCB_HallOfFameMonitor) van por su cuenta desde que se activan.
+        if (monitorFrame >= 0) {
+          for (const m of monitors) {
+            if (m.mode === 'flicker') m.image.setVisible(true).setFrame(Math.floor(monitorFrame / 16) % 2);
+            else m.image.setVisible(Math.floor(monitorFrame / 16) % 2 === 0);
+          }
           if (++monitorFrame >= 128) {
-            monitor.destroy();
+            for (const m of monitors) m.image.destroy();
             monitorFrame = -2;
           }
         }
@@ -1148,7 +1154,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
             if (timer === 0 || --timer === 0) {
               timer = 25;
               const [dx, dy] = OFFSETS[counter] ?? [0, 0];
-              balls.push(this.add.image(layout.firstBall[0] + dx, layout.firstBall[1] + dy, ballKey, 0).setScrollFactor(0).setDepth(depth));
+              balls.push(this.add.image(machine.firstBall[0] + dx, machine.firstBall[1] + dy, ballKey, 0).setScrollFactor(0).setDepth(depth));
               counter++;
               left--;
               hooks.ball();
@@ -1165,10 +1171,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
               counter = 0;
               laps = 0;
               hooks.fanfare();
-              if (monitor) {
-                monitor.setVisible(true);
-                monitorFrame = 0;
-              }
+              monitorFrame = 0;
             }
             break;
           case 2: // Flash1
@@ -1211,7 +1214,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
           if (step()) {
             this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
             // El monitor termina su parpadeo solo.
-            if (monitor && monitorFrame >= 0) this.time.delayedCall((128 - monitorFrame) * frameMs, () => monitor.destroy());
+            if (monitorFrame >= 0) this.time.delayedCall((128 - monitorFrame) * frameMs, () => monitors.forEach((m) => m.image.destroy()));
             resolve();
             return;
           }

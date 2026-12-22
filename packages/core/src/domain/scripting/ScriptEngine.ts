@@ -196,7 +196,7 @@ export type ScriptEffect =
   /** FldEff_PokecenterHeal: las bolas en la máquina, el monitor y la sintonía; y esperar a que acabe. */
   /** Ventana de récords de un minijuego (specials.recordBoards). */
   | { readonly kind: 'records_board'; readonly board: string }
-  | { readonly kind: 'heal_machine' }
+  | { readonly kind: 'heal_machine'; readonly machine: string }
   | { readonly kind: 'wait_heal_machine' }
   | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
@@ -295,6 +295,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
+  'fan_club.gain_from_counter', 'game.clear',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -1141,6 +1142,18 @@ export class ScriptEngine {
             const isFan = (member: number): boolean => ((bits >> (fanClub.firstMemberBit + member)) & 1) === 1;
             const fans = Array.from({ length: fanClub.members }, (_, i) => i).filter(isFan).length;
             const name = String(action as unknown);
+            if (name === 'fan_club.game_clear') {
+              // UpdateTrainerFanClubGameClear: la primera vez, los tres primeros fans, el temporizador para perderlos, los
+              // miembros del club a la vista y el club "abierto".
+              const clear = fanClub.gameClear;
+              if (clear && ((bits >> clear.gotFirstFansBit) & 1) === 0) {
+                let next = bits | (1 << clear.gotFirstFansBit);
+                for (const m of clear.initialFans) next |= 1 << (fanClub.firstMemberBit + m);
+                player = player.setVar(fanClub.counterVar, next).setVar(fanClub.timerVar, Math.floor(player.data.playTimeMs / 3_600_000)).setVar(clear.stateVar, clear.state);
+                for (const f of clear.clearFlags) player = player.clearFlag(f);
+              }
+              continue;
+            }
             if (name === 'fan_club.is_fan') temps['VAR_RESULT'] = (bits >> value('VAR_0x8004')) & 1;
             else if (name === 'fan_club.count') temps['VAR_RESULT'] = fans;
             else if (name === 'fan_club.buffer_trainer_name') {
@@ -1700,7 +1713,9 @@ export class ScriptEngine {
           continue;
         // Efectos de campo: la máquina del Centro Pokémon suena con su sintonía (MUS_HEAL).
         case 'dofieldeffect':
-          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish(this.config.field.healMachine ? { kind: 'heal_machine' } : { kind: 'audio', action: 'fanfare', id: this.config.audio.heal || null });
+          // Las máquinas de bolas (Centro Pokémon, Salón de la Fama); sin la del Centro, solo su sintonía.
+          if (typeof a0 === 'string' && this.config.field.ballMachines?.[a0]) return finish({ kind: 'heal_machine', machine: a0 });
+          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'fanfare', id: this.config.audio.heal || null });
           if (typeof a0 === 'string' && a0 in FIELD_EFFECTS) {
             return finish({ kind: 'field_effect', effect: FIELD_EFFECTS[a0] as FieldEffect, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           }
@@ -1710,7 +1725,8 @@ export class ScriptEngine {
           }
           continue;
         case 'waitfieldeffect':
-          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish(this.config.field.healMachine ? { kind: 'wait_heal_machine' } : { kind: 'audio', action: 'wait_fanfare', id: null });
+          if (typeof a0 === 'string' && this.config.field.ballMachines?.[a0]) return finish({ kind: 'wait_heal_machine' });
+          if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'wait_fanfare', id: null });
           if (a0 === 'FLDEFF_SPARKLE') return finish({ kind: 'wait_sparkle' });
           continue;
         case 'fadescreenswapbuffers':

@@ -1,6 +1,6 @@
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, BerryBlenderController, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, BerryBlenderController, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -28,6 +28,7 @@ import { runContestResults } from '../menus/ContestResultsScreen';
 import { runContestPainting } from '../menus/ContestPaintingScreen';
 import { runRayquazaScene } from '../menus/RayquazaScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
+import { runHallOfFame } from '../menus/HallOfFameScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -65,7 +66,9 @@ export type MenuRequest =
   | { readonly kind: 'contestResults'; readonly controller: ContestController }
   /** showcontestpainting (contest_painting.c). */
   | { readonly kind: 'contestPainting'; readonly painting: ContestPainting }
-  | { readonly kind: 'rayquazaScene'; readonly full: boolean };
+  | { readonly kind: 'rayquazaScene'; readonly full: boolean }
+  /** El Salón de la Fama al terminar la Liga (hall_of_fame.c). */
+  | { readonly kind: 'hallOfFame'; readonly view: HallOfFameView; readonly save: () => Promise<void> };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -257,6 +260,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'rayquazaScene':
           await runRayquazaScene(ctx, this.request.full);
+          break;
+        case 'hallOfFame':
+          await runHallOfFame(ctx, this.request.view, this.request.save);
           break;
         case 'contestResults':
           await runContestResults(ctx, this.request.controller);

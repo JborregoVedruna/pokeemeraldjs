@@ -34,6 +34,7 @@ export class LoadGameUseCase {
     this.session.mode = 'overworld';
     this.session.openMenu = null;
     this.session.playClockStartedAt = this.clock.now();
+    this.session.saveSlot = slot;
 
     await this.renderer.setMode('overworld');
     const effective = await this.lifecycle.prepareMap(map);

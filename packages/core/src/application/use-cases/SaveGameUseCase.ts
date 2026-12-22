@@ -23,6 +23,7 @@ export class SaveGameUseCase {
     this.session.playClockStartedAt = now;
     const savedAt = this.clock.isoNow();
     await this.storage.save(slot, { version: SAVE_FORMAT_VERSION, savedAt, player: player.toJSON() });
+    this.session.saveSlot = slot;
     this.events.publish({ type: 'game.saved', slot, savedAt });
     return ok(undefined);
   }

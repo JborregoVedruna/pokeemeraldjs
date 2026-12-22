@@ -482,8 +482,20 @@ export const gameConfigExtractor: Extractor = {
         },
         // OW_ENABLE_DNS: gTimeOfDayBlend (tintes: el byte bajo es el rojo) y MapHasNaturalLight de overworld.c.
         ...(source.number('OW_ENABLE_DNS') !== 0 ? { dayNight: dayNightConfig(source.read('src/overworld.c')) } : {}),
-        // FldEff_PokecenterHeal (field_effect.c): tFirstBallX/Y y tMonitorX/Y.
-        healMachine: { firstBall: [93, 36], monitor: [124, 24], countEggs: source.number('OW_IGNORE_EGGS_ON_HEAL') <= source.number('GEN_3'), ballSound: 'se_ball' },
+        // FldEff_PokecenterHeal y FldEff_HallOfFameRecord (field_effect.c): tFirstBallX/Y, los monitores y sPlayHealSe.
+        ballMachines: {
+          FLDEFF_POKECENTER_HEAL: {
+            firstBall: [93, 36], fanfare: true, countEggs: source.number('OW_IGNORE_EGGS_ON_HEAL') <= source.number('GEN_3'), ballSound: 'se_ball',
+            monitors: [{ image: 'field_effects/pokecenter_monitor.png', frameWidth: 24, frameHeight: 16, x: 124, y: 24, mode: 'flicker' }],
+          },
+          FLDEFF_HALL_OF_FAME_RECORD: {
+            firstBall: [117, 52], fanfare: false, countEggs: true, ballSound: 'se_ball',
+            monitors: [
+              { image: 'field_effects/hof_monitor_big.png', frameWidth: 64, frameHeight: 16, x: 120, y: 24, mode: 'blink' },
+              ...[40, 72, 168, 200].map((x) => ({ image: 'field_effects/hof_monitor_small.png', frameWidth: 32, frameHeight: 16, x, y: 8, mode: 'blink' as const })),
+            ],
+          },
+        },
         // UpdateAmbientCry / ChooseAmbientCrySpecies (OW_AMBIENT_CRIES = OW_AMBIENT_CRIES_VANILLA).
         ...(source.number('OW_AMBIENT_CRIES') === source.number('OW_AMBIENT_CRIES_VANILLA')
           ? { ambientCries: { halveAbility: 'swarm', waterOnly: [{ map: 'Route130', unlessMirage: true }] } }
@@ -561,6 +573,32 @@ export const gameConfigExtractor: Extractor = {
         trainerNames: ['sText_Wallace', 'sText_Wallace', 'sText_Winona', 'sText_Steven', 'sText_Wallace', 'sText_Phoebe', 'sText_Glacia', 'sText_Wallace'].map((s) => `field_specials.${s}`),
         // PlayerLoseRandomTrainerFan: el orden en que se pierden los fans.
         loseOrder: [0, 5, 6, 3, 2, 4, 7, 1],
+        // UpdateTrainerFanClubGameClear: FANCLUB_GOT_FIRST_FANS (bit 7), SetInitialFansOfPlayer (miembros 6, 1 y 3), los
+        // FlagClear de la función y VAR_LILYCOVE_FAN_CLUB_STATE = 1.
+        gameClear: {
+          gotFirstFansBit: 7,
+          initialFans: [5, 0, 2],
+          clearFlags: [...(/void UpdateTrainerFanClubGameClear\(void\)\s*\{([\s\S]*?)\n\}/.exec(fieldSpecials)?.[1] ?? '').matchAll(/FlagClear\((FLAG_\w+)\)/g)].map((m) => m[1] ?? ''),
+          stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE',
+          state: 1,
+        },
+        // TryGainNewFanFromCounter: FANCLUB_COUNTER (0x7F), sCounterIncrements (Drake, base, concurso, Torre), el club en
+        // el estado 2, hasta 3 fans, y a partir de 20.
+        counter: { mask: 0x7f, increments: [2, 1, 2, 1], stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE', state: 2, maxFans: 3, threshold: 20 },
+      },
+      // GameClear (post_battle_event_funcs.c): FLAG_SYS_GAME_CLEAR, SetContinueGameWarpToHealLocation (el cuarto del
+      // jugador), la cinta de campeón, GAME_STAT_RECEIVED_RIBBONS / ENTERED_HOF / FIRST_HOF_PLAY_TIME y
+      // HALL_OF_FAME_MAX_TEAMS (hall_of_fame.c); la música de CB2_DoHallOfFameScreen.
+      gameClear: {
+        flag: 'FLAG_SYS_GAME_CLEAR',
+        continueAt: { male: 'HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F', female: 'HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F' },
+        ribbon: 'champion',
+        ribbonFlag: 'FLAG_SYS_RIBBON_GET',
+        ribbonStat: 'received_ribbons',
+        enteredStat: 'entered_hof',
+        firstTimeStat: 'first_hof_play_time',
+        maxTeams: Number(/#define HALL_OF_FAME_MAX_TEAMS (\d+)/.exec(source.read('src/hall_of_fame.c'))?.[1] ?? 30),
+        music: 'mus_hall_of_fame',
       },
       // Zona Safari (safari_zone.c, start_menu.c): 30 Safari Balls y 500 pasos al entrar; los scripts que lanza el motor
       // (se acabó el tiempo, retirarse desde el menú START, sin bolas) y la ventana de bolas del menú.

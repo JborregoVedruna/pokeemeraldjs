@@ -6,6 +6,8 @@ import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
 import type { FallingSprite } from '../../../domain/scripting/ScriptEngine';
 import type { MoveLearnDialog } from '../../pokemon/MoveLearnFlow';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
+import type { BallMachine } from '../../../domain/config/GameConfig';
+import type { HallOfFameMon } from '../../../domain/player/PlayerState';
 import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
 import type { RouletteGame } from '../../../domain/gamecorner/Roulette';
 
@@ -392,7 +394,16 @@ export interface IScriptPresenterPort {
    * FldEff_PokecenterHeal: una bola cada 25 fotogramas (`hooks.ball` al ponerla), 32 después la sintonía
    * (`hooks.fanfare`), el parpadeo de las bolas y del monitor; se resuelve al quitar las bolas.
    */
-  playHealMachine?(count: number, layout: { readonly firstBall: readonly [number, number]; readonly monitor: readonly [number, number] }, hooks: { ball(): void; fanfare(): void }): Promise<void>;
+  playHealMachine?(count: number, machine: BallMachine, hooks: { ball(): void; fanfare(): void }): Promise<void>;
+  /**
+   * Salón de la Fama (hall_of_fame.c): los Pokémon del equipo uno a uno, la bienvenida con confeti y el jugador; `save`
+   * guarda la partida (tras "Guardando… no apagues").
+   */
+  showHallOfFame?(view: HallOfFameView, hooks: { save(): Promise<void> }): Promise<void>;
+  /** Créditos (credits.c), hasta "THE END". */
+  showCredits?(view: CreditsView): Promise<void>;
+  /** Reinicio del juego (DoSoftReset): de vuelta a la pantalla de título. */
+  softReset?(): Promise<void>;
   /**
    * Ventana de récords (ShowPokemonJumpRecords…): centrada, del ancho del título o del texto más largo + `numberPad`
    * (en casillas pares); el título centrado arriba y cada fila con su número a la derecha. Espera A o B.
@@ -488,4 +499,21 @@ export interface IScriptPresenterPort {
   setFlashLevel(level: number, animate: boolean): Promise<void>;
   /** Cambia casillas del mapa dibujado (setmetatile): metatile nuevo y si tiene capa superior. */
   setMetatiles(changes: readonly (MetatileChange & { readonly above: boolean })[]): Promise<void>;
+}
+
+/** Lo que muestra el Salón de la Fama al entrar el equipo. */
+export interface HallOfFameView {
+  readonly team: readonly HallOfFameMon[];
+  readonly playerName: string;
+  readonly trainerId: number;
+  readonly playTimeMs: number;
+  readonly gender: 'male' | 'female';
+  /** IsNationalPokedexEnabled: el número de la Pokédex nacional (4 cifras) o el regional (3). */
+  readonly nationalDex: boolean;
+}
+
+/** Lo que necesitan los créditos: el género del jugador y las especies capturadas (los Pokémon que salen). */
+export interface CreditsView {
+  readonly gender: 'male' | 'female';
+  readonly caught: readonly string[];
 }

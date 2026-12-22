@@ -19,6 +19,26 @@ import type { DaycareData } from '../breeding/Daycare';
 import type { PlacedDecoration, SecretBaseState } from '../secretbase/SecretBase';
 
 /** Estadísticas de partida que lleva el motor (como gSaveBlock1Ptr->gameStats). */
+/** Un Pokémon del Salón de la Fama (struct HallofFameMon). */
+export interface HallOfFameMon {
+  readonly speciesId: SpeciesId;
+  readonly level: number;
+  /** El mote (null: el nombre de la especie). */
+  readonly nickname: string | null;
+  readonly personality: number;
+  /** ID del entrenador original (los 16 bits bajos se muestran). */
+  readonly otId: number;
+  readonly shiny: boolean;
+  readonly isEgg: boolean;
+  /** El género (el original lo saca de la personalidad al dibujarlo). */
+  readonly gender?: 'male' | 'female' | 'genderless';
+}
+
+/** Un equipo del Salón de la Fama (struct HallofFameTeam). */
+export interface HallOfFameTeam {
+  readonly mons: readonly HallOfFameMon[];
+}
+
 export type GameStat = 'steps' | 'total_battles' | 'wild_battles' | 'trainer_battles' | 'pokemon_captures' | (string & {});
 
 /** Cómo se mueve el jugador; las bicis son las del juego (Carrera y Acrobática). */
@@ -105,6 +125,8 @@ export interface PlayerStateData {
   readonly respawn?: string;
   /** Récords de minijuegos (p. ej. `pokemonJump.jumpsInRow`); los que faltan valen 0. */
   readonly minigameRecords?: Readonly<Record<string, number>>;
+  /** Salón de la Fama (hall_of_fame.c): los equipos campeones, del más antiguo al más reciente. */
+  readonly hallOfFame?: readonly HallOfFameTeam[];
   /** Salida de Excavar / Cuerda Huida: delante de la última entrada desde el exterior (escapeWarp). */
   readonly escape?: { readonly mapId: string; readonly x: number; readonly y: number };
   /** Estadísticas de partida (GAME_STAT_*): pasos, combates, capturas… */

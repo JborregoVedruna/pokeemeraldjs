@@ -16,8 +16,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'GetLilycoveSSTidalSelection', 'ScriptMenu_CreateLilycoveSSTidalMultichoice', 'Special_ShowDiploma',
     // Noticias de la televisión: el ganador de la lotería.
     'TryPutLotteryWinnerReportOnAir',
-    // Liga y fin del juego (GameClear, el punto de guardado del campeón y el club de fans).
-    'GameClear', 'SetChampionSaveWarp', 'UpdateTrainerFanClubGameClear', 'Script_TryGainNewFanFromCounter',
     // Los Regi: la Cámara Sellada (Wailord y Relicanth, temblores), el puzle de Regice y su combate.
     'CheckRelicanthWailord', 'DoSealedChamberShakingEffect_Long', 'DoSealedChamberShakingEffect_Short',
     'ShouldDoBrailleRegicePuzzle', 'StartRegiBattle',
@@ -42,6 +40,8 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'BufferEReaderTrainerName', 'CopyEReaderTrainerGreeting', 'SetEReaderTrainerGfxId',
     // Minijuegos inalámbricos del Casino de Mossdeep (solo con adaptador: IsWirelessAdapterConnected es 0).
     'ChooseMonForWirelessMinigame', 'IsDodrioInParty', 'IsPokemonJumpSpeciesInParty',
+    // CHAMPION_SAVEWARP: solo lo mira el Salón Unión (para dejar entrar a los campeones).
+    'SetChampionSaveWarp',
   ],
 };
 

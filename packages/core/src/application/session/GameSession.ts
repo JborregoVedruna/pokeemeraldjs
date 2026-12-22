@@ -40,6 +40,8 @@ export class GameSession {
   openMenu: GameMenu | null = null;
   /** Momento (reloj de la aplicación) desde el que se cuenta el tiempo de juego aún no guardado. */
   playClockStartedAt: number | null = null;
+  /** Ranura de la partida cargada o guardada por última vez (donde guarda el Salón de la Fama). */
+  saveSlot: string | null = null;
   /** Bici Carrera: pasos seguidos en la misma dirección (0-2). */
   bikeSpeed = 0;
   /** sCurSecretBaseId: el hueco de base secreta con el que se está tratando (el de delante al usar Poder Secreto). */

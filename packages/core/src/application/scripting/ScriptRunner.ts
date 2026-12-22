@@ -49,7 +49,7 @@ import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
 import { isSurfable } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
-import { isOnBike } from '../../domain/player/PlayerState';
+import { isOnBike, type HallOfFameTeam } from '../../domain/player/PlayerState';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -285,6 +285,8 @@ export class ScriptRunner {
   private screenFaded = false;
   /** La animación de la máquina del Centro Pokémon en curso (hasta que se quitan las bolas). */
   private pendingHealMachine: Promise<void> | null = null;
+  /** Guarda la partida en su ranura (lo pone createGameApplication; lo usa el Salón de la Fama). */
+  saveGame: (() => Promise<void>) | null = null;
   private pendingFanfare: Promise<void> | null = null;
   private pendingCry: Promise<void> | null = null;
 
@@ -650,9 +652,109 @@ export class ScriptRunner {
         this.session.player = player;
         return run;
       }
+      case 'fan_club.gain_from_counter': {
+        // TryGainNewFanFromCounter(VAR_0x8004): con el club abierto, cada suceso suma al contador; al pasar de 19 se gana
+        // un fan al azar (PlayerGainRandomTrainerFan: cada uno que falta, con 1/2) si hay menos de 3, y vuelve a 0.
+        const club = config.fanClub;
+        const counter = club?.counter;
+        if (!club || !counter) return run;
+        let player = this.session.requirePlayer();
+        if (player.getVar(counter.stateVar) !== counter.state) return run;
+        let bits = player.getVar(club.counterVar);
+        const add = counter.increments[run.temps['VAR_0x8004'] ?? player.getVar('VAR_0x8004')] ?? 0;
+        const bit = (m: number): number => 1 << (club.firstMemberBit + m);
+        const fans = Array.from({ length: club.members }, (_, m) => m).filter((m) => (bits & bit(m)) !== 0).length;
+        if ((bits & counter.mask) + add > counter.threshold - 1) {
+          if (fans < counter.maxFans) {
+            let idx = 0;
+            let gained = false;
+            for (let m = 0; m < club.members; m++) {
+              if ((bits & bit(m)) !== 0) continue;
+              idx = m;
+              if (this.random.nextInt(2) === 1) {
+                bits |= bit(m);
+                gained = true;
+                break;
+              }
+            }
+            if (!gained) bits |= bit(idx);
+            bits &= ~counter.mask;
+          } else bits = (bits & ~counter.mask) | counter.threshold;
+        } else bits += add;
+        player = player.setVar(club.counterVar, bits);
+        this.session.player = player;
+        return run;
+      }
+      case 'game.clear':
+        if (!silent) await this.gameClear();
+        return run;
       default:
         return run;
     }
+  }
+
+  /**
+   * GameClear (post_battle_event_funcs.c) y el Salón de la Fama (hall_of_fame.c): cura al equipo, pone la flag del fin
+   * del juego, apunta el tiempo del primer Salón, deja la partida para continuar en casa, da la cinta de campeón, añade
+   * el equipo al Salón (los 30 últimos) y guarda; luego los créditos y, como el original, vuelta al título.
+   */
+  private async gameClear(): Promise<void> {
+    const config = await this.gameConfig();
+    const clear = config.gameClear;
+    if (!clear) return;
+    await this.healParty();
+    let player = this.session.requirePlayer().setFlag(clear.flag);
+    const elapsed = this.session.playClockStartedAt === null || !this.clock ? 0 : Math.max(0, this.clock.now() - this.session.playClockStartedAt);
+    const playTimeMs = player.data.playTimeMs + elapsed;
+    if (!player.data.stats?.[clear.firstTimeStat]) {
+      const secs = Math.floor(playTimeMs / 1000);
+      const hms = (Math.floor(secs / 3600) << 16) | (Math.floor(secs / 60) % 60 << 8) | (secs % 60);
+      player = player.with({ stats: { ...(player.data.stats ?? {}), [clear.firstTimeStat]: hms } });
+    }
+    // La cinta de campeón a los que no la tienen (los huevos no).
+    let ribbonGet = false;
+    const party = player.data.party.map((m) => {
+      if (m.isEgg || (m.ribbons ?? []).includes(clear.ribbon)) return m;
+      ribbonGet = true;
+      return { ...m, ribbons: [...(m.ribbons ?? []), clear.ribbon] };
+    });
+    player = player.with({ party });
+    if (ribbonGet) player = player.incrementStat(clear.ribbonStat).setFlag(clear.ribbonFlag);
+    // Task_Hof_InitMonData + Task_Hof_InitTeamSaveData: el equipo entra al final (si están los 30, se va el más antiguo).
+    const team: HallOfFameTeam = {
+      mons: player.data.party.map((m) => ({
+        speciesId: m.speciesId, level: m.level, nickname: m.nickname, personality: m.personality,
+        otId: m.originalTrainer?.id ?? player.data.trainerId, shiny: m.shiny, isEgg: m.isEgg === true, gender: m.gender,
+      })),
+    };
+    player = player.with({ hallOfFame: [...(player.data.hallOfFame ?? []), team].slice(-clear.maxTeams) });
+    // SetContinueGameWarpToHealLocation: al continuar, en el sitio del lugar de curación (el cuarto del jugador; no
+    // donde se reaparece al perder, que es la planta baja).
+    const locations = await this.repository.getHealLocations().catch(() => []);
+    const healLocation = locations.find((l) => l.id === genderedValue(clear.continueAt, player.data.gender));
+    const home = healLocation?.fly ?? healLocation;
+    const atHome = home ? player.with({ location: { mapId: home.mapId as MapId, position: { x: home.x, y: home.y }, facing: 'down' } }) : player;
+    if (!this.presenter.showHallOfFame) {
+      // Sin pantalla del Salón: se guarda el equipo y se sigue en casa.
+      this.session.player = player;
+      if (home) await this.warp(home.mapId, null, home.x, home.y);
+      return;
+    }
+    this.session.player = atHome;
+    this.audio.playMusic(clear.music);
+    await this.presenter.showHallOfFame(
+      { team: team.mons, playerName: player.data.name, trainerId: player.data.trainerId, playTimeMs, gender: player.data.gender, nationalDex: player.hasFlag(config.pokedex.nationalFlag) },
+      {
+        save: async () => {
+          // save.c (SAVE_HALL_OF_FAME): cada vez que se guarda el Salón cuenta una entrada (hasta 999).
+          const now = this.session.requirePlayer();
+          if ((now.data.stats?.[clear.enteredStat] ?? 0) < 999) this.session.player = now.incrementStat(clear.enteredStat);
+          await this.saveGame?.();
+        },
+      },
+    );
+    await this.presenter.showCredits?.({ gender: player.data.gender, caught: player.data.pokedex.caught });
+    await this.presenter.softReset?.();
   }
 
   /** Un tiempo de ciclo (route119_cycle…) es el de la etapa de hoy (GetWeatherCycle… de field_weather_effect.c). */
@@ -2089,11 +2191,11 @@ export class ScriptRunner {
       case 'heal_machine': {
         if (opts.silent) return same;
         const config = await this.gameConfig();
-        const machine = config.field.healMachine;
+        const machine = config.field.ballMachines?.[effect.machine];
         const party = this.session.requirePlayer().data.party;
         const count = machine?.countEggs ? party.length : party.filter((m) => !m.isEgg).length;
         const fanfare = (): void => {
-          if (config.audio.heal) this.pendingFanfare = this.audio.playFanfare(config.audio.heal);
+          if (machine?.fanfare && config.audio.heal) this.pendingFanfare = this.audio.playFanfare(config.audio.heal);
         };
         if (machine && this.presenter.playHealMachine) {
           this.pendingHealMachine = this.presenter.playHealMachine(count, machine, { ball: () => void this.audio.playSound(machine.ballSound), fanfare });

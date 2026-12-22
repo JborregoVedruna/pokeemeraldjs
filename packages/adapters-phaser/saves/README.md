@@ -69,5 +69,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `21v-stevens-house-beldum` | Casa de Máximo tras el juego, delante de la Poké Ball de Beldum. | Plubio (AGUA): swampert, golem, starmie |
 | `21w-cave-of-origin-wallace` | Cueva Abisal B1F, delante de Plubio durante la crisis de Arrecípolis. | Plubio (AGUA): swampert, golem, starmie |
 | `22-ever-grande` | Ever Grande, delante del Centro Pokémon, con las 8 medallas (Calle Victoria y Liga). | Alto Mando: swampert, golem, starmie |
+| `22b-pokemon-league` | Liga Pokémon 1F, delante de los guardias de la puerta del Alto Mando. | Alto Mando: swampert, golem, starmie |
+| `22c-hall-of-fame` | Salón de la Fama, recién entrado con Plubio (la escena, el Salón de la Fama y los créditos). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).
