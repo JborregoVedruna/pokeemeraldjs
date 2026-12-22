@@ -3319,6 +3319,338 @@
         "ocean_route"
       ]
     },
+    "fieldMovePuzzles": [
+      {
+        "move": "FIELD_MOVE_DIG",
+        "mapId": "SealedChamber_OuterRoom",
+        "positions": [
+          [
+            10,
+            3
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            11,
+            3
+          ]
+        ],
+        "flag": "FLAG_SYS_BRAILLE_DIG",
+        "metatiles": [
+          {
+            "x": 9,
+            "y": 1,
+            "metatile": 554,
+            "impassable": false
+          },
+          {
+            "x": 10,
+            "y": 1,
+            "metatile": 555,
+            "impassable": false
+          },
+          {
+            "x": 11,
+            "y": 1,
+            "metatile": 556,
+            "impassable": false
+          },
+          {
+            "x": 9,
+            "y": 2,
+            "metatile": 562,
+            "impassable": true
+          },
+          {
+            "x": 10,
+            "y": 2,
+            "metatile": 563,
+            "impassable": false
+          },
+          {
+            "x": 11,
+            "y": 2,
+            "metatile": 564,
+            "impassable": true
+          }
+        ],
+        "sound": "se_bang"
+      },
+      {
+        "move": "FIELD_MOVE_ROCK_SMASH",
+        "mapId": "DesertRuins",
+        "positions": [
+          [
+            6,
+            23
+          ],
+          [
+            5,
+            23
+          ],
+          [
+            7,
+            23
+          ]
+        ],
+        "flag": "FLAG_SYS_REGIROCK_PUZZLE_COMPLETED",
+        "metatiles": [
+          {
+            "x": 7,
+            "y": 19,
+            "metatile": 554,
+            "impassable": false
+          },
+          {
+            "x": 8,
+            "y": 19,
+            "metatile": 555,
+            "impassable": false
+          },
+          {
+            "x": 9,
+            "y": 19,
+            "metatile": 556,
+            "impassable": false
+          },
+          {
+            "x": 7,
+            "y": 20,
+            "metatile": 562,
+            "impassable": true
+          },
+          {
+            "x": 8,
+            "y": 20,
+            "metatile": 563,
+            "impassable": false
+          },
+          {
+            "x": 9,
+            "y": 20,
+            "metatile": 564,
+            "impassable": true
+          }
+        ],
+        "sound": "se_bang"
+      },
+      {
+        "move": "FIELD_MOVE_FLASH",
+        "mapId": "AncientTomb",
+        "positions": [
+          [
+            8,
+            25
+          ]
+        ],
+        "flag": "FLAG_SYS_REGISTEEL_PUZZLE_COMPLETED",
+        "metatiles": [
+          {
+            "x": 7,
+            "y": 19,
+            "metatile": 554,
+            "impassable": false
+          },
+          {
+            "x": 8,
+            "y": 19,
+            "metatile": 555,
+            "impassable": false
+          },
+          {
+            "x": 9,
+            "y": 19,
+            "metatile": 556,
+            "impassable": false
+          },
+          {
+            "x": 7,
+            "y": 20,
+            "metatile": 562,
+            "impassable": true
+          },
+          {
+            "x": 8,
+            "y": 20,
+            "metatile": 563,
+            "impassable": false
+          },
+          {
+            "x": 9,
+            "y": 20,
+            "metatile": 564,
+            "impassable": true
+          }
+        ],
+        "sound": "se_bang"
+      }
+    ],
+    "lapPuzzles": [
+      {
+        "mapId": "IslandCave",
+        "doneFlag": "FLAG_SYS_BRAILLE_REGICE_COMPLETED",
+        "startedFlag": "FLAG_TEMP_REGICE_PUZZLE_STARTED",
+        "failedFlag": "FLAG_TEMP_REGICE_PUZZLE_FAILED",
+        "vars": [
+          "VAR_REGICE_STEPS_1",
+          "VAR_REGICE_STEPS_2",
+          "VAR_REGICE_STEPS_3"
+        ],
+        "path": [
+          [
+            4,
+            21
+          ],
+          [
+            5,
+            21
+          ],
+          [
+            6,
+            21
+          ],
+          [
+            7,
+            21
+          ],
+          [
+            8,
+            21
+          ],
+          [
+            9,
+            21
+          ],
+          [
+            10,
+            21
+          ],
+          [
+            11,
+            21
+          ],
+          [
+            12,
+            21
+          ],
+          [
+            12,
+            22
+          ],
+          [
+            12,
+            23
+          ],
+          [
+            13,
+            23
+          ],
+          [
+            13,
+            24
+          ],
+          [
+            13,
+            25
+          ],
+          [
+            13,
+            26
+          ],
+          [
+            13,
+            27
+          ],
+          [
+            12,
+            27
+          ],
+          [
+            12,
+            28
+          ],
+          [
+            4,
+            29
+          ],
+          [
+            5,
+            29
+          ],
+          [
+            6,
+            29
+          ],
+          [
+            7,
+            29
+          ],
+          [
+            8,
+            29
+          ],
+          [
+            9,
+            29
+          ],
+          [
+            10,
+            29
+          ],
+          [
+            11,
+            29
+          ],
+          [
+            12,
+            29
+          ],
+          [
+            4,
+            28
+          ],
+          [
+            4,
+            27
+          ],
+          [
+            3,
+            27
+          ],
+          [
+            3,
+            26
+          ],
+          [
+            3,
+            25
+          ],
+          [
+            3,
+            24
+          ],
+          [
+            3,
+            23
+          ],
+          [
+            4,
+            23
+          ],
+          [
+            4,
+            22
+          ]
+        ],
+        "finish": [
+          8,
+          21
+        ],
+        "script": "IslandCave_EventScript_OpenRegiEntrance"
+      }
+    ],
     "ballMachines": {
       "FLDEFF_POKECENTER_HEAL": {
         "firstBall": [
@@ -4626,6 +4958,7 @@
       "Script_TryGainNewFanFromCounter": "fan_club.gain_from_counter",
       "GameClear": "game.clear",
       "AccessHallOfFamePC": "hall_of_fame.pc",
+      "ShouldDoBrailleRegicePuzzle": "puzzle.lap_step",
       "InterviewBefore": "tv.interview_before",
       "EnterSafariMode": "safari.enter",
       "ExitSafariMode": "safari.exit",
@@ -4822,6 +5155,7 @@
       "RemoveCameraObject": "camera.remove",
       "StorePlayerCoordsInVars": "player.store_coords",
       "BattleSetup_StartLegendaryBattle": "battle.legendary",
+      "StartRegiBattle": "battle.legendary",
       "Script_DoRayquazaScene": "rayquaza_scene.play",
       "SetSootopolisGymCrackedIceMetatiles": "thin_ice.restore",
       "GetDaysUntilPacifidlogTMAvailable": "weekly_gift.days_left",
@@ -4989,7 +5323,30 @@
         "horizontal": 2,
         "shakes": 16,
         "delay": 3
+      },
+      "DoSealedChamberShakingEffect_Long": {
+        "vertical": 2,
+        "horizontal": 0,
+        "shakes": 50,
+        "delay": 5,
+        "sound": null
+      },
+      "DoSealedChamberShakingEffect_Short": {
+        "vertical": 3,
+        "horizontal": 0,
+        "shakes": 2,
+        "delay": 5,
+        "sound": null
       }
+    },
+    "partyOrder": {
+      "CheckRelicanthWailord": {
+        "first": "wailord",
+        "last": "relicanth"
+      }
+    },
+    "battleMusic": {
+      "StartRegiBattle": "mus_vs_regi"
     },
     "objectDescents": {
       "StartPlayerDescendMirageTower": {

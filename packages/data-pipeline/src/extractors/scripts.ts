@@ -38,6 +38,8 @@ export const scriptsExtractor: Extractor = {
         ...readdirSync(join(source.root, 'include/constants')).filter((f) => f.endsWith('.h')).map((f) => `include/constants/${f}`)].map((f) => source.read(f)),
       new Map(source.defines),
     );
+    // Los textos .braille se convierten como AsmFile::ReadBraille (tools/preproc).
+    setBrailleEncoding(source.read('tools/preproc/asm_file.cpp'), defines);
     // Enumeraciones usadas como valores en comparaciones (PC_LOCATION_*).
     for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'PC_LOCATION_OTHER')) defines.set(k, String(v));
     for (const [k, v] of source.enumValues(source.read('include/constants/field_specials.h'), 'SCROLL_MULTI_NONE')) defines.set(k, String(v));
@@ -308,7 +310,7 @@ const parseInc = (text: string, defines: Defines): RawLabel[] => {
       current?.lines.push(`hword ${line.slice('.2byte'.length).trim()}`);
       continue;
     }
-    if (line.startsWith('.') && !line.startsWith('.string')) continue;
+    if (line.startsWith('.') && !line.startsWith('.string') && !line.startsWith('.braille')) continue;
     current?.lines.push(line);
   }
   return labels;
@@ -420,7 +422,53 @@ const expandMacro = (macro: Macro, argsText: string): string[] => {
   return out;
 };
 
+/** Letra -> código braille (AsmFile::ReadBraille de tools/preproc: `{ 'A', BRAILLE_CHAR_A }`), con los valores de characters.h. */
+let brailleEncoding: Map<string, number> | null = null;
+export const setBrailleEncoding = (preproc: string, defines: Defines): void => {
+  brailleEncoding = new Map();
+  for (const m of preproc.matchAll(/\{\s*'(\\?.)',\s*(BRAILLE_CHAR_\w+|EOS)\s*\}/g)) {
+    const ch = (m[1] ?? '').replace(/^\\/, '');
+    const name = m[2] ?? '';
+    if (name === 'EOS') continue;
+    // BRAILLE_CHAR_1 = BRAILLE_CHAR_A…: se resuelve hasta llegar a un número.
+    let v = defines.get(name);
+    for (let i = 0; i < 4 && v !== undefined && !/^(0x[0-9a-fA-F]+|\d+)$/.test(v); i++) v = defines.get(v);
+    if (v !== undefined) brailleEncoding.set(ch, Number(v));
+  }
+};
+
+/** El texto de `.braille "…"` en códigos (−1 = salto de línea); antes de un número va BRAILLE_CHAR_NUMBER (hasta un espacio). */
+const brailleCodes = (text: string, defines: Defines): number[] => {
+  const enc = brailleEncoding ?? new Map<string, number>();
+  const number = Number(defines.get('BRAILLE_CHAR_NUMBER') ?? 0x3a);
+  const space = enc.get(' ') ?? 0;
+  const out: number[] = [];
+  let inNumber = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] ?? '';
+    if (c === '\\' && text[i + 1] === 'n') {
+      out.push(-1);
+      i++;
+      continue;
+    }
+    if (c === '$') break;
+    const code = enc.get(c);
+    if (code === undefined) continue;
+    if (!inNumber && c >= '0' && c <= '9') {
+      inNumber = true;
+      out.push(number);
+    } else if (inNumber && code === space) inNumber = false;
+    out.push(code);
+  }
+  return out;
+};
+
 const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel>, macros: Map<string, Macro> = new Map()): ScriptLabel => {
+  const braille = label.lines.filter((l) => l.startsWith('.braille'));
+  if (braille.length > 0) {
+    const text = braille.map((l) => /"((?:[^"\\]|\\.)*)"/.exec(l)?.[1] ?? '').join('');
+    return { kind: 'text', text: text.replace(/\$$/, ''), braille: brailleCodes(text, defines) };
+  }
   const strings = label.lines.filter((l) => l.startsWith('.string'));
   if (strings.length > 0) {
     const text = strings

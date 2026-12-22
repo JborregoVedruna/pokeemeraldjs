@@ -24173,877 +24173,57 @@
       ]
     },
     "AncientTomb_Braille_ShineInTheMiddle": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Up"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Up": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Down"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Down": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Right"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Right": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Left"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Left": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Cut"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Cut": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_ABC"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_ABC": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_GHI"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_GHI": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_MNO"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_MNO": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_TUV"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_TUV": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_DEF"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_DEF": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_JKL"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_JKL": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_PQRS"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_PQRS": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_WXYZ"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_WXYZ": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Period"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Period": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Comma"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Comma": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Everything"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Everything": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_HasMeaning1"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_HasMeaning1": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Existence"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Existence": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_HasMeaning2"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_HasMeaning2": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_BeingAlive"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_BeingAlive": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_HasMeaning3"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_HasMeaning3": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_HaveDreams"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_HaveDreams": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_UsePower"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_UsePower": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_LetTheTwo"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_LetTheTwo": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Glittering"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Glittering": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Stones"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Stones": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_OneInRed"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_OneInRed": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_OneInBlue"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_OneInBlue": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_ConnectThe"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_ConnectThe": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Past"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Past": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_TwoFriends"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_TwoFriends": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_Sharing"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_Sharing": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_PowerOpen"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_PowerOpen": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_AWindowTo"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_AWindowTo": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_ANewWorld"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_ANewWorld": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_ThatGlows"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_ThatGlows": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_TheNext"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_TheNext": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_WorldWaits"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_WorldWaits": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Braille_Text_ForYou"
-          ]
-        }
-      ]
-    },
-    "Braille_Text_ForYou": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        }
+      "kind": "text",
+      "text": "THOSE WHO\\nINHERIT OUR\\nWILL, SHINE\\nIN THE MIDDLE.",
+      "braille": [
+        30,
+        13,
+        25,
+        22,
+        9,
+        0,
+        46,
+        13,
+        25,
+        -1,
+        6,
+        27,
+        13,
+        9,
+        29,
+        6,
+        30,
+        0,
+        25,
+        49,
+        29,
+        -1,
+        46,
+        6,
+        21,
+        21,
+        4,
+        0,
+        22,
+        13,
+        6,
+        27,
+        9,
+        -1,
+        6,
+        27,
+        0,
+        30,
+        13,
+        9,
+        0,
+        19,
+        6,
+        11,
+        11,
+        21,
+        9,
+        44
       ]
     },
     "AncientTomb_EventScript_CaveEntranceMiddle": {
@@ -25433,47 +24613,54 @@
       ]
     },
     "DesertRuins_Braille_UseRockSmash": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            1,
-            0,
-            27,
-            19,
-            4,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "IslandCave_Braille_RunLapAroundWall"
-          ]
-        }
-      ]
-    },
-    "IslandCave_Braille_RunLapAroundWall": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            5,
-            0,
-            25,
-            19,
-            8,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "AncientTomb_Braille_ShineInTheMiddle"
-          ]
-        }
+      "kind": "text",
+      "text": "LEFT, LEFT,\\nDOWN, DOWN.\\nTHEN, USE\\nROCK SMASH.",
+      "braille": [
+        21,
+        9,
+        7,
+        30,
+        4,
+        0,
+        21,
+        9,
+        7,
+        30,
+        4,
+        -1,
+        11,
+        25,
+        46,
+        27,
+        4,
+        0,
+        11,
+        25,
+        46,
+        27,
+        44,
+        -1,
+        30,
+        13,
+        9,
+        27,
+        4,
+        0,
+        49,
+        22,
+        9,
+        -1,
+        29,
+        25,
+        3,
+        17,
+        0,
+        22,
+        19,
+        1,
+        22,
+        13,
+        44
       ]
     },
     "DesertRuins_EventScript_CaveEntranceMiddle": {
@@ -25905,6 +25092,55 @@
           "op": "end",
           "args": []
         }
+      ]
+    },
+    "IslandCave_Braille_RunLapAroundWall": {
+      "kind": "text",
+      "text": "STAY CLOSE\\nTO THE WALL.\\nRUN AROUND\\nONE LAP.",
+      "braille": [
+        22,
+        30,
+        1,
+        59,
+        0,
+        3,
+        21,
+        25,
+        22,
+        9,
+        -1,
+        30,
+        25,
+        0,
+        30,
+        13,
+        9,
+        0,
+        46,
+        1,
+        21,
+        21,
+        44,
+        -1,
+        29,
+        49,
+        27,
+        0,
+        1,
+        29,
+        25,
+        49,
+        27,
+        11,
+        -1,
+        25,
+        27,
+        9,
+        0,
+        21,
+        1,
+        23,
+        44
       ]
     },
     "IslandCave_EventScript_ClearSteps": {
@@ -26353,25 +25589,47 @@
       ]
     },
     "SealedChamber_InnerRoom_Braille_OpenDoorEternalPokemonWaits": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            2,
-            27,
-            17,
-            6,
-            5
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "DesertRuins_Braille_UseRockSmash"
-          ]
-        }
+      "kind": "text",
+      "text": "OPEN A DOOR.\\nAN ETERNAL\\nPOKEMON\\nWAITS.",
+      "braille": [
+        25,
+        23,
+        9,
+        27,
+        0,
+        1,
+        0,
+        11,
+        25,
+        25,
+        29,
+        44,
+        -1,
+        1,
+        27,
+        0,
+        9,
+        30,
+        9,
+        29,
+        27,
+        1,
+        21,
+        -1,
+        23,
+        25,
+        17,
+        9,
+        19,
+        25,
+        27,
+        -1,
+        46,
+        1,
+        6,
+        30,
+        22,
+        44
       ]
     },
     "SealedChamber_InnerRoom_EventScript_BrailleStoryPart5": {
@@ -26398,25 +25656,45 @@
       ]
     },
     "SealedChamber_InnerRoom_Braille_ThoseWithCourageHope": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            6,
-            0,
-            24,
-            19,
-            9,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_InnerRoom_Braille_OpenDoorEternalPokemonWaits"
-          ]
-        }
+      "kind": "text",
+      "text": "THOSE WITH\\nCOURAGE,\\nTHOSE WITH\\nHOPE.",
+      "braille": [
+        30,
+        13,
+        25,
+        22,
+        9,
+        0,
+        46,
+        6,
+        30,
+        13,
+        -1,
+        3,
+        25,
+        49,
+        29,
+        1,
+        15,
+        9,
+        4,
+        -1,
+        30,
+        13,
+        25,
+        22,
+        9,
+        0,
+        46,
+        6,
+        30,
+        13,
+        -1,
+        13,
+        25,
+        23,
+        9,
+        44
       ]
     },
     "SealedChamber_InnerRoom_EventScript_BrailleStoryPart4": {
@@ -26443,25 +25721,22 @@
       ]
     },
     "SealedChamber_InnerRoom_Braille_WeFearedIt": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            5,
-            6,
-            25,
-            13,
-            8,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_InnerRoom_Braille_ThoseWithCourageHope"
-          ]
-        }
+      "kind": "text",
+      "text": "WE FEARED IT.",
+      "braille": [
+        46,
+        9,
+        0,
+        7,
+        9,
+        1,
+        29,
+        9,
+        11,
+        0,
+        6,
+        30,
+        44
       ]
     },
     "SealedChamber_InnerRoom_EventScript_BrailleStoryPart3": {
@@ -26488,25 +25763,41 @@
       ]
     },
     "SealedChamber_InnerRoom_Braille_ButWeSealedThePokemonAway": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            3,
-            0,
-            25,
-            19,
-            6,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_InnerRoom_Braille_WeFearedIt"
-          ]
-        }
+      "kind": "text",
+      "text": "BUT, WE\\nSEALED THE\\nPOKEMON\\nAWAY.",
+      "braille": [
+        5,
+        49,
+        30,
+        4,
+        0,
+        46,
+        9,
+        -1,
+        22,
+        9,
+        1,
+        21,
+        9,
+        11,
+        0,
+        30,
+        13,
+        9,
+        -1,
+        23,
+        25,
+        17,
+        9,
+        19,
+        25,
+        27,
+        -1,
+        1,
+        46,
+        1,
+        59,
+        44
       ]
     },
     "SealedChamber_InnerRoom_EventScript_BrailleStoryPart2": {
@@ -26533,25 +25824,35 @@
       ]
     },
     "SealedChamber_InnerRoom_Braille_WeOweAllToThePokemon": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            2,
-            23,
-            17,
-            10,
-            5
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_InnerRoom_Braille_ButWeSealedThePokemonAway"
-          ]
-        }
+      "kind": "text",
+      "text": "WE OWE ALL\\nTO THE\\nPOKEMON.",
+      "braille": [
+        46,
+        9,
+        0,
+        25,
+        46,
+        9,
+        0,
+        1,
+        21,
+        21,
+        -1,
+        30,
+        25,
+        0,
+        30,
+        13,
+        9,
+        -1,
+        23,
+        25,
+        17,
+        9,
+        19,
+        25,
+        27,
+        44
       ]
     },
     "SealedChamber_InnerRoom_EventScript_BrailleStoryPart1": {
@@ -26578,25 +25879,36 @@
       ]
     },
     "SealedChamber_InnerRoom_Braille_InThisCaveWeHaveLived": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            2,
-            0,
-            26,
-            19,
-            5,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_InnerRoom_Braille_WeOweAllToThePokemon"
-          ]
-        }
+      "kind": "text",
+      "text": "IN THIS\\nCAVE WE\\nHAVE\\nLIVED.",
+      "braille": [
+        6,
+        27,
+        0,
+        30,
+        13,
+        6,
+        22,
+        -1,
+        3,
+        1,
+        53,
+        9,
+        0,
+        46,
+        9,
+        -1,
+        13,
+        1,
+        53,
+        9,
+        -1,
+        21,
+        6,
+        53,
+        9,
+        11,
+        44
       ]
     },
     "SealedChamber_InnerRoom_EventScript_BrailleBackWall": {
@@ -26763,25 +26075,51 @@
       ]
     },
     "SealedChamber_InnerRoom_Braille_FirstWailordLastRelicanth": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            0,
-            0,
-            29,
-            19,
-            3,
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_InnerRoom_Braille_InThisCaveWeHaveLived"
-          ]
-        }
+      "kind": "text",
+      "text": "FIRST COMES\\nWAILORD.\\nLAST COMES\\nRELICANTH.",
+      "braille": [
+        7,
+        6,
+        29,
+        22,
+        30,
+        0,
+        3,
+        25,
+        19,
+        9,
+        22,
+        -1,
+        46,
+        1,
+        6,
+        21,
+        25,
+        29,
+        11,
+        44,
+        -1,
+        21,
+        1,
+        22,
+        30,
+        0,
+        3,
+        25,
+        19,
+        9,
+        22,
+        -1,
+        29,
+        9,
+        21,
+        6,
+        3,
+        1,
+        27,
+        30,
+        13,
+        44
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleDigHere": {
@@ -26808,25 +26146,18 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_DigHere": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            4,
-            23,
-            15,
-            10,
-            7
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_InnerRoom_Braille_FirstWailordLastRelicanth"
-          ]
-        }
+      "kind": "text",
+      "text": "DIG HERE.",
+      "braille": [
+        11,
+        6,
+        15,
+        0,
+        13,
+        9,
+        29,
+        9,
+        44
       ]
     },
     "SealedChamber_OuterRoom_EventScript_InnerRoomEntranceWall": {
@@ -26903,25 +26234,10 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_Comma": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            9,
-            6,
-            19,
-            13,
-            12,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_DigHere"
-          ]
-        }
+      "kind": "text",
+      "text": ",",
+      "braille": [
+        4
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BraillePeriod": {
@@ -26948,47 +26264,10 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_Period": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            9,
-            6,
-            19,
-            13,
-            12,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_WXYZ"
-          ]
-        }
-      ]
-    },
-    "SealedChamber_OuterRoom_Braille_WXYZ": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_Comma"
-          ]
-        }
+      "kind": "text",
+      "text": ".",
+      "braille": [
+        44
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleWXYZ": {
@@ -27012,6 +26291,16 @@
           "op": "end",
           "args": []
         }
+      ]
+    },
+    "SealedChamber_OuterRoom_Braille_WXYZ": {
+      "kind": "text",
+      "text": "WXYZ",
+      "braille": [
+        46,
+        51,
+        59,
+        57
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BraillePQRS": {
@@ -27038,25 +26327,13 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_PQRS": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_Period"
-          ]
-        }
+      "kind": "text",
+      "text": "PQRS",
+      "braille": [
+        23,
+        31,
+        29,
+        22
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleJKL": {
@@ -27083,25 +26360,12 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_JKL": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_PQRS"
-          ]
-        }
+      "kind": "text",
+      "text": "JKL",
+      "braille": [
+        14,
+        17,
+        21
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleDEF": {
@@ -27128,25 +26392,12 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_DEF": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_JKL"
-          ]
-        }
+      "kind": "text",
+      "text": "DEF",
+      "braille": [
+        11,
+        9,
+        7
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleTUV": {
@@ -27173,25 +26424,12 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_TUV": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_DEF"
-          ]
-        }
+      "kind": "text",
+      "text": "TUV",
+      "braille": [
+        30,
+        49,
+        53
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleMNO": {
@@ -27218,25 +26456,12 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_MNO": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_TUV"
-          ]
-        }
+      "kind": "text",
+      "text": "MNO",
+      "braille": [
+        19,
+        27,
+        25
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleGHI": {
@@ -27263,25 +26488,12 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_GHI": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_MNO"
-          ]
-        }
+      "kind": "text",
+      "text": "GHI",
+      "braille": [
+        15,
+        13,
+        6
       ]
     },
     "SealedChamber_OuterRoom_EventScript_BrailleABC": {
@@ -27308,25 +26520,12 @@
       ]
     },
     "SealedChamber_OuterRoom_Braille_ABC": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            7,
-            6,
-            21,
-            13,
-            10,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_GHI"
-          ]
-        }
+      "kind": "text",
+      "text": "ABC",
+      "braille": [
+        1,
+        5,
+        3
       ]
     },
     "SealedChamber_OuterRoom_OnResume": {
@@ -27472,25 +26671,20 @@
       ]
     },
     "Underwater_SealedChamber_Braille_GoUpHere": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "brailleformat",
-          "args": [
-            4,
-            6,
-            26,
-            13,
-            7,
-            9
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "SealedChamber_OuterRoom_Braille_ABC"
-          ]
-        }
+      "kind": "text",
+      "text": "GO UP HERE.",
+      "braille": [
+        15,
+        25,
+        0,
+        49,
+        23,
+        0,
+        13,
+        9,
+        29,
+        9,
+        44
       ]
     },
     "EverGrandeCity_HallOfFame_EventScript_TurnPlayerNorth": {

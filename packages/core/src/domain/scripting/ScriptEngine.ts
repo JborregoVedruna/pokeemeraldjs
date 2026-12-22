@@ -1,5 +1,6 @@
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
 import { isMiragePresent } from '../world/Mirage';
+import { lapPuzzleStep } from '../world/LapPuzzle';
 import { DEFAULT_SIZE_RECORD, compareSize, formatSizeRecord, monSize } from '../pokemon/SizeRecord';
 import { trainerStars } from '../player/TrainerCard';
 import type { SpecialAction } from './SpecialActions';
@@ -160,7 +161,7 @@ export type ScriptEffect =
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
-  | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true }
+  | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string }
   /** CreateInGameTradePokemon: cambia el Pokémon elegido por el del intercambio; DoInGameTradeScene: la escena. */
   | { readonly kind: 'ingame_trade'; readonly trade: number; readonly mon: ChosenMon | null }
   | { readonly kind: 'trade_scene' }
@@ -197,6 +198,9 @@ export type ScriptEffect =
   /** Ventana de récords de un minijuego (specials.recordBoards). */
   | { readonly kind: 'records_board'; readonly board: string }
   | { readonly kind: 'heal_machine'; readonly machine: string }
+  /** braillemessage / braillemsgbox: el texto en braille en su ventana; con `wait`, espera A o B y la cierra. */
+  | { readonly kind: 'braille'; readonly codes: readonly number[]; readonly wait: boolean }
+  | { readonly kind: 'braille_close' }
   | { readonly kind: 'wait_heal_machine' }
   | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
@@ -232,7 +236,7 @@ export type ScriptEffect =
   /** Teleférico (CableCar): la escena del viaje y la llegada a la otra estación. */
   | { readonly kind: 'cable_car'; readonly down: boolean }
   /** ShakeCamera: la cámara se mueve ±vertical/±horizontal `shakes` veces, cada `delay` fotogramas (con SE_M_STRENGTH). */
-  | { readonly kind: 'camera_shake'; readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }
+  | { readonly kind: 'camera_shake'; readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number; readonly sound?: string | null }
   /** Un objeto baja hasta la altura del jugador (specials.objectDescents). */
   | { readonly kind: 'object_descend'; readonly target: ObjectRef; readonly pixelsPerFrame: number }
   /** Un sprite cae y se deshace (specials.fallingSprites). */
@@ -785,6 +789,15 @@ export class ScriptEngine {
         case 'release':
         case 'releaseall':
           return finish({ kind: 'close_message' });
+        // ScrCmd_braillemessage (y la macro braillemsgbox: braillemessage, waitbuttonpress, closebraillemessage).
+        case 'braillemessage':
+        case 'braillemsgbox': {
+          const label = typeof a0 === 'string' ? this.data.labels[a0] : undefined;
+          const codes = label?.kind === 'text' ? (label.braille ?? []) : [];
+          return finish({ kind: 'braille', codes, wait: cmd.op === 'braillemsgbox' });
+        }
+        case 'closebraillemessage':
+          return finish({ kind: 'braille_close' });
         case 'yesnobox':
           return finish({ kind: 'message', pages: [], style: 'default', ask: 'yesno' });
         case 'multichoice':
@@ -1093,7 +1106,10 @@ export class ScriptEngine {
             continue;
           }
           // BattleSetup_StartLegendaryBattle: el Pokémon de setwildbattle, con la música y la transición de su especie.
-          if ((action as string | undefined) === 'battle.legendary' && scriptedWild) return finish({ kind: 'scripted_wild', ...scriptedWild, legendary: true });
+          if ((action as string | undefined) === 'battle.legendary' && scriptedWild) {
+            const music = typeof a0 === 'string' ? this.config.specials.battleMusic?.[a0] : undefined;
+            return finish({ kind: 'scripted_wild', ...scriptedWild, legendary: true, ...(music ? { music } : {}) });
+          }
           if ((action as string | undefined) === 'pokeblock.first_free_slot') {
             // GetFirstFreePokeblockSlot: el primer hueco libre del estuche (-1 = 0xFFFF si está lleno).
             const used = (player.data.pokeblocks ?? []).length;
@@ -1137,6 +1153,17 @@ export class ScriptEngine {
               if (after) jump(after, false);
               return finish({ kind: 'field_special', action: name as SpecialAction });
             }
+          }
+          // ---- ShouldDoBrailleRegicePuzzle: la casilla del jugador cuenta para la vuelta (VAR_RESULT: completado).
+          if ((action as string | undefined) === 'puzzle.lap_step') {
+            let done = false;
+            for (const puzzle of this.config.field.lapPuzzles ?? []) {
+              const step = lapPuzzleStep(player, puzzle, String(player.mapId), player.position.x, player.position.y);
+              player = step.player;
+              done ||= step.done;
+            }
+            temps['VAR_RESULT'] = done ? 1 : 0;
+            continue;
           }
           // ---- club de fans de Lilycove (field_specials.c)
           const fanClub = this.config.fanClub;
@@ -1330,6 +1357,14 @@ export class ScriptEngine {
             const constant = this.config.specials.constantResults?.[a0];
             if (constant !== undefined) {
               temps['VAR_RESULT'] = constant;
+              continue;
+            }
+            // CheckRelicanthWailord: el primero del equipo y el último (los huevos no son ninguna especie).
+            const order = this.config.specials.partyOrder?.[a0];
+            if (order) {
+              const party = player.data.party;
+              const speciesOf = (m: PokemonData | undefined): string | undefined => (m && !m.isEgg ? m.speciesId : undefined);
+              temps['VAR_RESULT'] = speciesOf(party[0]) === order.first && speciesOf(party[party.length - 1]) === order.last ? 1 : 0;
               continue;
             }
             if (this.config.specials.recordBoards?.[a0]) return finish({ kind: 'records_board', board: a0 });

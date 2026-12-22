@@ -81,6 +81,18 @@ export const uiExtractor: Extractor = {
       }
       fonts[font.id] = { height: font.height, widths };
     }
+    // FONT_BRAILLE (braille.png: 64 glifos de 16×16, 16 por fila): con sus colores (fg DARK_GRAY en los puntos en
+    // relieve, 1; shadow LIGHT_GRAY en los planos, 2); el resto, el blanco de la ventana (transparente).
+    const brailleFile = join(root, 'graphics/fonts/braille.png');
+    if (existsSync(brailleFile)) {
+      const { header, pixels } = decodeIndexed(readFileSync(brailleFile));
+      const rgba = new Uint8Array(header.width * header.height * 4);
+      for (let i = 0; i < pixels.length; i++) {
+        if (pixels[i] === 1) rgba.set([98, 98, 98, 255], i * 4);
+        else if (pixels[i] === 2) rgba.set([213, 213, 205, 255], i * 4);
+      }
+      save('fonts/braille.png', { width: header.width, height: header.height, rgba });
+    }
 
     // Marcos de ventana.
     const frames: number[] = [];

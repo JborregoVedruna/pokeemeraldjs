@@ -72,5 +72,10 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `22b-pokemon-league` | Liga Pokémon 1F, delante de los guardias de la puerta del Alto Mando. | Alto Mando: swampert, golem, starmie |
 | `22c-hall-of-fame` | Salón de la Fama, recién entrado con Plubio (la escena, el Salón de la Fama y los créditos). | — |
 | `22d-hall-of-fame-pc` | Centro Pokémon de Ever Grande tras terminar el juego, delante del PC, con dos equipos en el Salón de la Fama. | — |
+| `22e-sealed-chamber-outer` | Cámara Sellada (sala exterior), en la casilla donde se usa Excavar (Golem sabe Excavar, Golpe Roca y Destello). | — |
+| `22f-sealed-chamber-inner` | Cámara Sellada (sala interior), delante del braille del fondo, con Wailord el primero y Relicanth el último. | — |
+| `22g-desert-ruins` | Ruinas del Desierto, en la casilla donde se usa Golpe Roca (Regirock). | — |
+| `22h-island-cave` | Cueva Isla, delante del braille (la vuelta de Regice). | — |
+| `22i-ancient-tomb` | Tumba Antigua, en la casilla donde se usa Destello (Registeel). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

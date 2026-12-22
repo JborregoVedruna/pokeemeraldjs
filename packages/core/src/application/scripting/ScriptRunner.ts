@@ -50,6 +50,7 @@ import { TilePosition } from '../../domain/world/TilePosition';
 import { isSurfable } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam } from '../../domain/player/PlayerState';
+import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -885,6 +886,17 @@ export class ScriptRunner {
         return;
       }
     }
+    // ShouldDoBrailleRegicePuzzle (TryStartStepCountScript): cada paso cuenta para la vuelta; al completarla, su script.
+    for (const puzzle of (await this.gameConfig()).field.lapPuzzles ?? []) {
+      const now = this.session.requirePlayer();
+      const step = lapPuzzleStep(now, puzzle, String(now.mapId), now.position.x, now.position.y);
+      this.session.player = step.player;
+      if (step.done) {
+        await this.run(puzzle.script);
+        await this.checkFrameScripts();
+        return;
+      }
+    }
     if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
     if (this.session.stepCallback === 'STEP_CB_SOOTOPOLIS_ICE') return this.thinIceStep();
     if (this.session.stepCallback === 'STEP_CB_PACIFIDLOG_BRIDGE') return this.logBridgeStep();
@@ -1674,7 +1686,7 @@ export class ScriptRunner {
         const species = speciesIdOf(effect.species);
         this.session.suspendedScript = run;
         const legendary = effect.legendary ? (await this.gameConfig()).audio.legendaryBattle : undefined;
-        const music = legendary ? legendary.bySpecies[species] ?? legendary.default : undefined;
+        const music = effect.music ?? (legendary ? legendary.bySpecies[species] ?? legendary.default : undefined);
         const started = await this.startBattle(
           { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level, ...(effect.item ? { heldItem: effect.item } : {}) } as never,
           { canEscape: true, ...(music ? { music } : {}) },
@@ -2168,7 +2180,7 @@ export class ScriptRunner {
         return same;
       case 'camera_shake':
         if (opts.silent) return same;
-        this.audio.playSound('se_m_strength');
+        if (effect.sound !== null) this.audio.playSound(effect.sound ?? 'se_m_strength');
         await this.presenter.shakeCamera(effect);
         return same;
       case 'fade': {
@@ -2216,6 +2228,13 @@ export class ScriptRunner {
         } else fanfare();
         return same;
       }
+      case 'braille':
+        if (opts.silent) return same;
+        await this.presenter.showBraille?.(effect.codes, { wait: effect.wait });
+        return same;
+      case 'braille_close':
+        if (!opts.silent) await this.presenter.closeBraille?.();
+        return same;
       case 'wait_heal_machine':
         // PokeballGlowEffect_WaitForSound: las bolas se quitan y se espera a que acabe la sintonía.
         await this.pendingHealMachine;
@@ -3050,6 +3069,21 @@ export class ScriptRunner {
       return ok(undefined);
     };
 
+    // Los puzles de braille (ShouldDoBrailleDigEffect, …Regirock…, …Registeel…): en su casilla, el movimiento abre
+    // la entrada (FLDEFF_USE_TOMB_PUZZLE_EFFECT / EventScript_DigSealedChamber: sale el Pokémon y DoBraille*Effect).
+    const puzzle = (config.field.fieldMovePuzzles ?? []).find(
+      (p) => p.move === fieldMove && p.mapId === map.id && !player.hasFlag(p.flag) && p.positions.some(([x, y]) => x === player.position.x && y === player.position.y),
+    );
+    if (puzzle) {
+      const cry = this.audio.playCry(mon.speciesId);
+      await this.presenter.showFieldMoveMon(mon.speciesId);
+      await cry;
+      for (const change of puzzle.metatiles) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
+      await this.presenter.setMetatiles(puzzle.metatiles.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+      this.audio.playSound(puzzle.sound);
+      this.session.player = this.session.requirePlayer().setFlag(puzzle.flag);
+      return ok(undefined);
+    }
     switch (fieldMove) {
       case 'FIELD_MOVE_CUT': {
         const tree = frontObject(config.field.fieldMoveTargets[fieldMove]);

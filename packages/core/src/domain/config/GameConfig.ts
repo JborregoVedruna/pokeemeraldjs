@@ -171,6 +171,14 @@ export interface FieldConfig {
    * (OW_IGNORE_EGGS_ON_HEAL <= GEN_3) y el sonido de cada bola.
    */
   readonly ballMachines?: Readonly<Record<string, BallMachine>>;
+  /**
+   * Puzles que se resuelven con un movimiento de campo en una casilla (braille_puzzles.c: Excavar en la Cámara
+   * Sellada, Golpe Roca en las Ruinas del Desierto, Destello en la Tumba Antigua): sale el Pokémon, cambian los
+   * metatiles, suena el golpe y se pone la flag.
+   */
+  readonly fieldMovePuzzles?: readonly FieldMovePuzzle[];
+  /** Puzles de dar la vuelta (ShouldDoBrailleRegicePuzzle): se miran en cada paso y con su special. */
+  readonly lapPuzzles?: readonly import('../world/LapPuzzle').LapPuzzleConfig[];
   readonly ambientCries?: { readonly halveAbility: string; readonly waterOnly: readonly { readonly map: string; readonly unlessMirage: boolean }[] };
   /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
   readonly healBoxes?: boolean;
@@ -620,7 +628,11 @@ export interface GameConfig {
     /** Specials que ponen una variable según el destino del warp dinámico (SetDeptStoreFloor…). */
     readonly dynamicWarpVars?: Readonly<Record<string, { readonly variable: string; readonly values: Readonly<Record<string, number>> }>>;
     /** Sacudidas de la pantalla con parámetros fijos (StartScreenShake de los derrumbes). */
-    readonly cameraShakes?: Readonly<Record<string, { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }>>;
+    readonly cameraShakes?: Readonly<Record<string, { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number; /** Sin poner, SE_M_STRENGTH; null, ninguno. */ readonly sound?: string | null }>>;
+    /** Specials que miran el primer y el último Pokémon del equipo (CheckRelicanthWailord): VAR_RESULT = 1 si son esos. */
+    readonly partyOrder?: Readonly<Record<string, { readonly first: string; readonly last: string }>>;
+    /** Specials que empiezan el combate del Pokémon de setwildbattle como legendario con su música (StartRegiBattle). */
+    readonly battleMusic?: Readonly<Record<string, string>>;
     /** Un objeto del mapa que baja (en píxeles por fotograma) hasta la altura del jugador (el jugador que cae con la torre). */
     readonly objectDescents?: Readonly<Record<string, { readonly localId: string; readonly pixelsPerFrame: number }>>;
     /**
@@ -780,4 +792,15 @@ export interface BallMachine {
   readonly fanfare: boolean;
   readonly countEggs: boolean;
   readonly ballSound: string;
+}
+
+/** Un puzle de movimiento de campo (ShouldDoBraille*Effect + DoBraille*Effect). */
+export interface FieldMovePuzzle {
+  /** FIELD_MOVE_* con el que se resuelve. */
+  readonly move: string;
+  readonly mapId: string;
+  readonly positions: readonly (readonly [number, number])[];
+  readonly flag: string;
+  readonly metatiles: readonly { readonly x: number; readonly y: number; readonly metatile: number; readonly impassable: boolean }[];
+  readonly sound: string;
 }

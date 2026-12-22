@@ -11,7 +11,7 @@ export interface ScriptCommand {
 export type ScriptLabel =
   | { readonly kind: 'script'; readonly commands: readonly ScriptCommand[] }
   | { readonly kind: 'movement'; readonly steps: readonly string[] }
-  | { readonly kind: 'text'; readonly text: string };
+  | { readonly kind: 'text'; readonly text: string; /** Texto en braille (.braille): los códigos de 6 puntos (−1 = salto de línea). */ readonly braille?: readonly number[] };
 
 /** Entrada de una tabla de scripts de mapa: se ejecuta cuando la variable vale `value`. */
 export interface MapScriptTableEntry {

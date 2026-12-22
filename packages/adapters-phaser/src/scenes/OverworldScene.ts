@@ -728,6 +728,51 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   /** Espera A o B sin cuadro de diálogo (las ventanas propias: récords, el texto tras perder…). */
+  private brailleWindow: Phaser.GameObjects.Container | null = null;
+
+  /**
+   * ScrCmd_braillemessage: la ventana (marco del menú, fondo blanco) centrada al ancho de la línea más larga (16 px por
+   * letra, hasta 28 casillas) y 4 casillas más 3 por salto de línea; el texto en FONT_BRAILLE desde (3, 8), con 24 px
+   * por línea. Con `wait` (braillemsgbox), espera A o B y la cierra.
+   */
+  async showBraille(codes: readonly number[], options: { readonly wait: boolean }): Promise<void> {
+    const key = 'gba:font:braille';
+    await this.loadOnce(() => {
+      if (!this.textures.exists(key)) this.load.spritesheet(key, 'ui/fonts/braille.png', { frameWidth: 16, frameHeight: 16 });
+    });
+    this.closeBrailleNow();
+    const lines: number[][] = [[]];
+    for (const c of codes) {
+      if (c < 0) lines.push([]);
+      else lines[lines.length - 1]!.push(c);
+    }
+    const width = Math.min(28, Math.floor((Math.max(...lines.map((l) => l.length)) * 16) / 8));
+    const height = Math.min(18, 4 + (lines.length - 1) * 3);
+    const left = Math.floor((30 - (width + 2)) / 2) + 1;
+    const top = Math.floor((20 - (height + 2)) / 2) + 1;
+    const container = this.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.ui);
+    container.add(new GbaWindow(this, { left, top, width, height }, { frame: 'std' }));
+    lines.forEach((line, row) => {
+      line.forEach((code, i) => {
+        container.add(this.add.image(left * 8 + 3 + i * 16, top * 8 + 8 + row * 24, key, code & 0x3f).setOrigin(0));
+      });
+    });
+    this.brailleWindow = container;
+    if (options.wait) {
+      await this.waitAOrB();
+      this.closeBrailleNow();
+    }
+  }
+
+  async closeBraille(): Promise<void> {
+    this.closeBrailleNow();
+  }
+
+  private closeBrailleNow(): void {
+    this.brailleWindow?.destroy(true);
+    this.brailleWindow = null;
+  }
+
   private waitAOrB(): Promise<void> {
     return new Promise<void>((resolve) => {
       const dialog = this.dialog;

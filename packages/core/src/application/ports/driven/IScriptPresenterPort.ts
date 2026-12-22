@@ -400,6 +400,13 @@ export interface IScriptPresenterPort {
    * guarda la partida (tras "Guardando… no apagues").
    */
   showHallOfFame?(view: HallOfFameView, hooks: { save(): Promise<void> }): Promise<void>;
+  /**
+   * Texto en braille (ScrCmd_braillemessage): una ventana centrada con los códigos de 6 puntos (−1 = salto de línea);
+   * con `wait`, espera A o B y la cierra (braillemsgbox).
+   */
+  showBraille?(codes: readonly number[], options: { readonly wait: boolean }): Promise<void>;
+  /** closebraillemessage. */
+  closeBraille?(): Promise<void>;
   /** El Salón de la Fama del PC (CB2_DoHallOfFamePC): los equipos guardados; se vuelve al menú del PC. */
   showHallOfFamePC?(view: HallOfFamePcView): Promise<void>;
   /** Créditos (credits.c), hasta "THE END". */

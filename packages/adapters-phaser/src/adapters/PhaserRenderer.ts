@@ -161,6 +161,14 @@ export class PhaserRenderer implements IRendererPort {
     await openMenu(this.game, { kind: 'hallOfFame', view, save: () => hooks.save() });
   }
 
+  showBraille(codes: readonly number[], options: { readonly wait: boolean }): Promise<void> {
+    return this.overworld()?.showBraille(codes, options) ?? Promise.resolve();
+  }
+
+  closeBraille(): Promise<void> {
+    return this.overworld()?.closeBraille() ?? Promise.resolve();
+  }
+
   async showHallOfFamePC(view: HallOfFamePcView): Promise<void> {
     await openMenu(this.game, { kind: 'hallOfFamePC', view });
   }

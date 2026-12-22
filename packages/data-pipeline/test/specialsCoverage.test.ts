@@ -16,9 +16,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'GetLilycoveSSTidalSelection', 'ScriptMenu_CreateLilycoveSSTidalMultichoice', 'Special_ShowDiploma',
     // Noticias de la televisión: el ganador de la lotería.
     'TryPutLotteryWinnerReportOnAir',
-    // Los Regi: la Cámara Sellada (Wailord y Relicanth, temblores), el puzle de Regice y su combate.
-    'CheckRelicanthWailord', 'DoSealedChamberShakingEffect_Long', 'DoSealedChamberShakingEffect_Short',
-    'ShouldDoBrailleRegicePuzzle', 'StartRegiBattle',
     // El S.S. Tidal (el ojo de buey y el flag del viaje) y la Colina Entrenador.
     'LookThroughPorthole', 'ResetSSTidalFlag', 'SetSSTidalFlag', 'ShowTrainerHillRecords',
   ],
@@ -64,7 +61,7 @@ describe('cobertura de los special de los scripts', () => {
   const sp = config.specials;
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
-    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.recordBoards ?? {}, sp.flagSpecials ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
+    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.recordBoards ?? {}, sp.flagSpecials ?? {}, sp.partyOrder ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
     sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];

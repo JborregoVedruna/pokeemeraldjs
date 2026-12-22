@@ -482,6 +482,43 @@ export const gameConfigExtractor: Extractor = {
         },
         // OW_ENABLE_DNS: gTimeOfDayBlend (tintes: el byte bajo es el rojo) y MapHasNaturalLight de overworld.c.
         ...(source.number('OW_ENABLE_DNS') !== 0 ? { dayNight: dayNightConfig(source.read('src/overworld.c')) } : {}),
+        // Puzles de braille (braille_puzzles.c): ShouldDoBraille*Effect (el mapa y las casillas) y DoBraille*Effect (los
+        // metatiles, MAPGRID_IMPASSABLE y la flag); con qué movimiento se abre cada uno (fldeff_dig.c, fldeff_rocksmash.c,
+        // fldeff_flash.c). Y la vuelta de Regice (sRegicePathCoords, VAR_REGICE_STEPS_* y su script de apertura).
+        fieldMovePuzzles: (() => {
+          const src = source.read('src/braille_puzzles.c');
+          const body = (fn: string): string => new RegExp(String.raw`\b${fn}\(void\)\s*\{([\s\S]*?)\r?\n\}`).exec(src)?.[1] ?? '';
+          return ([['Dig', 'FIELD_MOVE_DIG'], ['Regirock', 'FIELD_MOVE_ROCK_SMASH'], ['Registeel', 'FIELD_MOVE_FLASH']] as const).map(([name, move]) => {
+            const should = body(`ShouldDoBraille${name}Effect`);
+            const effect = body(`DoBraille${name}Effect`);
+            const mapConst = /MAP_GROUP\((MAP_\w+)\)/.exec(should)?.[1] ?? '';
+            return {
+              move,
+              mapId: mapFolders.get(mapConst) ?? mapConst,
+              positions: [...should.matchAll(/pos\.x == (\d+) && gSaveBlock1Ptr->pos\.y == (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const),
+              flag: /FlagSet\((FLAG_\w+)\)/.exec(effect)?.[1] ?? '',
+              metatiles: [...effect.matchAll(/MapGridSetMetatileIdAt\(\s*(\d+) \+ MAP_OFFSET,\s*(\d+) \+ MAP_OFFSET,\s*(METATILE_\w+)(\s*\|\s*MAPGRID_IMPASSABLE)?\)/g)].map((m) => ({
+                x: Number(m[1]), y: Number(m[2]), metatile: metatile(m[3] ?? ''), impassable: !!m[4],
+              })),
+              sound: 'se_bang',
+            };
+          });
+        })(),
+        lapPuzzles: (() => {
+          const src = source.read('src/braille_puzzles.c');
+          const path = [...(/sRegicePathCoords\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(src)?.[1] ?? '').matchAll(/\{\s*(\d+),\s*(\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+          const finish = /pos\.x == (\d+) && gSaveBlock1Ptr->pos\.y == (\d+)\)\s*return TRUE;\s*else\s*return FALSE;/.exec(src);
+          return [{
+            mapId: mapFolders.get('MAP_ISLAND_CAVE') ?? 'IslandCave',
+            doneFlag: 'FLAG_SYS_BRAILLE_REGICE_COMPLETED',
+            startedFlag: 'FLAG_TEMP_REGICE_PUZZLE_STARTED',
+            failedFlag: 'FLAG_TEMP_REGICE_PUZZLE_FAILED',
+            vars: ['VAR_REGICE_STEPS_1', 'VAR_REGICE_STEPS_2', 'VAR_REGICE_STEPS_3'],
+            path,
+            finish: [Number(finish?.[1] ?? 8), Number(finish?.[2] ?? 21)] as const,
+            script: 'IslandCave_EventScript_OpenRegiEntrance',
+          }];
+        })(),
         // FldEff_PokecenterHeal y FldEff_HallOfFameRecord (field_effect.c): tFirstBallX/Y, los monitores y sPlayHealSe.
         ballMachines: {
           FLDEFF_POKECENTER_HEAL: {
@@ -801,7 +838,14 @@ export const gameConfigExtractor: Extractor = {
         cameraShakes: {
           StartMirageTowerShake: { vertical: 2, horizontal: 2, shakes: 24, delay: 2 },
           DoMirageTowerCeilingCrumble: { vertical: 1, horizontal: 2, shakes: 16, delay: 3 },
+          // Task_SealedChamberShakingEffect (braille_puzzles.c): solo en vertical, sin sonido (lo pone el script).
+          DoSealedChamberShakingEffect_Long: { vertical: 2, horizontal: 0, shakes: 50, delay: 5, sound: null },
+          DoSealedChamberShakingEffect_Short: { vertical: 3, horizontal: 0, shakes: 2, delay: 5, sound: null },
         },
+        // CheckRelicanthWailord: Emerald pide Wailord el primero y Relicanth el último.
+        partyOrder: { CheckRelicanthWailord: { first: 'wailord', last: 'relicanth' } },
+        // StartRegiBattle (battle_setup.c): como el de legendario, con MUS_VS_REGI.
+        battleMusic: { StartRegiBattle: 'mus_vs_regi' },
         // PlayerDescendMirageTower: la copia del jugador baja 4 píxeles por fotograma hasta donde está el jugador.
         objectDescents: {
           StartPlayerDescendMirageTower: { localId: 'LOCALID_ROUTE111_PLAYER_FALLING', pixelsPerFrame: 4 },
