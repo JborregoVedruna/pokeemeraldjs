@@ -625,6 +625,38 @@ export const gameConfigExtractor: Extractor = {
         // el estado 2, hasta 3 fans, y a partir de 20.
         counter: { mask: 0x7f, increments: [2, 1, 2, 1], stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE', state: 2, maxFans: 3, threshold: 20 },
       },
+      // La Colina Entrenador (trainer_hill.c, include/constants/trainer_hill.h): los pisos en orden, la entrada y la
+      // azotea, TRAINER_HILL_FUNC_* (en camelCase), los TRAINER_HILL_PLAYER_STATUS_*, HILL_MODE_EXPERT, la IA de los
+      // combates de instalación (AI_FLAG_CHECK_BAD_MOVE | CHECK_VIABILITY | TRY_TO_FAINT), su música (GetBattleBGM:
+      // como un TRAINER_CLASS_EXPERT) y los textos del tablón (PrintOnTrainerHillRecordsWindow).
+      trainerHill: (() => {
+        const c = source.read('include/constants/trainer_hill.h');
+        const n = (name: string, fallback: number): number => Number(new RegExp(String.raw`#define\s+${name}\s+(\d+)\b`).exec(c)?.[1] ?? fallback);
+        const camel = (s: string): string => s.toLowerCase().replace(/_([a-z])/g, (_, ch: string) => ch.toUpperCase());
+        const functions = Object.fromEntries([...c.matchAll(/#define\s+TRAINER_HILL_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])) as NonNullable<GameConfig['trainerHill']>['functions'];
+        return {
+          activeVar: 'VAR_TRAINER_HILL_IS_ACTIVE',
+          floorMaps: ['1F', '2F', '3F', '4F'].map((f) => mapFolders.get(`MAP_TRAINER_HILL_${f}`) ?? ''),
+          entranceMap: mapFolders.get('MAP_TRAINER_HILL_ENTRANCE') ?? '',
+          roofMap: mapFolders.get('MAP_TRAINER_HILL_ROOF') ?? '',
+          battleScript: 'TrainerHill_EventScript_TrainerBattle',
+          gameClearFlag: 'FLAG_SYS_GAME_CLEAR',
+          aiFlags: ['check_bad_move', 'check_viability', 'try_to_faint'],
+          battleMusic: 'mus_vs_trainer',
+          expertMode: n('HILL_MODE_EXPERT', 3),
+          statusLost: n('TRAINER_HILL_PLAYER_STATUS_LOST', 0),
+          statusNormal: n('TRAINER_HILL_PLAYER_STATUS_NORMAL', 2),
+          functions,
+          records: {
+            title: 'gText_TimeBoard',
+            cleared: 'gText_TimeCleared',
+            time: 'gText_XMinYDotZSec',
+            modes: ['gText_NormalTagMatch', 'gText_VarietyTagMatch', 'gText_UniqueTagMatch', 'gText_ExpertTagMatch'],
+          },
+        };
+      })(),
+      // frontier_get: FRONTIER_DATA_BATTLE_OUTCOME (include/constants/frontier_util.h).
+      frontier: { battleOutcomeData: Number(/#define\s+FRONTIER_DATA_BATTLE_OUTCOME\s+(\d+)/.exec(source.read('include/constants/frontier_util.h'))?.[1] ?? 5) },
       // El tiempo anormal (field_specials.c): sAbnormalWeatherMapNumbers (ruta de cada ABNORMAL_WEATHER_* desde 1),
       // TERRA/MARINE_CAVE_LOCATIONS(_START) de weather.h, más de 999 pasos y dónde se espera a salir (las cuevas Terra y
       // Marina y el fondo marino de sus rutas, AbnormalWeatherHasExpired).

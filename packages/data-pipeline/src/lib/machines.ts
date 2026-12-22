@@ -18,6 +18,13 @@ export const scopeItems = (root: string): Set<string> => {
     if (!existsSync(file)) continue;
     for (const m of readFileSync(file, 'utf8').matchAll(/\b(ITEM_[A-Z0-9_]+)\b/g)) if (m[1] && m[1] !== 'ITEM_NONE') referenced.add(m[1]);
   }
+  // Los premios de la Colina Entrenador (sPrizeList* de trainer_hill.c), que da el motor (GiveChallengePrize).
+  const hill = join(root, 'src/trainer_hill.c');
+  if (existsSync(hill)) {
+    for (const list of readFileSync(hill, 'utf8').matchAll(/sPrizeList\w+\[\]\s*=\s*\{([^}]*)\}/g)) {
+      for (const m of (list[1] ?? '').matchAll(/\b(ITEM_[A-Z0-9_]+)\b/g)) if (m[1]) referenced.add(m[1]);
+    }
+  }
   return referenced;
 };
 

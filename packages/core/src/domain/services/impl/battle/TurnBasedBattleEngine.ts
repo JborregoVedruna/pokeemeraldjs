@@ -125,6 +125,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const draft = new BattleDraft(state);
     if (setup.shiftStyle) draft.setField('shiftStyle', 1);
     if (setup.roamer) draft.setField('roamer', 1);
+    if (setup.facility) draft.setField('facility', 1);
     if (setup.safari) {
       // Zona Safari: safariCatchFactor = ratio de captura × 100 / 1275 y safariEscapeFactor = 3.
       const wild = this.catalog.species.get(opponentLeads[0]!.speciesId);
@@ -1222,6 +1223,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
   // ------------------------------------------------------------ experiencia
 
   private awardExperience(draft: BattleDraft, defeated: PokemonData): void {
+    // BattleTypeAllowsExp: en la Colina Entrenador y el Frente Batalla no se gana experiencia.
+    if (draft.fieldNum('facility') > 0) return;
     const species = this.catalog.species.get(defeated.speciesId);
     if (!species) return;
     // Los del compañero no ganan experiencia (no son del jugador).

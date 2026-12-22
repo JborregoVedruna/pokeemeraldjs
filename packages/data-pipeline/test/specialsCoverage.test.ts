@@ -14,11 +14,8 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   'FASE 22': [
     // Noticias de la televisión: el ganador de la lotería.
     'TryPutLotteryWinnerReportOnAir',
-    // La Colina Entrenador.
-    'ShowTrainerHillRecords',
   ],
   // Vestíbulos del Frente Batalla.
-  'FASE 23': ['SaveGame'],
   // Cable, Salón Unión, mezcla de registros y Regalo Misterioso.
   'FASE MULTIJUGADOR': [
     'CloseLink', 'DoCableClubWarp', 'LoadPlayerBag', 'RunUnionRoom', 'Script_ResetUnionRoomTrade', 'SetCableClubWarp',

@@ -88,7 +88,7 @@ export class GameSession {
   suspendedScript: ScriptRun | null = null;
   /** Combate de entrenador en curso lanzado por un script: qué hacer con el script si se gana. */
   /** `secondTrainerId`: el otro entrenador de un combate contra dos que vieron al jugador a la vez. */
-  pendingTrainerBattle: { readonly trainerId: string; readonly after: TrainerBattleAfter; readonly secondTrainerId?: string; /** trainerbattle_rematch: el primero de su fila. */ readonly rematchOf?: string } | null = null;
+  pendingTrainerBattle: { readonly trainerId: string; readonly after: TrainerBattleAfter; readonly secondTrainerId?: string; /** trainerbattle_rematch: el primero de su fila. */ readonly rematchOf?: string; /** Combate de instalación (Colina Entrenador): sin dinero, experiencia ni desmayo al perder. */ readonly facility?: boolean } | null = null;
   /** MATCH CALL (match_call.c: sMatchCallState): pasos hasta la próxima llamada y minuto desde el que se puede llamar. */
   matchCallSteps = 0;
   matchCallMinutes: number | null = null;

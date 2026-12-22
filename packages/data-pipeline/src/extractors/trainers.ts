@@ -1,10 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { HealLocation, MoveId, Nature, SpeciesId, Trainer, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
+import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { readChunks, repalette } from '../lib/png';
+import { encodeRgba, readChunks, repalette } from '../lib/png';
+import { pngPalette } from '../lib/gbaGraphics';
+import { composeBg, readTiles } from '../lib/introMovie';
 
 /** "Check Bad Move" -> AI_FLAG_CHECK_BAD_MOVE simplificado. "Basic Trainer" agrupa los tres básicos. */
 const AI_FLAGS: Readonly<Record<string, readonly TrainerAiFlag[]>> = {
@@ -159,6 +162,8 @@ export const trainersExtractor: Extractor = {
     writeJson(out, trainers);
     const partnersOut = join(ctx.dataDir, 'battle_partners.json');
     writeJson(partnersOut, partners);
+    const hillOut = join(ctx.dataDir, 'trainer_hill.json');
+    writeJson(hillOut, trainerHillData(ctx, classes, picOf));
 
     // 4) heal_locations.json: dónde se reaparece (respawn_map + respawn_x/y, o delante de la enfermera).
     const heal = JSON.parse(ctx.source.read('src/data/heal_locations.json')) as {
@@ -196,8 +201,121 @@ export const trainersExtractor: Extractor = {
     }
     const healOut = join(ctx.dataDir, 'heal_locations.json');
     writeJson(healOut, healLocations);
-    return { name: 'trainers', outputs: [out, partnersOut, healOut], count: trainers.length, warnings };
+    return { name: 'trainers', outputs: [out, partnersOut, hillOut, healOut], count: trainers.length, warnings };
   },
+};
+
+// ------------------------------------------------------------ Colina Entrenador
+
+/**
+ * trainer_hill.json: los modos de la Colina (trainer_hill.h) con sus pisos y entrenadores ya como fichas de entrenador
+ * (clase de gFacilityClassToTrainerClass, retrato de gFacilityClassToPicIndex, música de sTrainerClassesAndMusic), sus
+ * frases en palabras de Easy Chat y sus seis Pokémon de Torre Batalla; y las listas de premios (sPrizeListSets).
+ */
+const trainerHillData = (
+  ctx: ExtractContext,
+  classes: ReadonlyMap<string, { name: string; money: number }>,
+  picOf: ReadonlyMap<string, string>,
+): unknown => {
+  const { source } = ctx;
+  const root = source.root;
+  const modes = readTrainerHill(source);
+  const facility = readFacilityClasses(source);
+  const code = source.read('src/trainer_hill.c');
+  // Palabras de Easy Chat: EC_WORD_* por su valor; EC_MOVE(X)/EC_MOVE2(X) por la posición del movimiento en su grupo
+  // (easy_chat.json numera las listas de especies y movimientos por orden).
+  const ec = source.read('include/constants/easy_chat.h');
+  const groups = new Map([...ec.matchAll(/#define\s+(EC_GROUP_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+  const maskBits = Number(/#define\s+EC_MASK_BITS\s+(\d+)/.exec(ec)?.[1] ?? 9);
+  const words = new Map([...ec.matchAll(/#define\s+(EC_WORD_\w+)\s+\(\((EC_GROUP_\w+)\s*<<\s*EC_MASK_BITS\)\s*\|\s*(\d+)\)/g)].map((m) => [m[1] ?? '', ((groups.get(m[2] ?? '') ?? 0) << maskBits) | Number(m[3])]));
+  const moveList = (file: string): string[] => [...source.read(`src/data/easy_chat/${file}`).matchAll(/MOVE_\w+/g)].map((m) => m[0]);
+  const move1 = moveList('easy_chat_group_move_1.h');
+  const move2 = moveList('easy_chat_group_move_2.h');
+  const word = (w: string): number => {
+    const m = /^EC_MOVE(2?)\((\w+)\)$/.exec(w);
+    if (m) {
+      const list = m[1] ? move2 : move1;
+      const group = groups.get(m[1] ? 'EC_GROUP_MOVE_2' : 'EC_GROUP_MOVE_1') ?? 0;
+      const index = list.indexOf(`MOVE_${m[2]}`);
+      return index < 0 ? 0xffff : (group << maskBits) | index;
+    }
+    return w === 'EC_EMPTY_WORD' ? 0xffff : words.get(w) ?? 0xffff;
+  };
+  const musicTable = /sTrainerClassesAndMusic\[\]\s*=\s*\{([\s\S]*?)\};/.exec(code)?.[1] ?? '';
+  const music = new Map([...musicTable.matchAll(/\{\s*(TRAINER_CLASS_\w+)\s*,\s*TRAINER_ENCOUNTER_MUSIC_(\w+)\s*\}/g)].map((m) => [m[1] ?? '', `mus_encounter_${(m[2] ?? '').toLowerCase()}`]));
+  const sprite = (pic: string): string => {
+    const png = picOf.get(pic);
+    if (!png || !existsSync(join(root, png))) return '';
+    const bytes = readFileSync(join(root, png));
+    const plte = readChunks(bytes).find((c) => c.type === 'PLTE');
+    const colors = plte ? Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const) : [];
+    const path = `trainers/${pic.replace(/^TRAINER_PIC_/, '').toLowerCase()}.png`;
+    writeBinary(join(ctx.assetsDir, path), colors.length > 0 ? repalette(bytes, colors) : bytes);
+    return path;
+  };
+  const lower = (c: string, prefix: string): string => c.replace(new RegExp(`^${prefix}`), '').toLowerCase();
+  const out = modes.map((mode) => ({
+    mode: mode.mode,
+    numTrainers: mode.numTrainers,
+    numFloors: mode.numFloors,
+    floors: mode.floors.map((floor, f) => ({
+      trainerNum1: floor.trainerNum1,
+      trainerNum2: floor.trainerNum2,
+      trainers: floor.trainers.map((t, i) => {
+        const info = facility.get(t.facilityClass);
+        const trainerClass = info?.trainerClass ?? 'TRAINER_CLASS_PKMN_TRAINER_1';
+        // sTrainerPartySlots: el primero lleva los huecos 0-2 y el segundo los 3-5.
+        const mons = t.mons.slice(i * 3, i * 3 + 3).filter((m): m is NonNullable<typeof m> => m !== null);
+        for (const m of mons) {
+          ctx.state.requiredSpecies.add(m.species);
+          for (const mv of m.moves) if (mv !== 'MOVE_NONE') ctx.state.requiredMoves.add(mv);
+        }
+        return {
+          id: hillTrainerId(mode.mode, f, i),
+          trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
+          name: t.name,
+          gender: info?.female ? 'female' : 'male',
+          sprite: info ? sprite(info.pic) : '',
+          encounterMusic: music.get(trainerClass) ?? null,
+          speech: {
+            before: t.speechBefore.map(word),
+            win: t.speechWin.map(word),
+            lose: t.speechLose.map(word),
+            after: t.speechAfter.map(word),
+          },
+          mons: mons.map((m) => ({
+            speciesId: lower(m.species, 'SPECIES_'),
+            ...(m.heldItem !== 'ITEM_NONE' ? { heldItemId: lower(m.heldItem, 'ITEM_') } : {}),
+            moves: m.moves.filter((mv) => mv !== 'MOVE_NONE').map((mv) => lower(mv, 'MOVE_')),
+            evs: m.evs,
+            ivs: m.ivs,
+            abilityNum: m.abilityNum,
+            personality: m.personality,
+            nickname: m.nickname,
+          })),
+        };
+      }),
+    })),
+  }));
+  const list = (name: string): string[] => [...(new RegExp(String.raw`\b${name}\[\]\s*=\s*\{([^}]*)\}`).exec(code)?.[1] ?? '').matchAll(/ITEM_\w+/g)].map((m) => lower(m[0], 'ITEM_'));
+  const listsOf = (name: string): string[][] => [...(new RegExp(String.raw`\b${name}\[[^\]]*\]\s*=\s*\{([^}]*)\}`).exec(code)?.[1] ?? '').matchAll(/sPrizeList\w+/g)].map((m) => list(m[0]));
+  const sets = [...(/sPrizeListSets\[\]\s*=\s*\{([^}]*)\}/.exec(code)?.[1] ?? '').matchAll(/sPrizeLists\d/g)].map((m) => listsOf(m[0]));
+  // El tablón de tiempos (CB2_ShowTrainerHillRecords): el marco de records_window en BG3 (30×20 casillas).
+  const tiles = join(root, 'graphics/trainer_hill/records_window.png');
+  const map = join(root, 'graphics/trainer_hill/records_window.bin');
+  let recordsWindow: string | null = null;
+  if (existsSync(tiles) && existsSync(map)) {
+    const img = composeBg({ tiles: readTiles(tiles, 4), map: readFileSync(map), palette: pngPalette(tiles), widthTiles: 30, heightTiles: 20, transparent: false });
+    recordsWindow = 'trainer_hill/records_window.png';
+    writeBinary(join(ctx.assetsDir, recordsWindow), encodeRgba(img.width, img.height, img.rgba));
+  }
+  return {
+    modes: out,
+    recordsWindow,
+    prizeListSets: sets,
+    // HILL_MAX_TIME (trainer_hill.c): 60 minutos menos un fotograma.
+    maxTime: Number(/#define\s+HILL_MAX_TIME\s+(\d+)/.exec(code)?.[1] ?? 215999),
+  };
 };
 
 // ------------------------------------------------------------ trainers.party

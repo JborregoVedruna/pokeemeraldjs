@@ -52,6 +52,8 @@ import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldIn
 import { isOnBike, type HallOfFameTeam } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import type { RoamerService } from '../world/RoamerService';
+import type { TrainerHillService } from '../trainerhill/TrainerHillService';
+import { MAX_STACK } from '../../domain/items/Inventory';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -291,6 +293,10 @@ export class ScriptRunner {
   saveGame: (() => Promise<void>) | null = null;
   /** Los errantes (lo pone createGameApplication). */
   roamers: RoamerService | null = null;
+  /** La Colina Entrenador (la pone createGameApplication). */
+  trainerHill: TrainerHillService | null = null;
+  /** Guarda en una ranura sin pasar por el bus de comandos (el script ya corre dentro de un comando). */
+  saveToSlot: ((slot: string) => Promise<boolean>) | null = null;
   private pendingFanfare: Promise<void> | null = null;
   private pendingCry: Promise<void> | null = null;
 
@@ -327,11 +333,13 @@ export class ScriptRunner {
   // -------------------------------------------------------- ciclo del mapa
 
   /** Antes de dibujar un mapa: objetos según flags y script ON_TRANSITION. Devuelve el mapa efectivo. */
-  async prepareMap(map: WorldMap): Promise<WorldMap> {
+  async prepareMap(loaded: WorldMap): Promise<WorldMap> {
     const player = this.session.requirePlayer();
+    const config = await this.gameConfig();
+    // GenerateTrainerHillFloorLayout: un piso de la Colina toma el layout y los entrenadores del modo del reto.
+    const map = config.trainerHill && this.trainerHill ? await this.trainerHill.applyFloor(config.trainerHill, loaded) : loaded;
     this.session.currentMap = map;
     this.session.rememberOutdoor();
-    const config = await this.gameConfig();
     // Flags temporales (Fuerza, FLAG_TEMP_*…) que se borran al cambiar de mapa.
     const cleared = player.data.flags.filter((f) => clearedOnMapChange(config, f));
     let arrived = cleared.length > 0 ? player.with({ flags: player.data.flags.filter((f) => !cleared.includes(f)) }) : player;
@@ -725,6 +733,42 @@ export class ScriptRunner {
         const name = mapId ? (await this.repository.getMap(mapId as MapId).catch(() => null))?.data.regionName ?? '' : '';
         const engine = await this.engineReady();
         return engine.patch(run, { strVars: { 0: name }, temps: { [resultVar ?? 'VAR_RESULT']: location >= aw.marineStart ? 1 : 0 } });
+      }
+      case 'trainer_hill.call': {
+        // CallTrainerHillFunction: la función de VAR_0x8004 (con VAR_0x8005 de argumento).
+        const hill = config.trainerHill;
+        if (!hill || !this.trainerHill) return run;
+        const fn = run.temps['VAR_0x8004'] ?? 0;
+        const engine = await this.engineReady();
+        if (fn === hill.functions.givePrize) {
+          // GiveChallengePrize: 2 si ya se dio (o no hay cuatro pisos), 1 si no cabe en la mochila, 0 y su nombre si sí.
+          const prize = await this.trainerHill.prize(hill);
+          if (!prize) return engine.patch(run, { temps: { VAR_RESULT: 2 } });
+          if (this.session.requirePlayer().inventory.quantityOf(prize as ItemId) >= MAX_STACK) return engine.patch(run, { temps: { VAR_RESULT: 1 } });
+          await this.addItem(prize, 1);
+          await this.trainerHill.markPrizeReceived();
+          return engine.patch(run, { temps: { VAR_RESULT: 0 }, strVars: { 1: this.itemNames.get(prize) ?? prize.toUpperCase() } });
+        }
+        const out = await this.trainerHill.call(hill, fn, run.temps['VAR_0x8005'] ?? 0);
+        return engine.patch(run, {
+          ...(out.result !== undefined ? { temps: { VAR_RESULT: out.result } } : {}),
+          ...(out.strVars ? { strVars: out.strVars } : {}),
+        });
+      }
+      case 'save.game': {
+        // SaveGame (start_menu.c): el diálogo de guardar; VAR_RESULT = 1 si se guardó (SAVE_SUCCESS), 0 si no.
+        const engine = await this.engineReady();
+        const write = this.saveToSlot;
+        const saved = !silent && this.presenter.saveGame && write ? await this.presenter.saveGame(write) : false;
+        return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: saved ? 1 : 0 } });
+      }
+      case 'trainer_hill.records': {
+        // ShowTrainerHillRecords: el tablón de tiempos de cada modo.
+        const hill = config.trainerHill;
+        if (silent || !hill || !this.trainerHill) return run;
+        const times = await this.trainerHill.records();
+        await this.presenter.showTrainerHillRecords?.({ title: hill.records.title, cleared: hill.records.cleared, time: hill.records.time, modes: hill.records.modes, times });
+        return run;
       }
       case 'roamer.init':
         // InitRoamer: VAR_0x8004 es lo elegido en la tele (0 rojo, 1 azul).
@@ -1264,16 +1308,21 @@ export class ScriptRunner {
   /** Ejecuta los scripts de la tabla ON_FRAME cuya variable coincide (cada uno debe cambiarla). */
   async checkFrameScripts(): Promise<boolean> {
     if (this.running || this.session.mode !== 'overworld') return false;
-    const scripts = (await this.load()).mapScripts[this.session.requireMap().id];
-    if (!scripts) return false;
+    const all = (await this.load()).mapScripts;
     let ran = false;
     for (let guard = 0; guard < 8; guard++) {
+      // La tabla del mapa de ahora (un script de la tabla puede haber llevado a otro mapa).
+      const scripts = this.session.mode === 'overworld' ? all[this.session.requireMap().id] : undefined;
+      if (!scripts) break;
       const entry = this.firstMatching(scripts.onFrame);
       if (!entry) break;
-      const before = this.session.requirePlayer().getVar(entry.variable);
+      const before = this.scriptVar(entry.variable);
+      const mapBefore = this.session.currentMap?.id;
       await this.run(entry.script);
       ran = true;
-      if (this.session.requirePlayer().getVar(entry.variable) === before || this.session.suspendedScript) break;
+      if (this.session.suspendedScript) break;
+      // Si el script llevó a otro mapa, se miran los ON_FRAME del nuevo (sus VAR_TEMP_* empiezan de cero).
+      if (this.session.currentMap?.id === mapBefore && this.scriptVar(entry.variable) === before) break;
     }
     return ran;
   }
@@ -1479,11 +1528,13 @@ export class ScriptRunner {
     }
     const pending = this.session.pendingTrainerBattle;
     this.session.pendingTrainerBattle = null;
-    if (outcome?.kind === 'lose') {
+    if (outcome?.kind === 'lose' && !pending?.facility) {
       this.session.suspendedScript = null;
       await this.whiteOut();
       return;
     }
+    // Perder en la Colina: sin desmayo; se vuelve al piso y su ON_RESUME lo lleva a la entrada (frontier_get).
+    if (outcome?.kind === 'lose') this.session.suspendedScript = null;
     if (pending) {
       // HandleRematchVarsOnBattleEnd: tras la revancha ya no la quiere.
       const rematch = (await this.gameConfig()).rematch;
@@ -1499,7 +1550,11 @@ export class ScriptRunner {
     // ON_RESUME del mapa al volver al campo (CB2_ReturnToField).
     const mapScripts = this.session.currentMap ? (await this.load()).mapScripts[this.session.currentMap.id] : undefined;
     if (mapScripts?.onResume) await this.execute(mapScripts.onResume, null, { silent: true });
+    const hadScript = this.session.suspendedScript !== null;
     await this.resume();
+    // Sin script que seguir, los ON_FRAME que haya dejado listos el ON_RESUME (perder en la Colina Entrenador: a la
+    // entrada).
+    if (!hadScript) await this.checkFrameScripts();
   }
 
   /**
@@ -1512,14 +1567,14 @@ export class ScriptRunner {
     const sightings = this.overworld.findSpottingTrainers(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)));
     const sighting = sightings[0];
     if (!sighting) return false;
-    const data = await this.repository.getTrainer(TrainerId(sighting.trainer.trainerId)).catch(() => null);
+    const data = await this.trainerById(sighting.trainer.trainerId);
     if (!data) return false;
     // Dos entrenadores normales a la vez y el jugador con dos Pokémon que puedan luchar: combate doble contra los
     // dos (gNoOfApproachingTrainers == 2, BATTLE_TYPE_TWO_OPPONENTS).
     const second = sightings[1];
     const usable = player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length;
     if (second && !data.doubleBattle && usable >= 2) {
-      const dataB = await this.repository.getTrainer(TrainerId(second.trainer.trainerId)).catch(() => null);
+      const dataB = await this.trainerById(second.trainer.trainerId);
       const battleA = sighting.trainer.scriptId ? await this.peekTrainerBattle(sighting.trainer.scriptId, sighting.trainer.localId) : null;
       const battleB = second.trainer.scriptId ? await this.peekTrainerBattle(second.trainer.scriptId, second.trainer.localId) : null;
       if (dataB && !dataB.doubleBattle && battleA && battleB) {
@@ -1553,8 +1608,29 @@ export class ScriptRunner {
     await this.presenter.faceObject('player', facing);
   }
 
+  /** Un entrenador por su id: los de la Colina Entrenador se hacen al vuelo; los demás, de trainers.json. */
+  private async trainerById(id: string): Promise<Trainer | null> {
+    const hill = (await this.gameConfig()).trainerHill;
+    if (hill && this.trainerHill) {
+      const built = await this.trainerHill.trainer(hill, id);
+      if (built) return built;
+    }
+    return this.repository.getTrainer(TrainerId(id)).catch(() => null);
+  }
+
+  /** El combate de instalación del objeto (la Colina): su presentación y su frase al perder, sin repetirse. */
+  private async facilityBattle(localId: number): Promise<Extract<ScriptEffect, { kind: 'trainer_battle' }> | null> {
+    const id = this.trainerHill?.trainerIdOf(localId);
+    if (!id || !this.trainerHill) return null;
+    const intro = await this.trainerHill.speech(id, 'before');
+    const defeat = await this.trainerHill.speech(id, 'lose');
+    return { kind: 'trainer_battle', trainer: id, intro: intro.length ? intro : null, defeat: defeat.length ? defeat : null, after: { kind: 'end' }, facePlayer: true, facility: true };
+  }
+
   /** El trainerbattle con el que empieza el script del entrenador (sin ejecutar nada), o null si no empieza así. */
   private async peekTrainerBattle(label: string, triggeredBy: number): Promise<Extract<ScriptEffect, { kind: 'trainer_battle' }> | null> {
+    const facility = await this.facilityBattle(triggeredBy);
+    if (facility) return facility;
     const engine = await this.engineReady();
     if (!engine.has(label)) return null;
     const step = engine.next(engine.start(label, triggeredBy, this.session.scriptTemps), {
@@ -1583,7 +1659,10 @@ export class ScriptRunner {
       this.running = false;
     }
     const withDefeat = (data: Trainer, battle: Extract<ScriptEffect, { kind: 'trainer_battle' }>): Trainer => ({ ...data, defeatText: battle.defeat ? battle.defeat.join('\n') : null });
-    this.session.pendingTrainerBattle = { trainerId: first[0].trainer.trainerId, after: { kind: 'end' }, secondTrainerId: second[0].trainer.trainerId };
+    this.session.pendingTrainerBattle = {
+      trainerId: first[0].trainer.trainerId, after: { kind: 'end' }, secondTrainerId: second[0].trainer.trainerId,
+      ...(first[2].facility ? { facility: true } : {}),
+    };
     const started = await this.startTrainerBattle(withDefeat(first[1], first[2]), withDefeat(second[1], second[2]));
     if (!started) this.session.pendingTrainerBattle = null;
   }
@@ -1625,10 +1704,13 @@ export class ScriptRunner {
         this.session.scriptTemps = run.temps;
         const effect = step.effect;
         if (!effect) break;
+        const mapBefore = this.session.currentMap?.id;
         const outcome = await this.perform(effect, run, pendingMoves, messageOpen, opts);
         pendingMoves = outcome.pendingMoves;
         messageOpen = outcome.messageOpen;
         run = outcome.run;
+        // Un warp en medio del script: las VAR_TEMP_* son las del mapa nuevo (las limpió y puso su carga), no las viejas.
+        if (this.session.currentMap?.id !== mapBefore) run = { ...run, temps: { ...run.temps, ...this.session.scriptTemps, ...Object.fromEntries(Object.keys(run.temps).filter((k) => /^VAR_TEMP_/.test(k) && !(k in this.session.scriptTemps)).map((k) => [k, 0])) } };
         if (outcome.suspend) {
           this.session.suspendedScript = run;
           return;
@@ -1944,7 +2026,7 @@ export class ScriptRunner {
         // trainerbattle_rematch: su siguiente equipo de revancha (GetRematchTrainerId).
         const config = await this.gameConfig();
         const trainerId = effect.rematch && config.rematch ? rematchTrainerFor(this.session.requirePlayer(), config.rematch, effect.trainer) : effect.trainer;
-        const trainer = await this.repository.getTrainer(TrainerId(trainerId)).catch(() => null);
+        const trainer = await this.trainerById(trainerId);
         if (!trainer) {
           this.events.publish({ type: 'script.unsupported', op: 'trainerbattle', detail: `${effect.trainer} no está en trainers.json` });
           return same;
@@ -1967,6 +2049,7 @@ export class ScriptRunner {
           trainerId, after: effect.after,
           ...(second ? { secondTrainerId: effect.trainerB } : {}),
           ...(effect.rematch ? { rematchOf: effect.trainer } : {}),
+          ...(effect.facility ? { facility: true } : {}),
         };
         this.session.suspendedScript = run;
         const started = await this.startTrainerBattle(
@@ -2225,8 +2308,27 @@ export class ScriptRunner {
         });
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
-      case 'field_special':
+      case 'field_special': {
+        const hillConfig = (await this.gameConfig()).trainerHill;
+        if (effect.action === 'trainer_hill.call' && hillConfig && this.trainerHill && run.temps['VAR_0x8004'] === hillConfig.functions.postBattleText) {
+          // ShowTrainerHillPostBattleText (ShowFieldMessageFromBuffer): la frase de después en el cuadro, que queda
+          // abierto (el script espera el botón y lo cierra).
+          const id = run.triggeredBy !== null ? this.trainerHill.trainerIdOf(run.triggeredBy) : null;
+          const pages = id ? await this.trainerHill.speech(id, 'after') : [];
+          if (opts.silent || pages.length === 0) return same;
+          await Promise.all(pendingMoves);
+          await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
+          return { run, pendingMoves: [], messageOpen: true };
+        }
+        if (effect.action === 'trainer_hill.battle') {
+          // FacilityTrainerBattle (BattleSetup_ConfigureFacilityTrainerBattle): el entrenador del objeto que habla; si
+          // ya está vencido, el script sigue (su frase de después); si no, su presentación y el combate.
+          const battle = run.triggeredBy !== null ? await this.facilityBattle(run.triggeredBy) : null;
+          if (!battle || this.session.requirePlayer().hasFlag(trainerFlag(battle.trainer))) return same;
+          return this.perform(battle, run, pendingMoves, messageOpen, opts);
+        }
         return { ...same, run: await this.fieldSpecial(effect.action, run, opts.silent ?? false, effect.resultVar) };
+      }
       case 'contest_painting': {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
@@ -3457,8 +3559,12 @@ export class ScriptRunner {
   }
 
   private firstMatching(table: readonly MapScriptTableEntry[]): MapScriptTableEntry | null {
-    const player = this.session.requirePlayer();
-    return table.find((e) => player.getVar(e.variable) === e.value) ?? null;
+    return table.find((e) => this.scriptVar(e.variable) === e.value) ?? null;
+  }
+
+  /** Una variable como la leen los scripts: las temporales del mapa (VAR_TEMP_*, en scriptTemps) y si no, las del jugador. */
+  private scriptVar(name: string): number {
+    return this.session.scriptTemps[name] ?? this.session.requirePlayer().getVar(name);
   }
 
   private localIdOf(name: string): number | undefined {

@@ -3237,6 +3237,46 @@
         }
       ]
     },
+    "TrainerHill_EventScript_TrainerBattle": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "facilitytrainerbattle",
+          "args": [
+            8
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            11
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "SSTidalCorridor_EventScript_ReachedStepCount": {
       "kind": "script",
       "commands": [
@@ -19159,8 +19199,17 @@
       "kind": "script",
       "commands": [
         {
-          "op": "trainerhill_settrainerflags",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            12
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "lock",
@@ -19171,8 +19220,17 @@
           "args": []
         },
         {
-          "op": "trainerhill_getownerstate",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "switch",
@@ -19231,8 +19289,17 @@
       "kind": "script",
       "commands": [
         {
-          "op": "trainerhill_giveprize",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            2
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "switch",
@@ -19311,8 +19378,17 @@
       "kind": "script",
       "commands": [
         {
-          "op": "trainerhill_finaltime",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "switch",
@@ -19520,8 +19596,17 @@
           ]
         },
         {
-          "op": "trainerhill_getusingereader",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            9
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "goto_if_eq",
@@ -19569,8 +19654,17 @@
           ]
         },
         {
-          "op": "trainerhill_resumetimer",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            4
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "frontier_get",
@@ -19612,12 +19706,30 @@
       "kind": "script",
       "commands": [
         {
-          "op": "trainerhill_settrainerflags",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            12
+          ]
         },
         {
-          "op": "trainerhill_lost",
-          "args": []
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            5
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "setvar",
@@ -20641,8 +20753,17 @@
           "args": []
         },
         {
-          "op": "trainerhill_inchallenge",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            10
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "goto_if_eq",
@@ -20763,8 +20884,17 @@
           ]
         },
         {
-          "op": "trainerhill_getsaved",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            13
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "call_if_eq",
@@ -20775,8 +20905,17 @@
           ]
         },
         {
-          "op": "trainerhill_allfloorsused",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            8
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "goto_if_eq",
@@ -20976,9 +21115,23 @@
           ]
         },
         {
-          "op": "trainerhill_setmode",
+          "op": "setvar",
           "args": [
+            "VAR_0x8004",
+            17
+          ]
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8005",
             "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
           ]
         },
         {
@@ -21015,8 +21168,17 @@
           ]
         },
         {
-          "op": "trainerhill_start",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "releaseall",
@@ -21073,8 +21235,17 @@
           ]
         },
         {
-          "op": "trainerhill_setsaved",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            14
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "setvar",
@@ -21098,8 +21269,17 @@
           ]
         },
         {
-          "op": "trainerhill_setsaved",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            14
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "return",
@@ -21111,8 +21291,17 @@
       "kind": "script",
       "commands": [
         {
-          "op": "trainerhill_clearsaved",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            15
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "goto",
@@ -21261,8 +21450,17 @@
           ]
         },
         {
-          "op": "trainerhill_getstatus",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            6
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "switch",
@@ -21273,21 +21471,21 @@
         {
           "op": "case",
           "args": [
-            "TRAINER_HILL_PLAYER_STATUS_LOST",
+            0,
             "TrainerHill_Entrance_EventScript_ExitChallengeLost"
           ]
         },
         {
           "op": "case",
           "args": [
-            "TRAINER_HILL_PLAYER_STATUS_ECARD_SCANNED",
+            1,
             "TrainerHill_Entrance_EventScript_ExitChallengeECard"
           ]
         },
         {
           "op": "case",
           "args": [
-            "TRAINER_HILL_PLAYER_STATUS_NORMAL",
+            2,
             "TrainerHill_Entrance_EventScript_EndExitChallenge"
           ]
         },
@@ -21429,8 +21627,17 @@
       "kind": "script",
       "commands": [
         {
-          "op": "trainerhill_resumetimer",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            4
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "setvar",
@@ -21440,8 +21647,17 @@
           ]
         },
         {
-          "op": "trainerhill_getusingereader",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            9
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "goto_if_eq",
@@ -21476,8 +21692,17 @@
       "kind": "script",
       "commands": [
         {
-          "op": "trainerhill_getwon",
-          "args": []
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            16
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
         },
         {
           "op": "goto_if_eq",

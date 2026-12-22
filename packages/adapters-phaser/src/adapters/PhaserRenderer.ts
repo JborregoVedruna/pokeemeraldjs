@@ -1,3 +1,4 @@
+import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
@@ -148,6 +149,11 @@ export class PhaserRenderer implements IRendererPort {
     return openMenu(this.game, { kind: 'chooseHalfParty', max });
   }
 
+  /** special SaveGame: el diálogo de guardar; true si se guardó. */
+  saveGame(write: (slot: string) => Promise<boolean>): Promise<boolean> {
+    return openMenu(this.game, { kind: 'saveGame', write });
+  }
+
   /** Leer una carta. */
   readMail(view: MailView): Promise<void> {
     return readMail(this.game, view);
@@ -175,6 +181,10 @@ export class PhaserRenderer implements IRendererPort {
 
   async showDiploma(view: { readonly playerName: string; readonly national: boolean }): Promise<void> {
     await openMenu(this.game, { kind: 'diploma', view });
+  }
+
+  async showTrainerHillRecords(view: TrainerHillRecordsView): Promise<void> {
+    await openMenu(this.game, { kind: 'trainerHillRecords', view });
   }
 
   async showHallOfFamePC(view: HallOfFamePcView): Promise<void> {

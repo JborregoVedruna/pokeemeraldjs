@@ -86,8 +86,10 @@ export const charactersExtractor: Extractor = {
     const wanted = new Set<string>(Object.values(PLAYER_GFX).flatMap((g) => Object.values(g)));
     const mapsDir = join(ctx.dataDir, 'maps');
     for (const file of readdirSync(mapsDir).filter((f) => f.endsWith('.json'))) {
-      const map = JSON.parse(readFileSync(join(mapsDir, file), 'utf8')) as { events: { graphicsId?: string }[] };
-      for (const e of map.events) if (e.graphicsId && !/^var_/.test(e.graphicsId)) wanted.add(e.graphicsId);
+      const map = JSON.parse(readFileSync(join(mapsDir, file), 'utf8')) as { events: { graphicsId?: string }[]; layouts?: Record<string, { events?: { graphicsId?: string }[] }> };
+      // También los objetos que ponen sus layouts (los entrenadores de los pisos de la Colina Entrenador).
+      const events = [...map.events, ...Object.values(map.layouts ?? {}).flatMap((l) => l.events ?? [])];
+      for (const e of events) if (e.graphicsId && !/^var_/.test(e.graphicsId)) wanted.add(e.graphicsId);
     }
     const scriptsFile = join(ctx.dataDir, 'scripts.json');
     if (existsSync(scriptsFile)) {

@@ -192,6 +192,8 @@ export interface MapLayoutVariant {
   readonly metatileIds: readonly number[];
   readonly cutGrass?: readonly MetatileChange[];
   readonly tiledAsset: string;
+  /** Objetos que pone el layout (los entrenadores de un piso de la Colina Entrenador): sustituyen a los del mapa. */
+  readonly events?: readonly MapEvent[];
 }
 
 const OUT_OF_BOUNDS: MapTile = { collision: Collision.Blocked, elevation: 0, behavior: 'unknown' };

@@ -31,6 +31,8 @@ import { runDecorationMenu } from '../menus/DecorationScreen';
 import { runHallOfFame, runHallOfFamePC } from '../menus/HallOfFameScreen';
 import { runCredits } from '../menus/CreditsScreen';
 import { runDiploma } from '../menus/DiplomaScreen';
+import { runSave } from '../menus/SaveScreen';
+import { runTrainerHillRecords, type TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
@@ -53,6 +55,8 @@ export type MenuRequest =
   | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest }
   /** Elegir la mitad del equipo para un combate con pareja: índices en orden o null. */
   | { readonly kind: 'chooseHalfParty'; readonly max: number }
+  /** special SaveGame: el mismo diálogo de GUARDAR del menú START. */
+  | { readonly kind: 'saveGame'; readonly write: (slot: string) => Promise<boolean> }
   /** Leer una carta (mail.c). */
   | { readonly kind: 'readMail'; readonly view: MailView; readonly hasText?: boolean }
   /** La pantalla del Recordador de Movimientos (move_relearner.c). */
@@ -76,7 +80,9 @@ export type MenuRequest =
   /** El Salón de la Fama del PC. */
   | { readonly kind: 'hallOfFamePC'; readonly view: HallOfFamePcView }
   /** El diploma de la Pokédex. */
-  | { readonly kind: 'diploma'; readonly view: { readonly playerName: string; readonly national: boolean } };
+  | { readonly kind: 'diploma'; readonly view: { readonly playerName: string; readonly national: boolean } }
+  /** El tablón de tiempos de la Colina Entrenador. */
+  | { readonly kind: 'trainerHillRecords'; readonly view: TrainerHillRecordsView };
 
 export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
   ? readonly number[] | null
@@ -94,7 +100,9 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
               ? number
               : R extends { kind: 'chooseHalfParty' }
                 ? number[] | null
-                : void;
+                : R extends { kind: 'saveGame' }
+                  ? boolean
+                  : void;
 
 export interface MenuSceneData {
   readonly request: MenuRequest;
@@ -254,6 +262,9 @@ export class MenuScene extends Phaser.Scene {
         case 'chooseHalfParty':
           result = await chooseHalfParty(ctx, this.request.max);
           break;
+        case 'saveGame':
+          result = await runSave(ctx, this.request.write);
+          break;
         case 'readMail':
           await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
           break;
@@ -280,6 +291,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'diploma':
           await runDiploma(ctx, this.request.view);
+          break;
+        case 'trainerHillRecords':
+          await runTrainerHillRecords(ctx, this.request.view);
           break;
         case 'contestResults':
           await runContestResults(ctx, this.request.controller);

@@ -89,6 +89,8 @@ export type ScriptEffect =
       readonly partner?: string;
       /** trainerbattle_rematch: se lucha contra su siguiente equipo de revancha (GetRematchTrainerId). */
       readonly rematch?: boolean;
+      /** Combate de instalación (FacilityTrainerBattle: la Colina Entrenador): sin dinero ni desmayo al perder. */
+      readonly facility?: boolean;
     }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
@@ -299,7 +301,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type',
+  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -1756,6 +1758,15 @@ export class ScriptEngine {
         case 'copyobjectxytoperm':
         case 'setobjectsubpriority':
         case 'resetobjectsubpriority':
+          continue;
+        case 'facilitytrainerbattle':
+          // FacilityTrainerBattle: el combate del entrenador de instalación que habla (la Colina Entrenador); lo hace el
+          // runner con sus datos. Los de la Pirámide Batalla son de la FASE 23.
+          return finish({ kind: 'field_special', action: 'trainer_hill.battle' });
+        case 'frontier_get':
+          // GetFrontierData: de momento solo FRONTIER_DATA_BATTLE_OUTCOME (gBattleOutcome), lo que mira la Colina
+          // Entrenador al volver de un combate; el resto de datos del Frente Batalla son de la FASE 23.
+          temps['VAR_RESULT'] = value(a0) === (this.config.frontier?.battleOutcomeData ?? -1) ? env.battleOutcome ?? 0 : 0;
           continue;
         case 'getplayerxy':
           setVar(a0, player.position.x);

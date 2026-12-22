@@ -125,6 +125,18 @@
     "icon": "items/repeat_ball.png"
   },
   {
+    "id": "luxury_ball",
+    "name": "Luxury Ball",
+    "pocket": "poke_balls",
+    "price": 3000,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A cozy Ball that makes Pokémon quickly friendly.",
+    "icon": "items/luxury_ball.png"
+  },
+  {
     "id": "safari_ball",
     "name": "Safari Ball",
     "pocket": "poke_balls",
@@ -7386,6 +7398,19 @@
     "icon": "items/tm_roar.png"
   },
   {
+    "id": "tm_toxic",
+    "name": "TM06",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "toxic"
+    },
+    "description": "Poisons the foe with a toxin that gradually worsens.",
+    "icon": "items/tm_toxic.png"
+  },
+  {
     "id": "tm_bulk_up",
     "name": "TM08",
     "pocket": "tm_hm",
@@ -7423,6 +7448,19 @@
     },
     "description": "The type varies among different Pokémon.",
     "icon": "items/tm_hidden_power.png"
+  },
+  {
+    "id": "tm_sunny_day",
+    "name": "TM11",
+    "pocket": "tm_hm",
+    "price": 2000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "sunny_day"
+    },
+    "description": "Boosts the power of Fire-type moves for 5 turns.",
+    "icon": "items/tm_sunny_day.png"
   },
   {
     "id": "tm_taunt",
@@ -7566,6 +7604,19 @@
     },
     "description": "Strikes the foe with a thunderbolt. It may paralyze.",
     "icon": "items/tm_thunder.png"
+  },
+  {
+    "id": "tm_earthquake",
+    "name": "TM26",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "earthquake"
+    },
+    "description": "Causes a quake that hits all other Pokémon.",
+    "icon": "items/tm_earthquake.png"
   },
   {
     "id": "tm_return",
@@ -7724,6 +7775,19 @@
     "icon": "items/tm_aerial_ace.png"
   },
   {
+    "id": "tm_torment",
+    "name": "TM41",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "torment"
+    },
+    "description": "Prevents the foe from using the same move in a row.",
+    "icon": "items/tm_torment.png"
+  },
+  {
     "id": "tm_facade",
     "name": "TM42",
     "pocket": "tm_hm",
@@ -7763,6 +7827,19 @@
     "icon": "items/tm_rest.png"
   },
   {
+    "id": "tm_attract",
+    "name": "TM45",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "attract"
+    },
+    "description": "Makes it tough for the opposite gender to attack.",
+    "icon": "items/tm_attract.png"
+  },
+  {
     "id": "tm_thief",
     "name": "TM46",
     "pocket": "tm_hm",
@@ -7787,6 +7864,19 @@
     },
     "description": "Slams into the foe. This may raise Defense.",
     "icon": "items/tm_steel_wing.png"
+  },
+  {
+    "id": "tm_skill_swap",
+    "name": "TM48",
+    "pocket": "tm_hm",
+    "price": 3000,
+    "usage": "field",
+    "effect": {
+      "kind": "teach_move",
+      "moveId": "skill_swap"
+    },
+    "description": "Switches Abilities with the foe on the turn this is used.",
+    "icon": "items/tm_skill_swap.png"
   },
   {
     "id": "tm_snatch",

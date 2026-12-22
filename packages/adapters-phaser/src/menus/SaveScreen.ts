@@ -18,7 +18,7 @@ export const slotName = (slot: string): string => tr('save.slot', { number: slot
  * "¿Quieres guardar la partida?", la ranura (la última usada primero) y, si ya hay otra
  * partida, la confirmación. Devuelve true si se ha guardado (el menú se cierra).
  */
-export const runSave = async (ctx: MenuContext): Promise<boolean> => {
+export const runSave = async (ctx: MenuContext, write?: (slot: string) => Promise<boolean>): Promise<boolean> => {
   const { scene } = ctx;
   const data = ctx.app.queries.player();
   if (!data) return false;
@@ -56,10 +56,15 @@ export const runSave = async (ctx: MenuContext): Promise<boolean> => {
     const slot = typeof picked === 'number' ? SAVE_SLOTS[picked] : undefined;
     if (!slot) return false;
     if (saves.has(slot) && slot !== last && !(await ctx.say(tr('gText_AlreadySavedFile_Chat'), true))) return false;
-    const result = await ctx.app.commands.dispatch({ type: 'game.save', slot });
-    if (!result.ok) {
-      await ctx.say(errorText(result.error));
-      return false;
+    // Desde un script (special SaveGame) se guarda con `write`: el bus está ocupado con el comando que lo lanzó.
+    if (write) {
+      if (!(await write(slot))) return false;
+    } else {
+      const result = await ctx.app.commands.dispatch({ type: 'game.save', slot });
+      if (!result.ok) {
+        await ctx.say(errorText(result.error));
+        return false;
+      }
     }
     setLastSlot(slot);
     ctx.sound('save');

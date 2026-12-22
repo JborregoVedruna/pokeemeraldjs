@@ -1,0 +1,4440 @@
+{
+  "modes": [
+    {
+      "mode": "NORMAL",
+      "numTrainers": 8,
+      "numFloors": 4,
+      "floors": [
+        {
+          "trainerNum1": 17,
+          "trainerNum2": 18,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_NORMAL_1F_1",
+              "trainerClass": "HEX MANIAC",
+              "name": "ALAINA",
+              "gender": "female",
+              "sprite": "trainers/hex_maniac.png",
+              "encounterMusic": "mus_encounter_suspicious",
+              "speech": {
+                "before": [
+                  2562,
+                  4118,
+                  5658,
+                  4130,
+                  4143,
+                  5671
+                ],
+                "win": [
+                  4128,
+                  8711,
+                  5169,
+                  1566,
+                  5124,
+                  5659
+                ],
+                "lose": [
+                  7695,
+                  3616,
+                  4128,
+                  9291,
+                  3072,
+                  65535
+                ],
+                "after": [
+                  2561,
+                  4096,
+                  5679,
+                  4151,
+                  3597,
+                  1024
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "misdreavus",
+                  "heldItemId": "bright_powder",
+                  "moves": [
+                    "shadow_ball",
+                    "psychic",
+                    "thunderbolt",
+                    "confuse_ray"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 155,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 100,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 24,
+                    "attack": 24,
+                    "defense": 24,
+                    "speed": 24,
+                    "spAttack": 24,
+                    "spDefense": 24
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "MISDREAVUS"
+                },
+                {
+                  "speciesId": "solrock",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "psychic",
+                    "flamethrower",
+                    "rock_slide",
+                    "calm_mind"
+                  ],
+                  "evs": {
+                    "hp": 200,
+                    "attack": 0,
+                    "defense": 100,
+                    "speed": 0,
+                    "spAttack": 110,
+                    "spDefense": 100
+                  },
+                  "ivs": {
+                    "hp": 24,
+                    "attack": 24,
+                    "defense": 24,
+                    "speed": 24,
+                    "spAttack": 24,
+                    "spDefense": 24
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "SOLROCK"
+                },
+                {
+                  "speciesId": "claydol",
+                  "heldItemId": "shell_bell",
+                  "moves": [
+                    "earthquake",
+                    "psychic",
+                    "shadow_ball",
+                    "ice_beam"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 135,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 120
+                  },
+                  "ivs": {
+                    "hp": 24,
+                    "attack": 24,
+                    "defense": 24,
+                    "speed": 24,
+                    "spAttack": 24,
+                    "spDefense": 24
+                  },
+                  "abilityNum": 0,
+                  "personality": 12,
+                  "nickname": "CLAYDOL"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_NORMAL_1F_2",
+              "trainerClass": "TRIATHLETE",
+              "name": "ALFONSO",
+              "gender": "male",
+              "sprite": "trainers/cycling_triathlete_m.png",
+              "encounterMusic": "mus_encounter_male",
+              "speech": {
+                "before": [
+                  2561,
+                  4638,
+                  5703,
+                  4128,
+                  6159,
+                  65535
+                ],
+                "win": [
+                  2601,
+                  3593,
+                  9895,
+                  4140,
+                  2600,
+                  6677
+                ],
+                "lose": [
+                  2600,
+                  6677,
+                  3072,
+                  2567,
+                  8223,
+                  4137
+                ],
+                "after": [
+                  4128,
+                  6677,
+                  4136,
+                  3641,
+                  6159,
+                  3072
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "flareon",
+                  "heldItemId": "charcoal",
+                  "moves": [
+                    "fire_blast",
+                    "bite",
+                    "quick_attack",
+                    "sand_attack"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 40,
+                  "nickname": "FLAREON"
+                },
+                {
+                  "speciesId": "magneton",
+                  "heldItemId": "magnet",
+                  "moves": [
+                    "zap_cannon",
+                    "thunder_wave",
+                    "screech",
+                    "metal_sound"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "MAGNETON"
+                },
+                {
+                  "speciesId": "pinsir",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "guillotine",
+                    "brick_break",
+                    "swagger",
+                    "feint_attack"
+                  ],
+                  "evs": {
+                    "hp": 200,
+                    "attack": 0,
+                    "defense": 155,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 155
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 133,
+                  "nickname": "PINSIR"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 19,
+          "trainerNum2": 20,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_NORMAL_2F_1",
+              "trainerClass": "BLACK BELT",
+              "name": "THEODORE",
+              "gender": "male",
+              "sprite": "trainers/black_belt.png",
+              "encounterMusic": "mus_encounter_intense",
+              "speech": {
+                "before": [
+                  2600,
+                  1566,
+                  4096,
+                  9890,
+                  2562,
+                  3072
+                ],
+                "win": [
+                  3082,
+                  3112,
+                  3072,
+                  3082,
+                  3112,
+                  3073
+                ],
+                "lose": [
+                  2561,
+                  5642,
+                  4150,
+                  4137,
+                  4153,
+                  4655
+                ],
+                "after": [
+                  10241,
+                  2562,
+                  6709,
+                  4658,
+                  3605,
+                  1556
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "meditite",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "focus_punch",
+                    "protect"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 20,
+                    "attack": 20,
+                    "defense": 20,
+                    "speed": 20,
+                    "spAttack": 20,
+                    "spDefense": 20
+                  },
+                  "abilityNum": 0,
+                  "personality": 128,
+                  "nickname": "MEDITITE"
+                },
+                {
+                  "speciesId": "heracross",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "focus_punch",
+                    "protect"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 20,
+                    "attack": 20,
+                    "defense": 20,
+                    "speed": 20,
+                    "spAttack": 20,
+                    "spDefense": 20
+                  },
+                  "abilityNum": 1,
+                  "personality": 128,
+                  "nickname": "HERACROSS"
+                },
+                {
+                  "speciesId": "hitmontop",
+                  "heldItemId": "shell_bell",
+                  "moves": [
+                    "focus_punch",
+                    "protect"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 20,
+                    "attack": 20,
+                    "defense": 20,
+                    "speed": 20,
+                    "spAttack": 20,
+                    "spDefense": 20
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "HITMONTOP"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_NORMAL_2F_2",
+              "trainerClass": "POKéMON BREEDER",
+              "name": "JAYDEN",
+              "gender": "female",
+              "sprite": "trainers/pokemon_breeder_f.png",
+              "encounterMusic": "mus_encounter_female",
+              "speech": {
+                "before": [
+                  2634,
+                  7684,
+                  2562,
+                  4117,
+                  4120,
+                  5175
+                ],
+                "win": [
+                  2562,
+                  1542,
+                  4142,
+                  4128,
+                  6153,
+                  65535
+                ],
+                "lose": [
+                  2621,
+                  5677,
+                  1542,
+                  5131,
+                  3075,
+                  65535
+                ],
+                "after": [
+                  4134,
+                  2561,
+                  5135,
+                  4128,
+                  2572,
+                  2611
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "mr_mime",
+                  "heldItemId": "sitrus_berry",
+                  "moves": [
+                    "safeguard",
+                    "reflect",
+                    "light_screen",
+                    "psychic"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 252,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 130,
+                  "nickname": "MR. MIME"
+                },
+                {
+                  "speciesId": "plusle",
+                  "heldItemId": "sitrus_berry",
+                  "moves": [
+                    "rain_dance",
+                    "light_screen",
+                    "helping_hand",
+                    "thunder"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 252,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 5,
+                  "nickname": "PLUSLE"
+                },
+                {
+                  "speciesId": "togepi",
+                  "heldItemId": "sitrus_berry",
+                  "moves": [
+                    "light_screen",
+                    "reflect",
+                    "follow_me",
+                    "metronome"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 252,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 55,
+                  "nickname": "TOGEPI"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 21,
+          "trainerNum2": 22,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_NORMAL_3F_1",
+              "trainerClass": "POKéMON BREEDER",
+              "name": "SALVADORE",
+              "gender": "male",
+              "sprite": "trainers/pokemon_breeder_m.png",
+              "encounterMusic": "mus_encounter_female",
+              "speech": {
+                "before": [
+                  4109,
+                  9926,
+                  7684,
+                  7707,
+                  7690,
+                  2074
+                ],
+                "win": [
+                  4106,
+                  2562,
+                  4154,
+                  4143,
+                  4619,
+                  3075
+                ],
+                "lose": [
+                  2561,
+                  4096,
+                  5662,
+                  2562,
+                  2059,
+                  2611
+                ],
+                "after": [
+                  4127,
+                  2562,
+                  4668,
+                  3601,
+                  3075,
+                  65535
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "vaporeon",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "haze",
+                    "helping_hand",
+                    "tickle",
+                    "water_pulse"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 130
+                  },
+                  "ivs": {
+                    "hp": 20,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 55,
+                  "nickname": "VAPOREON"
+                },
+                {
+                  "speciesId": "dodrio",
+                  "heldItemId": "kings_rock",
+                  "moves": [
+                    "haze",
+                    "tri_attack",
+                    "taunt",
+                    "torment"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 20,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 138,
+                  "nickname": "DODRIO"
+                },
+                {
+                  "speciesId": "omastar",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "haze",
+                    "hydro_pump",
+                    "tickle",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 130
+                  },
+                  "ivs": {
+                    "hp": 20,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 20,
+                  "nickname": "OMASTAR"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_NORMAL_3F_2",
+              "trainerClass": "POKéMON BREEDER",
+              "name": "VERONICA",
+              "gender": "female",
+              "sprite": "trainers/pokemon_breeder_f.png",
+              "encounterMusic": "mus_encounter_female",
+              "speech": {
+                "before": [
+                  2601,
+                  3597,
+                  1568,
+                  1036,
+                  3607,
+                  7690
+                ],
+                "win": [
+                  2601,
+                  1568,
+                  3613,
+                  7717,
+                  3072,
+                  65535
+                ],
+                "lose": [
+                  2601,
+                  5162,
+                  7181,
+                  3613,
+                  7717,
+                  3072
+                ],
+                "after": [
+                  7717,
+                  2049,
+                  2601,
+                  4631,
+                  2065,
+                  3072
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "nidoqueen",
+                  "heldItemId": "salac_berry",
+                  "moves": [
+                    "superpower",
+                    "bite",
+                    "charm",
+                    "flatter"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 20,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "NIDOQUEEN"
+                },
+                {
+                  "speciesId": "ninetales",
+                  "heldItemId": "salac_berry",
+                  "moves": [
+                    "overheat",
+                    "quick_attack",
+                    "spite",
+                    "tail_whip"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 215,
+                  "nickname": "NINETALES"
+                },
+                {
+                  "speciesId": "charizard",
+                  "heldItemId": "salac_berry",
+                  "moves": [
+                    "overheat",
+                    "beat_up",
+                    "scary_face",
+                    "growl"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 40,
+                  "nickname": "CHARIZARD"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 23,
+          "trainerNum2": 24,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_NORMAL_4F_1",
+              "trainerClass": "PSYCHIC",
+              "name": "KEENAN",
+              "gender": "male",
+              "sprite": "trainers/psychic_m.png",
+              "encounterMusic": "mus_encounter_intense",
+              "speech": {
+                "before": [
+                  2562,
+                  6709,
+                  4133,
+                  4610,
+                  65535,
+                  65535
+                ],
+                "win": [
+                  4153,
+                  4654,
+                  65535,
+                  7187,
+                  4107,
+                  7707
+                ],
+                "lose": [
+                  4121,
+                  3597,
+                  7187,
+                  5682,
+                  2562,
+                  3075
+                ],
+                "after": [
+                  2562,
+                  4119,
+                  4126,
+                  7187,
+                  4143,
+                  6661
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "alakazam",
+                  "heldItemId": "petaya_berry",
+                  "moves": [
+                    "skill_swap",
+                    "fire_punch",
+                    "ice_punch",
+                    "reflect"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 65,
+                  "nickname": "ALAKAZAM"
+                },
+                {
+                  "speciesId": "blissey",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "skill_swap",
+                    "egg_bomb",
+                    "thunderbolt",
+                    "sing"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 255,
+                    "speed": 0,
+                    "spAttack": 155,
+                    "spDefense": 100
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 1,
+                  "personality": 15,
+                  "nickname": "BLISSEY"
+                },
+                {
+                  "speciesId": "grumpig",
+                  "heldItemId": "twisted_spoon",
+                  "moves": [
+                    "skill_swap",
+                    "psychic",
+                    "confuse_ray",
+                    "rest"
+                  ],
+                  "evs": {
+                    "hp": 110,
+                    "attack": 0,
+                    "defense": 200,
+                    "speed": 0,
+                    "spAttack": 200,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 140,
+                  "nickname": "GRUMPIG"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_NORMAL_4F_2",
+              "trainerClass": "AROMA LADY",
+              "name": "KRISTINA",
+              "gender": "female",
+              "sprite": "trainers/aroma_lady.png",
+              "encounterMusic": "mus_encounter_female",
+              "speech": {
+                "before": [
+                  2609,
+                  5120,
+                  3076,
+                  7714,
+                  4128,
+                  1025
+                ],
+                "win": [
+                  2561,
+                  3628,
+                  4154,
+                  4129,
+                  1562,
+                  1025
+                ],
+                "lose": [
+                  2561,
+                  9759,
+                  3641,
+                  1568,
+                  1025,
+                  65535
+                ],
+                "after": [
+                  2600,
+                  1563,
+                  4148,
+                  2083,
+                  4115,
+                  1093
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "tropius",
+                  "heldItemId": "white_herb",
+                  "moves": [
+                    "sunny_day",
+                    "solar_beam",
+                    "sweet_scent",
+                    "aerial_ace"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 120,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 135,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 131,
+                  "nickname": "TROPIUS"
+                },
+                {
+                  "speciesId": "bellossom",
+                  "heldItemId": "mental_herb",
+                  "moves": [
+                    "sweet_scent",
+                    "petal_dance",
+                    "stun_spore",
+                    "sludge_bomb"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 6,
+                  "nickname": "BELLOSSOM"
+                },
+                {
+                  "speciesId": "meganium",
+                  "heldItemId": "miracle_seed",
+                  "moves": [
+                    "razor_leaf",
+                    "body_slam",
+                    "leech_seed",
+                    "synthesis"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 200,
+                    "defense": 0,
+                    "speed": 110,
+                    "spAttack": 200,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 31,
+                  "nickname": "MEGANIUM"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "VARIETY",
+      "numTrainers": 8,
+      "numFloors": 4,
+      "floors": [
+        {
+          "trainerNum1": 41,
+          "trainerNum2": 42,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_VARIETY_1F_1",
+              "trainerClass": "GENTLEMAN",
+              "name": "TERRANCE",
+              "gender": "male",
+              "sprite": "trainers/gentleman.png",
+              "encounterMusic": "mus_encounter_rich",
+              "speech": {
+                "before": [
+                  5125,
+                  2594,
+                  4096,
+                  527,
+                  4128,
+                  9858
+                ],
+                "win": [
+                  2065,
+                  2600,
+                  1561,
+                  4107,
+                  2565,
+                  9858
+                ],
+                "lose": [
+                  7705,
+                  2600,
+                  9858,
+                  4143,
+                  2562,
+                  65535
+                ],
+                "after": [
+                  2071,
+                  2057,
+                  2600,
+                  2611,
+                  65535,
+                  65535
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "delibird",
+                  "heldItemId": "sitrus_berry",
+                  "moves": [
+                    "present",
+                    "splash",
+                    "hail",
+                    "protect"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 138,
+                  "nickname": "DELIBIRD"
+                },
+                {
+                  "speciesId": "clefairy",
+                  "heldItemId": "sitrus_berry",
+                  "moves": [
+                    "present",
+                    "cosmic_power",
+                    "light_screen",
+                    "moonlight"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 13,
+                  "nickname": "CLEFAIRY"
+                },
+                {
+                  "speciesId": "pikachu",
+                  "heldItemId": "sitrus_berry",
+                  "moves": [
+                    "present",
+                    "growl",
+                    "tail_whip",
+                    "agility"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 13,
+                  "nickname": "PIKACHU"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_VARIETY_1F_2",
+              "trainerClass": "LADY",
+              "name": "ELIZABETH",
+              "gender": "female",
+              "sprite": "trainers/lady.png",
+              "encounterMusic": "mus_encounter_female",
+              "speech": {
+                "before": [
+                  4118,
+                  2562,
+                  1563,
+                  2580,
+                  9259,
+                  3075
+                ],
+                "win": [
+                  3613,
+                  4135,
+                  7721,
+                  2561,
+                  4106,
+                  4626
+                ],
+                "lose": [
+                  7684,
+                  4119,
+                  7174,
+                  6157,
+                  4152,
+                  65535
+                ],
+                "after": [
+                  2601,
+                  3593,
+                  4634,
+                  3605,
+                  4622,
+                  7194
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "corsola",
+                  "heldItemId": "silk_scarf",
+                  "moves": [
+                    "bubble_beam",
+                    "rock_blast",
+                    "reflect",
+                    "light_screen"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 18,
+                  "nickname": "CORSOLA"
+                },
+                {
+                  "speciesId": "clamperl",
+                  "heldItemId": "silk_scarf",
+                  "moves": [
+                    "whirlpool",
+                    "iron_defense",
+                    "endure",
+                    "confuse_ray"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 10,
+                  "nickname": "CLAMPERL"
+                },
+                {
+                  "speciesId": "starmie",
+                  "heldItemId": "silk_scarf",
+                  "moves": [
+                    "dive",
+                    "icy_wind",
+                    "swift",
+                    "skill_swap"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 10,
+                  "nickname": "STARMIE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 43,
+          "trainerNum2": 44,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_VARIETY_2F_1",
+              "trainerClass": "PARASOL LADY",
+              "name": "ANNABELL",
+              "gender": "female",
+              "sprite": "trainers/parasol_lady.png",
+              "encounterMusic": "mus_encounter_female",
+              "speech": {
+                "before": [
+                  2078,
+                  4111,
+                  2562,
+                  3593,
+                  10259,
+                  3075
+                ],
+                "win": [
+                  2591,
+                  2562,
+                  3593,
+                  5184,
+                  3075,
+                  65535
+                ],
+                "lose": [
+                  2561,
+                  4118,
+                  4665,
+                  2566,
+                  3593,
+                  4672
+                ],
+                "after": [
+                  2565,
+                  526,
+                  6709,
+                  3621,
+                  4143,
+                  1097
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "jigglypuff",
+                  "heldItemId": "bright_powder",
+                  "moves": [
+                    "sing",
+                    "hyper_voice",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 85,
+                    "attack": 85,
+                    "defense": 85,
+                    "speed": 85,
+                    "spAttack": 85,
+                    "spDefense": 85
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "JIGGLYPUFF"
+                },
+                {
+                  "speciesId": "jynx",
+                  "heldItemId": "bright_powder",
+                  "moves": [
+                    "perish_song",
+                    "fake_tears",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 85,
+                    "attack": 85,
+                    "defense": 85,
+                    "speed": 85,
+                    "spAttack": 85,
+                    "spDefense": 85
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "JYNX"
+                },
+                {
+                  "speciesId": "exploud",
+                  "heldItemId": "bright_powder",
+                  "moves": [
+                    "howl",
+                    "hyper_voice",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 85,
+                    "attack": 85,
+                    "defense": 85,
+                    "speed": 85,
+                    "spAttack": 85,
+                    "spDefense": 85
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 150,
+                  "nickname": "EXPLOUD"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_VARIETY_2F_2",
+              "trainerClass": "COLLECTOR",
+              "name": "COLEMAN",
+              "gender": "male",
+              "sprite": "trainers/collector.png",
+              "encounterMusic": "mus_encounter_suspicious",
+              "speech": {
+                "before": [
+                  2561,
+                  5701,
+                  2604,
+                  4142,
+                  2600,
+                  6656
+                ],
+                "win": [
+                  4155,
+                  2600,
+                  6656,
+                  4665,
+                  7700,
+                  3075
+                ],
+                "lose": [
+                  2566,
+                  4154,
+                  4128,
+                  9271,
+                  2599,
+                  3072
+                ],
+                "after": [
+                  2602,
+                  1550,
+                  512,
+                  4142,
+                  2600,
+                  6656
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "illumise",
+                  "heldItemId": "bright_powder",
+                  "moves": [
+                    "encore",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 6,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 10,
+                  "nickname": "ILLUMISE"
+                },
+                {
+                  "speciesId": "spheal",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "encore",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 10,
+                  "nickname": "SPHEAL"
+                },
+                {
+                  "speciesId": "vigoroth",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "encore",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 6,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 135,
+                  "nickname": "VIGOROTH"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 45,
+          "trainerNum2": 46,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_VARIETY_3F_1",
+              "trainerClass": "RICH BOY",
+              "name": "ENRIQUE",
+              "gender": "male",
+              "sprite": "trainers/rich_boy.png",
+              "encounterMusic": "mus_encounter_rich",
+              "speech": {
+                "before": [
+                  527,
+                  3621,
+                  4139,
+                  4129,
+                  8215,
+                  7187
+                ],
+                "win": [
+                  2082,
+                  2082,
+                  3072,
+                  2075,
+                  65535,
+                  65535
+                ],
+                "lose": [
+                  3131,
+                  5677,
+                  2562,
+                  1540,
+                  3075,
+                  65535
+                ],
+                "after": [
+                  4155,
+                  2562,
+                  4665,
+                  2600,
+                  5163,
+                  3075
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "wooper",
+                  "heldItemId": "figy_berry",
+                  "moves": [
+                    "rain_dance",
+                    "yawn",
+                    "surf",
+                    "haze"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 6,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 140,
+                  "nickname": "WOOPER"
+                },
+                {
+                  "speciesId": "poliwag",
+                  "heldItemId": "wiki_berry",
+                  "moves": [
+                    "surf",
+                    "ice_beam",
+                    "mist",
+                    "hypnosis"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 6,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 3,
+                  "nickname": "POLIWAG"
+                },
+                {
+                  "speciesId": "psyduck",
+                  "heldItemId": "aguav_berry",
+                  "moves": [
+                    "hypnosis",
+                    "surf",
+                    "disable",
+                    "seismic_toss"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 130
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "PSYDUCK"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_VARIETY_3F_2",
+              "trainerClass": "LADY",
+              "name": "COLLEEN",
+              "gender": "female",
+              "sprite": "trainers/lady.png",
+              "encounterMusic": "mus_encounter_female",
+              "speech": {
+                "before": [
+                  2561,
+                  4106,
+                  4154,
+                  4143,
+                  1034,
+                  4152
+                ],
+                "win": [
+                  2561,
+                  4154,
+                  7695,
+                  1034,
+                  7685,
+                  3072
+                ],
+                "lose": [
+                  2072,
+                  3605,
+                  8726,
+                  2600,
+                  6183,
+                  3076
+                ],
+                "after": [
+                  2561,
+                  4662,
+                  4143,
+                  1537,
+                  3612,
+                  7173
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "baltoy",
+                  "heldItemId": "silk_scarf",
+                  "moves": [
+                    "explosion",
+                    "self_destruct"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "BALTOY"
+                },
+                {
+                  "speciesId": "pineco",
+                  "heldItemId": "silk_scarf",
+                  "moves": [
+                    "explosion",
+                    "self_destruct"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 6,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "PINECO"
+                },
+                {
+                  "speciesId": "voltorb",
+                  "heldItemId": "silk_scarf",
+                  "moves": [
+                    "explosion",
+                    "self_destruct"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 128,
+                  "nickname": "VOLTORB"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 47,
+          "trainerNum2": 48,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_VARIETY_4F_1",
+              "trainerClass": "POKéFAN",
+              "name": "KIMBERLY",
+              "gender": "female",
+              "sprite": "trainers/pokefan_f.png",
+              "encounterMusic": "mus_encounter_twins",
+              "speech": {
+                "before": [
+                  2561,
+                  4154,
+                  5690,
+                  4150,
+                  2600,
+                  1117
+                ],
+                "win": [
+                  2601,
+                  4130,
+                  4654,
+                  2562,
+                  4626,
+                  3075
+                ],
+                "lose": [
+                  2566,
+                  4128,
+                  3586,
+                  2593,
+                  4137,
+                  5187
+                ],
+                "after": [
+                  2600,
+                  1117,
+                  4107,
+                  7721,
+                  4139,
+                  2580
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "unown",
+                  "heldItemId": "miracle_seed",
+                  "moves": [
+                    "hidden_power"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 30,
+                    "attack": 0,
+                    "defense": 30,
+                    "speed": 0,
+                    "spAttack": 30,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 514,
+                  "nickname": "UNOWN"
+                },
+                {
+                  "speciesId": "unown",
+                  "heldItemId": "mystic_water",
+                  "moves": [
+                    "hidden_power"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 30,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 30,
+                    "spAttack": 30,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 65537,
+                  "nickname": "UNOWN"
+                },
+                {
+                  "speciesId": "unown",
+                  "heldItemId": "black_belt",
+                  "moves": [
+                    "hidden_power"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 30,
+                    "attack": 30,
+                    "defense": 30,
+                    "speed": 30,
+                    "spAttack": 30,
+                    "spDefense": 30
+                  },
+                  "abilityNum": 0,
+                  "personality": 258,
+                  "nickname": "UNOWN"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_VARIETY_4F_2",
+              "trainerClass": "POKéFAN",
+              "name": "FRANCISCO",
+              "gender": "male",
+              "sprite": "trainers/pokefan_m.png",
+              "encounterMusic": "mus_encounter_twins",
+              "speech": {
+                "before": [
+                  2561,
+                  6178,
+                  7696,
+                  7172,
+                  4153,
+                  65535
+                ],
+                "win": [
+                  4133,
+                  3613,
+                  3599,
+                  2562,
+                  1585,
+                  65535
+                ],
+                "lose": [
+                  2077,
+                  4100,
+                  2561,
+                  5677,
+                  4671,
+                  2562
+                ],
+                "after": [
+                  2049,
+                  3076,
+                  65535,
+                  2065,
+                  65535,
+                  65535
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "unown",
+                  "heldItemId": "charcoal",
+                  "moves": [
+                    "hidden_power"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 30,
+                    "attack": 0,
+                    "defense": 30,
+                    "speed": 30,
+                    "spAttack": 30,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 770,
+                  "nickname": "UNOWN"
+                },
+                {
+                  "speciesId": "unown",
+                  "heldItemId": "soft_sand",
+                  "moves": [
+                    "hidden_power"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 30,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 30,
+                    "spDefense": 30
+                  },
+                  "abilityNum": 0,
+                  "personality": 515,
+                  "nickname": "UNOWN"
+                },
+                {
+                  "speciesId": "unown",
+                  "heldItemId": "twisted_spoon",
+                  "moves": [
+                    "hidden_power"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 30,
+                    "speed": 30,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 769,
+                  "nickname": "UNOWN"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "UNIQUE",
+      "numTrainers": 8,
+      "numFloors": 4,
+      "floors": [
+        {
+          "trainerNum1": 49,
+          "trainerNum2": 50,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_UNIQUE_1F_1",
+              "trainerClass": "POKéMON RANGER",
+              "name": "MEREDITH",
+              "gender": "female",
+              "sprite": "trainers/pokemon_ranger_f.png",
+              "encounterMusic": "mus_encounter_cool",
+              "speech": {
+                "before": [
+                  7682,
+                  3076,
+                  65535,
+                  2561,
+                  3076,
+                  65535
+                ],
+                "win": [
+                  3101,
+                  3072,
+                  65535,
+                  7682,
+                  3076,
+                  3130
+                ],
+                "lose": [
+                  7682,
+                  3076,
+                  65535,
+                  3082,
+                  3076,
+                  65535
+                ],
+                "after": [
+                  7682,
+                  3076,
+                  65535,
+                  2601,
+                  4622,
+                  3076
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "sunflora",
+                  "heldItemId": "persim_berry",
+                  "moves": [
+                    "petal_dance",
+                    "grass_whistle",
+                    "light_screen",
+                    "sunny_day"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 155,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 100
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "SUNFLORA"
+                },
+                {
+                  "speciesId": "tangela",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "giga_drain",
+                    "sleep_powder",
+                    "amnesia",
+                    "sunny_day"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 255
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 145,
+                  "nickname": "TANGELA"
+                },
+                {
+                  "speciesId": "venusaur",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "solar_beam",
+                    "earthquake",
+                    "synthesis",
+                    "sunny_day"
+                  ],
+                  "evs": {
+                    "hp": 100,
+                    "attack": 110,
+                    "defense": 100,
+                    "speed": 0,
+                    "spAttack": 100,
+                    "spDefense": 100
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 31,
+                  "nickname": "VENUSAUR"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_UNIQUE_1F_2",
+              "trainerClass": "KINDLER",
+              "name": "BERNARD",
+              "gender": "male",
+              "sprite": "trainers/kindler.png",
+              "encounterMusic": "mus_encounter_hiker",
+              "speech": {
+                "before": [
+                  2561,
+                  4117,
+                  1585,
+                  7695,
+                  5120,
+                  1576
+                ],
+                "win": [
+                  4155,
+                  2561,
+                  1045,
+                  2562,
+                  7699,
+                  3075
+                ],
+                "lose": [
+                  3113,
+                  3072,
+                  2566,
+                  4128,
+                  4656,
+                  2613
+                ],
+                "after": [
+                  2565,
+                  10269,
+                  3616,
+                  1056,
+                  5150,
+                  3076
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "magcargo",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "heat_wave",
+                    "rock_slide",
+                    "protect",
+                    "sunny_day"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 255
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 147,
+                  "nickname": "MAGCARGO"
+                },
+                {
+                  "speciesId": "rapidash",
+                  "heldItemId": "kings_rock",
+                  "moves": [
+                    "fire_blast",
+                    "bounce",
+                    "quick_attack",
+                    "sunny_day"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 15,
+                  "nickname": "RAPIDASH"
+                },
+                {
+                  "speciesId": "moltres",
+                  "heldItemId": "bright_powder",
+                  "moves": [
+                    "sky_attack",
+                    "aerial_ace",
+                    "roar",
+                    "sunny_day"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "MOLTRES"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 51,
+          "trainerNum2": 52,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_UNIQUE_2F_1",
+              "trainerClass": "RUIN MANIAC",
+              "name": "ABRAHAM",
+              "gender": "male",
+              "sprite": "trainers/ruin_maniac.png",
+              "encounterMusic": "mus_encounter_hiker",
+              "speech": {
+                "before": [
+                  2561,
+                  4154,
+                  7695,
+                  526,
+                  3597,
+                  5180
+                ],
+                "win": [
+                  7714,
+                  4128,
+                  4672,
+                  526,
+                  4137,
+                  4107
+                ],
+                "lose": [
+                  2561,
+                  7718,
+                  4128,
+                  1598,
+                  4144,
+                  7186
+                ],
+                "after": [
+                  2561,
+                  4662,
+                  4128,
+                  9331,
+                  4148,
+                  2562
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "smeargle",
+                  "heldItemId": "scope_lens",
+                  "moves": [
+                    "earthquake",
+                    "shadow_ball",
+                    "aerial_ace",
+                    "imprison"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 6,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 138,
+                  "nickname": "SMEARGLE"
+                },
+                {
+                  "speciesId": "smeargle",
+                  "heldItemId": "chesto_berry",
+                  "moves": [
+                    "rest",
+                    "thunder_wave",
+                    "flamethrower",
+                    "imprison"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 6,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 135,
+                  "nickname": "SMEARGLE"
+                },
+                {
+                  "speciesId": "smeargle",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "teeter_dance",
+                    "lock_on",
+                    "sheer_cold",
+                    "explosion"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 6,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 13,
+                  "nickname": "SMEARGLE"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_UNIQUE_2F_2",
+              "trainerClass": "TUBER",
+              "name": "LUC",
+              "gender": "male",
+              "sprite": "trainers/tuber_m.png",
+              "encounterMusic": "mus_encounter_male",
+              "speech": {
+                "before": [
+                  2561,
+                  4126,
+                  4128,
+                  1045,
+                  4666,
+                  1598
+                ],
+                "win": [
+                  2600,
+                  4666,
+                  1598,
+                  4107,
+                  1045,
+                  4108
+                ],
+                "lose": [
+                  4156,
+                  2562,
+                  4665,
+                  2600,
+                  1598,
+                  3075
+                ],
+                "after": [
+                  2601,
+                  1042,
+                  3594,
+                  3625,
+                  1593,
+                  3076
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "cubone",
+                  "heldItemId": "thick_club",
+                  "moves": [
+                    "bonemerang"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 6,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 252
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 1,
+                  "personality": 22,
+                  "nickname": "CUBONE"
+                },
+                {
+                  "speciesId": "beedrill",
+                  "heldItemId": "shell_bell",
+                  "moves": [
+                    "twineedle"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 0,
+                  "personality": 138,
+                  "nickname": "BEEDRILL"
+                },
+                {
+                  "speciesId": "raticate",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "super_fang"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 6,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 5,
+                    "attack": 5,
+                    "defense": 5,
+                    "speed": 5,
+                    "spAttack": 5,
+                    "spDefense": 5
+                  },
+                  "abilityNum": 1,
+                  "personality": 13,
+                  "nickname": "RATICATE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 53,
+          "trainerNum2": 54,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_UNIQUE_3F_1",
+              "trainerClass": "YOUNGSTER",
+              "name": "BREYDEN",
+              "gender": "male",
+              "sprite": "trainers/youngster.png",
+              "encounterMusic": "mus_encounter_male",
+              "speech": {
+                "before": [
+                  2561,
+                  4645,
+                  4139,
+                  2600,
+                  526,
+                  3602
+                ],
+                "win": [
+                  2600,
+                  526,
+                  4118,
+                  4120,
+                  4137,
+                  4138
+                ],
+                "lose": [
+                  2609,
+                  4130,
+                  4154,
+                  2621,
+                  7174,
+                  1542
+                ],
+                "after": [
+                  2561,
+                  4154,
+                  3597,
+                  7201,
+                  526,
+                  5180
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "charmeleon",
+                  "heldItemId": "charcoal",
+                  "moves": [
+                    "fire_spin",
+                    "dragon_rage",
+                    "flamethrower",
+                    "slash"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 6,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 25,
+                    "attack": 25,
+                    "defense": 25,
+                    "speed": 25,
+                    "spAttack": 25,
+                    "spDefense": 25
+                  },
+                  "abilityNum": 0,
+                  "personality": 50,
+                  "nickname": "CHARMELEON"
+                },
+                {
+                  "speciesId": "wartortle",
+                  "heldItemId": "mystic_water",
+                  "moves": [
+                    "hydro_pump",
+                    "skull_bash",
+                    "rain_dance",
+                    "protect"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 25,
+                    "attack": 25,
+                    "defense": 25,
+                    "speed": 25,
+                    "spAttack": 25,
+                    "spDefense": 25
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "WARTORTLE"
+                },
+                {
+                  "speciesId": "ivysaur",
+                  "heldItemId": "miracle_seed",
+                  "moves": [
+                    "solar_beam",
+                    "synthesis",
+                    "growth",
+                    "sweet_scent"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 6,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 25,
+                    "attack": 25,
+                    "defense": 25,
+                    "speed": 25,
+                    "spAttack": 25,
+                    "spDefense": 25
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "IVYSAUR"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_UNIQUE_3F_2",
+              "trainerClass": "TUBER",
+              "name": "ANIYA",
+              "gender": "female",
+              "sprite": "trainers/tuber_f.png",
+              "encounterMusic": "mus_encounter_girl",
+              "speech": {
+                "before": [
+                  2604,
+                  4618,
+                  2580,
+                  3603,
+                  526,
+                  520
+                ],
+                "win": [
+                  2601,
+                  4130,
+                  10250,
+                  4150,
+                  7695,
+                  3072
+                ],
+                "lose": [
+                  3101,
+                  3594,
+                  3076,
+                  7717,
+                  7717,
+                  3074
+                ],
+                "after": [
+                  2566,
+                  5130,
+                  3075,
+                  4119,
+                  1581,
+                  3072
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "cleffa",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "mega_kick",
+                    "sweet_kiss",
+                    "sing",
+                    "metronome"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "CLEFFA"
+                },
+                {
+                  "speciesId": "wynaut",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "encore",
+                    "counter",
+                    "mirror_coat",
+                    "destiny_bond"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 130
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 132,
+                  "nickname": "WYNAUT"
+                },
+                {
+                  "speciesId": "magby",
+                  "heldItemId": "scope_lens",
+                  "moves": [
+                    "fire_blast",
+                    "confuse_ray",
+                    "thunder_punch",
+                    "barrier"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "MAGBY"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 56,
+          "trainerNum2": 55,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_UNIQUE_4F_1",
+              "trainerClass": "BIRD KEEPER",
+              "name": "DANE",
+              "gender": "male",
+              "sprite": "trainers/bird_keeper.png",
+              "encounterMusic": "mus_encounter_cool",
+              "speech": {
+                "before": [
+                  2561,
+                  4618,
+                  2600,
+                  526,
+                  4140,
+                  6708
+                ],
+                "win": [
+                  2609,
+                  4672,
+                  4143,
+                  6684,
+                  3605,
+                  1576
+                ],
+                "lose": [
+                  3082,
+                  3072,
+                  2600,
+                  4666,
+                  526,
+                  3072
+                ],
+                "after": [
+                  4141,
+                  4140,
+                  7186,
+                  6708,
+                  2561,
+                  1537
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "sudowoodo",
+                  "heldItemId": "sitrus_berry",
+                  "moves": [
+                    "rock_slide",
+                    "block",
+                    "toxic",
+                    "explosion"
+                  ],
+                  "evs": {
+                    "hp": 100,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 155
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 128,
+                  "nickname": "SUDOWOODO"
+                },
+                {
+                  "speciesId": "slowking",
+                  "heldItemId": "scope_lens",
+                  "moves": [
+                    "surf",
+                    "psychic",
+                    "blizzard",
+                    "disable"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 255,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 140,
+                  "nickname": "SLOWKING"
+                },
+                {
+                  "speciesId": "entei",
+                  "heldItemId": "petaya_berry",
+                  "moves": [
+                    "flamethrower",
+                    "calm_mind",
+                    "fire_spin",
+                    "roar"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "ENTEI"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_UNIQUE_4F_2",
+              "trainerClass": "TRIATHLETE",
+              "name": "STEPHANIE",
+              "gender": "female",
+              "sprite": "trainers/swimming_triathlete_f.png",
+              "encounterMusic": "mus_encounter_male",
+              "speech": {
+                "before": [
+                  7695,
+                  4107,
+                  3599,
+                  2562,
+                  1542,
+                  3072
+                ],
+                "win": [
+                  4120,
+                  2562,
+                  4675,
+                  3599,
+                  7194,
+                  3075
+                ],
+                "lose": [
+                  2049,
+                  3613,
+                  3599,
+                  2562,
+                  4120,
+                  4137
+                ],
+                "after": [
+                  2562,
+                  4671,
+                  2580,
+                  5125,
+                  4139,
+                  2562
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "houndoom",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "flamethrower",
+                    "crunch",
+                    "roar",
+                    "will_o_wisp"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 1,
+                  "personality": 15,
+                  "nickname": "HOUNDOOM"
+                },
+                {
+                  "speciesId": "stantler",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "confuse_ray",
+                    "swagger",
+                    "psych_up",
+                    "take_down"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "STANTLER"
+                },
+                {
+                  "speciesId": "articuno",
+                  "heldItemId": "never_melt_ice",
+                  "moves": [
+                    "blizzard",
+                    "sheer_cold",
+                    "mist",
+                    "aerial_ace"
+                  ],
+                  "evs": {
+                    "hp": 255,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 15,
+                    "attack": 15,
+                    "defense": 15,
+                    "speed": 15,
+                    "spAttack": 15,
+                    "spDefense": 15
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "ARTICUNO"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "EXPERT",
+      "numTrainers": 8,
+      "numFloors": 4,
+      "floors": [
+        {
+          "trainerNum1": 57,
+          "trainerNum2": 58,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_EXPERT_1F_1",
+              "trainerClass": "COOLTRAINER",
+              "name": "ALFRED",
+              "gender": "male",
+              "sprite": "trainers/cooltrainer_m.png",
+              "encounterMusic": "mus_encounter_cool",
+              "speech": {
+                "before": [
+                  2621,
+                  4118,
+                  5703,
+                  4140,
+                  3641,
+                  1074
+                ],
+                "win": [
+                  2621,
+                  4155,
+                  4145,
+                  4162,
+                  3128,
+                  3072
+                ],
+                "lose": [
+                  2624,
+                  1558,
+                  4115,
+                  3641,
+                  5125,
+                  3076
+                ],
+                "after": [
+                  2621,
+                  5135,
+                  4143,
+                  6159,
+                  3602,
+                  3638
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "snorlax",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "mega_kick",
+                    "shadow_ball",
+                    "brick_break",
+                    "earthquake"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 252,
+                    "defense": 252,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 53,
+                  "nickname": "SNORLAX"
+                },
+                {
+                  "speciesId": "miltank",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "double_edge",
+                    "shadow_ball",
+                    "attract",
+                    "milk_drink"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "MILTANK"
+                },
+                {
+                  "speciesId": "ursaring",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "double_edge",
+                    "crunch",
+                    "brick_break",
+                    "aerial_ace"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 6,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 127,
+                  "nickname": "URSARING"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_EXPERT_1F_2",
+              "trainerClass": "PSYCHIC",
+              "name": "EDIE",
+              "gender": "female",
+              "sprite": "trainers/psychic_f.png",
+              "encounterMusic": "mus_encounter_intense",
+              "speech": {
+                "before": [
+                  2621,
+                  4097,
+                  4139,
+                  3641,
+                  523,
+                  1567
+                ],
+                "win": [
+                  2600,
+                  1558,
+                  5689,
+                  4143,
+                  5145,
+                  3072
+                ],
+                "lose": [
+                  2077,
+                  2077,
+                  3076,
+                  7700,
+                  4116,
+                  4120
+                ],
+                "after": [
+                  4131,
+                  4657,
+                  4102,
+                  4128,
+                  523,
+                  6150
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "gengar",
+                  "heldItemId": "lum_berry",
+                  "moves": [
+                    "psychic",
+                    "thunderbolt",
+                    "fire_punch",
+                    "ice_punch"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "GENGAR"
+                },
+                {
+                  "speciesId": "gardevoir",
+                  "heldItemId": "salac_berry",
+                  "moves": [
+                    "psychic",
+                    "thunderbolt",
+                    "magical_leaf",
+                    "destiny_bond"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "GARDEVOIR"
+                },
+                {
+                  "speciesId": "alakazam",
+                  "heldItemId": "lum_berry",
+                  "moves": [
+                    "psychic",
+                    "recover",
+                    "thunder_wave",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 15,
+                  "nickname": "ALAKAZAM"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 59,
+          "trainerNum2": 60,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_EXPERT_2F_1",
+              "trainerClass": "COOLTRAINER",
+              "name": "RODERICK",
+              "gender": "male",
+              "sprite": "trainers/cooltrainer_m.png",
+              "encounterMusic": "mus_encounter_cool",
+              "speech": {
+                "before": [
+                  2561,
+                  4118,
+                  1542,
+                  4158,
+                  4128,
+                  9799
+                ],
+                "win": [
+                  2609,
+                  3606,
+                  5169,
+                  7700,
+                  2561,
+                  1542
+                ],
+                "lose": [
+                  10254,
+                  5124,
+                  2580,
+                  3593,
+                  5160,
+                  3076
+                ],
+                "after": [
+                  2562,
+                  4126,
+                  4128,
+                  5125,
+                  6164,
+                  3075
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "swellow",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "aerial_ace",
+                    "agility",
+                    "facade",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "SWELLOW"
+                },
+                {
+                  "speciesId": "machamp",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "low_kick",
+                    "rock_slide",
+                    "facade",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "MACHAMP"
+                },
+                {
+                  "speciesId": "ursaring",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "protect",
+                    "rock_slide",
+                    "facade",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 252,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "URSARING"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_EXPERT_2F_2",
+              "trainerClass": "COOLTRAINER",
+              "name": "ALICIA",
+              "gender": "female",
+              "sprite": "trainers/cooltrainer_f.png",
+              "encounterMusic": "mus_encounter_cool",
+              "speech": {
+                "before": [
+                  2561,
+                  4119,
+                  5135,
+                  4128,
+                  9799,
+                  3072
+                ],
+                "win": [
+                  2059,
+                  3072,
+                  4153,
+                  4654,
+                  4139,
+                  2562
+                ],
+                "lose": [
+                  7714,
+                  4129,
+                  3093,
+                  9891,
+                  7705,
+                  3072
+                ],
+                "after": [
+                  2561,
+                  4118,
+                  4102,
+                  2565,
+                  526,
+                  6164
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "dusclops",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "pursuit",
+                    "protect",
+                    "attract",
+                    "will_o_wisp"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 252,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 130,
+                  "nickname": "DUSCLOPS"
+                },
+                {
+                  "speciesId": "ninetales",
+                  "heldItemId": "white_herb",
+                  "moves": [
+                    "overheat",
+                    "confuse_ray",
+                    "will_o_wisp",
+                    "attract"
+                  ],
+                  "evs": {
+                    "hp": 6,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 252,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 210,
+                  "nickname": "NINETALES"
+                },
+                {
+                  "speciesId": "banette",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "shadow_ball",
+                    "feint_attack",
+                    "attract",
+                    "will_o_wisp"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 252,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 6
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 133,
+                  "nickname": "BANETTE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 61,
+          "trainerNum2": 62,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_EXPERT_3F_1",
+              "trainerClass": "EXPERT",
+              "name": "TERRENCE",
+              "gender": "male",
+              "sprite": "trainers/expert_m.png",
+              "encounterMusic": "mus_encounter_intense",
+              "speech": {
+                "before": [
+                  3123,
+                  7695,
+                  1560,
+                  4107,
+                  4139,
+                  2562
+                ],
+                "win": [
+                  3123,
+                  4155,
+                  2562,
+                  4665,
+                  7700,
+                  3075
+                ],
+                "lose": [
+                  3123,
+                  2601,
+                  4133,
+                  2059,
+                  65535,
+                  65535
+                ],
+                "after": [
+                  4107,
+                  2565,
+                  2576,
+                  1568,
+                  3075,
+                  65535
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "wobbuffet",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "mirror_coat",
+                    "counter",
+                    "safeguard",
+                    "encore"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 130
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 148,
+                  "nickname": "WOBBUFFET"
+                },
+                {
+                  "speciesId": "exploud",
+                  "heldItemId": "chesto_berry",
+                  "moves": [
+                    "hyper_voice",
+                    "counter",
+                    "rest",
+                    "rock_slide"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 130
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 133,
+                  "nickname": "EXPLOUD"
+                },
+                {
+                  "speciesId": "crobat",
+                  "heldItemId": "kings_rock",
+                  "moves": [
+                    "mean_look",
+                    "confuse_ray",
+                    "aerial_ace",
+                    "toxic"
+                  ],
+                  "evs": {
+                    "hp": 250,
+                    "attack": 0,
+                    "defense": 130,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 130
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 0,
+                  "nickname": "CROBAT"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_EXPERT_3F_2",
+              "trainerClass": "EXPERT",
+              "name": "CARLOTTA",
+              "gender": "female",
+              "sprite": "trainers/expert_f.png",
+              "encounterMusic": "mus_encounter_intense",
+              "speech": {
+                "before": [
+                  3123,
+                  2561,
+                  4096,
+                  1542,
+                  4139,
+                  2562
+                ],
+                "win": [
+                  3123,
+                  2621,
+                  4126,
+                  4128,
+                  6177,
+                  7184
+                ],
+                "lose": [
+                  3123,
+                  2601,
+                  2059,
+                  4143,
+                  4635,
+                  2562
+                ],
+                "after": [
+                  4107,
+                  2565,
+                  2569,
+                  1045,
+                  3075,
+                  65535
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "dewgong",
+                  "heldItemId": "chesto_berry",
+                  "moves": [
+                    "ice_beam",
+                    "signal_beam",
+                    "rest",
+                    "perish_song"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 252,
+                    "spAttack": 6,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 20,
+                  "nickname": "DEWGONG"
+                },
+                {
+                  "speciesId": "politoed",
+                  "heldItemId": "bright_powder",
+                  "moves": [
+                    "hydro_pump",
+                    "blizzard",
+                    "mind_reader",
+                    "perish_song"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 6,
+                    "spDefense": 252
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 1,
+                  "personality": 20,
+                  "nickname": "POLITOED"
+                },
+                {
+                  "speciesId": "marowak",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "perish_song",
+                    "earthquake",
+                    "counter",
+                    "protect"
+                  ],
+                  "evs": {
+                    "hp": 252,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 6,
+                    "spAttack": 0,
+                    "spDefense": 252
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 1,
+                  "personality": 23,
+                  "nickname": "MAROWAK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trainerNum1": 63,
+          "trainerNum2": 64,
+          "trainers": [
+            {
+              "id": "TRAINER_HILL_EXPERT_4F_1",
+              "trainerClass": "POKéMON RANGER",
+              "name": "NORA",
+              "gender": "female",
+              "sprite": "trainers/pokemon_ranger_f.png",
+              "encounterMusic": "mus_encounter_cool",
+              "speech": {
+                "before": [
+                  3082,
+                  7695,
+                  4107,
+                  4133,
+                  8207,
+                  3072
+                ],
+                "win": [
+                  3082,
+                  2601,
+                  4133,
+                  4613,
+                  2561,
+                  1543
+                ],
+                "lose": [
+                  3082,
+                  2601,
+                  4133,
+                  4622,
+                  2561,
+                  1584
+                ],
+                "after": [
+                  3082,
+                  3072,
+                  65535,
+                  1537,
+                  7710,
+                  3072
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "forretress",
+                  "heldItemId": "quick_claw",
+                  "moves": [
+                    "explosion",
+                    "earthquake",
+                    "attract",
+                    "spikes"
+                  ],
+                  "evs": {
+                    "hp": 110,
+                    "attack": 200,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 200
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "FORRETRESS"
+                },
+                {
+                  "speciesId": "electrode",
+                  "heldItemId": "salac_berry",
+                  "moves": [
+                    "explosion",
+                    "thunderbolt",
+                    "swift",
+                    "light_screen"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 1,
+                  "personality": 12,
+                  "nickname": "ELECTRODE"
+                },
+                {
+                  "speciesId": "exeggutor",
+                  "heldItemId": "shell_bell",
+                  "moves": [
+                    "explosion",
+                    "hypnosis",
+                    "psychic",
+                    "solar_beam"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 255,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 127,
+                  "nickname": "EXEGGUTOR"
+                }
+              ]
+            },
+            {
+              "id": "TRAINER_HILL_EXPERT_4F_2",
+              "trainerClass": "POKéMON RANGER",
+              "name": "GAV",
+              "gender": "male",
+              "sprite": "trainers/pokemon_ranger_m.png",
+              "encounterMusic": "mus_encounter_cool",
+              "speech": {
+                "before": [
+                  3134,
+                  2562,
+                  4117,
+                  7193,
+                  2580,
+                  3072
+                ],
+                "win": [
+                  3132,
+                  3072,
+                  65535,
+                  2601,
+                  8215,
+                  1045
+                ],
+                "lose": [
+                  2601,
+                  4130,
+                  1045,
+                  4150,
+                  4138,
+                  3072
+                ],
+                "after": [
+                  3119,
+                  7705,
+                  4129,
+                  8215,
+                  1576,
+                  3072
+                ]
+              },
+              "mons": [
+                {
+                  "speciesId": "gengar",
+                  "heldItemId": "salac_berry",
+                  "moves": [
+                    "explosion",
+                    "mean_look",
+                    "shadow_ball",
+                    "confuse_ray"
+                  ],
+                  "evs": {
+                    "hp": 0,
+                    "attack": 255,
+                    "defense": 0,
+                    "speed": 255,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 3,
+                  "nickname": "GENGAR"
+                },
+                {
+                  "speciesId": "dusclops",
+                  "heldItemId": "leftovers",
+                  "moves": [
+                    "mean_look",
+                    "confuse_ray",
+                    "will_o_wisp",
+                    "shadow_ball"
+                  ],
+                  "evs": {
+                    "hp": 110,
+                    "attack": 0,
+                    "defense": 200,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 200
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 20,
+                  "nickname": "DUSCLOPS"
+                },
+                {
+                  "speciesId": "misdreavus",
+                  "heldItemId": "focus_band",
+                  "moves": [
+                    "mean_look",
+                    "confuse_ray",
+                    "perish_song",
+                    "shadow_ball"
+                  ],
+                  "evs": {
+                    "hp": 180,
+                    "attack": 0,
+                    "defense": 180,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 150
+                  },
+                  "ivs": {
+                    "hp": 0,
+                    "attack": 0,
+                    "defense": 0,
+                    "speed": 0,
+                    "spAttack": 0,
+                    "spDefense": 0
+                  },
+                  "abilityNum": 0,
+                  "personality": 133,
+                  "nickname": "MISDREAVUS"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "recordsWindow": "trainer_hill/records_window.png",
+  "prizeListSets": [
+    [
+      [
+        "rare_candy",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "luxury_ball",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "max_revive",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "max_ether",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "elixir",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_roar",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_sludge_bomb",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_toxic",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_sunny_day",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_earthquake",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ]
+    ],
+    [
+      [
+        "rare_candy",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "luxury_ball",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "max_revive",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "max_ether",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "elixir",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_brick_break",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_torment",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_skill_swap",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_giga_drain",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ],
+      [
+        "tm_attract",
+        "ether",
+        "max_potion",
+        "revive",
+        "fluffy_tail",
+        "great_ball"
+      ]
+    ]
+  ],
+  "maxTime": 215999
+}

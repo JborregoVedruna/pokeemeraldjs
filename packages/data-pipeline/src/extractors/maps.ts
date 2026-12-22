@@ -8,6 +8,7 @@ import { writeBinary, writeJson } from '../lib/io';
 import { constToId } from '../lib/names';
 import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset } from '../lib/tileset';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
+import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 
 const allMapScriptsCache = new Map<string, string>();
 /** Todos los scripts.inc de data/maps juntos (para las etiquetas que están en el fichero de otro mapa). */
@@ -113,9 +114,9 @@ export const mapsExtractor: Extractor = {
     };
 
     /** Celdas de un layout (map.bin) con el tileset compuesto: colisión, comportamiento, metatile y capas. */
-    const readGrid = (layout: RawLayout) => {
+    const readGrid = (layout: RawLayout, override?: Buffer) => {
       const tileset = composedFor(layout).tileset;
-      const blocks = readFileSync(join(root, layout.blockdata_filepath));
+      const blocks = override ?? readFileSync(join(root, layout.blockdata_filepath));
         const tiles: MapTile[] = [];
         const metatileIds: number[] = [];
         const below: number[] = [];
@@ -139,6 +140,11 @@ export const mapsExtractor: Extractor = {
 
         return { tiles, metatileIds, below, above, cutGrass };
     };
+
+    // La Colina Entrenador (trainer_hill.h): los pisos de cada modo de reto y sus entrenadores.
+    const hillModes = readTrainerHill(source);
+    const facilityClasses = readFacilityClasses(source);
+    const HILL_DIRS: Record<string, Direction> = { DIR_SOUTH: 'down', DIR_NORTH: 'up', DIR_WEST: 'left', DIR_EAST: 'right' };
 
     for (const name of INITIAL_SCOPE.maps) {
       const raw = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
@@ -295,6 +301,49 @@ export const mapsExtractor: Extractor = {
           ...(g.cutGrass.length > 0 ? { cutGrass: g.cutGrass } : {}),
           tiledAsset: `maps/${name}__${constToId(layoutId, 'LAYOUT_')}.tmj`,
         };
+      }
+
+      // GenerateTrainerHillFloorLayout + LoadTrainerHillObjectEventTemplates: en los pisos de la Colina, una variante
+      // por modo (HILL_<MODO>) con las cinco primeras filas del layout y los 16×16 del piso (metatile + 512, colisión
+      // de su bit, elevación 3) y los dos entrenadores (en y + 5, mirando a su lado y con su alcance).
+      const hillFloor = /^LAYOUT_TRAINER_HILL_(\d)F$/.exec(raw.layout);
+      if (hillFloor) {
+        const floorIndex = Number(hillFloor[1]) - 1;
+        const base = readFileSync(join(root, layout.blockdata_filepath));
+        for (const mode of hillModes) {
+          const floor = mode.floors[floorIndex];
+          if (!floor) continue;
+          const metatileBin = readFileSync(join(root, floor.metatileFile));
+          const collisionBin = readFileSync(join(root, floor.collisionFile));
+          const blocks = Buffer.from(base);
+          for (let y = 0; y < 16; y++) {
+            const row = collisionBin.readUInt16LE(y * 2);
+            for (let x = 0; x < 16; x++) {
+              const metatile = (metatileBin[y * 16 + x] ?? 0) + NUM_METATILES_IN_PRIMARY;
+              const impassable = (row >> (15 - x)) & 1;
+              blocks.writeUInt16LE(metatile | (impassable << 10) | (3 << 12), ((y + 5) * layout.width + x) * 2);
+            }
+          }
+          const key = `HILL_${mode.mode}`;
+          const g = readGrid(layout, blocks);
+          variantGrids.set(key, { layout, below: g.below, above: g.above });
+          const trainerEvents: MapEvent[] = floor.trainers.map((t, i) => ({
+            kind: 'trainer',
+            localId: i + 1,
+            at: { x: floor.trainerCoords[i]?.x ?? 0, y: (floor.trainerCoords[i]?.y ?? 0) + 5 },
+            graphicsId: facilityClasses.get(t.facilityClass)?.gfx ?? 'boy_1',
+            facing: HILL_DIRS[floor.trainerDirections[i] ?? ''] ?? 'down',
+            scriptId: 'TrainerHill_EventScript_TrainerBattle',
+            trainerId: hillTrainerId(mode.mode, floorIndex, i),
+            sightRange: floor.trainerRanges[i] ?? 0,
+          }));
+          layoutVariants[key] = {
+            tiles: g.tiles,
+            metatileIds: g.metatileIds,
+            tiledAsset: `maps/${name}__hill_${mode.mode.toLowerCase()}.tmj`,
+            events: trainerEvents,
+          };
+        }
       }
 
       const tables = encounterTables(encounters, raw.id);

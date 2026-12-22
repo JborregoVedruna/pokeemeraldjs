@@ -409,6 +409,32 @@ export interface GameConfig {
     readonly keepMaps: readonly string[];
     readonly endScript: string;
   };
+  /**
+   * La Colina Entrenador (trainer_hill.c): la variable del reto, sus mapas (los pisos en orden, la entrada y la
+   * azotea), el script de combate de sus entrenadores, la IA y música de sus combates, los TRAINER_HILL_FUNC_* de
+   * CallTrainerHillFunction, los TRAINER_HILL_PLAYER_STATUS_*, el modo experto (su premio va una lista más allá) y
+   * los textos del tablón de tiempos.
+   */
+  readonly trainerHill?: {
+    readonly activeVar: string;
+    readonly floorMaps: readonly string[];
+    readonly entranceMap: string;
+    readonly roofMap: string;
+    readonly battleScript: string;
+    readonly gameClearFlag: string;
+    readonly aiFlags: readonly import('../trainer/Trainer').TrainerAiFlag[];
+    readonly battleMusic: string;
+    readonly expertMode: number;
+    readonly statusLost: number;
+    readonly statusNormal: number;
+    readonly functions: Readonly<Record<
+      'start' | 'getOwnerState' | 'givePrize' | 'checkFinalTime' | 'resumeTimer' | 'setLost' | 'getChallengeStatus'
+      | 'getChallengeTime' | 'getAllFloorsUsed' | 'getInEreaderMode' | 'inChallenge' | 'postBattleText'
+      | 'setAllTrainerFlags' | 'getGameSaved' | 'setGameSaved' | 'clearGameSaved' | 'getWon' | 'setMode', number>>;
+    readonly records: { readonly title: string; readonly cleared: string; readonly time: string; readonly modes: readonly string[] };
+  };
+  /** frontier_get (GetFrontierData): el valor de FRONTIER_DATA_BATTLE_OUTCOME. */
+  readonly frontier?: { readonly battleOutcomeData: number };
   /** Pokémon errantes (roamer.c). */
   readonly roamers?: import('../world/Roamer').RoamersConfig;
   /**

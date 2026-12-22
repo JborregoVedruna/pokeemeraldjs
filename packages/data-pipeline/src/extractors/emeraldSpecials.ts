@@ -57,6 +57,11 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   InitRoamer: 'roamer.init',
   CreateAbnormalWeatherEvent: 'abnormal_weather.create',
   GetAbnormalWeatherMapNameAndType: 'abnormal_weather.map_name_type',
+  CallTrainerHillFunction: 'trainer_hill.call',
+  ShowTrainerHillRecords: 'trainer_hill.records',
+  // callnative FacilityTrainerBattle (facilitytrainerbattle FACILITY_BATTLE_TRAINER_HILL).
+  FacilityTrainerBattle: 'trainer_hill.battle',
+  SaveGame: 'save.game',
   InterviewBefore: 'tv.interview_before',
   EnterSafariMode: 'safari.enter',
   ExitSafariMode: 'safari.exit',

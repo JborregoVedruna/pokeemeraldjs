@@ -35,6 +35,7 @@ import type { SaveData, SaveSlotSummary } from './ports/driven/ISaveStoragePort'
 import type { PlayerStateData } from '../domain/player/PlayerState';
 import { SaveGameUseCase } from './use-cases/SaveGameUseCase';
 import { RoamerService } from './world/RoamerService';
+import { TrainerHillService } from './trainerhill/TrainerHillService';
 import { UpdateWorldUseCase } from './use-cases/UpdateWorldUseCase';
 import { StartTrainerBattleUseCase } from './use-cases/StartTrainerBattleUseCase';
 import { StartWildBattleUseCase } from './use-cases/StartWildBattleUseCase';
@@ -123,6 +124,12 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const roamers = new RoamerService(session, ports.data, ports.random, services.pokemonFactory);
   scripts.roamers = roamers;
   ports.events.subscribe('map.changed', (e) => void roamers.onMapChanged(String(e.to), e.via));
+  // La Colina Entrenador: su reloj corre con el tiempo de juego.
+  scripts.trainerHill = new TrainerHillService(session, ports.data, () => {
+    const base = session.player?.data.playTimeMs ?? 0;
+    return session.playClockStartedAt === null ? base : base + Math.max(0, ports.clock.now() - session.playClockStartedAt);
+  });
+  scripts.saveToSlot = async (slot) => (await saveGame.execute(slot)).ok;
   scripts.saveGame = async () => {
     if (session.saveSlot) await saveGame.execute(session.saveSlot);
   };

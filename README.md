@@ -1176,9 +1176,10 @@ pruebas y documentación.
   pasos y el ojo de buey con el barco; probado, partida `22k-ss-tidal`), el diploma de la Pokédex (Hoenn o nacional; partida `22j-diploma`) y Latios o
   Latias errantes (cambian de ruta, salen en la hierba de su ruta, huyen, guardan sus PS y se ven en el mapa de zonas de
   la Pokédex) y el tiempo anormal (el Instituto Meteorológico avisa, la sequía o el aguacero en su ruta y la entrada a
-  las cuevas Terra o Marina; partidas `22l` y `22m`) y las revanchas de los líderes (partida `22n-roxanne-rematch`).
-  Probado todo en el navegador.
-- **Falta** (apuntado en CLAUDE.md): el resto de la tanda 4 y las tandas 5–7; las transiciones de entrada al combate (`battle_transition.c`)
+  las cuevas Terra o Marina; partidas `22l` y `22m`), las revanchas de los líderes (partida `22n-roxanne-rematch`), la
+  Casa Trampa (`22o`) y la Colina Entrenador: pisos generados por modo, entrenadores de instalación, reloj, premios,
+  tablón de tiempos y guardar desde el script (partidas `22p`–`22r`). Probado todo en el navegador.
+- **Falta** (apuntado en CLAUDE.md): las tandas 5–7; rendirse en los combates de instalación va a la FASE 23; las transiciones de entrada al combate (`battle_transition.c`)
   van a la FASE 26; las
   animaciones de frente de los Pokémon (`pokemon_animation.c`), que no hay en ninguna pantalla, van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
   Origen) van con el Regalo Misterioso (FASE MULTIJUGADOR).

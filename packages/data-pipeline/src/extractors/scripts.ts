@@ -69,6 +69,9 @@ export const scriptsExtractor: Extractor = {
 
     // Macros que se expanden aquí (las demás las entiende el motor como comandos).
     const macros = parseMacros(source.read('asm/macros/event.inc'), EXPANDED_MACROS);
+    // Las de la Colina Entrenador (asm/macros/trainer_hill.inc): setvar VAR_0x8004 + special CallTrainerHillFunction.
+    const hillMacros = source.read('asm/macros/trainer_hill.inc');
+    for (const [name, macro] of parseMacros(hillMacros, [...hillMacros.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? ''))) macros.set(name, macro);
 
     // 1) Leer todas las etiquetas de los mapas exportados y de los scripts/textos comunes.
     const files = [
@@ -126,6 +129,7 @@ export const scriptsExtractor: Extractor = {
         safari?: { scripts: Record<string, string> };
         cruise?: { reachedScript?: string };
         abnormalWeather?: { endScript?: string };
+        trainerHill?: { battleScript?: string };
         specials?: { continueAt?: Record<string, string> };
       } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
@@ -140,6 +144,7 @@ export const scriptsExtractor: Extractor = {
       // Los que lanza el motor desde C: la llegada del S.S. Tidal, la apertura de Regice y la vuelta al menú del PC.
       if (config.cruise?.reachedScript) roots.add(config.cruise.reachedScript);
       if (config.abnormalWeather?.endScript) roots.add(config.abnormalWeather.endScript);
+      if (config.trainerHill?.battleScript) roots.add(config.trainerHill.battleScript);
       for (const p of config.field?.lapPuzzles ?? []) roots.add(p.script);
       for (const label of Object.values(config.specials?.continueAt ?? {})) roots.add(label);
     }
@@ -357,7 +362,7 @@ const splitArgs = (rest: string): string[] => {
 const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabel>): ScriptArg => {
   if (/^-?(0x[0-9a-fA-F]+|\d+)$/.test(token)) return Number(token);
   if (labels.has(token)) return token;
-  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
+  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_(?!HILL_)|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
   // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
   const alias = defines.get(token);
   if (alias && /^VAR_\w+$/.test(alias)) return alias;
@@ -385,7 +390,7 @@ interface Macro {
 /** .macro nombre arg1:req, arg2=valor … .endm */
 const parseMacros = (text: string, names: readonly string[]): Map<string, Macro> => {
   const macros = new Map<string, Macro>();
-  for (const m of text.matchAll(/^\s*\.macro\s+(\w+)\s*([^\n]*)\n([\s\S]*?)^\s*\.endm/gm)) {
+  for (const m of text.matchAll(/^\s*\.macro\s+(\w+)[ \t]*([^\n]*)\n([\s\S]*?)^\s*\.endm/gm)) {
     const name = m[1] ?? '';
     if (!names.includes(name)) continue;
     const params = (m[2] ?? '').split(/[\s,]+/).filter(Boolean).map((p) => {

@@ -83,5 +83,8 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `22m-route114-terra` | Ruta 114 (norte) con la sequía, debajo de la entrada a la Cueva Terra (Groudon). | — |
 | `22n-roxanne-rematch` | Gimnasio de Rustboro tras terminar el juego, delante de Petra, que quiere revancha (combate doble). | — |
 | `22o-trick-house-8` | Puzle 8 de la Casa Trampa (suelo resbaladizo), en la entrada. | — |
+| `22p-trainer-hill` | Entrada de la Colina Entrenador tras terminar el juego, delante del mostrador (reto, pisos, tablón de tiempos). | — |
+| `22q-trainer-hill-1f` | Colina Entrenador, reto NORMAL en curso: 1F, junto al segundo entrenador (combate, perder y volver a la entrada). | — |
+| `22r-trainer-hill-roof` | Azotea de la Colina Entrenador con el reto NORMAL en 11:30, delante del dueño (premio y récord). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

@@ -3929,6 +3929,62 @@
       "threshold": 20
     }
   },
+  "trainerHill": {
+    "activeVar": "VAR_TRAINER_HILL_IS_ACTIVE",
+    "floorMaps": [
+      "TrainerHill_1F",
+      "TrainerHill_2F",
+      "TrainerHill_3F",
+      "TrainerHill_4F"
+    ],
+    "entranceMap": "TrainerHill_Entrance",
+    "roofMap": "TrainerHill_Roof",
+    "battleScript": "TrainerHill_EventScript_TrainerBattle",
+    "gameClearFlag": "FLAG_SYS_GAME_CLEAR",
+    "aiFlags": [
+      "check_bad_move",
+      "check_viability",
+      "try_to_faint"
+    ],
+    "battleMusic": "mus_vs_trainer",
+    "expertMode": 3,
+    "statusLost": 0,
+    "statusNormal": 2,
+    "functions": {
+      "start": 0,
+      "getOwnerState": 1,
+      "givePrize": 2,
+      "checkFinalTime": 3,
+      "resumeTimer": 4,
+      "setLost": 5,
+      "getChallengeStatus": 6,
+      "getChallengeTime": 7,
+      "getAllFloorsUsed": 8,
+      "getInEreaderMode": 9,
+      "inChallenge": 10,
+      "postBattleText": 11,
+      "setAllTrainerFlags": 12,
+      "getGameSaved": 13,
+      "setGameSaved": 14,
+      "clearGameSaved": 15,
+      "getWon": 16,
+      "setMode": 17
+    },
+    "records": {
+      "title": "gText_TimeBoard",
+      "cleared": "gText_TimeCleared",
+      "time": "gText_XMinYDotZSec",
+      "modes": [
+        "gText_NormalTagMatch",
+        "gText_VarietyTagMatch",
+        "gText_UniqueTagMatch",
+        "gText_ExpertTagMatch"
+      ]
+    }
+  },
+  "frontier": {
+    "battleOutcomeData": 5
+  },
   "abnormalWeather": {
     "maps": [
       "Route114",
@@ -5228,6 +5284,10 @@
       "InitRoamer": "roamer.init",
       "CreateAbnormalWeatherEvent": "abnormal_weather.create",
       "GetAbnormalWeatherMapNameAndType": "abnormal_weather.map_name_type",
+      "CallTrainerHillFunction": "trainer_hill.call",
+      "ShowTrainerHillRecords": "trainer_hill.records",
+      "FacilityTrainerBattle": "trainer_hill.battle",
+      "SaveGame": "save.game",
       "InterviewBefore": "tv.interview_before",
       "EnterSafariMode": "safari.enter",
       "ExitSafariMode": "safari.exit",

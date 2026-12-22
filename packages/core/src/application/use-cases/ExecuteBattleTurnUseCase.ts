@@ -212,6 +212,12 @@ export class ExecuteBattleTurnUseCase {
     const player = this.session.requirePlayer();
     const trainer = state.sides.opponent.trainer;
     const message = (key: string, params: Record<string, string | number>): DomainEvent => ({ type: 'battle.message', battleId: state.id, key, params });
+    // Combates de instalación (BattleScript_FrontierTrainerBattleWon): sin dinero al ganar ni al perder.
+    if (this.session.pendingTrainerBattle?.facility && state.kind === 'trainer') {
+      if (state.outcome?.kind !== 'win' || !trainer) return [];
+      const second = state.sides.opponent.trainerB ?? null;
+      return (second ? [trainer, second] : [trainer]).filter((t) => t.defeatText).map((t) => message('trainer_defeat_text', { trainer: t.name, text: t.defeatText ?? '' }));
+    }
     if (state.outcome?.kind === 'win' && state.kind === 'trainer' && trainer) {
       // GetTrainerMoneyToGive: 4 × nivel del último × dinero de la clase; ×2 en un combate doble de un solo
       // entrenador; con dos entrenadores, la suma de los dos.

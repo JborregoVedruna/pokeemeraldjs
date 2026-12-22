@@ -89,6 +89,8 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     closeBraille: () => renderer?.closeBraille?.() ?? Promise.resolve(),
     porthole: (v, s) => renderer?.porthole?.(v, s) ?? Promise.resolve(),
     showDiploma: (v) => renderer?.showDiploma?.(v) ?? Promise.resolve(),
+    showTrainerHillRecords: (v) => renderer?.showTrainerHillRecords?.(v) ?? Promise.resolve(),
+    saveGame: (write) => renderer?.saveGame?.(write) ?? Promise.resolve(false),
     // DoSoftReset: de vuelta al título (sin la partida de pruebas de ?save=).
     softReset: async () => {
       location.assign(location.pathname);
