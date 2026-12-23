@@ -37,6 +37,7 @@ import { SpeciesId, pokedexSpeciesId, type Species } from '../../domain/pokemon/
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { markCaught, pokedexRatingIndex, pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { ItemId, type Pocket } from '../../domain/items/Item';
+import { giveEventTicket } from '../../domain/items/EventTicket';
 import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
@@ -57,6 +58,9 @@ import { Collision, isSurfable } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam, type PlayerState } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
+import { countStepPuzzle, STEP_PUZZLE_RESULTS, touchStepPuzzle } from '../../domain/world/StepLimitPuzzle';
+import { HIDE_AND_SEEK_FOUND, hideAndSeekMove, nextHideAndSeekStep, type HideAndSeekConfig } from '../../domain/world/HideAndSeek';
+import type { TilePositionData } from '../../domain/world/TilePosition';
 import type { RoamerService } from '../world/RoamerService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
@@ -107,7 +111,7 @@ const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw
 const NICKNAME_LENGTH = 12;
 
 export interface StartScriptedBattle {
-  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean }): Promise<boolean>;
+  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean; readonly fateful?: boolean }): Promise<boolean>;
 }
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
@@ -575,6 +579,41 @@ export class ScriptRunner {
             this.screenFaded = false;
           }
         }
+        return run;
+      case 'event_ticket.give': {
+        const ticket = config.eventTickets?.[run.temps['VAR_0x8004'] ?? 0];
+        const item = ticket ? await this.repository.getItem(ItemId(ticket.item)).catch(() => null) : null;
+        if (!ticket || !item) return run;
+        const given = giveEventTicket(this.session.requirePlayer(), ticket, item);
+        this.session.player = given.player;
+        return (await this.engineReady()).setResult(run, ['given', 'already', 'no_room'].indexOf(given.result));
+      }
+      case 'puzzle.step_limit':
+        return silent ? run : this.touchRock(run);
+      case 'puzzle.step_limit_show': {
+        // SetDeoxysRockPalette: el color de su nivel al volver al mapa.
+        const player = this.session.requirePlayer();
+        const puzzle = config.field.stepPuzzles?.find((p) => p.mapId === String(player.mapId));
+        if (puzzle) await this.presenter.setObjectFrame?.(puzzle.localId, player.getVar(puzzle.levelVar));
+        return run;
+      }
+      case 'hide_and_seek.above_grass': {
+        // SetMewAboveGrass: se le ve por delante de la hierba; si sale ahora, la mueve y deja de esconderse.
+        const player = this.session.requirePlayer();
+        const game = config.field.hideAndSeek?.find((g) => g.mapId === String(player.mapId));
+        const state = game ? this.session.objects.get(game.localId) : undefined;
+        if (!game || !state) return run;
+        const emerging = (run.temps['VAR_0x8004'] ?? 0) === 0;
+        if (emerging) this.session.player = player.setVar(game.stepVar, HIDE_AND_SEEK_FOUND);
+        this.session.buriedObjects.delete(game.localId);
+        if (silent) return run;
+        await this.presenter.setObjectVisible(game.localId, true, { ...state.event, at: { x: state.x, y: state.y }, facing: state.facing });
+        // En el original, con el jugador debajo (DIR_NORTH) no pasa por delante de él.
+        await this.presenter.setObjectAboveGrass?.(game.localId, { emerging, front: !emerging || player.facing !== 'up' });
+        return run;
+      }
+      case 'hide_and_seek.clear_grass':
+        if (!silent) await this.presenter.clearEmergingGrass?.();
         return run;
       case 'thin_ice.restore': {
         const ice = config.field.thinIce;
@@ -1601,6 +1640,7 @@ export class ScriptRunner {
    * agujero, pone a 0 la variable de caída (y el script ON_FRAME del mapa hace caer).
    */
   async afterStep(previousBikeSpeed: number): Promise<void> {
+    await this.countMapSteps();
     // SafariZoneTakeStep: en la Zona Safari cada paso cuenta; al llegar a 0, "¡Se acabó el tiempo!".
     const safari = (await this.gameConfig()).safari;
     const walker = this.session.requirePlayer();
@@ -1722,6 +1762,84 @@ export class ScriptRunner {
       this.session.player = player.setVar(ice.stepVar, 0);
       change(ice.brokenMetatile, ice.breakSound);
     }
+  }
+
+  /** El puzle de la roca (`stepPuzzles`) y el escondite (`hideAndSeek`) del mapa cuentan cada paso. */
+  private async countMapSteps(): Promise<void> {
+    const field = (await this.gameConfig()).field;
+    const here = String(this.session.requirePlayer().mapId);
+    for (const puzzle of field.stepPuzzles ?? []) if (puzzle.mapId === here) this.session.player = countStepPuzzle(this.session.requirePlayer(), puzzle);
+    for (const game of field.hideAndSeek ?? []) {
+      if (game.mapId !== here) continue;
+      const player = this.session.requirePlayer();
+      this.session.player = player.setVar(game.stepVar, nextHideAndSeekStep(player.getVar(game.stepVar)));
+    }
+  }
+
+  /** El escondite que se juega en este mapa ahora mismo, o null. */
+  private async hideAndSeekHere(): Promise<HideAndSeekConfig | null> {
+    const player = this.session.requirePlayer();
+    const game = (await this.gameConfig()).field.hideAndSeek?.find((g) => g.mapId === String(player.mapId));
+    return game && !game.doneFlags.some((f) => player.hasFlag(f)) && this.session.objects.get(game.localId)?.visible ? game : null;
+  }
+
+  /** El paso del que se esconde que aún no ha acabado: hasta entonces no da otro. */
+  private hidingStep = false;
+
+  /**
+   * Mientras el jugador da un paso, el que se esconde da el suyo (GetMewMoveDirection): sigue en su casilla aunque no se
+   * le vea (se choca con él y se le puede hablar), y solo agita la hierba de vez en cuando.
+   */
+  async duringStep(from: TilePositionData, to: TilePositionData): Promise<void> {
+    const game = await this.hideAndSeekHere();
+    const state = game ? this.session.objects.get(game.localId) : undefined;
+    if (!game || !state || this.hidingStep) return;
+    const map = this.session.requireMap();
+    const behaviorAt = (x: number, y: number): string => {
+      const at = TilePosition.of(x, y);
+      return map.contains(at) && map.tileAt(at).collision === Collision.Passable ? map.tileAt(at).behavior : 'unknown';
+    };
+    const move = hideAndSeekMove({
+      steps: this.session.requirePlayer().getVar(game.stepVar), mon: state, from, to, rocks: game.rocks,
+      canStep: (x, y) => ['tall_grass', 'long_grass'].includes(behaviorAt(x, y)),
+    });
+    const wasHidden = this.session.buriedObjects.has(game.localId);
+    if (move.visible) this.session.buriedObjects.delete(game.localId);
+    else this.session.buriedObjects.add(game.localId);
+    if (move.visible && wasHidden) await this.presenter.setObjectVisible(game.localId, true, { ...state.event, at: { x: state.x, y: state.y }, facing: state.facing });
+    const steps: MovementStep[] = [{ kind: 'visibility', visible: move.visible }];
+    if (move.direction) {
+      steps.push({ kind: 'walk', direction: move.direction, speed: 'normal', ...(move.rustles ? {} : { quiet: true }) });
+      state.x += DIRECTION_DELTA[move.direction].dx;
+      state.y += DIRECTION_DELTA[move.direction].dy;
+      state.facing = move.direction;
+    }
+    this.hidingStep = true;
+    void this.presenter.moveObject(game.localId, steps).finally(() => {
+      this.hidingStep = false;
+    });
+  }
+
+  /** La roca del puzle de este mapa (DoDeoxysRockInteraction): cambia de sitio y de color, y el script lo espera. */
+  private async touchRock(run: ScriptRun): Promise<ScriptRun> {
+    const player = this.session.requirePlayer();
+    const puzzle = (await this.gameConfig()).field.stepPuzzles?.find((p) => p.mapId === String(player.mapId));
+    if (!puzzle) return run;
+    const touched = touchStepPuzzle(player, puzzle);
+    this.session.player = touched.player;
+    if (touched.result === 'failed' || touched.result === 'progressed') {
+      const failed = touched.result === 'failed';
+      const [x, y] = puzzle.positions[touched.level] ?? [0, 0];
+      const state = this.session.objects.get(puzzle.localId);
+      if (state) {
+        state.x = x;
+        state.y = y;
+      }
+      this.audio.playSound(failed ? puzzle.failSound : puzzle.moveSound);
+      await this.presenter.setObjectFrame?.(puzzle.localId, touched.level);
+      await this.presenter.slideObject?.(puzzle.localId, { x, y }, failed ? puzzle.failFrames : puzzle.moveFrames);
+    }
+    return (await this.engineReady()).setResult(run, STEP_PUZZLE_RESULTS.indexOf(touched.result));
   }
 
   /** Casilla anterior del jugador para los puentes (tPrevX / tPrevY). */
@@ -2186,6 +2304,10 @@ export class ScriptRunner {
   private rotatingPuzzle: { trickHouse: boolean; objects: { id: number; prevTile: number }[] } | null = null;
   /** Lo que espera `waitstate` (el efecto de los orbes al crecer). */
   private pendingState: Promise<void> | null = null;
+  /** El objeto que está estallando (dofieldeffect), hasta su waitfieldeffect. */
+  /** Script que sigue a segar la hierba. */
+  private afterCutGrass: string | null = null;
+  private pendingShatter: Promise<void> | null = null;
   /** El destello de dofieldeffectsparkle, hasta su waitfieldeffect. */
   private pendingSparkle: Promise<void> | null = null;
 
@@ -2244,7 +2366,13 @@ export class ScriptRunner {
     this.playMapMusic();
     // ON_RESUME del mapa al volver al campo (CB2_ReturnToField).
     const mapScripts = this.session.currentMap ? (await this.load()).mapScripts[this.session.currentMap.id] : undefined;
-    if (mapScripts?.onResume) await this.execute(mapScripts.onResume, null, { silent: true });
+    if (mapScripts?.onResume) {
+      const shownBefore = [...this.session.objects].filter(([, o]) => o.visible).map(([id]) => id);
+      await this.execute(mapScripts.onResume, null, { silent: true });
+      // Lo que quita (el legendario capturado) ya no se ve al volver.
+      for (const id of shownBefore) if (!this.session.objects.get(id)?.visible) await this.presenter.setObjectVisible(id, false, null);
+    }
+    if (mapScripts?.onReturnToField) await this.execute(mapScripts.onReturnToField, null, { silent: false });
     const hadScript = this.session.suspendedScript !== null;
     await this.resume();
     // Sin script que seguir, los ON_FRAME que haya dejado listos el ON_RESUME (perder en la Colina Entrenador: a la
@@ -3210,7 +3338,7 @@ export class ScriptRunner {
         const music = effect.music ?? (legendary ? legendary.bySpecies[species] ?? legendary.default : undefined);
         const started = await this.startBattle(
           { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level },
-          { canEscape: true, origin: 'static', heldItem: effect.item ? String(effect.item).replace(/^ITEM_/, '').toLowerCase() : null, ...(effect.legendary ? { legendary: true } : {}), ...(music ? { music } : {}) },
+          { canEscape: true, origin: 'static', heldItem: effect.item ? String(effect.item).replace(/^ITEM_/, '').toLowerCase() : null, ...(effect.legendary ? { legendary: true } : {}), ...(effect.fateful ? { fateful: true } : {}), ...(music ? { music } : {}) },
         );
         if (!started) {
           this.session.suspendedScript = null;
@@ -3770,6 +3898,38 @@ export class ScriptRunner {
         await this.presenter.descendObject(target, effect.pixelsPerFrame);
         return same;
       }
+      case 'sound_loop': {
+        // LoopWingFlapSE: suena ya y, sin que el script lo espere, las demás veces.
+        if (opts.silent) return same;
+        this.audio.playSound(effect.sound);
+        void (async () => {
+          for (let i = 1; i < effect.times; i++) {
+            await this.presenter.delay((effect.frames * 1000) / 60);
+            this.audio.playSound(effect.sound);
+          }
+        })();
+        return same;
+      }
+      case 'shatter': {
+        const shatter = (await this.gameConfig()).field.shatters?.[effect.effect];
+        const target = this.resolve(effect.target);
+        if (!shatter || target === null || target === 'player') return same;
+        const state = this.session.objects.get(target);
+        // RemoveObjectEventByLocalIdAndMap: al acabar se quita y su flag lo deja oculto.
+        if (state) state.visible = false;
+        if (state?.event.hideFlag) this.session.player = this.session.requirePlayer().setFlag(state.event.hideFlag);
+        if (opts.silent) return same;
+        this.audio.playSound(shatter.rumbleSound);
+        this.pendingShatter = (async () => {
+          await this.presenter.shatterObject?.(target, shatter, () => this.audio.playSound(shatter.burstSound));
+          await this.presenter.setObjectVisible(target, false, null);
+        })();
+        return same;
+      }
+      case 'wait_shatter':
+        await this.pendingShatter;
+        this.pendingShatter = null;
+        return same;
       case 'falling_sprite':
         if (!opts.silent) await this.presenter.playFallingSprite(effect.sprite);
         return same;
@@ -3944,7 +4104,11 @@ export class ScriptRunner {
         if (messageOpen) await this.presenter.closeMessage();
         await this.fieldEffect(effect.effect, effect.partySlot);
         // Segar hierba no devuelve el control al script (su waitstate no se despierta): termina ahí.
-        if (effect.effect === 'cut_grass') return { run: { ...run, done: true }, pendingMoves: [], messageOpen: false };
+        if (effect.effect === 'cut_grass') {
+          const next = this.afterCutGrass;
+          this.afterCutGrass = null;
+          return { run: next ? (await this.engineReady()).start(next, null) : { ...run, done: true }, pendingMoves: [], messageOpen: false };
+        }
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'wild_encounter': {
@@ -4285,6 +4449,8 @@ export class ScriptRunner {
         const changes = this.grassAround();
         for (const change of changes) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
         await this.presenter.setMetatiles(changes.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
+        // CutGrassSpriteCallbackEnd: segar la hierba en la que alguien se esconde (IsMewPlayingHideAndSeek) lo espanta.
+        this.afterCutGrass = (await this.hideAndSeekHere())?.grassCutScript ?? null;
         return;
       }
       case 'cut_tree':
@@ -5141,7 +5307,11 @@ export class ScriptRunner {
         state.x = x;
         state.y = y;
         state.facing = facing;
-        if (visible !== null) state.visible = visible;
+        // Quien se esconde en la hierba sigue ahí aunque no se le vea (solo es `invisible`).
+        if (visible !== null && this.config?.field.hideAndSeek?.some((g) => g.localId === target && g.mapId === this.session.currentMap?.id)) {
+          if (visible) this.session.buriedObjects.delete(target);
+          else this.session.buriedObjects.add(target);
+        } else if (visible !== null) state.visible = visible;
       }
     }
   }

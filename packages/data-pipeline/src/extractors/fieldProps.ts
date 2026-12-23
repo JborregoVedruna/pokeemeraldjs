@@ -10,6 +10,12 @@ import { decodeIndexed, encodeRgba } from '../lib/png';
 /** Gráficos con hoja propia que no son personas (los árboles de bayas los exporta berries). */
 const SKIP = new Set(['berry_tree']);
 
+/** Los que cambian de color: un fotograma por paleta (sDeoxysRockPalettes, que solo cambia sus 4 primeros colores). */
+const PALETTE_FRAMES: Readonly<Record<string, readonly string[]>> = {
+  deoxys_triangle: Array.from({ length: 11 }, (_, i) => `graphics/field_effects/palettes/deoxys_rock_${i + 1}.pal`),
+};
+const VARIANT_COLORS = 4;
+
 /**
  * Objetos inanimados de los mapas exportados (árboles cortables, rocas, cantos rodados…):
  * su hoja de sprites con la paleta de su OBJ_EVENT_PAL_TAG -> assets/field_props/<id>.png
@@ -62,16 +68,20 @@ export const fieldPropsExtractor: Extractor = {
       }
       const { header, pixels } = decodeIndexed(readFileSync(join(source.root, `${picPath}.png`)));
       const palette = parseJascPal(source.read(pal));
-      const rgba = new Uint8Array(header.width * header.height * 4);
-      for (let i = 0; i < header.width * header.height; i++) {
-        const value = pixels[i] ?? 0;
-        const [r, g, b] = palette[value] ?? [0, 0, 0];
-        rgba.set([r, g, b, value === 0 ? 0 : 255], i * 4);
-      }
+      const palettes = PALETTE_FRAMES[id]?.map((file) => [...parseJascPal(source.read(file)).slice(0, VARIANT_COLORS), ...palette.slice(VARIANT_COLORS)]) ?? [palette];
+      const sheetWidth = header.width * palettes.length;
+      const rgba = new Uint8Array(sheetWidth * header.height * 4);
+      palettes.forEach((colors, n) => {
+        for (let i = 0; i < header.width * header.height; i++) {
+          const value = pixels[i] ?? 0;
+          const [r, g, b] = colors[value] ?? [0, 0, 0];
+          rgba.set([r, g, b, value === 0 ? 0 : 255], (Math.floor(i / header.width) * sheetWidth + n * header.width + (i % header.width)) * 4);
+        }
+      });
       const sprite = `field_props/${id}.png`;
-      writeBinary(join(ctx.assetsDir, sprite), encodeRgba(header.width, header.height, rgba));
+      writeBinary(join(ctx.assetsDir, sprite), encodeRgba(sheetWidth, header.height, rgba));
       const shadow = shadowSizeOf(body);
-      index[id] = { sprite, frameWidth: width, frameHeight: height, frames: Math.max(1, Math.floor(header.width / width)), ...(shadow ? { shadow } : {}) };
+      index[id] = { sprite, frameWidth: width, frameHeight: height, frames: Math.max(1, Math.floor(sheetWidth / width)), ...(shadow ? { shadow } : {}) };
     }
     const file = join(ctx.assetsDir, 'field_props', 'index.json');
     writeJson(file, index);

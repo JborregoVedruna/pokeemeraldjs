@@ -3,7 +3,7 @@ import type { Direction } from '../world/Direction';
 /** Paso de un movimiento scriptado (macros de data/scripts/movement.inc). */
 export type MovementStep =
   /** lockAnim (MOVEMENT_ACTION_LOCK_ANIM): se desliza sin animar el sprite (las estatuas del puzle giratorio). */
-  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true; readonly affine?: MovementAffine }
+  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true; /** Sin agitar la hierba. */ readonly quiet?: true; readonly affine?: MovementAffine }
   /** init_affine_anim / clear_affine_anim: el sprite empieza a poder girar o vuelve a estar recto. */
   | { readonly kind: 'affine'; readonly on: boolean }
   | { readonly kind: 'walk_in_place'; readonly direction: Direction; readonly speed: MovementSpeed }

@@ -76,6 +76,10 @@ export const SPECIAL_ACTIONS = [
   // ---- puzles de braille (ShouldDoBrailleRegicePuzzle)
   'puzzle.lap_step',
   // ---- el S.S. Tidal (SetSSTidalFlag, ResetSSTidalFlag, LookThroughPorthole)
+  // ---- la roca que cambia de sitio (DoDeoxysRockInteraction, SetDeoxysRockPalette) y el Pokémon que se esconde en la
+  // hierba (SetMewAboveGrass: VAR_0x8004 0 = sale de ella, 1 = ya está fuera; DestroyMewEmergingGrassSprite)
+  // y dar un billete de evento con sus flags (VAR_0x8004: cuál; VAR_RESULT: 0 dado, 1 ya lo tuvo, 2 no cabe)
+  'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'cruise.start', 'cruise.end', 'cruise.porthole',
   // ---- el diploma de la Pokédex (Special_ShowDiploma)
   'diploma.show',

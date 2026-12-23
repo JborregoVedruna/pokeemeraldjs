@@ -1,4 +1,5 @@
 import type { PlayerState } from '../../domain/player/PlayerState';
+import type { TilePositionData } from '../../domain/world/TilePosition';
 import type { WorldMap } from '../../domain/world/WorldMap';
 
 /**
@@ -11,6 +12,8 @@ export interface MapLifecycle {
   afterEnter(): Promise<void>;
   /** Vuelve a poner la música del mapa (p. ej. al dejar de hacer Surf). */
   playMapMusic(fadeMs?: number): void;
+  /** Lo que se mueve a la vez que el jugador da un paso (el Pokémon que se esconde en la hierba). */
+  duringStep?(from: TilePositionData, to: TilePositionData): Promise<void>;
   /** Apaga la música del mapa que se deja si la del siguiente es otra. */
   leaveMusic?(next: WorldMap, player: PlayerState): void;
 }

@@ -181,7 +181,7 @@ export type ScriptEffect =
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
-  | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string }
+  | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string; readonly fateful?: true }
   /** CreateInGameTradePokemon: cambia el Pokémon elegido por el del intercambio; DoInGameTradeScene: la escena. */
   | { readonly kind: 'ingame_trade'; readonly trade: number; readonly mon: ChosenMon | null }
   | { readonly kind: 'trade_scene' }
@@ -260,6 +260,11 @@ export type ScriptEffect =
   /** Un objeto baja hasta la altura del jugador (specials.objectDescents). */
   | { readonly kind: 'object_descend'; readonly target: ObjectRef; readonly pixelsPerFrame: number }
   /** Un sprite cae y se deshace (specials.fallingSprites). */
+  /** Un sonido repetido (LoopWingFlapSE): el script no lo espera. */
+  | { readonly kind: 'sound_loop'; readonly sound: string; readonly times: number; readonly frames: number }
+  /** Un objeto que estalla (GameConfig.field.shatters) y su espera (waitfieldeffect). */
+  | { readonly kind: 'shatter'; readonly effect: string; readonly target: ObjectRef }
+  | { readonly kind: 'wait_shatter' }
   | { readonly kind: 'falling_sprite'; readonly sprite: FallingSprite }
   /** fadescreen / fadescreenspeed: a negro (o a blanco) o de vuelta; `speed` = el retraso de la paleta (0 por defecto). */
   | { readonly kind: 'fade'; readonly to: 'black' | 'clear'; readonly white?: true; readonly speed?: number }
@@ -279,7 +284,7 @@ export interface ScriptRun {
   /** Hacia dónde miraba el jugador al empezar el script (gSpecialVar_Facing: no cambia al girarse). */
   readonly facing?: Direction;
   /** Pokémon salvaje preparado con setwildbattle. */
-  readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null } | null;
+  readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null; readonly fateful?: true } | null;
   /** Entrenador del último trainerbattle (TRAINER_BATTLE_PARAM.opponentA: ShouldTryRematchBattle, revanchas). */
   readonly trainer?: string;
 }
@@ -321,6 +326,7 @@ export interface ScriptStep {
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
+  'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
   'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
@@ -496,7 +502,7 @@ export class ScriptEngine {
     const strVars = [...run.strVars];
     let player = env.player;
     const facing = run.facing ?? env.player.facing;
-    let scriptedWild: { species: string; level: number; item: string | null } | null = run.scriptedWild ?? null;
+    let scriptedWild: { species: string; level: number; item: string | null; fateful?: true } | null = run.scriptedWild ?? null;
     let lastTrainer = run.trainer;
     const finish = (effect: ScriptEffect | null, done = false): ScriptStep => ({
       run: {
@@ -954,6 +960,10 @@ export class ScriptEngine {
         case 'setwildbattle':
           scriptedWild = { species: String(named('SPECIES_', a0)), level: value(a1), item: a2 && a2 !== 'ITEM_NONE' ? String(a2) : null };
           continue;
+        // seteventmon (CreateEnemyEventMon): el salvaje de un evento, con su marca de encuentro fatídico.
+        case 'seteventmon':
+          scriptedWild = { species: String(named('SPECIES_', a0)), level: value(a1), item: a2 && a2 !== 'ITEM_NONE' ? String(a2) : null, fateful: true };
+          continue;
         case 'dowildbattle':
           if (!scriptedWild) continue;
           return finish({ kind: 'scripted_wild', ...scriptedWild });
@@ -1083,6 +1093,8 @@ export class ScriptEngine {
             if (descent) return finish({ kind: 'object_descend', target: target(descent.localId), pixelsPerFrame: descent.pixelsPerFrame });
             const falling = specials.fallingSprites?.[a0];
             if (falling) return finish({ kind: 'falling_sprite', sprite: falling });
+            const loop = specials.soundLoops?.[a0];
+            if (loop) return finish({ kind: 'sound_loop', sound: loop, times: value('VAR_0x8004'), frames: value('VAR_0x8005') });
             const demo = specials.demoBattles[a0];
             if (demo) return finish({ kind: 'demo_battle', demo });
           }
@@ -1859,6 +1871,7 @@ export class ScriptEngine {
         case 'dofieldeffect':
           // Las máquinas de bolas (Centro Pokémon, Salón de la Fama); sin la del Centro, solo su sintonía.
           if (typeof a0 === 'string' && this.config.field.ballMachines?.[a0]) return finish({ kind: 'heal_machine', machine: a0 });
+          if (typeof a0 === 'string' && this.config.field.shatters?.[a0]) return finish({ kind: 'shatter', effect: a0, target: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'fanfare', id: this.config.audio.heal || null });
           if (typeof a0 === 'string' && a0 in FIELD_EFFECTS) {
             return finish({ kind: 'field_effect', effect: FIELD_EFFECTS[a0] as FieldEffect, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
@@ -1871,6 +1884,7 @@ export class ScriptEngine {
         case 'waitfieldeffect':
           if (typeof a0 === 'string' && this.config.field.ballMachines?.[a0]) return finish({ kind: 'wait_heal_machine' });
           if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'wait_fanfare', id: null });
+          if (typeof a0 === 'string' && this.config.field.shatters?.[a0]) return finish({ kind: 'wait_shatter' });
           if (a0 === 'FLDEFF_SPARKLE') return finish({ kind: 'wait_sparkle' });
           continue;
         case 'fadescreenswapbuffers':

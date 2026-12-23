@@ -1212,3 +1212,16 @@ De `0c7181b26` a `7d5c5cbbe` (225 commits). Datos extraídos otra vez y reglas p
 cambiar o ignorar, PP de Presión, curaciones, Lanzamiento, Don Natural, Ausente, evoluciones con condición (Feebas ya
 evoluciona por belleza), Recogida tras el combate, la IA de entrenadores y el indicador del clima al elegir acción. El
 detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), en `CLAUDE.md`.
+
+### FASE 27: mapas que faltan y novedades de expansion 1.18
+
+- **Tanda 1 (islas de evento)**: Isla Sur, Isla Origen, Isla Lejana e Isla Ombligo (28 mapas), con el camino entero: enseñar los
+  billetes en el puerto de Calagua (uno, varios a la vez, y el Mapa Viejo con el señor Briney), el viaje y la vuelta. Cada
+  legendario con su música y sus tres finales (capturado, debilitado o huido). Lo genérico, en `core`: el puzle de la roca
+  (`StepLimitPuzzle`), el Pokémon que se esconde en la hierba (`HideAndSeek`), objetos que estallan (`field.shatters`), sonidos
+  repetidos (`specials.soundLoops`), `seteventmon` (con su marca de encuentro fatídico), `MAP_SCRIPT_ON_RETURN_TO_FIELD` y dar un
+  billete con sus flags (`giveEventTicket`, acción `event_ticket.give`, que de momento nadie llama). Los datos, en
+  `data-pipeline/src/extractors/eventIslands.ts`. De paso: la hierba alta se mueve al pisarla y tapa los pies
+  (`overworld/GrassFx.ts`), y chocar ya no cuenta como paso (Zona Safari, S.S. Tidal, hielo fino…).
+- **Tanda 2 (salas de conexión)**: los dos coliseos, el Centro de Intercambio, el Rincón de Récords y el Salón Unión se cargan sin
+  errores (`apps/web/test/world.test.ts` trata con todo lo que hay en ellos); sentarse a jugar es de la FASE MULTIJUGADOR.

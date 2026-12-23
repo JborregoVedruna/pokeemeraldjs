@@ -117,5 +117,11 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `26i-pokedex` | Pokédex nacional con cientos de vistos y capturados (FASE 26): lista, fichas, ÁREA, GRITO, TAMAÑO y búsqueda. | Los mismos |
 | `26j-pokenav` | Ruta 117 con el POKéNAV completo (FASE 26): MATCH CALL con entrenadores y revancha cerca, condición y cintas en el equipo y las cajas. | Los mismos |
 | `26k-bag` | Como la 23k, con la mochila llena de los objetos de expansion (mentas, Caramelos Exp., Cápsula y Parche Habilidad, cebos, Miel, Poké Flauta, Mapa, Enlace a la Caja…): mover (SELECT) y ordenar (START) la mochila, y la Mochila de la Pirámide. | — |
+| `27-harbor-tickets` | Puerto de Calagua, delante de la azafata, con los cuatro billetes de evento sin enseñar (FASE 27). | Con Master Balls en la mochila, como las siguientes |
+| `27b-southern-island` | Isla Sur, delante de la piedra: Latios o Latias (FASE 27). | Latios nv. 50 |
+| `27c-birth-island` | Isla Origen, delante de la roca: el puzle y Deoxys (FASE 27). | Deoxys nv. 30 |
+| `27d-faraway-island` | Isla Lejana, a la puerta del bosque: Mew se esconde en la hierba (FASE 27). | Mew nv. 30 |
+| `27e-navel-rock-ho-oh` | Cima de Isla Ombligo (FASE 27). | Ho-Oh nv. 70 |
+| `27f-navel-rock-lugia` | Fondo de Isla Ombligo, delante de Lugia (FASE 27). | Lugia nv. 70 |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

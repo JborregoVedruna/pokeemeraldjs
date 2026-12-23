@@ -301,6 +301,26 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playFieldEffect(name, at, delayFrames, options);
   }
 
+  async setObjectFrame(target: number, frame: number): Promise<void> {
+    await this.overworld()?.setObjectFrame(target, frame);
+  }
+
+  async slideObject(target: number, to: TilePositionData, frames: number): Promise<void> {
+    await this.overworld()?.slideObject(target, to, frames);
+  }
+
+  async shatterObject(...args: Parameters<OverworldScene['shatterObject']>): Promise<void> {
+    await this.overworld()?.shatterObject(...args);
+  }
+
+  async setObjectAboveGrass(...args: Parameters<OverworldScene['setObjectAboveGrass']>): Promise<void> {
+    await this.overworld()?.setObjectAboveGrass(...args);
+  }
+
+  async clearEmergingGrass(): Promise<void> {
+    await this.overworld()?.clearEmergingGrass();
+  }
+
   async descendObject(target: number, pixelsPerFrame: number): Promise<void> {
     await this.overworld()?.descendObject(target, pixelsPerFrame);
   }

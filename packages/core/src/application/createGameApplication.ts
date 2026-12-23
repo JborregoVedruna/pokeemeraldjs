@@ -173,8 +173,10 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const mapBefore = session.requirePlayer().mapId;
     const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
-    await scripts.afterStep(bikeSpeed);
     const { encounter, script, enteredMap } = moved.value;
+    // tookStep (FieldGetPlayerInput): chocar o girarse no es un paso, y no cuenta para nada de lo que mira los pasos.
+    const stood = session.requirePlayer();
+    if (enteredMap || stood.mapId !== mapBefore || !stood.position.equals(before)) await scripts.afterStep(bikeSpeed);
     // Chocar hacia arriba contra la entrada abierta de la base secreta del jugador: se entra (TryDoorWarp).
     const now = session.requirePlayer();
     if (!enteredMap && now.mapId === mapBefore && now.position.equals(before) && (await scripts.tryEnterSecretBase(c.direction))) return ok(undefined);

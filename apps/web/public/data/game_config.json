@@ -1439,7 +1439,8 @@
         "kyogre_primal": "mus_vs_kyogre_groudon",
         "rayquaza": "mus_vs_rayquaza",
         "rayquaza_mega": "mus_vs_rayquaza",
-        "deoxys_normal": "mus_rg_vs_deoxys",
+        "mew": "mus_vs_mew",
+        "deoxys": "mus_rg_vs_deoxys",
         "deoxys_attack": "mus_rg_vs_deoxys",
         "deoxys_defense": "mus_rg_vs_deoxys",
         "deoxys_speed": "mus_rg_vs_deoxys"
@@ -1519,6 +1520,51 @@
       "defaultPhrase": "PEEKABOO!"
     }
   },
+  "eventTickets": [
+    {
+      "item": "eon_ticket",
+      "flags": [
+        "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND"
+      ],
+      "unlessFlags": [
+        "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND"
+      ]
+    },
+    {
+      "item": "mystic_ticket",
+      "flags": [
+        "FLAG_ENABLE_SHIP_NAVEL_ROCK",
+        "FLAG_RECEIVED_MYSTIC_TICKET"
+      ],
+      "unlessFlags": [
+        "FLAG_RECEIVED_MYSTIC_TICKET",
+        "FLAG_CAUGHT_LUGIA",
+        "FLAG_CAUGHT_HO_OH"
+      ]
+    },
+    {
+      "item": "aurora_ticket",
+      "flags": [
+        "FLAG_ENABLE_SHIP_BIRTH_ISLAND",
+        "FLAG_RECEIVED_AURORA_TICKET"
+      ],
+      "unlessFlags": [
+        "FLAG_RECEIVED_AURORA_TICKET",
+        "FLAG_BATTLED_DEOXYS"
+      ]
+    },
+    {
+      "item": "old_sea_map",
+      "flags": [
+        "FLAG_ENABLE_SHIP_FARAWAY_ISLAND",
+        "FLAG_RECEIVED_OLD_SEA_MAP"
+      ],
+      "unlessFlags": [
+        "FLAG_RECEIVED_OLD_SEA_MAP",
+        "FLAG_CAUGHT_MEW"
+      ]
+    }
+  ],
   "storageName": {
     "default": "SOMEONE'S PC",
     "alternatives": [
@@ -3774,6 +3820,115 @@
         "script": "IslandCave_EventScript_OpenRegiEntrance"
       }
     ],
+    "stepPuzzles": [
+      {
+        "mapId": "BirthIsland_Exterior",
+        "localId": 1,
+        "completeFlag": "FLAG_DEOXYS_ROCK_COMPLETE",
+        "levelVar": "VAR_DEOXYS_ROCK_LEVEL",
+        "stepVar": "VAR_DEOXYS_ROCK_STEP_COUNT",
+        "positions": [
+          [
+            15,
+            12
+          ],
+          [
+            11,
+            14
+          ],
+          [
+            15,
+            8
+          ],
+          [
+            19,
+            14
+          ],
+          [
+            12,
+            11
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            15,
+            14
+          ],
+          [
+            11,
+            14
+          ],
+          [
+            19,
+            14
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            15,
+            10
+          ]
+        ],
+        "maxSteps": [
+          4,
+          8,
+          8,
+          8,
+          4,
+          4,
+          4,
+          6,
+          3,
+          3
+        ],
+        "failSound": "se_m_confuse_ray",
+        "moveSound": "se_rg_deoxys_move",
+        "failFrames": 60,
+        "moveFrames": 5
+      }
+    ],
+    "hideAndSeek": [
+      {
+        "mapId": "FarawayIsland_Interior",
+        "localId": 1,
+        "stepVar": "VAR_FARAWAY_ISLAND_STEP_COUNTER",
+        "rocks": [
+          [
+            14,
+            9
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            13,
+            13
+          ]
+        ],
+        "doneFlags": [
+          "FLAG_CAUGHT_MEW",
+          "FLAG_HIDE_MEW"
+        ],
+        "grassCutScript": "FarawayIsland_Interior_EventScript_HideMewWhenGrassCut"
+      }
+    ],
+    "shatters": {
+      "FLDEFF_DESTROY_DEOXYS_ROCK": {
+        "rumbleSound": "se_thunder2",
+        "burstSound": "se_thunder",
+        "rumbleFrames": 120,
+        "fragments": "deoxys_rock_fragments"
+      }
+    },
     "hideMapNameFlag": "FLAG_HIDE_MAP_NAME_POPUP",
     "dontTransitionMusicFlag": "FLAG_DONT_TRANSITION_MUSIC",
     "ballMachines": {
@@ -19490,6 +19645,11 @@
       "StorePlayerCoordsInVars": "player.store_coords",
       "BattleSetup_StartLegendaryBattle": "battle.legendary",
       "StartRegiBattle": "battle.legendary",
+      "BattleSetup_StartLatiBattle": "battle.legendary",
+      "DoDeoxysRockInteraction": "puzzle.step_limit",
+      "SetDeoxysRockPalette": "puzzle.step_limit_show",
+      "SetMewAboveGrass": "hide_and_seek.above_grass",
+      "DestroyMewEmergingGrassSprite": "hide_and_seek.clear_grass",
       "Script_DoRayquazaScene": "rayquaza_scene.play",
       "SetSootopolisGymCrackedIceMetatiles": "thin_ice.restore",
       "GetDaysUntilPacifidlogTMAvailable": "weekly_gift.days_left",
@@ -20652,6 +20812,9 @@
       "IsBadEggInParty": 0,
       "DoesPartyHaveEnigmaBerry": 0,
       "PlayerHasMulch": 0
+    },
+    "soundLoops": {
+      "LoopWingFlapSE": "se_m_wing_attack"
     },
     "notAtMap": {
       "PlayerNotAtTrainerHillEntrance": "TrainerHill_Entrance"

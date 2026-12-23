@@ -27,8 +27,6 @@ describe('el mundo', () => {
       const map = await mapData(name);
       for (const [i, warp] of map.warps.entries()) {
         if (/DYNAMIC|NONE/.test(String(warp.destinationMap)) || !warp.destinationMap) continue;
-        // El Club de Cable y el Salón Unión son de la fase multijugador.
-        if (/^(UnionRoom|TradeCenter)$/.test(String(warp.destinationMap))) continue;
         const target = mapNames.includes(String(warp.destinationMap)) ? await mapData(String(warp.destinationMap)) : null;
         if (!target || !target.warps[Number(warp.destinationWarpId)]) wrong.push(`${name}#${i} -> ${String(warp.destinationMap)}#${String(warp.destinationWarpId)}`);
       }

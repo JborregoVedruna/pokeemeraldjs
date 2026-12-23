@@ -244,6 +244,18 @@
     }
   },
   {
+    "id": "HEAL_LOCATION_SOUTHERN_ISLAND_EXTERIOR",
+    "mapId": "SouthernIsland_Exterior",
+    "x": 15,
+    "y": 20,
+    "healer": "LOCALID_NONE",
+    "fly": {
+      "mapId": "SouthernIsland_Exterior",
+      "x": 15,
+      "y": 20
+    }
+  },
+  {
     "id": "HEAL_LOCATION_BATTLE_FRONTIER_OUTSIDE_EAST",
     "mapId": "BattleFrontier_PokemonCenter_1F",
     "x": 7,

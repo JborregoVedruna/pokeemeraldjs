@@ -58,7 +58,7 @@ export class StartWildBattleUseCase {
 
 
   /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -85,7 +85,8 @@ export class StartWildBattleUseCase {
     // SetWildMonHeldItem: ni los legendarios ni los de la Pirámide y el Pike.
     const own = options.opponent && options.opponent.speciesId !== species.id ? await this.data.getSpecies(options.opponent.speciesId) : species;
     const held = made.heldItemId ?? options.heldItem ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
-    const wild = held === made.heldItemId ? made : { ...made, heldItemId: held ? ItemId(held) : null };
+    const marked = options.fateful ? { ...made, fatefulEncounter: true as const } : made;
+    const wild = held === made.heldItemId ? marked : { ...marked, heldItemId: held ? ItemId(held) : null };
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
     const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
       ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: config.safari.catchMultiplier ?? 100, playerName: player.data.name }

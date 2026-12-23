@@ -28,7 +28,7 @@ export const fieldEmotesExtractor: Extractor = {
     // animación en fotogramas, en field_effects/index.json. La ceniza que levanta el jugador en la hierba
     // (gFieldEffectObjectTemplate_Ash: 16×16, paleta FLDEFF_PAL_TAG_GENERAL_1, sAnim_Ash).
     const fieldPal = (n: string): string => join(root, 'graphics/field_effects/palettes', `${n}.pal`);
-    const effects: Record<string, { sheet: string; frameWidth: number; frameHeight: number; durations: number[] }> = {};
+    const effects: Record<string, { sheet: string; frameWidth: number; frameHeight: number; durations: number[]; frames?: number[] }> = {};
     // Poder Secreto (fldeff_misc.c): la roca que se rompe, la enredadera que cae y el arbusto que se aparta.
     for (const [name, palette, size, durations] of [
       ['ash', 'general_1', 16, [12, 12, 8, 12, 12]],
@@ -45,6 +45,27 @@ export const fieldEmotesExtractor: Extractor = {
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
       effects[name] = { sheet: `field_effects/${name}.png`, frameWidth: size, frameHeight: size, durations: [...durations] };
+    }
+    // La hierba que se mueve al pisarla y tapa los pies (sAnim_TallGrass y sAnim_LongGrass): qué fotograma y cuánto.
+    for (const [name, frames, durations] of [
+      ['tall_grass', [1, 2, 3, 4, 0], [10, 10, 10, 10, 10]],
+      ['long_grass', [1, 2, 0, 3, 0, 3, 0], [3, 3, 4, 4, 4, 4, 4]],
+    ] as const) {
+      if (!existsSync(pic(name)) || !existsSync(fieldPal('general_1'))) continue;
+      const img = spriteRgba(pic(name), loadPalette(fieldPal('general_1')));
+      const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+      effects[name] = { sheet: `field_effects/${name}.png`, frameWidth: 16, frameHeight: 16, durations: [...durations], frames: [...frames] };
+    }
+    // Los trozos de la roca de Deoxys (sImages_DeoxysRockFragment), con el color de su último nivel.
+    const fragments = ['top_left', 'top_right', 'bottom_left', 'bottom_right'].map((n) => pic(`deoxys_rock_fragment_${n}`));
+    if (fragments.every((f) => existsSync(f)) && existsSync(fieldPal('deoxys_rock_11'))) {
+      const img = hstack(fragments.map((f) => spriteRgba(f, loadPalette(fieldPal('deoxys_rock_11')))));
+      const out = join(ctx.assetsDir, 'field_effects', 'deoxys_rock_fragments.png');
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+      effects['deoxys_rock_fragments'] = { sheet: 'field_effects/deoxys_rock_fragments.png', frameWidth: 8, frameHeight: 8, durations: [1, 1, 1, 1] };
     }
     // Vuelo: el pájaro, con los colores del jugador (LoadPlayerObjectEventPalette).
     for (const [gender, palette] of [['male', 'brendan'], ['female', 'may']] as const) {

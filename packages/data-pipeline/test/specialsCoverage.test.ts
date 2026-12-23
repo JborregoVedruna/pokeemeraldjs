@@ -19,6 +19,9 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'CloseLink', 'DoCableClubWarp', 'LoadPlayerBag', 'RunUnionRoom', 'Script_ResetUnionRoomTrade', 'SetCableClubWarp',
     'TryBattleLinkup', 'TryBecomeLinkLeader', 'TryJoinLinkGroup', 'TryRecordMixLinkup', 'TryTradeLinkup',
     'ValidateMixingGameLanguage', 'ValidateSavedWonderCard',
+    // Las salas de conexión: sentarse a combatir o a intercambiar y mezclar registros; las recepcionistas que miran al
+    // jugador (callnative de link_scripts).
+    'ColosseumPlayerSpotTriggered', 'PlayerEnteredTradeSeat', 'RecordMixingPlayerSpotTriggered', 'Script_ClearHeldMovement', 'Script_FacePlayer',
     // Bases secretas de otros jugadores (llegan por mezcla de registros): combates contra su dueño y el REGISTRO.
     'DeclinedSecretBaseBattle', 'DoSpecialTrainerBattle', 'DrewSecretBaseBattle', 'GetSecretBaseOwnerAndState',
     'LostSecretBaseBattle', 'PrepSecretBaseBattleFlags', 'SetBattledOwnerFromResult', 'ShowSecretBaseRegistryMenu',
@@ -55,7 +58,7 @@ describe('cobertura de los special de los scripts', () => {
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
     sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.recordBoards ?? {}, sp.flagSpecials ?? {}, sp.partyOrder ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.demoBattles,
-    sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
+    sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {}, sp.soundLoops ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];
   const pending = new Set(Object.values(PENDING).flat());

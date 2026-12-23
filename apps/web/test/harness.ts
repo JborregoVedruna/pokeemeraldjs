@@ -91,6 +91,8 @@ export interface Game {
   walk(...directions: ('up' | 'down' | 'left' | 'right')[]): Promise<void>;
   /** Va andando hasta una casilla por el camino más corto, sin pisar a nadie; false si no puede. */
   goTo(x: number, y: number): Promise<boolean>;
+  /** Un solo paso hacia una casilla por el camino más corto. */
+  goTo1(x: number, y: number): Promise<void>;
   /** Se ha reiniciado (DoSoftReset, tras los créditos): ya no hay a quién dar órdenes. */
   readonly over: boolean;
   /** Por dónde va: "Mapa x,y". */
@@ -258,6 +260,10 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
         if (over || app.session.requirePlayer().data.location.mapId !== mapId) return true;
       }
       return false;
+    },
+    goTo1: async (x, y) => {
+      const direction = firstStep(app, x, y);
+      if (direction) await game.walk(direction);
     },
     at: () => {
       const { mapId, position } = app.session.requirePlayer().data.location;

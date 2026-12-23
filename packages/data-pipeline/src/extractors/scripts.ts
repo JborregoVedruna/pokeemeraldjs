@@ -130,7 +130,7 @@ export const scriptsExtractor: Extractor = {
       const table = raw.get(`${shared ?? map}_MapScripts`);
       const ms = table ? parseMapScripts(table, raw, defines, comparisonEnums) : emptyMapScripts();
       mapScripts[map] = ms;
-      for (const s of [ms.onTransition, ms.onLoad, ms.onResume, ...ms.onFrame.map((e) => e.script), ...ms.onWarpInto.map((e) => e.script)]) {
+      for (const s of [ms.onTransition, ms.onLoad, ms.onResume, ms.onReturnToField ?? null, ...ms.onFrame.map((e) => e.script), ...ms.onWarpInto.map((e) => e.script)]) {
         if (s) roots.add(s);
       }
       const json = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${map}/map.json`)) as {
@@ -678,6 +678,7 @@ const parseMapScripts = (table: RawLabel, labels: Map<string, RawLabel>, defines
       case 'MAP_SCRIPT_ON_TRANSITION': result.onTransition = target; break;
       case 'MAP_SCRIPT_ON_LOAD': result.onLoad = target; break;
       case 'MAP_SCRIPT_ON_RESUME': result.onResume = target; break;
+      case 'MAP_SCRIPT_ON_RETURN_TO_FIELD': result.onReturnToField = target; break;
       case 'MAP_SCRIPT_ON_FRAME_TABLE': result.onFrame = entries(); break;
       case 'MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE': result.onWarpInto = entries(); break;
       default: break;

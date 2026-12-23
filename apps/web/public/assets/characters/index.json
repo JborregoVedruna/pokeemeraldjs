@@ -168,6 +168,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "deoxys": {
+      "sheet": "characters/deoxys.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "devon_employee": {
       "sheet": "characters/devon_employee.png",
       "frameWidth": 16,
@@ -288,6 +294,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "hooh": {
+      "sheet": "characters/hooh.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "hot_springs_old_woman": {
       "sheet": "characters/hot_springs_old_woman.png",
       "frameWidth": 16,
@@ -369,6 +381,12 @@
     "lucy": {
       "sheet": "characters/lucy.png",
       "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "lugia": {
+      "sheet": "characters/lugia.png",
+      "frameWidth": 32,
       "frameHeight": 32,
       "shadow": "m"
     },
@@ -471,6 +489,12 @@
     "may_underwater": {
       "sheet": "characters/may_underwater.png",
       "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "mew": {
+      "sheet": "characters/mew.png",
+      "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
     },
@@ -776,6 +800,12 @@
     },
     "twin": {
       "sheet": "characters/twin.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "union_room_nurse": {
+      "sheet": "characters/union_room_nurse.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"

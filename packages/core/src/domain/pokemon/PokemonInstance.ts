@@ -57,6 +57,8 @@ export interface PokemonData {
   /** Condición de concursos (Carisma, Belleza, Dulzura, Ingenio, Dureza; 0-255) y brillo. */
   readonly condition?: { readonly cool: number; readonly beauty: number; readonly cute: number; readonly smart: number; readonly tough: number; readonly sheen: number };
   /** Es un huevo (MON_DATA_IS_EGG). Mientras lo es, `friendship` cuenta los ciclos que le faltan para eclosionar. */
+  /** MON_DATA_MODERN_FATEFUL_ENCOUNTER: viene de un evento. */
+  readonly fatefulEncounter?: true;
   readonly isEgg?: boolean;
   /** Nivel Dinamax (0-10) y si puede gigamaxizar (MON_DATA_DYNAMAX_LEVEL, _GIGANTAMAX_FACTOR). En un entrenador, tenerlo dice a la IA que lo use. */
   readonly dynamaxLevel?: number;

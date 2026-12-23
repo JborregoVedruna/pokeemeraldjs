@@ -51,7 +51,7 @@ export interface DomeTreeView {
 import type { FallingSprite } from '../../../domain/scripting/ScriptEngine';
 import type { MoveLearnDialog } from '../../pokemon/MoveLearnFlow';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
-import type { BallMachine } from '../../../domain/config/GameConfig';
+import type { BallMachine, ShatterEffect } from '../../../domain/config/GameConfig';
 import type { HallOfFameMon, HallOfFameTeam } from '../../../domain/player/PlayerState';
 import type { SlotMachineGame } from '../../../domain/gamecorner/SlotMachine';
 import type { RouletteGame } from '../../../domain/gamecorner/Roulette';
@@ -612,6 +612,16 @@ export interface IScriptPresenterPort {
   playFallingSprite(sprite: FallingSprite): Promise<void>;
   /** Leer una carta (ReadMail): hasta que se pulse A o B. */
   readMail(view: MailView): Promise<void>;
+  /** Pone el fotograma `frame` de la hoja de un objeto inanimado (los colores de la roca del puzle). */
+  setObjectFrame?(target: number, frame: number): Promise<void>;
+  /** Lleva un objeto en línea recta a otra casilla en `frames` fotogramas (FldEff_MoveDeoxysRock). */
+  slideObject?(target: number, to: TilePositionData, frames: number): Promise<void>;
+  /** Un objeto tiembla con la cámara y estalla (FldEff_DestroyDeoxysRock); `onBurst`, al estallar. */
+  shatterObject?(target: number, effect: ShatterEffect, onBurst: () => void): Promise<void>;
+  /** SetMewAboveGrass: el objeto por delante de la hierba; con `emerging`, además, la hierba de la que sale. */
+  setObjectAboveGrass?(target: number, options: { readonly emerging: boolean; readonly front: boolean }): Promise<void>;
+  /** DestroyMewEmergingGrassSprite: quita la hierba de `setObjectAboveGrass`. */
+  clearEmergingGrass?(): Promise<void>;
   moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void>;
   /** Muestra/oculta un objeto; para mostrar uno que no existía hace falta su evento. */
   setObjectVisible(target: number, visible: boolean, event: MapObjectEvent | null): Promise<void>;

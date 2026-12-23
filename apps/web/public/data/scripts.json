@@ -12193,6 +12193,4380 @@
       "kind": "text",
       "text": "There is a movie on TV.\\pTwo men are dancing on a big piano\\nkeyboard.\\pBetter get going!"
     },
+    "UnionRoom_EventScript_Player1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            1
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Player2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            2
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Player3": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            3
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Player5": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            5
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Player6": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            6
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Player7": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            7
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Player8": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            8
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Player4": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            4
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_EventScript_Attendant": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            9
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_OnResume": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_1"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_2"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_3"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_4"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_5"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_6"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_7"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_UNION_ROOM_PLAYER_8"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_1"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_2"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_3"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_4"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_5"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_6"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_7"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_UNION_ROOM_PLAYER_8"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "RunUnionRoom"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "UnionRoom_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_TEMP_HIDE_FOLLOWER"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_RecordCenter_Spot3": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "RecordMixingPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_TEMP_1",
+            0,
+            "RecordCorner_EventScript_ReceivedGiftItem"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "RecordCorner_EventScript_ReceivedGiftItem": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "bufferitemname",
+          "args": [
+            "STR_VAR_2",
+            "VAR_TEMP_1"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "RecordCorner_Text_PlayerSentOverOneX"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "RecordCorner_Text_PlayerSentOverOneX": {
+      "kind": "text",
+      "text": "{STR_VAR_1} sent over one\\n{STR_VAR_2}."
+    },
+    "EventScript_RecordCenter_Spot1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "RecordMixingPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_TEMP_1",
+            0,
+            "RecordCorner_EventScript_ReceivedGiftItem"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_RecordCenter_Spot2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            2
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "RecordMixingPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_TEMP_1",
+            0,
+            "RecordCorner_EventScript_ReceivedGiftItem"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_RecordCenter_Spot0": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "RecordMixingPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_TEMP_1",
+            0,
+            "RecordCorner_EventScript_ReceivedGiftItem"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "RecordCorner_EventScript_Attendant": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_TEMP_0",
+            0,
+            "RecordCorner_EventScript_AlreadyMixed"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "Script_FacePlayer"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "RecordCorner_Text_TakeSeatAndWait"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "Script_ClearHeldMovement"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "RecordCorner_Text_TakeSeatAndWait": {
+      "kind": "text",
+      "text": "Please take your seat and wait."
+    },
+    "RecordCorner_EventScript_AlreadyMixed": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "Script_FacePlayer"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "RecordCorner_Text_ThanksForComing"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "Script_ClearHeldMovement"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "RecordCorner_Text_ThanksForComing": {
+      "kind": "text",
+      "text": "Thanks for coming."
+    },
+    "EventScript_TradeCenter_Chair1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "PlayerEnteredTradeSeat"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_TradeCenter_Chair0": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "PlayerEnteredTradeSeat"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "TradeCenter_EventScript_Attendant": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "Script_FacePlayer"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "TradeCenter_Text_TakeSeatStartTrade",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "Script_ClearHeldMovement"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "TradeCenter_Text_TakeSeatStartTrade": {
+      "kind": "text",
+      "text": "Please take your seat and start\\nyour trade."
+    },
+    "EventScript_BattleColosseum_4P_PlayerSpot3": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ChoosePartyForBattle"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "EventScript_BattleColosseum_4P_CancelSpotTrigger"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ColosseumPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_BattleColosseum_4P_CancelSpotTrigger": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_BattleColosseum_4P_PlayerSpot1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ChoosePartyForBattle"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "EventScript_BattleColosseum_4P_CancelSpotTrigger"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ColosseumPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_BattleColosseum_4P_PlayerSpot2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ChoosePartyForBattle"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "EventScript_BattleColosseum_4P_CancelSpotTrigger"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            2
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ColosseumPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_BattleColosseum_4P_PlayerSpot0": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ChoosePartyForBattle"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "EventScript_BattleColosseum_4P_CancelSpotTrigger"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ColosseumPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_BattleColosseum_2P_PlayerSpot1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ColosseumPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_BattleColosseum_2P_PlayerSpot0": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ColosseumPlayerSpotTriggered"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattleColosseum_2P_EventScript_Attendant": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "Script_FacePlayer"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "BattleColosseum_2P_Text_TakePlaceStartBattle",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "Script_ClearHeldMovement"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattleColosseum_2P_Text_TakePlaceStartBattle": {
+      "kind": "text",
+      "text": "Please take your place and start\\nyour battle."
+    },
+    "NavelRock_Bottom_EventScript_Lugia": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "delay",
+          "args": [
+            20
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_THUNDERSTORM_STOP"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            4
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8007",
+            2
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShakeCamera"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_THUNDERSTORM_STOP"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            4
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8007",
+            2
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShakeCamera"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            50
+          ]
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "playmoncry",
+          "args": [
+            "SPECIES_LUGIA",
+            2
+          ]
+        },
+        {
+          "op": "waitmoncry",
+          "args": []
+        },
+        {
+          "op": "delay",
+          "args": [
+            20
+          ]
+        },
+        {
+          "op": "seteventmon",
+          "args": [
+            "SPECIES_LUGIA",
+            70
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "BattleSetup_StartLegendaryBattle"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "NavelRock_Bottom_EventScript_DefeatedLugia"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            4,
+            "NavelRock_Bottom_EventScript_RanFromLugia"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "NavelRock_Bottom_EventScript_RanFromLugia"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_CAUGHT_LUGIA"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Bottom_EventScript_RanFromLugia": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            249
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Common_EventScript_LegendaryFlewAway": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreenswapbuffers",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "VAR_LAST_TALKED"
+          ]
+        },
+        {
+          "op": "fadescreenswapbuffers",
+          "args": [
+            "FADE_FROM_BLACK"
+          ]
+        },
+        {
+          "op": "bufferspeciesname",
+          "args": [
+            "STR_VAR_1",
+            "VAR_0x8004"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_LegendaryFlewAway",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_LegendaryFlewAway": {
+      "kind": "text",
+      "text": "The {STR_VAR_1} flew away!"
+    },
+    "NavelRock_Bottom_EventScript_DefeatedLugia": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_DEFEATED_LUGIA"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            249
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Bottom_OnResume": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE",
+            "NavelRock_Bottom_EventScript_TryRemoveLugia"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Bottom_EventScript_TryRemoveLugia": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_RESULT",
+            7,
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_NAVEL_ROCK_LUGIA"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Common_EventScript_NopReturn": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Bottom_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_CAUGHT_LUGIA",
+            "NavelRock_Bottom_EventScript_HideLugia"
+          ]
+        },
+        {
+          "op": "call_if_unset",
+          "args": [
+            "FLAG_CAUGHT_LUGIA",
+            "NavelRock_Bottom_EventScript_TryShowLugia"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Bottom_EventScript_TryShowLugia": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_DEFEATED_LUGIA",
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_LUGIA"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Bottom_EventScript_HideLugia": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_LUGIA"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_EventScript_HoOh": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SpawnCameraObject"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            3
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            35
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "LoopWingFlapSE"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_NAVEL_ROCK_HO_OH",
+            "NavelRock_Top_Movement_HoOhAppear"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_CAMERA",
+            "NavelRock_Top_Movement_CameraPanUp"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            50
+          ]
+        },
+        {
+          "op": "setweather",
+          "args": [
+            "WEATHER_NONE"
+          ]
+        },
+        {
+          "op": "doweather",
+          "args": []
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "playmoncry",
+          "args": [
+            "SPECIES_HO_OH",
+            2
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "waitmoncry",
+          "args": []
+        },
+        {
+          "op": "delay",
+          "args": [
+            60
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            3
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            35
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "LoopWingFlapSE"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_CAMERA",
+            "NavelRock_Top_Movement_CameraPanDown"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_NAVEL_ROCK_HO_OH",
+            "NavelRock_Top_Movement_HoOhApproach"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "RemoveCameraObject"
+          ]
+        },
+        {
+          "op": "seteventmon",
+          "args": [
+            "SPECIES_HO_OH",
+            70
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "BattleSetup_StartLegendaryBattle"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LAST_TALKED",
+            "LOCALID_NAVEL_ROCK_HO_OH"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "NavelRock_Top_EventScript_DefeatedHoOh"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            4,
+            "NavelRock_Top_EventScript_RanFromHoOh"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "NavelRock_Top_EventScript_RanFromHoOh"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_CAUGHT_HO_OH"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_EventScript_RanFromHoOh": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            250
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_EventScript_DefeatedHoOh": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_DEFEATED_HO_OH"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            250
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_Movement_HoOhApproach": {
+      "kind": "movement",
+      "steps": [
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "walk_in_place_down",
+        "delay_16",
+        "delay_16"
+      ]
+    },
+    "NavelRock_Top_Movement_CameraPanDown": {
+      "kind": "movement",
+      "steps": [
+        "delay_16",
+        "delay_16",
+        "walk_down",
+        "walk_down",
+        "walk_down"
+      ]
+    },
+    "NavelRock_Top_Movement_CameraPanUp": {
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "walk_up",
+        "walk_up"
+      ]
+    },
+    "NavelRock_Top_Movement_HoOhAppear": {
+      "kind": "movement",
+      "steps": [
+        "delay_16",
+        "delay_16",
+        "walk_in_place_down",
+        "walk_in_place_down",
+        "walk_in_place_down",
+        "walk_in_place_down"
+      ]
+    },
+    "NavelRock_Top_OnResume": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE",
+            "NavelRock_Top_EventScript_TryRemoveHoOh"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_EventScript_TryRemoveHoOh": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_RESULT",
+            7,
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_NAVEL_ROCK_HO_OH"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_CAUGHT_HO_OH",
+            "NavelRock_Top_EventScript_HideHoOh"
+          ]
+        },
+        {
+          "op": "call_if_unset",
+          "args": [
+            "FLAG_CAUGHT_HO_OH",
+            "NavelRock_Top_EventScript_TryShowHoOh"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_EventScript_TryShowHoOh": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            1
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_DEFEATED_HO_OH",
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            0
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_HO_OH"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Top_EventScript_HideHoOh": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            1
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_HO_OH"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Exterior_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ARRIVED_AT_NAVEL_ROCK"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "NavelRock_Harbor_EventScript_Sailor": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "NavelRock_Harbor_Text_SailorReturn",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "NavelRock_Harbor_EventScript_AsYouLike"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_SailHome",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_LAST_TALKED",
+            "Common_Movement_WalkInPlaceFasterDown"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "hideobjectat",
+          "args": [
+            "LOCALID_NAVEL_ROCK_SAILOR",
+            "NavelRock_Harbor"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            "LOCALID_NAVEL_ROCK_SS_TIDAL"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_FerryDepartIsland"
+          ]
+        },
+        {
+          "op": "warp",
+          "args": [
+            "LilycoveCity_Harbor",
+            8,
+            11
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Common_EventScript_FerryDepartIsland": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_FACING",
+            1,
+            "Ferry_EventScript_DepartIslandSouth"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_FACING",
+            3,
+            "Ferry_EventScript_DepartIslandWest"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "hideplayer",
+          "args": []
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_FerryDepart"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Common_EventScript_FerryDepart": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "delay",
+          "args": [
+            60
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_0x8004",
+            "Movement_FerryDepart"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Movement_FerryDepart": {
+      "kind": "movement",
+      "steps": [
+        "walk_slow_right",
+        "walk_slow_right",
+        "walk_slow_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right"
+      ]
+    },
+    "Ferry_EventScript_DepartIslandWest": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_PLAYER",
+            "Ferry_Movement_DepartIslandBoardWest"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Ferry_Movement_DepartIslandBoardWest": {
+      "kind": "movement",
+      "steps": [
+        "walk_left",
+        "walk_in_place_faster_down"
+      ]
+    },
+    "Ferry_EventScript_DepartIslandSouth": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_PLAYER",
+            "Ferry_Movement_DepartIslandBoardSouth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "Ferry_Movement_DepartIslandBoardSouth": {
+      "kind": "movement",
+      "steps": [
+        "walk_down"
+      ]
+    },
+    "EventTicket_Text_SailHome": {
+      "kind": "text",
+      "text": "Aye, right, then!\\nSail home we will!"
+    },
+    "NavelRock_Harbor_EventScript_AsYouLike": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_AsYouLike",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventTicket_Text_AsYouLike": {
+      "kind": "text",
+      "text": "Aye, right, as you like, then."
+    },
+    "NavelRock_Harbor_Text_SailorReturn": {
+      "kind": "text",
+      "text": "Did… Did you hear that?\\nThat low growling from deep in there.\\pAre you sure it's safe?\\nDo you think we should leave?"
+    },
+    "FarawayIsland_Interior_EventScript_Mew": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "FarawayIsland_Interior_Movement_MewAppear"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SetMewAboveGrass"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "FarawayIsland_Interior_Text_Mew"
+          ]
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "playmoncry",
+          "args": [
+            "SPECIES_MEW",
+            2
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_FACING",
+            2,
+            "FarawayIsland_Interior_EventScript_FoundMewNorth"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_FACING",
+            1,
+            "FarawayIsland_Interior_EventScript_FoundMewSouth"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_FACING",
+            3,
+            "FarawayIsland_Interior_EventScript_FoundMewWest"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_FACING",
+            4,
+            "FarawayIsland_Interior_EventScript_FoundMewEast"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "DestroyMewEmergingGrassSprite"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            40
+          ]
+        },
+        {
+          "op": "waitmoncry",
+          "args": []
+        },
+        {
+          "op": "seteventmon",
+          "args": [
+            "SPECIES_MEW",
+            30
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "BattleSetup_StartLegendaryBattle"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "FarawayIsland_Interior_EventScript_MewDefeated"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            4,
+            "FarawayIsland_Interior_EventScript_PlayerOrMewRan"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "FarawayIsland_Interior_EventScript_PlayerOrMewRan"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            10,
+            "FarawayIsland_Interior_EventScript_PlayerOrMewRan"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_CAUGHT_MEW"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_PlayerOrMewRan": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            151
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_MewDefeated": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_DEFEATED_MEW"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            151
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_FoundMewEast": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "FarawayIsland_Interior_Movement_MewFloatUpEast"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_Movement_MewFloatUpEast": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "walk_fast_up",
+        "walk_fast_up",
+        "unlock_facing_direction",
+        "walk_in_place_left",
+        "walk_in_place_left"
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_FoundMewWest": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "FarawayIsland_Interior_Movement_MewFloatUpWest"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_Movement_MewFloatUpWest": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "walk_fast_up",
+        "walk_fast_up",
+        "unlock_facing_direction",
+        "walk_in_place_right",
+        "walk_in_place_right"
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_FoundMewSouth": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "FarawayIsland_Interior_Movement_MewFloatUpSouth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_Movement_MewFloatUpSouth": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "walk_fast_up",
+        "walk_fast_up",
+        "unlock_facing_direction",
+        "walk_in_place_up",
+        "walk_in_place_up"
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_FoundMewNorth": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "FarawayIsland_Interior_Movement_MewFloatUpNorth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_Movement_MewFloatUpNorth": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "walk_fast_up",
+        "walk_fast_up",
+        "unlock_facing_direction",
+        "walk_in_place_down",
+        "walk_in_place_down"
+      ]
+    },
+    "FarawayIsland_Interior_Text_Mew": {
+      "kind": "text",
+      "text": "Myuu…"
+    },
+    "FarawayIsland_Interior_Movement_MewAppear": {
+      "kind": "movement",
+      "steps": [
+        "set_visible"
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_FindMew": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_PIN"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "Common_Movement_ExclamationMark"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "Common_Movement_Delay48"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW",
+            "FarawayIsland_Interior_Movement_MewMoveAndHide"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "copyobjectxytoperm",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_MEW"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            1
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_Movement_MewMoveAndHide": {
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "walk_up",
+        "walk_up",
+        "walk_in_place_faster_down",
+        "set_invisible"
+      ]
+    },
+    "FarawayIsland_Interior_OnReturnToField": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE",
+            "FarawayIsland_Interior_EventScript_TrySetMewAboveGrass"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_TrySetMewAboveGrass": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "FarawayIsland_Interior_EventScript_SetMewAboveGrass"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            4,
+            "FarawayIsland_Interior_EventScript_SetMewAboveGrass"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "FarawayIsland_Interior_EventScript_SetMewAboveGrass"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            10,
+            "FarawayIsland_Interior_EventScript_SetMewAboveGrass"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_SetMewAboveGrass": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            1
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SetMewAboveGrass"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_OnResume": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE",
+            "FarawayIsland_Interior_EventScript_TryRemoveMew"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_TryRemoveMew": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_RESULT",
+            7,
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "VAR_LAST_TALKED"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_FARAWAY_ISLAND_STEP_COUNTER",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            1
+          ]
+        },
+        {
+          "op": "call_if_unset",
+          "args": [
+            "FLAG_CAUGHT_MEW",
+            "FarawayIsland_Interior_EventScript_TryShowMew"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Interior_EventScript_TryShowMew": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_DEFEATED_MEW",
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_MEW"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Entrance_EventScript_Sign": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "FarawayIsland_Entrance_Text_Sign",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Entrance_Text_Sign": {
+      "kind": "text",
+      "text": "The writing is fading as if it was\\nwritten a long time ago…\\p“…ber, 6th day\\nIf any human…sets foot here…\\lagain…et it be a kindhearted pers…\\l…ith that hope, I depar…”"
+    },
+    "FarawayIsland_Entrance_EventScript_ClearWeather": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setweather",
+          "args": [
+            "WEATHER_NONE"
+          ]
+        },
+        {
+          "op": "doweather",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Entrance_EventScript_SetCloudsWeather": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setweather",
+          "args": [
+            "WEATHER_SUNNY_CLOUDS"
+          ]
+        },
+        {
+          "op": "doweather",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Entrance_EventScript_Sailor": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "FarawayIsland_Entrance_Text_SailorReturn",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "FarawayIsland_Entrance_EventScript_AsYouLike"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_SailHome",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_LAST_TALKED",
+            "Common_Movement_WalkInPlaceFasterDown"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "hideobjectat",
+          "args": [
+            "LOCALID_FARAWAY_ISLAND_SAILOR",
+            "FarawayIsland_Entrance"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            "LOCALID_FARAWAY_ISLAND_SS_TIDAL"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_FerryDepartIsland"
+          ]
+        },
+        {
+          "op": "warp",
+          "args": [
+            "LilycoveCity_Harbor",
+            8,
+            11
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Entrance_EventScript_AsYouLike": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_AsYouLike",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "FarawayIsland_Entrance_Text_SailorReturn": {
+      "kind": "text",
+      "text": "CAPT. BRINEY can be so maddeningly\\nfickle…\\pDo you want to return to LILYCOVE?"
+    },
+    "FarawayIsland_Entrance_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ARRIVED_ON_FARAWAY_ISLAND"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_Triangle": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "DoDeoxysRockInteraction"
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "BirthIsland_Exterior_EventScript_Failed"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "BirthIsland_Exterior_EventScript_Progressed"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "BirthIsland_Exterior_EventScript_Deoxys"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            3,
+            "BirthIsland_Exterior_EventScript_Complete"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_Complete": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_Deoxys": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "setfieldeffectargument",
+          "args": [
+            0,
+            "LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK"
+          ]
+        },
+        {
+          "op": "setfieldeffectargument",
+          "args": [
+            1,
+            "MAP_NUM(MAP_BIRTH_ISLAND_EXTERIOR)"
+          ]
+        },
+        {
+          "op": "setfieldeffectargument",
+          "args": [
+            2,
+            "MAP_GROUP(MAP_BIRTH_ISLAND_EXTERIOR)"
+          ]
+        },
+        {
+          "op": "dofieldeffect",
+          "args": [
+            "FLDEFF_DESTROY_DEOXYS_ROCK"
+          ]
+        },
+        {
+          "op": "playbgm",
+          "args": [
+            "MUS_RG_ENCOUNTER_DEOXYS",
+            0
+          ]
+        },
+        {
+          "op": "waitfieldeffect",
+          "args": [
+            "FLDEFF_DESTROY_DEOXYS_ROCK"
+          ]
+        },
+        {
+          "op": "addobject",
+          "args": [
+            "LOCALID_BIRTH_ISLAND_DEOXYS"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_BIRTH_ISLAND_DEOXYS",
+            "BirthIsland_Exterior_Movement_DeoxysApproach"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "playmoncry",
+          "args": [
+            "SPECIES_DEOXYS",
+            2
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            40
+          ]
+        },
+        {
+          "op": "waitmoncry",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LAST_TALKED",
+            "LOCALID_BIRTH_ISLAND_DEOXYS"
+          ]
+        },
+        {
+          "op": "seteventmon",
+          "args": [
+            "SPECIES_DEOXYS",
+            30
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "BattleSetup_StartLegendaryBattle"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BirthIsland_Exterior_EventScript_DefeatedDeoxys"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            4,
+            "BirthIsland_Exterior_EventScript_RanFromDeoxys"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "BirthIsland_Exterior_EventScript_RanFromDeoxys"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_BATTLED_DEOXYS"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_RanFromDeoxys": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            386
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_DefeatedDeoxys": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_DEFEATED_DEOXYS"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            386
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_Movement_DeoxysApproach": {
+      "kind": "movement",
+      "steps": [
+        "walk_slow_down",
+        "walk_slow_down",
+        "walk_slow_down",
+        "walk_slow_down",
+        "walk_slow_down",
+        "walk_slow_down",
+        "walk_slow_down"
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_Progressed": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_Failed": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_OnReturnToField": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "SetDeoxysRockPalette"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_OnResume": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE",
+            "BirthIsland_Exterior_EventScript_TryRemoveDeoxys"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_TryRemoveDeoxys": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_RESULT",
+            7,
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_BIRTH_ISLAND_DEOXYS"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_MAP_SCRIPT_CHECKED_DEOXYS"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_OBJ_GFX_ID_0",
+            100
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_DEOXYS_ROCK_STEP_COUNT",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_DEOXYS_ROCK_LEVEL",
+            0
+          ]
+        },
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_BATTLED_DEOXYS",
+            "BirthIsland_Exterior_EventScript_HideDeoxysAndPuzzle"
+          ]
+        },
+        {
+          "op": "call_if_unset",
+          "args": [
+            "FLAG_BATTLED_DEOXYS",
+            "BirthIsland_Exterior_EventScript_TryShowDeoxysPuzzle"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_TryShowDeoxysPuzzle": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_DEFEATED_DEOXYS",
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_HIDE_BIRTH_ISLAND_DEOXYS_TRIANGLE"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_DEOXYS_ROCK_COMPLETE"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Exterior_EventScript_HideDeoxysAndPuzzle": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_DEOXYS"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_HIDE_BIRTH_ISLAND_DEOXYS_TRIANGLE"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Harbor_EventScript_Sailor": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "BirthIsland_Harbor_Text_SailorReturn",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "BirthIsland_Harbor_EventScript_AsYouLike"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_SailHome",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_LAST_TALKED",
+            "Common_Movement_WalkInPlaceFasterDown"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "hideobjectat",
+          "args": [
+            "LOCALID_BIRTH_ISLAND_SAILOR",
+            "BirthIsland_Harbor"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            "LOCALID_BIRTH_ISLAND_SS_TIDAL"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_FerryDepartIsland"
+          ]
+        },
+        {
+          "op": "warp",
+          "args": [
+            "LilycoveCity_Harbor",
+            8,
+            11
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Harbor_EventScript_AsYouLike": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_AsYouLike",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BirthIsland_Harbor_Text_SailorReturn": {
+      "kind": "text",
+      "text": "What an oddly shaped island, eh?\\nDo you want to return to LILYCOVE?"
+    },
+    "SouthernIsland_Interior_EventScript_TryLatiEncounter": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8008",
+            12
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "SouthernIsland_Interior_EventScript_Lati"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_Lati": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_TEMP_2",
+            "SouthernIsland_Interior_EventScript_Sign"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_DEFEATED_LATIAS_OR_LATIOS",
+            "SouthernIsland_Interior_EventScript_Sign"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_CAUGHT_LATIAS_OR_LATIOS",
+            "SouthernIsland_Interior_EventScript_Sign"
+          ]
+        },
+        {
+          "op": "goto_if_unset",
+          "args": [
+            "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND",
+            "SouthernIsland_Interior_EventScript_Sign"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ENCOUNTERED_LATIAS_OR_LATIOS"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_TEMP_2"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SpawnCameraObject"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_CAMERA",
+            "SouthernIsland_Interior_Movement_CameraPanUp"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            50
+          ]
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "playmoncry",
+          "args": [
+            "VAR_TEMP_4",
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "waitmoncry",
+          "args": []
+        },
+        {
+          "op": "addobject",
+          "args": [
+            "LOCALID_SOUTHERN_ISLAND_LATI"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_CAMERA",
+            "SouthernIsland_Interior_Movement_CameraPanDown"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_SOUTHERN_ISLAND_LATI",
+            "SouthernIsland_Interior_Movement_LatiApproach"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            50
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "RemoveCameraObject"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LAST_TALKED",
+            "LOCALID_SOUTHERN_ISLAND_LATI"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_ROAMER_POKEMON",
+            0,
+            "SouthernIsland_Interior_EventScript_SetLatiosBattleVars"
+          ]
+        },
+        {
+          "op": "call_if_ne",
+          "args": [
+            "VAR_ROAMER_POKEMON",
+            0,
+            "SouthernIsland_Interior_EventScript_SetLatiasBattleVars"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "BattleSetup_StartLatiBattle"
+          ]
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "SouthernIsland_Interior_EventScript_LatiDefeated"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            4,
+            "SouthernIsland_Interior_EventScript_RanFromLati"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "SouthernIsland_Interior_EventScript_RanFromLati"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_CAUGHT_LATIAS_OR_LATIOS"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_RanFromLati": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8004",
+            "VAR_TEMP_4"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_LatiDefeated": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_DEFEATED_LATIAS_OR_LATIOS"
+          ]
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8004",
+            "VAR_TEMP_4"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_LegendaryFlewAway"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_SetLatiasBattleVars": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "seteventmon",
+          "args": [
+            "SPECIES_LATIAS",
+            50,
+            "ITEM_SOUL_DEW"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_SetLatiosBattleVars": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "seteventmon",
+          "args": [
+            "SPECIES_LATIOS",
+            50,
+            "ITEM_SOUL_DEW"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_Movement_LatiApproach": {
+      "kind": "movement",
+      "steps": [
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "delay_16",
+        "delay_16",
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "walk_down"
+      ]
+    },
+    "SouthernIsland_Interior_Movement_CameraPanDown": {
+      "kind": "movement",
+      "steps": [
+        "delay_16",
+        "delay_16",
+        "delay_16",
+        "delay_16",
+        "delay_16",
+        "delay_16",
+        "delay_16",
+        "walk_down",
+        "walk_down",
+        "walk_down",
+        "walk_in_place_faster_up"
+      ]
+    },
+    "SouthernIsland_Interior_Movement_CameraPanUp": {
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "walk_up",
+        "walk_up"
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_Sign": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "SouthernIsland_Interior_Text_Sign",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_Text_Sign": {
+      "kind": "text",
+      "text": "“All dreams are but another reality.\\nNever forget…”"
+    },
+    "SouthernIsland_Interior_OnResume": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE",
+            "SouthernIsland_Interior_EventScript_TryRemoveLati"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_TryRemoveLati": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_RESULT",
+            7,
+            "Common_EventScript_NopReturn"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "LOCALID_SOUTHERN_ISLAND_LATI"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_ROAMER_POKEMON",
+            0,
+            "SouthernIsland_Interior_EventScript_SetUpLatios"
+          ]
+        },
+        {
+          "op": "call_if_ne",
+          "args": [
+            "VAR_ROAMER_POKEMON",
+            0,
+            "SouthernIsland_Interior_EventScript_SetUpLatias"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "SouthernIsland_Interior_EventScript_SetUpPlayerGfx"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_SetUpPlayerGfx": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "checkplayergender",
+          "args": []
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "SouthernIsland_Interior_EventScript_SetBrendanGfx"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "SouthernIsland_Interior_EventScript_SetMayGfx"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_SetMayGfx": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_OBJ_GFX_ID_0",
+            105
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_SetBrendanGfx": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_OBJ_GFX_ID_0",
+            100
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_SetUpLatias": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_OBJ_GFX_ID_1",
+            187
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_4",
+            380
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Interior_EventScript_SetUpLatios": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_OBJ_GFX_ID_1",
+            188
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_4",
+            381
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Exterior_EventScript_Sign": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "SouthernIsland_Exterior_Text_Sign",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Exterior_Text_Sign": {
+      "kind": "text",
+      "text": "“Those whose memories fade seek to\\ncarve them in their hearts…”"
+    },
+    "SouthernIsland_Exterior_EventScript_Sailor": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_SouthernIslandSailBack",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "SouthernIsland_Exterior_EventScript_AsYouLike"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_SailHome",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_LAST_TALKED",
+            "Common_Movement_WalkInPlaceFasterDown"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            30
+          ]
+        },
+        {
+          "op": "hideobjectat",
+          "args": [
+            "LOCALID_SOUTHERN_ISLAND_SAILOR",
+            "SouthernIsland_Exterior"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            "LOCALID_SOUTHERN_ISLAND_SS_TIDAL"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "Common_EventScript_FerryDepartIsland"
+          ]
+        },
+        {
+          "op": "warp",
+          "args": [
+            "LilycoveCity_Harbor",
+            8,
+            11
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "SouthernIsland_Exterior_EventScript_AsYouLike": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "EventTicket_Text_AsYouLike",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventTicket_Text_SouthernIslandSailBack": {
+      "kind": "text",
+      "text": "Aye, mate, there's nothing here to\\nsee or do on this forgettable island.\\pWhat say we sail back to LILYCOVE?"
+    },
+    "SouthernIsland_Exterior_OnTransition": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_LANDMARK_SOUTHERN_ISLAND"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "SecretBase_EventScript_RecordMixTrainer": {
       "kind": "script",
       "commands": [
@@ -28923,87 +33297,6 @@
         }
       ]
     },
-    "Common_EventScript_FerryDepartIsland": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_FACING",
-            1,
-            "Ferry_EventScript_DepartIslandSouth"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_FACING",
-            3,
-            "Ferry_EventScript_DepartIslandWest"
-          ]
-        },
-        {
-          "op": "delay",
-          "args": [
-            30
-          ]
-        },
-        {
-          "op": "hideplayer",
-          "args": []
-        },
-        {
-          "op": "call",
-          "args": [
-            "Common_EventScript_FerryDepart"
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "Common_EventScript_FerryDepart": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "delay",
-          "args": [
-            60
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "VAR_0x8004",
-            "Movement_FerryDepart"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "Movement_FerryDepart": {
-      "kind": "movement",
-      "steps": [
-        "walk_slow_right",
-        "walk_slow_right",
-        "walk_slow_right",
-        "walk_right",
-        "walk_right",
-        "walk_right",
-        "walk_right"
-      ]
-    },
     "BattleFrontier_OutsideWest_Text_PleaseBoardFerry": {
       "kind": "text",
       "text": "Please board the ferry and wait for\\ndeparture."
@@ -29998,15 +34291,6 @@
             "VAR_LAST_TALKED"
           ]
         },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "Common_EventScript_NopReturn": {
-      "kind": "script",
-      "commands": [
         {
           "op": "return",
           "args": []
@@ -100606,6 +104890,39 @@
       "kind": "text",
       "text": "When the TRAINERS switch places,\\nthe movement can be hectic.\\pTo avoid the stampede, we moved\\nthe reception counter here.\\pI'm sorry for the inconvenience."
     },
+    "TrainerHill_Entrance_OnReturn": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "addobject",
+          "args": [
+            "LOCALID_TRAINER_HILL_NURSE"
+          ]
+        },
+        {
+          "op": "addobject",
+          "args": [
+            "LOCALID_TRAINER_HILL_ATTENDANT"
+          ]
+        },
+        {
+          "op": "addobject",
+          "args": [
+            "LOCALID_TRAINER_HILL_MAN"
+          ]
+        },
+        {
+          "op": "addobject",
+          "args": [
+            "LOCALID_TRAINER_HILL_GIRL"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "TrainerHill_Entrance_OnResume": {
       "kind": "script",
       "commands": [
@@ -102642,55 +106959,6 @@
           "args": []
         }
       ]
-    },
-    "Common_EventScript_LegendaryFlewAway": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "fadescreenswapbuffers",
-          "args": [
-            "FADE_TO_BLACK"
-          ]
-        },
-        {
-          "op": "removeobject",
-          "args": [
-            "VAR_LAST_TALKED"
-          ]
-        },
-        {
-          "op": "fadescreenswapbuffers",
-          "args": [
-            "FADE_FROM_BLACK"
-          ]
-        },
-        {
-          "op": "bufferspeciesname",
-          "args": [
-            "STR_VAR_1",
-            "VAR_0x8004"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "gText_LegendaryFlewAway",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "gText_LegendaryFlewAway": {
-      "kind": "text",
-      "text": "The {STR_VAR_1} flew away!"
     },
     "MarineCave_End_EventScript_DefeatedKyogre": {
       "kind": "script",
@@ -149193,6 +153461,21 @@
         "face_up"
       ]
     },
+    "ContestHall_OnReturn": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "LoadLinkContestPlayerPalettes"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "ContestHall_OnResume": {
       "kind": "script",
       "commands": [
@@ -163502,10 +167785,6 @@
           "args": []
         }
       ]
-    },
-    "EventTicket_Text_AsYouLike": {
-      "kind": "text",
-      "text": "Aye, right, as you like, then."
     },
     "LilycoveCity_Harbor_EventScript_GoToFarawayIslandFirstTime": {
       "kind": "script",
@@ -323737,7 +328016,8 @@
           "value": 1,
           "script": "ContestHall_EventScript_SetContestObjects"
         }
-      ]
+      ],
+      "onReturnToField": "ContestHall_OnReturn"
     },
     "ContestHallCool": {
       "onTransition": "ContestHall_OnTransition",
@@ -323756,7 +328036,8 @@
           "value": 1,
           "script": "ContestHall_EventScript_SetContestObjects"
         }
-      ]
+      ],
+      "onReturnToField": "ContestHall_OnReturn"
     },
     "ContestHallBeauty": {
       "onTransition": "ContestHall_OnTransition",
@@ -323775,7 +328056,8 @@
           "value": 1,
           "script": "ContestHall_EventScript_SetContestObjects"
         }
-      ]
+      ],
+      "onReturnToField": "ContestHall_OnReturn"
     },
     "ContestHallCute": {
       "onTransition": "ContestHall_OnTransition",
@@ -323794,7 +328076,8 @@
           "value": 1,
           "script": "ContestHall_EventScript_SetContestObjects"
         }
-      ]
+      ],
+      "onReturnToField": "ContestHall_OnReturn"
     },
     "ContestHallSmart": {
       "onTransition": "ContestHall_OnTransition",
@@ -323813,7 +328096,8 @@
           "value": 1,
           "script": "ContestHall_EventScript_SetContestObjects"
         }
-      ]
+      ],
+      "onReturnToField": "ContestHall_OnReturn"
     },
     "ContestHallTough": {
       "onTransition": "ContestHall_OnTransition",
@@ -323832,7 +328116,8 @@
           "value": 1,
           "script": "ContestHall_EventScript_SetContestObjects"
         }
-      ]
+      ],
+      "onReturnToField": "ContestHall_OnReturn"
     },
     "Route124": {
       "onTransition": "Route124_OnTransition",
@@ -325437,7 +329722,8 @@
           "script": "TrainerHill_EventScript_WarpToEntranceCounter"
         }
       ],
-      "onWarpInto": []
+      "onWarpInto": [],
+      "onReturnToField": "TrainerHill_Entrance_OnReturn"
     },
     "TrainerHill_1F": {
       "onTransition": null,
@@ -327322,6 +331608,245 @@
           "script": "SecretBase_EventScript_InitDecorations"
         }
       ]
+    },
+    "SouthernIsland_Exterior": {
+      "onTransition": "SouthernIsland_Exterior_OnTransition",
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "SouthernIsland_Interior": {
+      "onTransition": "SouthernIsland_Interior_OnTransition",
+      "onLoad": null,
+      "onResume": "SouthernIsland_Interior_OnResume",
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BirthIsland_Harbor": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BirthIsland_Exterior": {
+      "onTransition": "BirthIsland_Exterior_OnTransition",
+      "onLoad": null,
+      "onResume": "BirthIsland_Exterior_OnResume",
+      "onFrame": [],
+      "onWarpInto": [],
+      "onReturnToField": "BirthIsland_Exterior_OnReturnToField"
+    },
+    "FarawayIsland_Entrance": {
+      "onTransition": "FarawayIsland_Entrance_OnTransition",
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "FarawayIsland_Interior": {
+      "onTransition": "FarawayIsland_Interior_OnTransition",
+      "onLoad": null,
+      "onResume": "FarawayIsland_Interior_OnResume",
+      "onFrame": [
+        {
+          "variable": "VAR_TEMP_1",
+          "value": 0,
+          "script": "FarawayIsland_Interior_EventScript_FindMew"
+        }
+      ],
+      "onWarpInto": [],
+      "onReturnToField": "FarawayIsland_Interior_OnReturnToField"
+    },
+    "NavelRock_Harbor": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Exterior": {
+      "onTransition": "NavelRock_Exterior_OnTransition",
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Entrance": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_B1F": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Fork": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Up1": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Up2": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Up3": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Up4": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Top": {
+      "onTransition": "NavelRock_Top_OnTransition",
+      "onLoad": null,
+      "onResume": "NavelRock_Top_OnResume",
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down01": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down02": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down03": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down04": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down05": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down06": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down07": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down08": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down09": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down10": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Down11": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "NavelRock_Bottom": {
+      "onTransition": "NavelRock_Bottom_OnTransition",
+      "onLoad": null,
+      "onResume": "NavelRock_Bottom_OnResume",
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattleColosseum_2P": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattleColosseum_4P": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "TradeCenter": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "RecordCorner": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "UnionRoom": {
+      "onTransition": "UnionRoom_OnTransition",
+      "onLoad": null,
+      "onResume": "UnionRoom_OnResume",
+      "onFrame": [],
+      "onWarpInto": []
     }
   },
   "multichoices": {
@@ -327864,6 +332389,13 @@
     "MOVE_SECRET_POWER": 290,
     "ITEM_LURE": 117,
     "ITEM_REPEL": 114,
+    "SPECIES_LUGIA": 249,
+    "SPECIES_HO_OH": 250,
+    "SPECIES_MEW": 151,
+    "SPECIES_DEOXYS": 386,
+    "SPECIES_LATIAS": 380,
+    "ITEM_SOUL_DEW": 400,
+    "SPECIES_LATIOS": 381,
     "ITEM_TM_ATTRACT": 626,
     "ITEM_TM_TORMENT": 622,
     "DECOR_GOLD_SHIELD": 43,
@@ -328403,6 +332935,8 @@
     "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_PROTEIN": 109,
     "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_IRON": 110,
     "FLAG_HIDDEN_ITEM_SS_TIDAL_LOWER_DECK_LEFTOVERS": 111,
+    "ITEM_SACRED_ASH": 54,
+    "FLAG_HIDDEN_ITEM_NAVEL_ROCK_TOP_SACRED_ASH": 112,
     "PARTNER_NONE": 0,
     "PARTNER_STEVEN": 1,
     "PARTNER_COUNT": 2,

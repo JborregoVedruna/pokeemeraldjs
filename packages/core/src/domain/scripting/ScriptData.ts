@@ -27,6 +27,8 @@ export interface MapScripts {
   readonly onTransition: string | null;
   readonly onLoad: string | null;
   readonly onResume: string | null;
+  /** Al volver al mapa sin cargarlo (de un combate): MAP_SCRIPT_ON_RETURN_TO_FIELD. */
+  readonly onReturnToField?: string;
   readonly onFrame: readonly MapScriptTableEntry[];
   readonly onWarpInto: readonly MapScriptTableEntry[];
 }

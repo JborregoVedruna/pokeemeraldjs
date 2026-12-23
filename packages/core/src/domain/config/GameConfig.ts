@@ -201,6 +201,12 @@ export interface FieldConfig {
   readonly fieldMovePuzzles?: readonly FieldMovePuzzle[];
   /** Puzles de dar la vuelta (ShouldDoBrailleRegicePuzzle): se miran en cada paso y con su special. */
   readonly lapPuzzles?: readonly import('../world/LapPuzzle').LapPuzzleConfig[];
+  /** Rocas que cambian de sitio al tocarlas y piden llegar por el camino más corto (DoDeoxysRockInteraction). */
+  readonly stepPuzzles?: readonly import('../world/StepLimitPuzzle').StepLimitPuzzleConfig[];
+  /** Pokémon que juegan al escondite entre la hierba (faraway_island.c). */
+  readonly hideAndSeek?: readonly import('../world/HideAndSeek').HideAndSeekConfig[];
+  /** Objetos que estallan en trozos, por el `dofieldeffect` que los rompe (FldEff_DestroyDeoxysRock). */
+  readonly shatters?: Readonly<Record<string, ShatterEffect>>;
   readonly ambientCries?: { readonly halveAbility: string; readonly waterOnly: readonly { readonly map: string; readonly unlessMirage: boolean }[] };
   /** HealPlayerParty cura también las cajas del PC (OW_PC_HEAL >= GEN_8: guardar en el PC ya no cura). */
   readonly healBoxes?: boolean;
@@ -219,6 +225,17 @@ export interface FieldConfig {
     /** Efecto de campo al pisarla (su nombre en field_effects/index.json): la casilla cambia cuando aparece. */
     readonly fieldEffect?: { readonly name: string; readonly delayFrames: number };
   };
+}
+
+/** Un objeto que tiembla y estalla en cuatro trozos: el mapa se pone blanco y la cámara deja de temblar poco a poco. */
+export interface ShatterEffect {
+  /** Sonido al empezar a temblar y al estallar. */
+  readonly rumbleSound: string;
+  readonly burstSound: string;
+  /** Fotogramas que tiembla antes de estallar. */
+  readonly rumbleFrames: number;
+  /** Los trozos (su nombre en field_effects/index.json): un fotograma por trozo, de arriba a la izquierda a abajo a la derecha. */
+  readonly fragments: string;
 }
 
 /** Metatiles de un tronco: arriba y abajo (vertical), izquierda y derecha (horizontal). */
@@ -293,6 +310,8 @@ export interface DemoBattleConfig {
 }
 
 export interface GameConfig {
+  /** Los billetes que abren destinos del barco (acción `event_ticket.give`). */
+  readonly eventTickets?: readonly import('../items/EventTicket').EventTicketConfig[];
   /**
    * Extras de la ficha (P_SUMMARY_SCREEN_RENAME / P_SUMMARY_SCREEN_MOVE_RELEARNER de pokemon_summary_screen.c): A en la
    * página INFO cambia el mote (solo si el EO es el jugador) y START en las de movimientos abre el Recordador.
@@ -1012,6 +1031,8 @@ export interface GameConfig {
     readonly randomFlags?: Readonly<Record<string, { readonly flag: string; readonly chance: number; readonly forceFlag?: string; readonly unlessVar?: string }>>;
     /** Specials que ponen el tiempo de un ciclo (SetRoute119Weather -> route119_cycle). */
     readonly weatherCycles?: Readonly<Record<string, string>>;
+    /** Specials que repiten un sonido VAR_0x8004 veces, una cada VAR_0x8005 fotogramas (LoopWingFlapSE): el sonido. */
+    readonly soundLoops?: Readonly<Record<string, string>>;
     /** Specials que miran si hay un Pokémon de un tipo en el equipo (IsGrassTypeInParty -> grass): VAR_RESULT. */
     readonly partyHasType?: Readonly<Record<string, string>>;
     /** Specials que ponen una variable según el destino del warp dinámico (SetDeptStoreFloor…). */

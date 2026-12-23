@@ -146,6 +146,13 @@
     "frames": 1,
     "shadow": "s"
   },
+  "deoxys_triangle": {
+    "sprite": "field_props/deoxys_triangle.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "shadow": "m"
+  },
   "diamond_cushion": {
     "sprite": "field_props/diamond_cushion.png",
     "frameWidth": 16,

@@ -332,8 +332,7 @@ export const INITIAL_SCOPE = {
     'PacifidlogTown_PokemonCenter_2F',
     // FASE 22: la Calle Victoria, Ever Grande y la Liga, y el post-game (Cámara Sellada y las cuevas de los Regi,
     // cuevas Terra y Marina, la Cueva de Máximo, el Pasadizo del Desierto, las cuevas Alterada y Artesana, el S.S.
-    // Tidal, la Colina Entrenador y los puzles de la Casa Trampa). Las islas de evento (Isla Sur, Isla Ombligo, Isla
-    // Lejana e Isla Origen) llegan con los billetes del Regalo Misterioso (FASE MULTIJUGADOR).
+    // Tidal, la Colina Entrenador y los puzles de la Casa Trampa). Las islas de evento, en la FASE 27.
     'VictoryRoad_1F',
     'VictoryRoad_B1F',
     'VictoryRoad_B2F',
@@ -397,5 +396,21 @@ export const INITIAL_SCOPE = {
     ...['SlateportCity', 'VerdanturfTown', 'FallarborTown'].flatMap((t) => ['Lobby', 'Corridor', 'BattleRoom'].map((r) => `${t}_BattleTent${r}`)),
     // FASE 17: las bases secretas (4 de cada tipo: cuevas roja, marrón, azul y amarilla, árbol y arbusto).
     ...['RedCave', 'BrownCave', 'BlueCave', 'YellowCave', 'Tree', 'Shrub'].flatMap((kind) => [1, 2, 3, 4].map((n) => `SecretBase_${kind}${n}`)),
+    // FASE 27: las islas de evento, a las que se va en barco desde Calagua con su billete (Isla Sur, Isla Origen, Isla
+    // Lejana e Isla Ombligo) y las salas de conexión (vacías hasta la FASE MULTIJUGADOR).
+    'SouthernIsland_Exterior',
+    'SouthernIsland_Interior',
+    'BirthIsland_Harbor',
+    'BirthIsland_Exterior',
+    'FarawayIsland_Entrance',
+    'FarawayIsland_Interior',
+    ...['Harbor', 'Exterior', 'Entrance', 'B1F', 'Fork', 'Up1', 'Up2', 'Up3', 'Up4', 'Top'].map((r) => `NavelRock_${r}`),
+    ...Array.from({ length: 11 }, (_, i) => `NavelRock_Down${String(i + 1).padStart(2, '0')}`),
+    'NavelRock_Bottom',
+    'BattleColosseum_2P',
+    'BattleColosseum_4P',
+    'TradeCenter',
+    'RecordCorner',
+    'UnionRoom',
   ],
 } as const;

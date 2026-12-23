@@ -1,3 +1,4 @@
+import { eventIslandsField, eventTickets } from './eventIslands';
 import { readApprentice } from '../lib/apprentice';
 import { readLounges } from '../lib/lounges';
 import { readRankingHall } from '../lib/rankingHall';
@@ -584,7 +585,8 @@ export const gameConfigExtractor: Extractor = {
           bySpecies: {
             groudon: 'mus_vs_kyogre_groudon', groudon_primal: 'mus_vs_kyogre_groudon', kyogre: 'mus_vs_kyogre_groudon', kyogre_primal: 'mus_vs_kyogre_groudon',
             rayquaza: 'mus_vs_rayquaza', rayquaza_mega: 'mus_vs_rayquaza',
-            deoxys_normal: 'mus_rg_vs_deoxys', deoxys_attack: 'mus_rg_vs_deoxys', deoxys_defense: 'mus_rg_vs_deoxys', deoxys_speed: 'mus_rg_vs_deoxys',
+            mew: 'mus_vs_mew',
+            deoxys: 'mus_rg_vs_deoxys', deoxys_attack: 'mus_rg_vs_deoxys', deoxys_defense: 'mus_rg_vs_deoxys', deoxys_speed: 'mus_rg_vs_deoxys',
           },
           default: 'mus_rg_vs_legend',
         },
@@ -609,6 +611,7 @@ export const gameConfigExtractor: Extractor = {
       // I_PREMIER_BALL_BONUS: una Premier Ball por cada 10 Balls.
       martBonusItem: 'premier_ball',
       wallpapers: wallpaperRules(source),
+      eventTickets: eventTickets(source),
       storageName: { default: "SOMEONE'S PC", alternatives: [{ flag: 'FLAG_SYS_PC_LANETTE', name: "LANETTE'S PC" }] },
       flags: {
         // StartMenuPlayerNameCallback: con él, el nombre del jugador abre el Pase del Frente en vez de la ficha.
@@ -836,6 +839,7 @@ export const gameConfigExtractor: Extractor = {
             script: 'IslandCave_EventScript_OpenRegiEntrance',
           }];
         })(),
+        ...eventIslandsField(source),
         hideMapNameFlag: 'FLAG_HIDE_MAP_NAME_POPUP',
         dontTransitionMusicFlag: 'FLAG_DONT_TRANSITION_MUSIC',
         // FldEff_PokecenterHeal y FldEff_HallOfFameRecord (field_effect.c): tFirstBallX/Y, los monitores y sPlayHealSe.
@@ -1413,6 +1417,7 @@ export const gameConfigExtractor: Extractor = {
           DoesPartyHaveEnigmaBerry: 0,
           ...(source.number('OW_BERRY_MULCH_USAGE') ? {} : { PlayerHasMulch: 0 }),
         },
+        soundLoops: { LoopWingFlapSE: 'se_m_wing_attack' },
         notAtMap: { PlayerNotAtTrainerHillEntrance: 'TrainerHill_Entrance' },
         // pokemon_size_record.c: los concursos de tamaño (Seedot y Lotad de Arrecípolis; Heracross y Magikarp de FRLG).
         sizeRecords: Object.fromEntries(

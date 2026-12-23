@@ -224,7 +224,8 @@ export class MovePlayerUseCase {
     this.session.player = outcome.kind === 'moved' || outcome.kind === 'jumped_ledge' ? this.walked(result.player) : result.player;
     this.session.rememberOutdoor();
     this.events.publishAll(result.events);
-    await this.renderer.playSequence(result.events);
+    const alongside = outcome.kind === 'moved' ? this.lifecycle.duringStep?.(player.position.toJSON(), result.player.position.toJSON()) : undefined;
+    await Promise.all([this.renderer.playSequence(result.events), alongside]);
     if (result.events.some((e) => e.type === 'player.surf_dismounted')) this.lifecycle.playMapMusic((16 * 8 * 1000) / 60);
 
     // Casillas de clima (coord_events "weather"): cambian el clima al pisarlas.
