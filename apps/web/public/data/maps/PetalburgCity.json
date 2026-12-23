@@ -4947,6 +4947,17 @@
       }
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 11,
+        "y": 29
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_PETALBURG_CITY_RARE_CANDY",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 17,
@@ -5007,15 +5018,6 @@
         "y": 9
       },
       "scriptId": "PetalburgCity_EventScript_WallyHouseSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 11,
-        "y": 29
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

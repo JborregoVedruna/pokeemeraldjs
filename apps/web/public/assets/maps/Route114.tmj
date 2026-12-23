@@ -7582,6 +7582,42 @@
         },
         {
           "id": 40,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 320,
+          "y": 912,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 112,
+          "y": 480,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 42,
           "name": "sign",
           "type": "sign",
           "x": 112,
@@ -7599,7 +7635,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 43,
           "name": "sign",
           "type": "sign",
           "x": 496,
@@ -7617,7 +7653,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 44,
           "name": "sign",
           "type": "sign",
           "x": 400,
@@ -7633,30 +7669,6 @@
               "value": "Route114_EventScript_LanettesHouseSign"
             }
           ]
-        },
-        {
-          "id": 43,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 320,
-          "y": 912,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 44,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 112,
-          "y": 480,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

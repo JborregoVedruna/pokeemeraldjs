@@ -1,3 +1,4 @@
+import { synchronizedNature } from '../../domain/world/LeadPokemon';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
@@ -36,7 +37,8 @@ export class RoamerService {
     const speciesId = config.species[choice === 0 ? 0 : 1] ?? config.species[0];
     if (!speciesId) return;
     const [species, moves] = await Promise.all([this.data.getSpecies(speciesId as never), this.data.getAllMoves()]);
-    const mon = this.factory.create({ species, level: config.level, moves }, this.random).toJSON();
+    const nature = synchronizedNature(player, 'roamer');
+    const mon = this.factory.create({ species, level: config.level, moves, ...(nature ? { template: { speciesId: species.id, level: config.level, nature } } : {}) }, this.random).toJSON();
     roamers[slot] = { mon, active: true };
     this.session.player = player.with({ roamers });
     const firsts = config.locationSets.map((s) => s[0]).filter((m): m is string => !!m);

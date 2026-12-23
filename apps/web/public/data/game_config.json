@@ -3249,6 +3249,10 @@
     "flashSound": "se_m_reflect",
     "strengthFlag": "FLAG_SYS_USE_STRENGTH",
     "flashFlag": "FLAG_SYS_USE_FLASH",
+    "fluteFlags": {
+      "up": "FLAG_SYS_ENC_UP_ITEM",
+      "down": "FLAG_SYS_ENC_DOWN_ITEM"
+    },
     "clearOnMapChange": {
       "flags": [
         "FLAG_SYS_USE_STRENGTH",
@@ -18890,6 +18894,8 @@
       "GetSlotMachineId": "slots.machine_luck",
       "PlayRoulette": "roulette.play",
       "BufferTMHMMoveName": "tm.buffer_move_name",
+      "SetHiddenItemFlag": "hidden_item.taken",
+      "CheckAddCoins": "coins.can_add",
       "ScriptGetPartyMonSpecies": "chosen_mon.species",
       "BufferMonNickname": "chosen_mon.nickname",
       "IsMonOTIDNotPlayers": "chosen_mon.ot_id_not_player",
@@ -18940,6 +18946,7 @@
       "CloseBattleFrontierTutorWindow",
       "GetLilycoveSSTidalSelection",
       "SetMauvilleOldManObjEventGfx",
+      "TryPutTreasureInvestigatorsOnAir",
       "LinkContestTryShowWirelessIndicator",
       "LinkContestTryHideWirelessIndicator",
       "LinkContestWaitForConnection",

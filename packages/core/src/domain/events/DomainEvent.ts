@@ -41,7 +41,7 @@ export type OverworldEvent =
   | { readonly type: 'object.pushed'; readonly localId: number; readonly from: TilePositionData; readonly to: TilePositionData; readonly direction: Direction }
   | { readonly type: 'map.changed'; readonly from: MapId; readonly to: MapId; readonly position: TilePositionData; readonly facing: Direction; readonly via: 'warp' | 'connection' | 'load' }
   | { readonly type: 'encounter.triggered'; readonly mapId: MapId; readonly method: EncounterMethod; readonly speciesId: string; readonly level: number }
-  | { readonly type: 'script.triggered'; readonly mapId: MapId; readonly scriptId: string; readonly source: 'interact' | 'coord' | 'sign'; readonly localId?: number }
+  | { readonly type: 'script.triggered'; readonly mapId: MapId; readonly scriptId: string; readonly source: 'interact' | 'coord' | 'sign'; readonly localId?: number; /** Objeto escondido que se recoge. */ readonly hiddenItem?: { readonly item: string; readonly quantity: number; readonly flag: string } }
   | { readonly type: 'script.finished'; readonly scriptId: string }
   | { readonly type: 'script.unsupported'; readonly op: string; readonly detail: string }
   | { readonly type: 'trainer.spotted'; readonly mapId: MapId; readonly trainerId: string; readonly localId: number };

@@ -277,6 +277,8 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   GetSlotMachineId: 'slots.machine_luck',
   PlayRoulette: 'roulette.play',
   BufferTMHMMoveName: 'tm.buffer_move_name',
+  SetHiddenItemFlag: 'hidden_item.taken',
+  CheckAddCoins: 'coins.can_add',
   ScriptGetPartyMonSpecies: 'chosen_mon.species',
   BufferMonNickname: 'chosen_mon.nickname',
   IsMonOTIDNotPlayers: 'chosen_mon.ot_id_not_player',

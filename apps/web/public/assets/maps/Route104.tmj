@@ -7831,6 +7831,96 @@
         },
         {
           "id": 44,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 112,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 48,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 224,
+          "y": 880,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 256,
+          "y": 1152,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 256,
+          "y": 1024,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 49,
           "name": "sign",
           "type": "sign",
           "x": 320,
@@ -7848,7 +7938,7 @@
           ]
         },
         {
-          "id": 45,
+          "id": 50,
           "name": "sign",
           "type": "sign",
           "x": 432,
@@ -7866,7 +7956,7 @@
           ]
         },
         {
-          "id": 46,
+          "id": 51,
           "name": "sign",
           "type": "sign",
           "x": 368,
@@ -7884,7 +7974,7 @@
           ]
         },
         {
-          "id": 47,
+          "id": 52,
           "name": "sign",
           "type": "sign",
           "x": 112,
@@ -7902,7 +7992,7 @@
           ]
         },
         {
-          "id": 48,
+          "id": 53,
           "name": "sign",
           "type": "sign",
           "x": 272,
@@ -7918,66 +8008,6 @@
               "value": "Route104_EventScript_TrainerTipsDoubleBattles"
             }
           ]
-        },
-        {
-          "id": 49,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 112,
-          "y": 96,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 50,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 48,
-          "y": 144,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 51,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 224,
-          "y": 880,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 52,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 256,
-          "y": 1152,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 53,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 256,
-          "y": 1024,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

@@ -39,7 +39,11 @@ export const isShiny = (otId: number, personality: number): boolean =>
 export class DefaultPokemonFactory implements PokemonFactory {
   create(input: CreatePokemonInput, random: RandomSource): PokemonInstance {
     const { species, level, template } = input;
-    const personality = random.nextUint32();
+    let personality = random.nextUint32();
+    // GetMonPersonality: se tira hasta que salga el sexo pedido (si la especie tiene los dos).
+    if (template?.gender && species.genderRatio !== GENDERLESS && species.genderRatio !== 0 && species.genderRatio !== 254) {
+      for (let i = 0; i < 1000 && genderFor(species.genderRatio, personality) !== template.gender; i++) personality = random.nextUint32();
+    }
     const otId = input.originalTrainer?.id ?? random.nextUint32();
     const nature = template?.nature ?? natureFromPersonality(personality);
 

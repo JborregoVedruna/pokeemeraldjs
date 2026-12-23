@@ -24335,8 +24335,10 @@
         "x": 49,
         "y": 9
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_128_HEART_SCALE_1",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -24344,8 +24346,10 @@
         "x": 57,
         "y": 21
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_128_HEART_SCALE_2",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -24353,8 +24357,10 @@
         "x": 31,
         "y": 33
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_128_HEART_SCALE_3",
+      "quantity": 1
     }
   ],
   "music": "mus_route120",

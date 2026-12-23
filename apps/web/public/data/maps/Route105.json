@@ -16302,8 +16302,10 @@
         "x": 15,
         "y": 68
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_105_HEART_SCALE",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -16311,8 +16313,10 @@
         "x": 5,
         "y": 56
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_BIG_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_105_BIG_PEARL",
+      "quantity": 1
     }
   ],
   "music": "mus_route104",

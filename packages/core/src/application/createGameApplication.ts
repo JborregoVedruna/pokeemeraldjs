@@ -1,3 +1,4 @@
+import { repelLevel, scaresAway } from '../domain/world/LeadPokemon';
 import { maxPp } from '../domain/pokemon/Move';
 import type { StorageLoc } from '../domain/storage/PokemonStorage';
 import { PokeblockService } from './pokeblock/PokeblockService';
@@ -208,14 +209,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (encounter) {
       // TryStartRoamerEncounter: en la ruta del errante, a veces es él (con Repelente, solo si su nivel lo deja).
       const walker = session.requirePlayer();
-      const lead = walker.data.party.find((m) => !m.isEgg && m.currentHp > 0);
-      const roamer = await roamers.tryEncounter(String(walker.mapId), walker.data.repelStepsLeft > 0 && lead ? lead.level : null);
+      const repel = repelLevel(walker);
+      const roamer = await roamers.tryEncounter(String(walker.mapId), repel);
       if (roamer) return done(await startWildBattle.execute(encounter, { opponent: roamer, roamer: true }));
       // DoMassOutbreakEncounterTest + SetUpMassOutbreakEncounter: en la hierba de la ruta del brote, su Pokémon con sus
       // movimientos (con Repelente, solo si su nivel lo deja: IsWildLevelAllowedByRepel).
       const outbreak = scripts.outbreak();
       if (outbreak && encounter.method === 'land' && outbreakEncounter(outbreak, String(walker.mapId), (n) => ports.random.nextInt(n))
-        && !(walker.data.repelStepsLeft > 0 && lead && outbreak.level < lead.level)) {
+        && outbreak.level >= (repel ?? 0) && !scaresAway(walker, outbreak.level, ports.random)) {
         const [species, moves] = await Promise.all([ports.data.getSpecies(outbreak.species as never), ports.data.getAllMoves()]);
         const mon = services.pokemonFactory.create({ species, level: outbreak.level, moves, template: { speciesId: species.id, level: outbreak.level, moves: outbreak.moves as never } }, ports.random).toJSON();
         return done(await startWildBattle.execute(encounter, { opponent: mon }));
@@ -274,7 +275,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const event = services.overworld.interact(session.requirePlayer(), session.effectiveMap());
     if (event?.type === 'script.triggered') {
       ports.events.publish(event);
-      await scripts.run(event.scriptId, event.localId ?? null);
+      if (event.hiddenItem) await scripts.pickHiddenItem(event.scriptId, event.hiddenItem);
+      else await scripts.run(event.scriptId, event.localId ?? null);
       await scripts.checkFrameScripts();
       return ok(undefined);
     }
@@ -325,6 +327,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       }
       return scripts.useBike(item.effect.bike);
     }
+    if (item?.effect.kind === 'itemfinder') {
+      if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
+      if (session.openMenu) {
+        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+        session.openMenu = null;
+      }
+      return scripts.useItemfinder();
+    }
     if (item?.effect.kind === 'escape') {
       if (session.openMenu) {
         ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
@@ -368,6 +378,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('item.use_registered', async () => {
     const id = session.requirePlayer().data.registeredItem;
     if (!id) return err(domainError('item.none_registered', 'No hay ningún objeto registrado.'));
+    const item = await ports.data.getItem(id as never).catch(() => null);
+    if (item?.effect.kind === 'counter') return scripts.sayItemCount(item.effect.of);
     return handleUseItem({ type: 'item.use', itemId: id as never, targetUid: null });
   });
   bus.register('game.save', async (c) => saveGame.execute(c.slot));

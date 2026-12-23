@@ -21181,6 +21181,50 @@
       "baseId": 204
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 9,
+        "y": 1
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_120_RARE_CANDY_1",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 31,
+        "y": 11
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_REVIVE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_120_REVIVE",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 0,
+        "y": 86
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_120_RARE_CANDY_2",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 24,
+        "y": 42
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ZINC",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_120_ZINC",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 27,
@@ -21196,42 +21240,6 @@
         "y": 88
       },
       "scriptId": "Route120_EventScript_RouteSign121",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 9,
-        "y": 1
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 31,
-        "y": 11
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 0,
-        "y": 86
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 24,
-        "y": 42
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

@@ -10583,6 +10583,39 @@
       "baseId": 3
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 66,
+        "y": 3
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ETHER",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_113_ETHER",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 22,
+        "y": 5
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_TM_DOUBLE_TEAM",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_113_TM_DOUBLE_TEAM",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 73,
+        "y": 3
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NUGGET",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_113_NUGGET",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 85,
@@ -10616,33 +10649,6 @@
         "y": 5
       },
       "scriptId": "Route113_EventScript_GlassWorkshopSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 66,
-        "y": 3
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 22,
-        "y": 5
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 73,
-        "y": 3
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

@@ -16,6 +16,8 @@ export interface TrainerPokemonTemplate {
   readonly heldItemId?: ItemId;
   readonly abilityId?: string;
   readonly nature?: Nature;
+  /** Sexo forzado (Gran Encanto en cabeza); no cuenta en las especies de un solo sexo. */
+  readonly gender?: 'male' | 'female';
   readonly ivs?: Partial<IndividualValues>;
   readonly evs?: Partial<EffortValues>;
   /** Si se omite, se usan los 4 últimos movimientos aprendidos por nivel. */

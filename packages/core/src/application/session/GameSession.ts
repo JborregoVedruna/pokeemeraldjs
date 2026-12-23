@@ -80,6 +80,8 @@ export class GameSession {
   battleSummary: BattleSummary | null = null;
   /** Índices del equipo elegidos para un combate con pareja (ChooseHalfPartyForBattle), en orden; null = sin elegir. */
   halfParty: readonly number[] | null = null;
+  /** Pasos desde que se llegó al mapa o acabó el último combate: con menos de 4 no hay encuentros (sWildEncounterImmunitySteps). */
+  wildImmunitySteps = 0;
   /** Mapa del que se vino por el último warp (gLastUsedWarp). */
   lastWarpFrom: string | null = null;
   /** Reto del Camino Bici en curso: inicio (ms del reloj) y choques. */

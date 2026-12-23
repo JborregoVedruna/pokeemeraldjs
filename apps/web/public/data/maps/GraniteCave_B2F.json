@@ -4548,8 +4548,10 @@
         "x": 28,
         "y": 6
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_EVERSTONE",
+      "flag": "FLAG_HIDDEN_ITEM_GRANITE_CAVE_B2F_EVERSTONE_1",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -4557,8 +4559,10 @@
         "x": 15,
         "y": 11
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_EVERSTONE",
+      "flag": "FLAG_HIDDEN_ITEM_GRANITE_CAVE_B2F_EVERSTONE_2",
+      "quantity": 1
     }
   ],
   "music": "mus_petalburg_woods",

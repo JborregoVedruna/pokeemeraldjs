@@ -8249,8 +8249,10 @@
         "x": 41,
         "y": 11
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_POKE_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_106_POKE_BALL",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -8258,8 +8260,10 @@
         "x": 53,
         "y": 12
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_STARDUST",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_106_STARDUST",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -8267,8 +8271,10 @@
         "x": 68,
         "y": 15
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_106_HEART_SCALE",
+      "quantity": 1
     },
     {
       "kind": "sign",

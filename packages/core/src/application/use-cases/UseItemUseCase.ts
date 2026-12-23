@@ -65,6 +65,18 @@ export class UseItemUseCase {
       return ok(undefined);
     }
 
+    // Flautas Blanca y Negra (ItemUseOutOfBattle_BlackWhiteFlute): una apaga a la otra; no se gastan.
+    if (item.effect.kind === 'encounter_flute') {
+      const flags = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).field.fluteFlags;
+      if (!flags) return err(domainError('item.not_implemented', 'Sin flautas en este juego'));
+      const up = item.effect.rate === 'up';
+      this.session.player = player.setFlag(up ? flags.up : flags.down).clearFlag(up ? flags.down : flags.up);
+      this.events.publish({ type: 'item.used', itemId: item.id, targetUid: null, context: 'field' });
+      return ok(undefined);
+    }
+    // Monedero y Bote de Polvo: solo dicen cuánto hay (el mensaje lo pone quien lo usa).
+    if (item.effect.kind === 'counter') return ok(undefined);
+
     const party = player.party;
     const index = party.findIndex((p) => p.uid === input.targetUid);
     const target = party[index];
@@ -127,6 +139,19 @@ export class UseItemUseCase {
         const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, target.data.nature, species.id === 'shedinja');
         const data = adjustFriendship({ ...target.data, evs: nextEvs, stats, currentHp: Math.min(stats.hp, target.data.currentHp + (stats.hp - target.data.stats.hp)) }, 'vitamin', { mapSection });
         updated = PokemonInstance.create(data);
+        break;
+      }
+      case 'ev_reduce': {
+        // Quita EV y sube la amistad; si no cambia ninguna de las dos, no tiene efecto.
+        if (!target) break;
+        const evs = target.data.evs;
+        const nextEvs = { ...evs, [effect.stat]: Math.max(0, evs[effect.stat] - effect.amount) };
+        const friendlier = itemFriendship(target.data, effect.friendship);
+        if (nextEvs[effect.stat] === evs[effect.stat] && friendlier === target.data) break;
+        const species = await this.data.getSpecies(target.data.speciesId);
+        const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, target.data.nature, species.id === 'shedinja');
+        const currentHp = target.currentHp === 0 ? 0 : Math.max(1, target.currentHp + (stats.hp - target.data.stats.hp));
+        updated = PokemonInstance.create({ ...friendlier, evs: nextEvs, stats, currentHp });
         break;
       }
       case 'pp_up': {

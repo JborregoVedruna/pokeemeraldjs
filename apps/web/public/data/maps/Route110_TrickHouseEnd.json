@@ -537,8 +537,10 @@
         "x": 4,
         "y": 5
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NUGGET",
+      "flag": "FLAG_HIDDEN_ITEM_TRICK_HOUSE_NUGGET",
+      "quantity": 1
     }
   ],
   "music": "mus_trick_house",

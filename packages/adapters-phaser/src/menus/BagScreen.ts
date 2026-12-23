@@ -24,7 +24,7 @@ const POCKETS: readonly { readonly id: keyof InventoryData; readonly frame: numb
 ];
 const POCKET_NAMES = ['bag.pocket_items', 'bag.pocket_poke_balls', 'bag.pocket_tm_hm', 'bag.pocket_berries', 'bag.pocket_key_items'];
 /** Objetos que se usan sin elegir Pokémon (y fuera del menú). */
-const NO_TARGET = new Set(['repel', 'escape', 'fishing', 'bike']);
+const NO_TARGET = new Set(['repel', 'escape', 'fishing', 'bike', 'itemfinder']);
 const DATA_KEY = 'bag:data';
 const VISIBLE = 8;
 
@@ -474,11 +474,32 @@ const tossItem = async (ctx: MenuContext, view: BagView, item: Item, owned: numb
   await ctx.say(result.ok ? tr('gText_ThrewAwayVar2Var1s', { STR_VAR_1: name, STR_VAR_2: quantity }) : errorText(result.error));
 };
 
+/** Lo que dicen el Monedero, el Bote de Polvo y las flautas Blanca y Negra. */
+const itemNotice = (item: Item, player: { readonly name: string; readonly coins?: number; readonly berryPowder?: number } | null): string => {
+  if (item.effect.kind === 'counter') {
+    return item.effect.of === 'coins'
+      ? tr('item_use.sText_CoinCase', { STR_VAR_1: player?.coins ?? 0 })
+      : tr('item_use.sText_PowderQty', { STR_VAR_1: player?.berryPowder ?? 0 });
+  }
+  const lured = item.effect.kind === 'encounter_flute' && item.effect.rate === 'up';
+  return tr(lured ? 'item_use.sText_UsedVar2WildLured' : 'item_use.sText_UsedVar2WildRepelled', { PLAYER: player?.name ?? '', STR_VAR_2: item.name });
+};
+
+/** gText_* con el nombre de cada estadística (ItemEffectToStatString). */
+const EV_STAT_TEXT = { hp: 'gText_HP3', attack: 'gText_Attack3', defense: 'gText_Defense3', speed: 'gText_Speed2', spAttack: 'gText_SpAtk3', spDefense: 'gText_SpDef3' } as const;
+
 /** Mensaje tras usar un objeto en un Pokémon (según lo que ha cambiado). */
 const resultMessage = (ctx: MenuContext, item: Item, before: PokemonData | undefined, after: PokemonData | undefined): string => {
   const used = tr('gText_PlayerUsedVar2', { PLAYER: ctx.app.queries.player()?.name ?? '', STR_VAR_2: item.name });
   if (!before || !after) return used;
   const name = monName(ctx.catalog, after);
+  // ItemUseCB_ReduceEV.
+  if (item.effect.kind === 'ev_reduce') {
+    const { stat } = item.effect;
+    const fell = after.evs[stat] !== before.evs[stat];
+    const key = after.friendship === before.friendship ? 'gText_PkmnAdoresBaseVar2Fell' : fell ? 'gText_PkmnFriendlyBaseVar2Fell' : 'gText_PkmnFriendlyBaseVar2CantFall';
+    return tr(key, { STR_VAR_1: name, STR_VAR_2: tr(EV_STAT_TEXT[stat]) });
+  }
   if (before.currentHp === 0 && after.currentHp > 0) return tr('gText_PkmnHPRestoredByVar2', { STR_VAR_1: name, STR_VAR_2: after.currentHp });
   if (after.currentHp > before.currentHp) return tr('gText_PkmnHPRestoredByVar2', { STR_VAR_1: name, STR_VAR_2: after.currentHp - before.currentHp });
   if (before.status.kind !== 'none' && after.status.kind === 'none') return tr(({ poison: 'gText_PkmnCuredOfPoison', toxic: 'gText_PkmnCuredOfPoison', sleep: 'gText_PkmnWokeUp2', burn: 'gText_PkmnBurnHealed', freeze: 'gText_PkmnThawedOut', paralysis: 'gText_PkmnCuredOfParalysis', frostbite: 'gText_PkmnFrostbiteHealed' } as Record<string, string>)[before.status.kind] ?? 'gText_PPWasRestored', { STR_VAR_1: name });
@@ -494,6 +515,15 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   // ItemUseOutOfBattle_PokeblockCase: el estuche en modo campo y luego otra vez la mochila.
   if (item.effect.kind === 'pokeblock_case') {
     await pokeblockCaseScreen(ctx, 'field');
+    return false;
+  }
+  if (item.effect.kind === 'counter' || item.effect.kind === 'encounter_flute') {
+    const result = await ctx.app.commands.dispatch({ type: 'item.use', itemId: item.id, targetUid: null });
+    if (!result.ok) await ctx.say(errorText(result.error));
+    else {
+      if (item.effect.kind === 'encounter_flute') ctx.audio?.playSound('se_glass_flute');
+      await ctx.say(itemNotice(item, ctx.app.queries.player()));
+    }
     return false;
   }
   if (NO_TARGET.has(item.effect.kind)) {

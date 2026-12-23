@@ -320244,6 +320244,566 @@
           "args": []
         }
       ]
+    },
+    "EventScript_HiddenItemScript": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8005",
+            0,
+            "EventScript_TryPickUpHiddenCoins"
+          ]
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8006",
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "additem",
+          "args": [
+            "VAR_0x8005",
+            "VAR_0x8009"
+          ]
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8007",
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "bufferitemnameplural",
+          "args": [
+            "STR_VAR_2",
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "checkitemtype",
+          "args": [
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_BufferPocketNameAndTryFanfare"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8007",
+            1,
+            "EventScript_PickUpHiddenItem"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8007",
+            0,
+            "EventScript_NoRoomForHiddenItem"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_NoRoomForHiddenItem": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_PlayerFoundOneItem",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_TooBadBagIsFull",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            0
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_PickUpHiddenItem": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8008",
+            "VAR_0x8004"
+          ]
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8004",
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "BufferTMHMMoveName"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "EventScript_FoundHiddenTMHM"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "EventScript_FoundHiddenItem"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_FoundHiddenItem": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_0x8009",
+            1,
+            "EventScript_FoundSingleItem"
+          ]
+        },
+        {
+          "op": "call_if_ne",
+          "args": [
+            "VAR_0x8009",
+            1,
+            "EventScript_FoundMultipleItems"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_PutHiddenItemInPocket"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_PutHiddenItemInPocket": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "callnative",
+          "args": [
+            "Script_ClearDowsingColor"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            10
+          ]
+        },
+        {
+          "op": "showitemdescription",
+          "args": []
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitfanfare",
+          "args": []
+        },
+        {
+          "op": "bufferitemnameplural",
+          "args": [
+            "STR_VAR_2",
+            "VAR_0x8004",
+            1
+          ]
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8004",
+            "VAR_0x8008"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_PutItemInPocket",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "hideitemdescription",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "TryPutTreasureInvestigatorsOnAir"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SetHiddenItemFlag"
+          ]
+        },
+        {
+          "op": "callnative",
+          "args": [
+            "Script_UpdateDowseState"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_FoundMultipleItems": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "buffernumberstring",
+          "args": [
+            "STR_VAR_1",
+            "VAR_0x8009"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "gText_FoundXItems"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "gText_FoundXItems": {
+      "kind": "text",
+      "text": "{PLAYER} found\\n{STR_VAR_1} {STR_VAR_2}(s)!"
+    },
+    "EventScript_FoundSingleItem": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "gText_PlayerFoundOneItem"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_FoundHiddenTMHM": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "bufferitemnameplural",
+          "args": [
+            "STR_VAR_1",
+            "VAR_0x8004",
+            1
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "gText_PlayerFoundOneTMHM"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_PutHiddenItemInPocket"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_TryPickUpHiddenCoins": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_unset",
+          "args": [
+            "FLAG_GOT_COIN_CASE",
+            "EventScript_NoCaseForHiddenCoins"
+          ]
+        },
+        {
+          "op": "checkcoins",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "CheckAddCoins"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "EventScript_HiddenCoinsButCaseIsFull"
+          ]
+        },
+        {
+          "op": "addcoins",
+          "args": [
+            "VAR_0x8009"
+          ]
+        },
+        {
+          "op": "bufferstdstring",
+          "args": [
+            "STR_VAR_2",
+            38
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_PlayFanfareObtainedItem"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_FoundCoins"
+          ]
+        },
+        {
+          "op": "waitfanfare",
+          "args": []
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_PutCoinsAwayInCoinCase"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SetHiddenItemFlag"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_PutCoinsAwayInCoinCase": {
+      "kind": "text",
+      "text": "{PLAYER} put the COINS away in\\nthe COIN CASE."
+    },
+    "EventScript_FoundCoins": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "buffernumberstring",
+          "args": [
+            "STR_VAR_1",
+            "VAR_0x8009"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "gText_FoundXCoins"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "gText_FoundXCoins": {
+      "kind": "text",
+      "text": "{PLAYER} found\\n{STR_VAR_1} {STR_VAR_2}!"
+    },
+    "EventScript_HiddenCoinsButCaseIsFull": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "buffernumberstring",
+          "args": [
+            "STR_VAR_1",
+            "VAR_0x8009"
+          ]
+        },
+        {
+          "op": "bufferstdstring",
+          "args": [
+            "STR_VAR_2",
+            38
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_FoundXCoins"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_CoinCaseIsFull"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            0
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_CoinCaseIsFull": {
+      "kind": "text",
+      "text": "Too bad!\\nThe COIN CASE is full…"
+    },
+    "EventScript_NoCaseForHiddenCoins": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "buffernumberstring",
+          "args": [
+            "STR_VAR_1",
+            "VAR_0x8009"
+          ]
+        },
+        {
+          "op": "bufferstdstring",
+          "args": [
+            "STR_VAR_2",
+            38
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_FoundXCoins"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_NothingToPutThemIn"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            0
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_NothingToPutThemIn": {
+      "kind": "text",
+      "text": "Too bad!\\nThere's nothing to put them in…"
     }
   },
   "mapScripts": {
@@ -327808,6 +328368,119 @@
     "ITEM_LUCKY_PUNCH": 395,
     "ITEM_TM41": 622,
     "ITEM_POKE_DOLL": 129,
+    "FLAG_HIDDEN_ITEM_PETALBURG_CITY_RARE_CANDY": 1,
+    "FLAG_HIDDEN_ITEM_ROUTE_104_SUPER_POTION": 2,
+    "FLAG_HIDDEN_ITEM_ROUTE_104_POKE_BALL": 3,
+    "FLAG_HIDDEN_ITEM_ROUTE_104_POTION": 4,
+    "FLAG_HIDDEN_ITEM_ROUTE_104_ANTIDOTE": 5,
+    "FLAG_HIDDEN_ITEM_ROUTE_104_HEART_SCALE": 6,
+    "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_POTION": 7,
+    "ITEM_TINY_MUSHROOM": 137,
+    "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_TINY_MUSHROOM_1": 8,
+    "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_TINY_MUSHROOM_2": 9,
+    "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_POKE_BALL": 10,
+    "FLAG_HIDDEN_ITEM_ROUTE_116_SUPER_POTION": 11,
+    "FLAG_HIDDEN_ITEM_ROUTE_116_BLACK_GLASSES": 12,
+    "FLAG_HIDDEN_ITEM_ROUTE_105_HEART_SCALE": 13,
+    "FLAG_HIDDEN_ITEM_ROUTE_105_BIG_PEARL": 14,
+    "FLAG_HIDDEN_ITEM_ROUTE_106_POKE_BALL": 15,
+    "FLAG_HIDDEN_ITEM_ROUTE_106_STARDUST": 16,
+    "FLAG_HIDDEN_ITEM_ROUTE_106_HEART_SCALE": 17,
+    "ITEM_EVERSTONE": 245,
+    "FLAG_HIDDEN_ITEM_GRANITE_CAVE_B2F_EVERSTONE_1": 18,
+    "FLAG_HIDDEN_ITEM_GRANITE_CAVE_B2F_EVERSTONE_2": 19,
+    "FLAG_HIDDEN_ITEM_ROUTE_108_RARE_CANDY": 20,
+    "FLAG_HIDDEN_ITEM_ROUTE_109_REVIVE": 21,
+    "FLAG_HIDDEN_ITEM_ROUTE_109_HEART_SCALE_1": 22,
+    "FLAG_HIDDEN_ITEM_ROUTE_109_GREAT_BALL": 23,
+    "FLAG_HIDDEN_ITEM_ROUTE_109_ETHER": 24,
+    "FLAG_HIDDEN_ITEM_ROUTE_109_HEART_SCALE_2": 25,
+    "FLAG_HIDDEN_ITEM_ROUTE_109_HEART_SCALE_3": 26,
+    "FLAG_HIDDEN_ITEM_ROUTE_110_REVIVE": 27,
+    "FLAG_HIDDEN_ITEM_ROUTE_110_GREAT_BALL": 28,
+    "FLAG_HIDDEN_ITEM_ROUTE_110_POKE_BALL": 29,
+    "FLAG_HIDDEN_ITEM_ROUTE_110_FULL_HEAL": 30,
+    "FLAG_HIDDEN_ITEM_TRICK_HOUSE_NUGGET": 31,
+    "FLAG_HIDDEN_ITEM_ROUTE_117_REPEL": 32,
+    "FLAG_HIDDEN_ITEM_ABANDONED_SHIP_RM_1_KEY": 33,
+    "FLAG_HIDDEN_ITEM_ABANDONED_SHIP_RM_2_KEY": 34,
+    "FLAG_HIDDEN_ITEM_ABANDONED_SHIP_RM_4_KEY": 35,
+    "FLAG_HIDDEN_ITEM_ABANDONED_SHIP_RM_6_KEY": 36,
+    "FLAG_HIDDEN_ITEM_ROUTE_111_STARDUST": 37,
+    "FLAG_HIDDEN_ITEM_ROUTE_111_PROTEIN": 38,
+    "FLAG_HIDDEN_ITEM_ROUTE_111_RARE_CANDY": 39,
+    "FLAG_HIDDEN_ITEM_ROUTE_113_ETHER": 40,
+    "FLAG_HIDDEN_ITEM_ROUTE_113_TM_DOUBLE_TEAM": 41,
+    "FLAG_HIDDEN_ITEM_ROUTE_113_NUGGET": 42,
+    "FLAG_HIDDEN_ITEM_ROUTE_114_CARBOS": 43,
+    "FLAG_HIDDEN_ITEM_ROUTE_114_REVIVE": 44,
+    "FLAG_HIDDEN_ITEM_ROUTE_115_HEART_SCALE": 45,
+    "FLAG_HIDDEN_ITEM_FALLARBOR_TOWN_NUGGET": 46,
+    "FLAG_HIDDEN_ITEM_JAGGED_PASS_FULL_HEAL": 47,
+    "FLAG_HIDDEN_ITEM_JAGGED_PASS_GREAT_BALL": 48,
+    "FLAG_HIDDEN_ITEM_LAVARIDGE_TOWN_ICE_HEAL": 49,
+    "FLAG_HIDDEN_ITEM_ROUTE_118_IRON": 50,
+    "FLAG_HIDDEN_ITEM_ROUTE_118_HEART_SCALE": 51,
+    "FLAG_HIDDEN_ITEM_ROUTE_119_CALCIUM": 52,
+    "FLAG_HIDDEN_ITEM_ROUTE_119_ULTRA_BALL": 53,
+    "FLAG_HIDDEN_ITEM_ROUTE_119_FULL_HEAL": 54,
+    "FLAG_HIDDEN_ITEM_ROUTE_119_MAX_ETHER": 55,
+    "FLAG_HIDDEN_ITEM_ROUTE_120_RARE_CANDY_1": 56,
+    "FLAG_HIDDEN_ITEM_ROUTE_120_REVIVE": 57,
+    "FLAG_HIDDEN_ITEM_ROUTE_120_RARE_CANDY_2": 58,
+    "FLAG_HIDDEN_ITEM_ROUTE_120_ZINC": 59,
+    "FLAG_HIDDEN_ITEM_ROUTE_121_HP_UP": 60,
+    "FLAG_HIDDEN_ITEM_ROUTE_121_NUGGET": 61,
+    "FLAG_HIDDEN_ITEM_ROUTE_121_FULL_HEAL": 62,
+    "FLAG_HIDDEN_ITEM_ROUTE_121_MAX_REVIVE": 63,
+    "FLAG_HIDDEN_ITEM_ROUTE_123_SUPER_REPEL": 64,
+    "FLAG_HIDDEN_ITEM_ROUTE_123_REVIVE": 65,
+    "FLAG_HIDDEN_ITEM_ROUTE_123_HYPER_POTION": 66,
+    "FLAG_HIDDEN_ITEM_ROUTE_123_PP_UP": 67,
+    "FLAG_HIDDEN_ITEM_ROUTE_123_RARE_CANDY": 68,
+    "FLAG_HIDDEN_ITEM_MT_PYRE_EXTERIOR_ULTRA_BALL": 69,
+    "FLAG_HIDDEN_ITEM_MT_PYRE_EXTERIOR_MAX_ETHER": 70,
+    "FLAG_HIDDEN_ITEM_MT_PYRE_SUMMIT_ZINC": 71,
+    "FLAG_HIDDEN_ITEM_MT_PYRE_SUMMIT_RARE_CANDY": 72,
+    "FLAG_HIDDEN_ITEM_LILYCOVE_CITY_HEART_SCALE": 73,
+    "FLAG_HIDDEN_ITEM_LILYCOVE_CITY_PP_UP": 74,
+    "FLAG_HIDDEN_ITEM_LILYCOVE_CITY_POKE_BALL": 75,
+    "FLAG_HIDDEN_ITEM_SAFARI_ZONE_SOUTH_EAST_PP_UP": 76,
+    "FLAG_HIDDEN_ITEM_SAFARI_ZONE_SOUTH_EAST_FULL_RESTORE": 77,
+    "FLAG_HIDDEN_ITEM_SAFARI_ZONE_NORTH_EAST_RARE_CANDY": 78,
+    "FLAG_HIDDEN_ITEM_SAFARI_ZONE_NORTH_EAST_ZINC": 79,
+    "FLAG_HIDDEN_ITEM_ROUTE_128_HEART_SCALE_1": 80,
+    "FLAG_HIDDEN_ITEM_ROUTE_128_HEART_SCALE_2": 81,
+    "FLAG_HIDDEN_ITEM_ROUTE_128_HEART_SCALE_3": 82,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_124_CARBOS": 83,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_124_GREEN_SHARD": 84,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_124_PEARL": 85,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_124_BIG_PEARL": 86,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_124_HEART_SCALE_1": 87,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_124_CALCIUM": 88,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_124_HEART_SCALE_2": 89,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_HEART_SCALE": 90,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_ULTRA_BALL": 91,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_STARDUST": 92,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_PEARL": 93,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_IRON": 94,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_YELLOW_SHARD": 95,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_BIG_PEARL": 96,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_126_BLUE_SHARD": 97,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_127_STAR_PIECE": 98,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_127_HP_UP": 99,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_127_HEART_SCALE": 100,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_127_RED_SHARD": 101,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_128_PROTEIN": 102,
+    "FLAG_HIDDEN_ITEM_UNDERWATER_128_PEARL": 103,
+    "FLAG_HIDDEN_ITEM_VICTORY_ROAD_1F_ULTRA_BALL": 104,
+    "FLAG_HIDDEN_ITEM_VICTORY_ROAD_B2F_ELIXIR": 105,
+    "FLAG_HIDDEN_ITEM_VICTORY_ROAD_B2F_MAX_REPEL": 106,
+    "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_ZINC": 107,
+    "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_CALCIUM": 108,
+    "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_PROTEIN": 109,
+    "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_IRON": 110,
+    "FLAG_HIDDEN_ITEM_SS_TIDAL_LOWER_DECK_LEFTOVERS": 111,
     "PARTNER_NONE": 0,
     "PARTNER_STEVEN": 1,
     "PARTNER_COUNT": 2,

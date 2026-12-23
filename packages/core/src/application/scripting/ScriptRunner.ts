@@ -1,3 +1,5 @@
+import { closestHiddenItem, directionToHiddenItem } from '../../domain/world/HiddenItems';
+import { fluteOf, leadPokemon, scaresAway, type EncounterContext, type WildOrigin } from '../../domain/world/LeadPokemon';
 import { ContestService } from '../contest/ContestService';
 import { BerryBlenderService } from '../blender/BerryBlenderService';
 import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
@@ -103,7 +105,7 @@ const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw
 const NICKNAME_LENGTH = 12;
 
 export interface StartScriptedBattle {
-  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string }): Promise<boolean>;
+  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean }): Promise<boolean>;
 }
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
@@ -444,6 +446,7 @@ export class ScriptRunner {
     this.session.crackedPending = [];
     this.session.holeWarp = null;
     this.session.bikeSpeed = 0;
+    this.session.wildImmunitySteps = 0;
     if (this.session.rotatingGates?.mapId !== map.id) this.session.rotatingGates = null;
     // Mapas a oscuras: sin Destello, el máximo de oscuridad (SetDefaultFlashLevel de overworld.c).
     if (map.data.requiresFlash) this.session.flashLevel = config.field.flashFlag && arrived.hasFlag(config.field.flashFlag) ? 1 : config.field.darkFlashLevel;
@@ -1907,6 +1910,94 @@ export class ScriptRunner {
 
   // ------------------------------------------------------------- ejecución
 
+  /** Lo que miran los encuentros que no son de andar (Golpe Roca, la caña, Dulce Aroma). */
+  private async encounterContext(ignoreAbility = false): Promise<EncounterContext> {
+    const player = this.session.requirePlayer();
+    const lead = leadPokemon(player);
+    const types = new Map((await this.allSpecies()).map((x) => [String(x.id), x.types]));
+    const held = lead?.heldItemId ? await this.repository.getItem(lead.heldItemId as never).catch(() => null) : null;
+    return {
+      ignoreAbility, flute: fluteOf(player, (await this.gameConfig()).field.fluteFlags), weather: this.session.weather,
+      leadHoldEffect: held?.holdEffect ?? null, typesOf: (id) => types.get(id) ?? [],
+    };
+  }
+
+  /** EventScript_HiddenItemScript: recoger un objeto escondido (VAR_0x8004 la flag, 0x8005 el objeto, 0x8009 cuántos). */
+  async pickHiddenItem(label: string, hidden: { readonly item: string; readonly quantity: number; readonly flag: string }): Promise<void> {
+    const engine = await this.engineReady();
+    this.session.scriptTemps = {
+      ...this.session.scriptTemps,
+      VAR_0x8004: engine.constant(hidden.flag) ?? 0, VAR_0x8005: engine.constant(hidden.item) ?? 0, VAR_0x8009: hidden.quantity,
+    };
+    await this.run(label);
+  }
+
+  /** Monedero y Bote de Polvo con el botón de objeto registrado: el mensaje, en el mapa. */
+  async sayItemCount(of: 'coins' | 'berry_powder'): Promise<Result<void>> {
+    if (this.running || this.session.mode !== 'overworld') return err(domainError('item.busy', 'Ahora no se puede usar.'));
+    const { data } = this.session.requirePlayer();
+    const [key, amount] = of === 'coins' ? ['sText_CoinCase', data.coins ?? 0] as const : ['sText_PowderQty', data.berryPowder ?? 0] as const;
+    this.running = true;
+    try {
+      await this.presenter.showMessage(textPages(`item_use.${key}`, { STR_VAR_1: String(amount) }), { ask: 'none' });
+      await this.presenter.closeMessage();
+    } finally {
+      this.running = false;
+    }
+    return ok(undefined);
+  }
+
+  /**
+   * Zahorí (ItemUseOutOfBattle_Itemfinder): si hay un objeto escondido cerca, pita cuatro veces y el jugador se gira hacia
+   * él (o da una vuelta si está encima).
+   */
+  async useItemfinder(): Promise<Result<void>> {
+    if (this.running || this.session.mode !== 'overworld') return err(domainError('item.busy', 'Ahora no se puede usar.'));
+    const map = this.session.effectiveMap();
+    const neighbours = await Promise.all(map.data.connections.map(async (c) => {
+      const near = await this.repository.getMap(c.mapId).catch(() => null);
+      return near ? [{ map: near, direction: c.direction as Direction, offset: c.offset }] : [];
+    }));
+    const player = this.session.requirePlayer();
+    const found = closestHiddenItem(player, map, neighbours.flat());
+    const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
+    const say = async (key: string): Promise<void> => {
+      await this.presenter.showMessage(textPages(`item_use.${key}`), { ask: 'none' });
+      await this.presenter.closeMessage();
+    };
+    this.running = true;
+    try {
+      if (!found) {
+        await say('sText_ItemFinderNothing');
+        return ok(undefined);
+      }
+      for (let i = 0; i < 4; i++) {
+        this.audio.playSound('se_itemfinder');
+        await frames(32);
+      }
+      const turn = async (facing: Direction): Promise<void> => {
+        this.session.player = this.session.requirePlayer().face(facing);
+        await this.presenter.play({ type: 'player.turned', facing });
+      };
+      const direction = directionToHiddenItem(found);
+      if (direction) {
+        await turn(direction);
+        await say('sText_ItemFinderNearby');
+      } else {
+        const clockwise: readonly Direction[] = ['up', 'right', 'down', 'left'];
+        const from = clockwise.indexOf(player.facing);
+        for (let i = 1; i <= 4; i++) {
+          await turn(clockwise[(from + i) % 4]!);
+          await frames(8);
+        }
+        await say('sText_ItemFinderOnTop');
+      }
+      return ok(undefined);
+    } finally {
+      this.running = false;
+    }
+  }
+
   async run(label: string, triggeredBy: number | null = null): Promise<void> {
     await this.execute(label, triggeredBy, { silent: false });
   }
@@ -2365,11 +2456,8 @@ export class ScriptRunner {
     const table = pk.encounters[this.pike.wildHeader(frontier)];
     if (!table || this.random.nextInt(2880) >= table.rate * 16) return null;
     const slotSpecies = table.species[this.pyramid.landSlot()] ?? table.species[0] ?? '';
-    const party = this.session.requirePlayer().data.party;
-    const lead = party[0];
     // CanEncounterWildMon: con Vista Lince o Intimidación, la mitad de las veces no sale si es 5 niveles más bajo.
-    const keen = (level: number): boolean => !!lead && !lead.isEgg && ['keen_eye', 'intimidate'].includes(String(lead.abilityId))
-      && lead.level > 5 && level <= lead.level - 5 && this.random.nextInt(2) === 0;
+    const keen = (level: number): boolean => scaresAway(this.session.requirePlayer(), level, this.random);
     const w = this.pike.wildMon(frontier, slotSpecies, keen);
     if (!w) return null;
     const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(w.species)), this.repository.getAllMoves()]);
@@ -3100,8 +3188,8 @@ export class ScriptRunner {
         const legendary = effect.legendary ? (await this.gameConfig()).audio.legendaryBattle : undefined;
         const music = effect.music ?? (legendary ? legendary.bySpecies[species] ?? legendary.default : undefined);
         const started = await this.startBattle(
-          { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level, ...(effect.item ? { heldItem: effect.item } : {}) } as never,
-          { canEscape: true, ...(music ? { music } : {}) },
+          { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level },
+          { canEscape: true, origin: 'static', heldItem: effect.item ? String(effect.item).replace(/^ITEM_/, '').toLowerCase() : null, ...(effect.legendary ? { legendary: true } : {}), ...(music ? { music } : {}) },
         );
         if (!started) {
           this.session.suspendedScript = null;
@@ -3199,7 +3287,7 @@ export class ScriptRunner {
         const firstSpecies = SpeciesId(speciesIdOf(first.species));
         const started = await this.startBattle(
           { method: 'land', slot: { speciesId: firstSpecies, minLevel: first.level, maxLevel: first.level, weight: 100 }, level: first.level },
-          { canEscape: false },
+          { canEscape: false, origin: 'static' },
         );
         if (!started) {
           this.session.suspendedScript = null;
@@ -3842,7 +3930,7 @@ export class ScriptRunner {
       case 'wild_encounter': {
         // RockSmashWildEncounter: VAR_RESULT = 1 si empieza un combate (el script sigue después).
         const engine = await this.engineReady();
-        const encounter = opts.silent ? null : this.overworld.rollEncounter(this.session.requirePlayer(), this.session.requireMap(), effect.method, this.random);
+        const encounter = opts.silent ? null : this.overworld.rollEncounter(this.session.requirePlayer(), this.session.requireMap(), effect.method, this.random, { context: await this.encounterContext(true) });
         if (!encounter) return { ...same, run: engine.setResult(run, 0) };
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
@@ -4502,7 +4590,7 @@ export class ScriptRunner {
     }
     await this.presenter.showMessage([rules.texts.hooked], { ask: 'none' });
     await this.presenter.closeMessage();
-    const encounter = this.overworld.rollEncounter(this.session.requirePlayer(), map, ROD_ENCOUNTER_METHOD[rod], this.random, { guaranteed: true });
+    const encounter = this.overworld.rollEncounter(this.session.requirePlayer(), map, ROD_ENCOUNTER_METHOD[rod], this.random, { guaranteed: true, context: await this.encounterContext() });
     if (encounter) await this.startBattle(encounter, { canEscape: true });
     return ok(undefined);
   }
@@ -4663,7 +4751,7 @@ export class ScriptRunner {
       }
       case 'FIELD_MOVE_SWEET_SCENT': {
         const method = encounterMethodHere(player, map);
-        const encounter = method ? this.overworld.rollEncounter(player, map, method, this.random, { guaranteed: true }) : null;
+        const encounter = method ? this.overworld.rollEncounter(player, map, method, this.random, { guaranteed: true, context: await this.encounterContext() }) : null;
         if (!encounter) return runScript(scripts.sweetScentFail);
         await this.presenter.showMessage(textPages('field.used_sweet_scent', { name }), { ask: 'none' });
         await this.presenter.closeMessage();

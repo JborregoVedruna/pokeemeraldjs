@@ -12556,8 +12556,10 @@
         "x": 32,
         "y": 29
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ZINC",
+      "flag": "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_ZINC",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -12565,8 +12567,10 @@
         "x": 27,
         "y": 8
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_CALCIUM",
+      "flag": "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_CALCIUM",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -12574,8 +12578,10 @@
         "x": 7,
         "y": 5
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PROTEIN",
+      "flag": "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_PROTEIN",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -12583,8 +12589,10 @@
         "x": 19,
         "y": 43
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_IRON",
+      "flag": "FLAG_HIDDEN_ITEM_ARTISAN_CAVE_B1F_IRON",
+      "quantity": 1
     }
   ],
   "music": "mus_petalburg_woods",

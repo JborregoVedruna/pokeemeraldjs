@@ -24030,8 +24030,10 @@
         "x": 38,
         "y": 19
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PROTEIN",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_128_PROTEIN",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -24039,8 +24041,10 @@
         "x": 69,
         "y": 18
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_128_PEARL",
+      "quantity": 1
     }
   ],
   "music": "mus_underwater",

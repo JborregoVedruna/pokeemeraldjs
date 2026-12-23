@@ -16749,6 +16749,17 @@
       "baseId": 21
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 15,
+        "y": 49
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_115_HEART_SCALE",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 16,
@@ -16764,15 +16775,6 @@
         "y": 38
       },
       "scriptId": "Route115_EventScript_MeteorFallsSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 15,
-        "y": 49
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

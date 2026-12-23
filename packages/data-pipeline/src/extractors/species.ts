@@ -195,6 +195,7 @@ export const speciesExtractor: Extractor = {
         genderRatio: genderRatio(resolve(get('genderRatio', 'MON_GENDERLESS')), evaluate),
         eggCycles: num('eggCycles'),
         baseFriendship: num('friendship'),
+        ...wildItems(resolve(get('itemCommon', 'ITEM_NONE')), resolve(get('itemRare', 'ITEM_NONE'))),
         growthRate: constToId(resolve(get('growthRate', 'GROWTH_MEDIUM_FAST')), 'GROWTH_') as GrowthRate,
         heightDm: num('height'),
         weightHg: num('weight'),
@@ -228,6 +229,13 @@ export const speciesExtractor: Extractor = {
     writeJson(out, species);
     return { name: 'species', outputs: [out], count: species.length, warnings };
   },
+};
+
+/** itemCommon e itemRare: lo que llevan los salvajes. */
+const wildItems = (common: string, rare: string): Pick<Species, 'wildItems'> => {
+  const id = (c: string): string | undefined => (/^ITEM_/.test(c) && !isNoneConstant(c) ? constToId(c, 'ITEM_') : undefined);
+  const [c, r] = [id(common), id(rare)];
+  return c || r ? { wildItems: { ...(c ? { common: c } : {}), ...(r ? { rare: r } : {}) } } : {};
 };
 
 const typesOf = (expr: string): PokemonType[] => {

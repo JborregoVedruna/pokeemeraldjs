@@ -13948,6 +13948,60 @@
         },
         {
           "id": 94,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 416,
+          "y": 1120,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 304,
+          "y": 880,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 96,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 560,
+          "y": 1056,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 97,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -13965,7 +14019,7 @@
           ]
         },
         {
-          "id": 95,
+          "id": 98,
           "name": "sign",
           "type": "sign",
           "x": 384,
@@ -13983,7 +14037,7 @@
           ]
         },
         {
-          "id": 96,
+          "id": 99,
           "name": "sign",
           "type": "sign",
           "x": 112,
@@ -14001,7 +14055,7 @@
           ]
         },
         {
-          "id": 97,
+          "id": 100,
           "name": "sign",
           "type": "sign",
           "x": 208,
@@ -14019,7 +14073,7 @@
           ]
         },
         {
-          "id": 98,
+          "id": 101,
           "name": "sign",
           "type": "sign",
           "x": 400,
@@ -14037,19 +14091,7 @@
           ]
         },
         {
-          "id": 99,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 416,
-          "y": 1120,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 100,
+          "id": 102,
           "name": "sign",
           "type": "sign",
           "x": 112,
@@ -14065,30 +14107,6 @@
               "value": "Route111_EventScript_TrainerTipsSpAtkSpDef"
             }
           ]
-        },
-        {
-          "id": 101,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 304,
-          "y": 880,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 102,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 560,
-          "y": 1056,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         },
         {
           "id": 103,

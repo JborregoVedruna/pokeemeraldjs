@@ -3436,7 +3436,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 24,
@@ -3448,7 +3454,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         }
       ]
     }

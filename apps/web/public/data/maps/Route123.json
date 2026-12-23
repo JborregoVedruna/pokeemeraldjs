@@ -15100,6 +15100,61 @@
       "baseId": 83
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 75,
+        "y": 1
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_SUPER_REPEL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_123_SUPER_REPEL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 12,
+        "y": 1
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_REVIVE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_123_REVIVE",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 91,
+        "y": 15
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HYPER_POTION",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_123_HYPER_POTION",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 139,
+        "y": 15
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PP_UP",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_123_PP_UP",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 138,
+        "y": 18
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_123_RARE_CANDY",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 117,
@@ -15118,57 +15173,12 @@
       "facing": "any"
     },
     {
-      "kind": "hidden_item",
-      "at": {
-        "x": 75,
-        "y": 1
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
       "kind": "sign",
       "at": {
         "x": 20,
         "y": 7
       },
       "scriptId": "Route123_EventScript_BerryMastersHouseSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 12,
-        "y": 1
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 91,
-        "y": 15
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 139,
-        "y": 15
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 138,
-        "y": 18
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

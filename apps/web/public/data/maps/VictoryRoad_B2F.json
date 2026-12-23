@@ -7498,8 +7498,10 @@
         "x": 28,
         "y": 5
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ELIXIR",
+      "flag": "FLAG_HIDDEN_ITEM_VICTORY_ROAD_B2F_ELIXIR",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -7507,8 +7509,10 @@
         "x": 37,
         "y": 1
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_MAX_REPEL",
+      "flag": "FLAG_HIDDEN_ITEM_VICTORY_ROAD_B2F_MAX_REPEL",
+      "quantity": 1
     }
   ],
   "music": "mus_victory_road",

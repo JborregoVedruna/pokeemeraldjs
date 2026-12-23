@@ -8788,6 +8788,50 @@
       "baseId": 172
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 23,
+        "y": 10
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HP_UP",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_121_HP_UP",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 58,
+        "y": 3
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NUGGET",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_121_NUGGET",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 72,
+        "y": 5
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_FULL_HEAL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_121_FULL_HEAL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 68,
+        "y": 8
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_MAX_REVIVE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_121_MAX_REVIVE",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 32,
@@ -8803,42 +8847,6 @@
         "y": 6
       },
       "scriptId": "Route121_EventScript_SafariZoneSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 23,
-        "y": 10
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 58,
-        "y": 3
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 72,
-        "y": 5
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 68,
-        "y": 8
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

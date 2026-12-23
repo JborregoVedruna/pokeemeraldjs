@@ -6296,8 +6296,10 @@
         "x": 38,
         "y": 14
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_108_RARE_CANDY",
+      "quantity": 1
     }
   ],
   "music": "mus_route104",

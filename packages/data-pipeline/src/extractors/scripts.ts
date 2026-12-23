@@ -117,7 +117,9 @@ export const scriptsExtractor: Extractor = {
     }
 
     // 2) Raíces: scripts de mapa y scripts de los eventos de cada mapa exportado.
-    const roots = new Set<string>();
+    // EventScript_HiddenItemScript: el objeto y la flag de los escondidos llegan por número (VAR_0x8005 y VAR_0x8004).
+    const roots = new Set<string>(['EventScript_HiddenItemScript']);
+    const hidden = new Map<string, string>();
     const mapScripts: Record<string, MapScripts> = {};
     for (const map of INITIAL_SCOPE.maps) {
       // Los mapas que comparten scripts (las bases secretas: shared_scripts_map "SecretBase") usan la tabla de ese.
@@ -131,11 +133,12 @@ export const scriptsExtractor: Extractor = {
       const json = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${map}/map.json`)) as {
         object_events: { script: string }[];
         coord_events: { script?: string }[];
-        bg_events: { script?: string }[];
+        bg_events: { type?: string; script?: string; item?: string; flag?: string }[];
       };
       for (const e of [...(json.object_events ?? []), ...(json.coord_events ?? []), ...(json.bg_events ?? [])]) {
         if (e.script && e.script !== '0x0') roots.add(e.script);
       }
+      for (const b of json.bg_events ?? []) if (b.type === 'hidden_item' && b.item && b.flag) hidden.set(b.flag, b.item);
     }
 
     // Scripts que lanza el motor sin estar en un mapa (casillas con script, árboles de bayas…).
@@ -291,6 +294,12 @@ export const scriptsExtractor: Extractor = {
         if (n !== undefined && !(m[0] in constants)) constants[m[0]] = n;
       }
     }
+    // (La flag es solo un número de orden: el motor busca su nombre por él.)
+    [...hidden].forEach(([flag, item], i) => {
+      const n = known.get(item);
+      if (n !== undefined) constants[item] = n;
+      constants[flag] = i + 1;
+    });
     // Los compañeros de combate (PARTNER_*, battle_partner.h): multi_2_vs_* recibe su número y el motor busca por nombre
     // en battle_partners.json.
     for (const m of source.read('include/constants/battle_partner.h').matchAll(/^#define (PARTNER_\w+)\s+(\d+)/gm)) constants[m[1] ?? ''] = Number(m[2]);

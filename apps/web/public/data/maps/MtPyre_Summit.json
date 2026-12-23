@@ -9558,8 +9558,10 @@
         "x": 9,
         "y": 25
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ZINC",
+      "flag": "FLAG_HIDDEN_ITEM_MT_PYRE_SUMMIT_ZINC",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -9567,8 +9569,10 @@
         "x": 37,
         "y": 7
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_MT_PYRE_SUMMIT_RARE_CANDY",
+      "quantity": 1
     }
   ],
   "music": "mus_mt_pyre_exterior",

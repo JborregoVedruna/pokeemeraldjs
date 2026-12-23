@@ -423,6 +423,11 @@ export class ScriptEngine {
 
   private reverseConstants: Map<string, Map<number, string>> | null = null;
 
+  /** Valor de una constante de los scripts (ITEM_*, FLAG_HIDDEN_ITEM_*…). */
+  constant(name: string): number | undefined {
+    return this.data.constants?.[name];
+  }
+
   /** Nombre de la constante con ese prefijo y ese valor (ITEM_, 732 -> ITEM_LETTER). */
   constantName(prefix: string, value: number): string | undefined {
     if (!this.reverseConstants) {
@@ -1362,6 +1367,17 @@ export class ScriptEngine {
           if (action === 'roulette.play') {
             const v = value('VAR_0x8004');
             return finish({ kind: 'roulette', table: v & 1, specialRate: ((v >> (this.config.gameCorner?.specialRateBit ?? 7)) & 1) === 1 });
+          }
+          // SetHiddenItemFlag: VAR_0x8004 lleva la flag del objeto escondido.
+          if (action === 'hidden_item.taken') {
+            const flag = this.constantName('FLAG_', value('VAR_0x8004'));
+            if (flag) player = player.setFlag(flag);
+            continue;
+          }
+          // CheckAddCoins (coins.c): si caben las fichas encontradas (VAR_0x8009).
+          if (action === 'coins.can_add') {
+            temps['VAR_RESULT'] = (player.data.coins ?? 0) + value('VAR_0x8009') <= this.config.maxCoins ? 1 : 0;
+            continue;
           }
           if (action === 'tm.buffer_move_name') {
             const item = this.constantName('ITEM_', value('VAR_0x8004'));

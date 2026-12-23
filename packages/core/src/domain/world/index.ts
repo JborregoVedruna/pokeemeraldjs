@@ -10,3 +10,5 @@ export * from './FieldInteraction';
 export * from './TimeOfDay';
 export * from './Fishing';
 export * from './RotatingGates';
+export * from './LeadPokemon';
+export * from './HiddenItems';

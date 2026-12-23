@@ -1149,6 +1149,13 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
 
+## Calidad y publicación (FASE 26) — en curso
+
+- **Tanda 1**: los objetos escondidos se recogen y el Zahorí los señala (partida `26-hidden-items`); los salvajes llevan
+  objetos; la habilidad y el objeto del primero del equipo cambian los encuentros (Sincronía, Gran Encanto, Imán, Presión,
+  Vista Lince, Amuleto…); flautas Blanca y Negra, bayas que quitan EV, Monedero y Bote de Polvo.
+- **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
+
 ## Audio (FASE 25) — hecha
 
 - **Sintetizador**: los reproductores de efectos del original (la lluvia no corta el sonido del menú), bucles, reverberación,

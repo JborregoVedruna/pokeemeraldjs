@@ -1,3 +1,4 @@
+import type { EncounterContext } from '../world/LeadPokemon';
 import type { DomainEvent } from '../events/DomainEvent';
 import type { PlayerState } from '../player/PlayerState';
 import type { Direction } from '../world/Direction';
@@ -22,6 +23,8 @@ export interface StepInput {
   readonly slide?: boolean;
   /** Movimiento forzado por la casilla (corriente, hielo…): su duración en fotogramas y si se anima el paso. */
   readonly forced?: { readonly frames: number; readonly still: boolean };
+  /** Lo que miran los encuentros salvajes (la flauta, el objeto del primero…). */
+  readonly encounters?: EncounterContext;
 }
 
 export interface WildEncounter {
@@ -78,7 +81,7 @@ export interface OverworldEngine {
    * Intenta un encuentro salvaje de un método concreto en el mapa (Golpe Roca, pesca…),
    * con la tasa del mapa y el repelente (wild_encounter.c).
    */
-  rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options?: { readonly guaranteed?: boolean }): WildEncounter | null;
+  rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options?: { readonly guaranteed?: boolean; readonly context?: EncounterContext }): WildEncounter | null;
   findSpottingTrainer(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting | null;
   /** Todos los entrenadores que ven al jugador, por su local id (CheckForTrainersWantingBattle). */
   findSpottingTrainers(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting[];

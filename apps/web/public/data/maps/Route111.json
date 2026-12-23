@@ -29562,6 +29562,39 @@
       "baseId": 161
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 26,
+        "y": 70
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_STARDUST",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_111_STARDUST",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 19,
+        "y": 55
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PROTEIN",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_111_PROTEIN",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 35,
+        "y": 66
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_111_RARE_CANDY",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 16,
@@ -29607,39 +29640,12 @@
       "facing": "any"
     },
     {
-      "kind": "hidden_item",
-      "at": {
-        "x": 26,
-        "y": 70
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
       "kind": "sign",
       "at": {
         "x": 7,
         "y": 84
       },
       "scriptId": "Route111_EventScript_TrainerTipsSpAtkSpDef",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 19,
-        "y": 55
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 35,
-        "y": 66
-      },
-      "scriptId": null,
       "facing": "any"
     },
     {

@@ -2140,6 +2140,17 @@
       }
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 2,
+        "y": 15
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NUGGET",
+      "flag": "FLAG_HIDDEN_ITEM_FALLARBOR_TOWN_NUGGET",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 16,
@@ -2200,15 +2211,6 @@
         "y": 7
       },
       "scriptId": "FallarborTown_EventScript_MoveTutorSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 2,
-        "y": 15
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

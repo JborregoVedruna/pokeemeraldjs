@@ -20980,6 +20980,50 @@
       "baseId": 191
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 35,
+        "y": 39
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_REVIVE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_110_REVIVE",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 33,
+        "y": 45
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_GREAT_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_110_GREAT_BALL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 4,
+        "y": 35
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_POKE_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_110_POKE_BALL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 37,
+        "y": 67
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_FULL_HEAL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_110_FULL_HEAL",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 15,
@@ -21067,42 +21111,6 @@
         "y": 93
       },
       "scriptId": "Route110_EventScript_CyclingRoadResultsSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 35,
-        "y": 39
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 33,
-        "y": 45
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 4,
-        "y": 35
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 37,
-        "y": 67
-      },
-      "scriptId": null,
       "facing": "any"
     },
     {

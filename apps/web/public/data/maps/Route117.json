@@ -6690,6 +6690,17 @@
       }
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 3,
+        "y": 18
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_REPEL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_117_REPEL",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 16,
@@ -6714,15 +6725,6 @@
         "y": 5
       },
       "scriptId": "Route117_EventScript_DayCareSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 3,
-        "y": 18
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

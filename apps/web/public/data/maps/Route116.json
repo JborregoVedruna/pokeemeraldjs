@@ -10714,6 +10714,28 @@
       "baseId": 112
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 22,
+        "y": 9
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_SUPER_POTION",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_116_SUPER_POTION",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 70,
+        "y": 13
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_BLACK_GLASSES",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_116_BLACK_GLASSES",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 5,
@@ -10756,24 +10778,6 @@
         "y": 10
       },
       "scriptId": "Route116_EventScript_TrainerTipsBagHasPockets",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 22,
-        "y": 9
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 70,
-        "y": 13
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

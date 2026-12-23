@@ -32072,8 +32072,10 @@
         "x": 30,
         "y": 17
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_HEART_SCALE",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32081,8 +32083,10 @@
         "x": 41,
         "y": 19
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ULTRA_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_ULTRA_BALL",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32090,8 +32094,10 @@
         "x": 63,
         "y": 19
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_STARDUST",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_STARDUST",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32099,8 +32105,10 @@
         "x": 10,
         "y": 36
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_PEARL",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32108,8 +32116,10 @@
         "x": 11,
         "y": 39
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_IRON",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_IRON",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32117,8 +32127,10 @@
         "x": 12,
         "y": 35
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_YELLOW_SHARD",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_YELLOW_SHARD",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32126,8 +32138,10 @@
         "x": 65,
         "y": 60
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_BIG_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_BIG_PEARL",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32135,8 +32149,10 @@
         "x": 9,
         "y": 77
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_BLUE_SHARD",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_126_BLUE_SHARD",
+      "quantity": 1
     }
   ],
   "music": "mus_underwater",

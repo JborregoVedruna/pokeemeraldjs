@@ -5,6 +5,7 @@ import { BEHAVIOR_SCRIPTS, Collision, isSurfable, wildEncounterMethod, type Tile
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
+import { attractedSlot, leadEncounterRate, repelLevel, scaresAway, wildLevel, type EncounterContext } from '../../world/LeadPokemon';
 import type { OverworldEngine, StepInput, StepOutcome, StepResult, TrainerSighting, WildEncounter } from '../OverworldEngine';
 import type { RandomSource } from '../RandomSource';
 
@@ -193,7 +194,7 @@ export class GridOverworldEngine implements OverworldEngine {
       }
     }
     if (keepFacing) player = player.face(keepFacing);
-    const result = this.afterMove(player, map, at, atTile, events, { kind: 'moved' }, random);
+    const result = this.afterMove(player, map, at, atTile, events, { kind: 'moved' }, random, input.encounters);
     return { ...result, bikeSpeed: mode === 'mach_bike' && at.equals(target) ? Math.min(2, stepSpeed + 1) : 0 };
   }
 
@@ -207,6 +208,11 @@ export class GridOverworldEngine implements OverworldEngine {
       }
       if (event.kind === 'sign' && event.scriptId && (event.facing === undefined || event.facing === 'any' || event.facing === player.facing)) {
         return { type: 'script.triggered', mapId: map.id, scriptId: event.scriptId, source: 'sign' };
+      }
+      // Objeto escondido sin recoger (GetInteractedBackgroundEventScript).
+      if (event.kind === 'hidden_item' && event.scriptId) {
+        if (event.underfoot || player.hasFlag(event.flag)) return null;
+        return { type: 'script.triggered', mapId: map.id, scriptId: event.scriptId, source: 'sign', hiddenItem: { item: event.item, quantity: event.quantity, flag: event.flag } };
       }
     }
     // Casillas con script propio (PC, televisión, estanterías, carteles de tienda…).
@@ -302,6 +308,7 @@ export class GridOverworldEngine implements OverworldEngine {
     events: DomainEvent[],
     outcome: StepOutcome,
     random: RandomSource,
+    context: EncounterContext = {},
   ): StepResult {
     let player = initial;
     // Disparadores por coordenada (coord_events) con condición de variable.
@@ -317,7 +324,8 @@ export class GridOverworldEngine implements OverworldEngine {
     if (repel > 0) player = player.with({ repelStepsLeft: repel - 1 });
 
     const method = this.options.encountersEnabled === false ? null : encounterMethodFor(tile, player.data.movementMode === 'surf' ? 'surf' : player.data.movementMode === 'underwater' ? 'underwater' : 'land');
-    const encounter = method ? this.rollEncounter(player, map, method, random) : null;
+    const allowed = method && !context.immune && !(context.newTile && random.nextInt(100) >= 60);
+    const encounter = method && allowed ? this.rollEncounter(player, map, method, random, { context }) : null;
     if (encounter) {
       events.push({
         type: 'encounter.triggered',
@@ -334,26 +342,26 @@ export class GridOverworldEngine implements OverworldEngine {
     return !e.condition || player.getVar(e.condition.variable) === e.condition.value;
   }
 
-  rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options: { readonly guaranteed?: boolean } = {}): WildEncounter | null {
+  rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options: { readonly guaranteed?: boolean; readonly context?: EncounterContext } = {}): WildEncounter | null {
     // Sin ningún Pokémon que pueda luchar no hay encuentros (como al principio del juego).
     if (!player.firstAblePokemon()) return null;
     const table = map.encounterTable(method);
     if (!table || table.slots.length === 0) return null;
+    const context = options.context ?? {};
 
-    // En bici, un 80 % (ApplyFluteEncounterRateMod / bici en wild_encounter.c).
+    // WildEncounterCheck: en bici, un 80 %; luego la flauta, el Amuleto y la habilidad del primero.
     const bike = isOnBike(player.data.movementMode) ? 0.8 : 1;
-    const rate = Math.min(MAX_ENCOUNTER_RATE, Math.floor(table.rate * 16 * bike * (this.options.encounterRateMultiplier ?? 1)));
-    // Dulce Aroma fuerza el encuentro (sin tirar la tasa).
+    const base = Math.floor(table.rate * 16 * bike * (this.options.encounterRateMultiplier ?? 1));
+    const rate = Math.min(MAX_ENCOUNTER_RATE, leadEncounterRate(base, player, context));
+    // Dulce Aroma y la pesca fuerzan el encuentro (sin tirar la tasa).
     if (!options.guaranteed && random.nextInt(MAX_ENCOUNTER_RATE) >= rate) return null;
 
-    const pick = pickSlot(table, random);
-    if (!pick) return null;
-    const { slot } = pick;
-    const level = slot.minLevel >= slot.maxLevel ? slot.minLevel : slot.minLevel + random.nextInt(slot.maxLevel - slot.minLevel + 1);
+    const slot = attractedSlot(player, table, method, context, random) ?? pickSlot(table, random)?.slot;
+    if (!slot) return null;
+    const level = wildLevel(player, slot.minLevel, slot.maxLevel, random);
 
-    // Con repelente activo no aparecen salvajes de nivel inferior al primer Pokémon del equipo.
-    const lead = player.firstAblePokemon();
-    if (player.data.repelStepsLeft > 0 && lead && level < lead.level) return null;
+    // El Repelente y las habilidades que espantan (WILD_CHECK_REPEL, WILD_CHECK_KEEN_EYE) no cuentan en los forzados.
+    if (!options.guaranteed && (level < (repelLevel(player) ?? 0) || scaresAway(player, level, random))) return null;
     return { method, slot, level };
   }
 }

@@ -8363,8 +8363,10 @@
         "x": 31,
         "y": 35
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RARE_CANDY",
+      "flag": "FLAG_HIDDEN_ITEM_SAFARI_ZONE_NORTH_EAST_RARE_CANDY",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -8372,8 +8374,10 @@
         "x": 21,
         "y": 5
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ZINC",
+      "flag": "FLAG_HIDDEN_ITEM_SAFARI_ZONE_NORTH_EAST_ZINC",
+      "quantity": 1
     }
   ],
   "music": "mus_safari_zone",

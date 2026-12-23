@@ -5,6 +5,8 @@ import { feederWithinRange, safariFeederNature } from '../../domain/pokeblock/Po
 import type { Nature } from '../../domain/pokemon/Nature';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
+import { synchronizedGender, synchronizedNature, wildHeldItem, type WildOrigin } from '../../domain/world/LeadPokemon';
+import { ItemId } from '../../domain/items/Item';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import { BattleId, type BattleState } from '../../domain/battle/BattleTypes';
 import type { BattleEngine } from '../../domain/services/BattleEngine';
@@ -31,7 +33,7 @@ export class StartWildBattleUseCase {
   ) {}
 
   /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -50,7 +52,15 @@ export class StartWildBattleUseCase {
       const near = roll < 80 ? feederWithinRange(feeders, String(player.mapId), player.position.x, player.position.y) : -1;
       nature = near >= 0 ? safariFeederNature(feeders[near]!.pokeblock, { nextInt: () => 0 }, this.random) : null;
     }
-    const wild = this.factory.create({ species, level: encounter.level, moves, ...(nature ? { template: { speciesId: species.id, level: encounter.level, nature } } : {}) }, this.random);
+    const origin = options.origin ?? 'wild';
+    nature ??= synchronizedNature(player, origin);
+    const gender = synchronizedGender(player, origin, this.random);
+    const template = { speciesId: species.id, level: encounter.level, ...(nature ? { nature } : {}), ...(gender ? { gender } : {}) };
+    const made = options.opponent ?? this.factory.create({ species, level: encounter.level, moves, ...(nature || gender ? { template } : {}) }, this.random).toJSON();
+    // SetWildMonHeldItem: ni los legendarios ni los de la Pirámide y el Pike.
+    const own = options.opponent && options.opponent.speciesId !== species.id ? await this.data.getSpecies(options.opponent.speciesId) : species;
+    const held = made.heldItemId ?? options.heldItem ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
+    const wild = held === made.heldItemId ? made : { ...made, heldItemId: held ? ItemId(held) : null };
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
     const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
       ? { balls: player.data.safari.balls, ball: config.safari.ball, playerName: player.data.name }
@@ -60,7 +70,7 @@ export class StartWildBattleUseCase {
       kind: 'wild',
       format: 'single',
       playerParty: player.data.party,
-      opponentParty: [options.opponent ?? wild.toJSON()],
+      opponentParty: [wild],
       opponentTrainer: null,
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
@@ -80,6 +90,7 @@ export class StartWildBattleUseCase {
 
     this.session.battle = state;
     this.session.mode = 'battle';
+    this.session.wildImmunitySteps = 0;
     this.audio.playSfx('encounter');
     this.audio.playMusic(options.music ?? config.audio.wildBattle);
     const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };

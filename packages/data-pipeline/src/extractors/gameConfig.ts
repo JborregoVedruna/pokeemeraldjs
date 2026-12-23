@@ -746,6 +746,7 @@ export const gameConfigExtractor: Extractor = {
         flashSound: 'se_m_reflect',
         strengthFlag: 'FLAG_SYS_USE_STRENGTH',
         flashFlag: 'FLAG_SYS_USE_FLASH',
+        fluteFlags: { up: 'FLAG_SYS_ENC_UP_ITEM', down: 'FLAG_SYS_ENC_DOWN_ITEM' },
         // ClearTempFieldEventData (event_data.c): flags temporales y de sistema que no sobreviven a un cambio de mapa.
         clearOnMapChange: {
           flags: ['FLAG_SYS_USE_STRENGTH', 'FLAG_SYS_ENC_UP_ITEM', 'FLAG_SYS_ENC_DOWN_ITEM', 'FLAG_SYS_CTRL_OBJ_DELETE', 'FLAG_NURSE_UNION_ROOM_REMINDER'],
@@ -1257,6 +1258,8 @@ export const gameConfigExtractor: Extractor = {
           'GetLilycoveSSTidalSelection',
           // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
           'SetMauvilleOldManObjEventGfx',
+          // "Investigadores de tesoros": solo se emite en las partidas ajenas, por mezcla de registros (FASE MULTIJUGADOR).
+          'TryPutTreasureInvestigatorsOnAir',
           // Concursos por cable / inalámbricos (FASE MULTIJUGADOR).
           'LinkContestTryShowWirelessIndicator', 'LinkContestTryHideWirelessIndicator', 'LinkContestWaitForConnection', 'LoadLinkContestPlayerPalettes',
           // Sala de conexión (cable / inalámbrico): sin juego en red.

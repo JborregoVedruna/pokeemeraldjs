@@ -5033,6 +5033,60 @@
         },
         {
           "id": 40,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 1056,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 352,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 1168,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 43,
           "name": "sign",
           "type": "sign",
           "x": 1360,
@@ -5050,7 +5104,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 44,
           "name": "sign",
           "type": "sign",
           "x": 192,
@@ -5068,7 +5122,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 45,
           "name": "sign",
           "type": "sign",
           "x": 928,
@@ -5086,7 +5140,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 46,
           "name": "sign",
           "type": "sign",
           "x": 496,
@@ -5102,42 +5156,6 @@
               "value": "Route113_EventScript_GlassWorkshopSign"
             }
           ]
-        },
-        {
-          "id": 44,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 1056,
-          "y": 48,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 45,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 352,
-          "y": 80,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 46,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 1168,
-          "y": 48,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

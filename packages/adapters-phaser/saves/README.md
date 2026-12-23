@@ -106,5 +106,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `24b-z-moves` | El mismo sitio con la Pulsera Z: Pikachu, Charizard y Eevee con su cristal, Necrozma Melena Crepuscular con el Ultranecrostal Z y Terapagos (FASE 24). | — |
 | `24c-field-forms` | El mismo sitio con los Punzones ADN, el N-Solarizador, el Catálogo Rotom, el Cubo Zygarde, la Gracídea, la Vasija Castigo y objetos de forma; Kyurem, Reshiram, Rotom, Zygarde, Shaymin y Giratina (FASE 24). | — |
 | `25-mauville-bard` | Centro Pokémon de Mauville, delante del bardo (FASE 25). | — |
+| `26-hidden-items` | Ruta 110, mirando a un objeto escondido, con el Zahorí, las flautas y la baya Grana (FASE 26). | Ralts (Sincronía) nv. 20, Mightyena nv. 40 |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

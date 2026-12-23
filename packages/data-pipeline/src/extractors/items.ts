@@ -91,7 +91,7 @@ const VITAMINS: Readonly<Record<string, 'hp' | 'attack' | 'defense' | 'speed' | 
 };
 
 /** Objetos que se usan en el equipo según su fieldUseFunc / effect (piedras, Caramelo Raro, vitaminas, Más PP). */
-const fieldUseEffect = (body: string, source: ExtractContext['source']): { effect: ItemEffect; usage: 'field' } | undefined => {
+const fieldUseEffect = (body: string, source: ExtractContext['source'], tables?: Map<string, Map<number, string>>): { effect: ItemEffect; usage: 'field' } | undefined => {
   const use = /\.fieldUseFunc\s*=\s*(\w+)/.exec(body)?.[1];
   const effect = /\.effect\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
   if (use === 'ItemUseOutOfBattle_EvolutionStone') return { effect: { kind: 'evolution' }, usage: 'field' };
@@ -106,6 +106,19 @@ const fieldUseEffect = (body: string, source: ExtractContext['source']): { effec
   if (use === 'ItemUseOutOfBattle_Rod') {
     const rod = ({ OLD_ROD: 'old', GOOD_ROD: 'good', SUPER_ROD: 'super' } as const)[/\.secondaryId\s*=\s*(\w+)/.exec(body)?.[1] ?? ''];
     if (rod) return { effect: { kind: 'fishing', rod }, usage: 'field' };
+  }
+  if (use === 'ItemUseOutOfBattle_Itemfinder') return { effect: { kind: 'itemfinder' }, usage: 'field' };
+  if (use === 'ItemUseOutOfBattle_BlackWhiteFlute') return { effect: { kind: 'encounter_flute', rate: /ITEM_NAME\("White/.test(body) ? 'up' : 'down' }, usage: 'field' };
+  if (use === 'ItemUseOutOfBattle_CoinCase') return { effect: { kind: 'counter', of: 'coins' }, usage: 'field' };
+  if (use === 'ItemUseOutOfBattle_PowderJar') return { effect: { kind: 'counter', of: 'berry_powder' }, usage: 'field' };
+  if (use === 'ItemUseOutOfBattle_ReduceEV') {
+    // El índice 4 lleva los EV de PS y Ataque; el 5, los demás; del 7 al 9, la amistad (EV_BERRY_FRIENDSHIP_CHANGE).
+    const table = tables?.get(effect);
+    const bits = `${table?.get(4) ?? ''} ${table?.get(5) ?? ''}`;
+    const reduced = ([['HP', 'hp'], ['ATK', 'attack'], ['DEF', 'defense'], ['SPEED', 'speed'], ['SPATK', 'spAttack'], ['SPDEF', 'spDefense']] as const).find(([c]) => new RegExp(`ITEM[45]_EV_${c}\\b`).test(bits))?.[1];
+    const amount = Math.abs(source.number((table?.get(6) ?? '-10').replace('ITEM6_SUBTRACT_EV', '-10')));
+    const friendship = [7, 8, 9].map((i) => Number(table?.get(i) ?? [10, 5, 2][i - 7])) as [number, number, number];
+    if (reduced) return { effect: { kind: 'ev_reduce', stat: reduced, amount, friendship }, usage: 'field' };
   }
   if (use === 'ItemUseOutOfBattle_PokeblockCase') return { effect: { kind: 'pokeblock_case' }, usage: 'field' };
   if (use === 'ItemUseOutOfBattle_Bike') {
@@ -237,7 +250,7 @@ export const itemsExtractor: Extractor = {
     for (const { key, body } of designatedEntries(text, 'ITEM_[A-Z0-9_]+')) {
       // Todas las bayas: se pueden plantar y recoger aunque no salgan en los mapas exportados.
       const machine = machines.get(key);
-      const fieldEffect = fieldUseEffect(body, source);
+      const fieldEffect = fieldUseEffect(body, source, tables);
       const holdEffect = /\.holdEffect\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
       const breeding = BREEDING_HOLD_EFFECTS.has(holdEffect) || BREEDING_ITEMS.has(key);
       // Todos los objetos con efecto al llevarlos: los pueden llevar los Pokémon de los entrenadores y los del jugador.
@@ -259,7 +272,7 @@ export const itemsExtractor: Extractor = {
         effect: known.effect,
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
         icon: iconOf(constToId(key, 'ITEM_'), body),
-        ...(source.number(f.get('importance') ?? '0') ? { reusable: true } : {}),
+        ...(source.number(f.get('importance') ?? '0') || f.get('notConsumed') === 'TRUE' ? { reusable: true } : {}),
         ...(f.get('holdEffect') && !isNoneConstant(f.get('holdEffect') ?? '') ? { holdEffect: constToId(f.get('holdEffect') ?? '', 'HOLD_EFFECT_') } : {}),
         ...(holdEffect === 'HOLD_EFFECT_POWER_ITEM' && STATS[f.get('secondaryId') ?? ''] ? { holdStat: STATS[f.get('secondaryId') ?? ''] } : {}),
         ...holdDetails(f.get('holdEffectParam'), f.get('secondaryId'), (v) => source.number(v, localDefines)),

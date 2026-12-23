@@ -1171,8 +1171,10 @@
         "x": 0,
         "y": 2
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_LEFTOVERS",
+      "flag": "FLAG_HIDDEN_ITEM_SS_TIDAL_LOWER_DECK_LEFTOVERS",
+      "quantity": 1
     }
   ],
   "music": "mus_sailing",

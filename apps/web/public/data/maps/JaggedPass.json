@@ -7264,8 +7264,10 @@
         "x": 8,
         "y": 10
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_FULL_HEAL",
+      "flag": "FLAG_HIDDEN_ITEM_JAGGED_PASS_FULL_HEAL",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -7273,8 +7275,10 @@
         "x": 7,
         "y": 29
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_GREAT_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_JAGGED_PASS_GREAT_BALL",
+      "quantity": 1
     }
   ],
   "music": "mus_petalburg_woods",

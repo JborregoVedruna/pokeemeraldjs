@@ -3333,6 +3333,24 @@
         },
         {
           "id": 28,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 48,
+          "y": 288,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 29,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -3350,7 +3368,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 30,
           "name": "sign",
           "type": "sign",
           "x": 784,
@@ -3368,7 +3386,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 31,
           "name": "sign",
           "type": "sign",
           "x": 784,
@@ -3384,18 +3402,6 @@
               "value": "Route117_EventScript_DayCareSign"
             }
           ]
-        },
-        {
-          "id": 31,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 48,
-          "y": 288,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

@@ -10973,22 +10973,15 @@
       }
     },
     {
-      "kind": "sign",
-      "at": {
-        "x": 14,
-        "y": 32
-      },
-      "scriptId": "PetalburgWoods_EventScript_Sign1",
-      "facing": "any"
-    },
-    {
       "kind": "hidden_item",
       "at": {
         "x": 39,
         "y": 35
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_POTION",
+      "flag": "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_POTION",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -10996,8 +10989,10 @@
         "x": 26,
         "y": 6
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_TINY_MUSHROOM",
+      "flag": "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_TINY_MUSHROOM_1",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -11005,8 +11000,10 @@
         "x": 40,
         "y": 29
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_TINY_MUSHROOM",
+      "flag": "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_TINY_MUSHROOM_2",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -11014,7 +11011,18 @@
         "x": 4,
         "y": 19
       },
-      "scriptId": null,
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_POKE_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_PETALBURG_WOODS_POKE_BALL",
+      "quantity": 1
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 14,
+        "y": 32
+      },
+      "scriptId": "PetalburgWoods_EventScript_Sign1",
       "facing": "any"
     },
     {

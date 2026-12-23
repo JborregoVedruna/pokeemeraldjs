@@ -90,10 +90,24 @@ export interface MapTriggerEvent {
 }
 
 export interface MapSignEvent {
-  readonly kind: 'sign' | 'hidden_item';
+  readonly kind: 'sign';
   readonly at: TilePositionData;
   readonly scriptId: string | null;
   readonly facing?: Direction | 'any';
+}
+
+/** Objeto escondido (bg_events de tipo hidden_item): se recoge pulsando A delante, y lo encuentra el Zahorí. */
+export interface MapHiddenItemEvent {
+  readonly kind: 'hidden_item';
+  readonly at: TilePositionData;
+  readonly scriptId: string | null;
+  /** Constante del objeto (ITEM_*) y cuántos hay. */
+  readonly item: string;
+  readonly quantity: number;
+  /** La que se activa al recogerlo. */
+  readonly flag: string;
+  /** Solo se encuentra al pisarlo, no al pulsar A. */
+  readonly underfoot?: boolean;
 }
 
 /** Casilla que cambia el clima al pisarla (coord_events de tipo weather). */
@@ -114,7 +128,7 @@ export interface MapSecretBaseEvent {
   readonly baseId: number;
 }
 
-export type MapEvent = MapObjectEvent | MapTriggerEvent | MapSignEvent | MapWeatherTriggerEvent | MapSecretBaseEvent;
+export type MapEvent = MapObjectEvent | MapTriggerEvent | MapSignEvent | MapHiddenItemEvent | MapWeatherTriggerEvent | MapSecretBaseEvent;
 
 /** Representación serializable producida por el data-pipeline. */
 export interface MetatileInfo {

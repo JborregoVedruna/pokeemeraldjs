@@ -16850,6 +16850,61 @@
       }
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 7,
+        "y": 6
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_SUPER_POTION",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_104_SUPER_POTION",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 3,
+        "y": 9
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_POKE_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_104_POKE_BALL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 14,
+        "y": 55
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_POTION",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_104_POTION",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 16,
+        "y": 72
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ANTIDOTE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_104_ANTIDOTE",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 16,
+        "y": 64
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_104_HEART_SCALE",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 20,
@@ -16892,51 +16947,6 @@
         "y": 23
       },
       "scriptId": "Route104_EventScript_TrainerTipsDoubleBattles",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 7,
-        "y": 6
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 3,
-        "y": 9
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 14,
-        "y": 55
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 16,
-        "y": 72
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 16,
-        "y": 64
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

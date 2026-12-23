@@ -4934,6 +4934,78 @@
         },
         {
           "id": 22,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 624,
+          "y": 560,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 416,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 640,
+          "y": 464,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 64,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 26,
           "name": "sign",
           "type": "sign",
           "x": 224,
@@ -4949,54 +5021,6 @@
               "value": "PetalburgWoods_EventScript_Sign1"
             }
           ]
-        },
-        {
-          "id": 23,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 624,
-          "y": 560,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 24,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 416,
-          "y": 96,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 25,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 640,
-          "y": 464,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 26,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 64,
-          "y": 304,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         },
         {
           "id": 27,

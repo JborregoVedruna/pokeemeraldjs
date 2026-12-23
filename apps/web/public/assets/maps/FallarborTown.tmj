@@ -1139,6 +1139,24 @@
         },
         {
           "id": 10,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 32,
+          "y": 240,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 11,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -1156,7 +1174,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "sign",
           "type": "sign",
           "x": 240,
@@ -1174,7 +1192,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "sign",
           "type": "sign",
           "x": 96,
@@ -1192,7 +1210,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -1210,7 +1228,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "sign",
           "type": "sign",
           "x": 160,
@@ -1228,7 +1246,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "sign",
           "type": "sign",
           "x": 272,
@@ -1246,7 +1264,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "sign",
           "type": "sign",
           "x": 48,
@@ -1262,18 +1280,6 @@
               "value": "FallarborTown_EventScript_MoveTutorSign"
             }
           ]
-        },
-        {
-          "id": 17,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 32,
-          "y": 240,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

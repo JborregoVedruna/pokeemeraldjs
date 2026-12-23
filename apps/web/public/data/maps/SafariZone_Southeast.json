@@ -8322,8 +8322,10 @@
         "x": 19,
         "y": 36
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PP_UP",
+      "flag": "FLAG_HIDDEN_ITEM_SAFARI_ZONE_SOUTH_EAST_PP_UP",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -8331,8 +8333,10 @@
         "x": 32,
         "y": 33
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_FULL_RESTORE",
+      "flag": "FLAG_HIDDEN_ITEM_SAFARI_ZONE_SOUTH_EAST_FULL_RESTORE",
+      "quantity": 1
     }
   ],
   "music": "mus_safari_zone",

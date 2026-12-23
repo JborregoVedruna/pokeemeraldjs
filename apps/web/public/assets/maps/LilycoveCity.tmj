@@ -7585,6 +7585,60 @@
         },
         {
           "id": 37,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 576,
+          "y": 496,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 976,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 1024,
+          "y": 496,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 40,
           "name": "sign",
           "type": "sign",
           "x": 304,
@@ -7602,7 +7656,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 41,
           "name": "sign",
           "type": "sign",
           "x": 400,
@@ -7620,7 +7674,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 42,
           "name": "sign",
           "type": "sign",
           "x": 464,
@@ -7638,7 +7692,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 43,
           "name": "sign",
           "type": "sign",
           "x": 416,
@@ -7656,7 +7710,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 44,
           "name": "sign",
           "type": "sign",
           "x": 96,
@@ -7674,7 +7728,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 45,
           "name": "sign",
           "type": "sign",
           "x": 464,
@@ -7692,7 +7746,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 46,
           "name": "sign",
           "type": "sign",
           "x": 560,
@@ -7710,7 +7764,7 @@
           ]
         },
         {
-          "id": 44,
+          "id": 47,
           "name": "sign",
           "type": "sign",
           "x": 96,
@@ -7728,7 +7782,7 @@
           ]
         },
         {
-          "id": 45,
+          "id": 48,
           "name": "sign",
           "type": "sign",
           "x": 576,
@@ -7746,7 +7800,7 @@
           ]
         },
         {
-          "id": 46,
+          "id": 49,
           "name": "sign",
           "type": "sign",
           "x": 544,
@@ -7762,42 +7816,6 @@
               "value": "LilycoveCity_EventScript_MoveDeletersHouseSign"
             }
           ]
-        },
-        {
-          "id": 47,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 576,
-          "y": 496,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 48,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 976,
-          "y": 112,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 49,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 1024,
-          "y": 496,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

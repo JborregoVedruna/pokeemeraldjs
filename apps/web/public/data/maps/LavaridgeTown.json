@@ -2206,6 +2206,17 @@
       }
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 4,
+        "y": 5
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ICE_HEAL",
+      "flag": "FLAG_HIDDEN_ITEM_LAVARIDGE_TOWN_ICE_HEAL",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 14,
@@ -2267,15 +2278,6 @@
       },
       "scriptId": "Common_EventScript_ShowPokemonCenterSign",
       "facing": "up"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 4,
-        "y": 5
-      },
-      "scriptId": null,
-      "facing": "any"
     }
   ],
   "music": "mus_oldale",

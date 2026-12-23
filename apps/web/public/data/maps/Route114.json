@@ -16828,6 +16828,28 @@
       "baseId": 73
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 20,
+        "y": 57
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_CARBOS",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_114_CARBOS",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 7,
+        "y": 30
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_REVIVE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_114_REVIVE",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 7,
@@ -16852,24 +16874,6 @@
         "y": 38
       },
       "scriptId": "Route114_EventScript_LanettesHouseSign",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 20,
-        "y": 57
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 7,
-        "y": 30
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

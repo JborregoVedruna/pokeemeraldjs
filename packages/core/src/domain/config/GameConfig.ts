@@ -90,6 +90,8 @@ export interface FieldConfig {
   /** Flag que activa Fuerza (permite empujar rocas) y flag de Destello usado en el mapa. */
   readonly strengthFlag: string;
   readonly flashFlag: string;
+  /** Flauta Blanca y Flauta Negra tocadas: más o menos encuentros hasta cambiar de mapa. */
+  readonly fluteFlags?: { readonly up: string; readonly down: string };
   /** Flags que se borran al cambiar de mapa (exactas y por prefijo). */
   readonly clearOnMapChange: { readonly flags: readonly string[]; readonly prefixes: readonly string[] };
   /** Objeto (graphicsId) sobre el que actúa cada movimiento de campo usado desde el equipo. */

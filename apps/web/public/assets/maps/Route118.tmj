@@ -4155,6 +4155,42 @@
         },
         {
           "id": 32,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 496,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 192,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 34,
           "name": "sign",
           "type": "sign",
           "x": 208,
@@ -4172,7 +4208,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 35,
           "name": "sign",
           "type": "sign",
           "x": 896,
@@ -4188,30 +4224,6 @@
               "value": "Route118_EventScript_RouteSign119"
             }
           ]
-        },
-        {
-          "id": 34,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 496,
-          "y": 208,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 35,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 192,
-          "y": 224,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

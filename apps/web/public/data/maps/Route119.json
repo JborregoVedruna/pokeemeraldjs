@@ -29210,6 +29210,50 @@
       "baseId": 233
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 17,
+        "y": 82
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_CALCIUM",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_119_CALCIUM",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 38,
+        "y": 63
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ULTRA_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_119_ULTRA_BALL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 26,
+        "y": 120
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_FULL_HEAL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_119_FULL_HEAL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 20,
+        "y": 29
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_MAX_ETHER",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_119_MAX_ETHER",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 9,
@@ -29225,42 +29269,6 @@
         "y": 19
       },
       "scriptId": "Route119_EventScript_RouteSignFortree",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 17,
-        "y": 82
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 38,
-        "y": 63
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 26,
-        "y": 120
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 20,
-        "y": 29
-      },
-      "scriptId": null,
       "facing": "any"
     },
     {

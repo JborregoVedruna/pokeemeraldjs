@@ -8641,6 +8641,28 @@
       "baseId": 171
     },
     {
+      "kind": "hidden_item",
+      "at": {
+        "x": 31,
+        "y": 13
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_IRON",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_118_IRON",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 12,
+        "y": 14
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_118_HEART_SCALE",
+      "quantity": 1
+    },
+    {
       "kind": "sign",
       "at": {
         "x": 13,
@@ -8656,24 +8678,6 @@
         "y": 8
       },
       "scriptId": "Route118_EventScript_RouteSign119",
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 31,
-        "y": 13
-      },
-      "scriptId": null,
-      "facing": "any"
-    },
-    {
-      "kind": "hidden_item",
-      "at": {
-        "x": 12,
-        "y": 14
-      },
-      "scriptId": null,
       "facing": "any"
     }
   ],

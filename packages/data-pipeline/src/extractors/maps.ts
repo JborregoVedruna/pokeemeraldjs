@@ -33,7 +33,7 @@ interface RawMap {
   object_events: { local_id?: string; graphics_id: string; x: number; y: number; movement_type: string; trainer_type: string; trainer_sight_or_berry_tree_id: string; script: string; flag?: string; movement_range_x?: number; movement_range_y?: number }[];
   warp_events: { x: number; y: number; dest_map: string; dest_warp_id: string }[];
   coord_events: { type: string; x: number; y: number; var?: string; var_value?: string; script?: string; weather?: string }[];
-  bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string; secret_base_id?: string }[];
+  bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string; secret_base_id?: string; item?: string; flag?: string; quantity?: number; underfoot?: boolean }[];
 }
 interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string; border_filepath?: string }
 interface RawMonSlot { min_level: number; max_level: number; species: string }
@@ -290,9 +290,15 @@ export const mapsExtractor: Extractor = {
           .filter((b) => b.type === 'secret_base' && b.secret_base_id && secretBaseIds.has(b.secret_base_id))
           .map((b): MapEvent => ({ kind: 'secret_base', at: { x: b.x, y: b.y }, baseId: secretBaseIds.get(b.secret_base_id ?? '') ?? 0 })),
         ...(raw.bg_events ?? [])
-          .filter((b) => b.type === 'sign' || b.type === 'hidden_item')
+          .filter((b) => b.type === 'hidden_item' && b.item)
           .map((b): MapEvent => ({
-            kind: b.type === 'sign' ? 'sign' : 'hidden_item',
+            kind: 'hidden_item', at: { x: b.x, y: b.y }, scriptId: 'EventScript_HiddenItemScript', item: b.item ?? '', flag: b.flag ?? '',
+            quantity: b.quantity ?? 1, ...(b.underfoot ? { underfoot: true } : {}),
+          })),
+        ...(raw.bg_events ?? [])
+          .filter((b) => b.type === 'sign')
+          .map((b): MapEvent => ({
+            kind: 'sign',
             at: { x: b.x, y: b.y },
             scriptId: b.script ?? null,
             facing: facingFromBg(b.player_facing_dir),

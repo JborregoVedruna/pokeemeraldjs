@@ -7442,6 +7442,24 @@
         },
         {
           "id": 38,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 240,
+          "y": 784,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 39,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -7459,7 +7477,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 40,
           "name": "sign",
           "type": "sign",
           "x": 400,
@@ -7475,18 +7493,6 @@
               "value": "Route115_EventScript_MeteorFallsSign"
             }
           ]
-        },
-        {
-          "id": 40,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 240,
-          "y": 784,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

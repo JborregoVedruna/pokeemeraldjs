@@ -1779,7 +1779,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 15,
@@ -1791,7 +1797,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 16,
@@ -1803,7 +1815,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 17,
@@ -1815,7 +1833,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 18,

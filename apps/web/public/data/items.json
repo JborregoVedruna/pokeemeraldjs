@@ -949,6 +949,7 @@
     },
     "description": "A glass flute that awakens sleeping Pokémon.",
     "icon": "items/blue_flute.png",
+    "reusable": true,
     "flingPower": 30
   },
   {
@@ -962,6 +963,7 @@
     },
     "description": "A glass flute that snaps Pokémon out of confusion.",
     "icon": "items/yellow_flute.png",
+    "reusable": true,
     "flingPower": 30
   },
   {
@@ -975,6 +977,7 @@
     },
     "description": "A glass flute that snaps Pokémon out of attraction.",
     "icon": "items/red_flute.png",
+    "reusable": true,
     "flingPower": 30
   },
   {
@@ -982,12 +985,14 @@
     "name": "Black Flute",
     "pocket": "items",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "encounter_flute",
+      "rate": "down"
     },
     "description": "A glass flute that keeps away wild Pokémon.",
     "icon": "items/black_flute.png",
+    "reusable": true,
     "holdParam": 50,
     "flingPower": 30
   },
@@ -996,12 +1001,14 @@
     "name": "White Flute",
     "pocket": "items",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "encounter_flute",
+      "rate": "up"
     },
     "description": "A glass flute that lures wild Pokémon.",
     "icon": "items/white_flute.png",
+    "reusable": true,
     "holdParam": 150,
     "flingPower": 30
   },
@@ -6576,9 +6583,16 @@
     "pluralName": "Pomeg Berries",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "ev_reduce",
+      "stat": "hp",
+      "amount": 10,
+      "friendship": [
+        10,
+        5,
+        2
+      ]
     },
     "description": "Makes a Pokémon friendly but lowers base HP.",
     "icon": "items/pomeg_berry.png",
@@ -6594,9 +6608,16 @@
     "pluralName": "Kelpsy Berries",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "ev_reduce",
+      "stat": "attack",
+      "amount": 10,
+      "friendship": [
+        10,
+        5,
+        2
+      ]
     },
     "description": "Makes a Pokémon friendly but lowers base Attack.",
     "icon": "items/kelpsy_berry.png",
@@ -6612,9 +6633,16 @@
     "pluralName": "Qualot Berries",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "ev_reduce",
+      "stat": "defense",
+      "amount": 10,
+      "friendship": [
+        10,
+        5,
+        2
+      ]
     },
     "description": "Makes a Pokémon friendly but lowers base Defense.",
     "icon": "items/qualot_berry.png",
@@ -6630,9 +6658,16 @@
     "pluralName": "Hondew Berries",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "ev_reduce",
+      "stat": "spAttack",
+      "amount": 10,
+      "friendship": [
+        10,
+        5,
+        2
+      ]
     },
     "description": "Makes a Pokémon friendly but lowers base Sp. Atk.",
     "icon": "items/hondew_berry.png",
@@ -6648,9 +6683,16 @@
     "pluralName": "Grepa Berries",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "ev_reduce",
+      "stat": "spDefense",
+      "amount": 10,
+      "friendship": [
+        10,
+        5,
+        2
+      ]
     },
     "description": "Makes a Pokémon friendly but lowers base Sp. Def.",
     "icon": "items/grepa_berry.png",
@@ -6666,9 +6708,16 @@
     "pluralName": "Tamato Berries",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "ev_reduce",
+      "stat": "speed",
+      "amount": 10,
+      "friendship": [
+        10,
+        5,
+        2
+      ]
     },
     "description": "Makes a Pokémon friendly but lowers base Speed.",
     "icon": "items/tamato_berry.png",
@@ -8394,9 +8443,9 @@
     "name": "Dowsing Machine",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "itemfinder"
     },
     "description": "A device that signals an invisible item by sound.",
     "icon": "items/dowsing_machine.png",
@@ -8407,9 +8456,10 @@
     "name": "Coin Case",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "counter",
+      "of": "coins"
     },
     "description": "A case that holds up to 9,999 Coins.",
     "icon": "items/coin_case.png",
@@ -8420,9 +8470,10 @@
     "name": "Powder Jar",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "counter",
+      "of": "berry_powder"
     },
     "description": "Stores Berry Powder made using a Berry Crusher.",
     "icon": "items/powder_jar.png",

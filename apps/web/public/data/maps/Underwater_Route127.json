@@ -32043,8 +32043,10 @@
         "x": 12,
         "y": 42
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_STAR_PIECE",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_127_STAR_PIECE",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32052,8 +32054,10 @@
         "x": 50,
         "y": 36
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HP_UP",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_127_HP_UP",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32061,8 +32065,10 @@
         "x": 34,
         "y": 72
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_HEART_SCALE",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_127_HEART_SCALE",
+      "quantity": 1
     },
     {
       "kind": "hidden_item",
@@ -32070,8 +32076,10 @@
         "x": 72,
         "y": 20
       },
-      "scriptId": null,
-      "facing": "any"
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_RED_SHARD",
+      "flag": "FLAG_HIDDEN_ITEM_UNDERWATER_127_RED_SHARD",
+      "quantity": 1
     }
   ],
   "music": "mus_underwater",

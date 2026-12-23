@@ -5207,6 +5207,42 @@
         },
         {
           "id": 39,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 352,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 1120,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 41,
           "name": "sign",
           "type": "sign",
           "x": 80,
@@ -5224,7 +5260,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 42,
           "name": "sign",
           "type": "sign",
           "x": 768,
@@ -5242,7 +5278,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 43,
           "name": "sign",
           "type": "sign",
           "x": 640,
@@ -5260,7 +5296,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 44,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -5278,7 +5314,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 45,
           "name": "sign",
           "type": "sign",
           "x": 464,
@@ -5294,30 +5330,6 @@
               "value": "Route116_EventScript_TrainerTipsBagHasPockets"
             }
           ]
-        },
-        {
-          "id": 44,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 352,
-          "y": 144,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 45,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 1120,
-          "y": 208,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

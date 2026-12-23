@@ -37,7 +37,7 @@ export const SPECIAL_ACTIONS = [
   // ---- frase del fondo de pantalla del PC
   'wallpaper_phrase.buffer', 'wallpaper_phrase.naming', 'wallpaper_phrase.unlock',
   // ---- casino y MT
-  'slots.machine_luck', 'roulette.play', 'tm.buffer_move_name',
+  'slots.machine_luck', 'roulette.play', 'tm.buffer_move_name', 'hidden_item.taken', 'coins.can_add',
   // ---- Pokémon elegido (VAR_0x8004, o del PC)
   'chosen_mon.species', 'chosen_mon.nickname', 'chosen_mon.ot_id_not_player', 'chosen_mon.ot_name_not_player',
   'chosen_mon.rename', 'chosen_mon.is_egg', 'name_rater.show',

@@ -1350,6 +1350,24 @@
         },
         {
           "id": 17,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 64,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 18,
           "name": "sign",
           "type": "sign",
           "x": 224,
@@ -1367,7 +1385,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "sign",
           "type": "sign",
           "x": 112,
@@ -1385,7 +1403,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "sign",
           "type": "sign",
           "x": 272,
@@ -1403,7 +1421,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "sign",
           "type": "sign",
           "x": 208,
@@ -1421,7 +1439,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "sign",
           "type": "sign",
           "x": 160,
@@ -1439,7 +1457,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "sign",
           "type": "sign",
           "x": 256,
@@ -1457,7 +1475,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 24,
           "name": "sign",
           "type": "sign",
           "x": 176,
@@ -1473,18 +1491,6 @@
               "value": "Common_EventScript_ShowPokemonCenterSign"
             }
           ]
-        },
-        {
-          "id": 24,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 64,
-          "y": 80,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

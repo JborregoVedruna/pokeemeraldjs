@@ -3468,7 +3468,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 8,
@@ -3480,7 +3486,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 9,
@@ -3492,7 +3504,13 @@
           "height": 16,
           "rotation": 0,
           "visible": true,
-          "properties": []
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
         },
         {
           "id": 10,

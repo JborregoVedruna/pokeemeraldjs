@@ -7546,6 +7546,96 @@
         },
         {
           "id": 70,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 1200,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 192,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 1456,
+          "y": 240,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 2224,
+          "y": 240,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 2208,
+          "y": 288,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 75,
           "name": "sign",
           "type": "sign",
           "x": 1872,
@@ -7563,7 +7653,7 @@
           ]
         },
         {
-          "id": 71,
+          "id": 76,
           "name": "sign",
           "type": "sign",
           "x": 160,
@@ -7581,19 +7671,7 @@
           ]
         },
         {
-          "id": 72,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 1200,
-          "y": 16,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 73,
+          "id": 77,
           "name": "sign",
           "type": "sign",
           "x": 320,
@@ -7609,54 +7687,6 @@
               "value": "Route123_EventScript_BerryMastersHouseSign"
             }
           ]
-        },
-        {
-          "id": 74,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 192,
-          "y": 16,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 75,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 1456,
-          "y": 240,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 76,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 2224,
-          "y": 240,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 77,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 2208,
-          "y": 288,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         }
       ]
     }

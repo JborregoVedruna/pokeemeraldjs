@@ -13317,6 +13317,78 @@
         },
         {
           "id": 82,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 272,
+          "y": 1312,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 608,
+          "y": 1008,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 416,
+          "y": 1920,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 320,
+          "y": 464,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 86,
           "name": "sign",
           "type": "sign",
           "x": 144,
@@ -13334,7 +13406,7 @@
           ]
         },
         {
-          "id": 83,
+          "id": 87,
           "name": "sign",
           "type": "sign",
           "x": 432,
@@ -13350,54 +13422,6 @@
               "value": "Route119_EventScript_RouteSignFortree"
             }
           ]
-        },
-        {
-          "id": 84,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 272,
-          "y": 1312,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 85,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 608,
-          "y": 1008,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 86,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 416,
-          "y": 1920,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
-        },
-        {
-          "id": 87,
-          "name": "hidden_item",
-          "type": "hidden_item",
-          "x": 320,
-          "y": 464,
-          "width": 16,
-          "height": 16,
-          "rotation": 0,
-          "visible": true,
-          "properties": []
         },
         {
           "id": 88,

@@ -1,4 +1,5 @@
 import { checkRotatingGates, rotateOrientation } from '../../domain/world/RotatingGates';
+import { fluteOf, leadPokemon, type EncounterContext } from '../../domain/world/LeadPokemon';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -35,6 +36,9 @@ export interface MovePlayerOutput {
   readonly enteredMap: 'warp' | 'connection' | null;
 }
 
+/** Pasos sin encuentros al llegar a un mapa o acabar un combate. */
+const WILD_IMMUNITY_STEPS = 4;
+
 export class MovePlayerUseCase {
   constructor(
     private readonly session: GameSession,
@@ -56,6 +60,24 @@ export class MovePlayerUseCase {
     const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
     const party = next.data.party.map((p) => (this.random.nextInt(2) === 0 ? adjustFriendship(p, 'walking', { mapSection }) : p));
     return next.with({ party });
+  }
+
+  /** Lo que miran los encuentros salvajes en este paso (CheckStandardWildEncounter). */
+  private async encounterContext(player: PlayerState, map: WorldMap, direction: Direction): Promise<EncounterContext> {
+    const lead = leadPokemon(player);
+    const [species, held] = await Promise.all([
+      this.data.getAllSpecies().catch(() => null),
+      lead?.heldItemId ? this.data.getItem(lead.heldItemId as never).catch(() => null) : null,
+    ]);
+    const behavior = (at: TilePosition) => (map.contains(at) ? map.tileAt(at).behavior : null);
+    return {
+      immune: this.session.wildImmunitySteps < WILD_IMMUNITY_STEPS,
+      newTile: behavior(player.position) !== behavior(player.position.step(direction)),
+      flute: fluteOf(player, this.config?.field.fluteFlags),
+      weather: this.session.weather,
+      leadHoldEffect: held?.holdEffect ?? null,
+      ...(species ? { typesOf: (id: string) => species.get(id as never)?.types ?? [] } : {}),
+    };
   }
 
   async execute(input: MovePlayerInput): Promise<Result<MovePlayerOutput>> {
@@ -95,7 +117,7 @@ export class MovePlayerUseCase {
     }
 
     const result = this.overworld.step(
-      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.forced ? { forced: input.forced } : {}) },
+      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
       this.random,
     );
     this.session.bikeSpeed = result.bikeSpeed ?? 0;
@@ -104,6 +126,8 @@ export class MovePlayerUseCase {
     if (challenge && result.outcome.kind === 'blocked' && challenge.collisions < 100) challenge.collisions++;
 
     const outcome = result.outcome;
+    if (result.encounter) this.session.wildImmunitySteps = 0;
+    else if (outcome.kind === 'moved' || outcome.kind === 'jumped_ledge') this.session.wildImmunitySteps++;
     if (outcome.kind === 'pushed') {
       const state = this.session.objects.get(outcome.localId);
       if (state) {

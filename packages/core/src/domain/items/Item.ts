@@ -42,6 +42,14 @@ export type ItemEffect =
   | { readonly kind: 'bike'; readonly bike: 'mach' | 'acro' }
   /** Estuche de Pokécubos (ItemUseOutOfBattle_PokeblockCase): abre el estuche. */
   | { readonly kind: 'pokeblock_case' }
+  /** Bayas que quitan EV y suben la amistad (ItemUseOutOfBattle_ReduceEV). */
+  | { readonly kind: 'ev_reduce'; readonly stat: 'hp' | 'attack' | 'defense' | 'speed' | 'spAttack' | 'spDefense'; readonly amount: number; readonly friendship: readonly [number, number, number] }
+  /** Zahorí: señala el objeto escondido más cercano (ItemUseOutOfBattle_Itemfinder). */
+  | { readonly kind: 'itemfinder' }
+  /** Flauta Blanca (más encuentros) y Flauta Negra (menos), hasta cambiar de mapa. */
+  | { readonly kind: 'encounter_flute'; readonly rate: 'up' | 'down' }
+  /** Monedero y Bote de Polvo: dicen cuánto hay. */
+  | { readonly kind: 'counter'; readonly of: 'coins' | 'berry_powder' }
   /** Cambia la forma de quien lo usa (ItemUseOutOfBattle_FormChange: el Meteorito con Deoxys). */
   | { readonly kind: 'form_change' }
   /** Cambia la forma según la opción elegida (Catálogo Rotom, Cubo Zygarde); el menú está en `GameConfig.formItems`. */
