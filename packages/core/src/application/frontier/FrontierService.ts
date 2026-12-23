@@ -100,6 +100,16 @@ export class FrontierService {
       case f['getStatus']: {
         // GetChallengeStatus: VAR_TEMP_CHALLENGE_STATUS = el estado (0xFF si no hay), para los ON_FRAME.
         const status = state.challengeStatus;
+        // FrontierGamblerSetWonOrLost: si se apostó por este reto, ganado (WON) o perdido (SAVING sin guardar, LOST).
+        const cs = config.challengeStatus ?? {};
+        const g = config.lounges?.gambler;
+        if (g && status !== 0 && status !== cs['paused'] && player.getVar(g.stateVar) === g.states.placedBet) {
+          const bet = g.challenges[player.getVar(g.setVar)];
+          const mode = player.getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
+          if (bet && config.facilities?.[facility] === bet.facility && config.modes?.[bet.mode] === mode) {
+            this.session.player = this.session.requirePlayer().setVar(g.stateVar, status === cs['won'] ? g.states.won : g.states.lost);
+          }
+        }
         return { temps: { [config.challengeStatusVar ?? 'VAR_TEMP_0']: status === 0 ? 0xff : status } };
       }
       case f['getData']: {

@@ -247,6 +247,8 @@ export const itemsExtractor: Extractor = {
       items.push({
         id: ItemId(constToId(key, 'ITEM_')),
         name: stringLiterals(f.get('name') ?? '""'),
+        // El nombre en plural, si lo tiene (CopyItemNameHandlePlural; si no, el nombre con "s").
+        ...(f.has('pluralName') ? { pluralName: stringLiterals(f.get('pluralName') ?? '""') } : {}),
         pocket: POCKETS[source.resolve(f.get('pocket') ?? 'POCKET_ITEMS')] ?? 'items',
         price: f.has('price') ? source.number(f.get('price') ?? '0') : 0,
         usage: known.usage,

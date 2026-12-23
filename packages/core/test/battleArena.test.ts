@@ -55,3 +55,23 @@ describe('Arena Batalla: el juicio', () => {
     expect(state.sides.opponent.party[0]?.currentHp).toBe(0);
   });
 });
+
+// FASE 23, tanda 10: rendirse con HUIR en los combates de instalación (BattleScript_AskIfWantsToForfeitMatch).
+describe('Combates de instalación: rendirse', () => {
+  const trainer = { id: 'T' as never, trainerClass: 'X', name: 'RIVAL', gender: 'male', party: [], items: [], aiFlags: [], doubleBattle: false, baseReward: 0, sprite: '', introText: null, defeatText: null, encounterMusic: null, battleMusic: '' } as never;
+  const setup = (facility: boolean): BattleSetup => ({
+    kind: 'trainer', format: 'single', playerParty: [makePokemon('snorlax', 50, ['tackle'])], opponentParty: [makePokemon('pikachu', 50)], opponentTrainer: trainer,
+    initialWeather: { weather: 'none', turnsLeft: null }, canEscape: false, ...(facility ? { facility: true } : {}),
+  });
+
+  it('en uno de instalación HUIR termina el combate como abandonado; en uno normal no se puede', () => {
+    const engine = new TurnBasedBattleEngine(CATALOG, new DefaultDamageCalculator(), new MidRandom());
+    const normal = engine.start(setup(false)).state;
+    expect(engine.legalActions(normal, { side: 'player', slot: 0 }).some((a) => a.kind === 'run')).toBe(false);
+    const facility = engine.start(setup(true)).state;
+    const r = engine.submitActions(facility, [{ kind: 'run', actor: { side: 'player', slot: 0 } }]);
+    if (!r.ok) throw new Error(r.error.message);
+    expect(r.value.state.outcome).toEqual({ kind: 'forfeited' });
+    expect(r.value.events.some((e) => e.type === 'battle.message' && e.key === 'STRINGID_FORFEITEDMATCH')).toBe(true);
+  });
+});

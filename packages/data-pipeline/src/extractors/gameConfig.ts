@@ -1,3 +1,6 @@
+import { readApprentice } from '../lib/apprentice';
+import { readLounges } from '../lib/lounges';
+import { readRankingHall } from '../lib/rankingHall';
 import { readPike } from '../lib/pike';
 import { easyChatWordId } from '../lib/easyChatWords';
 import { readPyramid } from '../lib/pyramid';
@@ -399,6 +402,12 @@ export const gameConfigExtractor: Extractor = {
             texts: { twoGood: 0, oneGood: 15, twoBad: 21, oneBad: 36, balanced: 42 },
           };
         })(),
+        // El Aprendiz (apprentice.c).
+        apprentice: readApprentice(source, camel, easyChatWordId(source)),
+        // Los salones (field_specials.c): el maníaco, el jugador de apuestas y la niña de las naturalezas.
+        lounges: readLounges(source),
+        // El Salón de Clasificación (frontier_util.c: ShowRankingHallRecordsWindow).
+        rankingHall: readRankingHall(source),
         // El Pike Batalla (battle_pike.c, lib/pike.ts).
         pike: readPike(source, camel, easyChatWordId(source), objectEventGfxIds(source.read('include/constants/event_objects.h'))),
         // La Pirámide Batalla (battle_pyramid.c, lib/pyramid.ts).
@@ -689,7 +698,12 @@ export const gameConfigExtractor: Extractor = {
         nationalGroup: 'pokemon_national',
         trendyGroup: 'trendy_saying',
         profileFlag: 'FLAG_SYS_CHAT_USED',
-        types: { profile: 0, trendyPhrase: 9, questionnaire: 20 },
+        // EASY_CHAT_TYPE_* (include/constants/easy_chat.h): las pantallas que guardan algo del jugador.
+        types: (() => {
+          const ec = source.read('include/constants/easy_chat.h');
+          const t = (name: string): number => Number(new RegExp(String.raw`#define\s+EASY_CHAT_TYPE_${name}\s+(\d+)`).exec(ec)?.[1] ?? -1);
+          return { profile: t('PROFILE'), trendyPhrase: t('TRENDY_PHRASE'), questionnaire: t('QUESTIONNAIRE'), apprentice: t('APPRENTICE') };
+        })(),
         trendyPhrase: {
           // Qué hace cada special de los scripts de Esmeralda con la frase de moda.
           specials: {
@@ -1178,6 +1192,9 @@ export const gameConfigExtractor: Extractor = {
       specials: {
         actions: EMERALD_SPECIAL_ACTIONS,
         ignored: [
+          // Las ventanas del icono del servicio de canje y la del tutor del Frente: las abre y cierra el propio menú
+          // de la lista (scrollablePreviews).
+          'ShowFrontierExchangeCornerItemIconWindow', 'CloseFrontierExchangeCornerItemIconWindow', 'CloseBattleFrontierTutorWindow',
           // GetLilycoveSSTidalSelection: el menú del S.S. Tidal ya devuelve el SSTIDAL_SELECTION_* de cada opción.
           'GetLilycoveSSTidalSelection',
           // El sprite del anciano de Mauville (todos usan el del bardo; los personajes se dibujan en el motor).
@@ -1345,6 +1362,11 @@ export const gameConfigExtractor: Extractor = {
           },
         },
         scrollableMultichoices: scrollableMultichoices(source, fieldSpecials),
+        // Dónde va cada lista (ShowScrollableMultichoice: tLeft, tTop, tWidth, tHeight y las filas que se ven).
+        scrollableLayouts: scrollableLayouts(source, fieldSpecials),
+        // Lo que se ve junto a la lista mientras se elige: la descripción y el icono del servicio de canje
+        // (FillFrontierExchangeCornerWindowAndItemIcon) y la ventana del tutor (ShowBattleFrontierTutorWindow).
+        scrollablePreviews: scrollablePreviews(source, fieldSpecials),
         // ReshowPCMenuAfterHallOfFamePC (hof_pc.c): tras el Salón de la Fama del PC, "¿A qué PC quieres acceder?" y su
         // menú otra vez, que es lo que hace EventScript_PCMainMenu.
         continueAt: { AccessHallOfFamePC: 'EventScript_PCMainMenu' },
@@ -1531,6 +1553,63 @@ const wallpaperRules = (source: ExtractContext['source']): GameConfig['wallpaper
       defaultPhrase: /gText_Peekaboo\[\]\s*=\s*_\("([^"]*)"\)/.exec(source.read('src/strings.c'))?.[1] ?? '',
     },
   };
+};
+
+/** La ventana de cada lista de ShowScrollableMultichoice (el switch de field_specials.c). */
+const scrollableLayouts = (source: ExtractContext['source'], fieldSpecials: string): Record<string, { readonly left: number; readonly top: number; readonly width: number; readonly height: number; readonly visible: number }> => {
+  const ids = source.enumValues(source.read('include/constants/field_specials.h'), 'SCROLL_MULTI_NONE');
+  const maxOnScreen = Number(/#define\s+MAX_SCROLL_MULTI_ON_SCREEN\s+(\d+)/.exec(source.read('include/constants/field_specials.h'))?.[1] ?? 6);
+  const body = /void ShowScrollableMultichoice\(void\)\s*\{([\s\S]*?)\n\}/.exec(fieldSpecials)?.[1] ?? '';
+  const out: Record<string, { left: number; top: number; width: number; height: number; visible: number }> = {};
+  for (const m of body.matchAll(/case (SCROLL_MULTI_\w+):([\s\S]*?)break;/g)) {
+    const id = ids.get(m[1] ?? '');
+    if (id === undefined) continue;
+    const b = m[2] ?? '';
+    const num = (field: string): number => {
+      const v = new RegExp(String.raw`task->${field}\s*=\s*([^;]+);`).exec(b)?.[1]?.trim() ?? '0';
+      return Number(v.replace(/MAX_SCROLL_MULTI_ON_SCREEN/g, String(maxOnScreen)).split('-').map((x) => Number(x.trim())).reduce((a, c) => a - c));
+    };
+    out[String(id)] = { left: num('tLeft'), top: num('tTop'), width: num('tWidth'), height: num('tHeight'), visible: num('tMaxItemsOnScreen') };
+  }
+  return out;
+};
+
+/**
+ * Lo que acompaña a ciertas listas: en el servicio de canje, la descripción (en el cuadro de texto) y el icono del
+ * objeto o adorno en su ventana de 4×4 en (2, 9); con los tutores, la descripción del movimiento en la ventana de 12×6
+ * en (1, 7). Las descripciones son etiquetas de texto de los scripts.
+ */
+const scrollablePreviews = (source: ExtractContext['source'], fieldSpecials: string): Record<string, { readonly descriptions: readonly string[]; readonly icons?: readonly ({ readonly item?: string; readonly decor?: string } | null)[]; readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number } }> => {
+  const ids = source.enumValues(source.read('include/constants/field_specials.h'), 'SCROLL_MULTI_NONE');
+  const exchange = source.read('src/data/battle_frontier/battle_frontier_exchange_corner.h');
+  const arr = (text: string, name: string): string[] => [...(new RegExp(String.raw`${name}\[\]\s*=\s*\{([\s\S]*?)\};`).exec(text)?.[1] ?? '').matchAll(/\b([A-Za-z_]\w*)\b/g)].map((m) => m[1] ?? '');
+  const window = (name: string): { left: number; top: number; width: number; height: number } => {
+    const b = new RegExp(String.raw`${name}\s*=\s*\{([\s\S]*?)\};`).exec(fieldSpecials)?.[1] ?? '';
+    const f = (k: string): number => Number(new RegExp(String.raw`\.${k}\s*=\s*(\d+)`).exec(b)?.[1] ?? 0);
+    return { left: f('tilemapLeft'), top: f('tilemapTop'), width: f('width'), height: f('height') };
+  };
+  const out: Record<string, { descriptions: string[]; icons?: ({ item?: string; decor?: string } | null)[]; window?: { left: number; top: number; width: number; height: number } }> = {};
+  const exchangeMenus: [string, string][] = [
+    ['SCROLL_MULTI_BF_EXCHANGE_CORNER_DECOR_VENDOR_1', 'sFrontierExchangeCorner_Decor1'],
+    ['SCROLL_MULTI_BF_EXCHANGE_CORNER_DECOR_VENDOR_2', 'sFrontierExchangeCorner_Decor2'],
+    ['SCROLL_MULTI_BF_EXCHANGE_CORNER_VITAMIN_VENDOR', 'sFrontierExchangeCorner_Vitamins'],
+    ['SCROLL_MULTI_BF_EXCHANGE_CORNER_HOLD_ITEM_VENDOR', 'sFrontierExchangeCorner_HoldItems'],
+  ];
+  for (const [menu, list] of exchangeMenus) {
+    const id = ids.get(menu);
+    if (id === undefined) continue;
+    const things = arr(exchange, list).filter((t) => /^(ITEM|DECOR)_/.test(t));
+    out[String(id)] = {
+      descriptions: arr(exchange, `${list}Descriptions`),
+      icons: things.map((t) => (t === 'ITEM_LIST_END' ? null : t.startsWith('DECOR_') ? { decor: t.replace(/^DECOR_/, '').toLowerCase() } : { item: t.replace(/^ITEM_/, '').toLowerCase() })),
+    };
+  }
+  const tutorWindow = window('sBattleFrontierTutor_WindowTemplate');
+  for (const [menu, list] of [['SCROLL_MULTI_BF_MOVE_TUTOR_1', 'sBattleFrontier_TutorMoveDescriptions1'], ['SCROLL_MULTI_BF_MOVE_TUTOR_2', 'sBattleFrontier_TutorMoveDescriptions2']] as const) {
+    const id = ids.get(menu);
+    if (id !== undefined) out[String(id)] = { descriptions: arr(fieldSpecials, list), window: tutorWindow };
+  }
+  return out;
 };
 
 /** Listas de ShowScrollableMultichoice (sScrollableMultichoiceOptions de field_specials.c). */

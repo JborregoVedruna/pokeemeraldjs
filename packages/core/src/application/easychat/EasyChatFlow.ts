@@ -117,7 +117,9 @@ export class EasyChatFlow {
     const tvInterview = !!tvTypes && !!draft && (type === tvTypes.interview || type === tvTypes.fanClub || type === tvTypes.contest || type === tvTypes.tower);
     // Una palabra cada vez (VAR_0x8006 dice cuál): el club de fans y la entrevista del concurso.
     const oneWord = type === tvTypes?.fanClub || type === tvTypes?.contest || type === tvTypes?.tower;
-    const known = type === types.profile || type === types.trendyPhrase || type === types.questionnaire || bard || interview || tvInterview;
+    // La frase al ganar del Aprendiz (EASY_CHAT_TYPE_APPRENTICE): va al aprendiz guardado 0 (apprentices[0].speechWon).
+    const apprentice = types.apprentice !== undefined && type === types.apprentice;
+    const known = type === types.profile || type === types.trendyPhrase || type === types.questionnaire || bard || interview || tvInterview || apprentice;
     if (!screen || !known) return { temps: { VAR_RESULT: 0 }, strVars: {}, messageOpen: false };
     let player = this.session.requirePlayer();
     const saved = type === types.profile ? player.data.easyChat?.profile
@@ -132,7 +134,15 @@ export class EasyChatFlow {
     player = this.session.requirePlayer();
     const temps: Record<string, number> = { VAR_RESULT: 1 };
     const strVars: Record<number, string> = {};
-    if (tvInterview && draft) {
+    if (apprentice) {
+      const f = player.data.frontier;
+      if (f) {
+        const list = [...((f.extra?.['apprentices'] as unknown[] | undefined) ?? [])] as ({ speechWon: number[] } | null)[];
+        const first = list[0] ?? { id: 0, lvlMode: 0, numQuestions: 0, number: 0, playerName: '', playerId: 0, party: [], speechWon: [] };
+        list[0] = { ...first, speechWon: [...words] };
+        player = player.with({ frontier: { ...f, extra: { ...(f.extra ?? {}), apprentices: list } } });
+      }
+    } else if (tvInterview && draft) {
       if (oneWord) draft.words[index] = words[0] ?? EC_EMPTY_WORD;
       else words.forEach((w, i) => (draft.words[i] = w));
     } else if (interview) {

@@ -161,8 +161,20 @@ export class DialogBox {
       readonly initial?: number;
       readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
       readonly descriptions?: readonly string[];
+      readonly visible?: number;
+      readonly icons?: readonly (string | null)[];
+      readonly descriptionWindow?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+      readonly anchor?: { readonly left: number; readonly top: number };
     } = {},
   ): Promise<number> {
+    if (settings.anchor && !settings.window) {
+      // ConvertPixelWidthToTileWidth + ScriptMenu_AdjustLeftCoordFromWidth (ancho máximo 28) y el marco en +1, +1.
+      const px = Math.max(0, ...options.map((o) => measureText('normal', o)));
+      const width = Math.min(28, Math.floor((px + 9) / 8) + 1);
+      const left = settings.anchor.left + width > 28 ? Math.max(0, 28 - width) : settings.anchor.left;
+      const { anchor, ...rest } = settings;
+      return this.choose(prompt, options, { ...rest, window: { left: left + 1, top: anchor.top + 1, width, height: options.length * 2 } });
+    }
     if (prompt || !this.box.visible) {
       this.open();
       await this.type(prompt);
@@ -170,13 +182,41 @@ export class DialogBox {
     this.arrow.setVisible(false);
     // Multichoice: a la derecha, encima del cuadro de diálogo (su marco empieza en la fila 14).
     if (settings.window) {
-      const descriptions = settings.descriptions;
-      // La descripción de la opción marcada, en el cuadro (como el menú del PC).
-      const describe = descriptions ? (i: number): void => {
-        this.open();
-        this.text.setText(descriptions[i] ?? '');
+      const { descriptions, icons, descriptionWindow } = settings;
+      const extras: { destroy(): void }[] = [];
+      // ShowFrontierExchangeCornerItemIconWindow: el icono de la opción en su ventana de 4×4 en (2, 9), centrado en (36, 92).
+      let icon: Phaser.GameObjects.Image | null = null;
+      if (icons) {
+        extras.push(new GbaWindow(this.scene, { left: 2, top: 9, width: 4, height: 4 }, { depth: DEPTH.ui + 10 }));
+        await this.loadIcons(icons);
+      }
+      // La ventana de la descripción del tutor (ShowBattleFrontierTutorWindow).
+      let windowText: GbaText | null = null;
+      if (descriptionWindow) {
+        extras.push(new GbaWindow(this.scene, descriptionWindow, { depth: DEPTH.ui + 10 }));
+        windowText = new GbaText(this.scene, descriptionWindow.left * 8, descriptionWindow.top * 8 + 1, '', { colors: TEXT_COLORS.dark }).setDepth(DEPTH.ui + 11).setScrollFactor(0);
+        extras.push(windowText);
+      }
+      const describe = descriptions || icons ? (i: number): void => {
+        if (descriptions && windowText) windowText.setText(descriptions[i] ?? '');
+        else if (descriptions) {
+          // La descripción de la opción marcada, en el cuadro (como el menú del PC).
+          this.open();
+          this.text.setText(descriptions[i] ?? '');
+        }
+        if (icons) {
+          icon?.destroy();
+          icon = null;
+          const path = icons[i];
+          if (path && this.scene.textures.exists(`items:${path}`)) icon = this.scene.add.image(36, 92, `items:${path}`).setDepth(DEPTH.ui + 12).setScrollFactor(0);
+        }
       } : undefined;
-      return this.runMenu(options, settings.window, settings.cancellable ?? false, settings.initial ?? 0, describe);
+      try {
+        return await this.runMenu(options, settings.window, settings.cancellable ?? false, settings.initial ?? 0, describe, settings.visible);
+      } finally {
+        (icon as Phaser.GameObjects.Image | null)?.destroy();
+        for (const o of extras) o.destroy();
+      }
     }
     const width = Math.min(28, DialogMenu.widthFor(options));
     const height = options.length * 2;
@@ -186,9 +226,20 @@ export class DialogBox {
 
   private dialogMenu: DialogMenu | null = null;
 
-  private async runMenu(items: readonly string[], rect: { left: number; top: number; width: number; height: number }, cancellable: boolean, initial = 0, onChange?: (index: number) => void): Promise<number> {
+  /** Carga los iconos de objetos o adornos que aún no estén (con la clave `items:<ruta>`, como la mochila). */
+  private async loadIcons(paths: readonly (string | null)[]): Promise<void> {
+    const missing = [...new Set(paths.filter((p): p is string => !!p && !this.scene.textures.exists(`items:${p}`)))];
+    if (missing.length === 0) return;
+    for (const p of missing) this.scene.load.image(`items:${p}`, p);
+    await new Promise<void>((resolve) => {
+      this.scene.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+      this.scene.load.start();
+    });
+  }
+
+  private async runMenu(items: readonly string[], rect: { left: number; top: number; width: number; height: number }, cancellable: boolean, initial = 0, onChange?: (index: number) => void, visible?: number): Promise<number> {
     this.dialogMenu?.cancel();
-    const menu = new DialogMenu(this.scene, items, rect, DEPTH.ui + 10, cancellable, initial, () => this.playSelect(), onChange);
+    const menu = new DialogMenu(this.scene, items, rect, DEPTH.ui + 10, cancellable, initial, () => this.playSelect(), onChange, visible);
     this.dialogMenu = menu;
     try {
       return await menu.done;

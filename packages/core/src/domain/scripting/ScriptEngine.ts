@@ -120,7 +120,7 @@ export type ScriptEffect =
   | { readonly kind: 'rotating_tiles'; readonly action: 'move'; readonly puzzle: number }
   | { readonly kind: 'rotating_tiles'; readonly action: 'turn' | 'free' }
   /** Menú de opciones (multichoice): la elección queda en VAR_RESULT (127 = cancelado con B). */
-  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[] }
+  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[]; /** ShowScrollableMultichoice: la lista SCROLL_MULTI_* (su ventana y lo que la acompaña). */ readonly scrollMenu?: number }
   /** Clima: setweather lo pone en cola, doweather lo aplica, resetweather vuelve al del mapa. */
   | { readonly kind: 'weather'; readonly action: 'set' | 'apply' | 'reset'; readonly weather: string | null }
   /** setflashlevel / animateflash: oscuridad del mapa (0 = luz normal … 8 = a oscuras). */
@@ -289,6 +289,10 @@ export interface ScriptEnvironment {
   readonly pokedex?: () => PokedexSummary;
   /** Nombre de un objeto por su id (potion -> POTION). */
   readonly itemName?: (itemId: string) => string;
+  /** CopyItemNameHandlePlural: el nombre del objeto para `quantity` (su plural propio, o con "s"). */
+  readonly itemNamePlural?: (itemId: string, quantity: number) => string;
+  /** GetItemPocket: el bolsillo del objeto (POCKET_*: 0 objetos, 1 Balls, 2 MT/MO, 3 bayas, 4 objetos clave). */
+  readonly itemPocket?: (itemId: string) => number;
   /** Resultado del último combate (B_OUTCOME_*: 1 ganado, 2 perdido, 3 empate, 4 huida, 6 huyó el rival, 7 capturado). */
   readonly battleOutcome?: number;
   /** Altura de la especie en decímetros (los récords de tamaño). */
@@ -313,7 +317,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
+  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -799,6 +803,10 @@ export class ScriptEngine {
           return finish({ kind: 'message', pages: text(a0), style, ask: a1 === 'MSGBOX_YESNO' ? 'yesno' : 'none' });
         }
         case 'message':
+        // messageautoscroll (el texto avanza solo) y messageinstant (sin escribirse letra a letra): como message, sin
+        // esperar botón; los usan las salas por cable.
+        case 'messageautoscroll':
+        case 'messageinstant':
           return finish({ kind: 'message', pages: text(a0), style: 'default', ask: 'none', waitForButton: false });
         case 'closemessage':
         case 'release':
@@ -876,6 +884,8 @@ export class ScriptEngine {
         case 'warp':
         case 'warpsilent':
         case 'warpdoor':
+        // warpspinenter: el warp al Salón Unión girando (por cable, FASE MULTIJUGADOR).
+        case 'warpspinenter':
           return finish({
             kind: 'warp',
             mapConstant: String(a0),
@@ -1306,7 +1316,7 @@ export class ScriptEngine {
           // ---- Menú con desplazamiento (ShowScrollableMultichoice: la lista SCROLL_MULTI_* de VAR_0x8004)
           if (action === 'menu.scrollable') {
             const options = this.config.specials.scrollableMultichoices?.[String(value('VAR_0x8004'))] ?? [];
-            if (options.length > 0) return finish({ kind: 'multichoice', options, cancellable: true, initial: 0 });
+            if (options.length > 0) return finish({ kind: 'multichoice', options, cancellable: true, initial: 0, scrollMenu: value('VAR_0x8004') });
             temps['VAR_RESULT'] = 0;
             continue;
           }
@@ -1899,6 +1909,23 @@ export class ScriptEngine {
         // La descripción de la baya recogida se ve en la MOCHILA.
         case 'showberrydescription':
         case 'hideitemdescription':
+        // OW_SHOW_ITEM_DESCRIPTIONS está a OFF en expansion: ScriptShowItemDescription no hace nada.
+        case 'showitemdescription':
+        // ScrCmd_erasebox: "Nopped in Emerald"; textcolor solo cambia el color en Rojo Fuego/Verde Hoja.
+        case 'erasebox':
+        case 'textcolor':
+          continue;
+        case 'bufferitemnameplural': {
+          // ScrCmd_bufferitemnameplural STR_VAR_n, objeto, cantidad.
+          const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
+          const item = String(itemArg(a1)).replace(/^ITEM_/, '').toLowerCase();
+          const qty = value(cmd.args[2]);
+          strVars[n] = env.itemNamePlural?.(item, qty) ?? env.itemName?.(item) ?? item.toUpperCase();
+          continue;
+        }
+        case 'checkitemtype':
+          // ScrCmd_checkitemtype: VAR_RESULT = el bolsillo del objeto.
+          temps['VAR_RESULT'] = env.itemPocket?.(String(itemArg(a0)).replace(/^ITEM_/, '').toLowerCase()) ?? 0;
           continue;
         default:
           return finish({ kind: 'unsupported', op: cmd.op, detail: cmd.args.join(', ') });

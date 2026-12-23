@@ -1,3 +1,4 @@
+import { readApprentice } from '../lib/apprentice';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { HealLocation, MoveId, Nature, SpeciesId, Trainer, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
@@ -401,6 +402,32 @@ const frontierData = (
     });
     out[name] = { trainers, mons };
   }
+  // Los 16 aprendices (gApprentices de apprentice.h): su ficha como rival de la Torre (BATTLE_TOWER del aprendiz
+  // guardado): clase, retrato, gráfico y su frase al perder; el equipo lo pone el aprendiz guardado.
+  const apprentice = readApprentice(ctx.source, (s) => s, word);
+  out['apprentices'] = {
+    trainers: apprentice.apprentices.map((a, index) => {
+      const info = facility.get(a.facilityClass);
+      const trainerClass = info?.trainerClass ?? 'TRAINER_CLASS_PKMN_TRAINER_1';
+      for (const s of a.species) ctx.state.requiredSpecies.add(`SPECIES_${s.toUpperCase()}`);
+      return {
+        id: `APPRENTICE_${index}`,
+        index,
+        facilityClass: a.facilityClass,
+        trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
+        name: a.name,
+        gender: info?.female ? 'female' : 'male',
+        sprite: info ? sprite(info.pic) : '',
+        graphicsId: info?.gfx ?? 'boy_1',
+        graphicsNum: Math.max(0, gfxIds.indexOf(`OBJ_EVENT_GFX_${(info?.gfx ?? 'boy_1').toUpperCase()}`)),
+        battleMusic: BATTLE_MUSIC[trainerClass] ?? 'mus_vs_trainer',
+        speech: { before: [], win: [], lose: a.speechLost },
+        monSet: [],
+        otId: a.otId,
+      };
+    }),
+    mons: {},
+  };
   // sFrontierBrainsMons (frontier_util.c): por instalación, los tres Pokémon del Ás con el símbolo de plata y con el de
   // oro, con sus IV fijos, EV (PS, Ataque, Defensa, Velocidad, At. Esp., Def. Esp.), naturaleza, objeto y movimientos.
   const code = stripCComments(ctx.source.read('src/frontier_util.c'));

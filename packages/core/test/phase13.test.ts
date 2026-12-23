@@ -364,7 +364,7 @@ describe('Fase 13: scripts del casino y specials sin fase', () => {
   });
 
   it('ShowScrollableMultichoice: la lista de VAR_0x8004 como menú', () => {
-    expect(runScript('T_Scroll', base).effect).toEqual({ kind: 'multichoice', options: ['ONE', 'TWO', 'EXIT'], cancellable: true, initial: 0 });
+    expect(runScript('T_Scroll', base).effect).toEqual({ kind: 'multichoice', options: ['ONE', 'TWO', 'EXIT'], cancellable: true, initial: 0, scrollMenu: 3 });
   });
 
   it('polvo de bayas: ¿hay bastante? y se gasta', () => {

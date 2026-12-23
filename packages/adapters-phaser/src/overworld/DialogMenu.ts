@@ -3,16 +3,22 @@ import { text as tr } from '@pokejs/core';
 import { measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
+import { ScrollArrow } from '../gba/ScrollArrow';
 import type { PadButton } from '../input/VirtualPad';
 
 /**
  * Menú de opciones del original sobre el mapa (multichoice / CreateYesNoMenu): ventana con marco, una opción
  * por fila de 16 px y el cursor ▶. Recibe los botones por `handle`; `result` da el índice o -1 con B.
+ * Con `visible` menor que las opciones, la lista se desplaza con sus flechas (ShowScrollableMultichoice).
  */
 export class DialogMenu {
-  private readonly objects: Phaser.GameObjects.GameObject[] = [];
+  private readonly objects: { destroy(): void }[] = [];
   private readonly cursor: GbaText;
+  private readonly rows: GbaText[] = [];
+  private readonly arrows: { up: ScrollArrow; down: ScrollArrow } | null = null;
+  private readonly visible: number;
   private index: number;
+  private top = 0;
   private resolve: ((index: number) => void) | null = null;
   readonly done: Promise<number>;
 
@@ -25,14 +31,27 @@ export class DialogMenu {
     initial = 0,
     private readonly onSound?: () => void,
     private readonly onChange?: (index: number) => void,
+    visible?: number,
   ) {
     this.objects.push(new GbaWindow(scene, rect, { depth }));
     const x = rect.left * 8;
     const y = rect.top * 8;
-    items.forEach((item, i) => this.objects.push(new GbaText(scene, x + 8, y + 1 + i * 16, item, { colors: TEXT_COLORS.dark }).setDepth(depth + 1).setScrollFactor(0)));
+    this.visible = Math.max(1, Math.min(items.length, visible ?? items.length));
+    for (let i = 0; i < this.visible; i++) {
+      const row = new GbaText(scene, x + 8, y + 1 + i * 16, items[i] ?? '', { colors: TEXT_COLORS.dark }).setDepth(depth + 1).setScrollFactor(0);
+      this.rows.push(row);
+      this.objects.push(row);
+    }
+    if (this.visible < items.length) {
+      // Las flechas de AddScrollIndicatorArrowPair: centradas encima y debajo de la ventana.
+      const cx = x + rect.width * 4;
+      this.arrows = { up: new ScrollArrow(scene, cx, y - 4, 'up', depth + 3), down: new ScrollArrow(scene, cx, y + rect.height * 8 + 4, 'down', depth + 3) };
+      this.objects.push(this.arrows.up, this.arrows.down);
+    }
     this.cursor = new GbaText(scene, x, y + 1, tr('gText_SelectorArrow3'), { colors: TEXT_COLORS.dark }).setDepth(depth + 2).setScrollFactor(0);
     this.objects.push(this.cursor);
     this.index = Math.max(0, Math.min(initial, items.length - 1));
+    this.top = Math.max(0, Math.min(this.index, items.length - this.visible));
     this.baseY = y + 1;
     this.place();
     this.done = new Promise((resolve) => {
@@ -67,7 +86,13 @@ export class DialogMenu {
   }
 
   private place(): void {
-    this.cursor.setY(this.baseY + this.index * 16);
+    // La lista baja o sube cuando el cursor sale de las filas que se ven.
+    if (this.index < this.top) this.top = this.index;
+    if (this.index >= this.top + this.visible) this.top = this.index - this.visible + 1;
+    this.rows.forEach((row, i) => row.setText(this.items[this.top + i] ?? ''));
+    this.arrows?.up.setVisible(this.top > 0);
+    this.arrows?.down.setVisible(this.top + this.visible < this.items.length);
+    this.cursor.setY(this.baseY + (this.index - this.top) * 16);
     this.onChange?.(this.index);
   }
 

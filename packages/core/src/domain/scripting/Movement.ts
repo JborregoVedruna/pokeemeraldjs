@@ -12,6 +12,12 @@ export type MovementStep =
   | { readonly kind: 'jump'; readonly direction: Direction; readonly distance: 0 | 1 | 2 }
   | { readonly kind: 'face'; readonly direction: Direction }
   | { readonly kind: 'face_player' }
+  /** face_away_player: de espaldas al jugador (MovementAction_FaceAwayPlayer_Step0). */
+  | { readonly kind: 'face_away_player' }
+  /** disable_anim / restore_anim: el objeto deja de animarse al andar (inanimate) o vuelve a hacerlo. */
+  | { readonly kind: 'animate'; readonly on: boolean }
+  /** Un fotograma del sprite durante un tiempo y vuelta al quieto mirando abajo (nurse_joy_bow: sAnim_NurseBow). */
+  | { readonly kind: 'pose'; readonly frame: number; readonly frames: number }
   | { readonly kind: 'face_original' }
   | { readonly kind: 'delay'; readonly frames: number }
   | { readonly kind: 'emote'; readonly emote: 'exclamation' | 'question' | 'heart' }
@@ -35,7 +41,7 @@ export const parseMovementStep = (raw: string): MovementStep => {
   m = new RegExp(`^slide_${DIR}$`).exec(raw);
   if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fastest', lockAnim: true };
   // walk_*_affine (MOVE_SPEED_FAST_1 con la animación afín del sprite, que el motor no dibuja): como andar sin pies.
-  m = new RegExp(`^walk_${DIR}_affine$`).exec(raw);
+  m = new RegExp(`^walk_${DIR}_(?:start_)?affine$`).exec(raw);
   if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fast', lockAnim: true };
   // init_affine_anim / clear_affine_anim: solo preparan la animación afín.
   if (raw === 'init_affine_anim' || raw === 'clear_affine_anim') return { kind: 'delay', frames: 0 };
@@ -46,6 +52,13 @@ export const parseMovementStep = (raw: string): MovementStep => {
   m = new RegExp(`^face_${DIR}$`).exec(raw);
   if (m) return { kind: 'face', direction: m[1] as Direction };
   if (raw === 'face_player') return { kind: 'face_player' };
+  if (raw === 'face_away_player') return { kind: 'face_away_player' };
+  // sAnim_NurseBow: fotograma 0 (8), 9 (32) y 0 (8), mirando abajo.
+  if (raw === 'nurse_joy_bow') return { kind: 'pose', frame: 9, frames: 32 };
+  if (raw === 'disable_anim' || raw === 'restore_anim') return { kind: 'animate', on: raw === 'restore_anim' };
+  // ride_water_current_* (InitMovementNormal a MOVE_SPEED_FAST_2, con la animación de andar).
+  m = new RegExp(`^ride_water_current_${DIR}$`).exec(raw);
+  if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fast' };
   if (raw === 'face_original_direction') return { kind: 'face_original' };
   m = /^delay_(\d+)$/.exec(raw);
   if (m) return { kind: 'delay', frames: Number(m[1]) };

@@ -1612,7 +1612,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   /** La mochila del original en modo dama de Lilycove. */
-  async chooseBagItem(mode: 'favor_lady' | 'quiz_lady'): Promise<string | null> {
+  async chooseBagItem(mode: 'favor_lady' | 'quiz_lady' | 'apprentice'): Promise<string | null> {
     return (await openMenu(this.game, { kind: 'ladyBag', mode })) as string | null;
   }
 
@@ -2134,7 +2134,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       case 'walk': {
         const from = this.tileOf(actor);
         const d = DELTA[step.direction];
-        return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, locked ? facing : step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true);
+        return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, locked ? facing : step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true || actor.getData('inanimate') === true);
       }
       case 'walk_in_place':
         return this.walkInPlaceActor(actor, step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS);
@@ -2160,6 +2160,30 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         this.faceActor(actor, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
         return;
       }
+      case 'face_away_player': {
+        if (!this.player || actor === this.player) return;
+        const me = this.tileOf(actor);
+        const them = this.tileOf(this.player);
+        const dx = them.x - me.x;
+        const dy = them.y - me.y;
+        this.faceActor(actor, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : dy > 0 ? 'up' : 'down');
+        return;
+      }
+      case 'pose': {
+        // StartSpriteAnimInDirection(DIR_SOUTH, ANIM_NURSE_BOW): quieto 8, el fotograma de la reverencia y quieto 8.
+        if (!(actor instanceof Phaser.GameObjects.Sprite) || actor.texture.frameTotal <= step.frame + 1) return;
+        this.faceActor(actor, 'down');
+        await this.wait(8 * FRAME_MS);
+        actor.setFrame(step.frame);
+        await this.wait(step.frames * FRAME_MS);
+        this.faceActor(actor, 'down');
+        await this.wait(8 * FRAME_MS);
+        return;
+      }
+      case 'animate':
+        // MovementAction_DisableAnimation / RestoreAnimation: el sprite anda sin mover los pies.
+        actor.setData('inanimate', !step.on);
+        return;
       case 'face_original':
         this.faceActor(actor, (actor.getData('originalFacing') as Direction | undefined) ?? facing);
         return;

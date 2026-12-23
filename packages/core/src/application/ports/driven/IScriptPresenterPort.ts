@@ -358,6 +358,17 @@ export interface IScriptPresenterPort {
       readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
       /** Texto de cada opción en el cuadro de diálogo mientras está marcada. */
       readonly descriptions?: readonly string[];
+      /** Las filas que se ven a la vez (lista con desplazamiento, ShowScrollableMultichoice). */
+      readonly visible?: number;
+      /** El icono (ruta del asset) de cada opción, en su ventana de 4×4 en (2, 9) (servicio de canje del Frente). */
+      readonly icons?: readonly (string | null)[];
+      /**
+       * Menú con la esquina del original y el ancho de sus opciones (ScriptMenu_AdjustLeftCoordFromWidth: si no cabe,
+       * se arrima a la derecha; el marco empieza una casilla más allá: CreateAndShowWindow del Aprendiz).
+       */
+      readonly anchor?: { readonly left: number; readonly top: number };
+      /** Las descripciones van en esta ventana y no en el cuadro de diálogo (tutores del Frente). */
+      readonly descriptionWindow?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
     },
   ): Promise<number>;
   /**
@@ -544,7 +555,7 @@ export interface IScriptPresenterPort {
   pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null>;
   endDecorationSpot(): Promise<void>;
   /** La mochila para darle o enseñarle un objeto a la dama de Lilycove (ITEMMENULOCATION_FAVOR_LADY / _QUIZ_LADY). */
-  chooseBagItem(mode: 'favor_lady' | 'quiz_lady'): Promise<string | null>;
+  chooseBagItem(mode: 'favor_lady' | 'quiz_lady' | 'apprentice'): Promise<string | null>;
   /**
    * Una ventana con marco y líneas de texto (centradas, o desde `x` a la izquierda o terminando en `x` a la derecha):
    * la planta del ascensor, los récords de la licuadora…, hasta `closeTextWindow`.

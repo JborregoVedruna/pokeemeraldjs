@@ -163,7 +163,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -311,7 +312,8 @@
       "comboMoves": []
     },
     "traits": [
-      "slicingMove"
+      "slicingMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -347,6 +349,7 @@
       "comboMoves": []
     },
     "traits": [
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -430,7 +433,8 @@
       ]
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -467,6 +471,7 @@
     },
     "traits": [
       "slicingMove",
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -586,7 +591,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -673,7 +679,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "apple_acid",
@@ -1013,7 +1021,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -1099,7 +1108,8 @@
       "instructBanned",
       "metronomeBanned",
       "mimicBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -1176,7 +1186,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "astral_barrage",
@@ -1285,7 +1297,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -1725,7 +1738,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -1767,7 +1781,9 @@
         "rock_polish"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "beak_blast",
@@ -1852,7 +1868,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "belch",
@@ -1937,7 +1955,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -2063,7 +2082,9 @@
         "vice_grip"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "bite",
@@ -2105,7 +2126,9 @@
         "scary_face"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "bitter_blade",
@@ -2222,7 +2245,9 @@
         "focus_energy"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "bleakwind_storm",
@@ -2305,6 +2330,7 @@
     },
     "traits": [
       "alwaysHitsInHailSnow",
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -2341,7 +2367,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -2489,7 +2516,8 @@
     },
     "traits": [
       "minimizeDoubleDamage",
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -2685,7 +2713,9 @@
       ]
     },
     "strikeCount": 2,
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "boomburst",
@@ -2768,7 +2798,8 @@
       "assistBanned",
       "gravityBanned",
       "instructBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -2930,7 +2961,9 @@
         "focus_energy"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "brine",
@@ -3215,7 +3248,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -3461,7 +3495,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -3497,7 +3532,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -3625,7 +3661,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -3714,7 +3751,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -3944,7 +3982,9 @@
         "rain_dance"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "clanging_scales",
@@ -4357,7 +4397,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -4478,7 +4519,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -4514,7 +4556,8 @@
       "comboMoves": []
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -4640,7 +4683,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -4729,7 +4773,8 @@
     },
     "traits": [
       "magicCoatAffected",
-      "powderMove"
+      "powderMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -4776,7 +4821,8 @@
       "assistBanned",
       "copycatBanned",
       "meFirstBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -4849,7 +4895,8 @@
       "assistBanned",
       "copycatBanned",
       "meFirstBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -4887,7 +4934,9 @@
         "swords_dance"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "crafty_shield",
@@ -4962,7 +5011,9 @@
         "focus_energy"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "cross_poison",
@@ -5048,7 +5099,9 @@
         "scary_face"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "crush_claw",
@@ -5092,7 +5145,9 @@
         "swords_dance"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "crush_grip",
@@ -5177,7 +5232,8 @@
       "comboMoves": []
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -5503,7 +5559,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -5593,7 +5650,8 @@
       "assistBanned",
       "copycatBanned",
       "ignoresSubstitute",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -5636,7 +5694,8 @@
     "traits": [
       "assistBanned",
       "copycatBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -5724,7 +5783,8 @@
       "assistBanned",
       "instructBanned",
       "skyBattleBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -5797,7 +5857,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -5920,7 +5981,8 @@
       "assistBanned",
       "instructBanned",
       "skyBattleBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -5960,7 +6022,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "doodle",
@@ -6024,7 +6088,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "double_edge",
@@ -6064,7 +6130,9 @@
         "harden"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "double_hit",
@@ -6176,7 +6244,9 @@
       "comboMoves": []
     },
     "strikeCount": 2,
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "double_shock",
@@ -6254,7 +6324,9 @@
       ]
     },
     "multiHit": true,
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "double_team",
@@ -6297,7 +6369,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -6388,7 +6461,9 @@
         "dragon_tail"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "dragon_claw",
@@ -6428,7 +6503,9 @@
         "dragon_tail"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "dragon_dance",
@@ -6478,7 +6555,8 @@
     },
     "traits": [
       "danceMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -6670,7 +6748,9 @@
         "dragon_tail"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "dragon_rush",
@@ -6904,7 +6984,8 @@
       ]
     },
     "traits": [
-      "healingMove"
+      "healingMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -6941,7 +7022,9 @@
         "peck"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "drill_run",
@@ -7176,7 +7259,9 @@
         "mind_reader"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "earth_power",
@@ -7256,7 +7341,8 @@
     },
     "traits": [
       "damagesUnderground",
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -7415,7 +7501,8 @@
       ]
     },
     "traits": [
-      "ballisticMove"
+      "ballisticMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -7729,7 +7816,8 @@
     "traits": [
       "encoreBanned",
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -7767,7 +7855,8 @@
       ]
     },
     "traits": [
-      "parentalBondBanned"
+      "parentalBondBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -7808,7 +7897,8 @@
     "traits": [
       "assistBanned",
       "copycatBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -7929,7 +8019,9 @@
         "sunny_day"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "esper_wing",
@@ -8048,7 +8140,8 @@
     "traits": [
       "dampBanned",
       "explosion",
-      "parentalBondBanned"
+      "parentalBondBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -8088,7 +8181,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "extreme_speed",
@@ -8122,7 +8217,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "facade",
@@ -8156,7 +8253,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "fairy_lock",
@@ -8267,7 +8366,9 @@
       "comboStarter": "fake_out",
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "fake_tears",
@@ -8310,7 +8411,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -8383,7 +8485,9 @@
         "swords_dance"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "feather_dance",
@@ -8427,7 +8531,8 @@
     },
     "traits": [
       "danceMove",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -8512,7 +8617,9 @@
         "pound"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "fell_stinger",
@@ -8778,7 +8885,9 @@
         "sunny_day"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "fire_fang",
@@ -8911,7 +9020,9 @@
         "thunder_punch"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "fire_spin",
@@ -8955,7 +9066,9 @@
         "sunny_day"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "first_impression",
@@ -9064,7 +9177,8 @@
     },
     "traits": [
       "damagesUnderground",
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -9101,7 +9215,9 @@
         "endure"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "flame_burst",
@@ -9267,7 +9383,9 @@
         "sunny_day"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "flare_blitz",
@@ -9356,7 +9474,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -9444,7 +9563,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -9735,7 +9855,8 @@
       "assistBanned",
       "gravityBanned",
       "instructBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -9861,7 +9982,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -9904,7 +10026,8 @@
       "instructBanned",
       "meFirstBanned",
       "metronomeBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -9942,7 +10065,8 @@
     "traits": [
       "assistBanned",
       "copycatBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -10018,7 +10142,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -10291,7 +10416,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "fury_attack",
@@ -10366,7 +10493,8 @@
       ]
     },
     "traits": [
-      "slicingMove"
+      "slicingMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -10513,7 +10641,9 @@
         "psychic"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "gastro_acid",
@@ -10728,7 +10858,8 @@
       ]
     },
     "traits": [
-      "healingMove"
+      "healingMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -10957,7 +11088,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -11033,7 +11165,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -11246,7 +11379,8 @@
       ]
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -11287,7 +11421,8 @@
       ]
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -11394,7 +11529,9 @@
         "vice_grip"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "gunk_shot",
@@ -11543,7 +11680,9 @@
       "comboStarter": "hail",
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "hammer_arm",
@@ -11631,7 +11770,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -11669,7 +11809,8 @@
       ]
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -11785,7 +11926,9 @@
         "focus_energy"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "headlong_rush",
@@ -11867,7 +12010,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -12132,6 +12276,7 @@
       ]
     },
     "traits": [
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -12208,7 +12353,8 @@
       "assistBanned",
       "copycatBanned",
       "ignoresSubstitute",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -12298,7 +12444,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "high_horsepower",
@@ -12369,7 +12517,8 @@
       ]
     },
     "traits": [
-      "gravityBanned"
+      "gravityBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -12487,7 +12636,9 @@
         "horn_attack"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "horn_leech",
@@ -12574,7 +12725,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -12657,7 +12809,9 @@
         "rain_dance"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "hydro_steam",
@@ -12729,7 +12883,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "hyper_drill",
@@ -12798,7 +12954,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "hyper_voice",
@@ -12833,7 +12991,8 @@
       "comboMoves": []
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -12975,7 +13134,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -13058,7 +13218,9 @@
         "hail"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "ice_burn",
@@ -13237,7 +13399,9 @@
         "thunder_punch"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "ice_shard",
@@ -13422,6 +13586,7 @@
       ]
     },
     "traits": [
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -13460,7 +13625,8 @@
     "traits": [
       "forcePressure",
       "ignoresSubstitute",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -13653,7 +13819,8 @@
     },
     "traits": [
       "skyBattleBanned",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -13769,7 +13936,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -13851,7 +14019,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "ivy_cudgel",
@@ -14065,7 +14235,9 @@
         "focus_energy"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "kinesis",
@@ -14111,7 +14283,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -14190,7 +14363,9 @@
         "fake_out"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "kowtow_cleave",
@@ -14430,7 +14605,8 @@
       "comboMoves": []
     },
     "traits": [
-      "slicingMove"
+      "slicingMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -14635,7 +14811,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -14722,7 +14899,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "life_dew",
@@ -14837,7 +15016,8 @@
       ]
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -14916,7 +15096,9 @@
       "comboStarter": "lock_on",
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "lovely_kiss",
@@ -14954,7 +15136,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -14989,7 +15172,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "low_sweep",
@@ -15260,7 +15445,9 @@
         "calm_mind"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "mach_punch",
@@ -15294,7 +15481,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "magic_coat",
@@ -15328,7 +15517,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "magic_powder",
@@ -15438,7 +15629,9 @@
         "growth"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "magma_storm",
@@ -15802,7 +15995,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -15848,7 +16042,8 @@
       ]
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -15932,7 +16127,9 @@
         "mind_reader"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "mega_punch",
@@ -15969,7 +16166,9 @@
         "mind_reader"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "megahorn",
@@ -16003,7 +16202,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "memento",
@@ -16049,7 +16250,9 @@
         "block"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "metal_burst",
@@ -16139,7 +16342,9 @@
         "metal_sound"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "metal_sound",
@@ -16183,7 +16388,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16272,7 +16478,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "metronome",
@@ -16313,7 +16521,8 @@
       "instructBanned",
       "metronomeBanned",
       "mimicBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16380,7 +16589,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16423,7 +16633,8 @@
       "instructBanned",
       "metronomeBanned",
       "mimicBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16495,7 +16706,9 @@
       "comboStarter": "mind_reader",
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "minimize",
@@ -16538,7 +16751,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16621,7 +16835,8 @@
     "traits": [
       "assistBanned",
       "meFirstBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16663,7 +16878,8 @@
       "instructBanned",
       "metronomeBanned",
       "mimicBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16699,7 +16915,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16745,7 +16962,8 @@
       ]
     },
     "traits": [
-      "ballisticMove"
+      "ballisticMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16902,7 +17120,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -16941,7 +17160,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -17142,7 +17362,9 @@
         "sandstorm"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "mud_sport",
@@ -17181,7 +17403,8 @@
       ]
     },
     "traits": [
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -17227,7 +17450,8 @@
       ]
     },
     "traits": [
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -17463,7 +17687,8 @@
       "instructBanned",
       "metronomeBanned",
       "mimicBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -17542,7 +17767,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "night_daze",
@@ -17618,7 +17845,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "night_slash",
@@ -17699,7 +17928,9 @@
         "sleep_powder"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "no_retreat",
@@ -17964,7 +18195,8 @@
       ]
     },
     "traits": [
-      "ballisticMove"
+      "ballisticMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -18035,7 +18267,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -18203,7 +18436,8 @@
       "comboMoves": []
     },
     "traits": [
-      "instructBanned"
+      "instructBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -18286,7 +18520,9 @@
         "sunny_day"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "pain_split",
@@ -18322,7 +18558,9 @@
         "endure"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "parabolic_charge",
@@ -18562,7 +18800,8 @@
       ]
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -18645,7 +18884,8 @@
     },
     "traits": [
       "danceMove",
-      "instructBanned"
+      "instructBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -19093,7 +19333,8 @@
     },
     "traits": [
       "magicCoatAffected",
-      "powderMove"
+      "powderMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -19174,7 +19415,9 @@
         "focus_energy"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "pollen_puff",
@@ -19683,7 +19926,9 @@
         "wish"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "prismatic_laser",
@@ -19767,7 +20012,8 @@
     "traits": [
       "assistBanned",
       "copycatBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -19809,7 +20055,9 @@
         "calm_mind"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "psyblade",
@@ -19879,7 +20127,8 @@
       "comboMoves": []
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -19926,7 +20175,9 @@
         "kinesis"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "psychic_fangs",
@@ -20052,7 +20303,9 @@
         "calm_mind"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "psycho_cut",
@@ -20263,7 +20516,9 @@
         "calm_mind"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "punishment",
@@ -20368,7 +20623,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "pyro_ball",
@@ -20483,7 +20740,9 @@
         "double_team"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "quick_guard",
@@ -20800,7 +21059,9 @@
       "comboStarter": "rain_dance",
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "rapid_spin",
@@ -20843,7 +21104,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "razor_leaf",
@@ -20880,7 +21143,8 @@
       ]
     },
     "traits": [
-      "slicingMove"
+      "slicingMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21002,7 +21266,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21038,7 +21303,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21076,7 +21342,8 @@
       ]
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21151,7 +21418,8 @@
       ]
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21237,7 +21505,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21306,7 +21575,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "revelation_dance",
@@ -21378,7 +21649,9 @@
         "payback"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "reversal",
@@ -21414,7 +21687,9 @@
         "endure"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "revival_blessing",
@@ -21531,7 +21806,8 @@
       "assistBanned",
       "copycatBanned",
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21735,7 +22011,9 @@
         "rock_throw"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "rock_smash",
@@ -21777,7 +22055,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "rock_throw",
@@ -21855,7 +22135,9 @@
         "rock_throw"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "rock_wrecker",
@@ -21934,7 +22216,8 @@
       "comboMoves": []
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -21974,7 +22257,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "rollout",
@@ -22013,7 +22298,8 @@
     },
     "traits": [
       "instructBanned",
-      "parentalBondBanned"
+      "parentalBondBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -22223,7 +22509,8 @@
       ]
     },
     "traits": [
-      "thawsUser"
+      "thawsUser",
+      "validApprenticeMove"
     ]
   },
   {
@@ -22296,7 +22583,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -22378,7 +22666,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -22423,7 +22712,9 @@
         "sandstorm"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "sandsear_storm",
@@ -22497,6 +22788,7 @@
       "comboMoves": []
     },
     "traits": [
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -22620,7 +22912,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -22701,7 +22994,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -22788,7 +23082,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "secret_sword",
@@ -22944,7 +23240,8 @@
       ]
     },
     "traits": [
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -22985,7 +23282,8 @@
     "traits": [
       "dampBanned",
       "explosion",
-      "parentalBondBanned"
+      "parentalBondBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -23029,7 +23327,8 @@
       "comboMoves": []
     },
     "traits": [
-      "ballisticMove"
+      "ballisticMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -23196,7 +23495,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "shadow_sneak",
@@ -23299,7 +23600,8 @@
     },
     "traits": [
       "accDecreaseIfUserNotSameType",
-      "noAffectOnSameTypeTarget"
+      "noAffectOnSameTypeTarget",
+      "validApprenticeMove"
     ]
   },
   {
@@ -23553,7 +23855,9 @@
         "charge"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "shore_up",
@@ -23631,7 +23935,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "silk_trap",
@@ -23712,6 +24018,7 @@
       "comboMoves": []
     },
     "traits": [
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -23791,7 +24098,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -23835,7 +24143,8 @@
       "metronomeBanned",
       "mimicBanned",
       "sketchBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -23871,7 +24180,8 @@
       "comboMoves": []
     },
     "traits": [
-      "ignoresSubstitute"
+      "ignoresSubstitute",
+      "validApprenticeMove"
     ]
   },
   {
@@ -23963,7 +24273,8 @@
     },
     "traits": [
       "instructBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24008,7 +24319,8 @@
     },
     "traits": [
       "instructBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24046,7 +24358,8 @@
       ]
     },
     "traits": [
-      "damagesAirborne"
+      "damagesAirborne",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24083,7 +24396,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24121,7 +24435,8 @@
       ]
     },
     "traits": [
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24160,7 +24475,8 @@
       ]
     },
     "traits": [
-      "slicingMove"
+      "slicingMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24202,7 +24518,8 @@
     },
     "traits": [
       "magicCoatAffected",
-      "powderMove"
+      "powderMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24246,7 +24563,8 @@
       "instructBanned",
       "metronomeBanned",
       "mimicBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24330,7 +24648,8 @@
       ]
     },
     "traits": [
-      "ballisticMove"
+      "ballisticMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24490,7 +24809,9 @@
         "glare"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "smog",
@@ -24574,7 +24895,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24704,7 +25026,8 @@
       "copycatBanned",
       "forcePressure",
       "ignoresSubstitute",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24782,7 +25105,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24899,7 +25223,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -24943,7 +25268,8 @@
     },
     "traits": [
       "instructBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -25025,7 +25351,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "spacial_rend",
@@ -25313,7 +25641,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -25386,7 +25715,8 @@
     "traits": [
       "forcePressure",
       "magicCoatAffected",
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -25586,7 +25916,9 @@
         "stockpile"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "spite",
@@ -25627,7 +25959,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -25703,7 +26036,8 @@
     },
     "traits": [
       "magicCoatAffected",
-      "powderMove"
+      "powderMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -25944,7 +26278,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "sticky_web",
@@ -26027,7 +26363,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -26071,7 +26408,8 @@
     },
     "traits": [
       "minimizeDoubleDamage",
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -26335,7 +26673,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "strength_sap",
@@ -26551,7 +26891,8 @@
     },
     "traits": [
       "magicCoatAffected",
-      "powderMove"
+      "powderMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -26591,7 +26932,9 @@
         "mind_reader"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "substitute",
@@ -26627,7 +26970,8 @@
     },
     "traits": [
       "skyBattleBanned",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -26699,7 +27043,9 @@
       "comboStarter": "sunny_day",
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "sunsteel_strike",
@@ -26775,7 +27121,9 @@
         "scary_face"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "superpower",
@@ -26822,7 +27170,9 @@
         "mind_reader"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "supersonic",
@@ -26858,7 +27208,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -26898,7 +27249,8 @@
     },
     "traits": [
       "damagesUnderwater",
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -26980,7 +27332,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27019,7 +27372,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27057,7 +27411,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27101,7 +27456,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27136,7 +27492,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "switcheroo",
@@ -27218,7 +27576,8 @@
     },
     "traits": [
       "danceMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27291,7 +27650,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27439,7 +27799,8 @@
       "comboMoves": []
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27598,7 +27959,9 @@
         "harden"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "take_heart",
@@ -27717,7 +28080,8 @@
     },
     "traits": [
       "ignoresSubstitute",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -27873,7 +28237,8 @@
       "comboMoves": []
     },
     "traits": [
-      "danceMove"
+      "danceMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28025,7 +28390,8 @@
       "assistBanned",
       "copycatBanned",
       "meFirstBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28156,7 +28522,8 @@
       ]
     },
     "traits": [
-      "instructBanned"
+      "instructBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28242,7 +28609,8 @@
     "traits": [
       "accuracy50InSun",
       "alwaysHitsInRain",
-      "damagesAirborne"
+      "damagesAirborne",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28377,7 +28745,9 @@
         "ice_punch"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "thunder_shock",
@@ -28458,7 +28828,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28500,7 +28871,9 @@
         "charge"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "thunderclap",
@@ -28622,7 +28995,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28772,7 +29146,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28812,7 +29187,8 @@
     },
     "traits": [
       "alwaysHitsOnSameType",
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28937,7 +29313,8 @@
       "encoreBanned",
       "instructBanned",
       "metronomeBanned",
-      "mimicBanned"
+      "mimicBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -28982,7 +29359,9 @@
         "lock_on"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "trick",
@@ -29019,7 +29398,8 @@
     "traits": [
       "assistBanned",
       "copycatBanned",
-      "metronomeBanned"
+      "metronomeBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -29199,7 +29579,9 @@
       ]
     },
     "strikeCount": 3,
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "trop_kick",
@@ -29346,7 +29728,9 @@
       "comboMoves": []
     },
     "strikeCount": 2,
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "twister",
@@ -29468,7 +29852,8 @@
       "ignoresSubstitute",
       "instructBanned",
       "parentalBondBanned",
-      "sleepTalkBanned"
+      "sleepTalkBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -29801,7 +30186,9 @@
         "play_nice"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "volt_switch",
@@ -29881,7 +30268,9 @@
         "charge"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "wake_up_slap",
@@ -30014,7 +30403,8 @@
       ]
     },
     "traits": [
-      "pulseMove"
+      "pulseMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -30093,7 +30483,8 @@
       ]
     },
     "traits": [
-      "skyBattleBanned"
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -30130,7 +30521,9 @@
         "rain_dance"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "waterfall",
@@ -30171,7 +30564,9 @@
         "rain_dance"
       ]
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "wave_crash",
@@ -30250,7 +30645,8 @@
       ]
     },
     "traits": [
-      "ballisticMove"
+      "ballisticMove",
+      "validApprenticeMove"
     ]
   },
   {
@@ -30296,7 +30692,8 @@
       ]
     },
     "traits": [
-      "damagesUnderwater"
+      "damagesUnderwater",
+      "validApprenticeMove"
     ]
   },
   {
@@ -30340,6 +30737,7 @@
       "copycatBanned",
       "ignoresSubstitute",
       "magicCoatAffected",
+      "validApprenticeMove",
       "windMove"
     ]
   },
@@ -30531,7 +30929,8 @@
       ]
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -30602,7 +31001,8 @@
     },
     "traits": [
       "healingMove",
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -30648,7 +31048,8 @@
       ]
     },
     "traits": [
-      "snatchAffected"
+      "snatchAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -30849,7 +31250,9 @@
       "comboStarter": null,
       "comboMoves": []
     },
-    "traits": []
+    "traits": [
+      "validApprenticeMove"
+    ]
   },
   {
     "id": "wring_out",
@@ -30959,7 +31362,8 @@
       "comboMoves": []
     },
     "traits": [
-      "magicCoatAffected"
+      "magicCoatAffected",
+      "validApprenticeMove"
     ]
   },
   {
@@ -31003,7 +31407,8 @@
       ]
     },
     "traits": [
-      "ballisticMove"
+      "ballisticMove",
+      "validApprenticeMove"
     ]
   },
   {

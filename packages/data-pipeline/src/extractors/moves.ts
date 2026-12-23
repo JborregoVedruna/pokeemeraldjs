@@ -109,7 +109,7 @@ export const movesExtractor: Extractor = {
 const NOT_TRAITS = new Set([
   'name', 'description', 'effect', 'power', 'type', 'accuracy', 'pp', 'target', 'priority', 'category', 'criticalHitStage',
   'additionalEffects', 'argument', 'battleAnimScript', 'strikeCount', 'multiHit', 'zMove', 'contestEffect', 'contestCategory',
-  'contestComboStarterId', 'contestComboMoves', 'validApprenticeMove', 'makesContact', 'soundMove', 'punchingMove', 'bitingMove',
+  'contestComboStarterId', 'contestComboMoves', 'makesContact', 'soundMove', 'punchingMove', 'bitingMove',
   'ignoresProtect', 'mirrorMoveBanned', 'recoil',
 ]);
 

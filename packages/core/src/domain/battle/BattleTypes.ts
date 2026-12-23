@@ -97,7 +97,9 @@ export type BattleOutcome =
   | { readonly kind: 'opponent_fled' }
   | { readonly kind: 'caught'; readonly pokemonUid: PokemonUid }
   /** B_OUTCOME_NO_SAFARI_BALLS: se gastó la última Safari Ball sin capturarlo. */
-  | { readonly kind: 'no_safari_balls' };
+  | { readonly kind: 'no_safari_balls' }
+  /** B_OUTCOME_FORFEITED: el jugador se rindió con HUIR en un combate de instalación. */
+  | { readonly kind: 'forfeited' };
 
 export interface BattleState {
   readonly id: BattleId;

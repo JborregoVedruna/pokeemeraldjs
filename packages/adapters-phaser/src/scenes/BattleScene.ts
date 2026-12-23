@@ -659,6 +659,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         else if (choice === 1) action = await this.chooseItem(ref);
         else if (choice === 2) action = await this.chooseSwitch(ref, chosen);
         else if (choice === 3) {
+          // Combates de instalación (Frente, Colina): BattleScript_AskIfWantsToForfeitMatch, "¿Quieres abandonar el combate?".
+          if (state.kind === 'trainer' && Number(state.field?.['facility'] ?? 0) > 0) {
+            if (await this.battleAsk([tr('STRINGID_QUESTIONFORFEITMATCH')])) return { kind: 'run', actor: ref };
+            continue;
+          }
           // En combates de entrenador: "¡No se puede huir de un combate contra un entrenador!".
           if (state.kind !== 'wild' || !state.canEscape || (this.catalog && isTrappedIn(state, ref, this.catalog) && this.heldEffect(mine) !== 'can_always_run')) {
             await this.say(state.kind !== 'wild' ? tr('STRINGID_NORUNNINGFROMTRAINERS') : tr('STRINGID_CANTESCAPE'));

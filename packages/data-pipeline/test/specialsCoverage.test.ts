@@ -11,20 +11,6 @@ import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 const PENDING: Readonly<Record<string, readonly string[]>> = {
   // FASE 21, por tandas (se van quitando al hacerlas).
   // Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
-  // El Frente Batalla, por tandas.
-  'FASE 23': [
-    // 4) el Palacio y la Carpa de Verdanturf; 5) la Arena y la Carpa de Fallarbor; 6) la Fábrica y la Carpa de Slateport.
-
-    // 7) el Domo Batalla.
-
-    // 10) el resto: tutores, servicio de canje, Salón de Clasificación y los salones.
-    'BufferBattleFrontierTutorMoveName', 'CloseBattleFrontierTutorWindow', 'CloseFrontierExchangeCornerItemIconWindow',
-    'ShowFrontierExchangeCornerItemIconWindow', 'ScrollRankingHallRecordsWindow', 'ShowRankingHallRecordsWindow',
-    'ShowFrontierGamblerGoMessage', 'ShowFrontierGamblerLookingMessage', 'ShowFrontierManiacMessage',
-    'ShowNatureGirlMessage', 'BufferVarsForIVRater',
-    // El Aprendiz (apprentice.c).
-    'CallApprenticeFunction',
-  ],
   // Cable, Salón Unión, mezcla de registros y Regalo Misterioso.
   'FASE MULTIJUGADOR': [
     // La Torre Batalla múltiple por cable (FASE 23).

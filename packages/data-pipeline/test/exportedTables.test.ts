@@ -29,6 +29,8 @@ describe('tablas exportadas', () => {
     const frontier = read<{ rosters: Record<string, { trainers: { id: string; monSet: string[] }[]; mons: Record<string, unknown> }> }>('frontier.json');
     const bad: string[] = [];
     for (const [name, roster] of Object.entries(frontier.rosters)) {
+      // Los aprendices no tienen lista: su equipo es el del aprendiz guardado.
+      if (name === 'apprentices') continue;
       for (const t of roster.trainers) {
         if (t.monSet.length === 0) bad.push(`${name}/${t.id}: sin Pokémon`);
         for (const key of t.monSet) if (!roster.mons[key]) bad.push(`${name}/${t.id}: ${key}`);

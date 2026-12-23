@@ -557,6 +557,54 @@ export interface GameConfig {
       readonly playerClass?: string;
       readonly texts: { readonly twoGood: number; readonly oneGood: number; readonly twoBad: number; readonly oneBad: number; readonly balanced: number };
     };
+    /**
+     * El Salón de Clasificación (ShowRankingHallRecordsWindow), por RANKING_HALL_*: la instalación y el modo del récord,
+     * las claves del nombre y del título (sRecordsWindowChallengeTexts) y la de la racha (sHallFacilityToRecordsText).
+     */
+    /**
+     * Los salones: el maníaco (una instalación por día; mensaje según la mejor racha entre los dos niveles y sus
+     * umbrales), el jugador de apuestas (un reto por día, su mensaje y el resultado de la apuesta) y la niña de las
+     * naturalezas (un texto por naturaleza). Las etiquetas son de los scripts.
+     */
+    readonly lounges?: {
+      readonly maniac: { readonly var: string; readonly count: number; readonly entries: readonly { readonly messages: readonly string[]; readonly thresholds: readonly number[]; readonly facility: string; readonly mode: string }[] };
+      readonly gambler: {
+        readonly challengeVar: string; readonly setVar: string; readonly stateVar: string; readonly count: number;
+        readonly looking: readonly string[]; readonly go: readonly string[];
+        readonly challenges: readonly { readonly facility: string; readonly mode: string }[];
+        readonly states: { readonly placedBet: number; readonly won: number; readonly lost: number };
+      };
+      readonly natureGirl: Readonly<Record<string, string>>;
+    };
+    /** El Aprendiz (apprentice.c): funciones, mensajes, preguntas, los 16 aprendices, sus textos y menús. */
+    readonly apprentice?: {
+      readonly functions: Readonly<Record<string, number>>;
+      readonly messages: Readonly<Record<string, number>>;
+      readonly questions: Readonly<Record<string, number>>;
+      readonly asks: Readonly<Record<string, number>>;
+      readonly buffs: Readonly<Record<string, number>>;
+      readonly questionIds: { readonly winSpeech: number; readonly whatItem: number; readonly whichMove: number; readonly whichFirst: number };
+      readonly numWhichMoveQuestions: number;
+      /** APPRENTICE_COUNT: los aprendices guardados. */
+      readonly count: number;
+      readonly apprentices: readonly { readonly name: string; readonly otId: number; readonly facilityClass: string; readonly species: readonly string[]; readonly speechLost: readonly number[] }[];
+      readonly texts: {
+        readonly firstMeeting: readonly (readonly string[])[];
+        readonly whichMon: readonly (readonly string[])[];
+        readonly heldItem: readonly (readonly string[])[];
+        readonly whichMove: readonly (readonly string[])[];
+        readonly whichMonFirst: readonly (readonly string[])[];
+        readonly pickWinSpeech: readonly (readonly string[])[];
+        readonly challenge: readonly string[];
+      };
+      readonly questionPossibilities: readonly number[];
+      readonly initialIds: readonly number[];
+      /** sApprenticeChallengeThreshold: con cuántas preguntas, en qué racha de la Torre sale. */
+      readonly challengeThreshold: readonly number[];
+      /** CreateApprenticeMenu: la esquina de cada menú y sus textos fijos (claves). */
+      readonly menus: Readonly<Record<string, { readonly left: number; readonly top: number; readonly strings: readonly string[] }>>;
+    };
+    readonly rankingHall?: readonly { readonly facility: string; readonly mode: string; readonly name: string; readonly title: string; readonly streak: string }[];
     /** El Pike Batalla (battle_pike.c). */
     readonly pike?: {
       readonly functions: Readonly<Record<string, number>>;
@@ -772,7 +820,7 @@ export interface GameConfig {
     /** Flag que se activa al crear el perfil (FLAG_SYS_CHAT_USED). */
     readonly profileFlag: string;
     /** EASY_CHAT_TYPE_* que el motor sabe guardar. */
-    readonly types: { readonly profile: number; readonly trendyPhrase: number; readonly questionnaire: number };
+    readonly types: { readonly profile: number; readonly trendyPhrase: number; readonly questionnaire: number; /** La frase al ganar del Aprendiz. */ readonly apprentice?: number };
     /** Frase de moda (ver `TrendyPhrase`; en Esmeralda, la de Dewford). */
     readonly trendyPhrase: {
       /** Qué acción hace cada `special` de los scripts. */
@@ -864,6 +912,17 @@ export interface GameConfig {
      */
     /** Listas de ShowScrollableMultichoice (SCROLL_MULTI_* en VAR_0x8004 -> opciones). */
     readonly scrollableMultichoices?: Readonly<Record<string, readonly string[]>>;
+    /** La ventana de cada lista (en casillas) y cuántas filas se ven a la vez. */
+    readonly scrollableLayouts?: Readonly<Record<string, { readonly left: number; readonly top: number; readonly width: number; readonly height: number; readonly visible: number }>>;
+    /**
+     * Lo que acompaña a una lista mientras se elige: la descripción de cada opción (etiqueta de texto; en el cuadro de
+     * diálogo o, con `window`, en esa ventana) y el icono de su objeto o adorno.
+     */
+    readonly scrollablePreviews?: Readonly<Record<string, {
+      readonly descriptions: readonly string[];
+      readonly icons?: readonly ({ readonly item?: string; readonly decor?: string } | null)[];
+      readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+    }>>;
     readonly flagSpecials?: Readonly<Record<string, { readonly flag: string; readonly action: 'set' | 'clear' | 'check' }>>;
     /**
      * Specials tras los que el script sigue en otra etiqueta: el original vuelve al mapa con un gFieldCallback que

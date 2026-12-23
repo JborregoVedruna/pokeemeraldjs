@@ -210,6 +210,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (canBattle(p) && !onField && (!owners || owners[i] === actor.slot)) actions.push({ kind: 'switch', actor, partyIndex: i });
     });
     if (state.kind === 'wild' && state.canEscape && actor.side === 'player') actions.push({ kind: 'run', actor });
+    // BattleScript_AskIfWantsToForfeitMatch: en los combates de instalación (Frente, Colina) HUIR es rendirse.
+    if (state.kind === 'trainer' && Number(state.field?.['facility'] ?? 0) > 0 && actor.side === 'player') actions.push({ kind: 'run', actor });
     return actions;
   }
 
@@ -767,6 +769,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
         this.throwSafariBall(draft);
         return;
       case 'run': {
+        // HandleEndTurn_RanFromBattle en un combate de instalación: "Se abandonó el combate." (B_OUTCOME_FORFEITED).
+        if (draft.kind === 'trainer' && draft.fieldNum('facility') > 0 && action.actor.side === 'player') {
+          draft.message('STRINGID_FORFEITEDMATCH');
+          this.finish(draft, { kind: 'forfeited' });
+          return;
+        }
         // El salvaje de la Zona Safari que huye (AI_Flee); el jugador huye siempre (HandleAction_SafariZoneRun).
         // El salvaje que huye (el errante, AI_Roaming): "¡El POKéMON salvaje huyó!".
         if (draft.fieldNum('roamer') > 0 && action.actor.side === 'opponent') {

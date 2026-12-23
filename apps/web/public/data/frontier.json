@@ -51772,6 +51772,427 @@
           "ball": "poke"
         }
       }
+    },
+    "apprentices": {
+      "trainers": [
+        {
+          "id": "APPRENTICE_0",
+          "index": 0,
+          "facilityClass": "FACILITY_CLASS_BUG_CATCHER",
+          "trainerClass": "BUG CATCHER",
+          "name": "ALANN",
+          "gender": "male",
+          "sprite": "trainers/bug_catcher.png",
+          "graphicsId": "bug_catcher",
+          "graphicsNum": 36,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2077,
+              5182,
+              3072,
+              2561,
+              1584,
+              5188
+            ]
+          },
+          "monSet": [],
+          "otId": 48585
+        },
+        {
+          "id": "APPRENTICE_1",
+          "index": 1,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
+          "trainerClass": "YOUNGSTER",
+          "name": "LIONEL",
+          "gender": "male",
+          "sprite": "trainers/youngster.png",
+          "graphicsId": "youngster",
+          "graphicsNum": 35,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              3128,
+              2561,
+              1584,
+              2566,
+              4128,
+              8723
+            ]
+          },
+          "monSet": [],
+          "otId": 53001
+        },
+        {
+          "id": "APPRENTICE_2",
+          "index": 2,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_M",
+          "trainerClass": "SCHOOL KID",
+          "name": "SONNY",
+          "gender": "male",
+          "sprite": "trainers/school_kid_m.png",
+          "graphicsId": "school_kid_m",
+          "graphicsNum": 38,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2561,
+              5642,
+              3605,
+              1584,
+              3131,
+              3076
+            ]
+          },
+          "monSet": [],
+          "otId": 11828
+        },
+        {
+          "id": "APPRENTICE_3",
+          "index": 3,
+          "facilityClass": "FACILITY_CLASS_LASS",
+          "trainerClass": "LASS",
+          "name": "LAYLA",
+          "gender": "female",
+          "sprite": "trainers/lass.png",
+          "graphicsId": "lass",
+          "graphicsNum": 47,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              4107,
+              7695,
+              4153,
+              5153,
+              3075,
+              65535
+            ]
+          },
+          "monSet": [],
+          "otId": 34031
+        },
+        {
+          "id": "APPRENTICE_4",
+          "index": 4,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
+          "trainerClass": "SCHOOL KID",
+          "name": "MACY",
+          "gender": "female",
+          "sprite": "trainers/school_kid_f.png",
+          "graphicsId": "girl_3",
+          "graphicsNum": 14,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              7695,
+              4116,
+              4102,
+              10255,
+              7196,
+              7187
+            ]
+          },
+          "monSet": [],
+          "otId": 7747
+        },
+        {
+          "id": "APPRENTICE_5",
+          "index": 5,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
+          "trainerClass": "TRIATHLETE",
+          "name": "DONTE",
+          "gender": "male",
+          "sprite": "trainers/running_triathlete_m.png",
+          "graphicsId": "running_triathlete_m",
+          "graphicsNum": 51,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2601,
+              5128,
+              4143,
+              5688,
+              2080,
+              3072
+            ]
+          },
+          "monSet": [],
+          "otId": 14239
+        },
+        {
+          "id": "APPRENTICE_6",
+          "index": 6,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
+          "trainerClass": "TRIATHLETE",
+          "name": "AMIRA",
+          "gender": "female",
+          "sprite": "trainers/running_triathlete_f.png",
+          "graphicsId": "running_triathlete_f",
+          "graphicsNum": 52,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              3083,
+              4670,
+              3072,
+              2609,
+              5168,
+              3072
+            ]
+          },
+          "monSet": [],
+          "otId": 62805
+        },
+        {
+          "id": "APPRENTICE_7",
+          "index": 7,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
+          "trainerClass": "BEAUTY",
+          "name": "KALI",
+          "gender": "female",
+          "sprite": "trainers/beauty.png",
+          "graphicsId": "beauty",
+          "graphicsNum": 45,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2566,
+              1568,
+              2591,
+              2562,
+              3075,
+              65535
+            ]
+          },
+          "monSet": [],
+          "otId": 36134
+        },
+        {
+          "id": "APPRENTICE_8",
+          "index": 8,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
+          "trainerClass": "AROMA LADY",
+          "name": "ANNIE",
+          "gender": "female",
+          "sprite": "trainers/aroma_lady.png",
+          "graphicsId": "woman_2",
+          "graphicsNum": 20,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              7714,
+              1075,
+              526,
+              2562,
+              4126,
+              3072
+            ]
+          },
+          "monSet": [],
+          "otId": 32780
+        },
+        {
+          "id": "APPRENTICE_9",
+          "index": 9,
+          "facilityClass": "FACILITY_CLASS_HIKER",
+          "trainerClass": "HIKER",
+          "name": "DILLEN",
+          "gender": "male",
+          "sprite": "trainers/hiker.png",
+          "graphicsId": "hiker",
+          "graphicsNum": 55,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2621,
+              4113,
+              3614,
+              8220,
+              3076,
+              65535
+            ]
+          },
+          "monSet": [],
+          "otId": 18079
+        },
+        {
+          "id": "APPRENTICE_10",
+          "index": 10,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
+          "trainerClass": "FISHERMAN",
+          "name": "DALLAS",
+          "gender": "male",
+          "sprite": "trainers/fisherman.png",
+          "graphicsId": "fisherman",
+          "graphicsNum": 50,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2565,
+              1542,
+              5646,
+              2580,
+              3072,
+              65535
+            ]
+          },
+          "monSet": [],
+          "otId": 29180
+        },
+        {
+          "id": "APPRENTICE_11",
+          "index": 11,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
+          "trainerClass": "SAILOR",
+          "name": "FRANK",
+          "gender": "male",
+          "sprite": "trainers/sailor.png",
+          "graphicsId": "sailor",
+          "graphicsNum": 49,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              10254,
+              4157,
+              9239,
+              2580,
+              7715,
+              4132
+            ]
+          },
+          "monSet": [],
+          "otId": 41886
+        },
+        {
+          "id": "APPRENTICE_12",
+          "index": 12,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
+          "trainerClass": "GUITARIST",
+          "name": "LAMONT",
+          "gender": "male",
+          "sprite": "trainers/guitarist.png",
+          "graphicsId": "man_5",
+          "graphicsNum": 66,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              4128,
+              1582,
+              4107,
+              7714,
+              7695,
+              4107
+            ]
+          },
+          "monSet": [],
+          "otId": 58768
+        },
+        {
+          "id": "APPRENTICE_13",
+          "index": 13,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
+          "trainerClass": "BLACK BELT",
+          "name": "TYRESE",
+          "gender": "male",
+          "sprite": "trainers/black_belt.png",
+          "graphicsId": "black_belt",
+          "graphicsNum": 44,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2601,
+              1594,
+              3605,
+              5173,
+              4148,
+              1566
+            ]
+          },
+          "monSet": [],
+          "otId": 53272
+        },
+        {
+          "id": "APPRENTICE_14",
+          "index": 14,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
+          "trainerClass": "RUIN MANIAC",
+          "name": "DANTE",
+          "gender": "male",
+          "sprite": "trainers/ruin_maniac.png",
+          "graphicsId": "hiker",
+          "graphicsNum": 55,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              2561,
+              4119,
+              4675,
+              7714,
+              4107,
+              10255
+            ]
+          },
+          "monSet": [],
+          "otId": 48245
+        },
+        {
+          "id": "APPRENTICE_15",
+          "index": 15,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
+          "trainerClass": "GENTLEMAN",
+          "name": "ARTURO",
+          "gender": "male",
+          "sprite": "trainers/gentleman.png",
+          "graphicsId": "gentleman",
+          "graphicsNum": 48,
+          "battleMusic": "mus_vs_trainer",
+          "speech": {
+            "before": [],
+            "win": [],
+            "lose": [
+              7695,
+              5124,
+              4143,
+              4102,
+              4128,
+              3587
+            ]
+          },
+          "monSet": [],
+          "otId": 64002
+        }
+      ],
+      "mons": {}
     }
   },
   "brainMons": [

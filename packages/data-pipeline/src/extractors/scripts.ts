@@ -99,6 +99,12 @@ export const scriptsExtractor: Extractor = {
       ...readdirSync(join(source.root, 'data/scripts')).filter((f) => f.endsWith('.inc')).map((f) => `data/scripts/${f}`),
       ...readdirSync(join(source.root, 'data/text')).filter((f) => f.endsWith('.inc')).map((f) => `data/text/${f}`),
     ];
+    // Las macros que un scripts.inc define para sí (setitemandprice del servicio de canje del Frente).
+    for (const file of files) {
+      const text = source.read(file);
+      const names = [...text.matchAll(/^\s*\.macro\s+(\w+)/gm)].map((m) => m[1] ?? '');
+      if (names.length > 0) for (const [name, macro] of parseMacros(text, names)) macros.set(name, macro);
+    }
     // .set NAME, VALOR de los scripts comunes (ITEMID = VAR_0x8000 en obtain_item.inc).
     for (const file of files) {
       for (const m of source.read(file).matchAll(/^\s*\.set\s+(\w+)\s*,\s*(\w+)\s*$/gm)) if (!defines.has(m[1] ?? '')) defines.set(m[1] ?? '', m[2] ?? '');
@@ -148,7 +154,7 @@ export const scriptsExtractor: Extractor = {
         abnormalWeather?: { endScript?: string };
         trainerHill?: { battleScript?: string };
         specials?: { continueAt?: Record<string, string> };
-        frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] } };
+        frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] }; lounges?: { natureGirl?: Record<string, string> }; apprentice?: { texts?: Record<string, string[] | string[][]> } };
       } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
       const wo = config.field?.whiteout;
@@ -169,6 +175,10 @@ export const scriptsExtractor: Extractor = {
       for (const labels of Object.values(config.frontier?.partnerTexts ?? {})) for (const label of labels) roots.add(label);
       // Las pistas tras vencer a un entrenador de la Pirámide (ShowPostBattleHintText, sPostBattleTexts).
       for (const label of (config.frontier?.pyramid?.hintTexts ?? []).flat(2)) roots.add(label);
+      // Los textos del Aprendiz (apprentice.h: los muestra PrintApprenticeMessage).
+      for (const list of Object.values(config.frontier?.apprentice?.texts ?? {})) for (const label of list.flat()) if (label) roots.add(label);
+      // Los mensajes de la niña de las naturalezas (gNaturesInfo.natureGirlMessage, ShowNatureGirlMessage).
+      for (const label of Object.values(config.frontier?.lounges?.natureGirl ?? {})) if (label) roots.add(label);
       for (const label of ['BattlePyramid_WarpToNextFloor', 'BattlePyramid_Retire', 'gText_BattlePyramidConfirmRest', 'gText_BattlePyramidConfirmRetire']) roots.add(label);
     }
 
@@ -182,6 +192,12 @@ export const scriptsExtractor: Extractor = {
 
     // Textos que usan los specials del anciano de Mauville (historias, frases de Giddy).
     for (const m of source.read('src/mauville_old_man.c').matchAll(/\b((?:MauvilleCity_PokemonCenter_1F_Text|GiddyText)_\w+)\b/g)) if (raw.has(m[1] ?? '')) roots.add(m[1] ?? '');
+
+    // Textos que muestran los special del Frente desde C (field_specials.c: el jugador de la sala 3, el maníaco, la
+    // niña de las naturalezas, los tutores; battle_frontier_exchange_corner.h: las descripciones del canje).
+    for (const file of ['src/field_specials.c', 'src/data/battle_frontier/battle_frontier_exchange_corner.h']) {
+      for (const m of source.read(file).matchAll(/\b(BattleFrontier_\w+_Text_\w+)\b/g)) if (raw.has(m[1] ?? '')) roots.add(m[1] ?? '');
+    }
 
     // callstd STD_*: la tabla gStdScripts de event_scripts.s (en su orden) da la etiqueta de cada uno.
     const stdBlock = /gStdScripts::([\s\S]*?)gStdScripts_End::/.exec(source.read('data/event_scripts.s'))?.[1] ?? '';
@@ -265,6 +281,14 @@ export const scriptsExtractor: Extractor = {
           const n = known.get(a);
           if (n !== undefined) constants[a] = n;
         }
+      }
+    }
+    // Los que llegan ya como número por una macro (setitemandprice ITEM_SCOPE_LENS, 64 del servicio de canje): todos los
+    // ITEM_/DECOR_ que aparecen en el texto de los scripts, para que el motor sepa su nombre.
+    for (const file of files) {
+      for (const m of source.read(file).matchAll(/\b(?:ITEM|DECOR)_[A-Z0-9_]+\b/g)) {
+        const n = known.get(m[0]);
+        if (n !== undefined && !(m[0] in constants)) constants[m[0]] = n;
       }
     }
     // Los compañeros de combate (PARTNER_*, battle_partner.h): multi_2_vs_* recibe su número y el motor busca por nombre
@@ -411,7 +435,8 @@ const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabe
 const TERMINATORS = new Set(['end', 'return', 'goto', 'releaseall_end', 'goto_std']);
 
 /** Macros de asm/macros/event.inc que el pipeline expande (intercambios y tutores de movimientos). */
-const EXPANDED_MACROS = ['ingame_trade', 'move_tutor'];
+// putitemaway: setorcopyvar VAR_0x8000/VAR_0x8001 + callstd STD_PUT_ITEM_AWAY.
+const EXPANDED_MACROS = ['ingame_trade', 'move_tutor', 'putitemaway'];
 
 interface Macro {
   readonly params: readonly { readonly name: string; readonly fallback: string | null }[];

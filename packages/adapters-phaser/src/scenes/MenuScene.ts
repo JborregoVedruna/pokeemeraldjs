@@ -50,7 +50,7 @@ export type MenuRequest =
   | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
   | { readonly kind: 'battleBag' }
   /** La mochila para la dama de Lilycove: el objeto elegido o null. */
-  | { readonly kind: 'ladyBag'; readonly mode: 'favor_lady' | 'quiz_lady' }
+  | { readonly kind: 'ladyBag'; readonly mode: 'favor_lady' | 'quiz_lady' | 'apprentice' }
   | { readonly kind: 'storage'; readonly controller: StorageController }
   /** El PC de adornos (decoration.c). */
   | { readonly kind: 'decoration'; readonly controller: DecorationController }

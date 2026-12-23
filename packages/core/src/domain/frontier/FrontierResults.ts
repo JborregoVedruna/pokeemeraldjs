@@ -12,9 +12,41 @@ type FrontierConfig = NonNullable<GameConfig['frontier']>;
 export interface ResultsLine {
   readonly key: string;
   readonly vars?: Readonly<Record<string, string | number>>;
+  /** Variables que son a su vez una clave de texto (el nombre de la instalación del Salón de Clasificación). */
+  readonly varKeys?: Readonly<Record<string, string>>;
   readonly x?: number;
   readonly y: number;
+  /** Con `right`, `x` es el borde derecho (GetStringRightAlignXOffset). */
+  readonly align?: 'right';
 }
+
+/** sRankingHallRecordsWindowTemplate: 26×17 casillas en 2,1. */
+export const RANKING_HALL_WINDOW = { left: 2, top: 1, width: 26, height: 17 } as const;
+
+/**
+ * PrintHallRecords: el título (instalación y modo), el modo de nivel a la derecha (hasta 208) y los tres puestos
+ * ("1.", "2.", "3." en x 8 y filas de 40 px desde la 33). Jugando solo, el único récord es el del jugador
+ * (GetPlayerHallRecords; los demás llegan por mezcla de registros, FASE MULTIJUGADOR): su nombre en x 24 y su racha
+ * alineada a la derecha en 200. Los múltiples por cable no tienen récord sin cable.
+ */
+export const rankingHallLines = (config: FrontierConfig, state: FrontierState, hall: number, lvlMode: number, playerName: string): ResultsLine[] => {
+  const h = config.rankingHall?.[hall];
+  if (!h) return [];
+  const facility = (config.facilities ?? []).indexOf(h.facility);
+  const mode = config.modes?.[h.mode] ?? 0;
+  const record = facility < 0 ? 0 : state.records[streakKey(config, facility, mode, lvlMode)] ?? 0;
+  const lines: ResultsLine[] = [
+    { key: h.title, varKeys: { STR_VAR_1: h.name }, x: 0, y: 1 },
+    { key: lvlMode === 0 ? 'gText_RecordsLv50' : 'gText_RecordsOpenLevel', x: 208, y: 1, align: 'right' },
+  ];
+  for (let pos = 0; pos < 3; pos++) lines.push({ key: `frontier.ranking_hall_${pos + 1}`, x: 8, y: 8 * (4 + 5 * pos) + 1 });
+  if (record > 0 && h.mode !== 'linkMultis') {
+    const y = 8 * 4 + 1;
+    lines.push({ key: 'frontier.ranking_hall_name', vars: { NAME: playerName }, x: 24, y });
+    lines.push({ key: h.streak, vars: { STR_VAR_2: pad4(record) }, x: 200, y, align: 'right' });
+  }
+  return lines;
+};
 
 /** sFrontierResultsWindowTemplate: 28×18 casillas en 1,1. */
 export const RESULTS_WINDOW = { left: 1, top: 1, width: 28, height: 18 } as const;

@@ -411,7 +411,7 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** La mochila del original en modo dama de Lilycove. */
-  async chooseBagItem(mode: 'favor_lady' | 'quiz_lady'): Promise<string | null> {
+  async chooseBagItem(mode: 'favor_lady' | 'quiz_lady' | 'apprentice'): Promise<string | null> {
     return (await openMenu(this.game, { kind: 'ladyBag', mode })) as string | null;
   }
 

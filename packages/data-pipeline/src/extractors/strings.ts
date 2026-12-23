@@ -116,6 +116,16 @@ export const stringsExtractor: Extractor = {
       const n = Number(/static void PrintHyphens[\s\S]*?u8 text\[(\d+)\]/.exec(fu)?.[1] ?? 37) - 1;
       strings['frontier.results_hyphens'] = '-'.repeat(n);
     }
+    // sItemMenuActions (item_menu.c): las acciones de la mochila como "bag.action.<acción>" (SHOW del Aprendiz…).
+    for (const m of ctx.source.read('src/item_menu.c').matchAll(/\[ACTION_(\w+)\]\s*=\s*\{\s*COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)/g)) {
+      strings[`bag.action.${(m[1] ?? '').toLowerCase()}`] = m[2] ?? '';
+    }
+    // gText_123Dot (strings.c): los puestos del Salón de Clasificación; el nombre del que tiene el récord.
+    {
+      const dots = /gText_123Dot\[\]\[\d+\]\s*=\s*\{([^}]*)\}/.exec(ctx.source.read('src/strings.c'))?.[1] ?? '';
+      [...dots.matchAll(/_\("([^"]*)"\)/g)].forEach((m, i) => { strings[`frontier.ranking_hall_${i + 1}`] = m[1] ?? ''; });
+      strings['frontier.ranking_hall_name'] = '{NAME}';
+    }
     // Los créditos (src/data/credits.h): cada sCreditsText_* como "credits.sCreditsText_*".
     for (const m of ctx.source.read('src/data/credits.h').matchAll(/static const u8 (sCreditsText_\w+)\[\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\);/g)) {
       strings[`credits.${m[1] ?? ''}`] = (m[2] ?? '').replace(/\\n/g, '\n');

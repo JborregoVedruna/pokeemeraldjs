@@ -51,6 +51,8 @@ export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';
 export interface Item {
   readonly id: ItemId;
   readonly name: string;
+  /** El nombre en plural (pluralName de items.h), si tiene uno propio. */
+  readonly pluralName?: string;
   readonly pocket: Pocket;
   readonly price: number;
   readonly usage: ItemUsageContext;

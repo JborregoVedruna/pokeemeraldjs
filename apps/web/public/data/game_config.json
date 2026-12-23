@@ -3183,7 +3183,8 @@
     "types": {
       "profile": 0,
       "trendyPhrase": 9,
-      "questionnaire": 20
+      "questionnaire": 20,
+      "apprentice": 19
     },
     "trendyPhrase": {
       "specials": {
@@ -3948,11 +3949,11 @@
       }
     }
   },
-  "regionalDexSize": 0,
+  "regionalDexSize": 212,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 0,
-    "nationalSize": 0,
+    "regionalSize": 214,
+    "nationalSize": 1025,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {
@@ -9472,6 +9473,1389 @@
         "balanced": 42
       }
     },
+    "apprentice": {
+      "functions": {
+        "gaveLvlmode": 0,
+        "setLvlmode": 1,
+        "setId": 2,
+        "shuffleSpecies": 3,
+        "randomizeQuestions": 4,
+        "answeredQuestion": 5,
+        "isFinalQuestion": 6,
+        "menu": 7,
+        "printMsg": 8,
+        "reset": 9,
+        "checkGone": 10,
+        "getQuestion": 11,
+        "getNumPartyMons": 12,
+        "setPartyMon": 13,
+        "initQuestionData": 14,
+        "freeQuestionData": 15,
+        "bufferString": 16,
+        "setMove": 17,
+        "setLeadMon": 18,
+        "openBag": 19,
+        "trySetHeldItem": 20,
+        "save": 21,
+        "setGfxSaved": 22,
+        "setGfx": 23,
+        "shouldLeave": 24,
+        "shiftSaved": 25
+      },
+      "messages": {
+        "pleaseTeach": 0,
+        "reject": 1,
+        "whichLvlMode": 2,
+        "thanksLvlMode": 3,
+        "whichMonFirst": 4,
+        "thanksMonFirst": 5,
+        "whichMon": 6,
+        "thanksMon": 7,
+        "whichMove": 8,
+        "thanksMove": 9,
+        "whatHeldItem": 10,
+        "pickWinSpeech": 11,
+        "thanksHeldItem": 12,
+        "holdNothing": 13,
+        "thanksNoHeldItem": 14,
+        "thanksWinSpeech": 15,
+        "itemAlreadySuggested": 16
+      },
+      "questions": {
+        "whichFirst": 1,
+        "whichMon": 2,
+        "whichMove": 3,
+        "whatItem": 4,
+        "winSpeech": 5
+      },
+      "asks": {
+        "whichLevel": 0,
+        "3species": 1,
+        "2species": 2,
+        "moves": 3,
+        "give": 4,
+        "yesNo": 6
+      },
+      "buffs": {
+        "species1": 0,
+        "species2": 1,
+        "species3": 2,
+        "move1": 3,
+        "move2": 4,
+        "item": 5,
+        "name": 6,
+        "winSpeech": 7,
+        "level": 8,
+        "leadMonSpecies": 9
+      },
+      "questionIds": {
+        "winSpeech": 0,
+        "whatItem": 1,
+        "whichMove": 2,
+        "whichFirst": 3
+      },
+      "numWhichMoveQuestions": 5,
+      "count": 4,
+      "apprentices": [
+        {
+          "name": "ALANN",
+          "otId": 48585,
+          "facilityClass": "FACILITY_CLASS_BUG_CATCHER",
+          "species": [
+            "beautifly",
+            "dustox",
+            "illumise",
+            "shiftry",
+            "breloom",
+            "ninjask",
+            "shedinja",
+            "pinsir",
+            "heracross",
+            "volbeat"
+          ],
+          "speechLost": [
+            2077,
+            5182,
+            3072,
+            2561,
+            1584,
+            5188
+          ]
+        },
+        {
+          "name": "LIONEL",
+          "otId": 53001,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
+          "species": [
+            "swellow",
+            "swalot",
+            "shuckle",
+            "manectric",
+            "torkoal",
+            "hariyama",
+            "mightyena",
+            "ludicolo",
+            "crawdaunt",
+            "whiscash"
+          ],
+          "speechLost": [
+            3128,
+            2561,
+            1584,
+            2566,
+            4128,
+            8723
+          ]
+        },
+        {
+          "name": "SONNY",
+          "otId": 11828,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_M",
+          "species": [
+            "linoone",
+            "mightyena",
+            "whiscash",
+            "zangoose",
+            "seviper",
+            "ninetales",
+            "kecleon",
+            "shuckle",
+            "manectric",
+            "machamp"
+          ],
+          "speechLost": [
+            2561,
+            5642,
+            3605,
+            1584,
+            3131,
+            3076
+          ]
+        },
+        {
+          "name": "LAYLA",
+          "otId": 34031,
+          "facilityClass": "FACILITY_CLASS_LASS",
+          "species": [
+            "swalot",
+            "xatu",
+            "altaria",
+            "golduck",
+            "flygon",
+            "alakazam",
+            "gardevoir",
+            "wailord",
+            "grumpig",
+            "mightyena"
+          ],
+          "speechLost": [
+            4107,
+            7695,
+            4153,
+            5153,
+            3075,
+            65535
+          ]
+        },
+        {
+          "name": "MACY",
+          "otId": 7747,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
+          "species": [
+            "wigglytuff",
+            "linoone",
+            "kingdra",
+            "delcatty",
+            "raichu",
+            "fearow",
+            "starmie",
+            "medicham",
+            "shiftry",
+            "beautifly"
+          ],
+          "speechLost": [
+            7695,
+            4116,
+            4102,
+            10255,
+            7196,
+            7187
+          ]
+        },
+        {
+          "name": "DONTE",
+          "otId": 14239,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
+          "species": [
+            "starmie",
+            "dodrio",
+            "aggron",
+            "magneton",
+            "machamp",
+            "armaldo",
+            "heracross",
+            "nosepass",
+            "exploud",
+            "mightyena"
+          ],
+          "speechLost": [
+            2601,
+            5128,
+            4143,
+            5688,
+            2080,
+            3072
+          ]
+        },
+        {
+          "name": "AMIRA",
+          "otId": 62805,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
+          "species": [
+            "starmie",
+            "dodrio",
+            "magneton",
+            "medicham",
+            "mightyena",
+            "glalie",
+            "golem",
+            "electrode",
+            "pelipper",
+            "sharpedo"
+          ],
+          "speechLost": [
+            3083,
+            4670,
+            3072,
+            2609,
+            5168,
+            3072
+          ]
+        },
+        {
+          "name": "KALI",
+          "otId": 36134,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
+          "species": [
+            "ninetales",
+            "alakazam",
+            "sceptile",
+            "salamence",
+            "golduck",
+            "mawile",
+            "weezing",
+            "lanturn",
+            "gardevoir",
+            "milotic"
+          ],
+          "speechLost": [
+            2566,
+            1568,
+            2591,
+            2562,
+            3075,
+            65535
+          ]
+        },
+        {
+          "name": "ANNIE",
+          "otId": 32780,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
+          "species": [
+            "sceptile",
+            "vileplume",
+            "bellossom",
+            "roselia",
+            "corsola",
+            "flygon",
+            "breloom",
+            "milotic",
+            "altaria",
+            "cradily"
+          ],
+          "speechLost": [
+            7714,
+            1075,
+            526,
+            2562,
+            4126,
+            3072
+          ]
+        },
+        {
+          "name": "DILLEN",
+          "otId": 18079,
+          "facilityClass": "FACILITY_CLASS_HIKER",
+          "species": [
+            "skarmory",
+            "golem",
+            "blaziken",
+            "camerupt",
+            "donphan",
+            "muk",
+            "salamence",
+            "tropius",
+            "solrock",
+            "rhydon"
+          ],
+          "speechLost": [
+            2621,
+            4113,
+            3614,
+            8220,
+            3076,
+            65535
+          ]
+        },
+        {
+          "name": "DALLAS",
+          "otId": 29180,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
+          "species": [
+            "seaking",
+            "starmie",
+            "golduck",
+            "tentacruel",
+            "octillery",
+            "gorebyss",
+            "glalie",
+            "wailord",
+            "sharpedo",
+            "kingdra"
+          ],
+          "speechLost": [
+            2565,
+            1542,
+            5646,
+            2580,
+            3072,
+            65535
+          ]
+        },
+        {
+          "name": "FRANK",
+          "otId": 41886,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
+          "species": [
+            "quagsire",
+            "starmie",
+            "pelipper",
+            "crawdaunt",
+            "wailord",
+            "gyarados",
+            "swampert",
+            "lanturn",
+            "whiscash",
+            "shuckle"
+          ],
+          "speechLost": [
+            10254,
+            4157,
+            9239,
+            2580,
+            7715,
+            4132
+          ]
+        },
+        {
+          "name": "LAMONT",
+          "otId": 58768,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
+          "species": [
+            "absol",
+            "crobat",
+            "exploud",
+            "magneton",
+            "sharpedo",
+            "manectric",
+            "metagross",
+            "electrode",
+            "nosepass",
+            "weezing"
+          ],
+          "speechLost": [
+            4128,
+            1582,
+            4107,
+            7714,
+            7695,
+            4107
+          ]
+        },
+        {
+          "name": "TYRESE",
+          "otId": 53272,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
+          "species": [
+            "blaziken",
+            "golem",
+            "machamp",
+            "rhydon",
+            "hariyama",
+            "aggron",
+            "medicham",
+            "zangoose",
+            "vigoroth",
+            "slaking"
+          ],
+          "speechLost": [
+            2601,
+            1594,
+            3605,
+            5173,
+            4148,
+            1566
+          ]
+        },
+        {
+          "name": "DANTE",
+          "otId": 48245,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
+          "species": [
+            "sceptile",
+            "sandslash",
+            "flygon",
+            "claydol",
+            "armaldo",
+            "crobat",
+            "cradily",
+            "solrock",
+            "lunatone",
+            "golem"
+          ],
+          "speechLost": [
+            2561,
+            4119,
+            4675,
+            7714,
+            4107,
+            10255
+          ]
+        },
+        {
+          "name": "ARTURO",
+          "otId": 64002,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
+          "species": [
+            "absol",
+            "mightyena",
+            "alakazam",
+            "banette",
+            "ninetales",
+            "claydol",
+            "muk",
+            "salamence",
+            "walrein",
+            "dusclops"
+          ],
+          "speechLost": [
+            7695,
+            5124,
+            4143,
+            4102,
+            4128,
+            3587
+          ]
+        }
+      ],
+      "texts": {
+        "firstMeeting": [
+          [
+            "gText_ApprenticePleaseTeach0",
+            "gText_ApprenticeRejectTeaching0",
+            "gText_ApprenticeWhichLevelMode0",
+            "gText_ApprenticeLevelModeThanks0"
+          ],
+          [
+            "gText_ApprenticePleaseTeach1",
+            "gText_ApprenticeRejectTeaching1",
+            "gText_ApprenticeWhichLevelMode1",
+            "gText_ApprenticeLevelModeThanks1"
+          ],
+          [
+            "gText_ApprenticePleaseTeach2",
+            "gText_ApprenticeRejectTeaching2",
+            "gText_ApprenticeWhichLevelMode2",
+            "gText_ApprenticeLevelModeThanks2"
+          ],
+          [
+            "gText_ApprenticePleaseTeach3",
+            "gText_ApprenticeRejectTeaching3",
+            "gText_ApprenticeWhichLevelMode3",
+            "gText_ApprenticeLevelModeThanks3"
+          ],
+          [
+            "gText_ApprenticePleaseTeach4",
+            "gText_ApprenticeRejectTeaching4",
+            "gText_ApprenticeWhichLevelMode4",
+            "gText_ApprenticeLevelModeThanks4"
+          ],
+          [
+            "gText_ApprenticePleaseTeach5",
+            "gText_ApprenticeRejectTeaching5",
+            "gText_ApprenticeWhichLevelMode5",
+            "gText_ApprenticeLevelModeThanks5"
+          ],
+          [
+            "gText_ApprenticePleaseTeach6",
+            "gText_ApprenticeRejectTeaching6",
+            "gText_ApprenticeWhichLevelMode6",
+            "gText_ApprenticeLevelModeThanks6"
+          ],
+          [
+            "gText_ApprenticePleaseTeach7",
+            "gText_ApprenticeRejectTeaching7",
+            "gText_ApprenticeWhichLevelMode7",
+            "gText_ApprenticeLevelModeThanks7"
+          ],
+          [
+            "gText_ApprenticePleaseTeach8",
+            "gText_ApprenticeRejectTeaching8",
+            "gText_ApprenticeWhichLevelMode8",
+            "gText_ApprenticeLevelModeThanks8"
+          ],
+          [
+            "gText_ApprenticePleaseTeach9",
+            "gText_ApprenticeRejectTeaching9",
+            "gText_ApprenticeWhichLevelMode9",
+            "gText_ApprenticeLevelModeThanks9"
+          ],
+          [
+            "gText_ApprenticePleaseTeach10",
+            "gText_ApprenticeRejectTeaching10",
+            "gText_ApprenticeWhichLevelMode10",
+            "gText_ApprenticeLevelModeThanks10"
+          ],
+          [
+            "gText_ApprenticePleaseTeach11",
+            "gText_ApprenticeRejectTeaching11",
+            "gText_ApprenticeWhichLevelMode11",
+            "gText_ApprenticeLevelModeThanks11"
+          ],
+          [
+            "gText_ApprenticePleaseTeach12",
+            "gText_ApprenticeRejectTeaching12",
+            "gText_ApprenticeWhichLevelMode12",
+            "gText_ApprenticeLevelModeThanks12"
+          ],
+          [
+            "gText_ApprenticePleaseTeach13",
+            "gText_ApprenticeRejectTeaching13",
+            "gText_ApprenticeWhichLevelMode13",
+            "gText_ApprenticeLevelModeThanks13"
+          ],
+          [
+            "gText_ApprenticePleaseTeach14",
+            "gText_ApprenticeRejectTeaching14",
+            "gText_ApprenticeWhichLevelMode14",
+            "gText_ApprenticeLevelModeThanks14"
+          ],
+          [
+            "gText_ApprenticePleaseTeach15",
+            "gText_ApprenticeRejectTeaching15",
+            "gText_ApprenticeWhichLevelMode15",
+            "gText_ApprenticeLevelModeThanks15"
+          ]
+        ],
+        "whichMon": [
+          [
+            "gText_ApprenticeWhichMon0",
+            "gText_ApprenticeMonThanks0"
+          ],
+          [
+            "gText_ApprenticeWhichMon1",
+            "gText_ApprenticeMonThanks1"
+          ],
+          [
+            "gText_ApprenticeWhichMon2",
+            "gText_ApprenticeMonThanks2"
+          ],
+          [
+            "gText_ApprenticeWhichMon3",
+            "gText_ApprenticeMonThanks3"
+          ],
+          [
+            "gText_ApprenticeWhichMon4",
+            "gText_ApprenticeMonThanks4"
+          ],
+          [
+            "gText_ApprenticeWhichMon5",
+            "gText_ApprenticeMonThanks5"
+          ],
+          [
+            "gText_ApprenticeWhichMon6",
+            "gText_ApprenticeMonThanks6"
+          ],
+          [
+            "gText_ApprenticeWhichMon7",
+            "gText_ApprenticeMonThanks7"
+          ],
+          [
+            "gText_ApprenticeWhichMon8",
+            "gText_ApprenticeMonThanks8"
+          ],
+          [
+            "gText_ApprenticeWhichMon9",
+            "gText_ApprenticeMonThanks9"
+          ],
+          [
+            "gText_ApprenticeWhichMon10",
+            "gText_ApprenticeMonThanks10"
+          ],
+          [
+            "gText_ApprenticeWhichMon11",
+            "gText_ApprenticeMonThanks11"
+          ],
+          [
+            "gText_ApprenticeWhichMon12",
+            "gText_ApprenticeMonThanks12"
+          ],
+          [
+            "gText_ApprenticeWhichMon13",
+            "gText_ApprenticeMonThanks13"
+          ],
+          [
+            "gText_ApprenticeWhichMon14",
+            "gText_ApprenticeMonThanks14"
+          ],
+          [
+            "gText_ApprenticeWhichMon15",
+            "gText_ApprenticeMonThanks15"
+          ]
+        ],
+        "heldItem": [
+          [
+            "gText_ApprenticeWhatHeldItem0",
+            "gText_ApprenticeHoldNothing0",
+            "gText_ApprenticeThanksNoHeldItem0",
+            "gText_ApprenticeThanksHeldItem0",
+            "gText_ApprenticeItemAlreadyRecommended0"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem1",
+            "gText_ApprenticeHoldNothing1",
+            "gText_ApprenticeThanksNoHeldItem1",
+            "gText_ApprenticeThanksHeldItem1",
+            "gText_ApprenticeItemAlreadyRecommended1"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem2",
+            "gText_ApprenticeHoldNothing2",
+            "gText_ApprenticeThanksNoHeldItem2",
+            "gText_ApprenticeThanksHeldItem2",
+            "gText_ApprenticeItemAlreadyRecommended2"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem3",
+            "gText_ApprenticeHoldNothing3",
+            "gText_ApprenticeThanksNoHeldItem3",
+            "gText_ApprenticeThanksHeldItem3",
+            "gText_ApprenticeItemAlreadyRecommended3"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem4",
+            "gText_ApprenticeHoldNothing4",
+            "gText_ApprenticeThanksNoHeldItem4",
+            "gText_ApprenticeThanksHeldItem4",
+            "gText_ApprenticeItemAlreadyRecommended4"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem5",
+            "gText_ApprenticeHoldNothing5",
+            "gText_ApprenticeThanksNoHeldItem5",
+            "gText_ApprenticeThanksHeldItem5",
+            "gText_ApprenticeItemAlreadyRecommended5"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem6",
+            "gText_ApprenticeHoldNothing6",
+            "gText_ApprenticeThanksNoHeldItem6",
+            "gText_ApprenticeThanksHeldItem6",
+            "gText_ApprenticeItemAlreadyRecommended6"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem7",
+            "gText_ApprenticeHoldNothing7",
+            "gText_ApprenticeThanksNoHeldItem7",
+            "gText_ApprenticeThanksHeldItem7",
+            "gText_ApprenticeItemAlreadyRecommended7"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem8",
+            "gText_ApprenticeHoldNothing8",
+            "gText_ApprenticeThanksNoHeldItem8",
+            "gText_ApprenticeThanksHeldItem8",
+            "gText_ApprenticeItemAlreadyRecommended8"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem9",
+            "gText_ApprenticeHoldNothing9",
+            "gText_ApprenticeThanksNoHeldItem9",
+            "gText_ApprenticeThanksHeldItem9",
+            "gText_ApprenticeItemAlreadyRecommended9"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem10",
+            "gText_ApprenticeHoldNothing10",
+            "gText_ApprenticeThanksNoHeldItem10",
+            "gText_ApprenticeThanksHeldItem10",
+            "gText_ApprenticeItemAlreadyRecommended10"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem11",
+            "gText_ApprenticeHoldNothing11",
+            "gText_ApprenticeThanksNoHeldItem11",
+            "gText_ApprenticeThanksHeldItem11",
+            "gText_ApprenticeItemAlreadyRecommended11"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem12",
+            "gText_ApprenticeHoldNothing12",
+            "gText_ApprenticeThanksNoHeldItem12",
+            "gText_ApprenticeThanksHeldItem12",
+            "gText_ApprenticeItemAlreadyRecommended12"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem13",
+            "gText_ApprenticeHoldNothing13",
+            "gText_ApprenticeThanksNoHeldItem13",
+            "gText_ApprenticeThanksHeldItem13",
+            "gText_ApprenticeItemAlreadyRecommended13"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem14",
+            "gText_ApprenticeHoldNothing14",
+            "gText_ApprenticeThanksNoHeldItem14",
+            "gText_ApprenticeThanksHeldItem14",
+            "gText_ApprenticeItemAlreadyRecommended14"
+          ],
+          [
+            "gText_ApprenticeWhatHeldItem15",
+            "gText_ApprenticeHoldNothing15",
+            "gText_ApprenticeThanksNoHeldItem15",
+            "gText_ApprenticeThanksHeldItem15",
+            "gText_ApprenticeItemAlreadyRecommended15"
+          ]
+        ],
+        "whichMove": [
+          [
+            "gText_ApprenticeWhichMove0",
+            "gText_ApprenticeMoveThanks0"
+          ],
+          [
+            "gText_ApprenticeWhichMove1",
+            "gText_ApprenticeMoveThanks1"
+          ],
+          [
+            "gText_ApprenticeWhichMove2",
+            "gText_ApprenticeMoveThanks2"
+          ],
+          [
+            "gText_ApprenticeWhichMove3",
+            "gText_ApprenticeMoveThanks3"
+          ],
+          [
+            "gText_ApprenticeWhichMove4",
+            "gText_ApprenticeMoveThanks4"
+          ],
+          [
+            "gText_ApprenticeWhichMove5",
+            "gText_ApprenticeMoveThanks5"
+          ],
+          [
+            "gText_ApprenticeWhichMove6",
+            "gText_ApprenticeMoveThanks6"
+          ],
+          [
+            "gText_ApprenticeWhichMove7",
+            "gText_ApprenticeMoveThanks7"
+          ],
+          [
+            "gText_ApprenticeWhichMove8",
+            "gText_ApprenticeMoveThanks8"
+          ],
+          [
+            "gText_ApprenticeWhichMove9",
+            "gText_ApprenticeMoveThanks9"
+          ],
+          [
+            "gText_ApprenticeWhichMove10",
+            "gText_ApprenticeMoveThanks10"
+          ],
+          [
+            "gText_ApprenticeWhichMove11",
+            "gText_ApprenticeMoveThanks11"
+          ],
+          [
+            "gText_ApprenticeWhichMove12",
+            "gText_ApprenticeMoveThanks12"
+          ],
+          [
+            "gText_ApprenticeWhichMove13",
+            "gText_ApprenticeMoveThanks13"
+          ],
+          [
+            "gText_ApprenticeWhichMove14",
+            "gText_ApprenticeMoveThanks14"
+          ],
+          [
+            "gText_ApprenticeWhichMove15",
+            "gText_ApprenticeMoveThanks15"
+          ]
+        ],
+        "whichMonFirst": [
+          [
+            "gText_ApprenticeWhichMonFirst0",
+            "gText_ApprenticeMonFirstThanks0"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst1",
+            "gText_ApprenticeMonFirstThanks1"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst2",
+            "gText_ApprenticeMonFirstThanks2"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst3",
+            "gText_ApprenticeMonFirstThanks3"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst4",
+            "gText_ApprenticeMonFirstThanks4"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst5",
+            "gText_ApprenticeMonFirstThanks5"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst6",
+            "gText_ApprenticeMonFirstThanks6"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst7",
+            "gText_ApprenticeMonFirstThanks7"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst8",
+            "gText_ApprenticeMonFirstThanks8"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst9",
+            "gText_ApprenticeMonFirstThanks9"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst10",
+            "gText_ApprenticeMonFirstThanks10"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst11",
+            "gText_ApprenticeMonFirstThanks11"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst12",
+            "gText_ApprenticeMonFirstThanks12"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst13",
+            "gText_ApprenticeMonFirstThanks13"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst14",
+            "gText_ApprenticeMonFirstThanks14"
+          ],
+          [
+            "gText_ApprenticeWhichMonFirst15",
+            "gText_ApprenticeMonFirstThanks15"
+          ]
+        ],
+        "pickWinSpeech": [
+          [
+            "gText_ApprenticePickWinSpeech0",
+            "gText_ApprenticeWinSpeechThanks0"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech1",
+            "gText_ApprenticeWinSpeechThanks1"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech2",
+            "gText_ApprenticeWinSpeechThanks2"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech3",
+            "gText_ApprenticeWinSpeechThanks3"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech4",
+            "gText_ApprenticeWinSpeechThanks4"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech5",
+            "gText_ApprenticeWinSpeechThanks5"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech6",
+            "gText_ApprenticeWinSpeechThanks6"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech7",
+            "gText_ApprenticeWinSpeechThanks7"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech8",
+            "gText_ApprenticeWinSpeechThanks8"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech9",
+            "gText_ApprenticeWinSpeechThanks9"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech10",
+            "gText_ApprenticeWinSpeechThanks10"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech11",
+            "gText_ApprenticeWinSpeechThanks11"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech12",
+            "gText_ApprenticeWinSpeechThanks12"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech13",
+            "gText_ApprenticeWinSpeechThanks13"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech14",
+            "gText_ApprenticeWinSpeechThanks14"
+          ],
+          [
+            "gText_ApprenticePickWinSpeech15",
+            "gText_ApprenticeWinSpeechThanks15"
+          ]
+        ],
+        "challenge": [
+          "gText_ApprenticeChallenge0",
+          "gText_ApprenticeChallenge1",
+          "gText_ApprenticeChallenge2",
+          "gText_ApprenticeChallenge3",
+          "gText_ApprenticeChallenge4",
+          "gText_ApprenticeChallenge5",
+          "gText_ApprenticeChallenge6",
+          "gText_ApprenticeChallenge7",
+          "gText_ApprenticeChallenge8",
+          "gText_ApprenticeChallenge9",
+          "gText_ApprenticeChallenge10",
+          "gText_ApprenticeChallenge11",
+          "gText_ApprenticeChallenge12",
+          "gText_ApprenticeChallenge13",
+          "gText_ApprenticeChallenge14",
+          "gText_ApprenticeChallenge15"
+        ]
+      },
+      "questionPossibilities": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        0
+      ],
+      "initialIds": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9
+      ],
+      "challengeThreshold": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "menus": {
+        "whichLevel": {
+          "left": 18,
+          "top": 8,
+          "strings": [
+            "gText_Lv50",
+            "gText_OpenLevel"
+          ]
+        },
+        "3species": {
+          "left": 18,
+          "top": 6,
+          "strings": []
+        },
+        "2species": {
+          "left": 18,
+          "top": 8,
+          "strings": []
+        },
+        "moves": {
+          "left": 17,
+          "top": 8,
+          "strings": []
+        },
+        "give": {
+          "left": 18,
+          "top": 8,
+          "strings": [
+            "gText_Give",
+            "gText_NoNeed"
+          ]
+        },
+        "yesNo": {
+          "left": 20,
+          "top": 8,
+          "strings": [
+            "gText_Yes",
+            "gText_No"
+          ]
+        }
+      }
+    },
+    "lounges": {
+      "maniac": {
+        "var": "VAR_FRONTIER_MANIAC_FACILITY",
+        "count": 10,
+        "entries": [
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_SalonMaidenIsThere",
+              "BattleFrontier_Lounge2_Text_SalonMaidenSilverMons",
+              "BattleFrontier_Lounge2_Text_SalonMaidenGoldMons"
+            ],
+            "thresholds": [
+              21,
+              56
+            ],
+            "facility": "tower",
+            "mode": "singles"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_DoubleBattleAdvice1",
+              "BattleFrontier_Lounge2_Text_DoubleBattleAdvice2",
+              "BattleFrontier_Lounge2_Text_DoubleBattleAdvice3"
+            ],
+            "thresholds": [
+              21,
+              35
+            ],
+            "facility": "tower",
+            "mode": "doubles"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_MultiBattleAdvice",
+              "BattleFrontier_Lounge2_Text_MultiBattleAdvice",
+              "BattleFrontier_Lounge2_Text_MultiBattleAdvice"
+            ],
+            "thresholds": [
+              255,
+              255
+            ],
+            "facility": "tower",
+            "mode": "multis"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_LinkMultiBattleAdvice",
+              "BattleFrontier_Lounge2_Text_LinkMultiBattleAdvice",
+              "BattleFrontier_Lounge2_Text_LinkMultiBattleAdvice"
+            ],
+            "thresholds": [
+              255,
+              255
+            ],
+            "facility": "tower",
+            "mode": "linkMultis"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_DomeAceIsThere",
+              "BattleFrontier_Lounge2_Text_DomeAceSilverMons",
+              "BattleFrontier_Lounge2_Text_DomeAceGoldMons"
+            ],
+            "thresholds": [
+              2,
+              4
+            ],
+            "facility": "dome",
+            "mode": "singles"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_FactoryHeadIsThere",
+              "BattleFrontier_Lounge2_Text_FactoryHeadSilverMons",
+              "BattleFrontier_Lounge2_Text_FactoryHeadGoldMons"
+            ],
+            "thresholds": [
+              7,
+              21
+            ],
+            "facility": "factory",
+            "mode": "singles"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_PalaceMavenIsThere",
+              "BattleFrontier_Lounge2_Text_PalaceMavenSilverMons",
+              "BattleFrontier_Lounge2_Text_PalaceMavenGoldMons"
+            ],
+            "thresholds": [
+              7,
+              21
+            ],
+            "facility": "palace",
+            "mode": "singles"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_ArenaTycoonIsThere",
+              "BattleFrontier_Lounge2_Text_ArenaTycoonSilverMons",
+              "BattleFrontier_Lounge2_Text_ArenaTycoonGoldMons"
+            ],
+            "thresholds": [
+              14,
+              28
+            ],
+            "facility": "arena",
+            "mode": "singles"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_PikeQueenIsThere",
+              "BattleFrontier_Lounge2_Text_PikeQueenSilverMons",
+              "BattleFrontier_Lounge2_Text_PikeQueenGoldMons"
+            ],
+            "thresholds": [
+              13,
+              112
+            ],
+            "facility": "pike",
+            "mode": "singles"
+          },
+          {
+            "messages": [
+              "BattleFrontier_Lounge2_Text_PyramidKingIsThere",
+              "BattleFrontier_Lounge2_Text_PyramidKingSilverMons",
+              "BattleFrontier_Lounge2_Text_PyramidKingGoldMons"
+            ],
+            "thresholds": [
+              7,
+              56
+            ],
+            "facility": "pyramid",
+            "mode": "singles"
+          }
+        ]
+      },
+      "gambler": {
+        "challengeVar": "VAR_FRONTIER_GAMBLER_CHALLENGE",
+        "setVar": "VAR_FRONTIER_GAMBLER_SET_CHALLENGE",
+        "stateVar": "VAR_FRONTIER_GAMBLER_STATE",
+        "count": 12,
+        "looking": [
+          "BattleFrontier_Lounge3_Text_ChallengeBattleTowerSingle",
+          "BattleFrontier_Lounge3_Text_ChallengeBattleTowerDouble",
+          "BattleFrontier_Lounge3_Text_ChallengeBattleTowerMulti",
+          "BattleFrontier_Lounge3_Text_ChallengeBattleDomeSingle",
+          "BattleFrontier_Lounge3_Text_ChallengeBattleDomeDouble",
+          "BattleFrontier_Lounge3_Text_ChallengeBattleFactorySingle",
+          "BattleFrontier_Lounge3_Text_ChallengeBattleFactoryDouble",
+          "BattleFrontier_Lounge3_Text_ChallengeBattlePalaceSingle",
+          "BattleFrontier_Lounge3_Text_ChallengeBattlePalaceDouble",
+          "BattleFrontier_Lounge3_Text_ChallengeBattleArena",
+          "BattleFrontier_Lounge3_Text_ChallengeBattlePike",
+          "BattleFrontier_Lounge3_Text_ChallengeBattlePyramid"
+        ],
+        "go": [
+          "BattleFrontier_Lounge3_Text_GetToBattleTowerSingle",
+          "BattleFrontier_Lounge3_Text_GetToBattleTowerDouble",
+          "BattleFrontier_Lounge3_Text_GetToBattleTowerMulti",
+          "BattleFrontier_Lounge3_Text_GetToBattleDomeSingle",
+          "BattleFrontier_Lounge3_Text_GetToBattleDomeDouble",
+          "BattleFrontier_Lounge3_Text_GetToBattleFactorySingle",
+          "BattleFrontier_Lounge3_Text_GetToBattleFactoryDouble",
+          "BattleFrontier_Lounge3_Text_GetToBattlePalaceSingle",
+          "BattleFrontier_Lounge3_Text_GetToBattlePalaceDouble",
+          "BattleFrontier_Lounge3_Text_GetToBattleArena",
+          "BattleFrontier_Lounge3_Text_GetToBattlePike",
+          "BattleFrontier_Lounge3_Text_GetToBattlePyramid"
+        ],
+        "challenges": [
+          {
+            "facility": "tower",
+            "mode": "singles"
+          },
+          {
+            "facility": "tower",
+            "mode": "doubles"
+          },
+          {
+            "facility": "tower",
+            "mode": "multis"
+          },
+          {
+            "facility": "dome",
+            "mode": "singles"
+          },
+          {
+            "facility": "dome",
+            "mode": "doubles"
+          },
+          {
+            "facility": "factory",
+            "mode": "singles"
+          },
+          {
+            "facility": "factory",
+            "mode": "doubles"
+          },
+          {
+            "facility": "palace",
+            "mode": "singles"
+          },
+          {
+            "facility": "palace",
+            "mode": "doubles"
+          },
+          {
+            "facility": "arena",
+            "mode": "singles"
+          },
+          {
+            "facility": "pike",
+            "mode": "singles"
+          },
+          {
+            "facility": "pyramid",
+            "mode": "singles"
+          }
+        ],
+        "states": {
+          "placedBet": 1,
+          "won": 2,
+          "lost": 3
+        }
+      },
+      "natureGirl": {
+        "hardy": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighAttackLow",
+        "lonely": "BattleFrontier_Lounge5_Text_NatureGirlSupportHighAttackLow",
+        "brave": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighDefenseLow",
+        "adamant": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighAttackLow",
+        "naughty": "BattleFrontier_Lounge5_Text_NatureGirlDefenseHighAttackLow",
+        "bold": "BattleFrontier_Lounge5_Text_NatureGirlSupportHighDefenseLow",
+        "docile": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighAttackLow",
+        "relaxed": "BattleFrontier_Lounge5_Text_NatureGirlSupportHighAttackLow",
+        "impish": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighDefenseLow",
+        "lax": "BattleFrontier_Lounge5_Text_NatureGirlSupportHighSupportLow",
+        "timid": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighSupportLow",
+        "hasty": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighAttackLow",
+        "serious": "BattleFrontier_Lounge5_Text_NatureGirlSupportHighSupportLow",
+        "jolly": "BattleFrontier_Lounge5_Text_NatureGirlSupportHighDefenseLow",
+        "naive": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighAttackLow",
+        "modest": "BattleFrontier_Lounge5_Text_NatureGirlDefenseHighDefenseLow",
+        "mild": "BattleFrontier_Lounge5_Text_NatureGirlDefenseHighSupportLow",
+        "quiet": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighAttackLow",
+        "bashful": "BattleFrontier_Lounge5_Text_NatureGirlDefenseHighDefenseLow",
+        "rash": "BattleFrontier_Lounge5_Text_NatureGirlSupportHighSupportLow",
+        "calm": "BattleFrontier_Lounge5_Text_NatureGirlDefenseHighDefenseLow",
+        "gentle": "BattleFrontier_Lounge5_Text_NatureGirlDefenseHighAttackLow",
+        "sassy": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighSupportLow",
+        "careful": "BattleFrontier_Lounge5_Text_NatureGirlDefenseHighSupportLow",
+        "quirky": "BattleFrontier_Lounge5_Text_NatureGirlAttackHighAttackLow"
+      }
+    },
+    "rankingHall": [
+      {
+        "facility": "tower",
+        "mode": "singles",
+        "name": "gText_BattleTower2",
+        "title": "gText_FacilitySingle",
+        "streak": "gText_FrontierFacilityWinStreak"
+      },
+      {
+        "facility": "tower",
+        "mode": "doubles",
+        "name": "gText_BattleTower2",
+        "title": "gText_FacilityDouble",
+        "streak": "gText_FrontierFacilityWinStreak"
+      },
+      {
+        "facility": "tower",
+        "mode": "multis",
+        "name": "gText_BattleTower2",
+        "title": "gText_FacilityMulti",
+        "streak": "gText_FrontierFacilityWinStreak"
+      },
+      {
+        "facility": "dome",
+        "mode": "singles",
+        "name": "gText_BattleDome",
+        "title": "gText_FacilitySingle",
+        "streak": "gText_FrontierFacilityClearStreak"
+      },
+      {
+        "facility": "palace",
+        "mode": "singles",
+        "name": "gText_BattlePalace",
+        "title": "gText_FacilitySingle",
+        "streak": "gText_FrontierFacilityWinStreak"
+      },
+      {
+        "facility": "arena",
+        "mode": "singles",
+        "name": "gText_BattleArena",
+        "title": "gText_Facility",
+        "streak": "gText_FrontierFacilityKOsStreak"
+      },
+      {
+        "facility": "factory",
+        "mode": "singles",
+        "name": "gText_BattleFactory",
+        "title": "gText_FacilitySingle",
+        "streak": "gText_FrontierFacilityWinStreak"
+      },
+      {
+        "facility": "pike",
+        "mode": "singles",
+        "name": "gText_BattlePike",
+        "title": "gText_Facility",
+        "streak": "gText_FrontierFacilityRoomsCleared"
+      },
+      {
+        "facility": "pyramid",
+        "mode": "singles",
+        "name": "gText_BattlePyramid",
+        "title": "gText_Facility",
+        "streak": "gText_FrontierFacilityFloorsCleared"
+      },
+      {
+        "facility": "tower",
+        "mode": "linkMultis",
+        "name": "gText_BattleTower2",
+        "title": "gText_FacilityLink",
+        "streak": "gText_FrontierFacilityWinStreak"
+      }
+    ],
     "pike": {
       "functions": {
         "setRoomType": 0,
@@ -17300,6 +18684,15 @@
       "ShowBattlePointsWindow": "frontier.points_window",
       "UpdateBattlePointsWindow": "frontier.points_window",
       "CloseBattlePointsWindow": "frontier.close_points_window",
+      "BufferBattleFrontierTutorMoveName": "frontier.tutor_move_name",
+      "ShowRankingHallRecordsWindow": "frontier.ranking_hall_show",
+      "ScrollRankingHallRecordsWindow": "frontier.ranking_hall_scroll",
+      "ShowFrontierManiacMessage": "frontier.maniac_message",
+      "ShowFrontierGamblerLookingMessage": "frontier.gambler_looking",
+      "ShowFrontierGamblerGoMessage": "frontier.gambler_go",
+      "ShowNatureGirlMessage": "frontier.nature_girl",
+      "BufferVarsForIVRater": "frontier.iv_rater",
+      "CallApprenticeFunction": "apprentice.call",
       "ChoosePartyForBattleFrontier": "frontier.choose_party",
       "CallBattleTowerFunc": "tower.call",
       "BufferBattleTowerElevatorFloors": "tower.elevator_floors",
@@ -17391,6 +18784,9 @@
       "ShouldShowBoxWasFullMessage": "pc.box_full_message"
     },
     "ignored": [
+      "ShowFrontierExchangeCornerItemIconWindow",
+      "CloseFrontierExchangeCornerItemIconWindow",
+      "CloseBattleFrontierTutorWindow",
       "GetLilycoveSSTidalSelection",
       "SetMauvilleOldManObjEventGfx",
       "LinkContestTryShowWirelessIndicator",
@@ -18831,6 +20227,302 @@
         "1F",
         "EXIT"
       ]
+    },
+    "scrollableLayouts": {
+      "0": {
+        "left": 1,
+        "top": 1,
+        "width": 1,
+        "height": 1,
+        "visible": 1
+      },
+      "1": {
+        "left": 1,
+        "top": 1,
+        "width": 9,
+        "height": 10,
+        "visible": 5
+      },
+      "2": {
+        "left": 1,
+        "top": 1,
+        "width": 7,
+        "height": 12,
+        "visible": 6
+      },
+      "3": {
+        "left": 14,
+        "top": 1,
+        "width": 15,
+        "height": 12,
+        "visible": 6
+      },
+      "4": {
+        "left": 14,
+        "top": 1,
+        "width": 15,
+        "height": 12,
+        "visible": 6
+      },
+      "5": {
+        "left": 14,
+        "top": 1,
+        "width": 15,
+        "height": 12,
+        "visible": 6
+      },
+      "6": {
+        "left": 14,
+        "top": 1,
+        "width": 15,
+        "height": 12,
+        "visible": 6
+      },
+      "7": {
+        "left": 15,
+        "top": 1,
+        "width": 14,
+        "height": 12,
+        "visible": 6
+      },
+      "8": {
+        "left": 17,
+        "top": 1,
+        "width": 11,
+        "height": 12,
+        "visible": 6
+      },
+      "9": {
+        "left": 15,
+        "top": 1,
+        "width": 14,
+        "height": 12,
+        "visible": 6
+      },
+      "11": {
+        "left": 19,
+        "top": 1,
+        "width": 10,
+        "height": 12,
+        "visible": 6
+      },
+      "12": {
+        "left": 17,
+        "top": 1,
+        "width": 12,
+        "height": 12,
+        "visible": 6
+      },
+      "13": {
+        "left": 1,
+        "top": 1,
+        "width": 12,
+        "height": 8,
+        "visible": 4
+      },
+      "14": {
+        "left": 1,
+        "top": 1,
+        "width": 8,
+        "height": 12,
+        "visible": 6
+      }
+    },
+    "scrollablePreviews": {
+      "3": {
+        "descriptions": [
+          "BattleFrontier_ExchangeServiceCorner_Text_KissPosterDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_KissCushionDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_SmoochumDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_TogepiDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_MeowthDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_ClefairyDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_DittoDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_CyndaquilDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_ChikoritaDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_TotodileDollDesc",
+          "gText_Exit"
+        ],
+        "icons": [
+          {
+            "decor": "kiss_poster"
+          },
+          {
+            "decor": "kiss_cushion"
+          },
+          {
+            "decor": "smoochum_doll"
+          },
+          {
+            "decor": "togepi_doll"
+          },
+          {
+            "decor": "meowth_doll"
+          },
+          {
+            "decor": "clefairy_doll"
+          },
+          {
+            "decor": "ditto_doll"
+          },
+          {
+            "decor": "cyndaquil_doll"
+          },
+          {
+            "decor": "chikorita_doll"
+          },
+          {
+            "decor": "totodile_doll"
+          },
+          null
+        ]
+      },
+      "4": {
+        "descriptions": [
+          "BattleFrontier_ExchangeServiceCorner_Text_LargeDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_LargeDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_LargeDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_LargeDollDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_LargeDollDesc",
+          "gText_Exit"
+        ],
+        "icons": [
+          {
+            "decor": "lapras_doll"
+          },
+          {
+            "decor": "snorlax_doll"
+          },
+          {
+            "decor": "venusaur_doll"
+          },
+          {
+            "decor": "charizard_doll"
+          },
+          {
+            "decor": "blastoise_doll"
+          },
+          null
+        ]
+      },
+      "5": {
+        "descriptions": [
+          "BattleFrontier_ExchangeServiceCorner_Text_ProteinDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_CalciumDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_IronDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_ZincDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_CarbosDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_HPUpDesc",
+          "gText_Exit"
+        ],
+        "icons": [
+          {
+            "item": "protein"
+          },
+          {
+            "item": "calcium"
+          },
+          {
+            "item": "iron"
+          },
+          {
+            "item": "zinc"
+          },
+          {
+            "item": "carbos"
+          },
+          {
+            "item": "hp_up"
+          },
+          null
+        ]
+      },
+      "6": {
+        "descriptions": [
+          "BattleFrontier_ExchangeServiceCorner_Text_LeftoversDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_WhiteHerbDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_QuickClawDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_MentalHerbDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_BrightpowderDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_ChoiceBandDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_KingsRockDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_FocusBandDesc",
+          "BattleFrontier_ExchangeServiceCorner_Text_ScopeLensDesc",
+          "gText_Exit"
+        ],
+        "icons": [
+          {
+            "item": "leftovers"
+          },
+          {
+            "item": "white_herb"
+          },
+          {
+            "item": "quick_claw"
+          },
+          {
+            "item": "mental_herb"
+          },
+          {
+            "item": "bright_powder"
+          },
+          {
+            "item": "choice_band"
+          },
+          {
+            "item": "kings_rock"
+          },
+          {
+            "item": "focus_band"
+          },
+          {
+            "item": "scope_lens"
+          },
+          null
+        ]
+      },
+      "9": {
+        "descriptions": [
+          "BattleFrontier_Lounge7_Text_SoftboiledDesc",
+          "BattleFrontier_Lounge7_Text_SeismicTossDesc",
+          "BattleFrontier_Lounge7_Text_DreamEaterDesc",
+          "BattleFrontier_Lounge7_Text_MegaPunchDesc",
+          "BattleFrontier_Lounge7_Text_MegaKickDesc",
+          "BattleFrontier_Lounge7_Text_BodySlamDesc",
+          "BattleFrontier_Lounge7_Text_RockSlideDesc",
+          "BattleFrontier_Lounge7_Text_CounterDesc",
+          "BattleFrontier_Lounge7_Text_ThunderWaveDesc",
+          "BattleFrontier_Lounge7_Text_SwordsDanceDesc",
+          "gText_Exit"
+        ],
+        "window": {
+          "left": 1,
+          "top": 7,
+          "width": 12,
+          "height": 6
+        }
+      },
+      "10": {
+        "descriptions": [
+          "BattleFrontier_Lounge7_Text_DefenseCurlDesc",
+          "BattleFrontier_Lounge7_Text_SnoreDesc",
+          "BattleFrontier_Lounge7_Text_MudSlapDesc",
+          "BattleFrontier_Lounge7_Text_SwiftDesc",
+          "BattleFrontier_Lounge7_Text_IcyWindDesc",
+          "BattleFrontier_Lounge7_Text_EndureDesc",
+          "BattleFrontier_Lounge7_Text_PsychUpDesc",
+          "BattleFrontier_Lounge7_Text_IcePunchDesc",
+          "BattleFrontier_Lounge7_Text_ThunderPunchDesc",
+          "BattleFrontier_Lounge7_Text_FirePunchDesc",
+          "gText_Exit"
+        ],
+        "window": {
+          "left": 1,
+          "top": 7,
+          "width": 12,
+          "height": 6
+        }
+      }
     },
     "continueAt": {
       "AccessHallOfFamePC": "EventScript_PCMainMenu"

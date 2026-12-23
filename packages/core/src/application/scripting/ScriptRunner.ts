@@ -60,6 +60,8 @@ import { FactoryService, type FactoryCallResult } from '../frontier/FactoryServi
 import { DomeService, type DomeCallResult } from '../frontier/DomeService';
 import { PyramidService, type PyramidCallResult } from '../frontier/PyramidService';
 import { PikeService } from '../frontier/PikeService';
+import { ApprenticeService, type ApprenticeHelpers } from '../frontier/ApprenticeService';
+import { NATURES } from '../../domain/pokemon/Nature';
 export type { PyramidCallResult };
 import type { PyramidSquare } from '../../domain/frontier/Pyramid';
 import { battleStyle, matchResult, matchTrainers, partyMovePoints, statsText, type DomeEnv, type DomeMoveInfo } from '../../domain/frontier/Dome';
@@ -69,7 +71,7 @@ import { brainStatus, brainSymbol, currentStreak } from '../../domain/frontier/F
 import { calculateStats } from '../../domain/mechanics/StatCalculator';
 import type { FrontierMonData } from '../../domain/frontier/Frontier';
 import { streakKey } from '../../domain/frontier/Frontier';
-import { resultsLines, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
+import { rankingHallLines, resultsLines, RANKING_HALL_WINDOW, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
 import { Inventory, MAX_STACK } from '../../domain/items/Inventory';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
@@ -93,7 +95,7 @@ type HealPoint = { readonly mapId: string; readonly x: number; readonly y: numbe
 const FRAME_MS = 1000 / 60;
 /** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
 /** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
-const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw: 3, fled: 4, opponent_fled: 6, caught: 7 };
+const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw: 3, fled: 4, opponent_fled: 6, caught: 7, forfeited: 9 };
 
 // POKEMON_NAME_LENGTH de pokeemerald-expansion.
 const NICKNAME_LENGTH = 12;
@@ -144,6 +146,8 @@ export class ScriptRunner {
     this.dome = new DomeService(session, random, this.tower);
     this.pyramid = new PyramidService(session, random, this.tower);
     this.pike = new PikeService(session, random, this.tower);
+    this.apprentice = new ApprenticeService(session, random);
+    this.tower.specialOpponents = this.apprenticeOpponents();
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -329,6 +333,9 @@ export class ScriptRunner {
   readonly dome: DomeService;
   readonly pyramid: PyramidService;
   readonly pike: PikeService;
+  readonly apprentice: ApprenticeService;
+  /** El objeto que se le enseñó al aprendiz en la mochila (APPRENTICE_FUNC_OPEN_BAG). */
+  private apprenticeItem = '';
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -866,6 +873,115 @@ export class ScriptRunner {
         }
         if (out.save && !silent && this.saveGame) await this.saveGame();
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+      }
+      case 'apprentice.call': {
+        // CallApprenticeFunction.
+        const frontier = config.frontier;
+        const cfg = frontier?.apprentice;
+        if (!frontier || !cfg) return run;
+        const engine = await this.engineReady();
+        const fn = run.temps['VAR_0x8004'] ?? 0;
+        if (fn === cfg.functions['trySetHeldItem']) {
+          return engine.patch(run, { temps: { VAR_RESULT: this.apprentice.trySetHeldItem(cfg, this.apprenticeItem) ? 1 : 0 } });
+        }
+        const data = await this.frontierFacilityClassGfx();
+        const out = await this.apprentice.call(frontier, run.temps, await this.apprenticeHelpers(), (fc) => data.get(fc) ?? 0);
+        let patched = engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+        if (silent) return patched;
+        if (out.message) {
+          // PrintApprenticeMessage: en el cuadro (con lo de STR_VAR_*); con TRUE espera A o B al acabar.
+          const raw = (await this.load()).labels[out.message.label];
+          const pages = formatScriptText(raw?.kind === 'text' ? raw.text : '', { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: patched.strVars });
+          if (pages.length > 0) {
+            await this.presenter.showMessage(pages, { ask: 'none', waitForButton: out.message.waitButton });
+            this.specialOpenedMessage = true;
+          }
+        }
+        if (out.menu) {
+          // CreateApprenticeMenu: sin B (responder es obligatorio).
+          const options = out.menu.optionKeys?.length ? out.menu.optionKeys.map((k) => text(k)) : out.menu.options;
+          const index = await this.presenter.choose('', options, { cancellable: false, initial: 0, anchor: { left: out.menu.left, top: out.menu.top } });
+          patched = engine.patch(patched, { temps: { VAR_RESULT: Math.max(0, index) } });
+        }
+        if (out.openBag) {
+          // ApprenticeOpenBagMenu: la mochila con MOSTRAR; VAR_0x8005 el objeto y VAR_RESULT si se eligió uno.
+          await this.ensureVisible();
+          const item = await this.presenter.chooseBagItem('apprentice');
+          this.apprenticeItem = item ?? '';
+          patched = engine.patch(patched, { temps: { VAR_0x8005: item ? this.data?.constants?.[`ITEM_${item.toUpperCase()}`] ?? 1 : 0, VAR_RESULT: item ? 1 : 0 } });
+        }
+        return patched;
+      }
+      case 'frontier.maniac_message':
+      case 'frontier.gambler_looking':
+      case 'frontier.gambler_go':
+      case 'frontier.nature_girl': {
+        // ShowFrontierManiacMessage, ShowFrontierGambler{Looking,Go}Message y ShowNatureGirlMessage: un mensaje que
+        // se queda en pantalla (ShowFieldMessage; el script sigue con waitmessage y waitbuttonpress).
+        const frontier = config.frontier;
+        const lounges = frontier?.lounges;
+        if (!frontier || !lounges) return run;
+        const player = this.session.requirePlayer();
+        let label = '';
+        if (action === 'frontier.maniac_message') {
+          const which = player.getVar(lounges.maniac.var);
+          const entry = lounges.maniac.entries[which];
+          if (!entry) return run;
+          const fac = (frontier.facilities ?? []).indexOf(entry.facility);
+          const mode = frontier.modes?.[entry.mode] ?? 0;
+          const streaks = this.frontier.state().streaks;
+          const streak = Math.max(...[0, 1].map((lvl) => streaks[streakKey(frontier, fac, mode, lvl)] ?? 0));
+          let i = 0;
+          while (i < entry.thresholds.length && (entry.thresholds[i] ?? 0) < streak) i++;
+          label = entry.messages[i] ?? '';
+        } else if (action === 'frontier.gambler_looking') {
+          const challenge = player.getVar(lounges.gambler.challengeVar);
+          label = lounges.gambler.looking[challenge] ?? '';
+          this.session.player = player.setVar(lounges.gambler.setVar, challenge);
+        } else if (action === 'frontier.gambler_go') {
+          label = lounges.gambler.go[player.getVar(lounges.gambler.setVar)] ?? '';
+        } else {
+          const loc = this.chosenLoc(run.temps);
+          const mon = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : null;
+          label = mon ? lounges.natureGirl[String(mon.nature)] ?? '' : '';
+        }
+        if (label && !silent) await this.showFieldMessage(label);
+        return run;
+      }
+      case 'frontier.iv_rater': {
+        // BufferVarsForIVRater: VAR_0x8005 = la suma de los IV, VAR_0x8006 = la estadística del más alto (al azar entre
+        // iguales, en el orden de NUM_STATS) y VAR_0x8007 = su valor.
+        const player = this.session.requirePlayer();
+        const loc = this.chosenLoc(run.temps);
+        const mon = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : null;
+        if (!mon) return run;
+        const ivs = [mon.ivs.hp, mon.ivs.attack, mon.ivs.defense, mon.ivs.speed, mon.ivs.spAttack, mon.ivs.spDefense];
+        let best = 0;
+        for (let i = 1; i < ivs.length; i++) {
+          if ((ivs[best] ?? 0) < (ivs[i] ?? 0)) best = i;
+          else if (ivs[best] === ivs[i] && this.random.nextInt(65_536) & 1) best = i;
+        }
+        return (await this.engineReady()).patch(run, { temps: { VAR_0x8005: ivs.reduce((a, b) => a + b, 0), VAR_0x8006: best, VAR_0x8007: ivs[best] ?? 0 } });
+      }
+      case 'frontier.ranking_hall_show':
+      case 'frontier.ranking_hall_scroll': {
+        // ShowRankingHallRecordsWindow (nivel 50) y ScrollRankingHallRecordsWindow (nivel abierto) del récord VAR_0x8005.
+        const frontier = config.frontier;
+        if (!frontier || silent) return run;
+        const player = this.session.requirePlayer();
+        const lines = rankingHallLines(frontier, this.frontier.state(), run.temps['VAR_0x8005'] ?? 0, action === 'frontier.ranking_hall_show' ? 0 : 1, player.data.name)
+          .map((l) => ({
+            text: text(l.key, { ...(l.vars ?? {}), ...Object.fromEntries(Object.entries(l.varKeys ?? {}).map(([k, v]) => [k, text(v)])) }),
+            y: l.y, ...(l.x !== undefined ? { x: l.x, align: l.align ?? ('left' as const) } : {}),
+          }));
+        await this.presenter.showTextWindow(RANKING_HALL_WINDOW, lines);
+        return run;
+      }
+      case 'frontier.tutor_move_name': {
+        // BufferBattleFrontierTutorMoveName: el nombre del movimiento de VAR_0x8005 en STR_VAR_1.
+        const id = (await this.engineReady()).constantName('MOVE_', run.temps['VAR_0x8005'] ?? 0);
+        const move = id ? await this.repository.getMove(id.replace(/^MOVE_/, '').toLowerCase() as MoveId).catch(() => null) : null;
+        return (await this.engineReady()).patch(run, { strVars: { 0: move?.name ?? '' } });
       }
       case 'pike.curtain': {
         // CloseBattlePikeCurtain: el telón de 3×4 delante del jugador, tres dibujos de 4 fotogramas.
@@ -1417,6 +1533,14 @@ export class ScriptRunner {
     }
     // SetShoalItemFlag y demás flags que se ponen cada día.
     for (const flag of config.specials.dailySetFlags ?? []) player = player.setFlag(flag);
+    // UpdateFrontierManiac y UpdateFrontierGambler: la instalación del maníaco y el reto del jugador avanzan un puesto
+    // por día.
+    const lounges = config.frontier?.lounges;
+    if (lounges) {
+      for (const [v, n] of [[lounges.maniac.var, lounges.maniac.count], [lounges.gambler.challengeVar, lounges.gambler.count]] as const) {
+        if (v && n > 0) player = player.setVar(v, (player.getVar(v) + days) % n);
+      }
+    }
     // UpdateWeatherPerDay: la etapa de los ciclos de tiempo avanza un paso por día.
     const cycleLength = Math.max(1, ...Object.values(config.weatherCycles ?? {}).map((c) => c.length));
     player = player.with({ weatherCycleStage: ((player.data.weatherCycleStage ?? 0) + days) % cycleLength });
@@ -2520,6 +2644,133 @@ export class ScriptRunner {
     if (!started) this.session.pendingTrainerBattle = null;
   }
 
+  /**
+   * La ventana de una lista de ShowScrollableMultichoice y lo que la acompaña (las descripciones del servicio de canje en
+   * el cuadro de texto con el icono del objeto o adorno; las de los tutores, en su ventana).
+   */
+  private async scrollMenuSettings(menu: number, options: readonly string[]): Promise<{
+    window?: { left: number; top: number; width: number; height: number }; visible?: number; descriptions?: string[];
+    icons?: (string | null)[]; descriptionWindow?: { left: number; top: number; width: number; height: number };
+  }> {
+    const config = await this.gameConfig();
+    const layout = config.specials.scrollableLayouts?.[String(menu)];
+    const preview = config.specials.scrollablePreviews?.[String(menu)];
+    const out: Awaited<ReturnType<ScriptRunner['scrollMenuSettings']>> = {};
+    if (layout) {
+      out.window = { left: layout.left, top: layout.top, width: layout.width, height: layout.height };
+      out.visible = layout.visible;
+    }
+    if (preview) {
+      const labels = (await this.load()).labels;
+      const name = this.session.requirePlayer().data.name;
+      out.descriptions = preview.descriptions.map((label, i) => {
+        const raw = labels[label];
+        if (raw?.kind !== 'text') return options[i] ?? '';
+        return formatScriptText(raw.text, { playerName: name, rivalName: '', strVars: [] }).join('\n');
+      });
+      if (preview.window) out.descriptionWindow = preview.window;
+      if (preview.icons) {
+        const decorations = this.decorations?.decorations ?? [];
+        out.icons = await Promise.all(preview.icons.map(async (icon) => {
+          if (icon?.decor) return decorations.find((d) => d.id === icon.decor)?.icon ?? null;
+          if (icon?.item) return (await this.repository.getItem(icon.item as ItemId).catch(() => null))?.icon ?? null;
+          // ITEM_LIST_END: el icono de volver (ShowFrontierExchangeCornerItemIcon con ITEM_LIST_END).
+          return 'items/return_to_field_arrow.png';
+        }));
+      }
+    }
+    return out;
+  }
+
+  /** Lo que necesita el aprendiz de los datos (aprendizaje, MT, nombres, frases). */
+  private async apprenticeHelpers(): Promise<ApprenticeHelpers> {
+    const [species, moves] = await Promise.all([this.repository.getAllSpecies(), this.repository.getAllMoves()]);
+    const items = await this.repository.getAllItems().catch(() => new Map());
+    // GetTMHMMoveId(1…NUM_ALL_MACHINES): los movimientos de las MT y MO por el orden de sus objetos.
+    const machines = [...items.values()]
+      .filter((i) => (i as Item).effect?.kind === 'teach_move')
+      .sort((a, b) => ((this.data?.constants?.[`ITEM_${String((a as Item).id).toUpperCase()}`] ?? 0) - (this.data?.constants?.[`ITEM_${String((b as Item).id).toUpperCase()}`] ?? 0)))
+      .map((i) => String(((i as Item).effect as { moveId: string }).moveId));
+    return {
+      levelUp: (sp) => (species.get(sp as never)?.levelUpMoves ?? []).map((l) => ({ level: l.level, move: String(l.moveId) })),
+      canLearn: (sp, mv) => (species.get(sp as never)?.teachableMoves ?? []).some((m) => String(m) === mv),
+      machines,
+      validMove: (mv) => (moves.get(mv as MoveId) as { traits?: readonly string[] } | undefined)?.traits?.includes('validApprenticeMove') ?? false,
+      speciesName: (sp) => this.speciesName(sp),
+      moveName: (mv) => (moves.get(mv as MoveId) as { name?: string } | undefined)?.name ?? '',
+      itemName: (it) => this.itemNames.get(it) ?? it.toUpperCase(),
+      speech: (words) => this.tower.speech(words),
+      text: (key) => text(key),
+    };
+  }
+
+  /** FACILITY_CLASS_* → gráfico (gTowerMale/FemaleFacilityClasses), de las fichas de los aprendices de frontier.json. */
+  private async frontierFacilityClassGfx(): Promise<Map<string, number>> {
+    const data = await this.tower.frontierData();
+    return new Map((data?.rosters['apprentices']?.trainers ?? []).map((t) => [t.facilityClass ?? '', t.graphicsNum]));
+  }
+
+  /**
+   * Los aprendices guardados como rivales de la Torre: en individuales, si su racha es la de sus preguntas
+   * (sApprenticeChallengeThreshold) y su modo de nivel; su ficha, su presentación y CreateApprenticeMon (nivel de la
+   * instalación, IV 31, 85 EV en todo, la naturaleza de su personalidad, objeto y movimientos).
+   */
+  private apprenticeOpponents(): import('../frontier/BattleTowerService').SpecialTowerOpponents {
+    const PREFIX = 'saved_apprentice:';
+    const saved = (id: string) => this.apprentice.saved[Number(id.slice(PREFIX.length))] ?? null;
+    return {
+      handles: (id) => id.startsWith(PREFIX),
+      pick: (winStreak, lvlMode) => {
+        const cfg = this.config?.frontier?.apprentice;
+        if (!cfg) return null;
+        const list = this.apprentice.towerCandidates(cfg, winStreak, lvlMode);
+        return list.length > 0 ? `${PREFIX}${list[this.random.nextInt(list.length)]}` : null;
+      },
+      data: async (id) => {
+        const s = saved(id);
+        return s ? this.tower.trainerData(`APPRENTICE_${s.id}`) : null;
+      },
+      intro: async (id) => {
+        const s = saved(id);
+        const label = s ? this.config?.frontier?.apprentice?.texts.challenge[s.id] : undefined;
+        const raw = label ? (await this.load()).labels[label] : undefined;
+        if (!s || raw?.kind !== 'text') return '';
+        return raw.text.replace(/\{STR_VAR_1\}/g, s.playerName).replace(/\{STR_VAR_2\}/g, String(s.number));
+      },
+      trainer: async (_config, id, level) => {
+        const s = saved(id);
+        const data = s ? await this.tower.trainerData(`APPRENTICE_${s.id}`) : null;
+        if (!s || !data) return null;
+        const otId = (data as { otId?: number }).otId ?? 0;
+        const ev = Math.floor(510 / 6);
+        return {
+          id: TrainerId(data.id), trainerClass: data.trainerClass, name: data.name, gender: data.gender,
+          party: s.party.map((m) => {
+            const personality = (((otId >> 8) | ((otId & 0xff) << 8)) + (this.speciesNumbers.get(m.species) ?? 0) + s.number) >>> 0;
+            return {
+              speciesId: SpeciesId(m.species), level, nature: NATURES[personality % NATURES.length] as never,
+              ...(m.item ? { heldItemId: m.item as never } : {}),
+              ivs: { hp: 31, attack: 31, defense: 31, spAttack: 31, spDefense: 31, speed: 31 },
+              evs: { hp: ev, attack: ev, defense: ev, spAttack: ev, spDefense: ev, speed: ev },
+              moves: m.moves as MoveId[],
+            };
+          }),
+          items: [], aiFlags: [], doubleBattle: false, baseReward: 0, sprite: data.sprite,
+          introText: null, defeatText: null, encounterMusic: null, battleMusic: data.battleMusic,
+        } as unknown as Trainer;
+      },
+    };
+  }
+
+  /** ShowFieldMessage: el texto de la etiqueta en el cuadro, que se queda abierto (lo cierra closemessage). */
+  private async showFieldMessage(label: string): Promise<void> {
+    const raw = (await this.load()).labels[label];
+    const pages = formatScriptText(raw?.kind === 'text' ? raw.text : '', { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] });
+    if (pages.length === 0) return;
+    await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
+    this.specialOpenedMessage = true;
+  }
+
   /** Continúa el script pausado (tras el combate de la elección de inicial). */
   async resume(): Promise<void> {
     const run = this.session.suspendedScript;
@@ -2561,7 +2812,7 @@ export class ScriptRunner {
     let messageOpen = false;
     try {
       for (let guard = 0; guard < 2_000; guard++) {
-        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
+        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
         run = step.run;
         this.session.player = step.player;
         this.session.scriptTemps = run.temps;
@@ -2964,7 +3215,7 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return { ...same, run: (await this.engineReady()).setResult(run, effect.initial) };
         await this.ensureVisible();
-        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial: effect.initial });
+        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial: effect.initial, ...(effect.scrollMenu !== undefined ? await this.scrollMenuSettings(effect.scrollMenu, effect.options) : {}) });
         // MULTI_B_PRESSED = 127, como en el original; si las opciones tienen valor propio, ese (GetLilycoveSSTidalSelection).
         return { ...same, run: (await this.engineReady()).setResult(run, index < 0 ? 127 : (effect.values?.[index] ?? index)) };
       }
@@ -4400,7 +4651,12 @@ export class ScriptRunner {
       }
       const items = await this.repository.getAllItems().catch(() => new Map());
       this.decorations = await this.repository.getDecorations().catch(() => null);
-      for (const [id, item] of items) this.itemNames.set(id as string, (item as { name: string }).name);
+      for (const [id, item] of items) {
+        this.itemNames.set(id as string, (item as { name: string }).name);
+        const it = item as Item;
+        if (it.pluralName) this.itemPlurals.set(id as string, it.pluralName);
+        this.itemPockets.set(id as string, ['items', 'poke_balls', 'tm_hm', 'berries', 'key_items'].indexOf(String(it.pocket)));
+      }
       // Movimiento de cada MT/MO (BufferTMHMMoveName).
       const teaches = [...items].filter(([, item]) => (item as Item).effect?.kind === 'teach_move');
       if (teaches.length > 0) {
@@ -4420,6 +4676,9 @@ export class ScriptRunner {
   private readonly speciesNumbers = new Map<string, number>();
   private readonly speciesHeights = new Map<string, number>();
   private readonly itemNames = new Map<string, string>();
+  private readonly itemPlurals = new Map<string, string>();
+  /** El bolsillo (POCKET_*) de cada objeto, para checkitemtype. */
+  private readonly itemPockets = new Map<string, number>();
   private readonly tmMoveNames = new Map<string, string>();
   /** Los movimientos que enseña una MT o MO (IsDomePopularMove). */
   private readonly tmMoveIds = new Set<string>();
@@ -4650,6 +4909,8 @@ export class ScriptRunner {
         facing = step.direction;
       } else if (step.kind === 'face_player' && target !== 'player') {
         facing = this.directionTowardsPlayer({ x, y });
+      } else if (step.kind === 'face_away_player' && target !== 'player') {
+        facing = oppositeDirection(this.directionTowardsPlayer({ x, y }));
       }
     }
     if (target === 'player') {

@@ -41,6 +41,17 @@ export interface TowerCallResult {
  * La Torre Batalla (battle_tower.c): CallBattleTowerFunc (empezar el reto, sus datos, el rival de cada combate, ganar,
  * guardar, la presentación del rival) y las fichas de los entrenadores del Frente para sus combates.
  */
+/** Rivales de la Torre que no salen de las listas del Frente (ChooseSpecialBattleTowerTrainer: el aprendiz guardado). */
+export interface SpecialTowerOpponents {
+  /** Uno para esta racha y modo de nivel, o null. */
+  pick(winStreak: number, lvlMode: number): string | null;
+  handles(id: string): boolean;
+  data(id: string): Promise<FrontierTrainerData | null>;
+  trainer(config: FrontierConfig, id: string, level: number): Promise<Trainer | null>;
+  /** Su presentación (gStringVar4). */
+  intro(id: string): Promise<string>;
+}
+
 export class BattleTowerService {
   private data: Promise<FrontierData | null> | null = null;
   private easyChat: Promise<EasyChatData | null> | null = null;
@@ -169,7 +180,10 @@ export class BattleTowerService {
         return { temps: { [config.challengeStatusVar ?? 'VAR_TEMP_0']: 0 }, save: true };
       }
       case f['getOpponentIntro']: {
-        const trainer = await this.trainerData(this.opponents[arg ? 1 : 0] ?? '');
+        const id = this.opponents[arg ? 1 : 0] ?? '';
+        // El aprendiz guardado se presenta con su texto (BufferApprenticeChallengeText).
+        if (this.specialOpponents?.handles(id)) return { strVars: { 3: await this.specialOpponents.intro(id) } };
+        const trainer = await this.trainerData(id);
         return { strVars: { 3: trainer ? await this.speech(trainer.speech.before) : '' } };
       }
       case f['loadPartners']:
@@ -247,6 +261,17 @@ export class BattleTowerService {
       if (ta) player = player.setVar('VAR_OBJ_GFX_ID_0', ta.graphicsNum);
       if (tb) player = player.setVar('VAR_OBJ_GFX_ID_1', tb.graphicsNum);
       this.session.player = player;
+      return;
+    }
+    // ChooseSpecialBattleTowerTrainer: en la Torre, un rival guardado (el aprendiz) si su racha es esta.
+    const special = config.facilities?.[facility] === 'tower' && mode === config.modes?.['singles'] ? this.specialOpponents?.pick(streak, state.lvlMode) ?? null : null;
+    if (special) {
+      this.opponents = [special];
+      const trainerIds = [...state.trainerIds];
+      trainerIds[state.battleNum] = special;
+      this.save({ ...state, trainerIds });
+      const data = await this.trainerData(special);
+      if (data) this.session.player = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_0', data.graphicsNum);
       return;
     }
     let trainer: FrontierTrainerData | undefined;
@@ -438,7 +463,11 @@ export class BattleTowerService {
     return given;
   }
 
+  /** Los rivales que no salen de las listas (el aprendiz guardado): los da quien los tiene. */
+  specialOpponents: SpecialTowerOpponents | null = null;
+
   async trainerData(id: string): Promise<FrontierTrainerData | null> {
+    if (this.specialOpponents?.handles(id)) return this.specialOpponents.data(id);
     const data = await this.frontierData();
     for (const roster of Object.values(data?.rosters ?? {})) {
       const t = roster.trainers.find((x) => x.id === id);
@@ -461,6 +490,7 @@ export class BattleTowerService {
    * instalación, con sus IV fijos, EV, naturaleza, movimientos y objeto; sin dinero.
    */
   async trainer(config: FrontierConfig, id: string, count: number): Promise<Trainer | null> {
+    if (this.specialOpponents?.handles(id)) return this.specialOpponents.trainer(config, id, frontierEnemyLevel(config, this.state().lvlMode, this.session.requirePlayer().data.party));
     const data = await this.frontierData();
     const roster = Object.values(data?.rosters ?? {}).find((r) => r.trainers.some((t) => t.id === id));
     const t = roster?.trainers.find((x) => x.id === id);

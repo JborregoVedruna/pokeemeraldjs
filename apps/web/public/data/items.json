@@ -568,6 +568,7 @@
   {
     "id": "sacred_ash",
     "name": "Sacred Ash",
+    "pluralName": "Sacred Ashes",
     "pocket": "items",
     "price": 50000,
     "usage": "field",
@@ -598,6 +599,7 @@
   {
     "id": "max_honey",
     "name": "Max Honey",
+    "pluralName": "Max Honey",
     "pocket": "items",
     "price": 8000,
     "usage": "both",
@@ -612,6 +614,7 @@
   {
     "id": "pewter_crunchies",
     "name": "Pewter Crunchies",
+    "pluralName": "Pewter Crunchies",
     "pocket": "items",
     "price": 250,
     "usage": "both",
@@ -654,6 +657,7 @@
   {
     "id": "old_gateau",
     "name": "Old Gateau",
+    "pluralName": "Old Gateaux",
     "pocket": "items",
     "price": 350,
     "usage": "both",
@@ -804,6 +808,7 @@
   {
     "id": "carbos",
     "name": "Carbos",
+    "pluralName": "Carbos",
     "pocket": "items",
     "price": 10000,
     "usage": "field",
@@ -834,6 +839,7 @@
   {
     "id": "pp_max",
     "name": "PP Max",
+    "pluralName": "PP Maxes",
     "pocket": "items",
     "price": 10000,
     "usage": "field",
@@ -848,6 +854,7 @@
   {
     "id": "rare_candy",
     "name": "Rare Candy",
+    "pluralName": "Rare Candies",
     "pocket": "items",
     "price": 10000,
     "usage": "field",
@@ -861,6 +868,7 @@
   {
     "id": "exp_candy_xs",
     "name": "Exp. Candy XS",
+    "pluralName": "Exp. Candies XS",
     "pocket": "items",
     "price": 20,
     "usage": "field",
@@ -874,6 +882,7 @@
   {
     "id": "exp_candy_s",
     "name": "Exp. Candy S",
+    "pluralName": "Exp. Candies S",
     "pocket": "items",
     "price": 240,
     "usage": "field",
@@ -887,6 +896,7 @@
   {
     "id": "exp_candy_m",
     "name": "Exp. Candy M",
+    "pluralName": "Exp. Candies M",
     "pocket": "items",
     "price": 1000,
     "usage": "field",
@@ -900,6 +910,7 @@
   {
     "id": "exp_candy_l",
     "name": "Exp. Candy L",
+    "pluralName": "Exp. Candies L",
     "pocket": "items",
     "price": 3000,
     "usage": "field",
@@ -913,6 +924,7 @@
   {
     "id": "exp_candy_xl",
     "name": "Exp. Candy XL",
+    "pluralName": "Exp. Candies XL",
     "pocket": "items",
     "price": 10000,
     "usage": "field",
@@ -1135,6 +1147,7 @@
   {
     "id": "x_accuracy",
     "name": "X Accuracy",
+    "pluralName": "X Accuracies",
     "pocket": "items",
     "price": 1000,
     "usage": "battle",
@@ -1164,6 +1177,7 @@
   {
     "id": "guard_spec",
     "name": "Guard Spec.",
+    "pluralName": "Guard Specs.",
     "pocket": "items",
     "price": 1500,
     "usage": "battle",
@@ -1333,6 +1347,7 @@
   {
     "id": "orange_mail",
     "name": "Orange Mail",
+    "pluralName": "Orange Mail",
     "pocket": "items",
     "price": 50,
     "usage": "none",
@@ -1345,6 +1360,7 @@
   {
     "id": "harbor_mail",
     "name": "Harbor Mail",
+    "pluralName": "Harbor Mail",
     "pocket": "items",
     "price": 50,
     "usage": "none",
@@ -1357,6 +1373,7 @@
   {
     "id": "mech_mail",
     "name": "Mech Mail",
+    "pluralName": "Mech Mail",
     "pocket": "items",
     "price": 50,
     "usage": "none",
@@ -1369,6 +1386,7 @@
   {
     "id": "wood_mail",
     "name": "Wood Mail",
+    "pluralName": "Wood Mail",
     "pocket": "items",
     "price": 50,
     "usage": "none",
@@ -1381,6 +1399,7 @@
   {
     "id": "wave_mail",
     "name": "Wave Mail",
+    "pluralName": "Wave Mail",
     "pocket": "items",
     "price": 50,
     "usage": "none",
@@ -1393,6 +1412,7 @@
   {
     "id": "shadow_mail",
     "name": "Shadow Mail",
+    "pluralName": "Shadow Mail",
     "pocket": "items",
     "price": 50,
     "usage": "none",
@@ -2011,6 +2031,7 @@
   {
     "id": "fire_memory",
     "name": "Fire Memory",
+    "pluralName": "Fire Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2026,6 +2047,7 @@
   {
     "id": "water_memory",
     "name": "Water Memory",
+    "pluralName": "Water Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2041,6 +2063,7 @@
   {
     "id": "electric_memory",
     "name": "Electric Memory",
+    "pluralName": "Electric Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2056,6 +2079,7 @@
   {
     "id": "grass_memory",
     "name": "Grass Memory",
+    "pluralName": "Grass Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2071,6 +2095,7 @@
   {
     "id": "ice_memory",
     "name": "Ice Memory",
+    "pluralName": "Ice Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2086,6 +2111,7 @@
   {
     "id": "fighting_memory",
     "name": "Fighting Memory",
+    "pluralName": "Fighting Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2101,6 +2127,7 @@
   {
     "id": "poison_memory",
     "name": "Poison Memory",
+    "pluralName": "Poison Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2116,6 +2143,7 @@
   {
     "id": "ground_memory",
     "name": "Ground Memory",
+    "pluralName": "Ground Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2131,6 +2159,7 @@
   {
     "id": "flying_memory",
     "name": "Flying Memory",
+    "pluralName": "Flying Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2146,6 +2175,7 @@
   {
     "id": "psychic_memory",
     "name": "Psychic Memory",
+    "pluralName": "Psychic Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2161,6 +2191,7 @@
   {
     "id": "bug_memory",
     "name": "Bug Memory",
+    "pluralName": "Bug Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2176,6 +2207,7 @@
   {
     "id": "rock_memory",
     "name": "Rock Memory",
+    "pluralName": "Rock Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2191,6 +2223,7 @@
   {
     "id": "ghost_memory",
     "name": "Ghost Memory",
+    "pluralName": "Ghost Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2206,6 +2239,7 @@
   {
     "id": "dragon_memory",
     "name": "Dragon Memory",
+    "pluralName": "Dragon Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2221,6 +2255,7 @@
   {
     "id": "dark_memory",
     "name": "Dark Memory",
+    "pluralName": "Dark Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2236,6 +2271,7 @@
   {
     "id": "steel_memory",
     "name": "Steel Memory",
+    "pluralName": "Steel Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -2251,6 +2287,7 @@
   {
     "id": "fairy_memory",
     "name": "Fairy Memory",
+    "pluralName": "Fairy Memories",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -4365,6 +4402,7 @@
   {
     "id": "lucky_punch",
     "name": "Lucky Punch",
+    "pluralName": "Lucky Punches",
     "pocket": "items",
     "price": 1000,
     "usage": "none",
@@ -4421,6 +4459,7 @@
   {
     "id": "deep_sea_tooth",
     "name": "Deep Sea Tooth",
+    "pluralName": "Deep Sea Teeth",
     "pocket": "items",
     "price": 2000,
     "usage": "none",
@@ -4633,6 +4672,7 @@
   {
     "id": "red_scarf",
     "name": "Red Scarf",
+    "pluralName": "Red Scarves",
     "pocket": "items",
     "price": 100,
     "usage": "none",
@@ -4646,6 +4686,7 @@
   {
     "id": "blue_scarf",
     "name": "Blue Scarf",
+    "pluralName": "Blue Scarves",
     "pocket": "items",
     "price": 100,
     "usage": "none",
@@ -4659,6 +4700,7 @@
   {
     "id": "pink_scarf",
     "name": "Pink Scarf",
+    "pluralName": "Pink Scarves",
     "pocket": "items",
     "price": 100,
     "usage": "none",
@@ -4672,6 +4714,7 @@
   {
     "id": "green_scarf",
     "name": "Green Scarf",
+    "pluralName": "Green Scarves",
     "pocket": "items",
     "price": 100,
     "usage": "none",
@@ -4685,6 +4728,7 @@
   {
     "id": "yellow_scarf",
     "name": "Yellow Scarf",
+    "pluralName": "Yellow Scarves",
     "pocket": "items",
     "price": 100,
     "usage": "none",
@@ -4760,6 +4804,7 @@
   {
     "id": "power_lens",
     "name": "Power Lens",
+    "pluralName": "Power Lenses",
     "pocket": "items",
     "price": 10000,
     "usage": "none",
@@ -4808,6 +4853,7 @@
   {
     "id": "silk_scarf",
     "name": "Silk Scarf",
+    "pluralName": "Silk Scarves",
     "pocket": "items",
     "price": 0,
     "usage": "none",
@@ -4936,6 +4982,7 @@
   {
     "id": "soft_sand",
     "name": "Soft Sand",
+    "pluralName": "Soft Sand",
     "pocket": "items",
     "price": 0,
     "usage": "none",
@@ -5048,6 +5095,7 @@
   {
     "id": "black_glasses",
     "name": "Black Glasses",
+    "pluralName": "Black Glasses",
     "pocket": "items",
     "price": 0,
     "usage": "none",
@@ -5094,6 +5142,7 @@
   {
     "id": "choice_specs",
     "name": "Choice Specs",
+    "pluralName": "Choice Specs",
     "pocket": "items",
     "price": 100000,
     "usage": "none",
@@ -5108,6 +5157,7 @@
   {
     "id": "choice_scarf",
     "name": "Choice Scarf",
+    "pluralName": "Choice Scarves",
     "pocket": "items",
     "price": 100000,
     "usage": "none",
@@ -5276,6 +5326,7 @@
   {
     "id": "cell_battery",
     "name": "Cell Battery",
+    "pluralName": "Cell Batteries",
     "pocket": "items",
     "price": 5000,
     "usage": "none",
@@ -5290,6 +5341,7 @@
   {
     "id": "luminous_moss",
     "name": "Luminous Moss",
+    "pluralName": "Luminous Moss",
     "pocket": "items",
     "price": 5000,
     "usage": "none",
@@ -5490,6 +5542,7 @@
   {
     "id": "scope_lens",
     "name": "Scope Lens",
+    "pluralName": "Scope Lenses",
     "pocket": "items",
     "price": 15000,
     "usage": "none",
@@ -5504,6 +5557,7 @@
   {
     "id": "leftovers",
     "name": "Leftovers",
+    "pluralName": "Leftovers",
     "pocket": "items",
     "price": 20000,
     "usage": "none",
@@ -5534,6 +5588,7 @@
   {
     "id": "wide_lens",
     "name": "Wide Lens",
+    "pluralName": "Wide Lenses",
     "pocket": "items",
     "price": 20000,
     "usage": "none",
@@ -5564,6 +5619,7 @@
   {
     "id": "wise_glasses",
     "name": "Wise Glasses",
+    "pluralName": "Wise Glasses",
     "pocket": "items",
     "price": 8000,
     "usage": "none",
@@ -5636,6 +5692,7 @@
   {
     "id": "focus_sash",
     "name": "Focus Sash",
+    "pluralName": "Focus Sashes",
     "pocket": "items",
     "price": 50000,
     "usage": "none",
@@ -5650,6 +5707,7 @@
   {
     "id": "zoom_lens",
     "name": "Zoom Lens",
+    "pluralName": "Zoom Lenses",
     "pocket": "items",
     "price": 10000,
     "usage": "none",
@@ -5935,6 +5993,7 @@
   {
     "id": "weakness_policy",
     "name": "Weakness Policy",
+    "pluralName": "Weakness Policies",
     "pocket": "items",
     "price": 50000,
     "usage": "none",
@@ -5964,6 +6023,7 @@
   {
     "id": "safety_goggles",
     "name": "Safety Goggles",
+    "pluralName": "Safety Goggles",
     "pocket": "items",
     "price": 20000,
     "usage": "none",
@@ -6006,6 +6066,7 @@
   {
     "id": "protective_pads",
     "name": "Protective Pads",
+    "pluralName": "Protective Pads",
     "pocket": "items",
     "price": 15000,
     "usage": "none",
@@ -6048,6 +6109,7 @@
   {
     "id": "heavy_duty_boots",
     "name": "Heavy-Duty Boots",
+    "pluralName": "Heavy-Duty Boots",
     "pocket": "items",
     "price": 20000,
     "usage": "none",
@@ -6062,6 +6124,7 @@
   {
     "id": "blunder_policy",
     "name": "Blunder Policy",
+    "pluralName": "Blunder Policies",
     "pocket": "items",
     "price": 30000,
     "usage": "none",
@@ -6104,6 +6167,7 @@
   {
     "id": "cheri_berry",
     "name": "Cheri Berry",
+    "pluralName": "Cheri Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6125,6 +6189,7 @@
   {
     "id": "chesto_berry",
     "name": "Chesto Berry",
+    "pluralName": "Chesto Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6146,6 +6211,7 @@
   {
     "id": "pecha_berry",
     "name": "Pecha Berry",
+    "pluralName": "Pecha Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6168,6 +6234,7 @@
   {
     "id": "rawst_berry",
     "name": "Rawst Berry",
+    "pluralName": "Rawst Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6189,6 +6256,7 @@
   {
     "id": "aspear_berry",
     "name": "Aspear Berry",
+    "pluralName": "Aspear Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6211,6 +6279,7 @@
   {
     "id": "leppa_berry",
     "name": "Leppa Berry",
+    "pluralName": "Leppa Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6232,6 +6301,7 @@
   {
     "id": "oran_berry",
     "name": "Oran Berry",
+    "pluralName": "Oran Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6252,6 +6322,7 @@
   {
     "id": "persim_berry",
     "name": "Persim Berry",
+    "pluralName": "Persim Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6270,6 +6341,7 @@
   {
     "id": "lum_berry",
     "name": "Lum Berry",
+    "pluralName": "Lum Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6289,6 +6361,7 @@
   {
     "id": "sitrus_berry",
     "name": "Sitrus Berry",
+    "pluralName": "Sitrus Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "both",
@@ -6310,6 +6383,7 @@
   {
     "id": "figy_berry",
     "name": "Figy Berry",
+    "pluralName": "Figy Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6329,6 +6403,7 @@
   {
     "id": "wiki_berry",
     "name": "Wiki Berry",
+    "pluralName": "Wiki Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6348,6 +6423,7 @@
   {
     "id": "mago_berry",
     "name": "Mago Berry",
+    "pluralName": "Mago Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6367,6 +6443,7 @@
   {
     "id": "aguav_berry",
     "name": "Aguav Berry",
+    "pluralName": "Aguav Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6386,6 +6463,7 @@
   {
     "id": "iapapa_berry",
     "name": "Iapapa Berry",
+    "pluralName": "Iapapa Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6405,6 +6483,7 @@
   {
     "id": "razz_berry",
     "name": "Razz Berry",
+    "pluralName": "Razz Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6422,6 +6501,7 @@
   {
     "id": "bluk_berry",
     "name": "Bluk Berry",
+    "pluralName": "Bluk Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6439,6 +6519,7 @@
   {
     "id": "nanab_berry",
     "name": "Nanab Berry",
+    "pluralName": "Nanab Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6456,6 +6537,7 @@
   {
     "id": "wepear_berry",
     "name": "Wepear Berry",
+    "pluralName": "Wepear Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6473,6 +6555,7 @@
   {
     "id": "pinap_berry",
     "name": "Pinap Berry",
+    "pluralName": "Pinap Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6490,6 +6573,7 @@
   {
     "id": "pomeg_berry",
     "name": "Pomeg Berry",
+    "pluralName": "Pomeg Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6507,6 +6591,7 @@
   {
     "id": "kelpsy_berry",
     "name": "Kelpsy Berry",
+    "pluralName": "Kelpsy Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6524,6 +6609,7 @@
   {
     "id": "qualot_berry",
     "name": "Qualot Berry",
+    "pluralName": "Qualot Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6541,6 +6627,7 @@
   {
     "id": "hondew_berry",
     "name": "Hondew Berry",
+    "pluralName": "Hondew Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6558,6 +6645,7 @@
   {
     "id": "grepa_berry",
     "name": "Grepa Berry",
+    "pluralName": "Grepa Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6575,6 +6663,7 @@
   {
     "id": "tamato_berry",
     "name": "Tamato Berry",
+    "pluralName": "Tamato Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6592,6 +6681,7 @@
   {
     "id": "cornn_berry",
     "name": "Cornn Berry",
+    "pluralName": "Cornn Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6609,6 +6699,7 @@
   {
     "id": "magost_berry",
     "name": "Magost Berry",
+    "pluralName": "Magost Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6626,6 +6717,7 @@
   {
     "id": "rabuta_berry",
     "name": "Rabuta Berry",
+    "pluralName": "Rabuta Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6643,6 +6735,7 @@
   {
     "id": "nomel_berry",
     "name": "Nomel Berry",
+    "pluralName": "Nomel Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6660,6 +6753,7 @@
   {
     "id": "spelon_berry",
     "name": "Spelon Berry",
+    "pluralName": "Spelon Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6677,6 +6771,7 @@
   {
     "id": "pamtre_berry",
     "name": "Pamtre Berry",
+    "pluralName": "Pamtre Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6694,6 +6789,7 @@
   {
     "id": "watmel_berry",
     "name": "Watmel Berry",
+    "pluralName": "Watmel Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6711,6 +6807,7 @@
   {
     "id": "durin_berry",
     "name": "Durin Berry",
+    "pluralName": "Durin Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6728,6 +6825,7 @@
   {
     "id": "belue_berry",
     "name": "Belue Berry",
+    "pluralName": "Belue Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6745,6 +6843,7 @@
   {
     "id": "chilan_berry",
     "name": "Chilan Berry",
+    "pluralName": "Chilan Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6764,6 +6863,7 @@
   {
     "id": "occa_berry",
     "name": "Occa Berry",
+    "pluralName": "Occa Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6783,6 +6883,7 @@
   {
     "id": "passho_berry",
     "name": "Passho Berry",
+    "pluralName": "Passho Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6802,6 +6903,7 @@
   {
     "id": "wacan_berry",
     "name": "Wacan Berry",
+    "pluralName": "Wacan Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6821,6 +6923,7 @@
   {
     "id": "rindo_berry",
     "name": "Rindo Berry",
+    "pluralName": "Rindo Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6840,6 +6943,7 @@
   {
     "id": "yache_berry",
     "name": "Yache Berry",
+    "pluralName": "Yache Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6859,6 +6963,7 @@
   {
     "id": "chople_berry",
     "name": "Chople Berry",
+    "pluralName": "Chople Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6878,6 +6983,7 @@
   {
     "id": "kebia_berry",
     "name": "Kebia Berry",
+    "pluralName": "Kebia Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6897,6 +7003,7 @@
   {
     "id": "shuca_berry",
     "name": "Shuca Berry",
+    "pluralName": "Shuca Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6916,6 +7023,7 @@
   {
     "id": "coba_berry",
     "name": "Coba Berry",
+    "pluralName": "Coba Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6935,6 +7043,7 @@
   {
     "id": "payapa_berry",
     "name": "Payapa Berry",
+    "pluralName": "Payapa Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6954,6 +7063,7 @@
   {
     "id": "tanga_berry",
     "name": "Tanga Berry",
+    "pluralName": "Tanga Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6973,6 +7083,7 @@
   {
     "id": "charti_berry",
     "name": "Charti Berry",
+    "pluralName": "Charti Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -6992,6 +7103,7 @@
   {
     "id": "kasib_berry",
     "name": "Kasib Berry",
+    "pluralName": "Kasib Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7011,6 +7123,7 @@
   {
     "id": "haban_berry",
     "name": "Haban Berry",
+    "pluralName": "Haban Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7030,6 +7143,7 @@
   {
     "id": "colbur_berry",
     "name": "Colbur Berry",
+    "pluralName": "Colbur Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7049,6 +7163,7 @@
   {
     "id": "babiri_berry",
     "name": "Babiri Berry",
+    "pluralName": "Babiri Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7068,6 +7183,7 @@
   {
     "id": "roseli_berry",
     "name": "Roseli Berry",
+    "pluralName": "Roseli Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7087,6 +7203,7 @@
   {
     "id": "liechi_berry",
     "name": "Liechi Berry",
+    "pluralName": "Liechi Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7106,6 +7223,7 @@
   {
     "id": "ganlon_berry",
     "name": "Ganlon Berry",
+    "pluralName": "Ganlon Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7125,6 +7243,7 @@
   {
     "id": "salac_berry",
     "name": "Salac Berry",
+    "pluralName": "Salac Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7144,6 +7263,7 @@
   {
     "id": "petaya_berry",
     "name": "Petaya Berry",
+    "pluralName": "Petaya Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7163,6 +7283,7 @@
   {
     "id": "apicot_berry",
     "name": "Apicot Berry",
+    "pluralName": "Apicot Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7182,6 +7303,7 @@
   {
     "id": "lansat_berry",
     "name": "Lansat Berry",
+    "pluralName": "Lansat Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7201,6 +7323,7 @@
   {
     "id": "starf_berry",
     "name": "Starf Berry",
+    "pluralName": "Starf Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7220,6 +7343,7 @@
   {
     "id": "enigma_berry",
     "name": "Enigma Berry",
+    "pluralName": "Enigma Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7238,6 +7362,7 @@
   {
     "id": "micle_berry",
     "name": "Micle Berry",
+    "pluralName": "Micle Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7257,6 +7382,7 @@
   {
     "id": "custap_berry",
     "name": "Custap Berry",
+    "pluralName": "Custap Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7276,6 +7402,7 @@
   {
     "id": "jaboca_berry",
     "name": "Jaboca Berry",
+    "pluralName": "Jaboca Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7294,6 +7421,7 @@
   {
     "id": "rowap_berry",
     "name": "Rowap Berry",
+    "pluralName": "Rowap Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7312,6 +7440,7 @@
   {
     "id": "kee_berry",
     "name": "Kee Berry",
+    "pluralName": "Kee Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7330,6 +7459,7 @@
   {
     "id": "maranga_berry",
     "name": "Maranga Berry",
+    "pluralName": "Maranga Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -7348,6 +7478,7 @@
   {
     "id": "enigma_berry_e_reader",
     "name": "Enigma Berry",
+    "pluralName": "Enigma Berries",
     "pocket": "berries",
     "price": 20,
     "usage": "none",
@@ -8045,6 +8176,7 @@
   {
     "id": "reveal_glass",
     "name": "Reveal Glass",
+    "pluralName": "Reveal Glasses",
     "pocket": "key_items",
     "price": 0,
     "usage": "field",
@@ -8297,6 +8429,7 @@
   {
     "id": "devon_parts",
     "name": "Devon Parts",
+    "pluralName": "Devon Parts",
     "pocket": "key_items",
     "price": 0,
     "usage": "none",
@@ -8310,6 +8443,7 @@
   {
     "id": "go_goggles",
     "name": "Go-Goggles",
+    "pluralName": "Go-Goggles",
     "pocket": "key_items",
     "price": 0,
     "usage": "none",
@@ -8375,6 +8509,7 @@
   {
     "id": "key_to_room_1",
     "name": "Key to Room 1",
+    "pluralName": "Keys to Room 1",
     "pocket": "key_items",
     "price": 0,
     "usage": "none",
@@ -8388,6 +8523,7 @@
   {
     "id": "key_to_room_2",
     "name": "Key to Room 2",
+    "pluralName": "Keys to Room 2",
     "pocket": "key_items",
     "price": 0,
     "usage": "none",
@@ -8401,6 +8537,7 @@
   {
     "id": "key_to_room_4",
     "name": "Key to Room 4",
+    "pluralName": "Keys to Room 4",
     "pocket": "key_items",
     "price": 0,
     "usage": "none",
@@ -8414,6 +8551,7 @@
   {
     "id": "key_to_room_6",
     "name": "Key to Room 6",
+    "pluralName": "Keys to Room 6",
     "pocket": "key_items",
     "price": 0,
     "usage": "none",
@@ -8453,6 +8591,7 @@
   {
     "id": "contest_pass",
     "name": "Contest Pass",
+    "pluralName": "Contest Passes",
     "pocket": "key_items",
     "price": 0,
     "usage": "none",
@@ -8522,6 +8661,7 @@
   {
     "id": "loaded_dice",
     "name": "Loaded Dice",
+    "pluralName": "Loaded Dice",
     "pocket": "items",
     "price": 20000,
     "usage": "none",
@@ -8549,6 +8689,7 @@
   {
     "id": "booster_energy",
     "name": "Booster Energy",
+    "pluralName": "Booster Energies",
     "pocket": "items",
     "price": 0,
     "usage": "none",
@@ -8590,6 +8731,7 @@
   {
     "id": "scroll_of_darkness",
     "name": "Scroll of Darkness",
+    "pluralName": "Scrolls of Darkness",
     "pocket": "key_items",
     "price": 0,
     "usage": "field",
@@ -8603,6 +8745,7 @@
   {
     "id": "scroll_of_waters",
     "name": "Scroll of Waters",
+    "pluralName": "Scrolls of Waters",
     "pocket": "key_items",
     "price": 0,
     "usage": "field",
@@ -8837,6 +8980,7 @@
   {
     "id": "remedy",
     "name": "Remedy",
+    "pluralName": "Remedies",
     "pocket": "items",
     "price": 150,
     "usage": "both",
@@ -8856,6 +9000,7 @@
   {
     "id": "fine_remedy",
     "name": "Fine Remedy",
+    "pluralName": "Fine Remedies",
     "pocket": "items",
     "price": 150,
     "usage": "both",
@@ -8875,6 +9020,7 @@
   {
     "id": "superb_remedy",
     "name": "Superb Remedy",
+    "pluralName": "Superb Remedies",
     "pocket": "items",
     "price": 750,
     "usage": "both",
