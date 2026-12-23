@@ -133,6 +133,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (setup.facility) draft.setField('facility', 1);
     if (setup.playerName) draft.setField('playerName', setup.playerName);
     for (const kind of setup.gimmicks ?? []) draft.setField(`gimmickItem:${kind}`, 1);
+    if (setup.environment) draft.setField('environment', setup.environment);
     if (setup.safari) {
       // Zona Safari: safariCatchFactor = ratio de captura × 100 / 1275 y safariEscapeFactor = 3.
       const wild = this.catalog.species.get(opponentLeads[0]!.speciesId);

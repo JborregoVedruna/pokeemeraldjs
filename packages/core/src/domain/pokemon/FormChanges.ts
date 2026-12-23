@@ -1,5 +1,4 @@
 import type { Weather } from '../battle/Weather';
-import type { ItemId } from '../items/Item';
 import { calculateStats } from '../mechanics/StatCalculator';
 import type { AbilityId } from './Ability';
 import type { PokemonData } from './PokemonInstance';
@@ -52,18 +51,6 @@ export const battleWeatherForm = (species: Species, weather: Weather, abilityId:
 /** Forma a la que vuelve al retirarse, debilitarse o acabar el combate (FORM_CHANGE_BATTLE_SWITCH_OUT, FAINT, END_BATTLE). */
 export const revertedForm = (species: Species, moment: 'battle_switch_out' | 'faint' | 'end_battle'): SpeciesId | null =>
   (species.formChanges ?? []).find((c) => c.method === moment && c.into !== species.id)?.into ?? null;
-
-/**
- * FORM_CHANGE_ITEM_USE: forma en la que cambia al usar el objeto desde la MOCHILA (el Meteorito con Deoxys).
- * Solo los cambios que no piden más condiciones que el propio objeto.
- */
-export const itemUseForm = (species: Species, itemId: ItemId | string): SpeciesId | null => {
-  const constant = `ITEM_${String(itemId).toUpperCase()}`;
-  return (species.formChanges ?? []).find((c) => c.method === 'item_use' && c.args?.length === 1 && c.args[0] === constant)?.into ?? null;
-};
-
-/** ¿Algún Pokémon de la especie cambia de forma con este objeto? */
-export const changesFormWithItem = (species: Species, itemId: ItemId | string): boolean => itemUseForm(species, itemId) !== null;
 
 /**
  * El Pokémon con la forma nueva: misma naturaleza, IV, EV y nivel, con las estadísticas de la forma
@@ -233,3 +220,31 @@ export const formChangeTarget = (species: Species, method: string, ctx: FormChan
 
 /** ¿Tiene la especie cambios de forma por este método (DoesSpeciesHaveFormChangeMethod)? */
 export const hasFormChangeMethod = (species: Species, method: string): boolean => (species.formChanges ?? []).some((c) => c.method === method);
+
+/** El objeto equipado, la habilidad y el estado de un Pokémon, para `formChangeTarget`. */
+const contextOf = (mon: PokemonData): FormChangeContext => ({ heldItemId: mon.heldItemId, abilityId: String(mon.abilityId), status: mon.status.kind });
+
+/**
+ * TryFormChange fuera del combate: el Pokémon con la forma que le toca por `method` (o el mismo). Si la forma nueva
+ * dura unos días (FORM_CHANGE_DAYS_PASSED: Furfrou, Hoopa), los apunta (TrySetDayLimitToFormChange).
+ */
+export const tryFormChange = (mon: PokemonData, method: string, speciesOf: (id: string) => Species | undefined, extra: FormChangeContext = {}): PokemonData => {
+  if (mon.isEgg) return mon;
+  const species = speciesOf(mon.speciesId);
+  if (!species?.formChanges) return mon;
+  const into = formChangeTarget(species, method, { ...contextOf(mon), ...extra });
+  const target = into !== species.id ? speciesOf(into) : undefined;
+  if (!target) return mon;
+  const changed = withForm(mon, species, target);
+  const days = target.formChanges?.find((c) => c.method === 'days_passed' && c.into !== target.id)?.args?.[0];
+  return days ? { ...changed, formChangeDays: Number(days) } : changed;
+};
+
+/** UpdateDaysPassedSinceFormChange: pasan los días y, al acabarse, vuelve a su forma. */
+export const formDaysPassed = (party: readonly PokemonData[], days: number, speciesOf: (id: string) => Species | undefined): readonly PokemonData[] =>
+  party.map((mon) => {
+    if (!mon.formChangeDays) return mon;
+    const left = Math.max(0, mon.formChangeDays - days);
+    const next = { ...mon, formChangeDays: left };
+    return left === 0 ? tryFormChange(next, 'days_passed', speciesOf) : next;
+  });

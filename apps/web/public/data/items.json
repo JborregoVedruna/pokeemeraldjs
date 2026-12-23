@@ -8161,6 +8161,19 @@
     "reusable": true
   },
   {
+    "id": "rotom_catalog",
+    "name": "Rotom Catalog",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "form_menu"
+    },
+    "description": "Use to have Rotom hop in and out of the devices listed.",
+    "icon": "items/rotom_catalog.png",
+    "reusable": true
+  },
+  {
     "id": "gracidea",
     "name": "Gracidea",
     "pocket": "key_items",
@@ -8188,6 +8201,33 @@
     "reusable": true
   },
   {
+    "id": "dna_splicers",
+    "name": "DNA Splicers",
+    "pluralName": "DNA Splicers",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "fusion"
+    },
+    "description": "A splicer that fuses Kyurem and a certain Pokémon.",
+    "icon": "items/dna_splicers.png",
+    "reusable": true
+  },
+  {
+    "id": "zygarde_cube",
+    "name": "Zygarde Cube",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "form_menu"
+    },
+    "description": "An item to change Zygarde's forms.",
+    "icon": "items/zygarde_cube.png",
+    "reusable": true
+  },
+  {
     "id": "prison_bottle",
     "name": "Prison Bottle",
     "pocket": "key_items",
@@ -8198,6 +8238,46 @@
     },
     "description": "A bottle used to seal a certain Pokémon long ago.",
     "icon": "items/prison_bottle.png",
+    "reusable": true
+  },
+  {
+    "id": "n_solarizer",
+    "name": "N-Solarizer",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "fusion"
+    },
+    "description": "Fuses or separates Necrozma and Solgaleo.",
+    "icon": "items/n_solarizer.png",
+    "reusable": true
+  },
+  {
+    "id": "n_lunarizer",
+    "name": "N-Lunarizer",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "fusion"
+    },
+    "description": "Fuses or separates Necrozma and Lunala.",
+    "icon": "items/n_lunarizer.png",
+    "reusable": true
+  },
+  {
+    "id": "reins_of_unity",
+    "name": "Reins of Unity",
+    "pluralName": "Reins of Unity",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "fusion"
+    },
+    "description": "Unites or separates Calyrex and its steed.",
+    "icon": "items/reins_of_unity.png",
     "reusable": true
   },
   {

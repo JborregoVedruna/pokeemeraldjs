@@ -69,6 +69,7 @@ export class StartWildBattleUseCase {
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
+      environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)),
       ...(safari ? { safari } : {}),
       ...(options.roamer ? { roamer: true } : {}),
     });

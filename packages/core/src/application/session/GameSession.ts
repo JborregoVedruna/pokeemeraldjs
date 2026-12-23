@@ -1,3 +1,5 @@
+import type { MoveId } from '../../domain/pokemon/Move';
+import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import type { BattleSummary } from '../../domain/tv/Interviewers';
 import type { BattleState } from '../../domain/battle/BattleTypes';
 import { battleEnvironment, type BattleEnvironment } from '../../domain/battle/BattleEnvironment';
@@ -121,6 +123,9 @@ export class GameSession {
   }
 
   /** Fondo del combate que empieza ahora (por la casilla del jugador, el mapa y el rival). */
+  /** Movimiento que enseña el último cambio de forma con un objeto (Rotom, Necrozma…), pendiente de `party.form_move`. */
+  pendingFormMove: { readonly uid: PokemonUid; readonly moveId: MoveId } | null = null;
+
   battleEnvironment(trainerClass: string | null = null, legendary: string | null = null): BattleEnvironment {
     const map = this.currentMap;
     const player = this.player;

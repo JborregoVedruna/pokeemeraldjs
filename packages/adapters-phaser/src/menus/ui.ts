@@ -187,3 +187,9 @@ export const lookSpecies = (catalog: BattleCatalog, p: PokemonData): Species | u
 
 /** Gráficos del huevo que exporta el pipeline. */
 export const EGG_SPRITES = { front: 'pokemon/egg/front.png', icon: 'pokemon/egg/icon.png', hatch: 'pokemon/egg/hatch.png', shard: 'pokemon/egg/shard.png' } as const;
+
+/** TryItemHoldFormChange: si el objeto le ha cambiado la forma, suena su grito. */
+export const cryIfTransformed = (ctx: MenuContext, before: PokemonData | undefined): void => {
+  const after = ctx.app.queries.player()?.party.find((p) => p.uid === before?.uid);
+  if (before && after && after.speciesId !== before.speciesId) void ctx.audio?.playCry(String(after.speciesId));
+};

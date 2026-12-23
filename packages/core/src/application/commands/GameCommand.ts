@@ -29,7 +29,9 @@ export type GameCommand =
   /** Tirar objetos de la mochila (TIRAR): no se pueden tirar los objetos clave. */
   | { readonly type: 'item.toss'; readonly itemId: ItemId; readonly quantity: number }
   | { readonly type: 'item.use_registered' }
-  | { readonly type: 'item.use'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly forgetMoveIndex?: number | null; readonly moveIndex?: number | null }
+  | { readonly type: 'item.use'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly forgetMoveIndex?: number | null; readonly moveIndex?: number | null; readonly secondUid?: PokemonUid | null; readonly choice?: number | null }
+  /** Enseña el movimiento que deja pendiente un cambio de forma (FormChangeTeachMove). */
+  | { readonly type: 'party.form_move'; readonly forgetMoveIndex?: number | null }
   | { readonly type: 'party.reorder'; readonly from: number; readonly to: number }
   /** OBJETO > DAR / QUITAR desde el equipo. */
   | { readonly type: 'party.give_item'; readonly partyIndex: number; readonly itemId: string }

@@ -1,6 +1,6 @@
 import type { SideId } from '../../../battle/BattleTypes';
 import type { PokemonUid } from '../../../pokemon/PokemonInstance';
-import { battleWeatherForm, formChangeTarget, revertedForm, withForm } from '../../../pokemon/FormChanges';
+import { battleWeatherForm, formChangeTarget, revertedForm, tryFormChange, withForm } from '../../../pokemon/FormChanges';
 import type { PokemonData } from '../../../pokemon/PokemonInstance';
 import type { MoveId } from '../../../pokemon/Move';
 import type { BattleCatalog } from './BattleCatalog';
@@ -89,6 +89,16 @@ export const applyBeginBattleForms = (draft: BattleDraft, catalog: BattleCatalog
 
 /** Al acabar el combate, todos (los dos equipos) vuelven a su forma base. */
 export const revertAllForms = (draft: BattleDraft, catalog: BattleCatalog): void => {
+  // TryRevertPartyMonFormChange: los que han salido y siguen en pie cambian antes según el lugar (Burmy).
+  const environment = draft.field['environment'];
+  const sentOut = new Set(Object.values(draft.participants).flat());
+  for (const mon of typeof environment === 'string' ? [...draft.parties.player] : []) {
+    if (!sentOut.has(mon.uid) || mon.currentHp === 0) continue;
+    const next = tryFormChange(mon, 'end_battle_environment', (id) => catalog.species.get(id), { environment: String(environment) });
+    if (next === mon) continue;
+    draft.updatePokemon('player', mon.uid, next);
+    draft.setField(`changedSpecies:player:${mon.uid}`, undefined);
+  }
   for (const side of ['player', 'opponent'] as const) {
     for (const mon of [...draft.parties[side]]) revertForm(draft, catalog, side, mon.uid, 'end_battle');
   }

@@ -7,7 +7,7 @@ import { chooseItemToGive } from './BagScreen';
 import { runGbaMenu } from './GbaMenu';
 import { runSummary, summaryExtrasFor } from './SummaryScreen';
 import { giveMailTo, mailMenu } from './mailFlows';
-import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
+import { MENU_DEPTH, cryIfTransformed, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
 /** Lo que exporta el pipeline en data/party_menu.json (colores de las cajas). */
 interface PartyMenuData {
@@ -107,7 +107,7 @@ type BoxState = 'normal' | 'selected' | 'fainted' | 'fainted_selected' | 'switch
  * anchas, cada una con el icono, la Poké Ball, el nombre, el nivel o el estado, el género, la barra y los PS;
  * el botón SALIR y la ventana de mensajes.
  */
-class PartyView {
+export class PartyView {
   private objects: { destroy(): void }[] = [];
   private icons: { sprite: Phaser.GameObjects.Sprite; slot: number; duration: number }[] = [];
   private balls: Phaser.GameObjects.Sprite[] = [];
@@ -304,6 +304,60 @@ class PartyView {
     return g;
   }
 
+  /**
+   * SpriteCB_FormChangeIconMosaic: durante 60 fotogramas, el icono sale en bloques que van de 11 a 1 píxeles, una y otra
+   * vez. En el GBA los bloques se cuentan desde la esquina de la pantalla.
+   */
+  async mosaic(slots: readonly number[]): Promise<void> {
+    const { scene } = this.ctx;
+    const layers = this.icons.filter((i) => slots.includes(i.slot)).map((icon, n) => {
+      const key = `party_mosaic_${n}`;
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+      const texture = scene.textures.createCanvas(key, 32, 32)!;
+      const source = scene.textures.createCanvas(`${key}_src`, 32, 32) ?? (scene.textures.get(`${key}_src`) as Phaser.Textures.CanvasTexture);
+      const image = scene.add.image(0, 0, key).setDepth(icon.sprite.depth).setScrollFactor(0);
+      icon.sprite.setAlpha(0);
+      return { icon, texture, source, image };
+    });
+    const paint = (size: number): void => {
+      for (const { icon, texture, source, image } of layers) {
+        source.clear();
+        source.drawFrame(icon.sprite.texture.key, icon.sprite.frame.name, 0, 0);
+        const from = source.getContext().getImageData(0, 0, 32, 32);
+        const to = source.getContext().createImageData(32, 32);
+        const left = Math.round(icon.sprite.x) - 16;
+        const top = Math.round(icon.sprite.y) - 16;
+        for (let y = 0; y < 32; y++)
+          for (let x = 0; x < 32; x++) {
+            const sx = Math.max(0, Math.floor((x + left) / size) * size - left);
+            const sy = Math.max(0, Math.floor((y + top) / size) * size - top);
+            for (let c = 0; c < 4; c++) to.data[(y * 32 + x) * 4 + c] = from.data[(sy * 32 + sx) * 4 + c] ?? 0;
+          }
+        texture.getContext().putImageData(to, 0, 0);
+        texture.refresh();
+        image.setPosition(icon.sprite.x, icon.sprite.y);
+      }
+    };
+    await new Promise<void>((resolve) => {
+      let frame = 0;
+      let value = 10;
+      const timer = scene.time.addEvent({
+        delay: 1000 / 60, loop: true,
+        callback: () => {
+          value = value <= 0 ? 10 : value - 1;
+          paint(value + 1);
+          if (++frame < 60) return;
+          timer.remove();
+          resolve();
+        },
+      });
+    });
+    for (const { icon, image } of layers) {
+      image.destroy();
+      if (icon.sprite.active) icon.sprite.setAlpha(1);
+    }
+  }
+
   /** Ventana de mensajes del equipo (sDefaultPartyMsgWindowTemplate y las demás: 1,17 de ancho variable). */
   showMessage(text: string, width = 21, height = 2): void {
     destroyAll(this.message);
@@ -364,7 +418,12 @@ const step = (index: number, button: string, count: number, layout: 'single' | '
 export interface PartyChoice {
   readonly prompt: string;
   /** Etiqueta en la caja (APTO / NO APTO para las MT) y si se puede elegir. */
-  readonly tag?: (p: PokemonData) => { readonly label: string; readonly ok: boolean } | null;
+  readonly tag?: (p: PokemonData) => PartyTag | null;
+}
+
+export interface PartyTag {
+  readonly label: string;
+  readonly ok: boolean;
 }
 
 /** Elegir un Pokémon del equipo (para un objeto, una MT…): índice o -1. */
@@ -372,36 +431,42 @@ export const choosePartyMon = async (ctx: MenuContext, choice: PartyChoice, init
   const view = new PartyView(ctx);
   const party = ctx.app.queries.player()?.party ?? [];
   await loadIcons(ctx, party);
-  let index = Math.min(initial, Math.max(0, party.length - 1));
+  const index = Math.min(initial, Math.max(0, party.length - 1));
   const tags = party.map((p) => choice.tag?.(p) ?? null);
   view.draw(party, tags);
   view.select(index);
   view.showMessage(choice.prompt);
   try {
-    for (;;) {
-      const button = await ctx.input.next();
-      if (button === 'b') {
-        ctx.sound('cancel');
-        return -1;
-      }
-      if (button === 'a') {
-        if (index === 6) return -1;
-        if (tags[index] && !tags[index]?.ok) {
-          ctx.sound('error');
-          continue;
-        }
-        ctx.sound('select');
-        return index;
-      }
-      const next = step(index, button, party.length);
-      if (next !== index) {
-        ctx.sound('select');
-        index = next;
-        view.select(index);
-      }
-    }
+    return await pickSlot(ctx, view, party, index, tags);
   } finally {
     view.clear();
+  }
+};
+
+/** Mover el cursor por el equipo hasta elegir uno (A) o salir (-1). */
+export const pickSlot = async (ctx: MenuContext, view: PartyView, party: readonly PokemonData[], initial: number, tags: readonly (PartyTag | null)[] = []): Promise<number> => {
+  let index = initial;
+  for (;;) {
+    const button = await ctx.input.next();
+    if (button === 'b') {
+      ctx.sound('cancel');
+      return -1;
+    }
+    if (button === 'a') {
+      if (index === 6) return -1;
+      if (tags[index] && !tags[index]?.ok) {
+        ctx.sound('error');
+        continue;
+      }
+      ctx.sound('select');
+      return index;
+    }
+    const next = step(index, button, party.length);
+    if (next !== index) {
+      ctx.sound('select');
+      index = next;
+      view.select(index);
+    }
   }
 };
 
@@ -646,6 +711,7 @@ const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mo
     if (isMailItem((await ctx.app.queries.gameConfig()).mail, itemId)) return void (await giveMailTo(ctx, index, itemId));
     const previous = mon.heldItemId;
     const result = await ctx.app.commands.dispatch({ type: 'party.give_item', partyIndex: index, itemId });
+    cryIfTransformed(ctx, mon);
     if (!result.ok) return void (await ctx.say(errorText(result.error)));
     const item = ctx.catalog.items.get(itemId)?.name ?? itemId;
     const old = previous ? ctx.catalog.items.get(previous)?.name ?? previous : null;
@@ -654,6 +720,7 @@ const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mo
     if (!mon.heldItemId) return void (await ctx.say(tr('gText_PkmnNotHolding', { STR_VAR_1: name })));
     const held = ctx.catalog.items.get(mon.heldItemId)?.name ?? mon.heldItemId;
     const result = await ctx.app.commands.dispatch({ type: 'party.take_item', partyIndex: index });
+    cryIfTransformed(ctx, mon);
     await ctx.say(result.ok ? tr('gText_ReceivedItemFromPkmn', { STR_VAR_1: name, STR_VAR_2: held }) : errorText(result.error));
   }
 };

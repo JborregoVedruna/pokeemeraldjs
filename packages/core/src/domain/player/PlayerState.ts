@@ -12,6 +12,7 @@ import type { MapId } from '../world/WorldMap';
 import { Inventory, type InventoryData, type ItemStack } from '../items/Inventory';
 import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData } from '../pokemon/PokemonInstance';
 import type { SpeciesId } from '../pokemon/Species';
+import type { Fusions } from '../pokemon/Fusion';
 import type { BerryTrees } from '../berries/BerryTree';
 import type { WaldaState } from '../storage/Wallpaper';
 import { err, ok, domainError, type Result } from '../../shared/Result';
@@ -111,6 +112,8 @@ export interface PlayerStateData {
   readonly berryClockMs?: number;
   /** Objetos guardados en el PC del jugador. */
   readonly pcItems?: readonly ItemStack[];
+  /** Los Pokémon unidos a otro en una fusión, por hueco (gPokemonStorage.fusions). */
+  readonly fusions?: Fusions;
   readonly inventory: InventoryData;
   readonly money: number;
   /** FLAG_* activados. */

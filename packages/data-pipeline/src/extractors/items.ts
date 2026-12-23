@@ -98,6 +98,8 @@ const fieldUseEffect = (body: string, source: ExtractContext['source']): { effec
   // Objetos que cambian la forma (Meteorito…); la forma de destino está en Species.formChanges.
   if (use === 'ItemUseOutOfBattle_FormChange' || use === 'ItemUseOutOfBattle_FormChange_ConsumedOnUse') return { effect: { kind: 'form_change' }, usage: 'field' };
   // Los Caramelos EXP (Gen 8) dan experiencia, no un nivel: no se modelan.
+  if (use === 'ItemUseOutOfBattle_Fusion') return { effect: { kind: 'fusion' }, usage: 'field' };
+  if (use === 'ItemUseOutOfBattle_RotomCatalog' || use === 'ItemUseOutOfBattle_ZygardeCube') return { effect: { kind: 'form_menu' }, usage: 'field' };
   if (use === 'ItemUseOutOfBattle_RareCandy' && effect === 'gItemEffect_RareCandy') return { effect: { kind: 'level_up' }, usage: 'field' };
   if (use === 'ItemUseOutOfBattle_PPUp') return { effect: { kind: 'pp_up', max: effect === 'gItemEffect_PPMax' }, usage: 'field' };
   // Cañas: la caña la dice secondaryId (OLD_ROD, GOOD_ROD, SUPER_ROD).

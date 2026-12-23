@@ -1,3 +1,4 @@
+import type { FormItemRules } from '../pokemon/Fusion';
 import type { GimmickKind } from '../battle/BattleTypes';
 import type { Direction } from '../world/Direction';
 import type { SpecialAction } from '../scripting/SpecialActions';
@@ -364,6 +365,8 @@ export interface GameConfig {
    * al usarla (la carga del Teraorbe).
    */
   readonly gimmicks?: Readonly<Partial<Record<GimmickKind, { readonly item: string; readonly flag?: string | null; readonly spend?: boolean; readonly noCostFlag?: string | null }>>>;
+  /** Fusiones y objetos que preguntan la forma (party_menu.c). */
+  readonly formItems?: FormItemRules;
   /** Zona Safari (safari_zone.c): bolas y pasos al entrar, la Safari Ball y los scripts que lanza el motor. */
   readonly safari?: {
     readonly flag: string;

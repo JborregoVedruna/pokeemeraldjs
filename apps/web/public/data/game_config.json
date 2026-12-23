@@ -17518,6 +17518,135 @@
       "noCostFlag": null
     }
   },
+  "formItems": {
+    "fusions": [
+      {
+        "storage": 0,
+        "item": "dna_splicers",
+        "first": "kyurem",
+        "second": "reshiram",
+        "into": "kyurem_white",
+        "swap": [
+          [
+            "scary_face",
+            "fusion_flare"
+          ],
+          [
+            "glaciate",
+            "ice_burn"
+          ]
+        ]
+      },
+      {
+        "storage": 0,
+        "item": "dna_splicers",
+        "first": "kyurem",
+        "second": "zekrom",
+        "into": "kyurem_black",
+        "swap": [
+          [
+            "scary_face",
+            "fusion_bolt"
+          ],
+          [
+            "glaciate",
+            "freeze_shock"
+          ]
+        ]
+      },
+      {
+        "storage": 1,
+        "item": "n_solarizer",
+        "first": "necrozma",
+        "second": "solgaleo",
+        "into": "necrozma_dusk_mane",
+        "move": "sunsteel_strike"
+      },
+      {
+        "storage": 2,
+        "item": "n_lunarizer",
+        "first": "necrozma",
+        "second": "lunala",
+        "into": "necrozma_dawn_wings",
+        "move": "moongeist_beam"
+      },
+      {
+        "storage": 3,
+        "item": "reins_of_unity",
+        "first": "calyrex",
+        "second": "glastrier",
+        "into": "calyrex_ice",
+        "move": "glacial_lance"
+      },
+      {
+        "storage": 3,
+        "item": "reins_of_unity",
+        "first": "calyrex",
+        "second": "spectrier",
+        "into": "calyrex_shadow",
+        "move": "astral_barrage"
+      }
+    ],
+    "menus": {
+      "rotom_catalog": {
+        "prompt": "gText_WhichAppliance",
+        "window": {
+          "left": 17,
+          "top": 5,
+          "width": 12
+        },
+        "options": [
+          {
+            "label": "party_menu.MENU_CATALOG_BULB",
+            "move": "thunder_shock"
+          },
+          {
+            "label": "party_menu.MENU_CATALOG_OVEN",
+            "move": "overheat"
+          },
+          {
+            "label": "party_menu.MENU_CATALOG_WASHING",
+            "move": "hydro_pump"
+          },
+          {
+            "label": "party_menu.MENU_CATALOG_FRIDGE",
+            "move": "blizzard"
+          },
+          {
+            "label": "party_menu.MENU_CATALOG_FAN",
+            "move": "air_slash"
+          },
+          {
+            "label": "party_menu.MENU_CATALOG_MOWER",
+            "move": "leaf_storm"
+          }
+        ],
+        "forget": [
+          "overheat",
+          "hydro_pump",
+          "blizzard",
+          "air_slash",
+          "leaf_storm"
+        ]
+      },
+      "zygarde_cube": {
+        "window": {
+          "left": 18,
+          "top": 13,
+          "width": 11
+        },
+        "options": [
+          {
+            "label": "party_menu.MENU_CHANGE_FORM"
+          },
+          {
+            "label": "party_menu.MENU_CHANGE_ABILITY"
+          }
+        ]
+      }
+    },
+    "emptyMove": "confusion"
+  },
   "safari": {
     "flag": "FLAG_SYS_SAFARI_MODE",
     "balls": 30,

@@ -8,6 +8,8 @@ import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { Trainer } from '../trainer/Trainer';
 
 export interface BattleSetup {
+  /** gBattleEnvironment: Burmy cambia de manto según el lugar al acabar. */
+  readonly environment?: string;
   readonly kind: BattleKind;
   readonly format: BattleFormat;
   readonly playerParty: readonly PokemonData[];

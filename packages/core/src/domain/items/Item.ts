@@ -44,6 +44,10 @@ export type ItemEffect =
   | { readonly kind: 'pokeblock_case' }
   /** Cambia la forma de quien lo usa (ItemUseOutOfBattle_FormChange: el Meteorito con Deoxys). */
   | { readonly kind: 'form_change' }
+  /** Cambia la forma según la opción elegida (Catálogo Rotom, Cubo Zygarde); el menú está en `GameConfig.formItems`. */
+  | { readonly kind: 'form_menu' }
+  /** Une dos Pokémon o los separa (ItemUseOutOfBattle_Fusion). */
+  | { readonly kind: 'fusion' }
   | { readonly kind: 'none' };
 
 export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';

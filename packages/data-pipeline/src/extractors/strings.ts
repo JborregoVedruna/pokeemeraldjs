@@ -64,6 +64,8 @@ export const stringsExtractor: Extractor = {
         if (parts.length > 0) strings[label] = parts.join('').replace(/\$$/, '').replace(/\\n/g, '\n').replace(/\\"/g, '"');
       }
     }
+    // Opciones del menú del equipo (sCursorOptions: las del Catálogo Rotom y el Cubo Zygarde), como "party_menu.MENU_X".
+    for (const m of ctx.source.read('src/data/party_menu.h').matchAll(/\[(MENU_\w+)\]\s*=\s*\{COMPOUND_STRING\("([^"]*)"\)/g)) strings[`party_menu.${m[1] ?? ''}`] = m[2] ?? '';
     // Nombre de cada tipo (gTypesInfo[TYPE_*].name, src/data/types_info.h): "gTypesInfo_FIGHTING" -> "Fighting".
     for (const m of ctx.source.read('src/data/types_info.h').matchAll(/\[(TYPE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*_\("([^"]*)"\)/g)) {
       strings[`gTypesInfo_${(m[1] ?? '').replace(/^TYPE_/, '')}`] = m[2] ?? '';

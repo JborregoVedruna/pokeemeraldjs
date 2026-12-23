@@ -1,3 +1,4 @@
+import { maxPp } from '../domain/pokemon/Move';
 import type { StorageLoc } from '../domain/storage/PokemonStorage';
 import { PokeblockService } from './pokeblock/PokeblockService';
 import { PokenavService } from './pokenav/PokenavService';
@@ -73,6 +74,8 @@ export interface GameQueries {
   playTimeMs(): number;
   /** Configuración del juego (movimientos de campo, nombres…) para la interfaz. */
   gameConfig(): Promise<GameConfig>;
+  /** El movimiento que quiere enseñar el último cambio de forma (null si no hay o ya lo sabe). */
+  pendingFormMove(): Promise<string | null>;
   /** Mapa de la región (áreas de la Pokédex), o null si el juego no tiene. */
   regionMap(): Promise<RegionMapData | null>;
   /** Habilidad por id (nombre y descripción para la ficha del Pokémon). */
@@ -139,7 +142,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   );
   battleTurn.roamers = roamers;
   battleTurn.afterWildBattle = () => scripts.afterWildBattle();
-  const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution);
+  const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution, ports.clock);
   const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events);
   const newGame = new NewGameUseCase(session, ports.data, services.pokemonFactory, ports.random, ports.events, ports.renderer, ports.clock, scripts);
   const reorderParty = new ReorderPartyUseCase(session, ports.events);
@@ -329,9 +332,22 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       }
       return scripts.useEscapeRope(item.id, item.name, item.pocket, item.reusable ?? false);
     }
-    return useItem.execute({ itemId: c.itemId, targetUid: c.targetUid, forgetMoveIndex: c.forgetMoveIndex ?? null, moveIndex: c.moveIndex ?? null });
+    return useItem.execute({ itemId: c.itemId, targetUid: c.targetUid, forgetMoveIndex: c.forgetMoveIndex ?? null, moveIndex: c.moveIndex ?? null, secondUid: c.secondUid ?? null, choice: c.choice ?? null });
   };
   bus.register('item.use', handleUseItem);
+  bus.register('party.form_move', async (c) => {
+    const pending = session.pendingFormMove;
+    session.pendingFormMove = null;
+    const player = session.requirePlayer();
+    const mon = player.data.party.find((p) => p.uid === pending?.uid);
+    if (!pending || !mon) return err(domainError('teach.none', 'No hay ningún movimiento pendiente'));
+    const slot = { moveId: pending.moveId, pp: maxPp(await ports.data.getMove(pending.moveId), 0), ppUps: 0 };
+    if (mon.moves.length >= 4 && c.forgetMoveIndex == null) return err(domainError('teach.full', 'Ya sabe cuatro movimientos'));
+    const moves = mon.moves.length < 4 ? [...mon.moves, slot] : mon.moves.map((m, i) => (i === c.forgetMoveIndex ? slot : m));
+    session.player = player.with({ party: player.data.party.map((p) => (p.uid === mon.uid ? { ...p, moves } : p)) });
+    ports.events.publish({ type: 'party.changed', party: session.player.data.party });
+    return ok(undefined);
+  });
   // Objeto registrado (SELECT): se registra desde la mochila y se usa con un botón.
   bus.register('item.register', async (c) => {
     const player = session.requirePlayer();
@@ -395,6 +411,11 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     strings: () => ports.data.getStrings?.().catch(() => ({})) ?? Promise.resolve({}),
     namingScreen: () => ports.data.getNamingScreen?.().catch(() => null) ?? Promise.resolve(null),
     gameConfig: () => scripts.gameConfig(),
+    pendingFormMove: async () => {
+      const pending = session.pendingFormMove;
+      const mon = pending ? session.requirePlayer().data.party.find((p) => p.uid === pending.uid) : undefined;
+      return pending && mon && !mon.moves.some((m) => m.moveId === pending.moveId) ? String(pending.moveId) : null;
+    },
     regionMap: () => ports.data.getRegionMap().catch(() => null),
     ability: (id) => ports.data.getAbility(AbilityId(id)).catch(() => null),
     player: () => session.player?.toJSON() ?? null,

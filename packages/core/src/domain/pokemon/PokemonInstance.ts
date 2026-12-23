@@ -35,6 +35,8 @@ export interface PokemonData {
   readonly status: MajorStatus;
   readonly moves: readonly MoveSlot[];
   readonly heldItemId: string | null;
+  /** Días que le quedan con esta forma (MON_DATA_DAYS_SINCE_FORM_CHANGE: Furfrou, Hoopa). */
+  readonly formChangeDays?: number;
   /** Mensaje de la carta que lleva (si el objeto es una carta). */
   readonly mail?: MailMessage | null;
   readonly friendship: number;

@@ -17,6 +17,8 @@ import { RouletteGame } from '../../domain/gamecorner/Roulette';
 import { waldaPhraseInput } from '../../domain/storage/Wallpaper';
 import { updateTrendyPhrasesPerDay } from '../../domain/easychat/TrendyPhrase';
 import { pokerusDaysPassed } from '../../domain/pokemon/Pokerus';
+import { formDaysPassed, tryFormChange } from '../../domain/pokemon/FormChanges';
+import { timeOfDay } from '../../domain/world/TimeOfDay';
 import type { IClockPort } from '../ports/driven/IClockPort';
 import { PokenavService } from '../pokenav/PokenavService';
 import { PlayerPcFlow, PokemonStorageFlow } from '../pc/PcFlows';
@@ -419,7 +421,7 @@ export class ScriptRunner {
     if (this.session.rotatingGates?.mapId !== map.id) this.session.rotatingGates = null;
     // Mapas a oscuras: sin Destello, el máximo de oscuridad (SetDefaultFlashLevel de overworld.c).
     if (map.data.requiresFlash) this.session.flashLevel = config.field.flashFlag && arrived.hasFlag(config.field.flashFlag) ? 1 : config.field.darkFlashLevel;
-    this.dailyEvents(config);
+    await this.dailyEvents(config);
     // TryUpdateRandomTrainerRematches: al llegar a un mapa, los registrados de ese mapa pueden querer revancha.
     if (config.rematch) this.session.player = updateRandomRematches(this.session.requirePlayer(), config.rematch, config.flags.badges, map.id, () => this.random.nextInt(65_536));
     await this.tv.onMapLoaded();
@@ -1505,7 +1507,9 @@ export class ScriptRunner {
     return Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
   }
 
-  private dailyEvents(config: GameConfig): void {
+  private async dailyEvents(config: GameConfig): Promise<void> {
+    // UpdateDaysPassedSinceFormChange: hace falta la tabla de especies antes de tocar al jugador.
+    const species = await this.repository.getAllSpecies();
     const today = this.today();
     let player = this.session.requirePlayer();
     // El reloj del juego empieza a contar días la primera vez (al poner la hora en el original).
@@ -1522,7 +1526,7 @@ export class ScriptRunner {
     const prefix = config.dailyFlagPrefix;
     if (prefix) player = player.with({ flags: player.data.flags.filter((f) => !f.startsWith(prefix)) });
     if (player.data.trendyPhrases?.length) player = player.with({ trendyPhrases: updateTrendyPhrasesPerDay(player.data.trendyPhrases, days, this.random) });
-    player = player.with({ party: pokerusDaysPassed(player.data.party, days), lastDailyUpdate: today });
+    player = player.with({ party: formDaysPassed(pokerusDaysPassed(player.data.party, days), days, (id) => species.get(SpeciesId(id))), lastDailyUpdate: today });
     // SetRandomLotteryNumber: un número de lotería nuevo cada día (VAR_LOTTERY_RND_L / _H).
     if (config.lottery) {
       player = player.setVar(config.lottery.lowVar, this.random.nextInt(65_536)).setVar(config.lottery.highVar, this.random.nextInt(65_536));
@@ -2014,6 +2018,21 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     this.ambient.tick(config);
     this.updateTimeTint(config);
+    await this.updateTimeForms(config);
+  }
+
+  private lastFormMinute = -1;
+
+  /** FormChangeTimeUpdate: cada minuto, las formas que dependen de la hora (Shaymin vuelve a Tierra de noche). */
+  private async updateTimeForms(config: GameConfig): Promise<void> {
+    const now = new Date(this.clock?.now() ?? Date.now());
+    if (now.getMinutes() === this.lastFormMinute) return;
+    this.lastFormMinute = now.getMinutes();
+    const night = timeOfDay(now.getHours(), config.timesOfDay) === 'night';
+    const species = await this.repository.getAllSpecies();
+    const party = this.session.requirePlayer().data.party;
+    const next = party.map((m) => tryFormChange(m, 'time_of_day', (id) => species.get(SpeciesId(id)), { night }));
+    if (next.some((m, i) => m !== party[i])) this.session.player = this.session.requirePlayer().with({ party: next });
   }
 
   private lastTint = '';
@@ -3241,7 +3260,7 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers, decorationMenu: () => this.secretBases.openDecorationMenu(true) };
+        const deps = { species: await this.repository.getAllSpecies(), fusions: (await this.gameConfig()).formItems?.fusions ?? [], session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers, decorationMenu: () => this.secretBases.openDecorationMenu(true) };
         if (effect.kind === 'pokemon_storage') await new PokemonStorageFlow(deps).run();
         else await new PlayerPcFlow(deps).run(effect.bedroom);
         return same;
@@ -3736,7 +3755,7 @@ export class ScriptRunner {
         return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || messageOpen };
       }
       case 'time_events':
-        this.dailyEvents(await this.gameConfig());
+        await this.dailyEvents(await this.gameConfig());
         return same;
       case 'wall_clock': {
         if (opts.silent) return same;

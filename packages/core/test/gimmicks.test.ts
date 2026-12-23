@@ -251,3 +251,26 @@ describe('Ultraexplosión', () => {
     expect(used(z.events)).toBe('light_that_burns_the_sky');
   });
 });
+
+describe('formas al acabar el combate y por el estado', () => {
+  it('Burmy cambia de manto según el lugar, si ha salido y sigue en pie', () => {
+    const { engine, state } = start([mon('burmy', 60, ['tackle'])], [mon('caterpie', 2, ['splash'])], { environment: 'building' });
+    const r = fight(engine, state);
+    expect(r.state.phase).toBe('finished');
+    expect(String(mine(r.state).speciesId)).toBe('burmy_trash');
+  });
+
+  it('Shaymin Cielo vuelve a Tierra al congelarse', () => {
+    let changed = false;
+    for (let seed = 1; seed < 40 && !changed; seed++) {
+      const engine = new TurnBasedBattleEngine(CAT, new DefaultDamageCalculator(), new SeededRandom(seed));
+      const { state } = engine.start({ kind: 'trainer', format: 'single', playerParty: [mon('shaymin_sky', 100, ['splash'])], opponentParty: [mon('jynx', 5, ['powder_snow'])], opponentTrainer: trainer, initialWeather: { weather: 'none', turnsLeft: null }, canEscape: false });
+      const r = fight(engine, state);
+      if (mine(r.state).status.kind !== 'freeze' && mine(r.state).status.kind !== 'frostbite') continue;
+      changed = true;
+      expect(String(mine(r.state).speciesId)).toBe('shaymin');
+      expect(msgs(r.events)).toContain('STRINGID_PKMNTRANSFORMED');
+    }
+    expect(changed).toBe(true);
+  });
+});

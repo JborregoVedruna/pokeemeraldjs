@@ -13,3 +13,4 @@ export * from './Evolution';
 export * from './Friendship';
 export * from './Pokerus';
 export * from './FormChanges';
+export * from './Fusion';

@@ -1,6 +1,9 @@
 import { isMailItem } from '../../domain/items/Mail';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import { ItemId } from '../../domain/items/Item';
+import { tryFormChange } from '../../domain/pokemon/FormChanges';
+import { PokemonInstance } from '../../domain/pokemon/PokemonInstance';
+import type { SpeciesId } from '../../domain/pokemon/Species';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
@@ -38,7 +41,7 @@ export class HeldItemUseCase {
       inventory = added.value;
     }
     const party = player.party.map((p, i) => (i === partyIndex ? p.with({ heldItemId: item.id as string }) : p));
-    return this.commit(player.withInventory(inventory), party, { previous });
+    return this.commit(player.withInventory(inventory), await this.holdForm(party, partyIndex), { previous });
   }
 
   async take(partyIndex: number): Promise<Result<{ readonly item: string }>> {
@@ -52,7 +55,13 @@ export class HeldItemUseCase {
     const added = item ? player.inventory.add(item.pocket, item.id, 1) : null;
     if (!added?.ok) return err(domainError('storage.bag_full', 'No hay sitio en la MOCHILA'));
     const party = player.party.map((p, i) => (i === partyIndex ? p.with({ heldItemId: null }) : p));
-    return this.commit(player.withInventory(added.value), party, { item: held });
+    return this.commit(player.withInventory(added.value), await this.holdForm(party, partyIndex), { item: held });
+  }
+
+  /** TryItemHoldFormChange: Arceus, Silvally, Giratina, Genesect, Ogerpon… */
+  private async holdForm(party: readonly PokemonInstance[], index: number): Promise<readonly PokemonInstance[]> {
+    const species = await this.data.getAllSpecies();
+    return party.map((p, i) => (i === index ? PokemonInstance.create(tryFormChange(p.data, 'item_hold', (id) => species.get(id as SpeciesId))) : p));
   }
 
   private commit<T>(player: ReturnType<GameSession['requirePlayer']>, party: Parameters<ReturnType<GameSession['requirePlayer']>['withParty']>[0], value: T): Result<T> {

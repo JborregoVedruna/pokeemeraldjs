@@ -1,13 +1,17 @@
 import { ok, err, domainError, type Result } from '../../shared/Result';
-import type { ItemId, Pocket } from '../../domain/items/Item';
+import type { Item, ItemId, Pocket } from '../../domain/items/Item';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { itemFriendship, adjustFriendship } from '../../domain/pokemon/Friendship';
 import { calculateStats } from '../../domain/mechanics/StatCalculator';
-import { itemUseForm, withForm } from '../../domain/pokemon/FormChanges';
+import { tryFormChange } from '../../domain/pokemon/FormChanges';
+import { fuse, fusionRole, unfuse } from '../../domain/pokemon/Fusion';
+import type { SpeciesId } from '../../domain/pokemon/Species';
+import { timeOfDay } from '../../domain/world/TimeOfDay';
+import type { IClockPort } from '../ports/driven/IClockPort';
 import type { EvolutionService } from '../pokemon/EvolutionService';
 import { canLearnByMachine, teachMove } from '../../domain/pokemon/TeachMove';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
-import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
+import { MAX_PARTY_SIZE, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import { PokemonInstance } from '../../domain/pokemon/PokemonInstance';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -20,6 +24,10 @@ export interface UseItemInput {
   readonly forgetMoveIndex?: number | null;
   /** Más PP / PP Máximos: a qué movimiento. */
   readonly moveIndex?: number | null;
+  /** Fusiones: el segundo Pokémon. */
+  readonly secondUid?: PokemonUid | null;
+  /** Objetos que preguntan la forma: la opción. */
+  readonly choice?: number | null;
 }
 
 /**
@@ -32,6 +40,7 @@ export class UseItemUseCase {
     private readonly data: IDataRepositoryPort,
     private readonly events: IEventPublisherPort,
     private readonly evolution: EvolutionService | null = null,
+    private readonly clock: IClockPort | null = null,
   ) {}
 
   async execute(input: UseItemInput): Promise<Result<void>> {
@@ -102,22 +111,9 @@ export class UseItemUseCase {
       if (!used) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
       return this.consume(item.pocket, item.id, input.targetUid);
     }
-    // Meteorito y demás objetos de cambio de forma (FORM_CHANGE_ITEM_USE); los de importancia no se gastan.
-    if (effect.kind === 'form_change') {
+    if (effect.kind === 'form_change' || effect.kind === 'form_menu' || effect.kind === 'fusion') {
       if (!target) return err(domainError('item.no_target', 'Elige un POKéMON'));
-      const species = await this.data.getSpecies(target.data.speciesId);
-      const into = itemUseForm(species, item.id);
-      if (!into) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
-      const changed = PokemonInstance.create(withForm(target.data, species, await this.data.getSpecies(into)));
-      const withParty = player.withParty(party.map((p, i) => (i === index ? changed : p)));
-      if (!withParty.ok) return withParty;
-      this.session.player = withParty.value;
-      if (!item.reusable) return this.consume(item.pocket, item.id, input.targetUid);
-      this.events.publishAll([
-        { type: 'item.used', itemId: item.id, targetUid: input.targetUid, context: 'field' },
-        { type: 'party.changed', party: this.session.player.data.party },
-      ]);
-      return ok(undefined);
+      return this.changeForm(item, index, input);
     }
     switch (effect.kind) {
       case 'ev_boost': {
@@ -201,6 +197,52 @@ export class UseItemUseCase {
     if (!withParty.ok) return withParty;
     this.session.player = withParty.value;
     return this.consume(item.pocket, item.id, input.targetUid);
+  }
+
+  /**
+   * Objetos que cambian la forma: los de FORM_CHANGE_ITEM_USE (Meteorito, Gracídea de día, Vasija Castigo, néctares…), los
+   * que la preguntan (_MULTICHOICE) y las fusiones. El movimiento que toca aprender queda en `session.pendingFormMove`
+   * (FormChangeTeachMove): se enseña después de decir que se ha transformado.
+   */
+  private async changeForm(item: Item, index: number, input: UseItemInput): Promise<Result<void>> {
+    const player = this.session.requirePlayer();
+    const [species, moves, config] = await Promise.all([this.data.getAllSpecies(), this.data.getAllMoves(), this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)]);
+    const speciesOf = (id: string) => species.get(id as SpeciesId);
+    const party = player.data.party;
+    const mon = party[index]!;
+    let next: readonly PokemonData[];
+    let fusions = player.data.fusions ?? {};
+    let learns: string | null = null;
+    if (item.effect.kind === 'fusion') {
+      const rules = config.formItems?.fusions ?? [];
+      const second = input.secondUid ? party.findIndex((p) => p.uid === input.secondUid) : -1;
+      const done = fusionRole(mon.speciesId, rules) === 'fused' && !input.secondUid
+        ? unfuse(party, fusions, index, item.id, MAX_PARTY_SIZE, rules, speciesOf, moves, config.formItems?.emptyMove ?? null)
+        : fuse(party, fusions, index, second, item.id, rules, speciesOf, moves);
+      if (!done.ok) return done;
+      next = done.value.party;
+      fusions = done.value.fusions;
+      learns = done.value.learns;
+    } else {
+      const hour = new Date(this.clock?.now() ?? Date.now()).getHours();
+      const night = timeOfDay(hour, config.timesOfDay) === 'night';
+      const menu = item.effect.kind === 'form_menu' ? config.formItems?.menus[item.id] : undefined;
+      let changed = menu
+        ? tryFormChange(mon, 'item_use_multichoice', speciesOf, { itemUsed: item.id, multichoice: input.choice ?? 0 })
+        : tryFormChange(mon, 'item_use', speciesOf, { itemUsed: item.id, night });
+      if (changed === mon) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
+      if (menu?.forget) changed = { ...changed, moves: changed.moves.filter((m) => !menu.forget!.includes(String(m.moveId))) };
+      learns = menu?.options[input.choice ?? 0]?.move ?? null;
+      next = party.map((p, i) => (i === index ? changed : p));
+    }
+    this.session.player = player.with({ party: next, ...(item.effect.kind === 'fusion' ? { fusions } : {}) });
+    this.session.pendingFormMove = learns ? { uid: mon.uid, moveId: MoveId(learns) } : null;
+    if (!item.reusable) return this.consume(item.pocket, item.id, input.targetUid);
+    this.events.publishAll([
+      { type: 'item.used', itemId: item.id, targetUid: input.targetUid, context: 'field' },
+      { type: 'party.changed', party: this.session.player.data.party },
+    ]);
+    return ok(undefined);
   }
 
   /** Gasta una unidad del objeto y anuncia los cambios. */

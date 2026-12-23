@@ -793,7 +793,7 @@ Las reglas salen de las tablas del original (`formChanges`), en `core/src/domain
   Espejo Veraz (Tornadus, Thundurus, Landorus y Enamorus).
 - **Unown**: sigue siendo Unown, pero se dibuja con su letra (A-Z, ! y ?), que sale de su personalidad igual que en
   el original (`GET_UNOWN_LETTER`): en combate, en el equipo y en sus datos.
-- El resto de mecánicas de formas (Megas, Dinamax, Teracristal, etc.) están planificadas en la **FASE 24**.
+- El resto de mecánicas de formas (Megas, Dinamax, Teracristal, etc.) están en la **FASE 24** (hecha).
 
 ### Teclado y opciones
 
@@ -1149,7 +1149,7 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
 
-## Formas y mecánicas de expansion (FASE 24) — en curso
+## Formas y mecánicas de expansion (FASE 24) — hecha
 
 - **Tanda 1 (cambios de forma en combate):** las tablas FORM_CHANGE_BATTLE_* y sus habilidades (Modo Daruma, Banco,
   Agrupamiento, Escudo Limitado, Cambio Táctico, Disfraz, Cara de Hielo, Tragamisil, Mutapetito, Cambio Heroico,
@@ -1162,7 +1162,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Dinamax y Gigamax**: tres turnos con más PS y los movimientos Dinamax con sus efectos de campo. **Teracristalización**:
   el teratipo, su bonificación, Teraexplosión, el Teratipo Astral y las formas de Terapagos y Ogerpon. Con la configuración
   de expansion, el jugador no tiene ninguna de las dos en Esmeralda (sus flags valen 0); sí el motor (`GameConfig.gimmicks`).
-- **Falta** (apuntado en CLAUDE.md): las fusiones y los cambios de forma fuera del combate.
+- **Fuera del combate**: formas por objeto equipado, objetos (Gracídea, Vasija Castigo, néctares…), el Catálogo Rotom y el Cubo
+  Zygarde, el PC, la hora y los días; y las fusiones de Kyurem, Necrozma y Calyrex. Partidas `24b-z-moves` y `24c-field-forms`.
+- **Falta**: nada de esta fase.
 
 ## Frente Batalla (FASE 23) — hecha
 

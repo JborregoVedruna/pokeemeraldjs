@@ -3193,6 +3193,8 @@ export class MoveExecutor {
     }
     draft.updatePokemon(ref.side, mon.uid, { status: buildStatus(kind, this.random) });
     draft.emit({ type: 'battle.status_applied', battleId: draft.id, target: ref, status: kind });
+    // trytriggerstatusform: Shaymin Cielo vuelve a Tierra al congelarse (BattleScript_TargetFormChangeWithStringNoPopup).
+    if (this.forms.tryChange(draft, ref, ['status'])) draft.message('STRINGID_PKMNTRANSFORMED', this.scr(draft, ref));
     // Las bayas que curan el estado actúan en seguida; Sincronía se lo devuelve al que lo causó.
     this.checkBerries(draft, ref);
     this.abilities.synchronize(draft, ref, kind, by);

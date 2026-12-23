@@ -7,6 +7,8 @@ import { ItemId } from '../../domain/items/Item';
 import * as Storage from '../../domain/storage/PokemonStorage';
 import { defaultWallpaper, friendsWallpaperId, wallpaperName, type WallpaperRules } from '../../domain/storage/Wallpaper';
 import type { MoveId } from '../../domain/pokemon/Move';
+import type { Species, SpeciesId } from '../../domain/pokemon/Species';
+import { fusionRole, type FusionRule } from '../../domain/pokemon/Fusion';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -19,6 +21,10 @@ interface PcDeps {
   readonly presenter: IScriptPresenterPort;
   readonly audio: IAudioPort;
   readonly events: IEventPublisherPort;
+  /** Las especies, para los cambios de forma al mover Pokémon y objetos. */
+  readonly species?: ReadonlyMap<SpeciesId, Species>;
+  /** Fusiones: un Pokémon fusionado no se puede liberar. */
+  readonly fusions?: readonly FusionRule[];
   /** Fondos de las cajas (menú FONDO). */
   readonly wallpapers?: WallpaperRules;
   /** El PC de adornos de la habitación (decoration.c, DoPlayerRoomDecorationMenu). */
@@ -33,7 +39,9 @@ abstract class PcFlow {
     return this.deps.session.requirePlayer();
   }
 
-  protected commit(player: PlayerState): void {
+  protected commit(next: PlayerState): void {
+    const species = this.deps.species;
+    const player = species ? Storage.settleForms(this.player, next, (id) => species.get(id as SpeciesId)) : next;
     this.deps.session.player = player;
     this.deps.events.publish({ type: 'party.changed', party: player.data.party });
     this.deps.events.publish({ type: 'inventory.changed', itemId: ItemId(''), quantity: 0, inventory: player.inventory.toJSON() });
@@ -196,6 +204,7 @@ export class PokemonStorageFlow extends PcFlow {
         const mon = Storage.monAt(this.player, spot);
         if (!mon) return fail('');
         if (mon.isEgg) return fail(t('storage.cant_release_egg'));
+        if (fusionRole(mon.speciesId, this.deps.fusions ?? []) === 'fused') return fail(t('storage.cant_release_fused'));
         const taken = Storage.takeMon(this.player, spot);
         if (!taken.ok) return fail(errorOf(taken.error.code));
         // OW_PC_RELEASE_ITEM = GEN_LATEST (Gen 8+): el objeto que llevaba vuelve a la mochila.

@@ -5,8 +5,8 @@ import {
   TurnBasedBattleEngine,
   appearanceSpeciesId,
   battleWeatherForm,
-  itemUseForm,
   revertedForm,
+  tryFormChange,
   unownLetter,
   weatherMatches,
   withForm,
@@ -50,9 +50,10 @@ describe('Formas: reglas de las tablas del original', () => {
   });
 
   it('el Meteorito cambia a Deoxys de forma en ciclo, con las estadísticas de la forma nueva', () => {
-    expect(itemUseForm(species('deoxys'), 'meteorite')).toBe('deoxys_attack');
-    expect(itemUseForm(species('deoxys_speed'), 'meteorite')).toBe('deoxys');
-    expect(itemUseForm(species('castform'), 'meteorite')).toBeNull();
+    const use = (id: string) => String(tryFormChange(makePokemon(id, 30), 'item_use', species as never, { itemUsed: 'meteorite' }).speciesId);
+    expect(use('deoxys')).toBe('deoxys_attack');
+    expect(use('deoxys_speed')).toBe('deoxys');
+    expect(use('castform')).toBe('castform');
     const deoxys = makePokemon('deoxys', 30);
     const attack = withForm(deoxys, species('deoxys'), species('deoxys_attack'));
     expect(attack.speciesId).toBe('deoxys_attack');

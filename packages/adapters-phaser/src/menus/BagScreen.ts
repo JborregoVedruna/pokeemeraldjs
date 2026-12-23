@@ -1,15 +1,16 @@
 import { pokeblockCaseScreen } from './PokeblockCaseScreen';
 import Phaser from 'phaser';
-import { chooseMoveToReplace, errorText, isMailItem, learnedMoveText, text as tr, type InventoryData, type Item, type MartSellController, type MoveLearnDialog, type PokemonData } from '@pokejs/core';
+import { errorText, isMailItem, text as tr, type InventoryData, type Item, type MartSellController, type PokemonData } from '@pokejs/core';
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { ScrollArrow } from '../gba/ScrollArrow';
 import { runGbaGridMenu, runGbaMenu, runYesNo } from './GbaMenu';
 import { MoneyBox } from '../overworld/MoneyBox';
+import { runFormItem } from './FormItemScreen';
+import { askMoveToForget, sayLearned } from './teachMove';
 import { choosePartyMon } from './PartyScreen';
-import { MENU_DEPTH, destroyAll, monName, type MenuContext } from './ui';
-import { runSummary } from './SummaryScreen';
+import { MENU_DEPTH, cryIfTransformed, destroyAll, monName, type MenuContext } from './ui';
 import { runReadMail } from './MailScreen';
 import { giveMailTo } from './mailFlows';
 
@@ -341,6 +342,7 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
           const mon = ctx.app.queries.player()?.party[target];
           const before = mon?.heldItemId ?? null;
           const result = await ctx.app.commands.dispatch({ type: 'party.give_item', partyIndex: target, itemId: String(stack.itemId) });
+          cryIfTransformed(ctx, mon);
           if (!result.ok) await ctx.say(errorText(result.error));
           else if (mon)
             await ctx.say(
@@ -477,7 +479,6 @@ const resultMessage = (ctx: MenuContext, item: Item, before: PokemonData | undef
   const used = tr('gText_PlayerUsedVar2', { PLAYER: ctx.app.queries.player()?.name ?? '', STR_VAR_2: item.name });
   if (!before || !after) return used;
   const name = monName(ctx.catalog, after);
-  if (after.speciesId !== before.speciesId && item.effect.kind === 'form_change') return tr('battle.transformed', { Pokemon: name });
   if (before.currentHp === 0 && after.currentHp > 0) return tr('gText_PkmnHPRestoredByVar2', { STR_VAR_1: name, STR_VAR_2: after.currentHp });
   if (after.currentHp > before.currentHp) return tr('gText_PkmnHPRestoredByVar2', { STR_VAR_1: name, STR_VAR_2: after.currentHp - before.currentHp });
   if (before.status.kind !== 'none' && after.status.kind === 'none') return tr(({ poison: 'gText_PkmnCuredOfPoison', toxic: 'gText_PkmnCuredOfPoison', sleep: 'gText_PkmnWokeUp2', burn: 'gText_PkmnBurnHealed', freeze: 'gText_PkmnThawedOut', paralysis: 'gText_PkmnCuredOfParalysis', frostbite: 'gText_PkmnFrostbiteHealed' } as Record<string, string>)[before.status.kind] ?? 'gText_PPWasRestored', { STR_VAR_1: name });
@@ -501,6 +502,10 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
     await ctx.say(errorText(result.error));
     return false;
   }
+  if (item.effect.kind === 'form_change' || item.effect.kind === 'form_menu' || item.effect.kind === 'fusion') {
+    await runFormItem(ctx, item);
+    return false;
+  }
   const teach = item.effect.kind === 'teach_move' ? item.effect.moveId : null;
   const party = ctx.app.queries.player()?.party ?? [];
   const index = await choosePartyMon(ctx, {
@@ -521,22 +526,7 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   let moveIndex: number | null = null;
   const moveName = (id: string): string => catalog.moves.get(id as never)?.name ?? id;
   if (teach && mon.moves.length >= 4) {
-    // party_menu.c (MoveLearnFlow): "¿Borrar uno?", "¿Qué movimiento olvidar?" y la ficha en modo olvidar.
-    const config = await ctx.app.queries.gameConfig();
-    const dialog: MoveLearnDialog = {
-      message: async (pages) => {
-        await ctx.say(pages.join('\n\n'));
-      },
-      ask: (pages) => ctx.say(pages.join('\n\n'), true),
-      chooseMoveToForget: (request) => runSummary(ctx, [request.mon], 0, { moveId: String(request.moveId), unforgettable: request.unforgettable }),
-      playSe: (id) => ctx.audio?.playSound(id.toLowerCase()),
-    };
-    forgetMoveIndex = await chooseMoveToReplace(
-      dialog,
-      { mon, moveId: teach as never, unforgettable: config.unforgettableMoves },
-      { mon: monName(catalog, mon), move: moveName(teach), known: mon.moves.map((m) => moveName(String(m.moveId))) },
-      { style: 'party', unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
-    );
+    forgetMoveIndex = await askMoveToForget(ctx, mon, teach);
     if (forgetMoveIndex === null) return false;
   }
   if ((item.effect.kind === 'restore_pp' && !item.effect.allMoves) || item.effect.kind === 'pp_up') {
@@ -552,10 +542,7 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   }
   const after = ctx.app.queries.player()?.party.find((p) => p.uid === mon.uid);
   if (teach) {
-    // Task_LearnedMove: el texto y la fanfarria de subir de nivel.
-    const fanfare = (await ctx.app.queries.gameConfig()).audio.levelUp;
-    if (fanfare) void ctx.audio?.playFanfare(fanfare);
-    await ctx.say(learnedMoveText('party', monName(catalog, mon), moveName(teach)).join('\n\n'));
+    await sayLearned(ctx, mon, teach);
   }
   else await ctx.say(resultMessage(ctx, item, mon, after));
   return false;

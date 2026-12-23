@@ -75,6 +75,7 @@ export class StartTrainerBattleUseCase {
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)),
+      environment: this.session.battleEnvironment(trainer.trainerClass),
       // BattleScript_FaintedMonTryChoose: en los combates del Frente (BATTLE_TYPE_FRONTIER) no se pregunta si cambiar.
       shiftStyle: this.session.battleStyle === 'shift' && !this.session.pendingTrainerBattle?.frontier,
       ...(this.session.pendingTrainerBattle?.facility ? { facility: true } : {}),
@@ -126,6 +127,7 @@ export class StartTrainerBattleUseCase {
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)),
+      environment: this.session.battleEnvironment(trainer.trainerClass),
     });
     const state = transition.state;
     this.session.battle = state;

@@ -1096,6 +1096,39 @@ export const gameConfigExtractor: Extractor = {
           tera: { item: itemIn('src/battle_terastal.c', 'CanTerastallize'), ...(alwaysCharged ? {} : { flag: flag('B_FLAG_TERA_ORB_CHARGED'), spend: true, noCostFlag: flag('B_FLAG_TERA_ORB_NO_COST') }) },
         };
       })(),
+      // Fusiones (struct Fusion y las tablas de cambio de movimientos de Kyurem) y los objetos que preguntan la forma
+      // (Catálogo Rotom y Cubo Zygarde: ventana, opciones y movimientos de party_menu.h).
+      formItems: (() => {
+        const low = (c: string): string => c.replace(/^(SPECIES|ITEM|MOVE)_/, '').toLowerCase();
+        const pointers = source.read('src/data/pokemon/form_change_table_pointers.h');
+        const swapOf = (table: string): [string, string][] =>
+          [...(new RegExp(`${table}\\[\\]\\[2\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(pointers)?.[1] ?? '').matchAll(/\{(MOVE_\w+),\s*(MOVE_\w+)\}/g)].map((m) => [low(m[1] ?? ''), low(m[2] ?? '')]);
+        const swaps: Record<string, [string, string][]> = { SWAP_EXTRA_MOVES_KYUREM_WHITE: swapOf('gKyuremWhiteSwapMoveTable'), SWAP_EXTRA_MOVES_KYUREM_BLACK: swapOf('gKyuremBlackSwapMoveTable') };
+        const fusions = [...source.read('src/data/pokemon/form_change_tables.h').matchAll(/\{(\d+),\s*(ITEM_\w+),\s*(SPECIES_\w+),\s*(SPECIES_\w+),\s*(SPECIES_\w+),\s*(MOVE_\w+),\s*(\w+)\}/g)].map((m) => {
+          const swap = swaps[m[7] ?? ''];
+          return { storage: Number(m[1]), item: low(m[2] ?? ''), first: low(m[3] ?? ''), second: low(m[4] ?? ''), into: low(m[5] ?? ''), ...(m[6] !== 'MOVE_NONE' ? { move: low(m[6] ?? '') } : {}), ...(swap ? { swap } : {}) };
+        });
+        const menuH = source.read('src/data/party_menu.h');
+        const rotomMoves = new Map([...menuH.matchAll(/#define\s+(ROTOM_\w+_MOVE)\s+(MOVE_\w+)/g)].map((m) => [m[1] ?? '', low(m[2] ?? '')]));
+        const windowOf = (name: string) => {
+          const body = new RegExp(`${name}\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(menuH)?.[1] ?? '';
+          const n = (f: string): number => Number(new RegExp(`\\.${f}\\s*=\\s*(\\d+)`).exec(body)?.[1] ?? 0);
+          return { left: n('tilemapLeft'), top: n('tilemapTop'), width: n('width') };
+        };
+        const optionsOf = (name: string): string[] =>
+          (new RegExp(`${name}\\[\\]\\s*=\\s*\\{([^}]*)\\}`).exec(menuH)?.[1] ?? '').split(',').map((v) => v.trim()).filter((v) => v && v !== 'MENU_CANCEL1');
+        const catalogMoves = ['ROTOM_BASE_MOVE', 'ROTOM_HEAT_MOVE', 'ROTOM_WASH_MOVE', 'ROTOM_FROST_MOVE', 'ROTOM_FAN_MOVE', 'ROTOM_MOW_MOVE'].map((k) => rotomMoves.get(k) ?? '');
+        if (fusions.length === 0 || catalogMoves.some((m) => !m)) throw new Error('Sin las tablas de fusiones o del Catálogo Rotom');
+        const label = (id: string): string => `party_menu.${id}`;
+        return {
+          fusions,
+          menus: {
+            rotom_catalog: { prompt: 'gText_WhichAppliance', window: windowOf('sCatalogSelectWindowTemplate'), options: optionsOf('sPartyMenuAction_RotomCatalog').map((id, i) => ({ label: label(id), move: catalogMoves[i] ?? '' })), forget: catalogMoves.slice(1) },
+            zygarde_cube: { window: windowOf('sZygardeCubeSelectWindowTemplate'), options: optionsOf('sPartyMenuAction_ZygardeCube').map((id) => ({ label: label(id) })) },
+          },
+          emptyMove: 'confusion',
+        };
+      })(),
       safari: {
         flag: 'FLAG_SYS_SAFARI_MODE',
         balls: 30,

@@ -3,6 +3,8 @@ import { domainError, err, ok, type Result } from '../../shared/Result';
 import { MAX_STACK, type ItemStack } from '../items/Inventory';
 import type { Item, ItemId } from '../items/Item';
 import type { PlayerState } from '../player/PlayerState';
+import { tryFormChange } from '../pokemon/FormChanges';
+import type { Species } from '../pokemon/Species';
 import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData } from '../pokemon/PokemonInstance';
 
 /** TOTAL_BOXES_COUNT e IN_BOX_COUNT (include/pokemon_storage_system.h). */
@@ -193,6 +195,30 @@ export const setHeldItemAt = (player: PlayerState, loc: StorageLoc, itemId: Item
   }
   const mon = monAtSlot(player, loc.box, loc.index);
   return mon ? setSlot(player, loc.box, loc.index, { ...mon, heldItemId: itemId }) : player;
+};
+
+/**
+ * SetMonFormPSS: las formas que cambian al mover en el PC. Al dejar uno en el equipo, FORM_CHANGE_WITHDRAW; en una caja,
+ * FORM_CHANGE_DEPOSIT; y al darle o quitarle un objeto, FORM_CHANGE_ITEM_HOLD.
+ */
+export const settleForms = (before: PlayerState, after: PlayerState, speciesOf: (id: string) => Species | undefined): PlayerState => {
+  const old = new Map<string, { area: 'party' | 'box'; held: string | null }>();
+  before.data.party.forEach((m) => old.set(m.uid, { area: 'party', held: m.heldItemId }));
+  before.data.boxes.forEach((box) => box.forEach((m) => m && old.set(m.uid, { area: 'box', held: m.heldItemId })));
+  const settle = (mon: PokemonData, area: 'party' | 'box'): PokemonData => {
+    const was = old.get(mon.uid);
+    if (!was || was.area !== area) return tryFormChange(mon, area === 'party' ? 'withdraw' : 'deposit', speciesOf);
+    return was.held === mon.heldItemId ? mon : tryFormChange(mon, 'item_hold', speciesOf);
+  };
+  let changed = false;
+  const apply = (mon: PokemonData, area: 'party' | 'box'): PokemonData => {
+    const next = settle(mon, area);
+    if (next !== mon) changed = true;
+    return next;
+  };
+  const party = after.data.party.map((m) => apply(m, 'party'));
+  const boxes = after.data.boxes === before.data.boxes ? after.data.boxes : after.data.boxes.map((box) => box.map((m) => (m ? apply(m, 'box') : m)));
+  return changed ? after.with({ party, boxes }) : after;
 };
 
 // ---- PC de objetos ---------------------------------------------------------
