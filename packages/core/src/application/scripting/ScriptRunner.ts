@@ -56,6 +56,8 @@ import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
 import { BattleTowerService, TOWER_PARTNER, type TowerCallResult } from '../frontier/BattleTowerService';
 import { FacilityService, type FacilityCallResult } from '../frontier/FacilityService';
+import { FactoryService, type FactoryCallResult } from '../frontier/FactoryService';
+import type { FrontierMonData } from '../../domain/frontier/Frontier';
 import { streakKey } from '../../domain/frontier/Frontier';
 import { resultsLines, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
 import { MAX_STACK } from '../../domain/items/Inventory';
@@ -128,6 +130,7 @@ export class ScriptRunner {
     this.frontier = new FrontierService(session, repository);
     this.tower = new BattleTowerService(session, repository, random);
     this.facilities = new FacilityService(session, random, this.tower);
+    this.factoryRentals = new FactoryService(session, random, this.tower);
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -309,6 +312,7 @@ export class ScriptRunner {
   readonly frontier: FrontierService;
   readonly tower: BattleTowerService;
   readonly facilities: FacilityService;
+  readonly factoryRentals: FactoryService;
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -394,7 +398,9 @@ export class ScriptRunner {
     if (config.rematch) this.session.player = updateRandomRematches(this.session.requirePlayer(), config.rematch, config.flags.badges, map.id, () => this.random.nextInt(65_536));
     await this.tv.onMapLoaded();
     await this.berries.update();
-    this.session.scriptTemps = {};
+    // ClearTempFieldEventData: al cargar el mapa se borran las VAR_TEMP_*; las especiales (VAR_0x8000…, VAR_RESULT)
+    // siguen como estaban (la sala previa de la Fábrica mira en su ON_WARP el VAR_0x8006 del script que hizo el warp).
+    this.session.scriptTemps = Object.fromEntries(Object.entries(this.session.scriptTemps).filter(([k]) => !/^VAR_TEMP_/.test(k)));
     const scripts = (await this.load()).mapScripts[map.id];
     if (scripts?.onTransition) {
       await this.execute(scripts.onTransition, null, { silent: true });
@@ -821,6 +827,14 @@ export class ScriptRunner {
         }
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
       }
+      case 'factory.call': {
+        // CallBattleFactoryFunction.
+        const frontier = config.frontier;
+        if (!frontier) return run;
+        const engine = await this.engineReady();
+        const out = await this.factoryRentals.call(frontier, run.temps, (key) => this.factoryStyles(frontier, key), async (species) => (await this.repository.getSpecies(SpeciesId(species)).catch(() => null))?.types ?? []);
+        return this.afterFactory(engine, run, frontier, out, silent);
+      }
       case 'palace.call':
       case 'arena.call':
       case 'tent.verdanturf':
@@ -836,7 +850,9 @@ export class ScriptRunner {
           ? await this.tower.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0)
           : action === 'palace.call' || action === 'arena.call'
             ? await (action === 'palace.call' ? this.facilities.palace(frontier, run.temps, itemNumber) : this.facilities.arena(frontier, run.temps, itemNumber))
-            : await this.facilities.tent(frontier, action.replace(/^tent\./, ''), run.temps, itemNumber);
+            : (action === 'tent.slateport' ? await this.factoryRentals.tentCall(frontier, 'slateport', run.temps['VAR_0x8004'] ?? 0) : null)
+              ?? await this.facilities.tent(frontier, action.replace(/^tent\./, ''), run.temps, itemNumber);
+        if ('screen' in out && (out as FactoryCallResult).screen) return this.afterFactory(engine, run, frontier, out as FactoryCallResult, silent);
         if (out.givePrize) {
           // GiveXxxPrize: a la mochila si cabe (VAR_RESULT = TRUE y su nombre en STR_VAR_1).
           const before = this.session.requirePlayer().inventory.quantityOf(out.givePrize as ItemId);
@@ -1827,6 +1843,113 @@ export class ScriptRunner {
     const modes = frontier.modes ?? {};
     const sizes = frontier.partySizes ?? { singles: 3, doubles: 4, multis: 2 };
     return mode === modes['doubles'] ? sizes.doubles : mode === modes['multis'] || mode === modes['linkMultis'] ? sizes.multis : sizes.singles;
+  }
+
+  /** Los estilos (GetMoveBattleStyle) de los cuatro movimientos de una ficha del roster de ahora. */
+  private async factoryStyles(frontier: NonNullable<GameConfig['frontier']>, key: string): Promise<number[]> {
+    const mon = (await this.factoryRentals.roster(frontier))[key];
+    if (!mon) return [];
+    const all = await this.repository.getAllMoves();
+    return FactoryService.stylesOf(frontier, mon.moves.map((id) => {
+      const m = all.get(id as MoveId);
+      const self = (kind: string) => (m?.secondaryEffects ?? []).some((e) => e.kind === kind && (e.params as { self?: boolean } | undefined)?.self === true);
+      return {
+        effect: m?.effect.kind ?? '',
+        accuracy: m?.accuracy ?? 0,
+        recoil: Number((m?.effect.params as { recoilPercentage?: number } | undefined)?.recoilPercentage ?? 0),
+        recharge: self('recharge'),
+        selfStatDrop: self('stat_minus'),
+        status: m?.effect.kind === 'non_volatile_status',
+        explosion: (m?.traits ?? []).includes('explosion'),
+      };
+    }));
+  }
+
+  /** CreateRentalMon / CreateFacilityMon: un Pokémon de alquiler con su ficha, nivel, IV y habilidad. */
+  private async buildRental(mon: FrontierMonData, level: number, iv: number, abilityId?: string): Promise<PokemonData> {
+    const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(mon.speciesId)), this.repository.getAllMoves()]);
+    const player = this.session.requirePlayer();
+    // MOVE_RETURN pasa a MOVE_FRUSTRATION y, con Frustración, amistad 0 (si no, la máxima).
+    const moveIds = mon.moves.map((m) => (m === 'return' ? 'frustration' : m));
+    const created = this.factory.create({
+      species, level, moves, originalTrainer: { name: player.data.name, id: player.data.trainerId ?? 0 },
+      template: {
+        speciesId: species.id, level, ...(mon.heldItemId ? { heldItemId: mon.heldItemId as ItemId } : {}),
+        ...(abilityId ? { abilityId } : {}), nature: mon.nature as never,
+        ivs: { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv }, evs: mon.evs, moves: moveIds as MoveId[],
+      },
+    }, this.random).toJSON();
+    return { ...created, ...(mon.heldItemId ? { heldItemId: mon.heldItemId as ItemId } : {}), friendship: moveIds.includes('frustration') ? 0 : 255 };
+  }
+
+  /** Lo que pide la Fábrica al runner: sus pantallas, crear el equipo o devolver los objetos. */
+  private async afterFactory(engine: ScriptEngine, run: ScriptRun, frontier: NonNullable<GameConfig['frontier']>, out: FactoryCallResult, silent: boolean): Promise<ScriptRun> {
+    const service = this.factoryRentals;
+    const level = service.level(frontier);
+    const roster = await service.roster(frontier);
+    const build = async (r: { readonly key: string; readonly iv: number; readonly abilityId?: string }) => {
+      const mon = roster[r.key];
+      return mon ? this.buildRental(mon, level, r.iv, r.abilityId) : null;
+    };
+    const built = async (list: readonly { readonly key: string; readonly iv: number; readonly abilityId?: string }[]) =>
+      (await Promise.all(list.map(build))).filter((m): m is PokemonData => !!m);
+    if (out.screen === 'select') {
+      // DoBattleFactorySelectScreen: elegir tres de los seis (en orden).
+      const mons = await built(service.rentals());
+      const order = !silent && this.presenter.factorySelect ? await this.presenter.factorySelect(mons) : [0, 1, 2];
+      service.chooseRentals(order, mons);
+      this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+      // CB2_ReturnToFieldContinueScript: el campo vuelve desde negro.
+      if (!silent) await this.ensureVisible();
+      return engine.patch(run, {});
+    }
+    if (out.screen === 'swap') {
+      // DoBattleFactorySwapScreen: VAR_RESULT = TRUE si se queda con los suyos.
+      const rentals = service.rentals();
+      const enemies = await built(rentals.slice(3, 6));
+      const party = this.session.requirePlayer().data.party;
+      const choice = !silent && this.presenter.factorySwap ? await this.presenter.factorySwap(party, enemies) : null;
+      const enemy = choice ? enemies[choice.enemy] : undefined;
+      if (choice && enemy) {
+        service.swap(choice.player, choice.enemy, enemy);
+        this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+      }
+      if (!silent) await this.ensureVisible();
+      return engine.patch(run, { temps: { VAR_RESULT: choice && enemy ? 0 : 1 } });
+    }
+    if (out.buildParty) {
+      // SetPlayerAndOpponentParties: el equipo de alquiler, en blanco (PS, PP y estado).
+      const party = await built(service.rentals().slice(0, 3));
+      this.session.player = this.session.requirePlayer().with({ party });
+      service.setFixedParty(frontier);
+    }
+    if (out.restoreItems) {
+      // RestorePlayerPartyHeldItems.
+      const rentals = service.rentals();
+      const party = this.session.requirePlayer().data.party.map((m, i) => {
+        const item = roster[rentals[i]?.key ?? '']?.heldItemId;
+        return { ...m, heldItemId: (item ?? null) as ItemId };
+      });
+      this.session.player = this.session.requirePlayer().with({ party });
+    }
+    if (out.dynamicWarpHere) {
+      const player = this.session.requirePlayer();
+      this.session.player = player.with({ dynamicWarp: { mapConstant: String(player.mapId), warpId: null, x: player.position.x, y: player.position.y } });
+    }
+    if (out.save && !silent && this.saveGame) {
+      const now = this.session.requirePlayer();
+      const warp = now.data.dynamicWarp;
+      const full = this.frontier.state().savedParty;
+      let saved = full ? now.with({ party: full }) : now;
+      if (warp && warp.x !== null && warp.y !== null) saved = saved.moveTo(warp.mapConstant as MapId, TilePosition.of(warp.x, warp.y), 'up');
+      this.session.player = saved;
+      try {
+        await this.saveGame();
+      } finally {
+        this.session.player = now;
+      }
+    }
+    return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
   }
 
   /**

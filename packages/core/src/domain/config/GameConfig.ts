@@ -454,6 +454,7 @@ export interface GameConfig {
     readonly maxStreak?: number;
     readonly stagesPerChallenge?: number;
     readonly maxLevel50?: number;
+    readonly maxLevelOpen?: number;
     readonly pikeRooms?: number;
     readonly partySizes?: { readonly singles: number; readonly doubles: number; readonly multis: number };
     /** Las flags de los símbolos de plata y oro de cada instalación. */
@@ -506,6 +507,22 @@ export interface GameConfig {
       readonly earlyPrizes: readonly string[];
       readonly latePrizes: readonly string[];
       readonly latePrizeAfter: number;
+    };
+    /** La Fábrica Batalla (battle_factory.c). */
+    readonly factory?: {
+      readonly functions: Readonly<Record<string, number>>;
+      readonly data: Readonly<Record<string, number>>;
+      /** sInitialRentalMonRanges: por desafío, el primer y el último índice de Pokémon (8 del nivel 50 y 8 del abierto). */
+      readonly rentalRanges: readonly (readonly number[])[];
+      /** sFixedIVTable: por desafío, [normal, último combate]. */
+      readonly fixedIvs: readonly (readonly number[])[];
+      readonly styles: readonly string[];
+      /** gBattleMoveEffects.battleFactoryStyle: efecto -> estilo. */
+      readonly effectStyles: Readonly<Record<string, number>>;
+      readonly requiredMoveCounts: readonly number[];
+      /** El orden de los tipos (enum Type, con TYPE_NONE = 0). */
+      readonly types: readonly string[];
+      readonly pastRentalRanks: readonly number[];
     };
     /** Las funciones de cada Carpa (battle_tent.c) y sus premios. */
     readonly tentFunctions?: Readonly<Record<string, { readonly functions: Readonly<Record<string, number>>; readonly rewards: readonly string[] }>>;

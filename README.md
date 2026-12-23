@@ -1176,7 +1176,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 5 (Arena Batalla y Carpa de Fallarbor, en curso):** tres turnos por enfrentamiento, puntos de mente y
   técnica, el juicio con el cuerpo y su ventana, sin cambios; las funciones de la Arena y su Carpa. Partidas
   `23f-battle-arena` y `23g-fallarbor-tent`.
-- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de las tandas 4 y 5, y las tandas 6–10.
+- **Tanda 6 (Fábrica Batalla y Carpa de Slateport):** alquiler y cambio con las pantallas del original, el rival y sus
+  tres, las pistas de tipo y estilo, IV por desafío. Partidas `23h-battle-factory` y `23i-slateport-tent`.
+- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de las tandas 4 y 5, y las tandas 7–10.
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

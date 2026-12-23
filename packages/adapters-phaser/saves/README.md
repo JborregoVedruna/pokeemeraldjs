@@ -97,5 +97,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `23e-verdanturf-tent` | Carpa de Verdanturf, delante de la recepcionista (reglas del Palacio, tres combates). | — |
 | `23f-battle-arena` | Vestíbulo de la Arena Batalla, delante de la recepcionista (modo abierto). | — |
 | `23g-fallarbor-tent` | Carpa de Fallarbor, delante de la recepcionista (reglas de la Arena, tres combates). | — |
+| `23h-battle-factory` | Vestíbulo de la Fábrica Batalla, delante de la recepcionista de individuales. | — |
+| `23i-slateport-tent` | Carpa de Slateport, delante de la recepcionista (alquiler y cambio, tres combates). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

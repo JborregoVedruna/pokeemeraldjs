@@ -4136,6 +4136,7 @@
     "maxStreak": 9999,
     "stagesPerChallenge": 7,
     "maxLevel50": 50,
+    "maxLevelOpen": 100,
     "pikeRooms": 14,
     "partySizes": {
       "singles": 3,
@@ -5621,6 +5622,257 @@
         "choice_band"
       ],
       "latePrizeAfter": 41
+    },
+    "factory": {
+      "functions": {
+        "init": 0,
+        "getData": 1,
+        "setData": 2,
+        "save": 3,
+        "null": 4,
+        "null2": 5,
+        "selectRentMons": 6,
+        "swapRentMons": 7,
+        "setSwapped": 8,
+        "setOpponentMons": 9,
+        "setParties": 10,
+        "setOpponentGfx": 11,
+        "generateOpponentMons": 12,
+        "generateRentalMons": 13,
+        "getOpponentMonType": 14,
+        "getOpponentStyle": 15,
+        "resetHeldItems": 16
+      },
+      "data": {
+        "winStreak": 1,
+        "winStreakActive": 2,
+        "winStreakSwaps": 3
+      },
+      "rentalRanges": [
+        [
+          110,
+          199
+        ],
+        [
+          162,
+          266
+        ],
+        [
+          267,
+          371
+        ],
+        [
+          372,
+          467
+        ],
+        [
+          468,
+          563
+        ],
+        [
+          564,
+          659
+        ],
+        [
+          660,
+          755
+        ],
+        [
+          372,
+          849
+        ],
+        [
+          372,
+          467
+        ],
+        [
+          468,
+          563
+        ],
+        [
+          564,
+          659
+        ],
+        [
+          660,
+          755
+        ],
+        [
+          372,
+          881
+        ],
+        [
+          372,
+          881
+        ],
+        [
+          372,
+          881
+        ],
+        [
+          372,
+          881
+        ]
+      ],
+      "fixedIvs": [
+        [
+          3,
+          6
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          15,
+          18
+        ],
+        [
+          21,
+          31
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          31,
+          31
+        ]
+      ],
+      "styles": [
+        "NONE",
+        "PREPARATION",
+        "SLOW_STEADY",
+        "ENDURANCE",
+        "HIGH_RISK",
+        "WEAKENING",
+        "UNPREDICTABLE",
+        "WEATHER"
+      ],
+      "effectStyles": {
+        "mirror_move": 6,
+        "haze": 3,
+        "bide": 4,
+        "conversion": 1,
+        "restore_hp": 3,
+        "light_screen": 3,
+        "rest": 3,
+        "ohko": 4,
+        "mist": 3,
+        "focus_energy": 1,
+        "confuse": 2,
+        "transform": 6,
+        "reflect": 3,
+        "substitute": 6,
+        "mimic": 6,
+        "metronome": 6,
+        "leech_seed": 2,
+        "disable": 2,
+        "reflect_damage": 4,
+        "encore": 2,
+        "pain_split": 4,
+        "conversion_2": 1,
+        "sketch": 6,
+        "destiny_bond": 4,
+        "flail": 4,
+        "spite": 5,
+        "heal_bell": 3,
+        "mean_look": 2,
+        "curse": 6,
+        "protect": 3,
+        "spikes": 2,
+        "perish_song": 4,
+        "endure": 3,
+        "swagger": 2,
+        "attract": 2,
+        "present": 6,
+        "safeguard": 3,
+        "baton_pass": 3,
+        "morning_sun": 3,
+        "synthesis": 3,
+        "moonlight": 3,
+        "weather": 7,
+        "stat_change_half_hp": 1,
+        "belly_drum": 1,
+        "psych_up": 1,
+        "softboiled": 3,
+        "swallow": 3,
+        "torment": 2,
+        "memento": 4,
+        "facade": 4,
+        "focus_punch": 4,
+        "charge": 1,
+        "taunt": 2,
+        "trick": 6,
+        "role_play": 6,
+        "wish": 3,
+        "assist": 6,
+        "ingrain": 3,
+        "magic_coat": 3,
+        "recycle": 3,
+        "knock_off": 5,
+        "skill_swap": 6,
+        "imprison": 2,
+        "refresh": 3,
+        "grudge": 4,
+        "snatch": 2,
+        "mud_sport": 3,
+        "weather_ball": 7,
+        "water_sport": 3,
+        "camouflage": 6,
+        "growth": 1,
+        "corrosive_gas": 5,
+        "weather_and_switch": 7,
+        "dragon_cheer": 1
+      },
+      "requiredMoveCounts": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "types": [
+        "none",
+        "normal",
+        "fighting",
+        "flying",
+        "poison",
+        "ground",
+        "rock",
+        "bug",
+        "ghost",
+        "steel",
+        "mystery",
+        "fire",
+        "water",
+        "grass",
+        "electric",
+        "psychic",
+        "ice",
+        "dragon",
+        "dark",
+        "fairy",
+        "stellar"
+      ],
+      "pastRentalRanks": [
+        15,
+        22,
+        29,
+        36,
+        43
+      ]
     },
     "tentFunctions": {
       "verdanturf": {
@@ -7144,6 +7396,7 @@
       "TryHideBattleTowerReporter": "tower.hide_reporter",
       "CallBattlePalaceFunction": "palace.call",
       "CallBattleArenaFunction": "arena.call",
+      "CallBattleFactoryFunction": "factory.call",
       "CallVerdanturfTentFunction": "tent.verdanturf",
       "CallFallarborTentFunction": "tent.fallarbor",
       "CallSlateportTentFunction": "tent.slateport",
@@ -7233,9 +7486,7 @@
       "ResetTVShowState",
       "IncrementDailyPickedBerries",
       "IncrementDailyPlantedBerries",
-      "SavePlayerParty",
       "LoadWallyZigzagoon",
-      "LoadPlayerParty",
       "SetSecretBaseOwnerGfxId",
       "InitSecretBaseVars",
       "CheckInteractedWithFriendsDollDecor",

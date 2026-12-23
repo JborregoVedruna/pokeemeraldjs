@@ -1,3 +1,4 @@
+import type { PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
@@ -142,6 +143,16 @@ export class PhaserRenderer implements IRendererPort {
   /** OpenPokeblockCaseOnFeeder: el estuche en modo comedero. */
   choosePokeblock(_pokeblocks?: readonly unknown[], mode: 'feeder' | 'lady' = 'feeder'): Promise<number> {
     return choosePokeblock(this.game, mode);
+  }
+
+  /** DoBattleFactorySelectScreen. */
+  factorySelect(mons: readonly PokemonData[]): Promise<number[]> {
+    return openMenu(this.game, { kind: 'factorySelect', mons });
+  }
+
+  /** DoBattleFactorySwapScreen. */
+  factorySwap(party: readonly PokemonData[], opponent: readonly PokemonData[]): Promise<{ player: number; enemy: number } | null> {
+    return openMenu(this.game, { kind: 'factorySwap', party, enemies: opponent });
   }
 
   /** Elegir la mitad del equipo (combates con pareja). */

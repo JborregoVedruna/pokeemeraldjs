@@ -14,7 +14,7 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // El Frente Batalla, por tandas.
   'FASE 23': [
     // 4) el Palacio y la Carpa de Verdanturf; 5) la Arena y la Carpa de Fallarbor; 6) la Fábrica y la Carpa de Slateport.
-    'CallBattleFactoryFunction',
+
     // 7) el Domo Batalla.
     'CallBattleDomeFunction', 'DoDomeConfetti',
     // 8) la Pirámide Batalla.
@@ -88,6 +88,10 @@ describe('cobertura de los special de los scripts', () => {
   it('los pendientes siguen usándose y no tienen ya acción (si no, hay que quitarlos de la lista)', () => {
     const stale = [...pending].filter((n) => !used.has(n) || handled(n)).sort();
     expect(stale).toEqual([]);
+  });
+
+  it('ningún special con acción está también ignorado (el motor mira antes la lista de ignorados)', () => {
+    expect(sp.ignored.filter((name) => Object.hasOwn(sp.actions, name))).toEqual([]);
   });
 
   it('cada special de la tabla apunta a una acción que existe en el motor', () => {

@@ -373,6 +373,10 @@ export interface IScriptPresenterPort {
    */
   /** `rules`: en el Frente, quién puede entrar (puestos), el mínimo y sin especies ni objetos repetidos. */
   chooseHalfParty(max: number, rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean }): Promise<number[] | null>;
+  /** La pantalla de alquiler de la Fábrica (DoBattleFactorySelectScreen): los tres elegidos de los seis, en orden. */
+  factorySelect?(mons: readonly PokemonData[]): Promise<number[]>;
+  /** La pantalla de cambio de la Fábrica (DoBattleFactorySwapScreen): cuál se da y cuál se toma, o null si no cambia. */
+  factorySwap?(party: readonly PokemonData[], opponent: readonly PokemonData[]): Promise<{ readonly player: number; readonly enemy: number } | null>;
   /** El menú del equipo para elegir un Pokémon (PARTY_ACTION_CHOOSE_MON): su índice o -1. */
   choosePartyMon?(): Promise<number>;
   /** showcontestpainting (contest_painting.c): el cuadro de un ganador; se cierra con A o B. */

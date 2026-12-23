@@ -1,3 +1,4 @@
+import { EMPTY_FRONTIER } from '../src/domain/frontier/Frontier';
 import { TEST_BASE_CONFIG } from './emeraldConfig';
 import { describe, expect, it } from 'vitest';
 import {
@@ -634,15 +635,16 @@ describe('Aplicación', () => {
 // Arreglos de la FASE 23 (tanda 3–4): un script que hace warp + waitstate termina ahí (no sigue en la etiqueta de
 // abajo), el jugador se vuelve visible al llegar a otro mapa y, oculto, sigue oculto al volver de un combate.
 describe('scripts: warp, waitstate y la visibilidad del jugador', () => {
-  const setupWith = (script: { op: string; args: unknown[] }[]) => {
+  const setupWith = (script: { op: string; args: unknown[] }[], extra: { labels?: Record<string, unknown>; mapScripts?: Record<string, unknown> } = {}) => {
     const scriptData = {
       ...data,
       getScripts: async () => ({
         labels: {
           Route101_EventScript_Boy: { kind: 'script', commands: script },
           Test_Movement_Hide: { kind: 'movement', steps: ['set_invisible'] },
+          ...(extra.labels ?? {}),
         },
-        mapScripts: {},
+        mapScripts: extra.mapScripts ?? {},
       }),
     } as IDataRepositoryPort;
     const random = new SeededRandom(7);
@@ -686,6 +688,43 @@ describe('scripts: warp, waitstate y la visibilidad del jugador', () => {
     await talkToBoy(app);
     expect(shown.filter((x) => x.startsWith('visible:player'))).toEqual(['visible:player:false', 'visible:player:true']);
     expect(app.session.playerInvisible).toBe(false);
+  });
+
+  it('el ON_WARP del mapa nuevo ve las VAR_0x800x del script que hizo el warp y mueve objetos (sala previa de la Fábrica)', async () => {
+    const app = setupWith([
+      { op: 'setvar', args: ['VAR_0x8006', 1] },
+      { op: 'warp', args: ['Route101', 10, 18] },
+      { op: 'waitstate', args: [] },
+      { op: 'end', args: [] },
+    ], {
+      labels: {
+        Test_OnWarp: { kind: 'script', commands: [
+          { op: 'setvar', args: ['VAR_TEMP_1', 1] },
+          { op: 'goto_if_ne', args: ['VAR_0x8006', 1, 'Test_End'] },
+          { op: 'setobjectxy', args: [1, 3, 4] },
+          { op: 'end', args: [] },
+        ] },
+        Test_End: { kind: 'script', commands: [{ op: 'end', args: [] }] },
+      },
+      mapScripts: { Route101: { onTransition: null, onLoad: null, onResume: null, onFrame: [], onWarpInto: [{ variable: 'VAR_TEMP_1', value: 0, script: 'Test_OnWarp' }] } },
+    });
+    await newGame(app);
+    await talkToBoy(app);
+    const obj = app.session.objects.get(1);
+    expect(obj && [obj.x, obj.y]).toEqual([3, 4]);
+  });
+
+  it('LoadPlayerParty devuelve el equipo de antes del reto del Frente', async () => {
+    const app = setupWith([
+      { op: 'special', args: ['LoadPlayerParty'] },
+      { op: 'end', args: [] },
+    ]);
+    await newGame(app);
+    const p = app.session.requirePlayer();
+    const full = p.data.party;
+    app.session.player = p.with({ party: full.slice(0, 1), frontier: { ...(p.data.frontier ?? EMPTY_FRONTIER), savedParty: [...full, ...full] } });
+    await talkToBoy(app);
+    expect(app.session.requirePlayer().data.party.length).toBe(full.length * 2);
   });
 
   it('el jugador oculto sigue oculto al volver de un combate', async () => {

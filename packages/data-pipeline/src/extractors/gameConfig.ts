@@ -208,6 +208,7 @@ export const gameConfigExtractor: Extractor = {
         maxStreak: def(bf, 'MAX_STREAK', 9999),
         stagesPerChallenge: def(bf, 'FRONTIER_STAGES_PER_CHALLENGE', 7),
         maxLevel50: def(bf, 'FRONTIER_MAX_LEVEL_50', 50),
+        maxLevelOpen: def(bf, 'FRONTIER_MAX_LEVEL_OPEN', 100),
         pikeRooms: def(source.read('include/constants/battle_pike.h'), 'NUM_PIKE_ROOMS', 14),
         partySizes: { singles: def(glob, 'FRONTIER_PARTY_SIZE', 3), doubles: def(glob, 'FRONTIER_DOUBLES_PARTY_SIZE', 4), multis: def(glob, 'FRONTIER_MULTI_PARTY_SIZE', 2) },
         symbolFlags: facilities.map((_, f): [string, string] => [flagNames[f * 2] ?? '', flagNames[f * 2 + 1] ?? '']),
@@ -284,6 +285,43 @@ export const gameConfigExtractor: Extractor = {
             earlyPrizes: items('sShortStreakPrizeItems'),
             latePrizes: items('sLongStreakPrizeItems'),
             latePrizeAfter: Number(/arenaWinStreaks\[lvlMode\]\s*>\s*(\d+)\)/.exec(ac)?.[1] ?? 41),
+          };
+        })(),
+        // battle_factory.c: funciones, datos, los rangos de Pokémon de alquiler por desafío (sInitialRentalMonRanges,
+        // por índice; los 8 primeros del nivel 50, los otros del abierto), los IV fijos (sFixedIVTable), los estilos de
+        // cada efecto (gBattleMoveEffects.battleFactoryStyle) y cuántos movimientos hacen falta (sRequiredMoveCounts).
+        factory: (() => {
+          const fc = source.read('src/battle_factory.c');
+          const h = source.read('include/constants/battle_factory.h');
+          const mons = source.read('include/constants/battle_frontier_mons.h');
+          const monIndex = new Map([...mons.matchAll(/#define\s+(FRONTIER_MONS?_\w+|NUM_FRONTIER_MONS)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+          const val = (expr: string): number => {
+            const e = expr.trim();
+            const minus = /^(\w+)\s*-\s*(\d+)$/.exec(e);
+            if (minus) return (monIndex.get(minus[1] ?? '') ?? 0) - Number(minus[2]);
+            return monIndex.get(e) ?? Number(e);
+          };
+          const ranges = [...(/sInitialRentalMonRanges\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(fc)?.[1] ?? '').matchAll(/\{\s*([^,}]+),\s*([^}]+)\}/g)].map((m) => [val(m[1] ?? ''), val(m[2] ?? '')]);
+          const ivs = [...(/sFixedIVTable\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(fc)?.[1] ?? '').matchAll(/\{\s*(\d+),\s*(\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])]);
+          const styleNames = [...(/enum\s+FactoryStyle\s*\{([^}]*)\}/.exec(h)?.[1] ?? '').matchAll(/FACTORY_STYLE_(\w+)/g)].map((m) => m[1] ?? '');
+          const effects = source.read('src/data/battle_move_effects.h');
+          const effectStyles: Record<string, number> = {};
+          for (const m of effects.matchAll(/\[EFFECT_(\w+)\]\s*=\s*\{([\s\S]*?)\n    \}/g)) {
+            const st = /^\s*\.battleFactoryStyle\s*=\s*FACTORY_STYLE_(\w+)/m.exec(m[2] ?? '')?.[1];
+            if (st) effectStyles[(m[1] ?? '').toLowerCase()] = styleNames.indexOf(st);
+          }
+          const required = [...(/sRequiredMoveCounts\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(fc)?.[1] ?? '').matchAll(/\[FACTORY_STYLE_(\w+)\s*-\s*1\]\s*=\s*(\d+)/g)].map((m) => Number(m[2]));
+          return {
+            functions: Object.fromEntries([...h.matchAll(/#define\s+BATTLE_FACTORY_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            data: Object.fromEntries([...h.matchAll(/#define\s+FACTORY_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            rentalRanges: ranges,
+            fixedIvs: ivs,
+            styles: styleNames,
+            effectStyles,
+            requiredMoveCounts: required,
+            // enum Type (include/constants/pokemon.h): el orden de los tipos de GetOpponentMostCommonMonType.
+            types: [...(/enum\s+__attribute__\(\(packed\)\)\s+Type\s*\{([^}]*)\}/.exec(source.read('include/constants/pokemon.h'))?.[1] ?? '').matchAll(/TYPE_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase()).filter((t) => t !== 'number_of_mon_types'),
+            pastRentalRanks: [...(/u8 GetNumPastRentalsRank[\s\S]*?\n\}/.exec(fc)?.[0] ?? '').matchAll(/rents\s*<\s*(\d+)/g)].map((m) => Number(m[1])),
           };
         })(),
         tentFunctions: (() => {
@@ -1074,8 +1112,9 @@ export const gameConfigExtractor: Extractor = {
           // WaitWeather: el motor ya espera a que termine el cambio de tiempo en doweather.
           'WaitWeather',
           'ResetTVShowState', 'IncrementDailyPickedBerries', 'IncrementDailyPlantedBerries',
-          // Tutorial de Wally: su equipo se presta y se devuelve (la captura se narra).
-          'SavePlayerParty', 'LoadWallyZigzagoon', 'LoadPlayerParty',
+          // Tutorial de Wally: su equipo se presta y se devuelve (la captura se narra). LoadPlayerParty no se ignora:
+          // en el Frente devuelve el equipo de antes del reto (la Fábrica alquila uno entero).
+          'LoadWallyZigzagoon',
           // Base secreta: el aspecto del dueño (solo bases de otros, que llegan por mezcla de registros) y los
           // contadores del programa de TV de bases de amigos (InitSecretBaseVars).
           'SetSecretBaseOwnerGfxId', 'InitSecretBaseVars',

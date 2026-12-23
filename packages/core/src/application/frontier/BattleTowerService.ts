@@ -46,6 +46,24 @@ export class BattleTowerService {
   private easyChat: Promise<EasyChatData | null> | null = null;
   /** TRAINER_BATTLE_PARAM.opponentA / B: los rivales del combate de ahora (ids de frontier.json). */
   opponents: string[] = [];
+  /**
+   * El equipo ya decidido del rival (gFrontierTempParty de la Fábrica: FillFactoryTrainerParty), con su roster y su IV;
+   * con él, el rival (y el Ás de la Fábrica, FillFactoryBrainParty) lucha con esos y no con los de su lista.
+   */
+  fixedParty: { readonly roster: string; readonly keys: readonly string[]; readonly iv: number } | null = null;
+
+  /** Las plantillas de `fixedParty` al nivel dado. */
+  private async fixedTemplates(level: number): Promise<Trainer['party'] | null> {
+    const fixed = this.fixedParty;
+    const roster = fixed ? (await this.frontierData())?.rosters[fixed.roster] : undefined;
+    if (!fixed || !roster) return null;
+    const iv = fixed.iv;
+    const ivs = { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv };
+    return fixed.keys.map((k) => roster.mons[k]).filter((m): m is FrontierMonData => !!m).map((m) => ({
+      speciesId: m.speciesId as SpeciesId, level, ...(m.heldItemId ? { heldItemId: m.heldItemId as never } : {}),
+      nature: m.nature as Nature, ivs, evs: m.evs, moves: m.moves as MoveId[],
+    }));
+  }
 
   constructor(
     private readonly session: GameSession,
@@ -364,6 +382,8 @@ export class BattleTowerService {
     const lost = strings[brain.lost[Math.min(1, symbol)] ?? ''] ?? null;
     this.lastBrainName = base.name;
     this.lastOpponentSpecies = mons[0]?.speciesId ?? '';
+    const fixed = await this.fixedTemplates(level);
+    if (fixed) return { ...base, party: fixed, aiFlags: FACILITY_AI, baseReward: 0, doubleBattle: false, defeatText: lost };
     return {
       ...base,
       party: mons.map((m) => {
@@ -431,12 +451,13 @@ export class BattleTowerService {
     const mons = pickFrontierMons(tent ? { ...config, highTierIndex: Number.MAX_SAFE_INTEGER } : config, t.monSet, roster.mons, count, level, (n) => this.random.nextInt(Math.max(1, n)));
     if (id === this.opponents[0]) this.lastOpponentSpecies = mons[0]?.speciesId ?? '';
     const ivs = { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv };
+    const fixed = id === this.opponents[0] ? await this.fixedTemplates(level) : null;
     return {
       id: TrainerId(t.id),
       trainerClass: t.trainerClass,
       name: t.name,
       gender: t.gender,
-      party: mons.map((m) => ({
+      party: fixed ?? mons.map((m) => ({
         speciesId: m.speciesId as SpeciesId,
         level,
         ...(m.heldItemId ? { heldItemId: m.heldItemId as never } : {}),
