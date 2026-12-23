@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { rawText, text as tr, type PokemonData, type StorageController, type StorageSpot } from '@pokejs/core';
+import { Storage, rawText, text as tr, type PokemonData, type StorageController, type StorageSpot } from '@pokejs/core';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { ScrollArrow } from '../gba/ScrollArrow';
 import { chooseItemToGive } from './BagScreen';
+import { runFrames } from './frameScreen';
 import { runGbaMenu, runYesNo } from './GbaMenu';
 import { loadIcons } from './PartyScreen';
 import { loadMarkings, markingsTexture, runMarkingsMenu } from './markings';
@@ -62,7 +63,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/storage.json'));
     for (const name of IMAGES) if (!scene.textures.exists(IMG(name))) scene.load.image(IMG(name), ctx.asset(`storage/${name}.png`));
     loadMarkings(ctx, 'storage');
-    if (!scene.textures.exists(IMG('hand_cursor'))) scene.load.spritesheet(IMG('hand_cursor'), ctx.asset('storage/hand_cursor.png'), { frameWidth: 32, frameHeight: 32 });
+    for (const name of ['hand_cursor', 'hand_cursor_auto']) if (!scene.textures.exists(IMG(name))) scene.load.spritesheet(IMG(name), ctx.asset(`storage/${name}.png`), { frameWidth: 32, frameHeight: 32 });
     for (let w = 0; w < 16; w++) if (!scene.textures.exists(IMG(`wallpaper_${w}`))) scene.load.image(IMG(`wallpaper_${w}`), ctx.asset(`storage/wallpaper_${w}.png`));
   });
   const arrowTex = scene.textures.get(IMG('arrow'));
@@ -180,8 +181,8 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     destroyAll(messageObjects);
     messageObjects = [];
     if (!text) return;
-    messageObjects.push(new GbaWindow(scene, { left: 11, top: 17, width: 18, height: 2 }, { depth: D + 20 }));
-    messageObjects.push(new GbaText(scene, 11 * 8, 17 * 8 + 1, text, { colors: colors.message }).setDepth(D + 21).setScrollFactor(0));
+    messageObjects.push(new GbaWindow(scene, { left: 11, top: 17, width: 18, height: 2 }, { depth: D + 32 }));
+    messageObjects.push(new GbaText(scene, 11 * 8, 17 * 8 + 1, text, { colors: colors.message }).setDepth(D + 33).setScrollFactor(0));
   };
   /** Mensaje que espera A o B. */
   const tell = async (text: string): Promise<void> => {
@@ -210,11 +211,18 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
 
   // ------------------------------------------------------------------ mano
   const hand = scene.add.sprite(0, 0, IMG('hand_cursor'), 0).setDepth(D + 30).setScrollFactor(0);
-  const shadow = scene.add.image(0, 0, IMG('hand_cursor_shadow')).setDepth(D + 29).setScrollFactor(0);
+  const shadow = scene.add.image(0, 0, IMG('hand_cursor_shadow')).setDepth(D + 4.5).setScrollFactor(0);
   let heldIcon: Phaser.GameObjects.Sprite | null = null;
-  fixed.push(hand, shadow, { destroy: () => heldIcon?.destroy() });
+  fixed.push(hand, shadow, { destroy: () => [heldIcon, ...areaIcons].forEach((o) => o?.destroy()) });
   let bounce = 0;
-  const bouncer = scene.time.addEvent({ delay: 500, loop: true, callback: () => hand.setFrame(c.holding() ? 3 : (bounce = 1 - bounce)) });
+  const bouncer = scene.time.addEvent({ delay: 500, loop: true, callback: () => hand.setFrame(selecting ? 2 : c.holding() || c.heldArea() ? 3 : (bounce = 1 - bounce)) });
+  /** SELECT: con la mano amarilla, A hace directamente lo primero del menú y, en la caja, se cogen varios (ToggleCursorAutoAction). */
+  let auto = false;
+  /** Se están eligiendo varios, con A pulsado. */
+  let selecting = false;
+  /** Los que se llevan entre todos y sus iconos, que van con la mano. */
+  let area: Storage.BoxArea | null = null;
+  let areaIcons: Phaser.GameObjects.GameObject[] = [];
   fixed.push({ destroy: () => bouncer.remove(false) });
   let cursor: Cursor = c.mode === 'deposit' ? { area: 'party', index: 0 } : { area: 'box', index: 0 };
   const monAtCursor = (): PokemonData | null => {
@@ -232,6 +240,13 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     heldIcon = null;
     const held = c.holding();
     if (held) heldIcon = iconOf(held, x, y + 4, D + 31);
+    areaIcons.forEach((o) => o.destroy());
+    const group = c.heldArea();
+    areaIcons = area && group ? Storage.areaSlots(area).flatMap((slot, i) => {
+      const mon = group[i];
+      const at = cursorXY({ area: 'box', index: slot });
+      return (mon && iconOf(mon, at.x, at.y + 4, D + 28)) || [];
+    }) : [];
     void display(held ?? monAtCursor());
   };
 
@@ -345,14 +360,14 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
   };
 
   /** MARCAR (Task_ShowMarkMenu). */
-  const mark = async (spot: StorageSpot, mon: PokemonData): Promise<void> => {
+  const mark = async (spot: StorageSpot | 'held', mon: PokemonData): Promise<void> => {
     message(tr('storage.mark_poke'));
     c.mark(spot, await runMarkingsMenu(ctx, 0xb0, 0x10, D + 40, mon.markings ?? 0));
     message('');
   };
 
-  /** Menú del Pokémon marcado según lo que se está haciendo (SetMenuTexts_Mon). */
-  const monMenu = async (mon: PokemonData): Promise<boolean> => {
+  /** Menú del Pokémon marcado según lo que se está haciendo (SetMenuTexts_Mon); `direct`, lo primero sin preguntar. */
+  const monMenu = async (mon: PokemonData, direct = false): Promise<boolean> => {
     const spot = spotOf();
     if (!spot) return false;
     const name = monName(ctx.catalog, mon);
@@ -360,7 +375,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
       // OPTION_SELECT_MON: ELEGIR (si vale para el script), DATOS, MARCAR y CANCELAR; no se puede liberar.
       const canSelect = c.selectable?.(mon) ?? true;
       const labels = [...(canSelect ? [tr('storage.select')] : []), tr('gText_Summary'), tr('storage.mark'), tr('gText_Cancel2')];
-      const pick = await menu(labels, selectedText(name));
+      const pick = direct ? 0 : await menu(labels, selectedText(name));
       if (canSelect && pick === 0) {
         c.select?.(spot);
         return true;
@@ -373,7 +388,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     if (c.mode === 'items') {
       const held = mon.heldItemId ? ctx.catalog.items.get(mon.heldItemId as never)?.name ?? mon.heldItemId : null;
       const labels = held ? [tr('storage.bag'), tr('storage.info'), tr('gText_Cancel2')] : [tr('pokemon_storage_system.gPCText_Give'), tr('gText_Cancel2')];
-      const pick = await menu(labels, selectedText(held ?? name));
+      const pick = direct ? 0 : await menu(labels, selectedText(held ?? name));
       if (held && pick === 0) {
         if (!(await ask(tr('storage.put_in_bag')))) return false;
         await show((await c.takeItem(spot)).messages);
@@ -392,7 +407,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     const quick = c.mode === 'move' ? (spot.area === 'box' ? 'withdraw' : 'store') : null;
     const actions = [c.mode === 'withdraw' ? 'withdraw' : c.mode === 'deposit' ? 'store' : 'move', 'summary', ...(quick ? [quick] : []), 'mark', 'release'] as const;
     const labels = [first, tr('gText_Summary'), ...(quick ? [tr(`storage.${quick}`)] : []), tr('storage.mark'), tr('storage.release'), tr('gText_Cancel2')];
-    const action = actions[await menu(labels, selectedText(name))];
+    const action = actions[direct ? 0 : await menu(labels, selectedText(name))];
     if (action === 'withdraw' || action === 'store' || action === 'move') {
       if (action === 'withdraw' && spot.area === 'box') {
         const r = await c.withdraw(spot.box, spot.index);
@@ -429,6 +444,113 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     return false;
   };
 
+  /** El menú con un Pokémon en la mano: DEJAR o CAMBIAR, DATOS, SACAR o DEJAR en otra caja, MARCAR y LIBERAR. */
+  const heldMenu = async (held: PokemonData): Promise<void> => {
+    if (!spotOf()) return;
+    const quick = cursor.area === 'box' ? 'withdraw' : 'store';
+    const actions = ['put', 'summary', quick, 'mark', 'release'] as const;
+    const labels = [tr(monAtCursor() ? 'storage.shift' : 'storage.place'), tr('gText_Summary'), tr(`storage.${quick}`), tr('storage.mark'), tr('storage.release'), tr('gText_Cancel2')];
+    const action = actions[await menu(labels, selectedText(monName(ctx.catalog, held)))];
+    if (action === 'put') await dropHeld();
+    else if (action === 'summary') await covered(() => runSummary(ctx, [held], 0));
+    else if (action === 'mark') await mark('held', held);
+    else if (action === 'withdraw') {
+      const r = await c.place({ area: 'party', index: c.party().length });
+      if (!r.ok) await show(r.messages);
+      else {
+        redraw();
+        await showParty(true);
+        await new Promise((resolve) => scene.time.delayedCall(400, resolve));
+        await showParty(false);
+      }
+    } else if (action === 'store') {
+      const box = await chooseBox(tr('storage.deposit_in_which_box'));
+      if (box < 0) return;
+      const free = c.boxMons(box).findIndex((m) => !m);
+      const r = free < 0 ? { ok: false, messages: [tr('pc.box_full')] } : await c.place({ area: 'box', box, index: free });
+      if (!r.ok) await show(r.messages);
+    } else if (action === 'release') {
+      if (!(await ask(tr('pc.release_poke')))) return;
+      const r = await c.release('held');
+      redraw();
+      await show(r.messages);
+    }
+    redraw();
+  };
+
+  /**
+   * Con la mano amarilla en la caja: mientras se tiene A se estira el rectángulo y, al soltar, se cogen todos
+   * (InBoxInput_SelectingMultiple). Con uno solo, se coge como siempre.
+   */
+  const selectArea = async (): Promise<void> => {
+    if (cursor.area !== 'box') return;
+    const from = cursor.index;
+    let to = from;
+    let glow: Phaser.GameObjects.Sprite[] = [];
+    const paint = (): void => {
+      glow.forEach((g) => g.destroy());
+      const mons = c.boxMons(c.current());
+      glow = Storage.areaSlots(Storage.areaBetween(from, to)).flatMap((slot) => {
+        const mon = mons[slot];
+        const at = cursorXY({ area: 'box', index: slot });
+        return (mon && iconOf(mon, at.x, at.y + 12, D + 6)?.setTintFill(0xffffff).setAlpha(0.5)) || [];
+      });
+    };
+    selecting = true;
+    hand.setFrame(2);
+    paint();
+    await runFrames(ctx, (b) => {
+      if (!b.held('a')) return true;
+      const step = (['up', 'down', 'left', 'right'] as const).find((d) => b.repeat(d));
+      if (!step) return undefined;
+      const next = Storage.moveArea({ column: to % COLUMNS, row: Math.floor(to / COLUMNS), columns: 1, rows: 1 }, step);
+      if (!next) {
+        ctx.audio?.playSound('se_failure');
+        return undefined;
+      }
+      to = next.row * COLUMNS + next.column;
+      ctx.sound('select');
+      cursor = { area: 'box', index: to };
+      placeHand();
+      paint();
+      return undefined;
+    });
+    selecting = false;
+    glow.forEach((g) => g.destroy());
+    if (to === from) {
+      const spot = spotOf();
+      if (spot) await c.pickUp(spot);
+    } else {
+      area = Storage.areaBetween(from, to);
+      c.grabArea(area);
+      hand.setFrame(3);
+    }
+    redraw();
+  };
+  /** Llevando varios (InBoxInput_MovingMultiple): en los lados se pasa de caja, y A los deja si caben. */
+  const moveGroup = (b: string): void => {
+    if (!area || cursor.area !== 'box') return;
+    if (b === 'l' || b === 'r') return changeBox(b === 'l' ? -1 : 1);
+    if (b === 'up' || b === 'down' || b === 'left' || b === 'right') {
+      const next = Storage.moveArea(area, b);
+      if (next) {
+        cursor = { area: 'box', index: cursor.index + (next.row - area.row) * COLUMNS + next.column - area.column };
+        area = next;
+        ctx.sound('select');
+        placeHand();
+        return;
+      }
+      if (b === 'left' || b === 'right') return changeBox(b === 'left' ? -1 : 1);
+    }
+    if (b === 'a' && c.placeArea(area)) {
+      area = null;
+      ctx.sound('select');
+      redraw();
+      return;
+    }
+    if (b !== 'start' && b !== 'select') ctx.audio?.playSound('se_failure');
+  };
+
   /** A con un Pokémon en la mano: dejarlo o cambiarlo (PLACE / SHIFT). */
   const dropHeld = async (): Promise<void> => {
     const spot = spotOf();
@@ -454,6 +576,21 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
   try {
     for (;;) {
       const b = await ctx.input.next();
+      if (area) {
+        moveGroup(b);
+        continue;
+      }
+      if (b === 'select') {
+        auto = !auto;
+        hand.setTexture(IMG(auto ? 'hand_cursor_auto' : 'hand_cursor'), hand.frame.name);
+        continue;
+      }
+      if (b === 'start' && cursor.area === 'box') {
+        cursor = { area: 'title' };
+        ctx.sound('select');
+        placeHand();
+        continue;
+      }
       if (b === 'l' || b === 'r') {
         if (cursor.area === 'box' || cursor.area === 'title') changeBox(b === 'l' ? -1 : 1);
         continue;
@@ -508,13 +645,19 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
         placeHand();
         continue;
       }
-      if (c.holding()) {
-        await dropHeld();
+      const held = c.holding();
+      if (held) {
+        if (auto) await dropHeld();
+        else await heldMenu(held);
         continue;
       }
       const mon = monAtCursor();
       if (!mon) continue;
-      if (await monMenu(mon)) return;
+      if (auto && c.mode === 'move' && cursor.area === 'box') {
+        await selectArea();
+        continue;
+      }
+      if (await monMenu(mon, auto)) return;
       placeHand();
     }
   } finally {

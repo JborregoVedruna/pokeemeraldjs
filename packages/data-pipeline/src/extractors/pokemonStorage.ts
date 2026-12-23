@@ -118,7 +118,8 @@ export const pokemonStorageExtractor: Extractor = {
     const popup = loadPalette(file('box_selection_popup.pal'));
     save('box_selection_center.png', spriteRgba(file('box_selection_popup_center.png'), popup));
     save('box_selection_sides.png', spriteRgba(file('box_selection_popup_sides.png'), popup));
-    void misc1;
+    // La mano amarilla: la de actuar sin menú (SELECT).
+    save('hand_cursor_auto.png', spriteRgba(file('hand_cursor.png'), misc1));
 
     // Fondos de caja: tiles = frame (con -num_tiles) + bg; paleta 1 del tilemap = la del marco, 2 = la del fondo.
     const rules = readFileSync(join(root, 'graphics_file_rules.mk'), 'utf8');

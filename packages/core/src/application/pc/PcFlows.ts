@@ -13,6 +13,7 @@ import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
+import { ok } from '../../shared/Result';
 import type { IScriptPresenterPort, ListRow, StorageController, StorageMode, StorageResult, StorageSpot } from '../ports/driven/IScriptPresenterPort';
 
 interface PcDeps {
@@ -153,6 +154,7 @@ export class PokemonStorageFlow extends PcFlow {
   /** Lo que la pantalla de las cajas puede hacer, con las reglas de PokemonStorage. */
   private controller(mode: StorageMode): StorageController {
     let held: { mon: PokemonData; from: StorageSpot } | null = null;
+    let group: readonly (PokemonData | null)[] | null = null;
     const rules = this.deps.wallpapers;
     const done = (messages: string[] = []): StorageResult => ({ ok: true, messages });
     const fail = (message: string): StorageResult => ({ ok: false, messages: [message] });
@@ -200,25 +202,42 @@ export class PokemonStorageFlow extends PcFlow {
         held = result.value.swapped ? { mon: result.value.swapped, from: spot } : null;
         return done();
       },
+      grabArea: (area) => {
+        const taken = Storage.takeArea(this.player, Storage.currentBox(this.player), area);
+        this.commit(taken.player);
+        group = taken.mons;
+      },
+      heldArea: () => group,
+      placeArea: (area) => {
+        const placed = group ? Storage.putArea(this.player, Storage.currentBox(this.player), area, group) : null;
+        if (!placed?.ok) return false;
+        this.commit(placed.value);
+        group = null;
+        return true;
+      },
       release: async (spot) => {
-        const mon = Storage.monAt(this.player, spot);
+        const mon = spot === 'held' ? held?.mon : Storage.monAt(this.player, spot);
         if (!mon) return fail('');
         if (mon.isEgg) return fail(t('storage.cant_release_egg'));
         if (fusionRole(mon.speciesId, this.deps.fusions ?? []) === 'fused') return fail(t('storage.cant_release_fused'));
-        const taken = Storage.takeMon(this.player, spot);
+        const taken = spot === 'held' ? ok({ player: this.player, mon }) : Storage.takeMon(this.player, spot);
         if (!taken.ok) return fail(errorOf(taken.error.code));
+        if (spot === 'held') held = null;
         // OW_PC_RELEASE_ITEM = GEN_LATEST (Gen 8+): el objeto que llevaba vuelve a la mochila.
         let after = taken.value.player;
-        const held = mon.heldItemId ? await this.item(mon.heldItemId) : null;
-        if (held) {
-          const back = after.inventory.add(held.pocket, held.id, 1);
+        const carried = mon.heldItemId ? await this.item(mon.heldItemId) : null;
+        if (carried) {
+          const back = after.inventory.add(carried.pocket, carried.id, 1);
           if (back.ok) after = after.withInventory(back.value);
         }
         this.commit(after);
         const name = await this.nameOf(mon);
         return done([t('pc.was_released', { name }), t('pc.bye_bye', { name })]);
       },
-      mark: (spot, markings) => this.commit(Storage.setMarkingsAt(this.player, spot, markings)),
+      mark: (spot, markings) => {
+        if (spot !== 'held') this.commit(Storage.setMarkingsAt(this.player, spot, markings));
+        else if (held) held = { ...held, mon: { ...held.mon, markings } };
+      },
       takeItem: async (spot) => {
         const mon = Storage.monAt(this.player, spot);
         const item = mon?.heldItemId ? await this.item(mon.heldItemId) : null;

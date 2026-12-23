@@ -167,6 +167,52 @@ export const putMon = (player: PlayerState, mon: PokemonData, loc: StorageLoc): 
   return ok({ player: setSlot(player, loc.box, loc.index, boxed(mon)), swapped: current });
 };
 
+// ---- Mover varios a la vez (mano amarilla) --------------------------------------
+
+/** Un rectángulo de huecos de una caja. */
+export interface BoxArea {
+  readonly column: number;
+  readonly row: number;
+  readonly columns: number;
+  readonly rows: number;
+}
+export const BOX_COLUMNS = 6;
+export const BOX_ROWS = BOX_SIZE / BOX_COLUMNS;
+
+/** El rectángulo entre dos huecos de una caja. */
+export const areaBetween = (from: number, to: number): BoxArea => {
+  const [c1, c2, r1, r2] = [from % BOX_COLUMNS, to % BOX_COLUMNS, Math.floor(from / BOX_COLUMNS), Math.floor(to / BOX_COLUMNS)];
+  return { column: Math.min(c1, c2), row: Math.min(r1, r2), columns: Math.abs(c1 - c2) + 1, rows: Math.abs(r1 - r2) + 1 };
+};
+/** Sus huecos, de izquierda a derecha y de arriba abajo. */
+export const areaSlots = (area: BoxArea): number[] =>
+  Array.from({ length: area.columns * area.rows }, (_, i) => (area.row + Math.floor(i / area.columns)) * BOX_COLUMNS + area.column + (i % area.columns));
+/** El mismo rectángulo un paso más allá; null si se sale de la caja (MultiMove_TryMoveGroup). */
+export const moveArea = (area: BoxArea, direction: 'up' | 'down' | 'left' | 'right'): BoxArea | null => {
+  const column = area.column + (direction === 'left' ? -1 : direction === 'right' ? 1 : 0);
+  const row = area.row + (direction === 'up' ? -1 : direction === 'down' ? 1 : 0);
+  return column < 0 || row < 0 || column + area.columns > BOX_COLUMNS || row + area.rows > BOX_ROWS ? null : { ...area, column, row };
+};
+
+/** Coge los de un rectángulo: sus huecos (con los vacíos) quedan libres. */
+export const takeArea = (player: PlayerState, box: number, area: BoxArea): { readonly player: PlayerState; readonly mons: readonly (PokemonData | null)[] } => {
+  const slots = [...boxSlots(player, box)];
+  const mons = areaSlots(area).map((i) => slots[i] ?? null);
+  for (const i of areaSlots(area)) slots[i] = null;
+  return { player: replaceBox(player, box, slots), mons };
+};
+/** Los deja en otro rectángulo igual: ninguno puede caer sobre otro Pokémon (MultiMove_CanPlaceSelection). */
+export const putArea = (player: PlayerState, box: number, area: BoxArea, mons: readonly (PokemonData | null)[]): Result<PlayerState> => {
+  const slots = [...boxSlots(player, box)];
+  for (const [k, i] of areaSlots(area).entries()) {
+    const mon = mons[k];
+    if (!mon) continue;
+    if (slots[i]) return err(domainError('storage.occupied', 'Ahí ya hay un Pokémon'));
+    slots[i] = boxed(mon);
+  }
+  return ok(replaceBox(player, box, slots));
+};
+
 /** Dónde está un Pokémon (equipo o cajas) por su uid. */
 export const findMon = (player: PlayerState, uid: string): StorageLoc | null => {
   const index = player.data.party.findIndex((m) => m.uid === uid);

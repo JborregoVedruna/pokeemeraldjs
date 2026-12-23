@@ -41,6 +41,24 @@ describe('Storage (PC de almacenamiento)', () => {
     expect(released.ok && Storage.boxContents(released.value, 0).length).toBe(0);
   });
 
+  it('mover varios a la vez: el rectángulo se coge con sus huecos y no cae sobre otros', () => {
+    const [a, b, c] = party(3);
+    const player = Storage.replaceBox(makePlayer({ x: 0, y: 0 }, 'down', party(1)), 0, [a!, null, null, null, null, null, null, b!, c!]);
+    const area = Storage.areaBetween(7, 0);
+    expect(area).toEqual({ column: 0, row: 0, columns: 2, rows: 2 });
+    const taken = Storage.takeArea(player, 0, area);
+    expect(taken.mons.map((m) => m?.level ?? null)).toEqual([5, null, null, 6]);
+    expect(Storage.boxContents(taken.player, 0).map((m) => m.level)).toEqual([7]);
+    // El de abajo a la derecha caería en el hueco 8, que está ocupado.
+    const right = Storage.moveArea(area, 'right')!;
+    expect(Storage.putArea(taken.player, 0, right, taken.mons).ok).toBe(false);
+    const further = Storage.moveArea(right, 'right')!;
+    const placed = Storage.putArea(taken.player, 0, further, taken.mons);
+    expect(placed.ok && [2, 8, 9].map((i) => Storage.monAtSlot(placed.value, 0, i)?.level)).toEqual([5, 7, 6]);
+    expect(Storage.moveArea(area, 'up')).toBeNull();
+    expect(Storage.moveArea({ column: 4, row: 3, columns: 2, rows: 2 }, 'down')).toBeNull();
+  });
+
   it('mover con la mano: coger, dejar en un hueco vacío y cambiar con otro', () => {
     const player = makePlayer({ x: 0, y: 0 }, 'down', party(2));
     const taken = Storage.takeMon(player, { area: 'party', index: 1 });

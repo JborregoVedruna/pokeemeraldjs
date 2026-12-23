@@ -172,6 +172,29 @@ describe('Pokémon y objetos', () => {
     expect(player(game).money).toBeLessThan(saved.money);
   });
 
+  it('en el PC, marcar y liberar al que lleva la mano, y mover varios', async () => {
+    let asked = 0;
+    const game = await startGame('04c-rustboro-pc', {
+      runPokemonStorage: async (pc) => {
+        if (asked++ > 0) return;
+        const mons = (): (string | null)[] => pc.boxMons(0).map((m) => (m ? String(m.speciesId) : null));
+        const [first, second] = mons();
+        const area = { column: 0, row: 0, columns: 2, rows: 1 };
+        pc.grabArea(area);
+        expect(mons().slice(0, 2)).toEqual([null, null]);
+        expect(pc.placeArea({ ...area, row: 4 })).toBe(true);
+        expect([mons()[24], mons()[25], pc.heldArea()]).toEqual([first, second, null]);
+        await pc.pickUp({ area: 'box', box: 0, index: 24 });
+        pc.mark('held', 3);
+        expect(pc.holding()?.markings).toBe(3);
+        expect((await pc.release('held')).ok).toBe(true);
+        expect([mons()[24], pc.holding()]).toEqual([null, null]);
+      },
+    });
+    await talk(game);
+    expect(asked).toBeGreaterThan(0);
+  });
+
   it('las marcas y el zoom del POKéNAV se guardan', async () => {
     const game = await startGame('26j-pokenav');
     const [best] = game.app.pokenav.searchCondition('cool');

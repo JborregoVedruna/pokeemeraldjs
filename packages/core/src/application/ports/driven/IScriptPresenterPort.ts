@@ -4,6 +4,7 @@ import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
+import type { BoxArea } from '../../../domain/storage/PokemonStorage';
 
 /** Un participante del cuadro del Domo, ya con sus textos. */
 export interface DomeTreeTrainer {
@@ -211,9 +212,14 @@ export interface StorageController {
   store(partyIndex: number, box: number): Promise<StorageResult>;
   pickUp(spot: StorageSpot): Promise<StorageResult>;
   place(spot: StorageSpot): Promise<StorageResult>;
-  release(spot: StorageSpot): Promise<StorageResult>;
+  /** `held`: el que lleva la mano. */
+  release(spot: StorageSpot | 'held'): Promise<StorageResult>;
   /** MARCAR: las marcas del Pokémon. */
-  mark(spot: StorageSpot, markings: number): void;
+  mark(spot: StorageSpot | 'held', markings: number): void;
+  /** Mover varios a la vez: coger los de un rectángulo de la caja actual, los que se llevan y dejarlos en otro. */
+  grabArea(area: BoxArea): void;
+  heldArea(): readonly (PokemonData | null)[] | null;
+  placeArea(area: BoxArea): boolean;
   takeItem(spot: StorageSpot): Promise<StorageResult>;
   giveItem(spot: StorageSpot, itemId: string): Promise<StorageResult>;
   /** Temas de fondos (nombres) y sus fondos; el último puede ser el de los amigos. */
