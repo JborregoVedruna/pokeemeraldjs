@@ -31,6 +31,7 @@ import { pokedexScreenExtractor } from './pokedexScreen';
 import { shopExtractor } from './shop';
 import { battleInterfaceExtractor } from './battleInterface';
 import { factoryScreenExtractor } from './factoryScreen';
+import { domeScreenExtractor } from './domeScreen';
 import { mapPopupExtractor } from './mapPopup';
 import { fieldEmotesExtractor } from './fieldEmotes';
 import { hallOfFameExtractor } from './hallOfFame';
@@ -74,6 +75,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   shopExtractor,
   battleInterfaceExtractor,
   factoryScreenExtractor,
+  domeScreenExtractor,
   mapPopupExtractor,
   fieldEmotesExtractor,
   hallOfFameExtractor,

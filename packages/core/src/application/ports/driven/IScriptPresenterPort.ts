@@ -3,6 +3,49 @@ import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
+
+/** Un participante del cuadro del Domo, ya con sus textos. */
+export interface DomeTreeTrainer {
+  readonly name: string;
+  /** Clase y nombre (la cabecera de su ficha). */
+  readonly title: string;
+  readonly sprite: string | null;
+  readonly species: readonly string[];
+  readonly player: boolean;
+  /** Si su nombre sale en gris (eliminado antes de la ronda que enseña el cuadro). */
+  readonly out: boolean;
+  /** Claves de strings-en.json: potencial, estilo y estadísticas. */
+  readonly potential: string;
+  readonly style: string;
+  readonly stats: string;
+}
+
+/** Un combate del cuadro: su título, quién ganó (clave y variables) y los dos participantes. */
+export interface DomeTreeMatch {
+  readonly title: string;
+  readonly result: string;
+  readonly vars: Readonly<Record<string, string>>;
+  readonly trainers: readonly number[];
+}
+
+/** Todo lo que dibuja la pantalla del cuadro del Domo. */
+export interface DomeTreeView {
+  readonly mode: 'opponent' | 'tree' | 'previous' | 'static';
+  readonly trainers: readonly DomeTreeTrainer[];
+  readonly matches: readonly DomeTreeMatch[];
+  /** Las casillas encendidas de las líneas de avance: [x, y, entrada del tilemap]. */
+  readonly lines: readonly (readonly number[])[];
+  readonly namePositions: readonly (readonly number[])[];
+  readonly pokeballCoords: readonly (readonly number[])[];
+  /** El participante de la ficha que se abre en `opponent`. */
+  readonly opponent: number;
+  /**
+   * Solo en `static` (Task_HandleStaticTourneyTreeInput), tras el fundido: los nombres que pasan a gris (eliminados en la
+   * ronda que acaba de terminar) y las líneas que se encienden (las de los que siguen).
+   */
+  readonly revealOut?: readonly number[];
+  readonly revealLines?: readonly (readonly number[])[];
+}
 import type { FallingSprite } from '../../../domain/scripting/ScriptEngine';
 import type { MoveLearnDialog } from '../../pokemon/MoveLearnFlow';
 import type { FishingPlan, FishingResult } from '../../../domain/world/Fishing';
@@ -373,6 +416,13 @@ export interface IScriptPresenterPort {
    */
   /** `rules`: en el Frente, quién puede entrar (puestos), el mínimo y sin especies ni objetos repetidos. */
   chooseHalfParty(max: number, rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean }): Promise<number[] | null>;
+  /**
+   * El cuadro del torneo del Domo (CB2_TourneyTree): en `opponent`, solo la ficha del próximo rival; en `tree`/`previous`,
+   * el cuadro con su cursor (fichas de participantes y de combates); en `static`, el cuadro sin cursor (A o B para salir).
+   */
+  showDomeTree?(view: DomeTreeView): Promise<void>;
+  /** DoDomeConfetti: el confeti de campeón en la sala del Domo (no espera a que acabe). */
+  playDomeConfetti?(): Promise<void>;
   /** La pantalla de alquiler de la Fábrica (DoBattleFactorySelectScreen): los tres elegidos de los seis, en orden. */
   factorySelect?(mons: readonly PokemonData[]): Promise<number[]>;
   /** La pantalla de cambio de la Fábrica (DoBattleFactorySwapScreen): cuál se da y cuál se toma, o null si no cambia. */

@@ -35,7 +35,7 @@ import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
 import type { MovementStep } from '../../domain/scripting/Movement';
-import { PC_MON_CHOSEN, ScriptEngine, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
+import { PC_MON_CHOSEN, ScriptEngine, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { AmbientCries } from '../world/AmbientCries';
@@ -57,6 +57,12 @@ import { FrontierService } from '../frontier/FrontierService';
 import { BattleTowerService, TOWER_PARTNER, type TowerCallResult } from '../frontier/BattleTowerService';
 import { FacilityService, type FacilityCallResult } from '../frontier/FacilityService';
 import { FactoryService, type FactoryCallResult } from '../frontier/FactoryService';
+import { DomeService, type DomeCallResult } from '../frontier/DomeService';
+import { battleStyle, matchResult, matchTrainers, partyMovePoints, statsText, type DomeEnv, type DomeMoveInfo } from '../../domain/frontier/Dome';
+import type { DomeTreeTrainer, DomeTreeMatch, DomeTreeView } from '../ports/driven/IScriptPresenterPort';
+import { natureEffect } from '../../domain/pokemon/Nature';
+import { brainStatus, brainSymbol, currentStreak } from '../../domain/frontier/Frontier';
+import { calculateStats } from '../../domain/mechanics/StatCalculator';
 import type { FrontierMonData } from '../../domain/frontier/Frontier';
 import { streakKey } from '../../domain/frontier/Frontier';
 import { resultsLines, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
@@ -65,7 +71,7 @@ import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type Fishin
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { FieldEffect } from '../../domain/scripting/ScriptEngine';
-import type { MapId } from '../../domain/world/WorldMap';
+import type { MapId, MapObjectEvent } from '../../domain/world/WorldMap';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -131,6 +137,7 @@ export class ScriptRunner {
     this.tower = new BattleTowerService(session, repository, random);
     this.facilities = new FacilityService(session, random, this.tower);
     this.factoryRentals = new FactoryService(session, random, this.tower);
+    this.dome = new DomeService(session, random, this.tower);
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -313,6 +320,7 @@ export class ScriptRunner {
   readonly tower: BattleTowerService;
   readonly facilities: FacilityService;
   readonly factoryRentals: FactoryService;
+  readonly dome: DomeService;
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -827,6 +835,54 @@ export class ScriptRunner {
         }
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
       }
+      case 'dome.confetti':
+        // DoDomeConfetti: el confeti cae mientras el script sigue (VAR_0x8004 = 180 fotogramas).
+        if (!silent) void this.presenter.playDomeConfetti?.();
+        return (await this.engineReady()).patch(run, { temps: { VAR_0x8004: 180 } });
+      case 'dome.call': {
+        // CallBattleDomeFunction.
+        const frontier = config.frontier;
+        if (!frontier) return run;
+        const engine = await this.engineReady();
+        const env = await this.domeEnv();
+        const { facility, symbols, streak } = this.frontier.brainContext(frontier);
+        const mode = this.session.requirePlayer().getVar(frontier.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
+        const ready = brainStatus(frontier, facility, mode, currentStreak(this.frontier.state(), frontier, facility, mode), symbols) !== 0;
+        const data = await this.tower.frontierData();
+        const brainMons = data?.brainMons?.[facility]?.[Math.min(1, brainSymbol(frontier, facility, streak, symbols))] ?? [];
+        const stats = async (mon: FrontierMonData, level: number, iv: number): Promise<readonly number[]> => {
+          const sp = await this.repository.getSpecies(SpeciesId(mon.speciesId)).catch(() => null);
+          if (!sp) return [0, 0, 0, 0, 0, 0];
+          const ivs = { hp: iv, attack: iv, defense: iv, speed: iv, spAttack: iv, spDefense: iv };
+          const evs = { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0, ...mon.evs };
+          const st = calculateStats(sp.baseStats, ivs, evs as never, level, mon.nature as never, mon.speciesId === 'shedinja');
+          // CalcDomeMonStats guarda las estadísticas (menos los PS) en un u8.
+          return [st.hp, st.attack & 0xff, st.defense & 0xff, st.speed & 0xff, st.spAttack & 0xff, st.spDefense & 0xff];
+        };
+        const out: DomeCallResult = await this.dome.call(frontier, run.temps, env, stats, this.frontier.chosenOrder, ready, brainMons);
+        if (out.screen && !silent && this.presenter.showDomeTree) {
+          await this.presenter.showDomeTree(await this.domeView(frontier, out.screen, env, brainMons));
+          await this.ensureVisible();
+        }
+        if (out.dynamicWarpHere) {
+          const player = this.session.requirePlayer();
+          this.session.player = player.with({ dynamicWarp: { mapConstant: String(player.mapId), warpId: null, x: player.position.x, y: player.position.y } });
+        }
+        if (out.save && !silent && this.saveGame) {
+          const now = this.session.requirePlayer();
+          const warp = now.data.dynamicWarp;
+          const full = this.frontier.state().savedParty;
+          let saved = full ? now.with({ party: full }) : now;
+          if (warp && warp.x !== null && warp.y !== null) saved = saved.moveTo(warp.mapConstant as MapId, TilePosition.of(warp.x, warp.y), 'up');
+          this.session.player = saved;
+          try {
+            await this.saveGame();
+          } finally {
+            this.session.player = now;
+          }
+        }
+        return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+      }
       case 'factory.call': {
         // CallBattleFactoryFunction.
         const frontier = config.frontier;
@@ -942,7 +998,10 @@ export class ScriptRunner {
         // especie ni objeto); VAR_RESULT = TRUE si se eligieron.
         const engine = await this.engineReady();
         if (silent || !config.frontier) return engine.patch(run, { temps: { VAR_RESULT: 0 } });
-        const { count, eligible } = await this.frontier.selection(config.frontier);
+        const selection = await this.frontier.selection(config.frontier);
+        // GetMaxBattleEntries: en el Frente, VAR_0x8005 (dos en la sala previa del Domo, DOME_BATTLE_PARTY_SIZE).
+        const count = (run.temps['VAR_0x8005'] ?? 0) > 0 ? run.temps['VAR_0x8005'] ?? selection.count : selection.count;
+        const eligible = selection.eligible;
         const chosen = await this.presenter.chooseHalfParty(count, { eligible, min: count, distinct: true });
         this.frontier.chosenOrder = chosen ?? [];
         // CB2_ReturnToFieldContinueScript: el campo vuelve desde negro (el script hizo fadescreen antes).
@@ -1845,6 +1904,113 @@ export class ScriptRunner {
     return mode === modes['doubles'] ? sizes.doubles : mode === modes['multis'] || mode === modes['linkMultis'] ? sizes.multis : sizes.singles;
   }
 
+  /** Los datos de la pantalla del cuadro del Domo (Task_ShowTourneyTree, DisplayTrainerInfoOnCard, DisplayMatchInfoOnCard). */
+  private async domeView(frontier: NonNullable<GameConfig['frontier']>, mode: DomeTreeView['mode'], env: DomeEnv, brainMons: readonly { readonly speciesId: string; readonly moves: readonly string[]; readonly nature: string; readonly evs: Readonly<Record<string, number>> }[]): Promise<DomeTreeView> {
+    const dc = frontier.dome;
+    const t = this.dome.tournament();
+    const empty: DomeTreeView = { mode, trainers: [], matches: [], lines: [], namePositions: [], pokeballCoords: [], opponent: -1 };
+    if (!dc || !t) return empty;
+    const round = this.frontier.state().battleNum;
+    const notInteractive = mode === 'static';
+    const allMoves = await this.repository.getAllMoves();
+    const allSpecies = await this.repository.getAllSpecies();
+    const rare = await this.domeRareMoves(allSpecies);
+    const info = (id: string): DomeMoveInfo | undefined => {
+      const m = allMoves.get(id as MoveId);
+      if (!m) return undefined;
+      return {
+        effect: m.effect.kind, power: m.power, accuracy: m.accuracy, pp: m.pp, status: m.category === 'status',
+        ...((m.effect.params as { nonVolatileStatus?: string } | undefined)?.nonVolatileStatus ? { nonVolatile: (m.effect.params as { nonVolatileStatus: string }).nonVolatileStatus } : {}),
+        secondary: (m.secondaryEffects ?? []).map((e) => ({ kind: e.kind, chance: e.chance ?? null, self: (e.params as { self?: boolean } | undefined)?.self === true, ...(e.params ? { params: e.params as Record<string, unknown> } : {}) })),
+        traits: m.traits ?? [], target: String(m.target), machine: this.tmMoveIds.has(id), rare: rare.has(id),
+      };
+    };
+    const lines: number[][] = [];
+    const brainTrainer = frontier.frontierBrainTrainer ? await this.repository.getTrainer(TrainerId(frontier.frontierBrainTrainer)).catch(() => null) : null;
+    const trainers: DomeTreeTrainer[] = [];
+    for (let i = 0; i < t.trainers.length; i++) {
+      const tr = t.trainers[i]!;
+      if (tr.eliminated) {
+        if (tr.eliminatedAt !== 0) lines.push(...(dc.lineSections[i]?.[tr.eliminatedAt - 1] ?? []).map((x) => [...x]));
+      } else if (notInteractive ? round !== 1 : round !== 0) {
+        const r = notInteractive ? round - 2 : mode === 'previous' ? round : round - 1;
+        if (r >= 0) lines.push(...(dc.lineSections[i]?.[r] ?? []).map((x) => [...x]));
+      }
+      const shownRound = mode === 'previous' ? round : round - 1;
+      const out = tr.eliminated && (notInteractive ? tr.eliminatedAt < round - 1 : tr.eliminatedAt <= shownRound);
+      const mons = await this.dome.monsOf(i, brainMons);
+      const name = await this.dome.nameOf(frontier, i);
+      const data = tr.id !== 'player' && tr.id !== 'brain' ? await this.tower.trainerData(tr.id) : null;
+      const cls = tr.id === 'player' ? dc.playerClass ?? '' : tr.id === 'brain' ? brainTrainer?.trainerClass ?? '' : data?.trainerClass ?? '';
+      // Las estadísticas: los EV y la naturaleza de cada uno (del jugador, del Ás o de su ficha del Frente).
+      const roster = (await this.tower.frontierData())?.rosters['frontier'];
+      const statMons = tr.id === 'player' ? (t.playerMons ?? []).map((m) => ({ evs: m.evs, nature: m.nature }))
+        : tr.id === 'brain' ? brainMons.map((m) => ({ evs: [m.evs['hp'] ?? 0, m.evs['attack'] ?? 0, m.evs['defense'] ?? 0, m.evs['speed'] ?? 0, m.evs['spAttack'] ?? 0, m.evs['spDefense'] ?? 0], nature: m.nature }))
+          : tr.mons.map((k) => roster?.mons[k]).filter((m): m is FrontierMonData => !!m).map((m) => ({ evs: [m.evs['hp'] ?? 0, m.evs['attack'] ?? 0, m.evs['defense'] ?? 0, m.evs['speed'] ?? 0, m.evs['spAttack'] ?? 0, m.evs['spDefense'] ?? 0], nature: m.nature }));
+      const mods = statMons.map((m) => {
+        const eff = natureEffect(m.nature as never);
+        return ['hp', 'attack', 'defense', 'speed', 'spAttack', 'spDefense'].map((s) => (eff.increased === eff.decreased ? 100 : s === eff.increased ? 110 : s === eff.decreased ? 90 : 100));
+      });
+      trainers.push({
+        name, title: cls ? `${cls} ${name}` : name,
+        sprite: tr.id === 'player' ? null : tr.id === 'brain' ? brainTrainer?.sprite ?? null : data?.sprite ?? null,
+        species: mons.species, player: tr.id === 'player', out,
+        potential: `dome.potential.${tr.id === 'brain' ? 16 : i}`,
+        style: `dome.style.${battleStyle(dc, partyMovePoints(mons.moves, info))}`,
+        stats: `dome.stats.${statsText(dc, statMons.map((m) => m.evs), mods)}`,
+      });
+    }
+    const matches: DomeTreeMatch[] = [];
+    for (let m = 0; m < 15; m++) {
+      const res = matchResult(dc, t, m);
+      const pair = matchTrainers(dc, t.trainers, m);
+      const winnerName = res.winner >= 0 ? trainers[res.winner]?.name ?? '' : '';
+      const moveId = res.loser >= 0 ? t.winningMoves[res.loser] ?? '' : '';
+      matches.push({ title: `dome.match.${m}`, result: `dome.win.${res.text}`, vars: { STR_VAR_1: winnerName, STR_VAR_2: moveId ? allMoves.get(moveId as MoveId)?.name ?? moveId : '' }, trainers: pair });
+    }
+    void env;
+    const reveal = notInteractive
+      ? {
+        revealOut: t.trainers.map((x, i) => (x.eliminated && x.eliminatedAt === round - 1 ? i : -1)).filter((i) => i >= 0),
+        revealLines: t.trainers.flatMap((x, i) => (!x.eliminated && round >= 1 ? (dc.lineSections[i]?.[round - 1] ?? []).map((l) => [...l]) : [])),
+      }
+      : {};
+    return { mode, trainers, matches, lines, namePositions: dc.namePositions, pokeballCoords: dc.pokeballCoords, opponent: this.dome.opponentIndex(frontier), ...reveal };
+  }
+
+  /** IsDomeRareMove: los movimientos que aprende por nivel menos del 5 % de las especies. */
+  private rareCache: Promise<Set<string>> | null = null;
+  private domeRareMoves(all: ReadonlyMap<SpeciesId, Species>): Promise<Set<string>> {
+    this.rareCache ??= Promise.resolve().then(() => {
+      const count = new Map<string, number>();
+      for (const sp of all.values()) for (const id of new Set(sp.levelUpMoves.map((l) => String(l.moveId)))) count.set(id, (count.get(id) ?? 0) + 1);
+      const limit = Math.floor(all.size / 20);
+      return new Set([...count.entries()].filter(([, n]) => n < limit).map(([id]) => id));
+    });
+    return this.rareCache;
+  }
+
+  /** Lo que el Domo necesita de movimientos, especies y tipos (cargado una vez). */
+  private domeEnvCache: Promise<DomeEnv> | null = null;
+  private domeEnv(): Promise<DomeEnv> {
+    this.domeEnvCache ??= (async () => {
+      const [moves, species, chart] = await Promise.all([this.repository.getAllMoves(), this.repository.getAllSpecies(), this.repository.getTypeChart()]);
+      const sp = (id: string) => species.get(SpeciesId(id));
+      return {
+        roll: (n: number) => this.random.nextInt(Math.max(1, n)),
+        moveType: (m: string) => String(moves.get(m as MoveId)?.type ?? 'normal'),
+        movePower: (m: string) => moves.get(m as MoveId)?.power ?? 0,
+        moveIsStatus: (m: string) => (moves.get(m as MoveId)?.category ?? 'status') === 'status',
+        moveExplosion: (m: string) => (moves.get(m as MoveId)?.traits ?? []).includes('explosion'),
+        speciesTypes: (s: string) => (sp(s)?.types ?? []).map(String),
+        speciesAbility: (s: string, slot: number) => String(sp(s)?.abilities[slot] ?? sp(s)?.abilities[0] ?? ''),
+        baseStatTotal: (s: string) => { const b = sp(s)?.baseStats; return b ? b.hp + b.attack + b.defense + b.speed + b.spAttack + b.spDefense : 0; },
+        typeModifier: (a: string, d: string) => chart.multiplier(a as never, d as never),
+      };
+    })();
+    return this.domeEnvCache;
+  }
+
   /** Los estilos (GetMoveBattleStyle) de los cuatro movimientos de una ficha del roster de ahora. */
   private async factoryStyles(frontier: NonNullable<GameConfig['frontier']>, key: string): Promise<number[]> {
     const mon = (await this.factoryRentals.roster(frontier))[key];
@@ -2197,6 +2363,14 @@ export class ScriptRunner {
           }
         }
         if (!opts.silent) await this.presenter.setObjectPosition(target, { x: effect.x, y: effect.y }, facing);
+        return same;
+      }
+      case 'virtual_object': {
+        // CreateVirtualObject: se dibuja como un objeto más, sin script, y desaparece al cambiar de mapa.
+        const localId = VIRTUAL_OBJECT_BASE + effect.id;
+        const event: MapObjectEvent = { kind: 'npc', localId, at: { x: effect.x, y: effect.y }, graphicsId: effect.graphicsId, facing: effect.direction, scriptId: null };
+        this.session.objects.set(localId, { event, x: effect.x, y: effect.y, facing: effect.direction, homeFacing: effect.direction, visible: true });
+        if (!opts.silent) await this.presenter.setObjectVisible(localId, true, event);
         return same;
       }
       case 'object_face': {
@@ -3887,6 +4061,7 @@ export class ScriptRunner {
         const moves = await this.repository.getAllMoves().catch(() => new Map());
         for (const [id, item] of teaches) {
           const moveId = ((item as Item).effect as { moveId: string }).moveId;
+          this.tmMoveIds.add(moveId);
           this.tmMoveNames.set(id as string, (moves.get(MoveId(moveId)) as { name?: string } | undefined)?.name ?? moveId.toUpperCase().replace(/_/g, ' '));
         }
       }
@@ -3900,6 +4075,8 @@ export class ScriptRunner {
   private readonly speciesHeights = new Map<string, number>();
   private readonly itemNames = new Map<string, string>();
   private readonly tmMoveNames = new Map<string, string>();
+  /** Los movimientos que enseña una MT o MO (IsDomePopularMove). */
+  private readonly tmMoveIds = new Set<string>();
 
   /** Hora local (para la ruleta). */
   private hour(): number {

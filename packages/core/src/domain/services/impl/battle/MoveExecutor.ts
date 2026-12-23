@@ -523,6 +523,7 @@ export class MoveExecutor {
       return;
     }
     draft.lastMoveUsed = move.id;
+    draft.setField(`lastUsedMove:${userRef.side}`, move.id);
     // Para Fusión (Llama/Rayo Fusión), Canon y Eco Voz: qué se ha usado este turno.
     const lastThisTurn = draft.fieldNum('lastMoveTurn') === draft.turn ? String(draft.field['lastMoveThisTurn'] ?? '') : '';
     draft.setVol(userRef, 'fusionBoost', (move.id === 'fusion_bolt' && lastThisTurn === 'fusion_flare') || (move.id === 'fusion_flare' && lastThisTurn === 'fusion_bolt') ? 1 : undefined);

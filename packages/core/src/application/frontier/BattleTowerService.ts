@@ -51,6 +51,15 @@ export class BattleTowerService {
    * con él, el rival (y el Ás de la Fábrica, FillFactoryBrainParty) lucha con esos y no con los de su lista.
    */
   fixedParty: { readonly roster: string; readonly keys: readonly string[]; readonly iv: number } | null = null;
+  /** Los Pokémon del Ás que salen (el Domo: los dos que elige GetDomeTrainerSelectedMons, en su orden). */
+  brainPick: readonly number[] | null = null;
+
+  /** El nombre del Ás de la instalación (CopyFrontierBrainTrainerName). */
+  async brainName(config: FrontierConfig, facility: number): Promise<string | null> {
+    const brain = config.brains?.[facility];
+    if (!brain) return null;
+    return (await this.repository.getTrainer(TrainerId(brain.trainerId)).catch(() => null))?.name ?? null;
+  }
 
   /** Las plantillas de `fixedParty` al nivel dado. */
   private async fixedTemplates(level: number): Promise<Trainer['party'] | null> {
@@ -376,7 +385,8 @@ export class BattleTowerService {
     const base = await this.repository.getTrainer(TrainerId(brain.trainerId)).catch(() => null);
     if (!base) return null;
     const symbol = brainSymbol(config, facility, streak, symbols);
-    const mons = data.brainMons?.[facility]?.[Math.min(1, symbol)] ?? [];
+    const all = data.brainMons?.[facility]?.[Math.min(1, symbol)] ?? [];
+    const mons = this.brainPick ? this.brainPick.map((i) => all[i]).filter((m): m is NonNullable<typeof m> => !!m) : all;
     const level = frontierEnemyLevel(config, this.state().lvlMode, this.session.requirePlayer().data.party);
     const strings = await this.repository.getStrings?.().catch(() => ({} as Readonly<Record<string, string>>)) ?? {};
     const lost = strings[brain.lost[Math.min(1, symbol)] ?? ''] ?? null;

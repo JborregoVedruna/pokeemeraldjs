@@ -524,6 +524,30 @@ export interface GameConfig {
       readonly types: readonly string[];
       readonly pastRentalRanks: readonly number[];
     };
+    /** El Domo Batalla (battle_dome.c): funciones, datos y las tablas del cuadro del torneo. */
+    readonly dome?: {
+      readonly functions: Readonly<Record<string, number>>;
+      readonly data: Readonly<Record<string, number>>;
+      readonly playerWon: number;
+      readonly playerRetired: number;
+      readonly idToOpponentId: readonly (readonly number[])[];
+      readonly treeOpponentIds: readonly number[];
+      readonly treeTrainerIds: readonly number[];
+      readonly pairedTrainerIds: readonly number[];
+      readonly lastMatchCardNum: readonly number[];
+      readonly trainerRoundToLastMatchCard: readonly (readonly number[])[];
+      /** sCompetitorRangeByMatch: [primero, cuántos, ronda] en treeTrainerIds. */
+      readonly competitorRangeByMatch: readonly (readonly number[])[];
+      /** sTrainerNamePositions: [ventana (0 izquierda, 1 derecha), y]. */
+      readonly namePositions: readonly (readonly number[])[];
+      readonly pokeballCoords: readonly (readonly number[])[];
+      /** sTourneyTreeLineSections[participante][ronda]: [x, y, entrada del tilemap]. */
+      readonly lineSections: readonly (readonly (readonly (readonly number[])[])[])[];
+      readonly styleThresholds: readonly Readonly<Record<string, number>>[];
+      readonly statTextOffsets: readonly number[];
+      readonly playerClass?: string;
+      readonly texts: { readonly twoGood: number; readonly oneGood: number; readonly twoBad: number; readonly oneBad: number; readonly balanced: number };
+    };
     /** Las funciones de cada Carpa (battle_tent.c) y sus premios. */
     readonly tentFunctions?: Readonly<Record<string, { readonly functions: Readonly<Record<string, number>>; readonly rewards: readonly string[] }>>;
     /** Las Carpas: su modo de nivel, combates por reto, nivel mínimo y la lista de cada instalación. */

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
-import { text as tr } from '@pokejs/core';
+import { rawText, text as tr } from '@pokejs/core';
+import { measureText } from '../gba/GbaFonts';
 
 /** Los símbolos del juicio (arena_judgment_symbols.png, 16×16): 0 cruz, 1 triángulo, 2 círculo, 3 raya. */
 export const ARENA_SYMBOLS_KEY = 'battle:arena_judgment';
@@ -13,7 +14,7 @@ export const ARENA_SYMBOLS_KEY = 'battle:arena_judgment';
  */
 export class ArenaJudgmentWindow {
   private readonly objects: { destroy(): void }[] = [];
-  private title: GbaText | null = null;
+  private title: GbaText[] = [];
   private player = 0;
   private opponent = 0;
 
@@ -39,11 +40,30 @@ export class ArenaJudgmentWindow {
     text(12, 6, tr('gText_Skill'), 6);
     text(12, 8, tr('gText_Body'), 6);
     for (let i = 0; i < 8; i++) o.push(scene.add.image(64 + i * 16, 84, ARENA_SYMBOLS_KEY, 3).setDepth(depth + 1));
-    this.title = text(8, 11, this.titleText(), 14);
+    this.drawTitle();
   }
 
-  private titleText(): string {
-    return tr('gText_Judgment', { B_BUFF1: String(this.player), B_BUFF2: String(this.opponent) });
+  /**
+   * "n Judgment m" (gText_Judgment: {B_BUFF1}{CLEAR 13}Judgment{CLEAR 13}{B_BUFF2}), centrado en las 14 casillas desde
+   * la 8: los {CLEAR n} son huecos de n píxeles.
+   */
+  private drawTitle(): void {
+    for (const t of this.title.splice(0)) t.destroy();
+    const raw = rawText('gText_Judgment') ?? '{B_BUFF1}{CLEAR 13}Judgment{CLEAR 13}{B_BUFF2}';
+    const parts = raw.replace('{B_BUFF1}', String(this.player)).replace('{B_BUFF2}', String(this.opponent)).split(/(\{CLEAR \d+\})/);
+    const pieces = parts.map((p) => {
+      const gap = /^\{CLEAR (\d+)\}$/.exec(p);
+      return gap ? { gap: Number(gap[1]) } : { str: p };
+    });
+    const width = pieces.reduce((w, p) => w + ('gap' in p ? p.gap ?? 0 : measureText('normal', p.str ?? '')), 0);
+    let x = 8 * 8 + Math.floor((14 * 8 - width) / 2);
+    for (const p of pieces) {
+      if ('gap' in p) { x += p.gap ?? 0; continue; }
+      if (!p.str) continue;
+      const t = new GbaText(this.scene, x, 11 * 8 + 1, p.str, { colors: TEXT_COLORS.dark }).setDepth(this.depth + 2);
+      this.title.push(t);
+      x += measureText('normal', p.str);
+    }
   }
 
   /** ShowJudgmentSprite de la categoría `index` (0 mente, 1 técnica, 2 cuerpo) y el marcador. */
@@ -55,10 +75,11 @@ export class ArenaJudgmentWindow {
     this.objects.push(this.scene.add.image(160, y, ARENA_SYMBOLS_KEY, 2 - c).setDepth(this.depth + 1));
     this.player += c;
     this.opponent += 2 - c;
-    this.title?.setText(this.titleText());
+    this.drawTitle();
   }
 
   destroy(): void {
     for (const o of this.objects.splice(0)) o.destroy();
+    for (const t of this.title.splice(0)) t.destroy();
   }
 }

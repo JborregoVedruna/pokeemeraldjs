@@ -86,6 +86,8 @@ export class GameSession {
   readonly objects = new Map<number, MapObjectState>();
   /** Variables temporales de scripts (VAR_TEMP_*, VAR_RESULT…). */
   scriptTemps: Readonly<Record<string, number>> = {};
+  /** El último movimiento de cada lado en el último combate (gBattleResults.lastUsedMovePlayer / Opponent). */
+  lastBattleMoves: { readonly player: string; readonly opponent: string } | null = null;
   /** Script en pausa esperando a que termine algo externo (un combate). */
   suspendedScript: ScriptRun | null = null;
   /** Combate de entrenador en curso lanzado por un script: qué hacer con el script si se gana. */

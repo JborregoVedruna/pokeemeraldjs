@@ -16,7 +16,7 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     // 4) el Palacio y la Carpa de Verdanturf; 5) la Arena y la Carpa de Fallarbor; 6) la Fábrica y la Carpa de Slateport.
 
     // 7) el Domo Batalla.
-    'CallBattleDomeFunction', 'DoDomeConfetti',
+
     // 8) la Pirámide Batalla.
     'BattlePyramidChooseMonHeldItems', 'CallBattlePyramidFunction', 'ChooseItemsToTossFromPyramidBag',
     'DoBattlePyramidMonsHaveHeldItem', 'GetBattlePyramidHint', 'TryStoreHeldItemsInPyramidBag', 'ShowMapNamePopup',

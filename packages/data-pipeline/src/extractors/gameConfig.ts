@@ -324,6 +324,78 @@ export const gameConfigExtractor: Extractor = {
             pastRentalRanks: [...(/u8 GetNumPastRentalsRank[\s\S]*?\n\}/.exec(fc)?.[0] ?? '').matchAll(/rents\s*<\s*(\d+)/g)].map((m) => Number(m[1])),
           };
         })(),
+        // battle_dome.c: funciones, datos, los cruces del torneo, las posiciones del cuadro y los umbrales de estilo.
+        dome: (() => {
+          const dc = source.read('src/battle_dome.c');
+          const h = source.read('include/constants/battle_dome.h');
+          const nums = (name: string): number[][] => {
+            const body = new RegExp(String.raw`${name}\[[^\]]*\](?:\[[^\]]*\])?\s*=\s*\{([\s\S]*?)\n\};`).exec(dc)?.[1] ?? '';
+            const rows = [...body.matchAll(/\{([^{}]*)\}/g)].map((m) => (m[1] ?? '').split(',').map((v) => v.trim()).filter(Boolean));
+            return rows.map((r) => r.map((v) => {
+              const t = /(\d+)\s*\*\s*NAME_ROW_HEIGHT/.exec(v);
+              if (t) return Number(t[1]) * Number(/#define NAME_ROW_HEIGHT\s+(\d+)/.exec(dc)?.[1] ?? 16);
+              if (/TOURNEYWIN_NAMES_LEFT/.test(v)) return 0;
+              if (/TOURNEYWIN_NAMES_RIGHT/.test(v)) return 1;
+              // NUM_POSSIBLE_MATCH_TRAINERS(ronda) = 16 / (1 << (4 - ronda - 1)) y las DOME_ROUND* de battle_dome.h.
+              const round = (name: string): number => Number(new RegExp(String.raw`#define\s+${name}\s+(\d+)`).exec(h)?.[1] ?? 0);
+              const expr = v.replace(/NUM_POSSIBLE_MATCH_TRAINERS\((DOME_\w+)\)/g, (_, r: string) => String(16 / (1 << (4 - round(r) - 1)))).replace(/DOME_\w+/g, (r) => String(round(r)));
+              const mul = /^(\d+)\s*\*\s*(\d+)$/.exec(expr);
+              return mul ? Number(mul[1]) * Number(mul[2]) : Number(expr);
+            }));
+          };
+          const flat = (name: string): number[] => (new RegExp(String.raw`${name}\[[^\]]*\]\s*=\s*\{([^}]*)\}`).exec(dc)?.[1] ?? '').split(',').map((v) => Number(v.trim())).filter((v) => !Number.isNaN(v));
+          const pointNames = [...h.matchAll(/#define\s+MOVE_POINTS_(\w+)\s+(\d+)/g)].map((m) => m[1] ?? '');
+          const thresholds = [...(/sBattleStyleThresholds\[[^\]]*\]\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};/.exec(dc)?.[1] ?? '').matchAll(/\[DOME_BATTLE_STYLE_\w+\]\s*=\s*\{([^}]*)\}/g)]
+            .map((m) => Object.fromEntries([...(m[1] ?? '').matchAll(/\[MOVE_POINTS_(\w+)\]\s*=\s*(\d+)/g)].map((x) => [pointNames.indexOf(x[1] ?? ''), Number(x[2])])));
+          // sTourneyTreeLineSections: por entrenador y ronda, las casillas que se encienden ([x, y, entrada del tilemap]);
+          // las secciones se escriben con macros LINESECTION_*(última casilla) y constantes LINE_* (paleta 6).
+          const linePal = 6 << 12;
+          const lineTiles = new Map([...dc.matchAll(/#define\s+(LINE_\w+)\s+\(LINE_PAL\s*\|\s*(0x[0-9A-Fa-f]+)\)/g)].map((m) => [m[1] ?? '', linePal | Number(m[2])]));
+          const macros = new Map<string, { param: string | null; body: string }>();
+          for (const m of dc.matchAll(/#define\s+(LINESECTION_\w+)(?:\((\w+)\))?[ \t]*((?:[^\n]*\\\r?\n)*[^\n]*)/g)) macros.set(m[1] ?? '', { param: m[2] ?? null, body: (m[3] ?? '').replace(/\\\r?\n/g, '\n') });
+          const entries = (text: string, arg: string | null = null): number[][] => {
+            const out: number[][] = [];
+            for (const m of text.matchAll(/(LINESECTION_\w+)(?:\((\w+)\))?|\{\s*\.tile\s*=\s*(\w+),\s*\.y\s*=\s*(\d+),\s*\.x\s*=\s*(\d+)\s*\}/g)) {
+              if (m[1]) {
+                const mac = macros.get(m[1]);
+                if (mac) out.push(...entries(mac.body, m[2] ?? null));
+                continue;
+              }
+              let tile = m[3] ?? '';
+              if (arg && tile === 'lastTile') tile = arg;
+              out.push([Number(m[5]), Number(m[4]), lineTiles.get(tile) ?? 0]);
+            }
+            return out;
+          };
+          const sections: Record<string, number[][]> = {};
+          for (const m of dc.matchAll(/static const struct TourneyTreeLineSection (\w+)\[\]\s*=\s*\{([\s\S]*?)\n\};/g)) sections[m[1] ?? ''] = entries(m[2] ?? '');
+          const lineTable = [...(/sTourneyTreeLineSections\[[^\]]*\]\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};/.exec(dc)?.[1] ?? '').matchAll(/\{([^{}]*)\}/g)]
+            .map((m) => (m[1] ?? '').split(',').map((v) => v.trim()).filter(Boolean).map((name) => sections[name] ?? []));
+          return {
+            functions: Object.fromEntries([...h.matchAll(/#define\s+BATTLE_DOME_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            data: Object.fromEntries([...h.matchAll(/#define\s+DOME_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            playerWon: Number(/#define DOME_PLAYER_WON_MATCH\s+(\d+)/.exec(h)?.[1] ?? 1),
+            playerRetired: Number(/#define DOME_PLAYER_RETIRED\s+(\d+)/.exec(h)?.[1] ?? 9),
+            idToOpponentId: nums('sIdToOpponentId'),
+            treeOpponentIds: flat('sTourneyTreeTrainerOpponentIds'),
+            treeTrainerIds: flat('sTourneyTreeTrainerIds2'),
+            pairedTrainerIds: flat('sTournamentIdToPairedTrainerIds'),
+            lastMatchCardNum: flat('sLastMatchCardNum'),
+            trainerRoundToLastMatchCard: nums('sTrainerAndRoundToLastMatchCardNum'),
+            competitorRangeByMatch: nums('sCompetitorRangeByMatch'),
+            namePositions: nums('sTrainerNamePositions'),
+            pokeballCoords: nums('sTourneyTreePokeballCoords'),
+            lineSections: lineTable,
+            styleThresholds: thresholds,
+            statTextOffsets: [0, 5, 9, 12, 14],
+            // gTrainerClasses[gFacilityClassToTrainerClass[FACILITY_CLASS_BRENDAN]]: la clase del jugador en su ficha.
+            playerClass: (() => {
+              const cls = /\[FACILITY_CLASS_BRENDAN\]\s*=\s*(TRAINER_CLASS_\w+)/.exec(source.read('src/data/pokemon/trainer_class_lookups.h'))?.[1] ?? '';
+              return new RegExp(String.raw`\[${cls}\]\s*=\s*\{\s*_\("([^"]*)"\)`).exec(source.read('src/battle_main.c'))?.[1] ?? '';
+            })(),
+            texts: { twoGood: 0, oneGood: 15, twoBad: 21, oneBad: 36, balanced: 42 },
+          };
+        })(),
         tentFunctions: (() => {
           const th = source.read('include/constants/battle_tent.h');
           const tc = source.read('src/battle_tent.c');

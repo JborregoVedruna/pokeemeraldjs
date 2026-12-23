@@ -34,6 +34,9 @@ import { isReadyForRematch, rematchRowOf, shouldTryRematchBattle } from '../trai
 /** A quién afecta un efecto de objeto: el jugador o un objeto del mapa (local id numérico o LOCALID_*). */
 export type ObjectRef = 'player' | number | string;
 
+/** Los objetos virtuales (createvobject) van entre los del mapa con este id de más (nunca chocan con los locales). */
+export const VIRTUAL_OBJECT_BASE = 1000;
+
 /** Un sprite que cae por la pantalla y se deshace (ver GameConfig.specials.fallingSprites). */
 export type FallingSprite = { readonly graphic: string; readonly x: number; readonly fromY: number; readonly toY: number; readonly pixelsPerFrame: number; readonly disintegratePixels: number; readonly disintegratePerFrame: number };
 
@@ -68,6 +71,8 @@ export type ScriptEffect =
   | { readonly kind: 'object_visible'; readonly target: ObjectRef; readonly visible: boolean; readonly permanent: boolean }
   | { readonly kind: 'object_position'; readonly target: ObjectRef; readonly x: number; readonly y: number; /** setobjectxyperm: la posición de aparición (no mueve al que ya está en pantalla). */ readonly perm?: boolean }
   | { readonly kind: 'object_face'; readonly target: ObjectRef; readonly direction: Direction | 'player' }
+  /** createvobject (CreateVirtualObject): un objeto sin evento (el público del Domo), con su id virtual. */
+  | { readonly kind: 'virtual_object'; readonly id: number; readonly graphicsId: string; readonly x: number; readonly y: number; readonly direction: Direction }
   /** Audio: música (playbgm), música del mapa (fadedefaultbgm), sonido (playse), fanfarria y gritos. */
   | { readonly kind: 'audio'; readonly action: AudioAction; readonly id: string | null }
   /** special ChangePokemonNickname: poner mote al Pokémon del equipo indicado (null = el último recibido en la caja). */
@@ -308,7 +313,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
+  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -841,6 +846,15 @@ export class ScriptEngine {
           continue;
         case 'turnobject':
           return finish({ kind: 'object_face', target: target(a0), direction: DIRECTION_OF[String(a1)] ?? 'down' });
+        // Objetos virtuales (event_object_movement.c: CreateVirtualObject / TurnVirtualObject): sin evento ni script;
+        // se citan por su id virtual (aquí, VIRTUAL_OBJECT_BASE + id entre los objetos del mapa).
+        case 'createvobject':
+          return finish({
+            kind: 'virtual_object', id: value(a1), graphicsId: String(a0).replace(/^OBJ_EVENT_GFX_/, '').toLowerCase(),
+            x: value(a2), y: value(cmd.args[3]), direction: DIRECTION_OF[String(cmd.args[5] ?? 'DIR_SOUTH')] ?? 'down',
+          });
+        case 'turnvobject':
+          return finish({ kind: 'object_face', target: VIRTUAL_OBJECT_BASE + value(a0), direction: DIRECTION_OF[String(a1)] ?? 'down' });
         case 'applymovement': {
           const movement = typeof a1 === 'string' ? this.data.labels[a1] : undefined;
           const steps = movement?.kind === 'movement' ? movement.steps.map(parseMovementStep) : [];

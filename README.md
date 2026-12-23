@@ -1178,7 +1178,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   `23f-battle-arena` y `23g-fallarbor-tent`.
 - **Tanda 6 (Fábrica Batalla y Carpa de Slateport):** alquiler y cambio con las pantallas del original, el rival y sus
   tres, las pistas de tipo y estilo, IV por desafío. Partidas `23h-battle-factory` y `23i-slateport-tent`.
-- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de las tandas 4 y 5, y las tandas 7–10.
+- **Tanda 7 (Domo Batalla):** el torneo de 16 con su cuadro, las fichas de participantes y combates, los combates
+  de la consola, elegir dos de tres, el público y el confeti. Partida `23j-battle-dome`.
+- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de la tanda 4 y las tandas 8–10.
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

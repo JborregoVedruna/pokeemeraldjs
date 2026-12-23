@@ -71,7 +71,8 @@ export class StartTrainerBattleUseCase {
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       canEscape: false,
       playerTrainerId: player.data.trainerId,
-      shiftStyle: this.session.battleStyle === 'shift',
+      // BattleScript_FaintedMonTryChoose: en los combates del Frente (BATTLE_TYPE_FRONTIER) no se pregunta si cambiar.
+      shiftStyle: this.session.battleStyle === 'shift' && !this.session.pendingTrainerBattle?.frontier,
       ...(this.session.pendingTrainerBattle?.facility ? { facility: true } : {}),
       ...(this.session.pendingTrainerBattle?.palace ? { palace: this.session.pendingTrainerBattle.palace } : {}),
       ...(this.session.pendingTrainerBattle?.arena ? { arena: true, playerName: player.data.name } : {}),

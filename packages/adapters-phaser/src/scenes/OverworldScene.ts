@@ -1083,6 +1083,46 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     sprites.destroy();
   }
 
+  /**
+   * DoDomeConfetti (hall_of_fame.c, Task_DoDomeConfetti): durante 180 fotogramas, un confeti cada 3 en una x al azar
+   * arriba de la pantalla; cae uno por fotograma (1/4 de ellos, dos) meciéndose con el seno y desaparece a los 110.
+   * No espera: el script sigue mientras cae.
+   */
+  async playDomeConfetti(): Promise<void> {
+    const key = 'hall_of_fame:data';
+    if (!this.cache.json.exists(key)) await this.loadOnce(() => this.load.json(key, '../data/hall_of_fame.json')).catch(() => undefined);
+    const data = this.cache.json.get(key) as { readonly confetti?: { readonly sheet: string; readonly frames: number } } | undefined;
+    const sheet = data?.confetti;
+    if (!sheet) return;
+    const tex = `img:${sheet.sheet}`;
+    if (!this.textures.exists(tex)) await this.loadOnce(() => this.load.spritesheet(tex, sheet.sheet, { frameWidth: 8, frameHeight: 8 })).catch(() => undefined);
+    if (!this.textures.exists(tex)) return;
+    const live: { s: Phaser.GameObjects.Image; x: number; y: number; dy: number; extra: number; sine: number }[] = [];
+    let timer = 180;
+    const tick = (): void => {
+      if (timer > 0 && timer % 3 === 0 && live.length < 64) {
+        const x = Math.floor(Math.random() * 240);
+        const y = -Math.floor(Math.random() * 8);
+        const s = this.add.image(x, y, tex, Math.floor(Math.random() * sheet.frames)).setScrollFactor(0).setDepth(DEPTH.ui - 1);
+        live.push({ s, x, y, dy: 0, extra: Math.random() * 4 < 1 ? 1 : 0, sine: 0 });
+      }
+      if (timer > 0) timer--;
+      for (const c of [...live]) {
+        if (c.dy > 110) {
+          c.s.destroy();
+          live.splice(live.indexOf(c), 1);
+          continue;
+        }
+        c.dy += 1 + c.extra;
+        const amp = (Math.floor(Math.random() * 4) + 8) * Math.sin((c.sine / 256) * Math.PI * 2);
+        c.sine = (c.sine + 4) & 0xff;
+        c.s.setPosition(c.x + amp, c.y + c.dy);
+      }
+      if (timer === 0 && live.length === 0) this.time.removeEvent(event);
+    };
+    const event = this.time.addEvent({ delay: 1000 / 60, loop: true, callback: tick });
+  }
+
   /** Task_ShakeCamera (field_specials.c): cada `delay` fotogramas la cámara pasa al otro lado, `shakes` veces. */
   async shakeCamera(shake: { readonly vertical: number; readonly horizontal: number; readonly shakes: number; readonly delay: number }): Promise<void> {
     const camera = this.cameras.main;

@@ -1,4 +1,4 @@
-import type { PokemonData } from '@pokejs/core';
+import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
@@ -11,6 +11,7 @@ import { ButtonQueue } from '../menus/ButtonQueue';
 import { runEasyChat } from '../menus/EasyChatScreen';
 import { chooseBattleItem, chooseLadyItem, runMartSell } from '../menus/BagScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
+import { runDomeTree } from '../menus/DomeScreen';
 import { chooseHalfParty, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
 import { runShopBuy } from '../menus/ShopBuyScreen';
 import { runStorage } from '../menus/StorageScreen';
@@ -59,6 +60,8 @@ export type MenuRequest =
   | { readonly kind: 'chooseHalfParty'; readonly max: number; readonly rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean } }
   /** Las pantallas de alquiler y cambio de la Fábrica Batalla (battle_factory_screen.c). */
   | { readonly kind: 'factorySelect'; readonly mons: readonly PokemonData[] }
+  /** El cuadro del torneo del Domo (battle_dome.c). */
+  | { readonly kind: 'domeTree'; readonly view: DomeTreeView }
   | { readonly kind: 'factorySwap'; readonly party: readonly PokemonData[]; readonly enemies: readonly PokemonData[] }
   /** special SaveGame: el mismo diálogo de GUARDAR del menú START. */
   | { readonly kind: 'saveGame'; readonly write: (slot: string) => Promise<boolean> }
@@ -270,6 +273,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'chooseHalfParty':
           result = await chooseHalfParty(ctx, this.request.max, this.request.rules?.min ?? 1, this.request.rules ?? {});
+          break;
+        case 'domeTree':
+          await runDomeTree(ctx, this.request.view);
           break;
         case 'factorySelect':
           result = await runFactorySelect(ctx, this.request.mons);

@@ -338,6 +338,8 @@ export class ExecuteBattleTurnUseCase {
     this.roamers?.afterBattle(state, outcome ?? null);
     // TryPutPokemonTodayOnAir: tras un combate salvaje, las noticias y los brotes de la tele.
     if (state.kind === 'wild') await this.afterWildBattle?.();
+    // gBattleResults.lastUsedMovePlayer / lastUsedMoveOpponent (el Domo Batalla dice con qué se ganó).
+    this.session.lastBattleMoves = { player: String(state.field?.['lastUsedMove:player'] ?? ''), opponent: String(state.field?.['lastUsedMove:opponent'] ?? '') };
     this.session.battle = null;
     this.session.mode = 'overworld';
     await this.renderer.setMode('overworld');

@@ -87,6 +87,22 @@ export const stringsExtractor: Extractor = {
       const table = /gRefereeStringsTable\[\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/battle_message.c'))?.[1] ?? '';
       for (const m of table.matchAll(/\[B_MSG_REF_(\w+)\]\s*=\s*COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)/g)) strings[`STRINGID_REF_${m[1] ?? ''}`] = m[2] ?? '';
     }
+    // Domo Batalla (battle_dome.c): las tablas de textos de las fichas del torneo (potencial, estilo, estadísticas, número
+    // de combate y cómo ganó), como "dome.<tabla>.<n>".
+    {
+      const dc = ctx.source.read('src/battle_dome.c');
+      for (const [table, name] of [['sBattleDomePotentialTexts', 'potential'], ['sBattleDomeOpponentStyleTexts', 'style'], ['sBattleDomeOpponentStatsTexts', 'stats'], ['sBattleDomeMatchNumberTexts', 'match'], ['sBattleDomeWinTexts', 'win']] as const) {
+        const body = new RegExp(String.raw`${table}\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};`).exec(dc)?.[1] ?? '';
+        [...body.matchAll(/COMPOUND_STRING\(((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)].forEach((m, i) => {
+          strings[`dome.${name}.${i}`] = [...(m[1] ?? '').matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((x) => x[1] ?? '').join('');
+        });
+      }
+    }
+    // gRoundsStringTable (battle_message.c): las rondas del Domo, como "dome.round.<n>".
+    {
+      const body = /gRoundsStringTable\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/battle_message.c'))?.[1] ?? '';
+      [...body.matchAll(/COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)/g)].forEach((m, i) => { strings[`dome.round.${i}`] = m[1] ?? ''; });
+    }
     // PrintHyphens (frontier_util.c): la línea de 36 guiones de las ventanas de resultados del Frente.
     {
       const fu = ctx.source.read('src/frontier_util.c');

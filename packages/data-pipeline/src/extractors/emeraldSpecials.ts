@@ -229,6 +229,8 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   CallBattlePalaceFunction: 'palace.call',
   CallBattleArenaFunction: 'arena.call',
   CallBattleFactoryFunction: 'factory.call',
+  CallBattleDomeFunction: 'dome.call',
+  DoDomeConfetti: 'dome.confetti',
   CallVerdanturfTentFunction: 'tent.verdanturf',
   CallFallarborTentFunction: 'tent.fallarbor',
   CallSlateportTentFunction: 'tent.slateport',
