@@ -425,6 +425,11 @@ export interface IScriptPresenterPort {
   showMapName?(name: string, floor?: number): Promise<void>;
   /** El radio de luz de la Pirámide (pyramidLightRadius, en píxeles alrededor del jugador). */
   setLightRadius?(radius: number): Promise<void>;
+  /**
+   * Mezcla toda la pantalla hacia un color y vuelve (BlendPalettes: sube `step` niveles de 16 por fotograma y baja igual),
+   * `times` veces (StatusInflictionScreenFlash del Pike: gris, 3 veces, de 2 en 2).
+   */
+  blendFlash?(color: number, times: number, step: number): Promise<void>;
   /** BattlePyramidStartMenu: el menú START con las opciones de la Pirámide. */
   openStartMenu?(variant: 'pyramid'): Promise<void>;
   /** DoDomeConfetti: el confeti de campeón en la sala del Domo (no espera a que acabe). */

@@ -101,5 +101,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `23i-slateport-tent` | Carpa de Slateport, delante de la recepcionista (alquiler y cambio, tres combates). | — |
 | `23j-battle-dome` | Vestíbulo del Domo Batalla, delante de la recepcionista de individuales (torneo de 16). | — |
 | `23k-battle-pyramid` | Vestíbulo de la Pirámide Batalla, delante de la recepcionista (pisos al azar, oscuridad y su mochila). | — |
+| `23l-battle-pike` | Vestíbulo del Pike Batalla, delante de la recepcionista (las salas de tres caminos, la pista de la dama, curas, estados, salvajes y Lucy). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

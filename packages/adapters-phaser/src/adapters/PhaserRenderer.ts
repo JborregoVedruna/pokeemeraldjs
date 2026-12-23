@@ -150,6 +150,10 @@ export class PhaserRenderer implements IRendererPort {
     return openMenu(this.game, { kind: 'domeTree', view });
   }
 
+  async blendFlash(color: number, times: number, step: number): Promise<void> {
+    await this.overworld()?.blendFlash(color, times, step);
+  }
+
   async setLightRadius(radius: number): Promise<void> {
     await this.overworld()?.setLightRadius(radius);
   }

@@ -231,6 +231,8 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   CallBattleFactoryFunction: 'factory.call',
   CallBattleDomeFunction: 'dome.call',
   DoDomeConfetti: 'dome.confetti',
+  CallBattlePikeFunction: 'pike.call',
+  CloseBattlePikeCurtain: 'pike.curtain',
   CallBattlePyramidFunction: 'pyramid.call',
   GetBattlePyramidHint: 'pyramid.lobby_hint',
   DoBattlePyramidMonsHaveHeldItem: 'pyramid.mons_have_items',

@@ -198,6 +198,9 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (!encounter && !enteredMap) {
       const pyramidWild = await scripts.pyramidEncounter();
       if (pyramidWild) return done(await startWildBattle.execute(pyramidWild.encounter, { opponent: pyramidWild.mon, facility: true }));
+      // La sala de los salvajes del Pike (TryGenerateBattlePikeWildMon).
+      const pikeWild = await scripts.pikeEncounter();
+      if (pikeWild) return done(await startWildBattle.execute(pikeWild.encounter, { opponent: pikeWild.mon, facility: true }));
     }
     if (encounter) {
       // TryStartRoamerEncounter: en la ruta del errante, a veces es él (con Repelente, solo si su nivel lo deja).

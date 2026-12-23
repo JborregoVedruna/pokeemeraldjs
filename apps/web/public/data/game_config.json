@@ -9472,6 +9472,1015 @@
         "balanced": 42
       }
     },
+    "pike": {
+      "functions": {
+        "setRoomType": 0,
+        "getData": 1,
+        "setData": 2,
+        "isFinalRoom": 3,
+        "setRoomObjects": 4,
+        "getRoomType": 5,
+        "setInWildMonRoom": 6,
+        "clearInWildMonRoom": 7,
+        "save": 8,
+        "dummy_1": 9,
+        "dummy_2": 10,
+        "getRoomStatus": 11,
+        "getRoomStatusMon": 12,
+        "healOneTwoMons": 13,
+        "bufferNpcMsg": 14,
+        "statusScreenFlash": 15,
+        "isIn": 16,
+        "setHintRoom": 17,
+        "getHintRoomId": 18,
+        "getRoomTypeHint": 19,
+        "clearTrainerIds": 20,
+        "getTrainerIntro": 21,
+        "getQueenFightType": 22,
+        "healMonsBeforeQueen": 23,
+        "setHealRoomsDisabled": 24,
+        "isPartyFullHealth": 25,
+        "saveHeldItems": 26,
+        "resetHeldItems": 27,
+        "init": 28
+      },
+      "data": {
+        "prize": 0,
+        "winStreak": 1,
+        "recordStreak": 2,
+        "totalStreaks": 3,
+        "winStreakActive": 4
+      },
+      "rooms": {
+        "singleBattle": 0,
+        "healFull": 1,
+        "npc": 2,
+        "status": 3,
+        "healPart": 4,
+        "wildMons": 5,
+        "hardBattle": 6,
+        "doubleBattle": 7,
+        "brain": 8
+      },
+      "roomCount": 14,
+      "roomTypeHints": [
+        3,
+        3,
+        1,
+        0,
+        0,
+        2,
+        2,
+        1,
+        4
+      ],
+      "healBeforeQueen": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "wildMons": {
+        "lvl50": [
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "body_slam",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "surf"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "levelDelta": 5,
+              "moves": [
+                "will_o_wisp",
+                "mean_look",
+                "toxic",
+                "shadow_punch"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "body_slam",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "surf"
+              ]
+            },
+            {
+              "species": "electrode",
+              "levelDelta": 5,
+              "moves": [
+                "explosion",
+                "self_destruct",
+                "thunder",
+                "toxic"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "body_slam",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "surf"
+              ]
+            },
+            {
+              "species": "breloom",
+              "levelDelta": 5,
+              "moves": [
+                "spore",
+                "stun_spore",
+                "poison_powder",
+                "hidden_power"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "body_slam",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "surf"
+              ]
+            },
+            {
+              "species": "wobbuffet",
+              "levelDelta": 5,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "safeguard",
+                "destiny_bond"
+              ]
+            }
+          ]
+        ],
+        "open": [
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "poison_fang",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "levelDelta": 5,
+              "moves": [
+                "will_o_wisp",
+                "mean_look",
+                "toxic",
+                "ice_beam"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "poison_fang",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "electrode",
+              "levelDelta": 5,
+              "moves": [
+                "explosion",
+                "self_destruct",
+                "thunder",
+                "toxic"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "poison_fang",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "breloom",
+              "levelDelta": 5,
+              "moves": [
+                "spore",
+                "stun_spore",
+                "poison_powder",
+                "hidden_power"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "seviper",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "glare",
+                "poison_fang",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "milotic",
+              "levelDelta": 4,
+              "moves": [
+                "toxic",
+                "hypnosis",
+                "body_slam",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "wobbuffet",
+              "levelDelta": 5,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "safeguard",
+                "encore"
+              ]
+            }
+          ]
+        ]
+      },
+      "npcs": [
+        {
+          "gfx": "pokefan_f",
+          "speech": [
+            3,
+            5,
+            6
+          ]
+        },
+        {
+          "gfx": "ninja_boy",
+          "speech": [
+            13,
+            32,
+            37
+          ]
+        },
+        {
+          "gfx": "fat_man",
+          "speech": [
+            8,
+            11,
+            12
+          ]
+        },
+        {
+          "gfx": "bug_catcher",
+          "speech": [
+            34,
+            30,
+            33
+          ]
+        },
+        {
+          "gfx": "expert_m",
+          "speech": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "gfx": "old_woman",
+          "speech": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "gfx": "black_belt",
+          "speech": [
+            22,
+            23,
+            27
+          ]
+        },
+        {
+          "gfx": "hiker",
+          "speech": [
+            8,
+            22,
+            31
+          ]
+        },
+        {
+          "gfx": "girl_3",
+          "speech": [
+            13,
+            39,
+            21
+          ]
+        },
+        {
+          "gfx": "woman_2",
+          "speech": [
+            2,
+            4,
+            17
+          ]
+        },
+        {
+          "gfx": "cycling_triathlete_m",
+          "speech": [
+            30,
+            20,
+            36
+          ]
+        },
+        {
+          "gfx": "man_5",
+          "speech": [
+            28,
+            34,
+            25
+          ]
+        },
+        {
+          "gfx": "school_kid_m",
+          "speech": [
+            23,
+            38,
+            26
+          ]
+        },
+        {
+          "gfx": "fisherman",
+          "speech": [
+            23,
+            30,
+            11
+          ]
+        },
+        {
+          "gfx": "lass",
+          "speech": [
+            15,
+            19,
+            14
+          ]
+        },
+        {
+          "gfx": "maniac",
+          "speech": [
+            2,
+            29,
+            26
+          ]
+        },
+        {
+          "gfx": "running_triathlete_m",
+          "speech": [
+            37,
+            12,
+            32
+          ]
+        },
+        {
+          "gfx": "man_3",
+          "speech": [
+            24,
+            23,
+            38
+          ]
+        },
+        {
+          "gfx": "woman_3",
+          "speech": [
+            5,
+            22,
+            4
+          ]
+        },
+        {
+          "gfx": "little_boy",
+          "speech": [
+            41,
+            37,
+            35
+          ]
+        },
+        {
+          "gfx": "tuber_f",
+          "speech": [
+            39,
+            14,
+            13
+          ]
+        },
+        {
+          "gfx": "gentleman",
+          "speech": [
+            10,
+            7,
+            9
+          ]
+        },
+        {
+          "gfx": "little_girl",
+          "speech": [
+            40,
+            20,
+            16
+          ]
+        },
+        {
+          "gfx": "running_triathlete_f",
+          "speech": [
+            18,
+            13,
+            21
+          ]
+        },
+        {
+          "gfx": "man_1",
+          "speech": [
+            22,
+            31,
+            27
+          ]
+        }
+      ],
+      "npcSpeeches": [
+        [
+          2601,
+          1584,
+          2561,
+          5135,
+          4128,
+          9799
+        ],
+        [
+          2602,
+          2077,
+          1563,
+          4148,
+          7712,
+          2601
+        ],
+        [
+          7714,
+          4657,
+          2561,
+          4120,
+          7194,
+          3075
+        ],
+        [
+          7695,
+          4107,
+          4153,
+          8207,
+          4139,
+          2580
+        ],
+        [
+          4155,
+          2562,
+          5662,
+          4128,
+          5182,
+          3075
+        ],
+        [
+          2609,
+          3586,
+          3605,
+          5174,
+          4151,
+          7690
+        ],
+        [
+          2601,
+          4133,
+          5162,
+          4148,
+          7695,
+          2587
+        ],
+        [
+          2561,
+          3591,
+          4650,
+          7695,
+          1567,
+          65535
+        ],
+        [
+          6709,
+          4150,
+          3599,
+          2561,
+          9900,
+          7695
+        ],
+        [
+          3621,
+          4143,
+          1581,
+          8222,
+          3075,
+          65535
+        ],
+        [
+          3101,
+          2077,
+          2603,
+          4111,
+          2562,
+          3075
+        ],
+        [
+          2602,
+          2622,
+          8192,
+          4135,
+          7176,
+          3076
+        ],
+        [
+          2561,
+          4626,
+          2561,
+          4096,
+          1581,
+          65535
+        ],
+        [
+          7714,
+          4657,
+          2561,
+          4120,
+          7196,
+          3075
+        ],
+        [
+          2561,
+          1547,
+          4144,
+          2600,
+          9327,
+          1572
+        ],
+        [
+          4116,
+          2604,
+          1045,
+          5698,
+          7707,
+          3075
+        ],
+        [
+          1576,
+          6671,
+          4107,
+          8215,
+          3072,
+          65535
+        ],
+        [
+          2561,
+          4117,
+          5703,
+          7695,
+          3641,
+          3638
+        ],
+        [
+          2561,
+          4119,
+          5664,
+          3609,
+          2609,
+          3128
+        ],
+        [
+          3101,
+          2077,
+          3072,
+          4130,
+          7186,
+          523
+        ],
+        [
+          4137,
+          5124,
+          4143,
+          4102,
+          7720,
+          7196
+        ],
+        [
+          4137,
+          3616,
+          4136,
+          7190,
+          7721,
+          3075
+        ],
+        [
+          7695,
+          4107,
+          3631,
+          1592,
+          4108,
+          65535
+        ],
+        [
+          2601,
+          5128,
+          4143,
+          1566,
+          4140,
+          65535
+        ],
+        [
+          4131,
+          4107,
+          2077,
+          1581,
+          4151,
+          2580
+        ],
+        [
+          2601,
+          4130,
+          5128,
+          4143,
+          5662,
+          4137
+        ],
+        [
+          1537,
+          4140,
+          2561,
+          4117,
+          3641,
+          3638
+        ],
+        [
+          4128,
+          523,
+          4159,
+          7186,
+          3076,
+          65535
+        ],
+        [
+          4120,
+          2562,
+          4154,
+          1094,
+          526,
+          3075
+        ],
+        [
+          7696,
+          523,
+          7690,
+          4107,
+          1594,
+          65535
+        ],
+        [
+          2562,
+          4626,
+          7695,
+          4107,
+          1592,
+          3075
+        ],
+        [
+          7714,
+          4096,
+          5659,
+          4159,
+          7695,
+          3075
+        ],
+        [
+          2601,
+          3614,
+          4133,
+          7718,
+          3072,
+          65535
+        ],
+        [
+          2561,
+          3614,
+          4662,
+          4143,
+          4619,
+          3076
+        ],
+        [
+          10245,
+          7695,
+          2587,
+          4107,
+          4128,
+          1595
+        ],
+        [
+          2561,
+          4127,
+          2622,
+          4151,
+          4128,
+          1576
+        ],
+        [
+          4134,
+          2609,
+          7721,
+          7196,
+          2561,
+          4626
+        ],
+        [
+          3082,
+          3072,
+          4137,
+          4124,
+          7695,
+          3107
+        ],
+        [
+          2600,
+          526,
+          4111,
+          4153,
+          5162,
+          3076
+        ],
+        [
+          2600,
+          526,
+          4111,
+          1568,
+          4143,
+          1084
+        ],
+        [
+          3129,
+          3129,
+          3072,
+          2601,
+          8215,
+          3129
+        ],
+        [
+          9909,
+          4107,
+          4128,
+          4656,
+          7685,
+          4108
+        ]
+      ],
+      "encounters": [
+        {
+          "rate": 10,
+          "species": [
+            "seviper",
+            "milotic",
+            "dusclops",
+            "dusclops",
+            "dusclops",
+            "dusclops",
+            "seviper",
+            "milotic",
+            "dusclops",
+            "dusclops",
+            "seviper",
+            "milotic"
+          ]
+        },
+        {
+          "rate": 10,
+          "species": [
+            "seviper",
+            "milotic",
+            "electrode",
+            "electrode",
+            "electrode",
+            "electrode",
+            "seviper",
+            "milotic",
+            "electrode",
+            "electrode",
+            "seviper",
+            "milotic"
+          ]
+        },
+        {
+          "rate": 10,
+          "species": [
+            "seviper",
+            "milotic",
+            "breloom",
+            "breloom",
+            "breloom",
+            "breloom",
+            "seviper",
+            "milotic",
+            "breloom",
+            "breloom",
+            "seviper",
+            "milotic"
+          ]
+        },
+        {
+          "rate": 10,
+          "species": [
+            "seviper",
+            "milotic",
+            "wobbuffet",
+            "wobbuffet",
+            "wobbuffet",
+            "wobbuffet",
+            "seviper",
+            "milotic",
+            "wobbuffet",
+            "wobbuffet",
+            "seviper",
+            "milotic"
+          ]
+        }
+      ],
+      "curtainMetatile": 513,
+      "statusMons": {
+        "kirlia": 0,
+        "dusclops": 1
+      },
+      "statuses": {
+        "freeze": 0,
+        "burn": 1,
+        "toxic": 2,
+        "paralysis": 3,
+        "sleep": 4
+      },
+      "objectGfx": {
+        "link_receptionist": 28,
+        "dusclops": 226,
+        "kirlia": 225,
+        "gentleman": 48,
+        "pokefan_f": 18,
+        "ninja_boy": 5,
+        "fat_man": 17,
+        "bug_catcher": 36,
+        "expert_m": 21,
+        "old_woman": 30,
+        "black_belt": 44,
+        "hiker": 55,
+        "girl_3": 14,
+        "woman_2": 20,
+        "cycling_triathlete_m": 56,
+        "man_5": 66,
+        "school_kid_m": 38,
+        "fisherman": 50,
+        "lass": 47,
+        "maniac": 39,
+        "running_triathlete_m": 51,
+        "man_3": 33,
+        "woman_3": 24,
+        "little_boy": 11,
+        "tuber_f": 53,
+        "little_girl": 12,
+        "running_triathlete_f": 52,
+        "man_1": 19
+      }
+    },
     "pyramid": {
       "functions": {
         "init": 0,
@@ -16300,6 +17309,8 @@
       "CallBattleFactoryFunction": "factory.call",
       "CallBattleDomeFunction": "dome.call",
       "DoDomeConfetti": "dome.confetti",
+      "CallBattlePikeFunction": "pike.call",
+      "CloseBattlePikeCurtain": "pike.curtain",
       "CallBattlePyramidFunction": "pyramid.call",
       "GetBattlePyramidHint": "pyramid.lobby_hint",
       "DoBattlePyramidMonsHaveHeldItem": "pyramid.mons_have_items",

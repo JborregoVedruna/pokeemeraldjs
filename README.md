@@ -1182,8 +1182,13 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   de la consola, elegir dos de tres, el público y el confeti. Partida `23j-battle-dome`.
 - **Tanda 8 (Pirámide Batalla):** pisos de 16 cuadros al azar con su paleta, entrenadores y bolas, pistas, salvajes por
   ronda, oscuridad, su mochila y su menú START. Partida `23k-battle-pyramid`.
-- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de la tanda 4, las tandas 9–10 y la pantalla
-  propia de la Mochila de la Pirámide (FASE 26).
+- **Tanda 9 (Pike Batalla):** las salas de tres caminos con la pista de la dama, las nueve clases de sala (combate,
+  difícil con cura, doble contra dos, curar todo o uno o dos, el estado de Kirlia o Dusclops con su destello gris,
+  NPC con sus frases, salvajes por racha y Lucy con su cura previa), la cortina y los objetos equipados que vuelven.
+  Partida `23l-battle-pike`. Arreglado de paso: tras un script que lleva a otro mapa (una coordenada, un objeto) corre
+  el ON_FRAME del nuevo, y las noticias de la TV (`getpokenewsactive`) estaban tapadas por un caso antiguo.
+- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de la tanda 4, en el Pike las salas de estado,
+  curas, NPC, doble y Lucy (tanda 10), la tanda 10 y la pantalla propia de la Mochila de la Pirámide (FASE 26).
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

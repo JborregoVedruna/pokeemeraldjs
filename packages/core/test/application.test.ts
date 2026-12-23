@@ -714,6 +714,23 @@ describe('scripts: warp, waitstate y la visibilidad del jugador', () => {
     expect(obj && [obj.x, obj.y]).toEqual([3, 4]);
   });
 
+  it('tras un script (de un objeto o una coordenada) que lleva a otro mapa, corre el ON_FRAME del nuevo (salas del Pike)', async () => {
+    const app = setupWith([
+      { op: 'warpsilent', args: ['Route101', 10, 18] },
+      { op: 'waitstate', args: [] },
+      { op: 'end', args: [] },
+    ], {
+      labels: { Test_OnFrame: { kind: 'script', commands: [{ op: 'setvar', args: ['VAR_TEMP_0', 1] }, { op: 'setflag', args: ['FLAG_ENTERED_ROOM'] }, { op: 'end', args: [] }] } },
+      mapScripts: { Route101: { onTransition: null, onLoad: null, onResume: null, onFrame: [{ variable: 'VAR_TEMP_0', value: 0, script: 'Test_OnFrame' }], onWarpInto: [] } },
+    });
+    await newGame(app);
+    const p = app.session.requirePlayer();
+    app.session.player = p.with({ flags: p.data.flags.filter((f) => f !== 'FLAG_ENTERED_ROOM') });
+    app.session.scriptTemps = { ...app.session.scriptTemps, VAR_TEMP_0: 1 };
+    await talkToBoy(app);
+    expect(app.session.requirePlayer().hasFlag('FLAG_ENTERED_ROOM')).toBe(true);
+  });
+
   it('LoadPlayerParty devuelve el equipo de antes del reto del Frente', async () => {
     const app = setupWith([
       { op: 'special', args: ['LoadPlayerParty'] },

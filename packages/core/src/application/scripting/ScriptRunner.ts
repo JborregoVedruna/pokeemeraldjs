@@ -59,6 +59,7 @@ import { FacilityService, type FacilityCallResult } from '../frontier/FacilitySe
 import { FactoryService, type FactoryCallResult } from '../frontier/FactoryService';
 import { DomeService, type DomeCallResult } from '../frontier/DomeService';
 import { PyramidService, type PyramidCallResult } from '../frontier/PyramidService';
+import { PikeService } from '../frontier/PikeService';
 export type { PyramidCallResult };
 import type { PyramidSquare } from '../../domain/frontier/Pyramid';
 import { battleStyle, matchResult, matchTrainers, partyMovePoints, statsText, type DomeEnv, type DomeMoveInfo } from '../../domain/frontier/Dome';
@@ -142,6 +143,7 @@ export class ScriptRunner {
     this.factoryRentals = new FactoryService(session, random, this.tower);
     this.dome = new DomeService(session, random, this.tower);
     this.pyramid = new PyramidService(session, random, this.tower);
+    this.pike = new PikeService(session, random, this.tower);
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -326,6 +328,7 @@ export class ScriptRunner {
   readonly factoryRentals: FactoryService;
   readonly dome: DomeService;
   readonly pyramid: PyramidService;
+  readonly pike: PikeService;
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -375,6 +378,7 @@ export class ScriptRunner {
 
   /** Antes de dibujar un mapa: objetos según flags y script ON_TRANSITION. Devuelve el mapa efectivo. */
   async prepareMap(loaded: WorldMap): Promise<WorldMap> {
+    this.mapLoads++;
     const player = this.session.requirePlayer();
     const config = await this.gameConfig();
     // GenerateTrainerHillFloorLayout: un piso de la Colina toma el layout y los entrenadores del modo del reto.
@@ -845,6 +849,36 @@ export class ScriptRunner {
           return run;
         }
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+      }
+      case 'pike.call': {
+        // CallBattlePikeFunction.
+        const frontier = config.frontier;
+        if (!frontier) return run;
+        const engine = await this.engineReady();
+        const [allSpecies, allMoves] = await Promise.all([this.repository.getAllSpecies(), this.repository.getAllMoves()]);
+        const out = await this.pike.call(frontier, run.temps, {
+          isTyped: (sp, type) => (allSpecies.get(sp as never)?.types ?? []).some((t) => String(t) === type),
+          maxPp: (slot) => maxPp(allMoves.get(slot.moveId) ?? { pp: slot.pp }, slot.ppUps),
+        });
+        if (out.flash && !silent) {
+          // StatusInflictionScreenFlash: tres veces a gris (RGB 11,11,11) y vuelta, de 2 en 2 niveles por fotograma.
+          await this.presenter.blendFlash?.(0x5a5a5a, 3, 2);
+        }
+        if (out.save && !silent && this.saveGame) await this.saveGame();
+        return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+      }
+      case 'pike.curtain': {
+        // CloseBattlePikeCurtain: el telón de 3×4 delante del jugador, tres dibujos de 4 fotogramas.
+        const start = config.frontier?.pike?.curtainMetatile;
+        if (start === undefined) return run;
+        const { x: px, y: py } = this.session.requirePlayer().position;
+        for (let frame = 0; frame < 3; frame++) {
+          if (!silent) await this.presenter.delay((4 * 1000) / 60);
+          const tiles: MetatileChange[] = [];
+          for (let y = 0; y < 4; y++) for (let x = 0; x < 3; x++) tiles.push({ x: px + x - 1, y: py + y - 3, metatile: start + x + y * 8 + frame * 4 * 8, impassable: false });
+          await this.setTiles(tiles, !silent);
+        }
+        return run;
       }
       case 'pyramid.call': {
         // CallBattlePyramidFunction.
@@ -1677,7 +1711,16 @@ export class ScriptRunner {
 
   /** Ejecuta los scripts de la tabla ON_FRAME cuya variable coincide (cada uno debe cambiarla). */
   async checkFrameScripts(): Promise<boolean> {
-    if (this.running || this.session.mode !== 'overworld') return false;
+    if (this.running || this.inFrameCheck || this.session.mode !== 'overworld') return false;
+    this.inFrameCheck = true;
+    try {
+      return await this.frameScriptsLoop();
+    } finally {
+      this.inFrameCheck = false;
+    }
+  }
+
+  private async frameScriptsLoop(): Promise<boolean> {
     const all = (await this.load()).mapScripts;
     let ran = false;
     for (let guard = 0; guard < 8; guard++) {
@@ -2138,6 +2181,36 @@ export class ScriptRunner {
     return { encounter, mon };
   }
 
+  /**
+   * La sala de los salvajes del Pike (StandardWildEncounter con gBattlePikeWildMonHeaders): en cualquier casilla, su tasa,
+   * la especie del hueco y TryGenerateBattlePikeWildMon (nivel según el equipo, habilidad y movimientos).
+   */
+  async pikeEncounter(): Promise<{ readonly encounter: never; readonly mon: PokemonData } | null> {
+    const frontier = (await this.gameConfig()).frontier;
+    const pk = frontier?.pike;
+    const map = this.session.currentMap;
+    if (!frontier || !pk || !map || String(map.id) !== 'BattleFrontier_BattlePikeRoomWildMons') return null;
+    const table = pk.encounters[this.pike.wildHeader(frontier)];
+    if (!table || this.random.nextInt(2880) >= table.rate * 16) return null;
+    const slotSpecies = table.species[this.pyramid.landSlot()] ?? table.species[0] ?? '';
+    const party = this.session.requirePlayer().data.party;
+    const lead = party[0];
+    // CanEncounterWildMon: con Vista Lince o Intimidación, la mitad de las veces no sale si es 5 niveles más bajo.
+    const keen = (level: number): boolean => !!lead && !lead.isEgg && ['keen_eye', 'intimidate'].includes(String(lead.abilityId))
+      && lead.level > 5 && level <= lead.level - 5 && this.random.nextInt(2) === 0;
+    const w = this.pike.wildMon(frontier, slotSpecies, keen);
+    if (!w) return null;
+    const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(w.species)), this.repository.getAllMoves()]);
+    const hasSecond = species.abilities.length > 1 && !!species.abilities[1];
+    const ability = species.abilities[hasSecond ? this.random.nextInt(2) : 0] ?? species.abilities[0];
+    const mon = this.factory.create({
+      species, level: w.level, moves,
+      template: { speciesId: species.id, level: w.level, moves: w.moves as MoveId[], ...(ability ? { abilityId: String(ability) } : {}) },
+    }, this.random).toJSON();
+    const encounter = { method: 'land', slot: { speciesId: species.id, minLevel: w.level, maxLevel: w.level }, level: w.level } as never;
+    return { encounter, mon };
+  }
+
   /** Los datos de la pantalla del cuadro del Domo (Task_ShowTourneyTree, DisplayTrainerInfoOnCard, DisplayMatchInfoOnCard). */
   private async domeView(frontier: NonNullable<GameConfig['frontier']>, mode: DomeTreeView['mode'], env: DomeEnv, brainMons: readonly { readonly speciesId: string; readonly moves: readonly string[]; readonly nature: string; readonly evs: Readonly<Record<string, number>> }[]): Promise<DomeTreeView> {
     const dc = frontier.dome;
@@ -2371,7 +2444,8 @@ export class ScriptRunner {
     const mode = this.session.requirePlayer().getVar(frontier.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
     const fmt = (text: string) => (text ? formatScriptText(text, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] }) : null);
     // Múltiples (FRONTIER_MODE_MULTIS): los dos rivales y el compañero de la consola.
-    const idB = mode === frontier.modes?.['multis'] ? this.tower.opponents[1] : undefined;
+    const pikeDouble = facility === frontier.facilityIds?.['pikeDouble'];
+    const idB = mode === frontier.modes?.['multis'] || pikeDouble ? this.tower.opponents[1] : undefined;
     const dataB = idB ? await this.tower.trainerData(idB) : null;
     const palace = facility === frontier.facilityIds?.['palace'];
     const arena = facility === frontier.facilityIds?.['arena'];
@@ -2381,7 +2455,7 @@ export class ScriptRunner {
       ...(palace ? { palace: true } : {}),
       ...(arena ? { arena: true } : {}),
       ...(mode === frontier.modes?.['doubles'] ? { double: true } : {}),
-      ...(idB ? { trainerB: idB, defeatB: fmt(dataB ? await this.tower.speech(dataB.speech.lose) : ''), partner: TOWER_PARTNER, double: true } : {}),
+      ...(idB ? { trainerB: idB, defeatB: fmt(dataB ? await this.tower.speech(dataB.speech.lose) : ''), ...(pikeDouble ? {} : { partner: TOWER_PARTNER }), double: true } : {}),
     };
   }
 
@@ -2456,10 +2530,20 @@ export class ScriptRunner {
     await this.checkFrameScripts();
   }
 
+  /** Mapas cargados (para saber si un script ha llevado a otro, aunque sea al mismo). */
+  private mapLoads = 0;
+  /** Se están mirando las tablas ON_FRAME (checkFrameScripts ya sigue con las del mapa nuevo). */
+  private inFrameCheck = false;
+
   private async execute(label: string, triggeredBy: number | null, opts: { silent: boolean }): Promise<void> {
     const engine = await this.engineReady();
     if (!engine.has(label)) return;
+    const topLevel = !this.running && !this.inFrameCheck;
+    const loadsBefore = this.mapLoads;
     await this.loop(engine.start(label, triggeredBy, this.session.scriptTemps), opts, label);
+    // Un script (de una coordenada, de un objeto…) que ha llevado a otro mapa: el ON_FRAME del nuevo se mira al acabar
+    // (en el original corre en el siguiente fotograma; la sala del Pike empieza así tras su warpsilent).
+    if (topLevel && this.mapLoads !== loadsBefore && !this.session.suspendedScript) await this.checkFrameScripts();
   }
 
   private async loop(initial: ScriptRun, opts: { silent: boolean }, label = initial.stack[0]?.label ?? ''): Promise<void> {

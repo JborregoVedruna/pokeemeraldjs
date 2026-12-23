@@ -1895,6 +1895,19 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
    * El círculo de luz de la Pirámide (WriteBattlePyramidViewScanlineEffectBuffer): oscuro fuera del radio, en píxeles,
    * alrededor del jugador.
    */
+  /** BlendPalettes hacia un color y vuelta, `times` veces, `step` de 16 niveles por fotograma (a 60 Hz). */
+  async blendFlash(color: number, times: number, step: number): Promise<void> {
+    const layer = this.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, color, 0).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overhead + 20);
+    try {
+      for (let t = 0; t < times; t++) {
+        for (let level = step; level <= 16; level += step) { layer.setAlpha(level / 16); await this.wait(1000 / 60); }
+        for (let level = 16 - step; level >= 0; level -= step) { layer.setAlpha(level / 16); await this.wait(1000 / 60); }
+      }
+    } finally {
+      layer.destroy();
+    }
+  }
+
   async setLightRadius(radius: number): Promise<void> {
     if (!this.darkness) {
       const layer = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.overhead + 10);

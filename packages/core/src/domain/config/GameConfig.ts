@@ -557,6 +557,29 @@ export interface GameConfig {
       readonly playerClass?: string;
       readonly texts: { readonly twoGood: number; readonly oneGood: number; readonly twoBad: number; readonly oneBad: number; readonly balanced: number };
     };
+    /** El Pike Batalla (battle_pike.c). */
+    readonly pike?: {
+      readonly functions: Readonly<Record<string, number>>;
+      readonly data: Readonly<Record<string, number>>;
+      /** PIKE_ROOM_* (singleBattle, healFull, npc, status, healPart, wildMons, hardBattle, doubleBattle, brain). */
+      readonly rooms: Readonly<Record<string, number>>;
+      readonly roomCount: number;
+      /** sRoomTypeHints: la pista (PIKE_HINT_*) de cada tipo de sala. */
+      readonly roomTypeHints: readonly number[];
+      /** sNumMonsToHealBeforePikeQueen[puerta de la pista][puerta elegida]. */
+      readonly healBeforeQueen: readonly (readonly number[])[];
+      readonly wildMons: {
+        readonly lvl50: readonly (readonly { readonly species: string; readonly levelDelta: number; readonly moves: readonly string[] }[])[];
+        readonly open: readonly (readonly { readonly species: string; readonly levelDelta: number; readonly moves: readonly string[] }[])[];
+      };
+      readonly npcs: readonly { readonly gfx: string; readonly speech: readonly number[] }[];
+      readonly npcSpeeches: readonly (readonly number[])[];
+      readonly encounters: readonly { readonly rate: number; readonly species: readonly string[] }[];
+      readonly curtainMetatile: number;
+      readonly statusMons: Readonly<Record<string, number>>;
+      readonly statuses: Readonly<Record<string, number>>;
+      readonly objectGfx: Readonly<Record<string, number>>;
+    };
     /** La Pirámide Batalla (battle_pyramid.c). */
     readonly pyramid?: {
       readonly functions: Readonly<Record<string, number>>;

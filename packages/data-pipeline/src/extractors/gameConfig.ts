@@ -1,3 +1,5 @@
+import { readPike } from '../lib/pike';
+import { easyChatWordId } from '../lib/easyChatWords';
 import { readPyramid } from '../lib/pyramid';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { objectEventGfxIds } from '../lib/objectEvents';
@@ -397,6 +399,8 @@ export const gameConfigExtractor: Extractor = {
             texts: { twoGood: 0, oneGood: 15, twoBad: 21, oneBad: 36, balanced: 42 },
           };
         })(),
+        // El Pike Batalla (battle_pike.c, lib/pike.ts).
+        pike: readPike(source, camel, easyChatWordId(source), objectEventGfxIds(source.read('include/constants/event_objects.h'))),
         // La Pirámide Batalla (battle_pyramid.c, lib/pyramid.ts).
         pyramid: readPyramid(source, camel),
         tentFunctions: (() => {
