@@ -1154,6 +1154,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 1**: los objetos escondidos se recogen y el Zahorí los señala (partida `26-hidden-items`); los salvajes llevan
   objetos; la habilidad y el objeto del primero del equipo cambian los encuentros (Sincronía, Gran Encanto, Imán, Presión,
   Vista Lince, Amuleto…); flautas Blanca y Negra, bayas que quitan EV, Monedero y Bote de Polvo.
+- **Tanda 2**: la captura como en el original (partida `26b-catch`): cada Poké Ball con su efecto (Malla, Nido, Turno, Acopio,
+  Buceo…), captura crítica, la bola que absorbe, rebota y se agita con sus partículas, la ficha de la Pokédex, el mote y
+  cambiarlo por uno del equipo; los Pokémon salen y vuelven a su bola.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

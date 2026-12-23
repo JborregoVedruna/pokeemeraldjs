@@ -176,6 +176,22 @@ export const battleInterfaceExtractor: Extractor = {
     for (const id of ['alpha', 'omega', 'dynamax']) save(`indicator_${id}.png`, cut(`${id}_indicator.png`, miscPal, 0, 16));
     for (const type of TERA_TYPES) save(`indicator_tera_${type}.png`, cut(`${type}_indicator.png`, teraPal, 0, 16));
 
+    // Partículas de las Poké Balls al abrirse (sBallParticles de battle_anim_throw.c): 8 dibujos de 8×8 por hoja, y de cada
+    // bola su hoja, el color con el que se tiñe el Pokémon, sus dibujos y cómo se mueven.
+    const throwC = readFileSync(join(root, 'src/battle_anim_throw.c'), 'utf8');
+    for (const [file, palette, name] of [['particles.png', 'circle_impact.png', 'ball_particles.png'], ['particles2.png', 'particles2.png', 'ball_particles2.png']] as const) {
+      const sheet = indexed(join(root, 'graphics/battle_anims/sprites', file));
+      const pal = loadPalette(join(root, 'graphics/battle_anims/sprites', palette));
+      save(name, tileStrip(sheet, 0, 8, (px) => (px & 0xf ? pal[px & 0xf] ?? null : null)));
+    }
+    const ballParticles: Record<string, { sheet: number; color: number; anim: number; motion: string }> = {};
+    for (const m of throwC.matchAll(/\[BALL_(\w+)\]\s*=\s*\{\s*POKE_BALL_ANIMATION\(\w+, gBattleAnimSpriteGfx_Particles(2?), \w+\),\s*\.openFadeColor = RGB\((\d+), (\d+), (\d+)\),\s*\.animNums = (\d+),\s*\.particleAnimationFunc = (\w+)BallOpenParticleAnimation/g)) {
+      ballParticles[(m[1] ?? '').toLowerCase()] = {
+        sheet: m[2] ? 2 : 1, color: rgbInt(rgb555(Number(m[3]) | (Number(m[4]) << 5) | (Number(m[5]) << 10))), anim: Number(m[6]), motion: (m[7] ?? '').toLowerCase(),
+      };
+    }
+    if (Object.keys(ballParticles).length === 0) warnings.push('Sin las partículas de las Poké Balls');
+
     const teraColors: Record<string, number> = {};
     for (const m of readFileSync(join(root, 'src/data/types_info.h'), 'utf8').matchAll(/\[TYPE_(\w+)\]\s*=\s*\{([\s\S]*?)\n {4}\},/g)) {
       const value = /\.teraTypeRGBValue\s*=\s*(RGB_WHITE|RGB\((\d+),\s*(\d+),\s*(\d+)\))/.exec(m[2] ?? '');
@@ -302,6 +318,7 @@ export const battleInterfaceExtractor: Extractor = {
       // sBattlerTextColor (7 sobre 1) y sAbilityTextColor (9 sobre 1).
       abilityPopUp: { name: { fg: c(popupPal[7]), shadow: c(popupPal[1]) }, ability: { fg: c(popupPal[9]), shadow: c(popupPal[1]) } },
       environments,
+      ballParticles,
       // GetTeraTypeRGB (gTypesInfo[].teraTypeRGBValue): el color con el que se tiñe un Pokémon teracristalizado.
       teraColors,
     });

@@ -67,6 +67,176 @@
     "kyogre",
     "rayquaza"
   ],
+  "ballParticles": {
+    "strange": {
+      "sheet": 1,
+      "color": 8699383,
+      "anim": 0,
+      "motion": "great"
+    },
+    "poke": {
+      "sheet": 1,
+      "color": 16758263,
+      "anim": 0,
+      "motion": "poke"
+    },
+    "great": {
+      "sheet": 1,
+      "color": 8699383,
+      "anim": 0,
+      "motion": "great"
+    },
+    "ultra": {
+      "sheet": 1,
+      "color": 16777083,
+      "anim": 5,
+      "motion": "ultra"
+    },
+    "master": {
+      "sheet": 1,
+      "color": 12428775,
+      "anim": 1,
+      "motion": "master"
+    },
+    "premier": {
+      "sheet": 1,
+      "color": 16730706,
+      "anim": 4,
+      "motion": "premier"
+    },
+    "heal": {
+      "sheet": 2,
+      "color": 16760286,
+      "anim": 0,
+      "motion": "poke"
+    },
+    "net": {
+      "sheet": 1,
+      "color": 11403214,
+      "anim": 2,
+      "motion": "safari"
+    },
+    "nest": {
+      "sheet": 1,
+      "color": 16244306,
+      "anim": 3,
+      "motion": "ultra"
+    },
+    "dive": {
+      "sheet": 1,
+      "color": 6541047,
+      "anim": 2,
+      "motion": "dive"
+    },
+    "dusk": {
+      "sheet": 2,
+      "color": 3737707,
+      "anim": 2,
+      "motion": "ultra"
+    },
+    "timer": {
+      "sheet": 1,
+      "color": 15726583,
+      "anim": 5,
+      "motion": "timer"
+    },
+    "quick": {
+      "sheet": 2,
+      "color": 8703735,
+      "anim": 4,
+      "motion": "ultra"
+    },
+    "repeat": {
+      "sheet": 1,
+      "color": 16762500,
+      "anim": 5,
+      "motion": "repeat"
+    },
+    "luxury": {
+      "sheet": 1,
+      "color": 16747602,
+      "anim": 4,
+      "motion": "great"
+    },
+    "level": {
+      "sheet": 2,
+      "color": 12984609,
+      "anim": 5,
+      "motion": "safari"
+    },
+    "lure": {
+      "sheet": 1,
+      "color": 4896222,
+      "anim": 2,
+      "motion": "great"
+    },
+    "moon": {
+      "sheet": 2,
+      "color": 16240194,
+      "anim": 4,
+      "motion": "ultra"
+    },
+    "friend": {
+      "sheet": 1,
+      "color": 9225785,
+      "anim": 3,
+      "motion": "ultra"
+    },
+    "love": {
+      "sheet": 1,
+      "color": 16751830,
+      "anim": 3,
+      "motion": "great"
+    },
+    "fast": {
+      "sheet": 2,
+      "color": 15699010,
+      "anim": 4,
+      "motion": "great"
+    },
+    "heavy": {
+      "sheet": 2,
+      "color": 3758757,
+      "anim": 0,
+      "motion": "great"
+    },
+    "dream": {
+      "sheet": 1,
+      "color": 16777083,
+      "anim": 5,
+      "motion": "ultra"
+    },
+    "safari": {
+      "sheet": 1,
+      "color": 12449701,
+      "anim": 0,
+      "motion": "safari"
+    },
+    "sport": {
+      "sheet": 1,
+      "color": 16777083,
+      "anim": 0,
+      "motion": "ultra"
+    },
+    "park": {
+      "sheet": 1,
+      "color": 16777083,
+      "anim": 5,
+      "motion": "ultra"
+    },
+    "beast": {
+      "sheet": 1,
+      "color": 16777083,
+      "anim": 5,
+      "motion": "ultra"
+    },
+    "cherish": {
+      "sheet": 2,
+      "color": 13508888,
+      "anim": 0,
+      "motion": "master"
+    }
+  },
   "teraColors": {
     "none": 16777215,
     "normal": 16777215,

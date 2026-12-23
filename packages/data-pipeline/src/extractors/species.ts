@@ -203,6 +203,7 @@ export const speciesExtractor: Extractor = {
         category: stringLiterals(get('categoryName', '""')),
         description: stringLiterals(get('description', '""')),
         ...(isTrue(fields, 'isMythical') ? { mythical: true } : {}),
+        ...(isTrue(fields, 'isUltraBeast') ? { ultraBeast: true } : {}),
         // isFrontierBanned: no puede entrar en el Frente Batalla (AppendIfValid de frontier_util.c).
         ...(isTrue(fields, 'isFrontierBanned') ? { frontierBanned: true } : {}),
         ...(state.speciesAreas.has(base ? speciesConst(fields) : constant) ? { areas: [...(state.speciesAreas.get(base ? speciesConst(fields) : constant) ?? [])].sort() } : {}),

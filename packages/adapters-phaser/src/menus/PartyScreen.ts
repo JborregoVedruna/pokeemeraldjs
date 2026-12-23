@@ -605,6 +605,8 @@ export interface BattlePartyRequest {
   readonly forItem?: boolean;
   /** Plegaria Vital (PARTY_ACTION_CHOOSE_FAINTED_MON): solo se elige un debilitado propio. */
   readonly fainted?: boolean;
+  /** Mandar uno al PC a cambio del capturado (PARTY_ACTION_SEND_MON_TO_BOX); los de `locked` saben una MO. */
+  readonly forBox?: { readonly locked: readonly number[] };
   /** Combate con pareja: los Pokémon del compañero (no se pueden sacar) y su nombre. */
   readonly partner?: { readonly uids: readonly string[]; readonly name: string };
 }
@@ -619,7 +621,7 @@ export const choosePartyInBattle = async (ctx: MenuContext, request: BattleParty
   const { party } = request;
   await loadIcons(ctx, party);
   let index = Math.max(0, party.findIndex((p) => p.uid === request.activeUid));
-  const prompt = (): string => tr(request.forItem ? 'gText_UseOnWhichPokemon' : 'gText_ChoosePokemon');
+  const prompt = (): string => tr(request.forBox ? 'gText_SendWhichMonToPC' : request.forItem ? 'gText_UseOnWhichPokemon' : 'gText_ChoosePokemon');
   const redraw = (): void => {
     view.draw(party);
     view.select(index);
@@ -651,6 +653,14 @@ export const choosePartyInBattle = async (ctx: MenuContext, request: BattleParty
       const mon = party[index];
       if (!mon) continue;
       if (request.forItem) return index;
+      if (request.forBox) {
+        if (!request.forBox.locked.includes(index)) return index;
+        ctx.sound('error');
+        view.showMessage(tr('party_menu.sText_CannotSendMonToBoxHM'), 28, 4);
+        await ctx.input.next();
+        view.showMessage(prompt());
+        continue;
+      }
       // Vivo, huevo o del compañero: no se puede (SE_FAILURE).
       if (request.fainted) {
         if (mon.currentHp > 0 || mon.isEgg || request.partner?.uids.includes(String(mon.uid))) {

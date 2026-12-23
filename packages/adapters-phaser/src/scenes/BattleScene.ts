@@ -1,3 +1,4 @@
+import { BALL_PARTICLES_KEY, fadeCaughtBall, recallMon, releaseMon, throwToCatch, throwToSendOut, type BallFxHost, type BallParticleStyle } from '../battle/BallFx';
 import { BATTLE_ANIMS_KEY, loadMoveAnimation, playMoveAnimation, type BattleAnimData } from '../battle/MoveAnimation';
 import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
@@ -7,6 +8,11 @@ import {
   monSprites,
   errorText,
   text as tr,
+  textPages,
+  MAX_PARTY_SIZE,
+  PlayerState,
+  Storage,
+  type GameApplication,
   expForLevel,
   forcedMoveSlot,
   isTrappedIn,
@@ -50,7 +56,6 @@ const Z_STAT: Readonly<Record<string, BattleStat>> = { atk: 'attack', def: 'defe
 
 const OPPONENT: BattlerRef = { side: 'opponent', slot: 0 };
 /** Parte de arriba del cuadro de texto. */
-const TEXT_Y = 112;
 /**
  * sBattlerCoords: centro del sprite de cada combatiente (antes de su desplazamiento). En dobles, B_POSITION_*_LEFT
  * es el hueco 0 y *_RIGHT el 1 (el "izquierdo" del rival se ve a la derecha de la pantalla).
@@ -225,6 +230,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       this.load.spritesheet('battle:ball_display', 'battle/ball_display.png', { frameWidth: 8, frameHeight: 8 });
       pending++;
     }
+    // Partículas de las Poké Balls al abrirse.
+    for (const [sheet, file] of [[1, 'ball_particles'], [2, 'ball_particles2']] as const)
+      if (!this.textures.exists(BALL_PARTICLES_KEY(sheet))) {
+        this.load.spritesheet(BALL_PARTICLES_KEY(sheet), `battle/${file}.png`, { frameWidth: 8, frameHeight: 8 });
+        pending++;
+      }
     if (pending > 0)
       await new Promise<void>((resolve) => {
         this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
@@ -608,7 +619,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'battle.revive_choice':
         return;
       case 'battle.capture_attempted':
-        return this.throwBall(String(event.ballId), event.shakes, event.success);
+        return this.throwBall(String(event.ballId), event);
+      // Lo resuelve el caso de uso del turno (ficha de la Pokédex, mote y equipo).
+      case 'battle.caught':
+        return;
       case 'battle.pokeblock_thrown':
         return this.throwPokeblock();
       case 'item.used': {
@@ -992,8 +1006,14 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const item = itemId ? this.catalog?.items.get(itemId as never) : undefined;
     if (!item) return null;
     if (item.effect.kind === 'poke_ball') {
-      if (this.state?.kind !== 'wild') {
-        await this.say(tr('battle.trainer_blocked_ball'));
+      // GetBallThrowableState: con dos salvajes en pie, sin sitio en el PC o con el salvaje fuera de la vista no se puede.
+      const state = this.state;
+      const foes = state ? state.sides.opponent.active.flatMap((b) => (b && (state.sides.opponent.party.find((p) => p.uid === b.pokemonUid)?.currentHp ?? 0) > 0 ? [b] : [])) : [];
+      const problem = foes.length > 1 ? 'item_use.sText_CantThrowPokeBall_TwoMons'
+        : this.boxesFull() ? 'gText_BoxFull'
+          : foes.some((b) => b.vol?.['semi']) ? 'item_use.sText_CantThrowPokeBall_SemiInvulnerable' : null;
+      if (problem) {
+        for (const page of textPages(problem)) await this.say(page);
         return null;
       }
       return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: null };
@@ -1015,6 +1035,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: target, moveIndex };
     }
     return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: target };
+  }
+
+  /** IsPlayerPartyAndPokemonStorageFull. */
+  private boxesFull(): boolean {
+    const player = (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.player();
+    return !!player && player.party.length >= MAX_PARTY_SIZE && !Storage.storeMon(PlayerState.fromJSON(player), player.party[0]!).ok;
   }
 
   /** Cambio: no vale el que ya eligió el compañero ("ya está elegido"). */
@@ -1318,11 +1344,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.hidePartyBalls('opponent');
         await Promise.all(this.trainerSprites.map((image) => this.tween({ targets: image, x: image.x + 140, duration: 350, ease: 'Quad.easeIn' })));
         this.clearTrainer();
-        for (const s of sprites) s.setVisible(true);
       }
       await Promise.all(pair.map(async ([r, m], i) => {
         const sprite = sprites[i]!;
         const spot = this.spotOf(r, m);
+        // Los de un entrenador salen de su bola; los salvajes, del lado.
+        if (state?.kind === 'trainer') return this.sendOutFromBall(r, m, sprite);
         sprite.setX(spot.x + 120);
         await this.tween({ targets: sprite, x: spot.x, duration: 450, ease: 'Quad.easeOut' });
         // Pequeña animación de entrada usando los frames de la hoja frontal, si los hay.
@@ -1351,9 +1378,32 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** El Pokémon del jugador sale de la Poké Ball. */
   private async appear(ref: BattlerRef, mon: PokemonData): Promise<void> {
-    const sprite = this.placeSprite(ref, mon);
-    sprite.setScale(0).setAlpha(0);
-    await this.tween({ targets: sprite, scale: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
+    const sprite = this.placeSprite(ref, mon).setVisible(false);
+    await this.sendOutFromBall(ref, mon, sprite);
+  }
+
+  /** SpriteCB_MonSendOut_1: la bola vuela hasta su sitio y suelta al Pokémon. */
+  private async sendOutFromBall(ref: BattlerRef, mon: PokemonData, sprite: Phaser.GameObjects.Sprite): Promise<void> {
+    sprite.setVisible(false);
+    const host = await this.ballFx(String(mon.caughtBall ?? 'poke_ball'));
+    const base = this.baseSpot(ref);
+    const from = ref.side === 'player' ? { x: 24, y: 68 } : { x: base.x + 24, y: base.y - 16 };
+    const ball = await throwToSendOut(host, from, { x: base.x, y: base.y + 24 }, DEPTH.ui - 1);
+    if (!sprite.active) {
+      ball.destroy();
+      return;
+    }
+    await releaseMon(host, ball, sprite, ball.x, ball.y);
+  }
+
+  /** BATTLER_COORD_X / Y de un hueco, sin los desplazamientos de la especie. */
+  private baseSpot(ref: BattlerRef): { readonly x: number; readonly y: number } {
+    return (this.state?.format === 'double' ? DOUBLES_SPOT : SINGLES_SPOT)[keyOf(ref)] ?? TRAINER_SPOT;
+  }
+
+  private async ballFx(ballId: string): Promise<BallFxHost> {
+    const ui = this.cache.json.get(BATTLE_UI_KEY) as { ballParticles?: Readonly<Record<string, BallParticleStyle>> } | undefined;
+    return { scene: this, ballId, ballTexture: (await this.ballSprite(ballId)) ?? BALL_TEXTURE, styles: ui?.ballParticles ?? {}, sound: (id) => this.audio()?.playSound(id) };
   }
 
   private showHud(ref: BattlerRef, mon: PokemonData): void {
@@ -1400,9 +1450,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private async recall(ref: BattlerRef): Promise<void> {
     const key = keyOf(ref);
     const sprite = this.sprites.get(key);
+    const mon = this.onField.get(key);
     this.onField.delete(key);
     if (!sprite) return;
-    await this.tween({ targets: sprite, scale: 0, alpha: 0, duration: 250 });
+    const base = this.baseSpot(ref);
+    await recallMon(await this.ballFx(String(mon?.caughtBall ?? 'poke_ball')), sprite, base.x, base.y);
     sprite.destroy();
     this.sprites.delete(key);
     this.hud(ref)?.hide();
@@ -1562,37 +1614,37 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return this.textures.exists(key) ? key : null;
   }
 
-  private async throwBall(ballId: string, shakes: number, success: boolean): Promise<void> {
-    const target = this.sprites.get(keyOf(OPPONENT));
-    const spot = (this.state?.format === 'double' ? DOUBLES_SPOT : SINGLES_SPOT)[keyOf(OPPONENT)] ?? TRAINER_SPOT;
-    const sheet = await this.ballSprite(ballId);
-    const ball = this.add.image(20, TEXT_Y - 10, sheet ?? BALL_TEXTURE, 0).setDepth(DEPTH.ui - 1);
-    this.audio()?.playSfx('ball_throw');
+  /** La bola del capturado, que se queda a la vista hasta que se desvanece. */
+  private async throwBall(ballId: string, result: { readonly shakes: number; readonly success: boolean; readonly critical?: boolean; readonly blocked?: boolean }): Promise<void> {
+    const state = this.state;
+    // GetCatchingBattler: el primero en pie.
+    const ref = this.onField.has(keyOf(OPPONENT)) ? OPPONENT : ({ side: 'opponent', slot: 1 } as const);
+    const target = this.sprites.get(keyOf(ref)) ?? null;
     // BattleScript_BallThrow / BattleScript_SafariBallThrow: STRINGID_PLAYERUSEDITEM ("You used X!"); en la Zona
     // Safari el recuadro descuenta la bola al lanzarla.
-    if (this.safariHud) this.safariHud.setBalls(Math.max(0, Number(this.state?.field?.['safariBalls'] ?? 1) - 1));
     await this.say(tr('STRINGID_PLAYERUSEDITEM', { B_LAST_ITEM: this.catalog?.items.get(ballId as never)?.name ?? ballId }));
-    await this.tween({ targets: ball, x: spot.x, y: spot.y - 16, duration: 450, ease: 'Quad.easeOut' });
-    // Se abre al golpear, absorbe al Pokémon y se cierra antes de caer.
-    if (sheet) ball.setFrame(2);
-    if (target) await this.tween({ targets: target, scale: 0, alpha: 0, duration: 250 });
-    if (sheet) ball.setFrame(0);
-    // SpriteCB_Ball_Bounce: suena en cada bote, cada vez más flojo.
-    for (const [n, at] of [[1, 90], [2, 180], [3, 225], [4, 245]] as const) this.time.delayedCall(at, () => this.audio()?.playSound(`se_ball_bounce_${n}`));
-    await this.tween({ targets: ball, y: spot.y + 24, duration: 250, ease: 'Bounce.easeOut' });
-    for (let i = 0; i < Math.min(3, shakes); i++) {
-      await this.wait(250);
-      this.audio()?.playSfx('ball_shake');
-      await this.tween({ targets: ball, angle: i % 2 ? 20 : -20, duration: 120, yoyo: true });
-    }
-    await this.wait(300);
-    if (success) {
-      ball.setTint(0xb0b0b0);
-      return;
-    }
-    if (sheet) ball.setFrame(2);
-    if (target) await this.tween({ targets: target, scale: 1, alpha: 1, duration: 200 });
-    ball.destroy();
+    if (this.safariHud) this.safariHud.setBalls(Math.max(0, Number(state?.field?.['safariBalls'] ?? 1) - 1));
+    const ball = await throwToCatch(await this.ballFx(ballId), {
+      shakes: result.shakes, success: result.success, critical: result.critical ?? false, blocked: result.blocked ?? false,
+      mon: result.blocked ? null : target, spot: this.baseSpot(ref), depth: DEPTH.ui - 1,
+      ...(this.safariHud ? { from: { x: 55, y: 85 } } : {}),
+    });
+    // SpriteCB_Ball_Capture_Step: 220 fotogramas después, la bola se desvanece (mientras, sigue el combate).
+    if (ball) this.time.delayedCall((220 * 1000) / 60, () => void fadeCaughtBall(this, ball));
+  }
+
+  // ---- recién capturado (ficha de la Pokédex, nombre y caja)
+
+  battleDexPage(speciesId: string, number: string, shiny: boolean): Promise<void> {
+    return openMenu(this.game, { kind: 'caughtDexPage', speciesId, number, shiny });
+  }
+
+  battleAskName(options: { readonly maxLength: number; readonly speciesId: string; readonly speciesName: string; readonly gender: 'male' | 'female' | 'genderless' }): Promise<string> {
+    return openMenu(this.game, { kind: 'monName', ...options });
+  }
+
+  battleChooseForBox(party: readonly PokemonData[], locked: readonly number[]): Promise<number> {
+    return openMenu(this.game, { kind: 'battleParty', request: { party, activeUid: null, mustChoose: false, forBox: { locked } } });
   }
 
   // --------------------------------------------------------------- texto

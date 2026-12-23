@@ -76,6 +76,10 @@ export class BattleDraft {
     return this.base.kind;
   }
 
+  get capture(): BattleState['capture'] {
+    return this.base.capture;
+  }
+
   get playerTrainerId(): number | undefined {
     return this.base.playerTrainerId;
   }

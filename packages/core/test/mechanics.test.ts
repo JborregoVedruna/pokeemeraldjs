@@ -5,6 +5,7 @@ import {
   applyModifier,
   applyStatStage,
   attemptCapture,
+  ballModifier,
   calculateStats,
   captureOdds,
   experienceGain,
@@ -118,6 +119,41 @@ describe('Captura', () => {
     const base = { maxHp: 150, currentHp: 150, level: 50, catchRate: 45, ballMultiplier: 1 };
     expect(captureOdds({ ...base, status: { kind: 'sleep', turnsLeft: 2 } })).toBe(37);
     expect(captureOdds({ ...base, status: { kind: 'paralysis' } })).toBe(22);
+  });
+
+  it('por cada medalla que falta para que obedezca, un 20 % menos', () => {
+    const base = { maxHp: 150, currentHp: 150, level: 38, catchRate: 255, ballMultiplier: 1, status: { kind: 'none' } as const };
+    expect(captureOdds({ ...base, badges: 8 })).toBe(85);
+    expect(captureOdds({ ...base, badges: 3 })).toBe(85);
+    expect(captureOdds({ ...base, badges: 1 })).toBe(54);
+  });
+
+  it('captura crítica: una sola comprobación, según las especies que se tienen', () => {
+    const base = { maxHp: 150, currentHp: 150, level: 50, catchRate: 100, ballMultiplier: 2, status: { kind: 'none' } as const };
+    const seq = (...n: number[]) => ({ nextInt: (max: number) => (n.shift() ?? 0) % max, nextUint32: () => 0 }) as never;
+    const critical = { caught: 200, dexSize: 202, charm: false, owned: false };
+    expect(attemptCapture({ ...base, critical }, seq(0, 0))).toMatchObject({ success: true, critical: true });
+    expect(attemptCapture({ ...base, critical }, seq(0, 65535))).toMatchObject({ success: false, critical: true, shakes: 0 });
+    expect(attemptCapture({ ...base, critical: { ...critical, caught: 5 } }, seq(0, 0, 0, 65535))).toMatchObject({ success: false, critical: false, shakes: 3 });
+    // La que ya se tiene se ve como crítica (9.ª generación).
+    expect(attemptCapture({ ...base, guaranteed: true, critical: { ...critical, owned: true } }, seq())).toMatchObject({ success: true, critical: true });
+  });
+
+  it('cada Poké Ball mira lo suyo', () => {
+    const wild = { level: 10, status: { kind: 'none' }, speciesId: 'x', gender: 'male' };
+    const species = { baseStats: { speed: 120 }, weightHg: 3500, evolutions: [] };
+    const ball = (ballId: string, extra: object = {}) => ballModifier({ ballId, base: 1, wild, wildSpecies: species, wildTypes: ['water'], player: { level: 45, speciesId: 'x', gender: 'female' }, turns: 5, context: {}, ...extra } as never);
+    expect(ball('net_ball').multiplier).toBe(3.5);
+    expect(ball('nest_ball').multiplier).toBe(3.1);
+    expect(ball('timer_ball').multiplier).toBeCloseTo(2.5, 2);
+    expect(ball('timer_ball', { turns: 30 }).multiplier).toBe(4);
+    expect(ball('repeat_ball', { context: { owned: true } }).multiplier).toBe(3.5);
+    expect(ball('dive_ball').multiplier).toBe(1);
+    expect(ball('dive_ball', { context: { water: true } }).multiplier).toBe(3.5);
+    expect(ball('level_ball').multiplier).toBe(8);
+    expect(ball('love_ball').multiplier).toBe(8);
+    expect(ball('heavy_ball')).toEqual({ multiplier: 1, flatBonus: 30 });
+    expect(ball('great_ball', { base: 1.5 }).multiplier).toBe(1.5);
   });
 });
 

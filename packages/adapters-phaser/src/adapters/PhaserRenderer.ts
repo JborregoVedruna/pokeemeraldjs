@@ -94,6 +94,18 @@ export class PhaserRenderer implements IRendererPort {
     return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.chooseFainted()) ?? 0;
   }
 
+  async battleDexPage(speciesId: string, number: string, shiny: boolean): Promise<void> {
+    await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleDexPage(speciesId, number, shiny);
+  }
+
+  async battleAskName(options: Parameters<BattleScene['battleAskName']>[0]): Promise<string> {
+    return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleAskName(options)) ?? '';
+  }
+
+  async battleChooseForBox(party: readonly PokemonData[], locked: readonly number[]): Promise<number> {
+    return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleChooseForBox(party, locked)) ?? -1;
+  }
+
   async battleAsk(pages: readonly string[]): Promise<boolean> {
     return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleAsk(pages)) ?? false;
   }

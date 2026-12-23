@@ -81,9 +81,10 @@ export const trainersExtractor: Extractor = {
     for (const m of ctx.source.read('src/frontier_util.c').matchAll(/\.trainerId\s*=\s*(TRAINER_\w+)/g)) if (m[1]) wanted.add(m[1]);
 
     // 2) Clases: nombre visible y dinero base (gTrainerClasses en battle_main.c).
-    const classes = new Map<string, { name: string; money: number }>();
-    for (const m of ctx.source.read('src/battle_main.c').matchAll(/\[(TRAINER_CLASS_\w+)\]\s*=\s*\{\s*_\("([^"]*)"\)(?:\s*,\s*(\d+))?/g)) {
-      if (m[1]) classes.set(m[1], { name: (m[2] ?? '').replace('{PKMN}', 'POKéMON'), money: Number(m[3] ?? 0) || 5 });
+    const classes = new Map<string, { name: string; money: number; ball: string }>();
+    for (const m of ctx.source.read('src/battle_main.c').matchAll(/\[(TRAINER_CLASS_\w+)\]\s*=\s*\{\s*_\("([^"]*)"\)(?:\s*,\s*(\d+))?([^}]*)\}/g)) {
+      // B_TRAINER_CLASS_POKE_BALLS (8.ª generación en adelante: la primera opción).
+      if (m[1]) classes.set(m[1], { name: (m[2] ?? '').replace('{PKMN}', 'POKéMON'), money: Number(m[3] ?? 0) || 5, ball: (/BALL_([A-Z]+)/.exec((m[4] ?? '').replace(/B_TRAINER_CLASS_POKE_BALLS/g, ''))?.[1] ?? 'POKE').toLowerCase() });
     }
     // Sprites: TRAINER_PIC_X -> gTrainerFrontPic_Y -> png.
     const picsSource = ctx.source.read('src/data/graphics/trainers.h');
@@ -156,6 +157,7 @@ export const trainersExtractor: Extractor = {
         aiFlags: [...new Set((field('AI') ?? '').split('/').flatMap((a) => AI_FLAGS[a.trim().toLowerCase()] ?? []))],
         doubleBattle: (field('Double Battle') ?? 'No').toLowerCase() === 'yes',
         baseReward: classes.get(trainerClass)?.money ?? 5,
+        ...((classes.get(trainerClass)?.ball ?? 'poke') !== 'poke' ? { ball: `${classes.get(trainerClass)?.ball}_ball` } : {}),
         sprite,
         introText: null,
         defeatText: null,

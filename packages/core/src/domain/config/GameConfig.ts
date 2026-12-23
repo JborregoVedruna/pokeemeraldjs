@@ -293,6 +293,8 @@ export interface GameConfig {
     readonly wildVictory: string;
     readonly trainerVictory: string;
     readonly caught: string;
+    /** La melodía corta al quedarse dentro de la bola, antes de la de captura. */
+    readonly caughtIntro?: string;
     readonly obtainItem: string;
     readonly heal: string;
     readonly shop: string;

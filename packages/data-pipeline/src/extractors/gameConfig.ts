@@ -586,6 +586,7 @@ export const gameConfigExtractor: Extractor = {
         wildVictory: 'mus_victory_wild',
         trainerVictory: 'mus_victory_trainer',
         caught: 'mus_caught',
+        caughtIntro: 'mus_rg_caught_intro',
         obtainItem: 'mus_obtain_item',
         heal: 'mus_heal',
         shop: 'se_shop',

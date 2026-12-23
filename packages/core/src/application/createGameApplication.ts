@@ -108,7 +108,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const bus = new GameCommandBus();
 
   const startWildBattle = new StartWildBattleUseCase(
-    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio,
+    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio, ports.clock,
   );
   const startTrainerBattle = new StartTrainerBattleUseCase(
     session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio,

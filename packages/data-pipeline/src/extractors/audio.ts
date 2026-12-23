@@ -16,6 +16,8 @@ const ENGINE_SONGS = [
   'se_m_cut', 'se_m_rock_throw',
   // Lo tocan specials en C (puertas del gimnasio de Petalburg).
   'se_unlock',
+  // La captura: la bola que absorbe, el chasquido al quedarse dentro y la melodía corta (battle_anim_throw.c).
+  'se_ball_trade', 'se_rg_ball_click', 'mus_rg_caught_intro',
   // Tiendas y PC (src/shop.c, src/player_pc.c, pokemon_storage_system.c).
   'se_shop', 'se_pc_on', 'se_pc_login', 'se_pc_off',
   // Eclosión (egg_hatch.c): la música de la evolución, el crujido y el estallido del huevo, y la fanfarria.

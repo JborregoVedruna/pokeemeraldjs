@@ -1,3 +1,4 @@
+import { ItemId } from '../../domain/items/Item';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
@@ -48,7 +49,8 @@ export class StartTrainerBattleUseCase {
       const out = [];
       for (const template of t.party) {
         const species = await this.data.getSpecies(template.speciesId);
-        out.push(this.factory.create({ species, level: template.level, moves, template, originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON());
+        const mon = this.factory.create({ species, level: template.level, moves, template, originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON();
+        out.push(t.ball ? { ...mon, caughtBall: ItemId(t.ball) } : mon);
       }
       return out;
     };

@@ -41,6 +41,8 @@ export interface Trainer {
   readonly aiFlags: readonly TrainerAiFlag[];
   readonly doubleBattle: boolean;
   readonly baseReward: number;
+  /** La Poké Ball de su clase (gTrainerClasses); sin poner, la normal. */
+  readonly ball?: string;
   readonly sprite: string;
   readonly introText: string | null;
   readonly defeatText: string | null;

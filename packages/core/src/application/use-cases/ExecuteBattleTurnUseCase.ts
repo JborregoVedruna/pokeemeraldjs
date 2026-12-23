@@ -11,7 +11,7 @@ import type { BattleAction, BattleOutcome, BattleState } from '../../domain/batt
 import type { DomainEvent } from '../../domain/events/DomainEvent';
 import type { ItemId } from '../../domain/items/Item';
 import type { BattleEngine, BattleTransition } from '../../domain/services/BattleEngine';
-import { PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
+import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import * as Storage from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, storageName } from '../../domain/config/GameConfig';
 import type { GameSession } from '../session/GameSession';
@@ -114,14 +114,19 @@ export class ExecuteBattleTurnUseCase {
         start = i;
         await this.playEndMusic(next);
       }
-      if (event.type !== 'battle.move_learn_prompt' && event.type !== 'battle.revive_choice') continue;
+      if (event.type !== 'battle.move_learn_prompt' && event.type !== 'battle.revive_choice' && event.type !== 'battle.caught') continue;
       await this.renderer.playSequence(events.slice(start, i));
       start = i + 1;
+      if (event.type === 'battle.caught') {
+        await this.welcomeCaught(next, event.pokemonUid);
+        continue;
+      }
       next = event.type === 'battle.revive_choice' ? await this.reviveInBattle(next) : await this.learnInBattle(next, event.pokemonUid, event.moveId);
       this.session.battle = next;
     }
     await this.renderer.playSequence(events.slice(start));
-    if (itemAction?.kind === 'item') await this.consumeItem(itemAction.itemId);
+    // Una bola apartada por el entrenador no se gasta.
+    if (itemAction?.kind === 'item' && !events.some((e) => e.type === 'battle.capture_attempted' && e.blocked)) await this.consumeItem(itemAction.itemId);
     await this.renderer.updateBattle(next, { inventory: this.session.requirePlayer().data.inventory });
 
     if (next.phase === 'finished') await this.finish(next);
@@ -133,7 +138,14 @@ export class ExecuteBattleTurnUseCase {
     const audio = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio;
     this.audio.stopSound?.('se_low_health');
     if (state.outcome?.kind === 'win') this.audio.playMusic(state.kind === 'trainer' ? (state.sides.opponent.trainer?.victoryMusic ?? audio.trainerVictory) : audio.wildVictory);
-    else if (state.outcome?.kind === 'caught') this.audio.playMusic(audio.caught);
+    else if (state.outcome?.kind === 'caught') {
+      if (!audio.caughtIntro) return this.audio.playMusic(audio.caught);
+      // MUS_RG_CAUGHT_INTRO suena como efecto con la música parada y luego empieza la de captura.
+      this.audio.stopMusic();
+      void this.audio.playFanfare(audio.caughtIntro).then(() => {
+        if (this.session.battle?.id === state.id) this.audio.playMusic(audio.caught);
+      });
+    }
   }
 
   /**
@@ -168,6 +180,52 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.battleMessage(learnedMoveText('battle', name, move.name.toUpperCase()));
     await this.renderer.updateBattle(learned.value.state, { inventory: this.session.requirePlayer().data.inventory });
     return learned.value.state;
+  }
+
+  /** Lo que se ha decidido con el recién capturado: su mote y, con el equipo lleno, a quién sustituye. */
+  private caught: { readonly nickname: string | null; readonly swap: number | null } = { nickname: null, swap: null };
+
+  /**
+   * BattleScript_SuccessBallThrow: si la especie es nueva, su ficha de la Pokédex; el mote; y con el equipo lleno, si se
+   * cambia por uno del equipo (B_CATCH_SWAP_INTO_PARTY, sin mandar al PC a los que saben una MO) o va a la caja.
+   */
+  private async welcomeCaught(state: BattleState, uid: PokemonUid): Promise<void> {
+    this.caught = { nickname: null, swap: null };
+    const mon = state.sides.opponent.party.find((p) => p.uid === uid);
+    const species = mon ? await this.data.getSpecies(mon.speciesId).catch(() => null) : null;
+    if (!mon || !species) return;
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const player = this.session.requirePlayer();
+    const name = species.name;
+    const say = (key: string, params: Record<string, string>): Promise<void> => this.renderer.battleMessage(textPages(key, params));
+    const dexId = await pokedexId(this.data, mon.speciesId);
+    if (!(player.data.pokedex.caught as readonly string[]).includes(dexId)) {
+      await say('STRINGID_PKMNDATAADDEDTODEX', { B_DEF_NAME: name });
+      const base = String(species.id) === dexId ? species : await this.data.getSpecies(dexId as never).catch(() => species);
+      const national = !config.pokedex.nationalFlag || player.hasFlag(config.pokedex.nationalFlag) || base.regionalDex === undefined;
+      await this.renderer.battleDexPage?.(String(species.id), String(national ? base.nationalDex : base.regionalDex).padStart(3, '0'), mon.shiny);
+    }
+    if (await this.renderer.battleAsk(textPages('STRINGID_GIVENICKNAMECAPTURED', { B_DEF_NAME: name }))) {
+      const typed = (await this.renderer.battleAskName?.({ maxLength: 12, speciesId: String(mon.speciesId), speciesName: name, gender: mon.gender }) ?? '').trim();
+      if (typed && typed.toUpperCase() !== name.toUpperCase()) this.caught = { ...this.caught, nickname: typed };
+    }
+    if (player.party.length < MAX_PARTY_SIZE) return;
+    if (this.renderer.battleChooseForBox && await this.renderer.battleAsk(textPages('STRINGID_SENDCAUGHTMONPARTYORBOX', { B_DEF_NAME: this.caught.nickname ?? name }))) {
+      // El equipo, como ha quedado en el combate.
+      const party = state.sides.player.party;
+      const moves = await this.data.getAllItems().then((items) => new Set([...items.values()].flatMap((i) => (i.effect.kind === 'teach_move' && String(i.id).startsWith('hm') ? [i.effect.moveId] : [])))).catch(() => new Set<string>());
+      const locked = party.flatMap((p, i) => (p.moves.some((m) => moves.has(String(m.moveId))) ? [i] : []));
+      const swap = await this.renderer.battleChooseForBox(party, locked);
+      if (swap >= 0) this.caught = { ...this.caught, swap };
+    }
+    const gone = this.caught.swap !== null ? state.sides.player.party[this.caught.swap] : null;
+    const goneSpecies = gone ? await this.data.getSpecies(gone.speciesId).catch(() => null) : null;
+    const boxed = gone ? gone.nickname ?? goneSpecies?.name ?? String(gone.speciesId) : this.caught.nickname ?? name;
+    // A qué caja irá (SendMonToPC: la actual o la siguiente con sitio).
+    const spot = Storage.storeMon(player, gone ?? mon);
+    if (!spot.ok) return;
+    const pc = storageName(config, (f) => player.hasFlag(f));
+    await this.renderer.battleMessage(textPages('battle.sent_to_pc', { name: boxed, pc, box: Storage.boxName(player, spot.value.box) }));
   }
 
   /** Plegaria Vital del jugador: elige un debilitado (el menú no deja salir sin elegir) y vuelve con la mitad de PS. */
@@ -306,14 +364,18 @@ export class ExecuteBattleTurnUseCase {
       party = player.data.party.map((p) => fought.get(String(p.uid)) ?? PokemonInstance.create(p));
       this.session.halfParty = null;
     }
-    let sentToPc: { name: string; box: string } | null = null;
-    let caughtToBox: PokemonData | null = null;
+    let toBox: PokemonData | null = null;
     if (outcome?.kind === 'caught') {
       const found = state.sides.opponent.party.find((p) => p.uid === outcome.pokemonUid);
+      const { nickname, swap } = this.caught;
+      this.caught = { nickname: null, swap: null };
       // Nota del entrenador: nivel y zona donde se capturó.
-      const caught = found ? { ...found, met: { level: found.level, mapSection: this.session.currentMap?.data.regionMapSection ?? null } } : undefined;
-      if (caught && party.length < 6) party = [...party, PokemonInstance.create(caught)];
-      else if (caught) caughtToBox = caught;
+      const caught = found ? PokemonInstance.create({ ...found, ...(nickname ? { nickname } : {}), met: { level: found.level, mapSection: this.session.currentMap?.data.regionMapSection ?? null } }) : null;
+      if (caught && party.length < MAX_PARTY_SIZE) party = [...party, caught];
+      else if (caught && swap !== null && party[swap]) {
+        toBox = party[swap]!.data;
+        party = party.map((p, k) => (k === swap ? caught : p));
+      } else if (caught) toBox = caught.data;
     }
     const updated = player.withParty(party);
     if (updated.ok) {
@@ -321,14 +383,10 @@ export class ExecuteBattleTurnUseCase {
       // Pokédex: la especie capturada queda registrada.
       const caughtMon = outcome?.kind === 'caught' ? state.sides.opponent.party.find((p) => p.uid === outcome.pokemonUid) : undefined;
       if (caughtMon) next = markCaught(next, await pokedexId(this.data, caughtMon.speciesId)).incrementStat('pokemon_captures');
-      // Con el equipo lleno, la captura va a la caja actual del PC (SendMonToPC).
-      if (caughtToBox) {
-        const stored = Storage.storeMon(next, caughtToBox);
-        if (stored.ok) {
-          next = stored.value.player;
-          const species = await this.data.getSpecies(caughtToBox.speciesId).catch(() => null);
-          sentToPc = { name: caughtToBox.nickname ?? species?.name.toUpperCase() ?? String(caughtToBox.speciesId), box: Storage.boxName(next, stored.value.box) };
-        }
+      // Con el equipo lleno, la captura (o el sustituido) va a la caja actual del PC (SendMonToPC).
+      if (toBox) {
+        const stored = Storage.storeMon(next, toBox);
+        if (stored.ok) next = stored.value.player;
       }
       this.session.player = next;
       this.events.publish({ type: 'party.changed', party: next.data.party });
@@ -357,35 +415,6 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.setMode('overworld');
     await this.renderer.showMap(this.session.effectiveMap(), this.session.requirePlayer());
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
-    // Cmd_trygivecaughtmonnick: "¿Quieres ponerle un mote a X?" y la pantalla de nombre.
-    const caughtUid = outcome?.kind === 'caught' ? outcome.pokemonUid : null;
-    if (caughtUid !== null) {
-      const player = this.session.requirePlayer();
-      const inParty = player.data.party.find((p) => p.uid === caughtUid);
-      const mon = inParty ?? caughtToBox;
-      const species = mon ? await this.data.getSpecies(mon.speciesId).catch(() => null) : null;
-      if (mon && species) {
-        const name = species.name.toUpperCase();
-        const yes = await this.renderer.showMessage(textPages('battle.give_nickname', { name }), { ask: 'yesno' });
-        await this.renderer.closeMessage();
-        const nickname = yes ? (await this.renderer.askText('', { initial: '', maxLength: 12, naming: { kind: 'mon', speciesId: mon.speciesId, speciesName: name, gender: mon.gender } })).trim() : '';
-        if (nickname && nickname !== name) {
-          const rename = (p: PokemonData): PokemonData => (p.uid === caughtUid ? { ...p, nickname } : p);
-          const renamed = player.withParty(player.data.party.map((p) => PokemonInstance.create(rename(p))));
-          let next = renamed.ok ? renamed.value : player;
-          if (!inParty) next = next.with({ boxes: next.data.boxes.map((box) => box.map((p) => (p ? rename(p) : p))) });
-          this.session.player = next;
-          if (sentToPc) sentToPc = { ...sentToPc, name: nickname };
-          this.events.publish({ type: 'party.changed', party: next.data.party });
-        }
-      }
-    }
-    if (sentToPc) {
-      const player = this.session.requirePlayer();
-      const pc = storageName(await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG), (f) => player.hasFlag(f));
-      await this.renderer.showMessage(textPages('battle.sent_to_pc', { name: sentToPc.name, pc, box: sentToPc.box }), { ask: 'none' });
-      await this.renderer.closeMessage();
-    }
     // Evoluciones de los que subieron de nivel (no tras perder: se vuelve a casa).
     if (this.evolution && outcome?.kind !== 'lose' && leveled.length > 0) await this.evolution.afterLevelUp(leveled);
     await this.onReturnToOverworld(outcome ?? null);

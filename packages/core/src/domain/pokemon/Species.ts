@@ -89,6 +89,8 @@ export interface Species {
   readonly genderRatio: GenderRatio;
   readonly eggCycles: number;
   readonly baseFriendship: number;
+  /** Ultraente (isUltraBeast): solo la Ente Ball los captura bien. */
+  readonly ultraBeast?: boolean;
   /** Objetos que puede llevar en estado salvaje (itemCommon, itemRare). */
   readonly wildItems?: { readonly common?: string; readonly rare?: string };
   readonly growthRate: GrowthRate;

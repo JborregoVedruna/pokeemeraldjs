@@ -1,5 +1,7 @@
 import { err, ok, domainError, type Result } from '../../../../shared/Result';
 import { BattleId, type BattleAction, type BattlerRef, type BattleState, type SideConditions } from '../../../battle/BattleTypes';
+import type { Species } from '../../../pokemon/Species';
+import { ballModifier, caughtInBall } from '../../../mechanics/PokeBalls';
 import { attemptCapture } from '../../../mechanics/Capture';
 import { tryEscape } from '../../../mechanics/Escape';
 import type { EffortValues } from '../../../pokemon/Stats';
@@ -124,6 +126,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       canEscape: setup.canEscape ?? true,
       participants: {},
       outcome: null,
+      ...(setup.capture ? { capture: setup.capture } : {}),
       ...(setup.playerTrainerId !== undefined ? { playerTrainerId: setup.playerTrainerId } : {}),
       ...(setup.palace || setup.arena ? { rules: { ...(setup.palace ? { palace: setup.palace } : {}), ...(setup.arena ? { arena: true } : {}) } } : {}),
     };
@@ -966,23 +969,48 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (!wild || !species || !ball) return;
     const balls = Math.max(0, draft.fieldNum('safariBalls') - 1);
     draft.setField('safariBalls', balls);
-    const multiplier = ball.effect.kind === 'poke_ball' ? ball.effect.catchMultiplier : 1;
-    const result = attemptCapture(
-      { maxHp: wild.stats.hp, currentHp: wild.currentHp, level: wild.level, catchRate: Math.floor((draft.fieldNum('safariCatch') * 1275) / 100), status: wild.status, ballMultiplier: multiplier, guaranteed: false },
-      this.random,
-    );
-    draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: ball.id, shakes: Math.min(3, result.shakes), success: result.success });
-    if (result.success) {
-      draft.updatePokemon('opponent', wild.uid, { caughtBall: ball.id });
-      draft.message('gotcha', { pokemon: species.name });
-      this.finish(draft, { kind: 'caught', pokemonUid: wild.uid });
-      return;
-    }
-    draft.message(result.shakes === 0 ? 'broke_free' : 'almost_had_it');
+    const caught = this.throwAt(draft, ball, wild, species, Math.floor((draft.fieldNum('safariCatch') * 1275) / 100));
+    if (caught) return;
     if (balls === 0) {
       draft.message('STRINGID_OUTOFSAFARIBALLS', {});
       this.finish(draft, { kind: 'no_safari_balls' });
     }
+  }
+
+  /** SetBallThrowShakes y BattleScript_SuccessBallThrow / ShakeBallThrow: lanza la bola; true si se queda dentro. */
+  private throwAt(draft: BattleDraft, ball: Item, wild: PokemonData, species: Species, catchRate: number, wildRef: BattlerRef = OPPONENT, actor?: BattlerRef): boolean {
+    const context = draft.capture ?? {};
+    const base = ball.effect.kind === 'poke_ball' ? ball.effect.catchMultiplier : 1;
+    const { multiplier, flatBonus } = ballModifier({
+      ballId: String(ball.id), base, wild, wildSpecies: species, wildTypes: this.moves.typesOf(wild, draft, wildRef),
+      player: actor ? draft.pokemon(actor) ?? null : null, turns: draft.turn - 1, context,
+    });
+    const result = attemptCapture(
+      {
+        maxHp: wild.stats.hp, currentHp: wild.currentHp, level: wild.level, catchRate, status: wild.status, ballMultiplier: multiplier, flatBonus, guaranteed: base >= 255,
+        ...(context.badges !== undefined ? { badges: context.badges } : {}),
+        ...(context.dexSize ? { critical: { caught: context.caught ?? 0, dexSize: context.dexSize, charm: context.charm ?? false, owned: context.owned ?? false } } : {}),
+      },
+      this.random,
+    );
+    draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: ball.id, shakes: Math.min(3, result.shakes), success: result.success, ...(result.critical ? { critical: true } : {}) });
+    if (!result.success) {
+      // gBallEscapeStringIds: según las veces que se ha agitado (en la crítica, siempre "¡Por qué poco!").
+      const texts = ['STRINGID_PKMNBROKEFREE', 'STRINGID_ITAPPEAREDCAUGHT', 'STRINGID_AARGHALMOSTHADIT', 'STRINGID_SHOOTSOCLOSE'] as const;
+      draft.message(texts[result.critical ? 3 : Math.min(3, result.shakes)]!, {});
+      return false;
+    }
+    const fullPp = (mon: PokemonData): PokemonData['moves'] => mon.moves.map((m) => {
+      const move = this.catalog.moves.get(m.moveId);
+      return move ? { ...m, pp: maxPp(move, m.ppUps ?? 0) } : m;
+    });
+    draft.updatePokemon('opponent', wild.uid, { caughtBall: ball.id, ...caughtInBall(wild, String(ball.id), fullPp) });
+    draft.message('gotcha', { pokemon: species.name });
+    // Generación 6+: también da experiencia al capturar (en la Zona Safari, no).
+    if (actor) this.awardExperience(draft, wild);
+    draft.emit({ type: 'battle.caught', battleId: draft.id, pokemonUid: wild.uid });
+    this.finish(draft, { kind: 'caught', pokemonUid: wild.uid });
+    return true;
   }
 
   private useItem(draft: BattleDraft, action: Extract<BattleAction, { kind: 'item' }>): void {
@@ -990,21 +1018,18 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (!item) return;
     const effect = item.effect;
     if (effect.kind === 'poke_ball') {
-      const wildRef = draft.activeRefs('opponent')[0] ?? OPPONENT;
+      // B_TRY_CATCH_TRAINER_BALL (4.ª generación en adelante): el entrenador la aparta y no se gasta.
+      if (draft.kind === 'trainer') {
+        draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: item.id, shakes: 0, success: false, blocked: true });
+        draft.message('STRINGID_TRAINERBLOCKEDBALL', {});
+        draft.message('STRINGID_DONTBEATHIEF', {});
+        return;
+      }
+      // GetCatchingBattler: el primero que quede en pie.
+      const wildRef = draft.activeRefs('opponent').find((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) ?? OPPONENT;
       const wild = draft.pokemon(wildRef);
       const species = wild ? this.catalog.species.get(wild.speciesId) : undefined;
-      if (!wild || !species) return;
-      const result = attemptCapture(
-        { maxHp: wild.stats.hp, currentHp: wild.currentHp, level: wild.level, catchRate: species.catchRate, status: wild.status, ballMultiplier: effect.catchMultiplier, guaranteed: effect.catchMultiplier >= 255 },
-        this.random,
-      );
-      draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: item.id, shakes: Math.min(3, result.shakes), success: result.success });
-      if (result.success) {
-        draft.updatePokemon('opponent', wild.uid, { caughtBall: item.id });
-        draft.message('gotcha', { pokemon: species.name });
-        this.awardExperience(draft, wild); // generación 6+: también da experiencia al capturar
-        this.finish(draft, { kind: 'caught', pokemonUid: wild.uid });
-      } else draft.message(result.shakes === 0 ? 'broke_free' : 'almost_had_it');
+      if (wild && species) this.throwAt(draft, item, wild, species, species.catchRate, wildRef, action.actor);
       return;
     }
     // Objetos de la mochila del jugador o del entrenador rival (pociones, Restaurar Todo, objetos X…).

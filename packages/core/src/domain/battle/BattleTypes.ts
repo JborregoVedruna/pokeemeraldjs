@@ -1,3 +1,4 @@
+import type { CaptureContext } from '../mechanics/PokeBalls';
 import type { Brand } from '../../shared/Brand';
 import type { ItemId } from '../items/Item';
 import type { PokemonData, PokemonUid } from '../pokemon/PokemonInstance';
@@ -122,6 +123,8 @@ export interface BattleState {
   /** Combatientes que han participado contra cada rival (para repartir experiencia). */
   readonly participants: Readonly<Record<string, readonly PokemonUid[]>>;
   readonly outcome: BattleOutcome | null;
+  /** Combate salvaje: lo que miran las Poké Balls del lugar y del jugador. */
+  readonly capture?: CaptureContext;
   /** Id de entrenador del jugador (experiencia de los intercambiados). */
   readonly playerTrainerId?: number;
   /** Datos del campo que duran entre turnos (Deseo, Premonición, Día de Pago, Copión…): clave -> valor. */

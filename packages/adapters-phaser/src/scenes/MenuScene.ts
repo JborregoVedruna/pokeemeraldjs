@@ -8,6 +8,7 @@ import type { InputSource } from '../input/KeyboardInput';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
+import { runCaughtDexPage } from '../menus/PokedexScreen';
 import { runEasyChat } from '../menus/EasyChatScreen';
 import { chooseBattleItem, chooseLadyItem, runMartSell } from '../menus/BagScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
@@ -49,6 +50,10 @@ export type MenuRequest =
   | { readonly kind: 'martSell'; readonly controller: MartSellController }
   | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
   | { readonly kind: 'battleBag' }
+  /** DisplayCaughtMonDexPage: la ficha de un recién capturado. */
+  | { readonly kind: 'caughtDexPage'; readonly speciesId: string; readonly number: string; readonly shiny: boolean }
+  /** La pantalla de nombre para un recién capturado; devuelve lo escrito. */
+  | { readonly kind: 'monName'; readonly maxLength: number; readonly speciesId: string; readonly speciesName: string; readonly gender: 'male' | 'female' | 'genderless' }
   /** La mochila para la dama de Lilycove: el objeto elegido o null. */
   | { readonly kind: 'ladyBag'; readonly mode: 'favor_lady' | 'quiz_lady' | 'apprentice' }
   | { readonly kind: 'storage'; readonly controller: StorageController }
@@ -102,6 +107,8 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
         ? number
         : R extends { kind: 'battleParty' | 'pokeblockCase' | 'choosePartyMon' }
           ? number
+          : R extends { kind: 'monName' }
+            ? string
           : R extends { kind: 'battleBag' | 'ladyBag' }
             ? string | null
             : R extends { kind: 'forgetMove' }
@@ -266,6 +273,14 @@ export class MenuScene extends Phaser.Scene {
         case 'battleParty':
           result = await choosePartyInBattle(ctx, this.request.request);
           break;
+        case 'caughtDexPage':
+          await runCaughtDexPage(ctx, this.request.speciesId, this.request.number, this.request.shiny);
+          break;
+        case 'monName': {
+          const { maxLength, speciesId, speciesName, gender } = this.request;
+          result = await ctx.dialog.askText('', '', maxLength, { kind: 'mon', speciesId, speciesName, gender } as never);
+          break;
+        }
         case 'battleBag':
           result = await chooseBattleItem(ctx, battleBagCursor);
           break;

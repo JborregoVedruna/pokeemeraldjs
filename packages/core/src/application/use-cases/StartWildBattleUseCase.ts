@@ -4,7 +4,10 @@ import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { feederWithinRange, safariFeederNature } from '../../domain/pokeblock/Pokeblock';
 import type { Nature } from '../../domain/pokemon/Nature';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
-import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
+import type { CaptureContext } from '../../domain/mechanics/PokeBalls';
+import { timeOfDay } from '../../domain/world/TimeOfDay';
+import type { IClockPort } from '../ports/driven/IClockPort';
+import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { synchronizedGender, synchronizedNature, wildHeldItem, type WildOrigin } from '../../domain/world/LeadPokemon';
 import { ItemId } from '../../domain/items/Item';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -30,7 +33,28 @@ export class StartWildBattleUseCase {
     private readonly events: IEventPublisherPort,
     private readonly renderer: IRendererPort,
     private readonly audio: IAudioPort,
+    private readonly clock: IClockPort | null = null,
   ) {}
+
+  /** Lo que miran las Poké Balls (ComputeBallData) y la captura crítica. */
+  private async captureContext(encounter: WildEncounter, dexId: string, config: GameConfig): Promise<CaptureContext> {
+    const player = this.session.requirePlayer();
+    const map = this.session.currentMap?.data;
+    const caught = player.data.pokedex.caught as readonly string[];
+    const fishing = encounter.method.startsWith('fishing');
+    const time = timeOfDay(new Date(this.clock?.now() ?? Date.now()).getHours(), config.timesOfDay);
+    return {
+      water: fishing || encounter.method === 'water' || map?.mapType === 'underwater',
+      fishing,
+      dark: time === 'evening' || time === 'night' || map?.mapType === 'underground' || (map?.requiresFlash ?? false),
+      owned: caught.includes(dexId),
+      ...(config.flags.badges.length > 0 ? { badges: config.flags.badges.filter((f) => player.hasFlag(f)).length } : {}),
+      caught: caught.length,
+      dexSize: config.regionalDexSize,
+      charm: player.inventory.quantityOf(ItemId('catching_charm')) > 0,
+    };
+  }
+
 
   /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
   async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
@@ -80,6 +104,7 @@ export class StartWildBattleUseCase {
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
       environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)),
+      capture: await this.captureContext(encounter, own.baseSpecies ? String(own.baseSpecies) : String(own.id), config),
       ...(safari ? { safari } : {}),
       ...(options.roamer ? { roamer: true } : {}),
     });

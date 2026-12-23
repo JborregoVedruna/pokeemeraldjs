@@ -255,9 +255,11 @@ export const itemsExtractor: Extractor = {
       const breeding = BREEDING_HOLD_EFFECTS.has(holdEffect) || BREEDING_ITEMS.has(key);
       // Todos los objetos con efecto al llevarlos: los pueden llevar los Pokémon de los entrenadores y los del jugador.
       const battleHold = holdEffect !== '' && !isNoneConstant(holdEffect);
+      // Todas las Poké Balls (EFFECT_ITEM_THROW_BALL); lo que hace cada una está en ballModifier de core.
+      const ball = /\.battleUsage\s*=\s*EFFECT_ITEM_THROW_BALL\b/.test(body) ? { effect: { kind: 'poke_ball' as const, catchMultiplier: 1 }, usage: 'battle' as const } : undefined;
       const known = machine
         ? { effect: { kind: 'teach_move' as const, moveId: constToId(machine, 'MOVE_') }, usage: 'field' as const }
-        : (/_BERRY$/.test(key) ? EFFECTS[key] ?? medicineEffect(body, tables, (v) => source.number(v, localDefines)) : medicineEffect(body, tables, (v) => source.number(v, localDefines)) ?? EFFECTS[key]) ?? fieldEffect ?? (referenced.has(key) || breeding || GIMMICK_ITEMS.has(key) || /^ITEM_\w+_BERRY$/.test(key) || battleHold ? { effect: { kind: 'none' as const }, usage: 'none' as const } : undefined);
+        : (/_BERRY$/.test(key) ? EFFECTS[key] ?? medicineEffect(body, tables, (v) => source.number(v, localDefines)) : medicineEffect(body, tables, (v) => source.number(v, localDefines)) ?? EFFECTS[key] ?? ball) ?? fieldEffect ?? (referenced.has(key) || breeding || GIMMICK_ITEMS.has(key) || /^ITEM_\w+_BERRY$/.test(key) || battleHold ? { effect: { kind: 'none' as const }, usage: 'none' as const } : undefined);
       if (!known) continue;
       const f = parseFields(body);
       const gift = naturalGift.get(key);

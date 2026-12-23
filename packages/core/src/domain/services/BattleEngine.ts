@@ -1,3 +1,4 @@
+import type { CaptureContext } from '../mechanics/PokeBalls';
 import type { PokemonUid } from '../pokemon/PokemonInstance';
 import type { MoveId } from '../pokemon/Move';
 import type { Result } from '../../shared/Result';
@@ -39,6 +40,8 @@ export interface BattleSetup {
   readonly playerName?: string;
   /** Palacio Batalla (BATTLE_TYPE_PALACE): las naturalezas y sus estilos (gNaturesInfo). */
   readonly palace?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>>;
+  /** Combate salvaje: lo que miran las Poké Balls del lugar y del jugador. */
+  readonly capture?: CaptureContext;
   /** Por defecto true. */
   readonly canEscape?: boolean;
   /** ESTILO DE COMBATE CAMBIO: preguntar si cambiar cuando el rival entrenador va a sacar a otro (individuales). */

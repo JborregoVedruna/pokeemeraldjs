@@ -167,7 +167,7 @@ export const runPokedex = async (ctx: MenuContext): Promise<void> => {
 };
 
 /** Ficha (LoadInfoScreen / PrintMonInfo): número y nombre, categoría, ALT. y PESO, y la descripción. */
-const runEntry = async (ctx: MenuContext, s: Species, number: number, owned: boolean, dex: 'hoenn' | 'national', map: RegionMapData | null, colors: TextColors): Promise<void> => {
+const runEntry = async (ctx: MenuContext, s: Species, number: number, owned: boolean, dex: 'hoenn' | 'national', map: RegionMapData | null, colors: TextColors, options: { readonly caught?: boolean; readonly shiny?: boolean } = {}): Promise<void> => {
   const { scene } = ctx;
   // La ficha se dibuja por encima de la lista, que sigue viva debajo.
   const ENTRY_DEPTH = MENU_DEPTH + 10;
@@ -186,7 +186,7 @@ const runEntry = async (ctx: MenuContext, s: Species, number: number, owned: boo
       return;
     }
     objects.push(scene.add.image(0, 0, `pokedex:info_${dex}`).setOrigin(0).setDepth(ENTRY_DEPTH).setScrollFactor(0));
-    const path = s.sprites.front;
+    const path = (options.shiny && s.sprites.frontShiny) || s.sprites.front;
     await ctx.load(() => {
       if (!scene.textures.exists(textureKey(path))) scene.load.spritesheet(textureKey(path), ctx.asset(path), { frameWidth: 64, frameHeight: 64 });
     });
@@ -248,6 +248,11 @@ const runEntry = async (ctx: MenuContext, s: Species, number: number, owned: boo
   try {
     for (;;) {
       const b = await ctx.input.next();
+      if (options.caught) {
+        if (b !== 'a' && b !== 'b') continue;
+        ctx.audio?.playSound('se_pc_off');
+        return;
+      }
       if (b === 'b') {
         ctx.audio?.playSound('se_pc_off');
         return;
@@ -262,4 +267,19 @@ const runEntry = async (ctx: MenuContext, s: Species, number: number, owned: boo
   } finally {
     destroyAll(objects);
   }
+};
+
+/**
+ * DisplayCaughtMonDexPage (Task_DisplayCaughtMonDexPage de pokedex.c): la ficha de un recién capturado, con su grito; se
+ * cierra con A o B. Cambia el fondo por el de INFO sin las pestañas (es la misma pantalla con otros botones).
+ */
+export const runCaughtDexPage = async (ctx: MenuContext, speciesId: string, number: string, shiny: boolean): Promise<void> => {
+  const { scene } = ctx;
+  await loadAll(ctx);
+  const s = ctx.catalog.species.get(speciesId as never);
+  if (!s) return;
+  const base = s.baseSpecies ? ctx.catalog.species.get(s.baseSpecies) ?? s : s;
+  const national = Number(number) === base.nationalDex && base.regionalDex !== base.nationalDex;
+  const data = scene.cache.json.get(DATA_KEY) as { listText?: TextColors } | undefined;
+  await runEntry(ctx, { ...base, sprites: s.sprites, id: s.id }, Number(number), true, national ? 'national' : 'hoenn', null, data?.listText ?? TEXT_COLORS.dark, { caught: true, shiny });
 };

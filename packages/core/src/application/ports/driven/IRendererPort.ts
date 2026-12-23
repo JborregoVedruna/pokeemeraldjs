@@ -3,6 +3,7 @@ import type { BattleState } from '../../../domain/battle/BattleTypes';
 import type { DomainEvent } from '../../../domain/events/DomainEvent';
 import type { PlayerState } from '../../../domain/player/PlayerState';
 import type { WorldMap } from '../../../domain/world/WorldMap';
+import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
 import type { InventoryData } from '../../../domain/items/Inventory';
 
 /** Datos del jugador que la escena de combate necesita para sus menús. */
@@ -36,6 +37,12 @@ export interface IRendererPort extends IScriptPresenterPort {
   battleAsk(pages: readonly string[]): Promise<boolean>;
   /** Plegaria Vital: el equipo para elegir un debilitado (PARTY_ACTION_CHOOSE_FAINTED_MON); su índice. */
   battleChooseFainted(): Promise<number>;
+  /** DisplayCaughtMonDexPage: la ficha de la Pokédex de un recién capturado; se cierra con cualquier botón. */
+  battleDexPage?(speciesId: string, number: string, shiny: boolean): Promise<void>;
+  /** Pantalla de nombre dentro del combate (Cmd_trygivecaughtmonnick). */
+  battleAskName?(options: { readonly maxLength: number; readonly speciesId: string; readonly speciesName: string; readonly gender: 'male' | 'female' | 'genderless' }): Promise<string>;
+  /** PARTY_ACTION_SEND_MON_TO_BOX: el del equipo que se manda al PC (los de `locked` saben una MO); su índice o -1. */
+  battleChooseForBox?(party: readonly PokemonData[], locked: readonly number[]): Promise<number>;
   /** Fundido a negro (o a blanco, con `white`) y de vuelta. */
   fadeOut(durationMs: number, white?: boolean): Promise<void>;
   fadeIn(durationMs: number, white?: boolean): Promise<void>;

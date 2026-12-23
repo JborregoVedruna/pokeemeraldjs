@@ -1,5 +1,18 @@
 [
   {
+    "id": "strange_ball",
+    "name": "Strange Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that has traveled across space and time.",
+    "icon": "items/strange_ball.png"
+  },
+  {
     "id": "poke_ball",
     "name": "Poké Ball",
     "pocket": "poke_balls",
@@ -65,13 +78,27 @@
     "icon": "items/premier_ball.png"
   },
   {
+    "id": "heal_ball",
+    "name": "Heal Ball",
+    "pocket": "poke_balls",
+    "price": 300,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A remedial Ball that restores caught Pokémon.",
+    "icon": "items/heal_ball.png"
+  },
+  {
     "id": "net_ball",
     "name": "Net Ball",
     "pocket": "poke_balls",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "poke_ball",
+      "catchMultiplier": 1
     },
     "description": "A Ball that works well on Water- and Bug-type Pokémon.",
     "icon": "items/net_ball.png"
@@ -81,9 +108,10 @@
     "name": "Nest Ball",
     "pocket": "poke_balls",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "poke_ball",
+      "catchMultiplier": 1
     },
     "description": "A Ball that works better on weaker Pokémon.",
     "icon": "items/nest_ball.png"
@@ -93,33 +121,62 @@
     "name": "Dive Ball",
     "pocket": "poke_balls",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "poke_ball",
+      "catchMultiplier": 1
     },
     "description": "A Ball that works better on Pokémon in the water.",
     "icon": "items/dive_ball.png"
+  },
+  {
+    "id": "dusk_ball",
+    "name": "Dusk Ball",
+    "pocket": "poke_balls",
+    "price": 1000,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better at night or in dark places.",
+    "icon": "items/dusk_ball.png"
   },
   {
     "id": "timer_ball",
     "name": "Timer Ball",
     "pocket": "poke_balls",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "poke_ball",
+      "catchMultiplier": 1
     },
     "description": "A Ball that gains power in battles taking many turns.",
     "icon": "items/timer_ball.png"
+  },
+  {
+    "id": "quick_ball",
+    "name": "Quick Ball",
+    "pocket": "poke_balls",
+    "price": 1000,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better at the start of a battle.",
+    "icon": "items/quick_ball.png"
   },
   {
     "id": "repeat_ball",
     "name": "Repeat Ball",
     "pocket": "poke_balls",
     "price": 1000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "poke_ball",
+      "catchMultiplier": 1
     },
     "description": "A Ball that works better on Pokémon caught before.",
     "icon": "items/repeat_ball.png"
@@ -129,12 +186,117 @@
     "name": "Luxury Ball",
     "pocket": "poke_balls",
     "price": 3000,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "poke_ball",
+      "catchMultiplier": 1
     },
     "description": "A cozy Ball that makes Pokémon quickly friendly.",
     "icon": "items/luxury_ball.png"
+  },
+  {
+    "id": "level_ball",
+    "name": "Level Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better on lower- level Pokémon.",
+    "icon": "items/level_ball.png"
+  },
+  {
+    "id": "lure_ball",
+    "name": "Lure Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better on Pokémon hooked by a Rod.",
+    "icon": "items/lure_ball.png"
+  },
+  {
+    "id": "moon_ball",
+    "name": "Moon Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better on Moon Stone evolvers.",
+    "icon": "items/moon_ball.png"
+  },
+  {
+    "id": "friend_ball",
+    "name": "Friend Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that makes caught Pokémon more friendly.",
+    "icon": "items/friend_ball.png"
+  },
+  {
+    "id": "love_ball",
+    "name": "Love Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better on the opposite gender.",
+    "icon": "items/love_ball.png"
+  },
+  {
+    "id": "fast_ball",
+    "name": "Fast Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better on fast Pokémon.",
+    "icon": "items/fast_ball.png"
+  },
+  {
+    "id": "heavy_ball",
+    "name": "Heavy Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better on very heavy Pokémon.",
+    "icon": "items/heavy_ball.png"
+  },
+  {
+    "id": "dream_ball",
+    "name": "Dream Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A Ball that works better on Pokémon that are alseep.",
+    "icon": "items/dream_ball.png"
   },
   {
     "id": "safari_ball",
@@ -148,6 +310,58 @@
     },
     "description": "A special Ball that is used only in the Safari Zone.",
     "icon": "items/safari_ball.png"
+  },
+  {
+    "id": "sport_ball",
+    "name": "Sport Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A special Ball that is used in the Bug- Catching Contest.",
+    "icon": "items/sport_ball.png"
+  },
+  {
+    "id": "park_ball",
+    "name": "Park Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A special Poké Ball for the Pal Park.",
+    "icon": "items/park_ball.png"
+  },
+  {
+    "id": "beast_ball",
+    "name": "Beast Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A special Poké Ball designed to catch Ultra Beasts.",
+    "icon": "items/beast_ball.png"
+  },
+  {
+    "id": "cherish_ball",
+    "name": "Cherish Ball",
+    "pocket": "poke_balls",
+    "price": 0,
+    "usage": "battle",
+    "effect": {
+      "kind": "poke_ball",
+      "catchMultiplier": 1
+    },
+    "description": "A rare Ball crafted to commemorate a special occasion.",
+    "icon": "items/cherish_ball.png"
   },
   {
     "id": "potion",
