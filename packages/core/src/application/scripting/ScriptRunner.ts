@@ -89,7 +89,7 @@ import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
-import type { PresenterTarget } from '../ports/driven/IScriptPresenterPort';
+import type { PresenterTarget, TradeView } from '../ports/driven/IScriptPresenterPort';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
 import { SecretBaseService } from '../secretbase/SecretBaseService';
@@ -3214,7 +3214,8 @@ export class ScriptRunner {
         if (opts.silent || !this.lastTrade) return same;
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
-        await this.presenter.playTrade(this.lastTrade.sent, this.lastTrade.received);
+        await this.presenter.playTrade(this.lastTrade);
+        this.playMapMusic();
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'name_rater_show': {
@@ -4313,7 +4314,7 @@ export class ScriptRunner {
 
   /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
   evolution: { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog): Promise<boolean> } | null = null;
-  private lastTrade: { sent: string; received: string } | null = null;
+  private lastTrade: TradeView | null = null;
   /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
   private lastBoxedMon: { box: number; index: number } | null = null;
 
@@ -4540,7 +4541,12 @@ export class ScriptRunner {
     // El recibido ocupa el hueco del que se da, en el equipo o en la caja.
     player = markCaught(Storage.replaceMonAt(player, loc, received), await pokedexId(this.repository, trade.species));
     this.session.player = player.incrementStat('pokemon_trades');
-    this.lastTrade = { sent: given.speciesId, received: trade.species };
+    const { evolution: music, evolved: fanfare } = (await this.gameConfig()).audio;
+    this.lastTrade = {
+      sent: given, received,
+      names: { STR_VAR_1: trade.otName, STR_VAR_2: given.nickname ?? (await this.repository.getSpecies(given.speciesId)).name, STR_VAR_3: trade.nickname },
+      ...(music ? { music } : {}), ...(fanfare ? { fanfare } : {}),
+    };
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
   }
 

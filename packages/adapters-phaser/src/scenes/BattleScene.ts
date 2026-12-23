@@ -45,6 +45,7 @@ import { introShade, playBattleIntro, shinyStars, type IntroActor } from '../bat
 import { everyFrame, wait as frames } from '../menus/screenFx';
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type TrainerBack } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { BattleText } from '../battle/BattleText';
 import { BattleWindows, type MoveInfo, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
 import { GimmickTrigger } from '../battle/GimmickTrigger';
 import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment';
@@ -169,7 +170,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Recuerdo de los cursores de acción y de movimiento de cada combatiente (gActionSelectionCursor…). */
   private readonly actionCursor = new Map<number, number>();
   private readonly moveCursor = new Map<number, number>();
-  private advance: (() => void) | null = null;
+  private readonly text = new BattleText(this, () => this.windows);
   /** El fondo del sitio (debajo del de un campo). */
   private environment = 'plain';
   /** La última bola, mientras se elige la acción (y la que se ha mandado lanzar con R). */
@@ -212,7 +213,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       if (button === 'start' && this.windows?.isChoosing && this.state?.format === 'double') return this.swapHpBarsWithText();
       if (this.lastBall?.handle(button)) return;
       if (this.windows?.handle(button)) return;
-      if (button === 'a' || button === 'b') this.advance?.();
+      if (button === 'a' || button === 'b') this.text.advance();
     };
     this.keys = bindKeys(this, onButton);
     const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
@@ -223,7 +224,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       this.audio()?.stopSound?.('se_low_health');
     });
     this.input.on('pointerdown', () => {
-      if (!this.windows?.isChoosing && !this.buttonHook) this.advance?.();
+      if (!this.windows?.isChoosing && !this.buttonHook) this.text.advance();
     });
   }
 
@@ -1966,8 +1967,23 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   // ---- recién capturado (ficha de la Pokédex, nombre y caja)
 
-  battleDexPage(speciesId: string, number: string, shiny: boolean): Promise<void> {
-    return openMenu(this.game, { kind: 'caughtDexPage', speciesId, number, shiny });
+  async battleDexPage(speciesId: string, number: string, shiny: boolean): Promise<void> {
+    await openMenu(this.game, { kind: 'caughtDexPage', speciesId, number, shiny });
+    await this.showCaughtAlone();
+  }
+
+  /** Cmd_displaydexinfo: tras la ficha solo quedan el capturado, que se desliza al centro, y el fondo sin plataformas. */
+  private async showCaughtAlone(): Promise<void> {
+    const caught = this.sprites.get(keyOf({ side: 'opponent', slot: 0 }));
+    const key = 'battle:env_slide_' + this.environment;
+    if (!caught) return;
+    await this.loadImages(this.textures.exists(key) ? [] : [[key, `battle/${key.slice('battle:'.length)}.png`]]);
+    for (const o of this.children.list as unknown as { depth: number; setVisible?(v: boolean): unknown }[]) if (o.depth < DEPTH.ui) o.setVisible?.(false);
+    this.add.image(-256, 0, this.textures.exists(key) ? key : '__DEFAULT').setOrigin(0).setDepth(-10);
+    // SpriteCB_SlideCaughtMonToCenter: 2 píxeles por fotograma, y 1 en vertical; la ficha ya se ha comido la mitad.
+    const mon = this.add.sprite(80, 72, caught.texture.key, 0).setDepth(2);
+    this.tweens.add({ targets: mon, x: 120, duration: (20 * 1000) / 60 });
+    this.tweens.add({ targets: mon, y: 80, duration: (8 * 1000) / 60 });
   }
 
   battleAskName(options: { readonly maxLength: number; readonly speciesId: string; readonly speciesName: string; readonly gender: 'male' | 'female' | 'genderless' }): Promise<string> {
@@ -1982,64 +1998,19 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** Escribe el texto letra a letra en el cuadro de mensaje; A/B o un toque lo completan y avanzan. */
   private say(raw: string): Promise<void> {
-    const pages = raw.split('\n\n').filter((p) => p.length > 0).flatMap((page) => this.windows?.pagesOf(page) ?? [page]);
-    return pages.reduce<Promise<void>>((chain, page) => chain.then(() => this.sayPage(page)), Promise.resolve());
+    return this.text.say(raw.split('\n\n'));
   }
 
   /** Páginas en el cuadro del combate (aprender un movimiento: BattleScript_AskToLearnMove). */
   async battleMessage(pages: readonly string[]): Promise<void> {
     await this.ready;
-    for (const page of pages) if (page.length > 0) await this.sayPage(page);
+    await this.text.say(pages);
   }
 
   /** Pregunta con el cuadro SÍ/NO del combate: la última página se queda escrita mientras se elige. */
   async battleAsk(asked: readonly string[]): Promise<boolean> {
     await this.ready;
-    // Lo que no cabe en las dos líneas del cuadro pasa a otra página.
-    const pages = asked.flatMap((page) => this.windows?.pagesOf(page) ?? [page]);
-    const last = pages[pages.length - 1] ?? '';
-    for (const page of pages.slice(0, -1)) if (page.length > 0) await this.sayPage(page);
-    await this.sayPage(last, true);
-    return (await this.windows?.askYesNo()) ?? false;
-  }
-
-  /** Una página letra a letra; con `keep`, termina en cuanto está escrita (para que siga una pregunta). */
-  private sayPage(message: string, keep = false): Promise<void> {
-    const windows = this.windows;
-    if (!windows) return Promise.resolve();
-    return new Promise((resolve) => {
-      let shown = 0;
-      let done = false;
-      windows.setMessage('');
-      const timer = this.time.addEvent({
-        delay: 1000 / 60 * 2,
-        repeat: Math.max(0, message.length - 1),
-        callback: () => {
-          shown++;
-          windows.setMessage(message.slice(0, shown));
-          if (shown >= message.length) finishTyping();
-        },
-      });
-      const finish = (): void => {
-        if (done) return;
-        done = true;
-        this.advance = null;
-        hold.remove(false);
-        resolve();
-      };
-      let hold = this.time.delayedCall(10_000, finish);
-      const finishTyping = (): void => {
-        timer.remove(false);
-        windows.setMessage(message);
-        hold.remove(false);
-        if (keep) return finish();
-        // Los mensajes del combate siguen solos tras una pausa (B_WAIT_TIME_LONG), o al pulsar A.
-        hold = this.time.delayedCall(1000, finish);
-        this.advance = finish;
-      };
-      this.advance = finishTyping;
-      if (message.length === 0) finishTyping();
-    });
+    return this.text.ask(asked);
   }
 
   // ------------------------------------------------------------ utilidades

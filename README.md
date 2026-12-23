@@ -1168,6 +1168,8 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 6 (FASE 26)**: el combate en el que Wally captura a su Ralts se ve entero (partida `26d-wally-catch`); las barras
   de PS y experiencia van a la velocidad de la configuración; los objetos perdidos o cambiados en combate vuelven, y lo
   robado a un salvaje va a la mochila (o vuelve con él si se le captura).
+- **Tanda 7 (FASE 26)**: la escena de evolución del original (destellos, fondo que gira, siluetas que se alternan, B la
+  para; partida `26e-evolution`) y la de intercambio (la bola, la luz que viaja entre consolas y el cruce; `26f-trade`).
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

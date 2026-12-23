@@ -110,7 +110,7 @@ interface TiledTileset {
  * Overworld: dibuja el tilemap de Tiled exportado por el pipeline y anima
  * lo que decide el OverworldEngine. No decide colisiones ni encuentros.
  */
-export class OverworldScene extends Phaser.Scene implements EventPlayable, IScriptPresenterPort {
+export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<IScriptPresenterPort, 'playEvolution' | 'playTrade'> {
   private player: Phaser.GameObjects.Sprite | null = null;
   private tilemap: Phaser.Tilemaps.Tilemap | null = null;
   private layers: { below: Phaser.Tilemaps.TilemapLayer | null; above: Phaser.Tilemaps.TilemapLayer | null } = { below: null, above: null };
@@ -2337,10 +2337,6 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.surfBlob.setVisible(surfing).setPosition(this.player.x, this.player.y + 2).setDepth(this.player.depth - 1);
   }
 
-  /**
-   * Escena de evolución (evolution_scene.c): el Pokémon parpadea en blanco entre su forma
-   * y la nueva cada vez más deprisa. Con `canStop`, B la detiene (devuelve false).
-   */
   /** El editor de frases lo pone la página (DOM): en Phaser solo se cancela. */
   async composeEasyChat(_request: EasyChatRequest): Promise<readonly number[] | null> {
     return null;
@@ -2443,75 +2439,6 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   /** Ruleta del Casino. */
   async playRoulette(game: RouletteGame, view: GameCornerView): Promise<void> {
     await playRoulette(this.gameCornerHost(), game, view);
-  }
-
-  /** Escena de intercambio: el Pokémon que se va sale por arriba y el que llega baja. */
-  async playTrade(sent: string, received: string): Promise<void> {
-    const key = (s: string) => `fieldmon:${s}`;
-    await this.loadOnce(() => {
-      for (const s of [sent, received]) if (!this.textures.exists(key(s))) this.load.spritesheet(key(s), `pokemon/${s}/front.png`, { frameWidth: 64, frameHeight: 64 });
-    }).catch(() => undefined);
-    const cx = SCREEN_WIDTH / 2;
-    const cy = SCREEN_HEIGHT / 2 - 10;
-    const bg = this.add.rectangle(cx, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0x14213d);
-    const out = this.textures.exists(key(sent)) ? this.add.image(cx, cy, key(sent), 0) : null;
-    const into = this.textures.exists(key(received)) ? this.add.image(cx, -40, key(received), 0) : null;
-    const container = this.add.container(0, 0, [bg, ...(out ? [out] : []), ...(into ? [into] : [])]).setScrollFactor(0).setDepth(DEPTH.ui - 1);
-    const tween = (target: Phaser.GameObjects.Image, y: number) =>
-      new Promise<void>((resolve) => this.tweens.add({ targets: target, y, duration: 900, ease: 'Sine.easeInOut', onComplete: () => resolve() }));
-    try {
-      await this.wait(500);
-      if (out) await tween(out, -40);
-      await this.wait(400);
-      if (into) await tween(into, cy);
-      await this.wait(800);
-    } finally {
-      container.destroy();
-    }
-  }
-
-  async playEvolution(from: string, to: string, canStop: boolean): Promise<boolean> {
-    const key = (s: string) => `fieldmon:${s}`;
-    await this.loadOnce(() => {
-      for (const s of [from, to]) if (!this.textures.exists(key(s))) this.load.spritesheet(key(s), `pokemon/${s}/front.png`, { frameWidth: 64, frameHeight: 64 });
-    }).catch(() => undefined);
-    const bg = this.add.rectangle(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0x101828);
-    const a = this.textures.exists(key(from)) ? this.add.image(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 10, key(from), 0) : null;
-    const b = this.textures.exists(key(to)) ? this.add.image(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 10, key(to), 0).setVisible(false) : null;
-    const container = this.add.container(0, 0, [bg, ...(a ? [a] : []), ...(b ? [b] : [])]).setScrollFactor(0).setDepth(DEPTH.ui - 1);
-    let cancelled = false;
-    if (canStop && this.dialog) this.dialog.capture = (button) => {
-      if (button === 'b') cancelled = true;
-      return true;
-    };
-    try {
-      await this.wait(500);
-      // Parpadeos: de 400 ms a 60 ms entre una forma y otra, como silueta blanca.
-      a?.setTintFill(0xffffff);
-      b?.setTintFill(0xffffff);
-      for (let i = 0, delay = 400; i < 16 && !cancelled; i++, delay = Math.max(60, Math.floor(delay * 0.82))) {
-        a?.setVisible(i % 2 === 1);
-        b?.setVisible(i % 2 === 0);
-        await this.wait(delay);
-      }
-      a?.setVisible(true).clearTint();
-      b?.setVisible(false);
-      if (cancelled) {
-        await this.wait(400);
-        return false;
-      }
-      a?.setVisible(false);
-      b?.setVisible(true).clearTint();
-      // EVOSTATE_EVO_SOUND.
-      this.audio()?.playSound('se_exp');
-      this.cameras.main.flash(300, 255, 255, 255);
-      this.time.delayedCall(300, () => this.audio()?.stopSound?.('se_exp'));
-      await this.wait(700);
-      return true;
-    } finally {
-      if (this.dialog) this.dialog.capture = null;
-      container.destroy();
-    }
   }
 
   /**

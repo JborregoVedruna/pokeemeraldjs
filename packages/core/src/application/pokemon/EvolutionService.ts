@@ -123,13 +123,15 @@ export class EvolutionService {
     if (!mon) return false;
     const [from, to] = await Promise.all([this.data.getSpecies(mon.speciesId), this.data.getSpecies(into)]);
     const name = mon.nickname ?? from.name;
-    if (config.audio.evolution) this.audio.playMusic(config.audio.evolution);
-    await this.presenter.showMessage(textPages('gText_PkmnIsEvolving', { STR_VAR_1: name }), { ask: 'none' });
-    await this.presenter.closeMessage();
-    const done = await this.presenter.playEvolution(from.id, to.id, canStop);
+    const { evolutionIntro: intro, evolution: loop } = config.audio;
+    const done = await this.presenter.playEvolution({
+      mon, into: to.id, canStop, text: textPages('gText_PkmnIsEvolving', { STR_VAR_1: name }),
+      music: { ...(intro ? { intro } : {}), ...(loop ? { loop } : {}) },
+    });
     if (!done) {
-      await this.presenter.showMessage(textPages('gText_PkmnStoppedEvolving', { STR_VAR_1: name }), { ask: 'none' });
+      await this.presenter.showMessage(textPages('gText_PkmnStoppedEvolving', { STR_VAR_1: name }), { ask: 'none', waitForButton: true });
       await this.presenter.closeMessage();
+      await this.leave();
       return false;
     }
     const evolved = this.evolvedData(mon, from, to);
@@ -139,12 +141,13 @@ export class EvolutionService {
     this.session.player = markCaught(updated.value, await pokedexId(this.data, to.id));
     const ctx = await this.context();
     if (config.audio.evolved) void this.audio.playFanfare(config.audio.evolved);
-    await this.presenter.showMessage(textPages('gText_CongratsPkmnEvolved', { STR_VAR_1: name, STR_VAR_2: to.name }), { ask: 'none' });
+    await this.presenter.showMessage(textPages('gText_CongratsPkmnEvolved', { STR_VAR_1: name, STR_VAR_2: to.name }), { ask: 'none', waitForButton: true });
     await this.presenter.closeMessage();
     // Movimientos de evolución (nivel 0) y los de su nivel actual en la nueva forma.
     for (const learn of to.levelUpMoves.filter((m) => m.level === 0 || m.level === evolved.level)) {
       await this.learnMove(uid, learn.moveId, 'battle');
     }
+    await this.leave();
     // Nincada: si hay hueco y una Poké Ball, aparece también Shedinja.
     const split = splitEvolution(mon, from, to.id, ctx);
     if (split) {
@@ -155,6 +158,14 @@ export class EvolutionService {
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
     return true;
+  }
+
+  /** Al salir de la escena vuelve la música del mapa (Overworld_PlaySpecialMapMusic); la pone la aplicación. */
+  onSceneClosed: (() => void) | null = null;
+
+  private async leave(): Promise<void> {
+    await this.presenter.closeEvolution?.();
+    this.onSceneClosed?.();
   }
 
   /** Nueva especie: estadísticas recalculadas, misma habilidad por posición, PS perdidos conservados. */

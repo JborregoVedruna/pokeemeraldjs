@@ -331,6 +331,28 @@ export interface MoveRelearnerView {
  * el renderer: cada promesa se resuelve cuando termina la animación o el
  * jugador responde.
  */
+/** Lo que necesita la escena de un intercambio. */
+export interface TradeView {
+  readonly sent: PokemonData;
+  readonly received: PokemonData;
+  /** STR_VAR_1: con quién se cambia; STR_VAR_2: el que se va; STR_VAR_3: el que llega. */
+  readonly names: Readonly<Record<'STR_VAR_1' | 'STR_VAR_2' | 'STR_VAR_3', string>>;
+  readonly music?: string;
+  readonly fanfare?: string;
+}
+
+/** Lo que necesita la escena de evolución. */
+export interface EvolutionView {
+  /** El Pokémon antes de evolucionar (por su variocolor, su sexo y su valor de personalidad). */
+  readonly mon: PokemonData;
+  /** Especie a la que evoluciona. */
+  readonly into: string;
+  readonly canStop: boolean;
+  /** "¿Qué? ¡X está evolucionando!" */
+  readonly text: readonly string[];
+  readonly music: { readonly intro?: string; readonly loop?: string };
+}
+
 /** Un Pokémon de la elección del inicial: especie, nombre y categoría de la Pokédex. */
 export interface StarterOption {
   readonly speciesId: string;
@@ -586,12 +608,13 @@ export interface IScriptPresenterPort {
   /** El Pokémon que usa un movimiento de campo aparece un momento en pantalla (FLDEFF_FIELD_MOVE_SHOW_MON). */
   showFieldMoveMon(speciesId: string): Promise<void>;
   /**
-   * Escena de evolución (evolution_scene.c). Con `canStop`, B la detiene: devuelve
-   * false si se ha cancelado.
+   * Escena de evolución (evolution_scene.c). Con `canStop`, B la detiene: devuelve false si se ha cancelado. La
+   * pantalla sigue abierta (los mensajes y las preguntas salen en ella) hasta `closeEvolution`.
    */
-  playEvolution(fromSpeciesId: string, toSpeciesId: string, canStop: boolean): Promise<boolean>;
-  /** Escena de un intercambio: se va un Pokémon y llega el otro. */
-  playTrade(sentSpeciesId: string, receivedSpeciesId: string): Promise<void>;
+  playEvolution(view: EvolutionView): Promise<boolean>;
+  closeEvolution?(): Promise<void>;
+  /** Escena de un intercambio (trade.c): se va un Pokémon y llega el otro. */
+  playTrade(view: TradeView): Promise<void>;
   /** Escena de eclosión (egg_hatch.c): el huevo se mueve, se agrieta, estalla y aparece el Pokémon. */
   playEggHatch?(speciesId: string, shiny: boolean, personality: number, gender?: string): Promise<void>;
   /**

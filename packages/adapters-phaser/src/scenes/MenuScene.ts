@@ -1,4 +1,6 @@
 import type { DomeTreeView, PokemonData } from '@pokejs/core';
+import { runTrade } from '../menus/TradeScreen';
+import type { TradeView } from '@pokejs/core';
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
@@ -93,6 +95,8 @@ export type MenuRequest =
   | { readonly kind: 'credits'; readonly view: CreditsView }
   /** El Salón de la Fama del PC. */
   | { readonly kind: 'hallOfFamePC'; readonly view: HallOfFamePcView }
+  /** La escena de un intercambio (trade.c). */
+  | { readonly kind: 'trade'; readonly view: TradeView }
   /** El diploma de la Pokédex. */
   | { readonly kind: 'diploma'; readonly view: { readonly playerName: string; readonly national: boolean } }
   /** El tablón de tiempos de la Colina Entrenador. */
@@ -339,6 +343,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'hallOfFamePC':
           await runHallOfFamePC(ctx, this.request.view);
+          break;
+        case 'trade':
+          await runTrade(ctx, this.request.view);
           break;
         case 'diploma':
           await runDiploma(ctx, this.request.view);

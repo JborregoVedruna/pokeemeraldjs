@@ -126,6 +126,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
   const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, ports.clock);
   scripts.evolution = evolution;
+  evolution.onSceneClosed = () => scripts.playMapMusic();
   const demoBattle = new DemoBattleUseCase(session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.renderer, ports.audio);
   scripts.demoBattle = (demo) => demoBattle.execute(demo);
   // Los errantes (roamer.c): se mueven al cambiar de mapa y se actualizan al acabar su combate.

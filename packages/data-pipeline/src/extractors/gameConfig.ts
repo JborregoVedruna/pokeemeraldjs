@@ -594,7 +594,8 @@ export const gameConfigExtractor: Extractor = {
         obtainItem: 'mus_obtain_item',
         heal: 'mus_heal',
         shop: 'se_shop',
-        // evolution_scene.c: MUS_EVOLUTION durante la escena, MUS_EVOLVED al terminar, MUS_LEVEL_UP al aprender.
+        // evolution_scene.c: MUS_EVOLUTION_INTRO y MUS_EVOLUTION durante la escena, MUS_EVOLVED al terminar, MUS_LEVEL_UP al aprender.
+        evolutionIntro: 'mus_evolution_intro',
         evolution: 'mus_evolution',
         evolved: 'mus_evolved',
         levelUp: 'mus_level_up',

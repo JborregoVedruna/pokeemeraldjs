@@ -30,6 +30,8 @@ import { summaryScreenExtractor } from './summaryScreen';
 import { pokedexScreenExtractor } from './pokedexScreen';
 import { shopExtractor } from './shop';
 import { battleTransitionsExtractor } from './battleTransitions';
+import { evolutionSceneExtractor } from './evolutionScene';
+import { tradeSceneExtractor } from './tradeScene';
 import { battleInterfaceExtractor } from './battleInterface';
 import { factoryScreenExtractor } from './factoryScreen';
 import { domeScreenExtractor } from './domeScreen';
@@ -77,6 +79,8 @@ export const EXTRACTORS: readonly Extractor[] = [
   shopExtractor,
   battleInterfaceExtractor,
   battleTransitionsExtractor,
+  evolutionSceneExtractor,
+  tradeSceneExtractor,
   factoryScreenExtractor,
   domeScreenExtractor,
   frontierPassExtractor,

@@ -7,6 +7,7 @@ import { PhaserRenderer } from './adapters/PhaserRenderer';
 import { BattleScene } from './scenes/BattleScene';
 import type { VirtualPad } from './input/VirtualPad';
 import { BootScene, type BootSceneData } from './scenes/BootScene';
+import { EvolutionScene } from './scenes/EvolutionScene';
 import { MenuScene, openMenu } from './scenes/MenuScene';
 import { getOptions, loadOptions, onOptionsChange, type GameOptions, channelVolumes } from './menus/settings';
 import { isFastForwardActive } from './input/KeyMap';
@@ -96,6 +97,7 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
       game.scene.add(SCENE_KEYS.overworld, OverworldScene, false);
       game.scene.add(SCENE_KEYS.battle, BattleScene, false);
       game.scene.add(SCENE_KEYS.menu, MenuScene, false);
+      game.scene.add(SCENE_KEYS.evolution, EvolutionScene, false);
       const data: BootSceneData = { assetsBaseUrl: options.assetsBaseUrl, onReady: () => resolve(handle) };
       game.scene.add(SCENE_KEYS.boot, BootScene, true, data);
     });

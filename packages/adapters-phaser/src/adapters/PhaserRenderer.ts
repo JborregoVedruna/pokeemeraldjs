@@ -1,5 +1,6 @@
 import { playBattleTransition } from '../battle/BattleTransitions';
-import type { BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
+import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
+import type { TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
 import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
@@ -126,7 +127,8 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   chooseMoveToForget(request: ForgetMoveRequest): Promise<number> {
-    return chooseMoveToForget(this.game, request);
+    const choose = (): Promise<number> => chooseMoveToForget(this.game, request);
+    return this.evolution()?.aside(choose) ?? choose();
   }
 
   choosePartyMon(): Promise<number> {
@@ -314,6 +316,8 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
+    const evolution = this.evolution();
+    if (evolution) return evolution.say(pages, options.ask === 'yesno', options.waitForButton === true);
     return this.overworld()?.showMessage(pages, options) ?? Promise.resolve(true);
   }
 
@@ -484,12 +488,21 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playRoulette(game, view);
   }
 
-  async playTrade(sent: string, received: string): Promise<void> {
-    await this.overworld()?.playTrade(sent, received);
+  async playTrade(view: TradeView): Promise<void> {
+    await openMenu(this.game, { kind: 'trade', view });
   }
 
-  async playEvolution(from: string, to: string, canStop: boolean): Promise<boolean> {
-    return (await this.overworld()?.playEvolution(from, to, canStop)) ?? true;
+  playEvolution(view: EvolutionView): Promise<boolean> {
+    return openEvolution(this.game, view);
+  }
+
+  async closeEvolution(): Promise<void> {
+    await this.evolution()?.close();
+  }
+
+  /** La escena de evolución, si está abierta: los mensajes y las preguntas salen en ella. */
+  private evolution(): EvolutionScene | null {
+    return this.game.scene.isActive(SCENE_KEYS.evolution) ? this.sceneAs(EvolutionScene, SCENE_KEYS.evolution) : null;
   }
 
   async playEggHatch(speciesId: string, shiny: boolean, personality: number, gender?: string): Promise<void> {

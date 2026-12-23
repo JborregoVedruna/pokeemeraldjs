@@ -3,11 +3,9 @@ import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { loadPalette, pngPalette } from '../lib/gbaGraphics';
-import { decodeIndexed, encodeRgba } from '../lib/png';
+import { composeSheet, encodeSheet, readSheet, type Sheet } from '../lib/indexedLayers';
 
 const DIR = 'graphics/battle_transitions';
-
-type Sheet = { width: number; height: number; pixels: Uint8Array };
 
 /**
  * Transiciones de entrada al combate (battle_transition.c), en `assets/battle_transitions/` y `battle_transitions.json`:
@@ -21,36 +19,13 @@ export const battleTransitionsExtractor: Extractor = {
     const f = (name: string): string => join(root, DIR, name);
     const outputs: string[] = [];
     if (!existsSync(f('shrinking_box.png'))) return { name: 'battleTransitions', outputs, count: 0, warnings: [`Sin ${DIR}`] };
-    const sheet = (name: string): Sheet => {
-      const { header, pixels } = decodeIndexed(readFileSync(f(name)));
-      // gbagfx da la vuelta a las hojas en escala de grises: el blanco es el color 0.
-      return { width: header.width, height: header.height, pixels: pixels.map((p) => (header.colorType === 0 ? 15 - (p & 0xf) : p & 0xf)) };
-    };
-    const save = (name: string, { width, height, pixels }: Sheet): void => {
-      const rgba = new Uint8Array(width * height * 4);
-      pixels.forEach((p, i) => {
-        if (p) rgba.set([p * 16, 0, 0, 255], i * 4);
-      });
+    const sheet = (name: string): Sheet => readSheet(f(name));
+    const save = (name: string, layer: Sheet): void => {
       const out = join(ctx.assetsDir, 'battle_transitions', `${name}.png`);
-      writeBinary(out, encodeRgba(width, height, rgba));
+      writeBinary(out, encodeSheet(layer));
       outputs.push(out);
     };
-    /** Un tilemap de `cols` casillas de ancho. */
-    const compose = (tiles: Sheet, map: Buffer, cols: number, rows: number): Sheet => {
-      const pixels = new Uint8Array(cols * rows * 64);
-      const per = tiles.width / 8;
-      for (let i = 0; i < cols * rows && i * 2 + 1 < map.length; i++) {
-        const e = map.readUInt16LE(i * 2);
-        const t = e & 0x3ff;
-        for (let y = 0; y < 8; y++)
-          for (let x = 0; x < 8; x++) {
-            const sx = (t % per) * 8 + (e & 0x400 ? 7 - x : x);
-            const sy = Math.floor(t / per) * 8 + (e & 0x800 ? 7 - y : y);
-            pixels[(Math.floor(i / cols) * 8 + y) * cols * 8 + (i % cols) * 8 + x] = tiles.pixels[sy * tiles.width + sx] ?? 0;
-          }
-      }
-      return { width: cols * 8, height: rows * 8, pixels };
-    };
+    const compose = composeSheet;
     const map = (name: string): Buffer => readFileSync(f(name));
     save('big_pokeball', compose(sheet('big_pokeball.png'), map('big_pokeball_map.bin'), 30, 20));
     save('mugshot_banner', compose(sheet('elite_four_bg.png'), map('elite_four_bg_map.bin'), 32, 20));

@@ -316,6 +316,7 @@ export interface GameConfig {
     readonly heal: string;
     readonly shop: string;
     /** Escena de evolución, fanfarria al terminar y la de aprender un movimiento. */
+    readonly evolutionIntro?: string;
     readonly evolution?: string;
     readonly evolved?: string;
     readonly levelUp?: string;
