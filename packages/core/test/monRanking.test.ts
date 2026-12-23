@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { conditionRanking, ribbonRanking, Storage, type PokemonData } from '../src';
 import { makePlayer, makePokemon } from './helpers';
 
-const mon = (nickname: string, cool: number, extra: Partial<PokemonData> = {}): PokemonData => ({ ...makePokemon('zigzagoon', 5).data, nickname, condition: { cool, beauty: 0, cute: 0, smart: 0, tough: 0, sheen: 0 }, ...extra });
+const mon = (nickname: string, cool: number, extra: Partial<PokemonData> = {}): PokemonData => ({ ...makePokemon('zigzagoon', 5), nickname, condition: { cool, beauty: 0, cute: 0, smart: 0, tough: 0, sheen: 0 }, ...extra });
 const player = makePlayer({ x: 0, y: 0 }, 'down').with({
   party: [mon('A', 10), mon('B', 50, { ribbons: ['effort'] }), mon('HUEVO', 255, { isEgg: true })],
   boxes: [[], [null, mon('C', 50, { ribbons: ['effort', 'champion'] }), mon('D', 0)]],

@@ -228,6 +228,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       return done(await startWildBattle.execute(encounter));
     }
     await scripts.checkFrameScripts();
+    // Un paso forzado que choca es el último: si no, en el hielo se chocaría contra la pared para siempre.
+    if (c.forced && session.requirePlayer().position.equals(before) && session.requirePlayer().mapId === mapBefore) return ok(undefined);
     return continueForced();
   };
   /**

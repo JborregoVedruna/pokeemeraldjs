@@ -1,3 +1,4 @@
+import { baseForm } from './names';
 import type { SourceContext } from './SourceContext';
 import { matchBracket } from './c/structs';
 import { parseInit, type CInit } from './trainerHill';
@@ -70,7 +71,7 @@ const readMon = (v: CInit): FrontierMon => {
   const ev = /TRAINER_PARTY_EVS\(([^)]*)\)/.exec(str(o['ev']))?.[1]?.split(',').map((x) => Number(x.trim())) ?? [];
   const [hp = 0, attack = 0, defense = 0, speed = 0, spAttack = 0, spDefense = 0] = ev;
   return {
-    species: str(o['species']),
+    species: baseForm(str(o['species'])),
     moves: arr(o['moves']).map(str).filter((m) => m && m !== 'MOVE_NONE'),
     heldItem: str(o['heldItem']) || 'ITEM_NONE',
     evs: { hp, attack, defense, speed, spAttack, spDefense },

@@ -13498,6 +13498,276 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_GABBY_AND_TY_1",
+    "trainerClass": "INTERVIEWER",
+    "name": "GABBY & TY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magnemite",
+        "level": 17,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      },
+      {
+        "speciesId": "whismur",
+        "level": 17,
+        "ivs": {
+          "hp": 6,
+          "attack": 6,
+          "defense": 6,
+          "spAttack": 6,
+          "spDefense": 6,
+          "speed": 6
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 12,
+    "sprite": "trainers/interviewer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_interviewer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_GABBY_AND_TY_2",
+    "trainerClass": "INTERVIEWER",
+    "name": "GABBY & TY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magnemite",
+        "level": 27,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      },
+      {
+        "speciesId": "loudred",
+        "level": 27,
+        "ivs": {
+          "hp": 12,
+          "attack": 12,
+          "defense": 12,
+          "spAttack": 12,
+          "spDefense": 12,
+          "speed": 12
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 12,
+    "sprite": "trainers/interviewer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_interviewer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_GABBY_AND_TY_3",
+    "trainerClass": "INTERVIEWER",
+    "name": "GABBY & TY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magneton",
+        "level": 30,
+        "ivs": {
+          "hp": 18,
+          "attack": 18,
+          "defense": 18,
+          "spAttack": 18,
+          "spDefense": 18,
+          "speed": 18
+        }
+      },
+      {
+        "speciesId": "loudred",
+        "level": 30,
+        "ivs": {
+          "hp": 18,
+          "attack": 18,
+          "defense": 18,
+          "spAttack": 18,
+          "spDefense": 18,
+          "speed": 18
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 12,
+    "sprite": "trainers/interviewer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_interviewer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_GABBY_AND_TY_4",
+    "trainerClass": "INTERVIEWER",
+    "name": "GABBY & TY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magneton",
+        "level": 33,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        }
+      },
+      {
+        "speciesId": "loudred",
+        "level": 33,
+        "ivs": {
+          "hp": 24,
+          "attack": 24,
+          "defense": 24,
+          "spAttack": 24,
+          "spDefense": 24,
+          "speed": 24
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 12,
+    "sprite": "trainers/interviewer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_interviewer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_GABBY_AND_TY_5",
+    "trainerClass": "INTERVIEWER",
+    "name": "GABBY & TY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magneton",
+        "level": 36,
+        "ivs": {
+          "hp": 30,
+          "attack": 30,
+          "defense": 30,
+          "spAttack": 30,
+          "spDefense": 30,
+          "speed": 30
+        }
+      },
+      {
+        "speciesId": "loudred",
+        "level": 36,
+        "ivs": {
+          "hp": 30,
+          "attack": 30,
+          "defense": 30,
+          "spAttack": 30,
+          "spDefense": 30,
+          "speed": 30
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 12,
+    "sprite": "trainers/interviewer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_interviewer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_GABBY_AND_TY_6",
+    "trainerClass": "INTERVIEWER",
+    "name": "GABBY & TY",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "magneton",
+        "level": 39,
+        "ivs": {
+          "hp": 30,
+          "attack": 30,
+          "defense": 30,
+          "spAttack": 30,
+          "spDefense": 30,
+          "speed": 30
+        },
+        "moves": [
+          "sonic_boom",
+          "thunder_wave",
+          "metal_sound",
+          "thunderbolt"
+        ]
+      },
+      {
+        "speciesId": "exploud",
+        "level": 39,
+        "ivs": {
+          "hp": 30,
+          "attack": 30,
+          "defense": 30,
+          "spAttack": 30,
+          "spDefense": 30,
+          "speed": 30
+        },
+        "moves": [
+          "astonish",
+          "stomp",
+          "supersonic",
+          "hyper_voice"
+        ]
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move"
+    ],
+    "doubleBattle": true,
+    "baseReward": 12,
+    "sprite": "trainers/interviewer.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_interviewer",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_GABRIELLE_1",
     "trainerClass": "POKéMON BREEDER",
     "name": "GABRIELLE",

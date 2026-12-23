@@ -1179,6 +1179,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   las revanchas, llamar y página de datos), CONDICIÓN (gráfico del equipo y BUSCAR por condición) y CINTAS. También las marcas
   de los Pokémon (círculo, cuadrado, triángulo y corazón), que se ponen en el PC o al BUSCAR, y SACAR/DEJAR al mover en el PC.
   Partida `26j-pokenav`.
+- **Tanda 11 (FASE 26)**: pruebas de extremo a extremo en `apps/web/test` (`npm test`; solo estas: `npx vitest run --project
+  e2e`): el juego con sus datos y sin navegador. Se cargan todas las partidas de `saves`, se habla con todo lo que hay en todos
+  los mapas y se juega la historia (gimnasios, Alto Mando, créditos, Vuelo, caídas, captura, derrota…). Arreglado gracias a
+  ellas: el bloqueo al chocar en el hielo, el Castform del Instituto Meteorológico y los combates de Gabby y Ty.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

@@ -5,6 +5,7 @@ import { collectDefines, evalExpr, type Defines } from '../lib/c/preprocessor';
 import { objectEventGfxIds } from '../lib/objectEvents';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
+import { baseForm } from '../lib/names';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 
 /** Etiqueta en bruto tal y como aparece en el .inc. */
@@ -424,6 +425,7 @@ const varAlias = (name: string, defines: Defines): string => {
 const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabel>): ScriptArg => {
   if (/^-?(0x[0-9a-fA-F]+|\d+)$/.test(token)) return Number(token);
   if (labels.has(token)) return token;
+  if (token.startsWith('SPECIES_')) return baseForm(token);
   // #define VAR_TEMP_CHALLENGE_STATUS VAR_TEMP_0: el nombre de la variable de verdad (el motor guarda por nombre).
   if (/^VAR_/.test(token)) return varAlias(token, defines);
   if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_(?!HILL_)|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;

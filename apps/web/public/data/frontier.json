@@ -29893,7 +29893,7 @@
         },
         "FRONTIER_MON_CASTFORM_1": {
           "index": 204,
-          "speciesId": "castform_normal",
+          "speciesId": "castform",
           "heldItemId": "petaya_berry",
           "moves": [
             "ember",
@@ -32098,7 +32098,7 @@
         },
         "FRONTIER_MON_CASTFORM_2": {
           "index": 309,
-          "speciesId": "castform_normal",
+          "speciesId": "castform",
           "heldItemId": "lax_incense",
           "moves": [
             "thunderbolt",

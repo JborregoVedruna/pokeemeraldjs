@@ -191985,7 +191985,7 @@
         {
           "op": "givemon",
           "args": [
-            "SPECIES_CASTFORM_NORMAL",
+            "SPECIES_CASTFORM",
             25,
             "ITEM_MYSTIC_WATER"
           ]
@@ -192138,7 +192138,7 @@
           "op": "bufferspeciesname",
           "args": [
             "STR_VAR_1",
-            "SPECIES_CASTFORM_NORMAL"
+            "SPECIES_CASTFORM"
           ]
         },
         {
@@ -328171,7 +328171,7 @@
     "ITEM_PAMTRE_BERRY": 545,
     "ITEM_SPELON_BERRY": 544,
     "ITEM_TM_GIGA_DRAIN": 600,
-    "SPECIES_CASTFORM_NORMAL": 351,
+    "SPECIES_CASTFORM": 351,
     "ITEM_MYSTIC_WATER": 427,
     "ITEM_HM_FLY": 683,
     "ITEM_GOOD_ROD": 710,

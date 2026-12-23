@@ -61,8 +61,9 @@ export const trainersExtractor: Extractor = {
 
     // 1) Qué entrenadores se usan: los trainerbattle* de los scripts de los mapas incluidos.
     const wanted = new Set<string>();
-    for (const map of INITIAL_SCOPE.maps) {
-      const file = join(root, SOURCE_PATHS.mapsDir, map, 'scripts.inc');
+    // También los de los scripts comunes (Gabby y Ty).
+    const files = [...INITIAL_SCOPE.maps.map((map) => join(root, SOURCE_PATHS.mapsDir, map, 'scripts.inc')), join(root, 'data/scripts/gabby_and_ty.inc')];
+    for (const file of files) {
       if (!existsSync(file)) continue;
       // trainerbattle_lavaridge lleva delante el local id del entrenador.
       for (const m of readFileSync(file, 'utf8').matchAll(/(?:trainerbattle\w*|multi_2_vs_\d)\s+(?:LOCALID_\w+\s*,\s*)?(TRAINER_\w+)(?:\s*,[^\n]*?(TRAINER_\w+))?/g)) {
