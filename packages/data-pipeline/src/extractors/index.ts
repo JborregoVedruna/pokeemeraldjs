@@ -32,6 +32,7 @@ import { shopExtractor } from './shop';
 import { battleInterfaceExtractor } from './battleInterface';
 import { factoryScreenExtractor } from './factoryScreen';
 import { domeScreenExtractor } from './domeScreen';
+import { frontierPassExtractor } from './frontierPass';
 import { mapPopupExtractor } from './mapPopup';
 import { fieldEmotesExtractor } from './fieldEmotes';
 import { hallOfFameExtractor } from './hallOfFame';
@@ -76,6 +77,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   battleInterfaceExtractor,
   factoryScreenExtractor,
   domeScreenExtractor,
+  frontierPassExtractor,
   mapPopupExtractor,
   fieldEmotesExtractor,
   hallOfFameExtractor,

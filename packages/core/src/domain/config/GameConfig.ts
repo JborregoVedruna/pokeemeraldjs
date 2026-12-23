@@ -311,6 +311,8 @@ export interface GameConfig {
   readonly storageName: { readonly default: string; readonly alternatives: readonly { readonly flag: string; readonly name: string }[] };
   /** Flags del sistema que usa el motor. */
   readonly flags: {
+    /** El Pase del Frente (en el menú START sustituye a la ficha de entrenador). */
+    readonly frontierPass?: string;
     readonly pokenav: string;
     /** Tener la Pokédex (se ve en el menú). */
     readonly pokedex: string;

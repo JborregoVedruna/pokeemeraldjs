@@ -1,3 +1,4 @@
+import type { PadButton } from '../input/VirtualPad';
 import Phaser from 'phaser';
 import { appearanceSpeciesId, monSprites, hasText, registerTexts, text as tr, type BattleCatalog, type GameApplication, type IAudioPort, type PokemonData, type Species } from '@pokejs/core';
 import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
@@ -34,6 +35,8 @@ export interface MenuContext {
   readonly catalog: BattleCatalog;
   readonly dialog: DialogBox;
   readonly input: ButtonQueue;
+  /** Si el botón se mantiene pulsado (JOY_HELD), teclado o mando. */
+  readonly held?: (button: PadButton) => boolean;
   readonly audio: IAudioPort | null;
   /** Ruta de un recurso dentro de assets/ (la escena ya tiene la URL base). */
   readonly asset: (path: string) => string;

@@ -432,6 +432,9 @@ export class ScriptRunner {
       await this.execute(scripts.onTransition, null, { silent: true });
       this.session.refreshObjectVisibility(this.session.requirePlayer());
     }
+    // Los objetos se crean ahora (TrySpawnObjectEvents): los de gráfico var_N se quedan con el VAR_OBJ_GFX_ID_N de este
+    // momento (el ON_WARP de las salas del Pike lo cambia luego, y Lucy, oculta, aparece con el suyo).
+    for (const st of this.session.objects.values()) this.freezeGfx(st);
     // ON_LOAD: preparan la disposición del mapa (puertas abiertas, casillas cambiadas…).
     if (scripts?.onLoad) await this.execute(scripts.onLoad, null, { silent: true });
     // ON_RESUME: también al cargar el mapa (y al volver de un combate): pasos especiales, agujeros…
@@ -2762,6 +2765,14 @@ export class ScriptRunner {
     };
   }
 
+  /** El gráfico var_N de un objeto: el valor de VAR_OBJ_GFX_ID_N ahora (al crearlo). */
+  private freezeGfx(state: { event: MapObjectEvent }): void {
+    const m = /^var_([0-9a-f])$/.exec(state.event.graphicsId);
+    if (!m) return;
+    const value = this.session.requirePlayer().getVar(`VAR_OBJ_GFX_ID_${(m[1] ?? '0').toUpperCase()}`);
+    (state as { event: MapObjectEvent }).event = { ...state.event, gfxValue: value };
+  }
+
   /** ShowFieldMessage: el texto de la etiqueta en el cuadro, que se queda abierto (lo cierra closemessage). */
   private async showFieldMessage(label: string): Promise<void> {
     const raw = (await this.load()).labels[label];
@@ -2917,6 +2928,7 @@ export class ScriptRunner {
           state.y = state.spawn.y;
         }
         state.visible = effect.visible;
+        if (effect.create) this.freezeGfx(state);
         // removeobject activa la flag del objeto (así sigue oculto al volver al mapa).
         if (!effect.visible && effect.permanent && state.event.hideFlag) {
           this.session.player = this.session.requirePlayer().setFlag(state.event.hideFlag);

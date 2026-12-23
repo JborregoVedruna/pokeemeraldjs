@@ -242,7 +242,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     // Personas y Pokémon del mapa, y el avatar del jugador (andar, correr, bicis, surf).
     this.gender = state.data.gender;
     const avatar = Object.values((await this.characterIndex()).player[this.gender] ?? {});
-    await this.loadCharacters([...avatar, 'surf_blob', ...map.data.events.flatMap((e) => ('graphicsId' in e && e.graphicsId ? [this.resolveGfx(e.graphicsId, state)] : []))]);
+    await this.loadCharacters([...avatar, 'surf_blob', ...map.data.events.flatMap((e) => ('graphicsId' in e && e.graphicsId ? [this.resolveGfx(e.graphicsId, state, (e as { gfxValue?: number }).gfxValue)] : []))]);
     for (const event of map.data.events) {
       if (isObjectVisible(event, state)) this.addMapObject(event);
     }
@@ -357,19 +357,19 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     this.mapObjects.get(event.localId)?.destroy();
     const { x, y } = toPixel(event.at);
     // Los objetos con gráfico variable (var_N) pueden ser inanimados: los muñecos y cojines de las bases secretas.
-    const propId = this.resolveGfx(event.graphicsId);
+    const propId = this.resolveGfx(event.graphicsId, undefined, event.gfxValue);
     const actor: Actor =
       event.berryTreeId !== undefined
         ? this.berryTreeSprite(x, y, event.berryTree ?? null)
         : this.props?.[propId] && this.textures.exists(propTexture(propId))
         ? this.add.sprite(x, y, propTexture(propId), 0).setData('prop', propId)
-        : this.textures.exists(charTexture(this.resolveGfx(event.graphicsId)))
-        ? this.add.sprite(x, y, charTexture(this.resolveGfx(event.graphicsId)), characterFrame(event.facing))
+        : this.textures.exists(charTexture(this.resolveGfx(event.graphicsId, undefined, event.gfxValue)))
+        ? this.add.sprite(x, y, charTexture(this.resolveGfx(event.graphicsId, undefined, event.gfxValue)), characterFrame(event.facing))
         : event.kind === 'item_ball' || isPropGraphic(event.graphicsId)
         ? this.add.image(x, y, ITEM_TEXTURE)
         : this.add.sprite(x, y, npcTexture(event.localId), characterFrame(event.facing));
     // Gráfico que aún no estaba cargado (p. ej. el rival que pone un script): se carga y se cambia.
-    const gfx = this.resolveGfx(event.graphicsId);
+    const gfx = this.resolveGfx(event.graphicsId, undefined, event.gfxValue);
     if (actor instanceof Phaser.GameObjects.Sprite && !this.textures.exists(charTexture(gfx)) && (this.chars?.sprites[gfx] || this.monSheet(gfx))) {
       void this.loadCharacters([gfx]).then(() => {
         if (actor.active && this.textures.exists(charTexture(gfx))) actor.setTexture(charTexture(gfx), characterFrame((actor.getData('facing') as Direction | undefined) ?? event.facing));
@@ -1547,7 +1547,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (actor) actor.setVisible(true);
     else if (event) {
       // El gráfico puede haber cambiado (VAR_OBJ_GFX_ID: los muñecos de las bases): que esté cargado.
-      await this.ensureProp(this.resolveGfx(event.graphicsId));
+      await this.ensureProp(this.resolveGfx(event.graphicsId, undefined, event.gfxValue));
+      await this.loadCharacters([this.resolveGfx(event.graphicsId, undefined, event.gfxValue)]);
       if (!this.mapObjects.has(target)) this.addMapObject(event);
     }
   }
@@ -2085,11 +2086,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   /** var_N (OBJ_EVENT_GFX_VAR_N): el gráfico lo dice VAR_OBJ_GFX_ID_N (el rival, por ejemplo). */
-  private resolveGfx(graphicsId: string, state?: PlayerState): string {
+  private resolveGfx(graphicsId: string, state?: PlayerState, fixed?: number): string {
     const m = /^var_([0-9a-f])$/.exec(graphicsId);
     if (!m) return graphicsId;
     const player = state ?? (this.registry.get(REGISTRY_KEYS.app) as { session?: { player?: PlayerState | null } } | undefined)?.session?.player ?? null;
-    const value = player?.getVar(`VAR_OBJ_GFX_ID_${(m[1] ?? '0').toUpperCase()}`) ?? 0;
+    // El valor con el que se creó el objeto (MapObjectEvent.gfxValue), o la variable de ahora.
+    const value = fixed ?? player?.getVar(`VAR_OBJ_GFX_ID_${(m[1] ?? '0').toUpperCase()}`) ?? 0;
     // OBJ_EVENT_MON + especie (getdaycaregfx): el Pokémon con su sprite de mapa.
     if (value & OBJ_EVENT_MON) {
       const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;

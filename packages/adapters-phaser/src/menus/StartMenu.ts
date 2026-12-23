@@ -7,6 +7,7 @@ import { runPokedex } from './PokedexScreen';
 import { runPokenav } from './PokenavScreen';
 import { runSave } from './SaveScreen';
 import { runTrainerCard } from './TrainerCardScreen';
+import { runFrontierPass } from './FrontierPassScreen';
 import { MENU_DEPTH, type MenuContext } from './ui';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
@@ -76,7 +77,13 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     else if (entry === 'pokemon') close = await runParty(ctx, { mode: 'field' });
     else if (entry === 'bag') close = await runBag(ctx);
     else if (entry === 'pokenav') await runPokenav(ctx);
-    else if (entry === 'player') await runTrainerCard(ctx);
+    else if (entry === 'player') {
+      // StartMenuPlayerNameCallback: con el Pase del Frente (FLAG_SYS_FRONTIER_PASS), el pase; si no, la ficha.
+      if (config.flags.frontierPass && has(config.flags.frontierPass)) {
+        const symbols = (config.frontier?.symbolFlags ?? []).map(([silver = '', gold = '']) => (has(silver) ? 1 : 0) + (has(gold) ? 1 : 0));
+        await runFrontierPass(ctx, { symbols, battlePoints: player.frontier?.battlePoints ?? 0 });
+      } else await runTrainerCard(ctx);
+    }
     else if (entry === 'save') close = await runSave(ctx);
     else if (entry === 'options') await runOptions(ctx);
     if (close) return;

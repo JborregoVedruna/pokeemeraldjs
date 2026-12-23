@@ -604,6 +604,8 @@ export const gameConfigExtractor: Extractor = {
       wallpapers: wallpaperRules(source),
       storageName: { default: "SOMEONE'S PC", alternatives: [{ flag: 'FLAG_SYS_PC_LANETTE', name: "LANETTE'S PC" }] },
       flags: {
+        // StartMenuPlayerNameCallback: con él, el nombre del jugador abre el Pase del Frente en vez de la ficha.
+        frontierPass: 'FLAG_SYS_FRONTIER_PASS',
         pokenav: 'FLAG_SYS_POKENAV_GET',
         pokedex: 'FLAG_SYS_POKEDEX_GET',
         clockSet: 'FLAG_SYS_CLOCK_SET',

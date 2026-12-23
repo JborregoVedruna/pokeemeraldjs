@@ -1527,6 +1527,7 @@
     ]
   },
   "flags": {
+    "frontierPass": "FLAG_SYS_FRONTIER_PASS",
     "pokenav": "FLAG_SYS_POKENAV_GET",
     "pokedex": "FLAG_SYS_POKEDEX_GET",
     "clockSet": "FLAG_SYS_CLOCK_SET",
@@ -3949,11 +3950,11 @@
       }
     }
   },
-  "regionalDexSize": 212,
+  "regionalDexSize": 0,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 214,
-    "nationalSize": 1025,
+    "regionalSize": 0,
+    "nationalSize": 0,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {

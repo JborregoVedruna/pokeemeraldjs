@@ -139,6 +139,9 @@ export class MenuScene extends Phaser.Scene {
   private done: (result: unknown) => void = () => undefined;
   private dialog: DialogBox | null = null;
   private readonly queue = new ButtonQueue();
+  /** Teclas y mando, para saber qué se mantiene pulsado (el cursor libre del Pase del Frente). */
+  private keys: ReturnType<typeof bindKeys> | null = null;
+  private pad: VirtualPad | null = null;
   private suspended = false;
 
   constructor() {
@@ -161,8 +164,9 @@ export class MenuScene extends Phaser.Scene {
       if (this.dialog?.handle(button, source)) return;
       this.queue.push(button);
     };
-    bindKeys(this, (b) => accept(b, 'keyboard'));
+    this.keys = bindKeys(this, (b) => accept(b, 'keyboard'));
     const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
+    this.pad = pad ?? null;
     const stopPad = pad?.onPress((b) => accept(b, 'pad'));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopPad?.();
@@ -190,6 +194,7 @@ export class MenuScene extends Phaser.Scene {
       catalog,
       dialog,
       input: this.queue,
+      held: (b) => !this.suspended && ((this.keys?.isDown(b) ?? false) || (this.pad?.isDown(b) ?? false)),
       audio,
       asset: (path) => path,
       load: (enqueue) => this.loadOnce(enqueue),

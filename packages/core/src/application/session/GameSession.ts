@@ -211,6 +211,8 @@ export class GameSession {
         ...rest,
         at: { x: state.x, y: state.y },
         facing: state.facing,
+        // El gráfico var_N con el que se creó (no el de VAR_OBJ_GFX_ID de ahora).
+        ...(state.event.gfxValue !== undefined ? { gfxValue: state.event.gfxValue } : {}),
         // Enterrado (MOVEMENT_TYPE_BURIED): está, pero no se dibuja hasta que sale.
         ...(this.buriedObjects.has(e.localId) ? { invisible: true } : {}),
         ...(e.berryTreeId !== undefined ? { berryTree: tree && tree.stage > 0 ? { item: tree.item, stage: tree.stage } : null } : {}),

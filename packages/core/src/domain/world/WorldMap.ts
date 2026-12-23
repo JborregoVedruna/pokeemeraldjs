@@ -56,6 +56,11 @@ export interface MapObjectEvent {
   readonly berryTree?: { readonly item: string; readonly stage: number } | null;
   readonly at: TilePositionData;
   readonly graphicsId: string;
+  /**
+   * Con graphicsId var_N: el valor de VAR_OBJ_GFX_ID_N cuando se creó el objeto (tras ON_TRANSITION, o con addobject).
+   * Como en el original, ocultarlo y volver a mostrarlo (hideobjectat / showobjectat) no lo cambia.
+   */
+  readonly gfxValue?: number;
   readonly facing: Direction;
   readonly scriptId: string | null;
   readonly trainerId?: string;

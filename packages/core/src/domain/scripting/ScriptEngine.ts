@@ -68,7 +68,7 @@ export type ScriptEffect =
   | { readonly kind: 'close_message' }
   | { readonly kind: 'move'; readonly target: ObjectRef; readonly steps: readonly MovementStep[] }
   | { readonly kind: 'wait_movement' }
-  | { readonly kind: 'object_visible'; readonly target: ObjectRef; readonly visible: boolean; readonly permanent: boolean }
+  | { readonly kind: 'object_visible'; readonly target: ObjectRef; readonly visible: boolean; readonly permanent: boolean; /** addobject: se crea de nuevo (lee otra vez VAR_OBJ_GFX_ID). */ readonly create?: boolean }
   | { readonly kind: 'object_position'; readonly target: ObjectRef; readonly x: number; readonly y: number; /** setobjectxyperm: la posición de aparición (no mueve al que ya está en pantalla). */ readonly perm?: boolean }
   | { readonly kind: 'object_face'; readonly target: ObjectRef; readonly direction: Direction | 'player' }
   /** createvobject (CreateVirtualObject): un objeto sin evento (el público del Domo), con su id virtual. */
@@ -875,7 +875,7 @@ export class ScriptEngine {
         case 'setobjectxyperm':
           return finish({ kind: 'object_position', target: target(a0), x: value(a1), y: value(a2), perm: true });
         case 'addobject':
-          return finish({ kind: 'object_visible', target: target(a0), visible: true, permanent: false });
+          return finish({ kind: 'object_visible', target: target(a0), visible: true, permanent: false, create: true });
         case 'removeobject':
           return finish({ kind: 'object_visible', target: target(a0), visible: false, permanent: true });
         case 'hideobjectat':
