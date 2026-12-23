@@ -203,8 +203,8 @@ export const audioExtractor: Extractor = {
     }
 
     // 3) Gritos de las especies exportadas (por su cryId: las formas suelen usar el de su base).
-    const cries: string[] = [];
-    const cryAliases: Record<string, string> = {};
+    let cries: string[] = [];
+    let cryAliases: Record<string, string> = {};
     for (const species of [...ctx.state.exportedSpecies].sort()) {
       const candidates = [ctx.state.speciesCries.get(species), species].filter((c): c is string => !!c);
       const cry = candidates.find((c) => existsSync(join(root, `sound/direct_sound_samples/cries/${c}.wav`)));
@@ -223,6 +223,13 @@ export const audioExtractor: Extractor = {
     for (const song of songs) {
       const out = join(outDir, 'songs', `${song.id}.json`);
       writeJson(out, song);
+    }
+    // Con `--only=audio` no se sabe qué especies hay: se quedan los gritos que ya estaban.
+    const previous = join(outDir, 'bank.json');
+    if (cries.length === 0 && existsSync(previous)) {
+      const before = JSON.parse(readFileSync(previous, 'utf8')) as AudioBank;
+      cries = [...before.cries];
+      cryAliases = { ...before.cryAliases };
     }
     const bank: AudioBank = { voicegroups, samples, songs: songs.map((s) => s.id), cries, cryAliases };
     const bankFile = join(outDir, 'bank.json');

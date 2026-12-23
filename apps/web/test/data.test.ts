@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { data } from './harness';
 
@@ -26,6 +26,13 @@ describe('datos exportados', () => {
     for (const [label, content] of Object.entries(scripts.labels)) look(content, label);
     for (const id of trainers) await data.getTrainer(id as never).catch(() => wrong.add(id));
     expect([...wrong]).toEqual([]);
+  });
+
+  it('cada especie tiene su grito', async () => {
+    const bank = JSON.parse(readFileSync(new URL('../public/assets/audio/bank.json', import.meta.url), 'utf8')) as { cries: string[]; cryAliases: Record<string, string> };
+    const cries = new Set(bank.cries);
+    const silent = [...(await data.getAllSpecies()).keys()].map(String).filter((id) => !cries.has(bank.cryAliases[id] ?? id));
+    expect(silent).toEqual([]);
   });
 
   it('cada mapa se abre, y sus Pokémon salvajes existen', async () => {
