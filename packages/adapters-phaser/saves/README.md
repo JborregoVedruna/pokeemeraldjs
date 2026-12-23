@@ -105,5 +105,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `24-mega` | Hierba alta de la Ruta 117 con el Mega Aro: Charizard y Beedrill con su megapiedra, Rayquaza con Ascenso Draco, Groudon y Kyogre con su orbe (FASE 24). | — |
 | `24b-z-moves` | El mismo sitio con la Pulsera Z: Pikachu, Charizard y Eevee con su cristal, Necrozma Melena Crepuscular con el Ultranecrostal Z y Terapagos (FASE 24). | — |
 | `24c-field-forms` | El mismo sitio con los Punzones ADN, el N-Solarizador, el Catálogo Rotom, el Cubo Zygarde, la Gracídea, la Vasija Castigo y objetos de forma; Kyurem, Reshiram, Rotom, Zygarde, Shaymin y Giratina (FASE 24). | — |
+| `25-mauville-bard` | Centro Pokémon de Mauville, delante del bardo (FASE 25). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

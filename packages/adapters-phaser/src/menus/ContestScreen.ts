@@ -134,12 +134,14 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     for (let k = 0; k < Math.min(3, Math.max(0, n)); k++) box.stars.add(scene.add.image(152, k * 8, 'contest:symbols', 0).setOrigin(0));
   };
   /** DrawStatusSymbol: círculo (resiste), onda (nervioso), X (pierde turnos) o nada. */
+  const shownSymbols: number[] = [];
   const drawSymbols = (): void => {
     boxes.forEach((box, i) => {
       box.symbol.removeAll(true);
       const st = game.status[i];
       if (!st) return;
       const col = st.resistant || st.immune || st.jamSafetyCount !== 0 || st.jamReduction !== 0 ? 2 : st.nervous ? 4 : st.numTurnsSkipped !== 0 || st.noMoreTurns ? 6 : -1;
+      shownSymbols[i] = col;
       if (col < 0) return;
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
         box.symbol.add(scene.add.image(160 + dx * 8, dy * 8, 'contest:symbols', dy * 10 + col + dx).setOrigin(0));
@@ -262,6 +264,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           await say(textPages('gText_MonWasTooNervousToMove', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(g.status[e.contestant]?.currMove ?? null) }));
           break;
         case 'appealed':
+          ctx.audio?.playSound('se_contest_mons_turn');
           await slideIn(e.contestant);
           await say(textPages('gText_MonAppealedWithMove', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(e.move) }));
           await animateMove(e.move);
@@ -290,7 +293,11 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           if (e.stars > before) ctx.audio?.playSound('se_exp_max');
           else if (e.stars < before) ctx.audio?.playSound('se_contest_condition_lose');
           drawStars(e.contestant, e.stars);
+          // DrawStatusSymbols: si el símbolo del participante aparece o desaparece.
+          const icon = shownSymbols[e.contestant] ?? -1;
           drawSymbols();
+          const now = shownSymbols[e.contestant] ?? -1;
+          if (icon !== now) ctx.audio?.playSound(now >= 0 ? 'se_contest_icon_change' : 'se_contest_icon_clear');
           break;
         }
         case 'cant_appeal_next':
@@ -308,6 +315,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           const key = e.change < 0 ? 'gText_MonsXDidntGoOverWell' : e.applause <= 4 ? 'gText_MonsXWentOverGreat' : 'gText_MonsXGotTheCrowdGoing';
           if (e.change < 0) ctx.audio?.playFanfare('mus_too_bad');
           await say(textPages(key, vars));
+          if (e.change >= 0) ctx.audio?.playSound('se_m_encore2');
           // ShowAndUpdateApplauseMeter: entra, espera 20 fotogramas y se actualiza.
           await slideMeter(true);
           await wait(scene, 20);

@@ -2,7 +2,7 @@ import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
-import { REGISTRY_KEYS, SCENE_KEYS } from '../constants';
+import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
@@ -202,9 +202,11 @@ export class MenuScene extends Phaser.Scene {
         this.suspended = true;
         this.registry.set(MENU_BLOCKING_KEY, false);
         this.cameras.main.setVisible(false);
+        this.game.events.emit(QUIET_WEATHER, false);
         try {
           return await fn();
         } finally {
+          if (this.scene.isActive()) this.game.events.emit(QUIET_WEATHER, true);
           this.suspended = false;
           if (this.scene.isActive()) {
             this.cameras.main.setVisible(true);
@@ -227,6 +229,9 @@ export class MenuScene extends Phaser.Scene {
   private async run(): Promise<void> {
     const ctx = this.context();
     let result: unknown;
+    // Las pantallas completas callan la lluvia (el menú START, cuando abre una).
+    const covers = !['start', 'saveGame'].includes(this.request.kind);
+    if (covers) this.game.events.emit(QUIET_WEATHER, true);
     // Textos del original para la interfaz (una sola vez).
     await loadGameStrings(ctx.app);
     try {
@@ -345,6 +350,7 @@ export class MenuScene extends Phaser.Scene {
       if (result === 'rest' || result === 'pyramid_retire') this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => void app.commands.dispatch({ type: 'pyramid.menu', action: result === 'rest' ? 'rest' : 'retire' }), 0));
       if (result === 'retire') this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => void app.commands.dispatch({ type: 'safari.retire' }), 0));
     }
+    this.game.events.emit(QUIET_WEATHER, false);
     const done = this.done;
     // Se avisa cuando la escena ya está parada: así se puede abrir otro menú justo después.
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => done(result), 0));

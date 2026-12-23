@@ -28,6 +28,7 @@ import {
   type FishingPlan,
   type FishingResult,
   type NamingRequest,
+  type BardPerformance,
   type BattleCatalog,
   appearanceSpeciesId,
   isSurfable,
@@ -35,10 +36,11 @@ import {
   OBJ_EVENT_MON,
   OBJ_EVENT_MON_SHINY,
 } from '@pokejs/core';
-import { DEPTH, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, TURN_MS, WALK_STEP_MS } from '../constants';
+import { DEPTH, QUIET_WEATHER, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, TURN_MS, WALK_STEP_MS } from '../constants';
 import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCharacterTexture, ensureItemTexture, ensureSurfBlobTexture, ensureBikeTexture } from '../graphics/CharacterSprites';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { DialogBox } from '../overworld/DialogBox';
+import { runMatchCall } from '../overworld/MatchCallBox';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { fontToFit, measureText } from '../gba/GbaFonts';
@@ -171,6 +173,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     ensureBikeTexture(this, BIKE_TEXTURES.acro_bike, 0x2a9d8f);
     this.bike = this.add.image(0, 0, BIKE_TEXTURES.mach_bike).setOrigin(0.5, 1).setVisible(false);
     this.weather = new WeatherLayer(this, undefined, (id) => this.audio()?.playSound(id));
+    const quiet = (on: boolean): void => this.weather?.setQuiet(on);
+    this.game.events.on(QUIET_WEATHER, quiet);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(QUIET_WEATHER, quiet);
+      this.weather?.stopRain();
+    });
     const dialog = new DialogBox(this);
     this.dialog = dialog;
 
@@ -686,6 +694,49 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
   }
 
   // ------------------------------------------- presentador de scripts (IScriptPresenterPort)
+
+  /** La canción del bardo (Task_BardSong): se calla la música, canta mientras se escribe la letra y vuelve la música. */
+  async showBardSong(song: BardPerformance): Promise<void> {
+    const audio = this.audio();
+    const dialog = this.dialog;
+    if (!dialog) return;
+    await audio?.preload?.([...new Set(song.phonemes.map((p) => p.song))]);
+    dialog.showInstant('');
+    await audio?.fadeMusic?.('out', (64 * 1000) / 60);
+    const next = [...song.phonemes];
+    await new Promise<void>((resolve) => {
+      let elapsed = 0;
+      let shown = '';
+      const step = (_time: number, delta: number): void => {
+        elapsed += delta;
+        const frame = Math.floor((elapsed * 60) / 1000);
+        while (next[0] && next[0].at <= frame) {
+          const p = next.shift()!;
+          audio?.sing?.(p.song, p.volume, p.pitch);
+        }
+        const page = Math.max(0, song.reveal.findLastIndex((times) => times.length > 0 && (times[0] ?? 0) <= frame));
+        const text = (song.pages[page] ?? '').slice(0, (song.reveal[page] ?? []).filter((t) => t <= frame).length);
+        if (text !== shown) dialog.showInstant((shown = text));
+        if (frame < song.frames) return;
+        this.events.off(Phaser.Scenes.Events.UPDATE, step);
+        resolve();
+      };
+      this.events.on(Phaser.Scenes.Events.UPDATE, step);
+    });
+    void audio?.fadeMusic?.('in', (96 * 1000) / 60);
+  }
+
+  /** La ventana de las llamadas del POKéNAV. */
+  async showMatchCall(pages: readonly string[]): Promise<void> {
+    const dialog = this.dialog;
+    if (!dialog) return;
+    await runMatchCall({
+      scene: this,
+      load: (enqueue) => this.loadOnce(enqueue).then(() => undefined),
+      playSound: (id) => this.audio()?.playSound(id),
+      capture: (handler) => (dialog.capture = handler),
+    }, pages);
+  }
 
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
     return this.dialog ? this.dialog.show(pages, options.ask, options.waitForButton ?? true) : Promise.resolve(true);
@@ -2450,7 +2501,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       }
       a?.setVisible(false);
       b?.setVisible(true).clearTint();
+      // EVOSTATE_EVO_SOUND.
+      this.audio()?.playSound('se_exp');
       this.cameras.main.flash(300, 255, 255, 255);
+      this.time.delayedCall(300, () => this.audio()?.stopSound?.('se_exp'));
       await this.wait(700);
       return true;
     } finally {

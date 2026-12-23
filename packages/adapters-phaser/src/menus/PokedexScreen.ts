@@ -128,17 +128,19 @@ export const runPokedex = async (ctx: MenuContext): Promise<void> => {
       bar.setY(20 + Math.round(((index) / Math.max(1, last - 1)) * 120));
       void showSprite(index + 1);
     };
+    const se = (id: string): void => ctx.audio?.playSound(id);
     drawList();
     let exit = false;
     try {
       for (;;) {
         const b = await ctx.input.next();
+        const from = index;
         if (b === 'up' && index > 0) index--;
         else if (b === 'down' && index < last - 1) index++;
         else if (b === 'left') index = Math.max(0, index - 7);
         else if (b === 'right') index = Math.min(last - 1, index + 7);
         else if (b === 'b' || b === 'start') {
-          ctx.sound('cancel');
+          se('se_pc_off');
           exit = true;
           break;
         } else if (b === 'a') {
@@ -147,11 +149,12 @@ export const runPokedex = async (ctx: MenuContext): Promise<void> => {
             ctx.sound('error');
             continue;
           }
-          ctx.sound('select');
+          se('se_pin');
           await runEntry(ctx, s, mode === 'regional' ? (s.regionalDex ?? 0) : s.nationalDex, caught.has(s.id), dex, regionMap, listColors);
           continue;
         } else continue;
-        ctx.sound('select');
+        // TryDoPokedexScroll: de uno en uno, SE_DEX_SCROLL; de siete en siete, SE_DEX_PAGE.
+        if (index !== from) se(b === 'left' || b === 'right' ? 'se_dex_page' : 'se_dex_scroll');
         drawList();
       }
     } finally {
@@ -246,13 +249,13 @@ const runEntry = async (ctx: MenuContext, s: Species, number: number, owned: boo
     for (;;) {
       const b = await ctx.input.next();
       if (b === 'b') {
-        ctx.sound('cancel');
+        ctx.audio?.playSound('se_pc_off');
         return;
       }
       if (b === 'a' && page === 'info') void ctx.audio?.playCry(String(s.id));
       if ((b === 'right' && page === 'info') || (b === 'left' && page === 'area')) {
         page = page === 'info' ? 'area' : 'info';
-        ctx.sound('select');
+        ctx.audio?.playSound('se_dex_page');
         await draw();
       }
     }

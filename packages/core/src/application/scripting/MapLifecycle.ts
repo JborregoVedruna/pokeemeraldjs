@@ -1,3 +1,4 @@
+import type { PlayerState } from '../../domain/player/PlayerState';
 import type { WorldMap } from '../../domain/world/WorldMap';
 
 /**
@@ -9,7 +10,9 @@ export interface MapLifecycle {
   prepareMap(map: WorldMap): Promise<WorldMap>;
   afterEnter(): Promise<void>;
   /** Vuelve a poner la música del mapa (p. ej. al dejar de hacer Surf). */
-  playMapMusic(): void;
+  playMapMusic(fadeMs?: number): void;
+  /** Apaga la música del mapa que se deja si la del siguiente es otra. */
+  leaveMusic?(next: WorldMap, player: PlayerState): void;
 }
 
 export const NO_MAP_SCRIPTS: MapLifecycle = {

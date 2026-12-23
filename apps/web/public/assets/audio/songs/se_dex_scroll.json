@@ -1,0 +1,56 @@
+{
+  "id": "se_dex_scroll",
+  "voicegroup": "rs_sfx_1",
+  "volume": 127,
+  "priority": 5,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      600000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 3,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        0,
+        5,
+        12
+      ],
+      [
+        0,
+        2,
+        40
+      ],
+      [
+        0,
+        4,
+        512
+      ],
+      [
+        0,
+        0,
+        79,
+        127,
+        1
+      ],
+      [
+        1,
+        0,
+        79,
+        20,
+        1
+      ]
+    ]
+  ],
+  "player": 1,
+  "reverb": 50
+}

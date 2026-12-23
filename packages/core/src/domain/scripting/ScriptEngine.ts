@@ -52,11 +52,13 @@ export type TrainerBattleAfter =
   | { readonly kind: 'goto'; readonly label: string };
 
 /** fade_out_music / fade_in_music: `id` = la velocidad de fadeoutbgm / fadeinbgm (FadeOutBGM: 16 pasos de `speed` fotogramas). */
-export type AudioAction = 'music' | 'default_music' | 'sound' | 'fanfare' | 'wait_fanfare' | 'cry' | 'wait_cry' | 'fade_out_music' | 'fade_in_music';
+export type AudioAction = 'music' | 'default_music' | 'fade_music' | 'fade_default_music' | 'sound' | 'fanfare' | 'wait_fanfare' | 'cry' | 'wait_cry' | 'fade_out_music' | 'fade_in_music';
 
 export type ScriptEffect =
   /** Guardería y crianza (daycare.c): special que necesita los catálogos; `resultVar` = la variable del specialvar. */
   | { readonly kind: 'daycare'; readonly action: SpecialAction; readonly resultVar: string | null }
+  /** Una llamada del POKéNAV (pokenavcall). */
+  | { readonly kind: 'match_call'; readonly pages: readonly string[] }
   | {
       readonly kind: 'message';
       readonly pages: readonly string[];
@@ -1644,7 +1646,7 @@ export class ScriptEngine {
         case 'showobjectat':
           return finish({ kind: 'object_visible', target: target(a0), visible: true, permanent: false });
         case 'pokenavcall':
-          return finish({ kind: 'message', pages: text(a0), style: 'default', ask: 'none' });
+          return finish({ kind: 'match_call', pages: text(a0) });
         // bufferstdstring STR_VAR_n, STDSTRING_*: uno de los textos fijos del juego (gStdStrings).
         case 'bufferstdstring': {
           const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
@@ -1875,10 +1877,12 @@ export class ScriptEngine {
           continue;
         // ---- audio
         case 'playbgm':
-        // fadenewbgm: la música nueva tras un fundido (el motor la cambia sin más).
-        case 'fadenewbgm':
           return finish({ kind: 'audio', action: 'music', id: String(a0).toLowerCase() });
+        // La nueva, después de apagar la que suena.
+        case 'fadenewbgm':
+          return finish({ kind: 'audio', action: 'fade_music', id: String(a0).toLowerCase() });
         case 'fadedefaultbgm':
+          return finish({ kind: 'audio', action: 'fade_default_music', id: null });
         case 'playdefaultbgm':
           return finish({ kind: 'audio', action: 'default_music', id: null });
         case 'playse':

@@ -256,6 +256,7 @@ const playOnce = async (ctx: MenuContext, controller: BerryBlenderController, de
         return false;
       });
     });
+    ctx.audio?.stopSound?.('se_berry_blender');
     ctx.audio?.stopMusic();
     // PrintBlendingRanking, PrintBlendingResults y el Pokécubo.
     const result = controller.finish(game, berries);

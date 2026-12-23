@@ -1,0 +1,38 @@
+{
+  "id": "ph_trap_held",
+  "voicegroup": "bard",
+  "volume": 127,
+  "priority": 4,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      500000
+    ]
+  ],
+  "loopStart": 96,
+  "loopEnd": 192,
+  "endTick": 240,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        117
+      ],
+      [
+        0,
+        0,
+        60,
+        127,
+        240
+      ]
+    ]
+  ],
+  "player": 2
+}

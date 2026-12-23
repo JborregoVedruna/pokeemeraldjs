@@ -18,10 +18,24 @@ export type SoundEffect =
   | 'flee'
   | 'save';
 
+/** Maneras de gritar (CRY_MODE_*, PlayCryInternal): cambian la duración, el tono, el eco… */
+export type CryMode =
+  | 'normal' | 'doubles' | 'encounter' | 'high_pitch' | 'echo_start' | 'faint' | 'echo_end' | 'roar_1' | 'roar_2'
+  | 'growl_1' | 'growl_2' | 'weak' | 'weak_doubles' | 'dynamax';
+
+export interface CryOptions {
+  readonly volume?: number;
+  readonly pan?: number;
+  readonly mode?: CryMode;
+}
+
 /** Driven port de audio. Los ids de música son los MUS_* de pokeemerald en minúsculas. */
 export interface IAudioPort {
+  /** `fadeMs`: la que suena se apaga en ese tiempo y la nueva empieza después. */
   playMusic(trackId: string, options?: { readonly loop?: boolean; readonly fadeMs?: number }): void;
   stopMusic(fadeMs?: number): void;
+  /** Apaga la música en `fadeMs` si la que suena no es `trackId`; la siguiente espera a que termine. */
+  fadeOutUnless?(trackId: string | null, fadeMs: number): void;
   /** Funde la música que suena a silencio (en pausa) o de vuelta (FadeOutBGMTemporarily / FadeInBGM). Resuelve al acabar. */
   fadeMusic?(direction: 'out' | 'in', durationMs: number): Promise<void>;
   /**
@@ -31,11 +45,24 @@ export interface IAudioPort {
   waitMusicEnd?(): Promise<void>;
   playSfx(effect: SoundEffect): void;
   /** Efecto de sonido por su id del juego (se_pin, se_door…), p. ej. desde un script. */
-  playSound(soundId: string): void;
+  playSound(soundId: string, options?: { readonly pan?: number }): void;
+  /**
+   * Un fonema del bardo: suena con ese volumen (0-256) y ese tono (1/256 de semitono) en cada fotograma, y se para al
+   * acabar. Corta al anterior.
+   */
+  sing?(songId: string, volume: readonly number[], pitch: readonly number[]): void;
+  preload?(ids: readonly string[]): Promise<void>;
+  /** Para un efecto (m4aSongNumStop) o, sin decir cuál, los de los dos reproductores normales (no la lluvia ni el aviso de PS). */
+  stopSound?(soundId?: string): void;
+  /** Estéreo o mono (opción SONIDO). */
+  setStereo?(on: boolean): void;
   /** Fanfarria (mus_obtain_item…): pausa la música, suena una vez y la reanuda. Resuelve al terminar. */
   playFanfare(trackId: string): Promise<void>;
   /** Grito de un Pokémon. Resuelve al terminar. */
-  /** `options`: volumen (0-127) y paneo (-64 … 63), para los gritos de ambiente. */
-  playCry(speciesId: string, options?: { readonly volume?: number; readonly pan?: number }): Promise<void>;
+  /**
+   * `options`: volumen (0-127) y paneo (-64 … 63), para los gritos de ambiente, y el modo (CRY_MODE_*). La música baja
+   * mientras suena, salvo con volumen propio (PlayCry_NormalNoDucking) o en el modo `doubles`.
+   */
+  playCry(speciesId: string, options?: CryOptions): Promise<void>;
   setVolume(channel: 'music' | 'sfx', volume: number): void;
 }

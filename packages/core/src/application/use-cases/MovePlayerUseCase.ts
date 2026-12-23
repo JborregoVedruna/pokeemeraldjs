@@ -164,7 +164,10 @@ export class MovePlayerUseCase {
         this.session.keepObjectsFor = next.id;
         if (teleport.enterSound) this.audio?.playSound(teleport.enterSound);
       }
-      if (outcome.kind === 'warp') await this.renderer.fadeOut(250);
+      if (outcome.kind === 'warp') {
+        this.lifecycle.leaveMusic?.(next, arrived);
+        await this.renderer.fadeOut(250);
+      }
       const effective = await this.lifecycle.prepareMap(next);
       if (teleport?.exitSound) this.audio?.playSound(teleport.exitSound);
       await this.renderer.showMap(effective, this.session.requirePlayer());
@@ -186,7 +189,7 @@ export class MovePlayerUseCase {
     this.session.rememberOutdoor();
     this.events.publishAll(result.events);
     await this.renderer.playSequence(result.events);
-    if (result.events.some((e) => e.type === 'player.surf_dismounted')) this.lifecycle.playMapMusic();
+    if (result.events.some((e) => e.type === 'player.surf_dismounted')) this.lifecycle.playMapMusic((16 * 8 * 1000) / 60);
 
     // Casillas de clima (coord_events "weather"): cambian el clima al pisarlas.
     const weatherTrigger = map.data.events.find(

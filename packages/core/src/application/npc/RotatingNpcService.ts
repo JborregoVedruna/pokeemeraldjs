@@ -2,6 +2,7 @@ import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConf
 import type { DecorationData } from '../../domain/decoration/Decoration';
 import { hasDecorationSpace } from '../../domain/decoration/Decoration';
 import { EC_EMPTY_WORD, availableGroups, wordText, type EasyChatData } from '../../domain/easychat/EasyChat';
+import { performBardSong } from '../../domain/npc/BardSong';
 import { bardSongPages, newRotatingNpc, ROTATING_NPC_ROLES, type RotatingNpcAction, type RotatingNpcState } from '../../domain/npc/RotatingNpc';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptData } from '../../domain/scripting/ScriptData';
@@ -87,9 +88,11 @@ export class RotatingNpcService {
       case 'bard_song_changed':
         return result(!!man.songChanged);
       case 'bard_play_song': {
-        // VAR_0x8004: 0 su canción, 1 la que se acaba de escribir. La voz del bardo es de la FASE 25.
+        // VAR_0x8004: 0 su canción, 1 la que se acaba de escribir. Canta cada palabra mientras se escribe.
         const words = (temps['VAR_0x8004'] ? man.newLyrics : man.lyrics) ?? config.rotatingNpc.bardLyrics;
-        await this.presenter.showMessage(bardSongPages(words.map((w) => wordText(easyChat, w))), { ask: 'none' });
+        const texts = words.map((w) => wordText(easyChat, w));
+        if (easyChat.bard && this.presenter.showBardSong) await this.presenter.showBardSong(performBardSong(words, texts, easyChat.bard));
+        else await this.presenter.showMessage(bardSongPages(texts), { ask: 'none' });
         await this.presenter.closeMessage();
         return out();
       }

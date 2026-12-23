@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { AudioBank, IAudioPort, SongData, SoundEffect } from '@pokejs/core';
+import type { AudioBank, CryOptions, IAudioPort, SongData, SoundEffect } from '@pokejs/core';
 import { M4aSynth, type AudioAssets, type SongPlayer } from '../audio/M4aSynth';
 
 /** Efectos del motor -> efectos (se_*) o fanfarrias (mus_*) del juego. */
@@ -53,7 +53,14 @@ export class PhaserAudio implements IAudioPort {
   private music: { id: string; player: SongPlayer | null } | null = null;
   /** Pedido de música más reciente: si llega otro mientras carga, el anterior se descarta. */
   private musicRequest = 0;
-  private sfx: SongPlayer | null = null;
+  /** Los reproductores de efectos (SE1, SE2 y SE3): cada uno toca una canción. */
+  private readonly sfx = new Map<number, SongPlayer>();
+  /** La última petición de cada reproductor, para que una carga lenta no pise a otra más nueva. */
+  private soundRequest = 0;
+  private readonly soundRequests = new Map<string, number>();
+  /** Baja la música mientras suena un grito. */
+  private readonly duck: GainNode | null;
+  private ducking = 0;
   private fanfares = 0;
   private readonly musicFade: GainNode | null;
 
@@ -69,7 +76,8 @@ export class PhaserAudio implements IAudioPort {
       this.musicBus.connect(destination);
       // La música (no las fanfarrias) pasa por su propio volumen de fundido (fadeoutbgm / fadeinbgm).
       this.musicFade = context.createGain();
-      this.musicFade.connect(this.musicBus);
+      this.duck = context.createGain();
+      this.musicFade.connect(this.duck).connect(this.musicBus);
       this.sfxBus.connect(destination);
       this.synth = new M4aSynth(context, fetchAudioAssets(assetsBaseUrl));
       void this.synth.loadBank();
@@ -78,25 +86,29 @@ export class PhaserAudio implements IAudioPort {
       this.musicBus = null;
       this.sfxBus = null;
       this.musicFade = null;
+      this.duck = null;
     }
   }
 
   playMusic(trackId: string, options?: { readonly loop?: boolean; readonly fadeMs?: number }): void {
     if (this.music?.id === trackId) return;
-    this.stopMusic(options?.fadeMs ?? 0);
+    // FadeOutAndPlayNewMapMusic: la nueva empieza cuando la anterior se ha apagado del todo.
+    if (this.music) this.stopMusic(options?.fadeMs ?? 0);
+    const wait = Math.max(0, this.fadingUntil - Date.now());
     const synth = this.synth;
     const bus = this.musicFade ?? this.musicBus;
     // Una canción nueva suena a volumen normal aunque la anterior se fundiera.
-    if (this.musicFade && this.synth) {
-      this.musicFade.gain.cancelScheduledValues(this.synth.context.currentTime);
-      this.musicFade.gain.value = 1;
-    }
     if (!synth || !bus) return;
     const request = ++this.musicRequest;
     const current: { id: string; player: SongPlayer | null } = { id: trackId, player: null };
     this.music = current;
-    void synth.prepare(trackId).then((song) => {
+    const faded = wait > 0 ? new Promise((done) => setTimeout(done, wait)) : null;
+    void Promise.all([synth.prepare(trackId), faded]).then(([song]) => {
       if (!song || request !== this.musicRequest) return;
+      if (this.musicFade) {
+        this.musicFade.gain.cancelScheduledValues(synth.context.currentTime);
+        this.musicFade.gain.value = 1;
+      }
       current.player = synth.play(song, bus, options?.loop ?? true);
       if (this.fanfares > 0) current.player.pause();
     });
@@ -139,8 +151,16 @@ export class PhaserAudio implements IAudioPort {
     if (direction === 'out') this.music?.player?.pause();
   }
 
+  /** Hasta cuándo se está apagando la música anterior (FadeOutBGM): la siguiente espera. */
+  private fadingUntil = 0;
+
+  fadeOutUnless(trackId: string | null, fadeMs: number): void {
+    if (this.music && this.music.id !== trackId) this.stopMusic(fadeMs);
+  }
+
   stopMusic(fadeMs = 0): void {
     this.musicRequest++;
+    if (this.music?.player || fadeMs === 0) this.fadingUntil = fadeMs > 0 ? Date.now() + fadeMs : 0;
     this.music?.player?.stop(fadeMs);
     this.music = null;
   }
@@ -152,17 +172,53 @@ export class PhaserAudio implements IAudioPort {
     else this.playSound(id);
   }
 
-  playSound(soundId: string): void {
+  playSound(soundId: string, options?: { readonly pan?: number }): void {
     const synth = this.synth;
     const bus = this.sfxBus;
     if (!synth || !bus) return;
+    const request = ++this.soundRequest;
+    this.soundRequests.set(soundId, request);
     void synth.prepare(soundId).then((song) => {
-      if (!song) return;
-      // Un efecto nuevo corta al anterior salvo que este tenga más prioridad (como en el m4a).
-      if (this.sfx && !this.sfx.isFinished && this.sfx.song.priority > song.priority) return;
-      this.sfx?.stop();
-      this.sfx = synth.play(song, bus, false);
+      // Se ha parado mientras cargaba.
+      if (!song || this.soundRequests.get(soundId) === undefined) return;
+      const slot = song.player ?? 1;
+      const current = this.sfx.get(slot);
+      // Un efecto nuevo corta al de su reproductor salvo que este tenga más prioridad (como en el m4a).
+      if (current && !current.isFinished && current.song.priority > song.priority) return;
+      current?.stop();
+      this.sfx.set(slot, synth.play(song, bus, true, options?.pan ?? 0));
     });
+  }
+
+  sing(songId: string, volume: readonly number[], pitch: readonly number[]): void {
+    const synth = this.synth;
+    const bus = this.sfxBus;
+    if (!synth || !bus) return;
+    void synth.prepare(songId).then((song) => {
+      if (!song) return;
+      const slot = song.player ?? 2;
+      this.sfx.get(slot)?.stop();
+      const player = synth.play(song, bus, true);
+      player.automate(volume, pitch);
+      this.sfx.set(slot, player);
+      setTimeout(() => player.stop(), (volume.length * 1000) / 60);
+    });
+  }
+
+  /** Carga sonidos antes de que hagan falta (los fonemas del bardo tienen que entrar a tiempo). */
+  async preload(ids: readonly string[]): Promise<void> {
+    await Promise.all(ids.map((id) => this.synth?.prepare(id)));
+  }
+
+  stopSound(soundId?: string): void {
+    if (soundId) this.soundRequests.delete(soundId);
+    for (const [slot, player] of this.sfx) {
+      if (soundId ? player.song.id === soundId : slot !== 3) player.stop();
+    }
+  }
+
+  setStereo(on: boolean): void {
+    if (this.synth) this.synth.stereo = on;
   }
 
   async playFanfare(trackId: string): Promise<void> {
@@ -178,9 +234,20 @@ export class PhaserAudio implements IAudioPort {
     if (this.fanfares === 0) this.music?.player?.resume();
   }
 
-  async playCry(speciesId: string, options?: { readonly volume?: number; readonly pan?: number }): Promise<void> {
+  async playCry(speciesId: string, options?: CryOptions): Promise<void> {
     if (!this.synth || !this.sfxBus) return;
-    await this.synth.playCry(speciesId, this.sfxBus, options);
+    // PlayCry_Normal: la música a 85/256 hasta que acaba (Task_DuckBGMForPokemonCry).
+    const ducks = options?.volume === undefined && options?.mode !== 'doubles' && options?.mode !== 'weak_doubles';
+    const gain = ducks ? this.duck?.gain : undefined;
+    if (gain) {
+      this.ducking++;
+      gain.value = 85 / 256;
+    }
+    try {
+      await this.synth.playCry(speciesId, this.synth.pcmInput(this.sfxBus), options);
+    } finally {
+      if (gain && --this.ducking === 0) gain.value = 1;
+    }
   }
 
   setVolume(channel: 'music' | 'sfx', volume: number): void {

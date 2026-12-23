@@ -1,3 +1,4 @@
+import type { BardPerformance } from '../../../domain/npc/BardSong';
 import type { ContestController, ContestPainting } from '../../contest/ContestService';
 import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
@@ -340,6 +341,10 @@ export interface StarterOption {
 export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
+  /** La canción del bardo: la letra se escribe mientras canta (y la música se calla). */
+  showBardSong?(song: BardPerformance): Promise<void>;
+  /** Una llamada del POKéNAV con su ventana (match_call.c); sin él, sale en el cuadro de diálogo. */
+  showMatchCall?(pages: readonly string[]): Promise<void>;
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean>;
   /** waitbuttonpress: espera A o B con el mensaje que haya a la vista. */
   waitForButton?(): Promise<void>;

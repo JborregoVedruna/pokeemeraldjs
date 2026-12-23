@@ -297,6 +297,20 @@ export const pokenavExtractor: Extractor = {
     };
     writeJson(join(ctx.dataDir, 'match_call.json'), matchCall);
     outputs.push(join(ctx.dataDir, 'match_call.json'));
+    // La ventana de las llamadas en el mapa (match_call.c): el marco (8 casillas) y el icono que gira (8 dibujos de 32×32).
+    for (const [file, name, clear] of [['window.png', 'match_call_window.png', true], ['nav_icon.png', 'match_call_icon.png', false]] as const) {
+      const png = readFileSync(join(source.root, 'graphics/pokenav/match_call', file));
+      const colors = ownPalette(png);
+      const image = decodeIndexed(png);
+      const rgba = new Uint8Array(image.header.width * image.header.height * 4);
+      image.pixels.forEach((px, i) => {
+        const c = colors[px & 0xf];
+        if (c && !(clear && (px & 0xf) === 0)) rgba.set([c[0], c[1], c[2], (px & 0xf) === 0 ? 0 : 255], i * 4);
+      });
+      const out = join(ctx.assetsDir, 'pokenav', name);
+      writeBinary(out, encodeRgba(image.header.width, image.header.height, rgba));
+      outputs.push(out);
+    }
     return { name: 'pokenav', outputs, count: special.length + trainers.length, warnings };
   },
 };

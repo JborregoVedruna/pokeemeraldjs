@@ -12,12 +12,16 @@ export const runPokenav = async (ctx: MenuContext): Promise<void> => {
   const { scene } = ctx;
   const view = await ctx.app.pokenav.view();
   if (!view) return;
+  ctx.audio?.playSound('se_pokenav_on');
   let index = 0;
   for (;;) {
     const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, tr('gText_MenuOptionPokenav'))];
     const picked = await pickFromList(ctx, [tr('pokenav.hoenn_map'), tr('pokenav.condition'), tr('pokenav.match_call'), tr('pokenav.ribbons'), tr('pokenav.switch_off')], { x: 60, y: 30, width: 120, rowHeight: 18, initial: index });
     destroyAll(o);
-    if (typeof picked !== 'number' || picked < 0 || picked === 4) return;
+    if (typeof picked !== 'number' || picked < 0 || picked === 4) {
+      ctx.audio?.playSound('se_pokenav_off');
+      return;
+    }
     index = picked;
     if (picked === 0) await showMap(ctx, view);
     else if (picked === 1) await conditionMenu(ctx);

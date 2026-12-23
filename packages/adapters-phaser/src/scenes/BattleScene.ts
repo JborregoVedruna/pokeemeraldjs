@@ -112,6 +112,20 @@ interface PartySummary {
   done: boolean;
 }
 
+/** SOUND_PAN_ATTACKER / _TARGET desde el lado del jugador: -64 a la izquierda, 63 a la derecha. */
+const panOf = (side: 'player' | 'opponent'): number => (side === 'player' ? -64 : 63);
+
+/** Los efectos de las animaciones que se repiten hasta que se paran. */
+const LOOPED_SOUNDS = ['se_m_blizzard', 'se_m_gust'] as const;
+
+/** GetHPBarLevel: el color de la barra, de 48 píxeles. */
+const hpBarLevel = (mon: PokemonData): 'full' | 'green' | 'yellow' | 'red' | 'empty' => {
+  const { currentHp: hp, stats } = mon;
+  if (hp >= stats.hp) return 'full';
+  const px = hp <= 0 ? 0 : Math.max(1, Math.floor((hp * 48) / stats.hp));
+  return px > 24 ? 'green' : px > 9 ? 'yellow' : px > 0 ? 'red' : 'empty';
+};
+
 export class BattleScene extends Phaser.Scene implements EventPlayable {
   private bus: IGameCommandBus | null = null;
   private catalog: BattleCatalog | null = null;
@@ -178,6 +192,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopPad?.();
       this.clearPartyBalls();
+      this.audio()?.stopSound?.('se_low_health');
     });
     this.input.on('pointerdown', () => {
       if (!this.windows?.isChoosing && !this.buttonHook) this.advance?.();
@@ -344,6 +359,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       for (const b of balls) b.image.setX(b.cx + b.x2);
       bar.setX(barLeft + summary.barX2);
       this.partySummaries.set(side, summary);
+      this.audio()?.playSound('se_ball_tray_enter');
     }
     this.runPartySummaries();
   }
@@ -502,6 +518,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         const trainer = event.at.side === 'opponent' && this.state?.kind === 'trainer' ? (opp?.owners && event.at.slot === 1 ? opp.trainerB : opp?.trainer) : null;
         if (trainer) await this.say(tr('battle.trainer_withdrew', { trainerFull: [trainer.trainerClass, trainer.name].filter(Boolean).join(' '), pokemon: this.nameOf(event.at) }));
         else await this.say(tr('battle.come_back', { pokemon: this.nameOf(event.at) }));
+        this.lowHealth(event.at, null);
         await this.recall(event.at);
         return;
       }
@@ -516,14 +533,16 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return this.say(tr('battle.attack_missed', { Pokemon: this.who(event.user) }));
       case 'battle.damage_dealt':
         if (event.effectiveness > 0) {
-          this.audio()?.playSfx(event.effectiveness > 1 ? 'hit_super_effective' : event.effectiveness < 1 ? 'hit_not_very_effective' : 'hit_normal');
+          this.audio()?.playSound(event.effectiveness > 1 ? 'se_super_effective' : event.effectiveness < 1 ? 'se_not_effective' : 'se_effective', { pan: panOf(event.target.side) });
         }
         await this.blink(event.target);
         this.updateHp(event.target, event.hpAfter);
-        return this.hud(event.target)?.animateHp(event.hpAfter, event.maxHp);
+        await this.hud(event.target)?.animateHp(event.hpAfter, event.maxHp);
+        return this.lowHealth(event.target);
       case 'battle.healed':
         this.updateHp(event.target, event.hpAfter);
         await this.hud(event.target)?.animateHp(event.hpAfter, event.maxHp);
+        this.lowHealth(event.target);
         return event.announce ? this.say(tr('battle.hp_restored', { Pokemon: this.who(event.target) })) : undefined;
       case 'battle.stat_changed':
         if (event.item) return this.say(itemStatRoseText(event.item, this.nameOf(event.target), event.target.side, event.stat, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
@@ -562,8 +581,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       }
       case 'battle.pokemon_fainted': {
         const fainted = this.onField.get(keyOf(event.at));
-        if (fainted) await this.audio()?.playCry(fainted.speciesId);
-        this.audio()?.playSfx('faint');
+        this.lowHealth(event.at, null);
+        if (fainted) await this.audio()?.playCry(fainted.speciesId, { pan: event.at.side === 'player' ? -25 : 25, mode: 'faint' });
+        this.audio()?.playSound('se_faint', { pan: panOf(event.at.side) });
         return this.faint(event.at);
       }
       case 'battle.escape_attempted':
@@ -604,14 +624,19 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         await this.say(battleMessage(event.key, event.params, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
         // El juicio de la Arena: tras cada categoría, sus símbolos; con el resultado, se cierra la ventana.
         const category = ['STRINGID_REF_JUDGE_MIND', 'STRINGID_REF_JUDGE_SKILL', 'STRINGID_REF_JUDGE_BODY'].indexOf(event.key);
-        if (category >= 0) this.arenaWindow?.reveal(category);
+        if (category >= 0) {
+          this.audio()?.playSound('se_arena_timeup1');
+          this.arenaWindow?.reveal(category);
+        }
         if (/^STRINGID_REF_(PLAYER_WON|OPPONENT_WON|DRAW)$/.test(event.key)) {
+          this.audio()?.playSound('se_arena_timeup2');
           this.arenaWindow?.destroy();
           this.arenaWindow = null;
         }
         return;
       }
       case 'battle.ended': {
+        this.audio()?.stopSound?.('se_low_health');
         const trainer = this.state?.sides.opponent.trainer;
         if (event.outcome.kind === 'win' && this.state?.kind === 'trainer' && trainer) {
           await this.trainerComesBack();
@@ -1161,8 +1186,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const sprite = this.sprites.get(keyOf(ref)) ?? null;
     await playMoveAnimation(general, {
       scene: this, user: sprite, target: sprite, userSide: ref.side, contact: false, self: true,
-      playSound: (sound) => this.audio()?.playSound(sound), tween: (config) => this.tween(config), wait: (ms) => this.wait(ms), depth: 5,
+      playSound: (sound, pan) => this.audio()?.playSound(sound, { pan }), tween: (config) => this.tween(config), wait: (ms) => this.wait(ms), depth: 5,
     });
+  }
+
+  private stopLoops(): void {
+    for (const id of LOOPED_SOUNDS) this.audio()?.stopSound?.(id);
   }
 
   /** ApplyBattlerVisualsForTeraAnim: la capa del teratipo sigue al sprite de cada teracristalizado. */
@@ -1217,6 +1246,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     box.add(this.add.image(0, 0, 'battle:ability_pop_up').setOrigin(0));
     box.add(new GbaText(this, tx, 0, owner, { font: 'small', colors: data?.abilityPopUp?.name ?? TEXT_COLORS.white }));
     box.add(new GbaText(this, tx, 12, ability, { font: 'small', colors: data?.abilityPopUp?.ability ?? TEXT_COLORS.dark }));
+    this.audio()?.playSound('se_ball_tray_enter');
     await this.tween({ targets: box, x, duration: (128 / 4) * (1000 / 60) });
     await this.wait(48 * (1000 / 60));
     // Se va mientras siguen los textos de su efecto.
@@ -1264,7 +1294,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const pair: [BattlerRef, PokemonData][] = [[ref, mon], ...(partner ? [[partnerRef, partner] as [BattlerRef, PokemonData]] : [])];
     if (partner) this.alreadySentOut.add(keyOf(partnerRef));
 
-    for (const [, m] of pair) void this.audio()?.playCry(m.speciesId);
+    void this.sendOutCries(pair);
     if (ref.side === 'player') {
       // Con compañero (BATTLE_TYPE_INGAME_PARTNER): "X sacó a Z. ¡Adelante, N!" (sText_InGamePartnerSentOutZGoN).
       const ally = state?.sides.player.trainerB;
@@ -1339,6 +1369,32 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       indicator: this.indicatorOf(ref, mon),
     });
     if (ref.side === 'player') hud?.showHpNumbers(this.hpNumbers);
+    this.lowHealth(ref);
+  }
+
+  /** Los Pokémon del jugador con la barra en rojo. */
+  private readonly lowHealthOf = new Set<string>();
+
+  /** HandleLowHpMusicChange: mientras haya uno de los del jugador con la barra en rojo, suena el aviso en bucle. */
+  private lowHealth(ref: BattlerRef, mon: PokemonData | null | undefined = this.onField.get(keyOf(ref))): void {
+    if (ref.side !== 'player') return;
+    const before = this.lowHealthOf.size;
+    if (mon && mon.currentHp > 0 && hpBarLevel(mon) === 'red') this.lowHealthOf.add(keyOf(ref));
+    else this.lowHealthOf.delete(keyOf(ref));
+    if (before === 0 && this.lowHealthOf.size > 0) this.audio()?.playSound('se_low_health');
+    else if (before > 0 && this.lowHealthOf.size === 0) this.audio()?.stopSound?.('se_low_health');
+  }
+
+  /**
+   * Task_PlayCryWhenReleasedFromBall: cada uno grita desde su lado, más flojo si tiene pocos PS o un estado. Si salen dos
+   * a la vez, el primero grita corto y el segundo, entero, al acabar.
+   */
+  private async sendOutCries(pair: readonly (readonly [BattlerRef, PokemonData])[]): Promise<void> {
+    for (const [i, [ref, mon]] of pair.entries()) {
+      const weak = mon.status.kind !== 'none' || ['yellow', 'red'].includes(hpBarLevel(mon));
+      const mode = pair.length > 1 && i === 0 ? (weak ? 'weak_doubles' : 'doubles') : weak ? 'weak' : 'normal';
+      await this.audio()?.playCry(mon.speciesId, { pan: ref.side === 'player' ? -25 : 25, mode });
+    }
   }
 
   private async recall(ref: BattlerRef): Promise<void> {
@@ -1439,11 +1495,13 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       userSide: user.side,
       contact: !!move?.flags.makesContact || move?.category === 'physical',
       self,
-      playSound: (id) => this.audio()?.playSound(id),
+      playSound: (id, pan) => this.audio()?.playSound(id, { pan }),
       tween: (config) => this.tween(config),
       wait: (ms) => this.wait(ms),
       depth: 5,
     });
+    // Al acabar la animación se cortan los efectos que se repiten (Ventisca, Tornado).
+    this.time.delayedCall(1500, () => this.stopLoops());
   }
 
   private async lunge(ref: BattlerRef): Promise<void> {
@@ -1486,7 +1544,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const base = expForLevel(species.growthRate, mon.level);
     const next = expForLevel(species.growthRate, mon.level + 1);
     const ratio = (exp: number) => (next > base ? (exp - base) / (next - base) : 1);
+    this.audio()?.playSound('se_exp');
     await this.huds.get(key)?.animateExp(Math.max(0, ratio(before)), ratio(after));
+    this.audio()?.stopSound?.('se_exp');
   }
 
   /** El sprite de la bola lanzada (graphics/balls/<bola>.png: fotogramas de 16×16, el 0 cerrada y el 2 abierta). */
@@ -1517,6 +1577,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (sheet) ball.setFrame(2);
     if (target) await this.tween({ targets: target, scale: 0, alpha: 0, duration: 250 });
     if (sheet) ball.setFrame(0);
+    // SpriteCB_Ball_Bounce: suena en cada bote, cada vez más flojo.
+    for (const [n, at] of [[1, 90], [2, 180], [3, 225], [4, 245]] as const) this.time.delayedCall(at, () => this.audio()?.playSound(`se_ball_bounce_${n}`));
     await this.tween({ targets: ball, y: spot.y + 24, duration: 250, ease: 'Bounce.easeOut' });
     for (let i = 0; i < Math.min(3, shakes); i++) {
       await this.wait(250);

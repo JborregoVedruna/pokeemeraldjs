@@ -51,7 +51,7 @@ import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
 import { Collision, isSurfable } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
-import { isOnBike, type HallOfFameTeam } from '../../domain/player/PlayerState';
+import { isOnBike, type HallOfFameTeam, type PlayerState } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import type { RoamerService } from '../world/RoamerService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
@@ -113,6 +113,11 @@ export interface StartTrainerBattle {
 
 const speciesIdOf = (constant: string): string => constant.replace(/^SPECIES_/, '').toLowerCase();
 
+
+/** FadeOutBGM(velocidad): 16 pasos de `velocidad` fotogramas. */
+const FADE_STEP_MS = (16 * 1000) / 60;
+/** Overworld_ChangeMusicTo y TransitionMapMusic: velocidad 8. */
+const CHANGE_FADE_MS = FADE_STEP_MS * 8;
 
 /**
  * Ejecuta scripts de eventos: conecta el ScriptEngine (puro) con la sesión,
@@ -285,16 +290,21 @@ export class ScriptRunner {
       strVars: m.strVars,
     }));
     if (pages.length === 0) return false;
-    // StartMatchCall: suena el POKéNAV y se habla.
-    this.audio.playSound('se_pokenav_call');
     this.running = true;
     try {
-      await this.presenter.showMessage(pages, { ask: 'none' });
-      await this.presenter.closeMessage();
+      await this.matchCall(pages);
     } finally {
       this.running = false;
     }
     return true;
+  }
+
+  /** StartMatchCall: suena el POKéNAV y se habla en su ventana. */
+  private async matchCall(pages: readonly string[]): Promise<void> {
+    this.audio.playSound('se_pokenav_call');
+    if (this.presenter.showMatchCall) return this.presenter.showMatchCall(pages);
+    await this.presenter.showMessage(pages, { ask: 'none' });
+    await this.presenter.closeMessage();
   }
 
   async daycareStep(): Promise<boolean> {
@@ -355,9 +365,7 @@ export class ScriptRunner {
 
   /** Vuelve a sonar la música del mapa actual (al entrar en él o al acabar un combate). */
   /** La música del sitio (GetCurrLocationDefaultMusic): la del mapa, salvo las de un lugar y las partidas en dos. */
-  private locationMusic(): string | null {
-    const map = this.session.currentMap;
-    const player = this.session.player;
+  private locationMusic(map: WorldMap | null = this.session.currentMap, player: PlayerState | null = this.session.player): string | null {
     if (!map) return null;
     const field = this.config?.field;
     const special = field?.locationMusic?.find((m) => m.maps.includes(map.id) && (player?.getVar(m.zeroVar) ?? 0) === 0);
@@ -368,15 +376,33 @@ export class ScriptRunner {
     return music;
   }
 
-  playMapMusic(): void {
+  /** Lo que debe sonar: la de hacer Surf, la de la bici o la del sitio. */
+  private mapMusic(map: WorldMap | null = this.session.currentMap, player: PlayerState | null = this.session.player): string | null {
     // Haciendo Surf suena su música en vez de la del mapa (como en el original).
-    const mode = this.session.player?.data.movementMode;
+    const mode = player?.data.movementMode;
     const surfMusic = mode === 'surf' ? this.config?.field.surfMusic : undefined;
     // En bici suena la música de la bici (Overworld_SetSavedMusic(MUS_CYCLING) de bike.c).
     const bikeMusic = mode && isOnBike(mode) ? this.config?.field.bikeMusic : undefined;
-    const music = surfMusic || bikeMusic || this.locationMusic();
-    if (music) this.audio.playMusic(music);
-    else this.audio.stopMusic(500);
+    return surfMusic || bikeMusic || this.locationMusic(map, player);
+  }
+
+  /** `fadeMs`: la de antes se apaga primero (Overworld_ChangeMusicTo…); sin él, cambia en el acto (PlayNewMapMusic). */
+  playMapMusic(fadeMs = 0): void {
+    const music = this.mapMusic();
+    if (music) this.audio.playMusic(music, { fadeMs });
+    else this.audio.stopMusic(fadeMs || 500);
+  }
+
+  private keepsMusic(): boolean {
+    const flag = this.config?.field.dontTransitionMusicFlag;
+    return !!flag && this.session.requirePlayer().hasFlag(flag);
+  }
+
+  /** TryFadeOutOldMapMusic: al empezar a salir de un mapa, su música se apaga si la del siguiente es otra (más deprisa si es interior). */
+  leaveMusic(next: WorldMap, player: PlayerState): void {
+    if (this.keepsMusic()) return;
+    const indoors = next.data.mapType === 'indoor' || next.data.mapType === 'secret_base';
+    this.audio.fadeOutUnless?.(this.mapMusic(next, player), FADE_STEP_MS * (indoors ? 2 : 4));
   }
 
   get isRunning(): boolean {
@@ -453,7 +479,7 @@ export class ScriptRunner {
       this.session.queuedWeather = null;
     }
     // FLAG_DONT_TRANSITION_MUSIC: la música sigue (Overworld_PlaySpecialMapMusic no cambia la canción).
-    if (!config.field.dontTransitionMusicFlag || !this.session.requirePlayer().hasFlag(config.field.dontTransitionMusicFlag)) this.playMapMusic();
+    if (!this.keepsMusic()) this.playMapMusic(CHANGE_FADE_MS);
     this.ambient.onMapLoaded(this.session.requireMap(), config);
     this.updateTimeTint(config, true);
     const effective = this.session.effectiveMap();
@@ -2887,6 +2913,11 @@ export class ScriptRunner {
   ): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean; suspend?: boolean }> {
     const same = { run, pendingMoves, messageOpen };
     switch (effect.kind) {
+      case 'match_call':
+        // pokenavcall (StartMatchCallFromScript); el script espera con waitmessage.
+        if (messageOpen) await this.presenter.closeMessage();
+        if (!opts.silent) await this.matchCall(effect.pages);
+        return { ...same, messageOpen: false };
       case 'message': {
         if (effect.style === 'npc' && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
         const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(effect.waitForButton === false ? { waitForButton: false } : {}) });
@@ -3850,8 +3881,21 @@ export class ScriptRunner {
       case 'music':
         if (id) this.audio.playMusic(id);
         return;
+      case 'fade_music':
+        if (id) this.audio.playMusic(id, { fadeMs: CHANGE_FADE_MS });
+        return;
       case 'default_music':
         this.playMapMusic();
+        return;
+      case 'fade_out_music':
+        // FadeOutBGMTemporarily(4 × velocidad): el script espera a que esté en silencio.
+        await this.audio.fadeMusic?.('out', FADE_STEP_MS * 4 * (Number(id) || 1));
+        return;
+      case 'fade_in_music':
+        void this.audio.fadeMusic?.('in', FADE_STEP_MS * 4 * (Number(id) || 1));
+        return;
+      case 'fade_default_music':
+        this.playMapMusic(CHANGE_FADE_MS);
         return;
       case 'sound':
         if (id) this.audio.playSound(id);
@@ -4067,7 +4111,7 @@ export class ScriptRunner {
         const event = { type: 'player.surf_mounted', from: from.toJSON(), to: target.toJSON(), facing: player.facing } as const;
         this.events.publish(event);
         await this.presenter.play(event);
-        if (config.field.surfMusic) this.audio.playMusic(config.field.surfMusic);
+        if (config.field.surfMusic) this.audio.playMusic(config.field.surfMusic, { fadeMs: CHANGE_FADE_MS });
         return;
       }
       case 'waterfall': {
@@ -4425,7 +4469,7 @@ export class ScriptRunner {
     const event = { type: 'player.bike_changed', mode: next } as const;
     this.events.publish(event);
     await this.presenter.play(event);
-    this.playMapMusic();
+    this.playMapMusic(CHANGE_FADE_MS);
     return ok(undefined);
   }
 
@@ -5041,6 +5085,7 @@ export class ScriptRunner {
     const sounds = teleport ? this.config?.field.teleportWarp : undefined;
     if (teleport) this.session.keepObjectsFor = map.id;
     if (sounds) this.audio.playSound(sounds.enterSound);
+    this.leaveMusic(map, player);
     await this.presenter.fadeOut(250, white);
     const effective = await this.prepareMap(map);
     if (sounds) this.audio.playSound(sounds.exitSound);

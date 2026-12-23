@@ -55,6 +55,8 @@ const cursorXY = (c: Cursor): { x: number; y: number } => {
  */
 export const runStorage = async (ctx: MenuContext, c: StorageController): Promise<void> => {
   const { scene } = ctx;
+  // Task_ShowPokeStorage y Task_OnBPressed.
+  ctx.audio?.playSound('se_pc_login');
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/storage.json'));
     for (const name of IMAGES) if (!scene.textures.exists(IMG(name))) scene.load.image(IMG(name), ctx.asset(`storage/${name}.png`));
@@ -490,6 +492,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
       placeHand();
     }
   } finally {
+    ctx.audio?.playSound('se_pc_off');
     destroyAll(boxObjects);
     destroyAll(displayObjects);
     destroyAll(messageObjects);

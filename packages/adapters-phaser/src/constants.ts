@@ -39,3 +39,6 @@ export const DEPTH = {
   overhead: 10_000,
   ui: 20_000,
 } as const;
+
+/** Aviso (de `game.events`) para callar la lluvia del mapa (true) o que vuelva a sonar (false). */
+export const QUIET_WEATHER = 'pokejs.quietWeather';

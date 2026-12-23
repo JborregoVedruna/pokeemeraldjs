@@ -1,0 +1,61 @@
+{
+  "id": "se_rg_card_flip",
+  "voicegroup": "frlg_sfx",
+  "volume": 127,
+  "priority": 5,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      329670
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 48,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        125
+      ],
+      [
+        0,
+        3,
+        64
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        4,
+        256
+      ],
+      [
+        0,
+        0,
+        72,
+        127,
+        1
+      ],
+      [
+        3,
+        1,
+        124
+      ],
+      [
+        3,
+        0,
+        84,
+        64,
+        1
+      ]
+    ]
+  ],
+  "player": 1,
+  "reverb": 50
+}

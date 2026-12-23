@@ -56,6 +56,8 @@ const KINDS: Readonly<Record<string, Kind>> = {
   abnormal: 'abnormal',
 };
 
+const RAIN_SOUNDS: Readonly<Partial<Record<Kind, string>>> = { rain: 'se_rain', thunderstorm: 'se_thunderstorm', downpour: 'se_downpour' };
+
 /** Una gota (sprite de rain.png: 16×32, fotogramas 0 caer, 1–2 salpicar fino, 3–5… según la tabla). */
 interface RainDrop {
   readonly sprite: Phaser.GameObjects.Image;
@@ -240,6 +242,33 @@ export class WeatherLayer {
     return this.loading;
   }
 
+  /** El sonido de lluvia que está sonando (gWeatherPtr->rainStrength) y si está callado (menús, cambios de mapa). */
+  private rainSound: string | null = null;
+  private quiet = false;
+
+  /** SetRainStrengthFromSoundEffect: cada lluvia tiene su sonido, en bucle. */
+  private playRain(kind: Kind): void {
+    const sound = RAIN_SOUNDS[kind];
+    if (!sound) return this.stopRain();
+    if (this.quiet || this.rainSound === sound) return;
+    this.rainSound = sound;
+    this.playSound(sound);
+  }
+
+  /** PlayRainStoppingSoundEffect: el final propio de cada lluvia corta el bucle. */
+  stopRain(): void {
+    if (this.rainSound) this.playSound(`${this.rainSound}_stop`);
+    this.rainSound = null;
+  }
+
+  /** Al abrir una pantalla o salir del mapa la lluvia se calla; al volver suena otra vez. */
+  setQuiet(quiet: boolean): void {
+    if (this.quiet === quiet) return;
+    this.quiet = quiet;
+    if (quiet) this.stopRain();
+    else this.playRain(this.kind === 'abnormal' ? this.abnormal.current : this.kind);
+  }
+
   set(weather: string): void {
     if (weather === this.weather) return;
     this.weather = weather;
@@ -257,6 +286,7 @@ export class WeatherLayer {
     if (!keepRain) this.clearRain();
     this.clearOthers();
     this.kind = kind;
+    this.playRain(kind === 'abnormal' ? 'downpour' : kind);
     this.thunder = null;
     this.gradual = null;
     this.targetColorIndex = 0;
@@ -797,6 +827,7 @@ export class WeatherLayer {
     this.abnormal.delay = 600;
     const next: Kind = this.abnormal.current === 'downpour' ? 'drought' : 'downpour';
     this.abnormal.current = next;
+    this.playRain(next);
     if (next === 'drought') {
       // El aguacero se va (las gotas se apagan poco a poco) y empieza la sequía.
       this.targetRain = 0;

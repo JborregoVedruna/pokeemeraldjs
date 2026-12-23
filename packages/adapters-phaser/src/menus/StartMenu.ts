@@ -1,3 +1,4 @@
+import { QUIET_WEATHER } from '../constants';
 import { text as tr } from '@pokejs/core';
 import { runGbaMenu } from './GbaMenu';
 import { runBag } from './BagScreen';
@@ -73,6 +74,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     }
     // Algunas pantallas cierran el menú del todo (usar un movimiento de campo, un objeto en el mundo…).
     let close = false;
+    if (entry !== 'save') ctx.scene.game.events.emit(QUIET_WEATHER, true);
     if (entry === 'pokedex') await runPokedex(ctx);
     else if (entry === 'pokemon') close = await runParty(ctx, { mode: 'field' });
     else if (entry === 'bag') close = await runBag(ctx);
@@ -86,6 +88,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     }
     else if (entry === 'save') close = await runSave(ctx);
     else if (entry === 'options') await runOptions(ctx);
+    ctx.scene.game.events.emit(QUIET_WEATHER, false);
     if (close) return;
   }
 };

@@ -33,6 +33,7 @@ export * from './decoration/Decoration';
 export * from './decoration/Decorating';
 export * from './secretbase/SecretBase';
 export * from './npc/RotatingNpc';
+export * from './npc/BardSong';
 export * from './gamecorner/SlotMachine';
 export * from './gamecorner/Roulette';
 export * from './storage/Wallpaper';

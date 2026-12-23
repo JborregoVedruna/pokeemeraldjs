@@ -31,6 +31,10 @@ export interface SongData {
   readonly volume: number;
   /** Prioridad (-P): los efectos con más prioridad no los corta otro de menos. */
   readonly priority: number;
+  /** Reproductor (gSongTable): 0 la música, 1–3 los efectos; uno nuevo solo corta al que suena en el suyo. */
+  readonly player?: number;
+  /** Reverberación (-R, 0-127); sin ella se queda la que hubiera. */
+  readonly reverb?: number;
   readonly ppq: number;
   /** Cambios de tempo: [tick, microsegundos por negra]. */
   readonly tempos: readonly (readonly [number, number])[];

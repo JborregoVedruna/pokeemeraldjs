@@ -498,6 +498,7 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   }
   if (NO_TARGET.has(item.effect.kind)) {
     const result = await ctx.inWorld(() => ctx.app.commands.dispatch({ type: 'item.use', itemId: item.id, targetUid: null }));
+    if (result.ok && item.effect.kind === 'repel') ctx.audio?.playSound('se_repel');
     if (result.ok) return true;
     await ctx.say(errorText(result.error));
     return false;
@@ -507,6 +508,8 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
     return false;
   }
   const teach = item.effect.kind === 'teach_move' ? item.effect.moveId : null;
+  // BootUpSoundTMHM.
+  if (teach) ctx.audio?.playSound('se_pc_login');
   const party = ctx.app.queries.player()?.party ?? [];
   const index = await choosePartyMon(ctx, {
     prompt: tr(teach ? 'gText_TeachWhichPokemon' : 'gText_UseOnWhichPokemon'),
@@ -544,6 +547,10 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   if (teach) {
     await sayLearned(ctx, mon, teach);
   }
-  else await ctx.say(resultMessage(ctx, item, mon, after));
+  else {
+    // Las flautas de cristal no se gastan (IsItemFlute).
+    if (item.effect.kind !== 'evolution' && item.effect.kind !== 'level_up') ctx.audio?.playSound(item.reusable ? 'se_glass_flute' : 'se_use_item');
+    await ctx.say(resultMessage(ctx, item, mon, after));
+  }
   return false;
 };

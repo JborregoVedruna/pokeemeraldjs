@@ -61,6 +61,7 @@ export const runTrainerCard = async (ctx: MenuContext): Promise<void> => {
     objects = o;
   };
   draw();
+  ctx.audio?.playSound('se_rg_card_open');
   try {
     for (;;) {
       const b = await ctx.input.next(['a', 'b']);
@@ -69,8 +70,9 @@ export const runTrainerCard = async (ctx: MenuContext): Promise<void> => {
         return;
       }
       back = !back;
-      ctx.sound('select');
+      ctx.audio?.playSound('se_rg_card_flip');
       draw();
+      ctx.audio?.playSound('se_rg_card_flipping');
     }
   } finally {
     destroyAll(objects);

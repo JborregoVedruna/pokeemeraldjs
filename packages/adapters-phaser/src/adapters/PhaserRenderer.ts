@@ -1,3 +1,4 @@
+import type { BardPerformance } from '@pokejs/core';
 import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
@@ -20,7 +21,7 @@ import type {
   TilePositionData,
   WorldMap,
 } from '@pokejs/core';
-import { SCENE_KEYS, type SceneKey } from '../constants';
+import { QUIET_WEATHER, SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
@@ -282,6 +283,14 @@ export class PhaserRenderer implements IRendererPort {
 
   // ---------------------------------------- presentador de scripts (en el mapa)
 
+  async showBardSong(song: BardPerformance): Promise<void> {
+    await this.overworld()?.showBardSong(song);
+  }
+
+  async showMatchCall(pages: readonly string[]): Promise<void> {
+    await this.overworld()?.showMatchCall(pages);
+  }
+
   showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
     return this.overworld()?.showMessage(pages, options) ?? Promise.resolve(true);
   }
@@ -490,6 +499,7 @@ export class PhaserRenderer implements IRendererPort {
     const c = white ? 255 : 0;
     const camera = this.game.scene.getScene(this.active)?.cameras.main;
     if (!camera) return Promise.resolve();
+    this.game.events.emit(QUIET_WEATHER, direction === 'out');
     return new Promise((resolve) => {
       if (direction === 'out') {
         camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());

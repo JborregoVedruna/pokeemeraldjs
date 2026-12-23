@@ -49,7 +49,7 @@ export const runFormItem = async (ctx: MenuContext, item: Item): Promise<void> =
       const fused = fusionRole(mon.speciesId, rules?.fusions ?? []) === 'fused';
       const result = await ctx.app.commands.dispatch({ type: 'item.use', itemId: item.id, targetUid: mon.uid, choice, ...(other ? { secondUid: other.uid } : {}) });
       if (!result.ok) return void (await say(result.error.code === 'fusion.party_full' ? 'gText_YourPartysFull' : 'gText_WontHaveEffect'));
-      ctx.audio?.playSound('m_teleport');
+      ctx.audio?.playSound('se_m_teleport');
       const at = current().findIndex((p) => p.uid === mon.uid);
       const after = current()[at];
       if (!after) return;

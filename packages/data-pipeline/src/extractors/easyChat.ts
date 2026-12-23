@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { EasyChatData, EasyChatGroup, EasyChatScreen } from '@pokejs/core';
+import type { BardVoiceData, EasyChatData, EasyChatGroup, EasyChatScreen } from '@pokejs/core';
 import { evalExpr } from '../lib/c/preprocessor';
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -30,6 +30,14 @@ export const easyChatExtractor: Extractor = {
       moveNames.set(m[1] ?? '', m[2] ?? '');
     }
 
+    // La voz del bardo: los fonemas de cada palabra (src/data/bard_music) y, para el tono, el número que tiene en el original.
+    const phonemes = bardTables(source);
+    const bardWords: Record<string, BardVoiceData['words'][string]> = {};
+    const sing = (word: number, constant: string, original: number): void => {
+      const sounds = phonemes.words.get(constant);
+      // WORD_TO_PITCH_TABLE_INDEX.
+      if (sounds?.length) bardWords[String(word)] = { pitch: (original % 4) + ((original >> 3) & 1), sounds };
+    };
     const groups: EasyChatGroup[] = [];
     for (const { key, body } of designatedEntries(groupsText, 'EC_GROUP_[A-Z0-9_]+')) {
       const id = value(key);
@@ -48,6 +56,7 @@ export const easyChatExtractor: Extractor = {
         const items = [...body2.matchAll(/(SPECIES|MOVE)_\w+/g)].map((m) => m[0]);
         items.forEach((constant, index) => {
           const word = (id << maskBits) | index;
+          sing(word, constant, (id << maskBits) | (phonemes.numbers.get(constant) ?? 0));
           if (constant.startsWith('SPECIES_')) {
             const speciesName = ctx.state.speciesNames.get(constant);
             if (!speciesName) warnings.push(`Sin nombre para ${constant}`);
@@ -62,6 +71,7 @@ export const easyChatExtractor: Extractor = {
           if (/FALSE/.test(wf.get('enabled') ?? 'TRUE')) continue;
           const wordConst = /EC_WORD_[A-Z0-9_]+/.exec(entry.key)?.[0] ?? '';
           words.push({ word: value(wordConst), text: stringLiterals(wf.get('text') ?? '""') });
+          sing(value(wordConst), wordConst, value(wordConst));
         }
       }
       groups.push({ id, key: constToId(key, 'EC_GROUP_'), name, words });
@@ -88,7 +98,7 @@ export const easyChatExtractor: Extractor = {
     const phrase = /sMysteryGiftPhrase\[[^\]]*\]\s*=\s*\{([^}]*)\}/.exec(easyChatC)?.[1] ?? '';
     const mysteryGiftPhrase = [...phrase.matchAll(/EC_WORD_\w+/g)].map((m) => value(m[0]));
 
-    const data: EasyChatData = { maskBits, groups, screens, mysteryGiftPhrase };
+    const data: EasyChatData = { maskBits, groups, screens, mysteryGiftPhrase, bard: { songs: phonemes.songs, lengths: phonemes.lengths, pitches: phonemes.pitches, words: bardWords } };
     const out = join(ctx.dataDir, 'easy_chat.json');
     writeJson(out, data);
     return { name: 'easyChat', outputs: [out], count: groups.reduce((n, g) => n + g.words.length, 0), warnings };
@@ -103,3 +113,33 @@ const groupFile = (symbol: string): string =>
     .replace(/([A-Za-z])(\d)/g, '$1_$2')
     .toLowerCase()
     .replace(/^pokemon_2$/, 'pokemon2');
+
+/** bard_music.c: los fonemas, sus duraciones, los tonos y los sonidos de cada palabra, especie y movimiento. */
+const bardTables = (source: ExtractContext['source']) => {
+  const code = source.read('src/bard_music.c');
+  const ids = [...source.read('include/constants/songs.h').matchAll(/#define\s+(PH_\w+)\s+\d+/g)].map((m) => m[1] ?? '').filter((n) => /_(BLEND|HELD|SOLO)$/.test(n));
+  const lengths = ids.map((id) => Number(new RegExp(`\\[PHONEME_ID\\(${id}\\)\\]\\s*=\\s*(\\d+)`).exec(code)?.[1] ?? 0));
+  lengths.push(Number(/\[NUM_PHONEME_SONGS\]\s*=\s*(\d+)/.exec(code)?.[1] ?? 0));
+  const pitches = [0, 1, 2, 3, 4].map((i) =>
+    (new RegExp(`sPitch7_${i}\\[\\]\\s*=\\s*\\{([^}]*)\\}`).exec(code)?.[1] ?? '').split(',').map((v) => v.trim()).filter((v) => v && v !== 'PITCH_END').map((v) => (v.startsWith('-') ? -Number(v.slice(1)) : Number(v))),
+  );
+  const words = new Map<string, [number, number][]>();
+  for (const [, file] of code.matchAll(/#include "data\/(bard_music\/\w+\.h)"/g)) {
+    for (const m of source.read(`src/data/${file}`).matchAll(/\[(?:EC_INDEX\()?(EC_WORD_\w+|SPECIES_\w+|MOVE_\w+)\)?\]\s*=\s*\{([\s\S]*?)\n {4}\}/g)) {
+      const sounds: [number, number][] = [];
+      for (const line of (m[2] ?? '').split('\n')) {
+        if (/NULL_BARD_SOUND/.test(line)) break;
+        const adjust = Number(/\.lengthAdjustment\s*=\s*([+-]?\d+)/.exec(line)?.[1] ?? 0);
+        const id = /PHONEME_ID\((PH_\w+)\)/.exec(line)?.[1];
+        if (id) sounds.push([ids.indexOf(id), adjust]);
+        else if (/PREV_BARD_SOUND/.test(line)) sounds.push([ids.length, adjust]);
+      }
+      words.set(m[1] ?? '', sounds);
+    }
+  }
+  const numbers = new Map<string, number>([
+    ...source.enumValues(source.read('include/constants/species.h'), 'SPECIES_NONE'),
+    ...source.enumValues(source.read('include/constants/moves.h'), 'MOVE_NONE'),
+  ]);
+  return { songs: ids.filter((n) => n.endsWith('_HELD')).map((n) => n.toLowerCase()), lengths, pitches, words, numbers };
+};

@@ -27,7 +27,8 @@ export interface MoveAnimationTarget {
   readonly contact: boolean;
   /** Movimiento de estado sobre sí mismo (o sin objetivo). */
   readonly self: boolean;
-  readonly playSound: (id: string) => void;
+  /** `pan`: -64 el lado del jugador, 63 el del rival. */
+  readonly playSound: (id: string, pan: number) => void;
   readonly tween: (config: Phaser.Types.Tweens.TweenBuilderConfig) => Promise<void>;
   readonly wait: (ms: number) => Promise<void>;
   readonly depth: number;
@@ -63,7 +64,9 @@ export const playMoveAnimation = async (anim: BattleAnimData['moves'][string] | 
   const sounds = [...anim.sounds];
   const nextSound = (): void => {
     const id = sounds.shift();
-    if (id) t.playSound(id);
+    // El primero suena del lado de quien ataca; los demás, del que recibe.
+    const own = t.self || sounds.length + 1 === anim.sounds.length;
+    if (id) t.playSound(id, (t.userSide === 'player') === own ? -64 : 63);
   };
   if (anim.lunge && user) {
     nextSound();

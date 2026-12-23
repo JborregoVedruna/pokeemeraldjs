@@ -1,3 +1,4 @@
+import type { BardVoiceData } from '../npc/BardSong';
 import type { PlayerState } from '../player/PlayerState';
 
 /** Una palabra del sistema de frases: (grupo << maskBits) | índice. */
@@ -22,6 +23,8 @@ export interface EasyChatScreen {
 
 /** Datos del sistema de frases (data/easy_chat.json). */
 export interface EasyChatData {
+  /** Los fonemas con que canta cada palabra el bardo. */
+  readonly bard?: BardVoiceData;
   readonly maskBits: number;
   readonly groups: readonly EasyChatGroup[];
   readonly screens: Readonly<Record<string, EasyChatScreen>>;

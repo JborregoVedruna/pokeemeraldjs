@@ -261,7 +261,7 @@ describe('ScriptEngine', () => {
       { kind: 'audio', action: 'fanfare', id: 'mus_obtain_item' },
       { kind: 'audio', action: 'wait_fanfare', id: null },
       { kind: 'audio', action: 'cry', id: 'test' },
-      { kind: 'audio', action: 'default_music', id: null },
+      { kind: 'audio', action: 'fade_default_music', id: null },
     ]);
   });
 

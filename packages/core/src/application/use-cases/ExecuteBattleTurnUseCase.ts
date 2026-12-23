@@ -105,16 +105,15 @@ export class ExecuteBattleTurnUseCase {
     const sentOut = opponentsSentOut(events);
     if (sentOut.length > 0) this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, sentOut));
     this.events.publishAll(events);
-    // Al ganar suena la música de victoria mientras se reparte la experiencia.
-    if (next.phase === 'finished') {
-      const audio = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio;
-      // Música de victoria: la del entrenador (líderes y Liga tienen la suya) o la general.
-      if (next.outcome?.kind === 'win') this.audio.playMusic(next.kind === 'trainer' ? (next.sides.opponent.trainer?.victoryMusic ?? audio.trainerVictory) : audio.wildVictory);
-      else if (next.outcome?.kind === 'caught') this.audio.playMusic(audio.caught);
-    }
+    const cut = next.phase === 'finished' ? endMusicAt(events, next) : -1;
     // Aprender movimientos a mitad de la secuencia (BattleScript_AskToLearnMove): se para en cada aviso.
     let start = 0;
     for (const [i, event] of events.entries()) {
+      if (i === cut) {
+        await this.renderer.playSequence(events.slice(start, i));
+        start = i;
+        await this.playEndMusic(next);
+      }
       if (event.type !== 'battle.move_learn_prompt' && event.type !== 'battle.revive_choice') continue;
       await this.renderer.playSequence(events.slice(start, i));
       start = i + 1;
@@ -127,6 +126,14 @@ export class ExecuteBattleTurnUseCase {
 
     if (next.phase === 'finished') await this.finish(next);
     return ok(next);
+  }
+
+  /** La música de victoria (la del entrenador, si tiene la suya) o de captura; se calla el aviso de pocos PS. */
+  private async playEndMusic(state: BattleState): Promise<void> {
+    const audio = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio;
+    this.audio.stopSound?.('se_low_health');
+    if (state.outcome?.kind === 'win') this.audio.playMusic(state.kind === 'trainer' ? (state.sides.opponent.trainer?.victoryMusic ?? audio.trainerVictory) : audio.wildVictory);
+    else if (state.outcome?.kind === 'caught') this.audio.playMusic(audio.caught);
   }
 
   /**
@@ -384,3 +391,18 @@ export class ExecuteBattleTurnUseCase {
     await this.onReturnToOverworld(outcome ?? null);
   }
 }
+
+/**
+ * Cuándo empieza la música del final: con un salvaje, al repartir la experiencia (Cmd_getexp); con un entrenador, al acabar
+ * (HandleEndTurn_BattleWon); al capturar, después de la bola.
+ */
+const endMusicAt = (events: readonly DomainEvent[], state: BattleState): number => {
+  const find = (type: DomainEvent['type']): number => events.findIndex((e) => e.type === type);
+  const ended = find('battle.ended');
+  if (state.outcome?.kind === 'caught') return events.findIndex((e) => e.type === 'battle.capture_attempted' && e.success) + 1;
+  if (state.outcome?.kind !== 'win' || state.kind === 'trainer') return ended;
+  // La experiencia del último en caer.
+  const fainted = events.map((e) => e.type === 'battle.pokemon_fainted' && e.at.side === 'opponent').lastIndexOf(true);
+  const exp = events.findIndex((e, i) => i > fainted && e.type === 'battle.exp_gained');
+  return exp >= 0 ? exp : ended;
+};

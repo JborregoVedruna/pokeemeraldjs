@@ -34,6 +34,17 @@ const ENGINE_SONGS = [
   'mus_hall_of_fame', 'se_applause', 'mus_credits', 'mus_end',
   // Los truenos de la tormenta (UpdateThunderSound).
   'se_thunder', 'se_thunder2',
+  // La lluvia (SetRainStrengthFromSoundEffect), en bucle, y su final (PlayRainStoppingSoundEffect).
+  'se_rain', 'se_rain_stop', 'se_thunderstorm', 'se_thunderstorm_stop', 'se_downpour', 'se_downpour_stop',
+  // Lo que suena en las pantallas y en la escena de combate: Pokédex, ficha, PC, objetos, experiencia, la barra del equipo,
+  // los botes de la bola, la Arena, los concursos y las caídas.
+  'se_dex_page', 'se_dex_search', 'se_rg_card_open', 'se_rg_card_flip', 'se_rg_card_flipping', 'se_use_item', 'se_glass_flute',
+  'se_repel', 'se_itemfinder', 'se_exp', 'se_ball_tray_enter', 'se_ball_bounce_2', 'se_ball_bounce_3', 'se_ball_bounce_4',
+  'se_arena_timeup1', 'se_arena_timeup2', 'se_contest_mons_turn', 'se_m_encore2', 'se_lavaridge_fall_warp',
+  // La llamada que se corta y encender o apagar el POKéNAV.
+  'se_pokenav_hang_up', 'se_pokenav_on', 'se_pokenav_off',
+  // Pocos PS en combate (HandleLowHpMusicChange) y los cambios de forma del equipo.
+  'se_low_health', 'se_m_teleport', 'se_dex_scroll', 'se_win_open',
   // StartRegiBattle (battle_setup.c).
   'mus_vs_regi',
 ] as const;
@@ -67,6 +78,10 @@ export const audioExtractor: Extractor = {
         }
       }
     }
+
+    // La voz del bardo (easy_chat.json).
+    const chatFile = join(ctx.dataDir, 'easy_chat.json');
+    if (existsSync(chatFile)) for (const id of (JSON.parse(readFileSync(chatFile, 'utf8')) as { bard?: { songs: string[] } }).bard?.songs ?? []) wanted.add(id);
 
     // Música de los entrenadores exportados (acercamiento, combate y victoria).
     // Música y sonidos que pone el motor según la configuración del juego.
@@ -127,6 +142,8 @@ export const audioExtractor: Extractor = {
     }
 
     const config = parseMidiConfig(ctx.source.read(`${MIDI_DIR}/midi.cfg`));
+    // sound/song_table.inc: en qué reproductor suena cada canción (MUSIC_PLAYER_BGM, SE1, SE2, SE3).
+    const players = new Map([...ctx.source.read('sound/song_table.inc').matchAll(/^\s*song\s+(\w+),\s*MUSIC_PLAYER_(BGM|SE(\d))/gm)].map((m) => [m[1] ?? '', Number(m[3] ?? 0)]));
     const songs: SongData[] = [];
     for (const id of [...wanted].sort()) {
       const file = `${MIDI_DIR}/${id}.mid`;
@@ -136,7 +153,9 @@ export const audioExtractor: Extractor = {
         continue;
       }
       try {
-        songs.push(parseMidi(id, readBinary(root, file), cfg));
+        const song = parseMidi(id, readBinary(root, file), cfg);
+        const player = players.get(id) ?? 0;
+        songs.push({ ...song, ...(player ? { player } : {}), ...(cfg.reverb !== undefined ? { reverb: cfg.reverb } : {}) });
       } catch (e) {
         warnings.push(`${id}: ${(e as Error).message}`);
       }
@@ -218,6 +237,7 @@ interface MidiConfig {
   readonly voicegroup: string;
   readonly volume: number;
   readonly priority: number;
+  readonly reverb?: number;
 }
 
 const parseMidiConfig = (text: string): Map<string, MidiConfig> => {
@@ -230,6 +250,7 @@ const parseMidiConfig = (text: string): Map<string, MidiConfig> => {
       voicegroup: /-G_?(\w+)/.exec(flags)?.[1] ?? 'dummy',
       volume: Number(/-V(\d+)/.exec(flags)?.[1] ?? 127),
       priority: Number(/-P(\d+)/.exec(flags)?.[1] ?? 0),
+      ...(/-R(\d+)/.test(flags) ? { reverb: Number(/-R(\d+)/.exec(flags)?.[1]) } : {}),
     });
   }
   return out;

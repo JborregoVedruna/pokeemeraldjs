@@ -996,7 +996,7 @@ Se hace por tandas (plan en `CLAUDE.md`). Hecho hasta ahora:
   `se_pokenav_call`). Si está en su ruta y quiere revancha, la pide (`REQ_TOPIC_SAME_ROUTE`); desde otra ruta puede
   pedirla (`ShouldTrainerRequestBattle`: depende del día, la frase de moda, los combates ganados y el ID) y entonces la
   quiere; si no, habla de un combate o de otra cosa. Lo mismo al llamarle desde el POKéNAV. La llamada sale en el
-  cuadro de mensajes normal (el recuadro propio del MATCH CALL con el icono del POKéNAV queda para la FASE 25 de
+  cuadro de mensajes normal (el recuadro propio del MATCH CALL con el icono del POKéNAV, hecho en la FASE 25 de
   pulido). Las revanchas de los líderes de gimnasio son tras terminar el juego (FASE 22).
 - **Tanda 8 — opciones de combate y animaciones**:
   - **ESCENA DE COMBATE**: con las animaciones activadas, cada movimiento se anima con lo que el pipeline saca de su
@@ -1148,6 +1148,16 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   crítica, última bola con R, afecto, huir de entrenadores, fondo según el campo, tormenta con Campo Eléctrico, ocultar
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
+
+## Audio (FASE 25) — hecha
+
+- **Sintetizador**: los reproductores de efectos del original (la lluvia no corta el sonido del menú), bucles, reverberación,
+  paneo, mono o estéreo, y los modos de grito (débil, al caer, eco…) con la música más baja mientras suenan.
+- **Mapa**: la lluvia suena mientras llueve y se calla en los menús; la música se apaga antes de cambiar; las llamadas del
+  POKéNAV tienen su ventana con el icono que gira; el bardo de Mauville canta (partida `25-mauville-bard`).
+- **Combate**: el aviso de pocos PS, los sonidos de cada lado, la experiencia, los botes de la bola y la música de victoria a su
+  tiempo.
+- **Falta**: nada de esta fase.
 
 ## Formas y mecánicas de expansion (FASE 24) — hecha
 

@@ -1,4 +1,4 @@
-import { SONG_EVENT, type AudioBank, type EnvelopeData, type SongData, type SongEvent, type VoiceData } from '@pokejs/core';
+import { SONG_EVENT, type AudioBank, type CryMode, type CryOptions, type EnvelopeData, type SongData, type SongEvent, type VoiceData } from '@pokejs/core';
 
 /** El m4a de GBA actualiza envolventes y LFO una vez por fotograma (~60 Hz). */
 const FRAME = 1 / 59.7275;
@@ -16,6 +16,34 @@ export interface AudioAssets {
   wav(path: string): Promise<ArrayBuffer>;
 }
 
+interface CrySettings {
+  readonly length: number;
+  readonly release: number;
+  readonly pitch: number;
+  readonly chorus: number;
+  readonly volume: number;
+  readonly reverse: boolean;
+}
+
+/** Los valores de partida de PlayCryInternal y lo que cambia cada CRY_MODE_* (CRY_VOLUME = 120). */
+const CRY_DEFAULTS: CrySettings = { length: 210, release: 0, pitch: 15360, chorus: 0, volume: 120, reverse: false };
+const CRY_MODES: Readonly<Record<CryMode, Partial<CrySettings>>> = {
+  normal: {},
+  doubles: { length: 20, release: 225 },
+  encounter: { release: 225, pitch: 15600, chorus: 20, volume: 90 },
+  high_pitch: { length: 50, release: 200, pitch: 15800, chorus: 20, volume: 90 },
+  echo_start: { length: 25, reverse: true, release: 100, pitch: 15600, chorus: 192, volume: 90 },
+  faint: { release: 200, pitch: 14440 },
+  echo_end: { release: 220, pitch: 15555, chorus: 192, volume: 70 },
+  roar_1: { length: 10, release: 100, pitch: 14848 },
+  roar_2: { length: 60, release: 225, pitch: 15616 },
+  growl_1: { length: 15, reverse: true, release: 125, pitch: 15200 },
+  growl_2: { length: 100, release: 225, pitch: 15200 },
+  weak: { pitch: 15000 },
+  weak_doubles: { length: 20, release: 225, pitch: 15000 },
+  dynamax: { length: 255, release: 255, pitch: 12150, chorus: 200 },
+};
+
 interface TrackState {
   program: number;
   volume: number;
@@ -26,8 +54,11 @@ interface TrackState {
   lfoSpeed: number;
   lfo: OscillatorNode;
   lfoDepth: GainNode;
-  /** Volumen de la pista (CC 7): todas sus notas pasan por aquí. */
+  /** Lo que se suma a la afinación de sus notas, en centésimas: el LFO y el tono de la canción. */
+  detune: GainNode;
+  /** Volumen de la pista (CC 7): los canales del Game Boy por `bus` y las muestras por `pcm` (llevan reverberación). */
   bus: GainNode;
+  pcm: GainNode;
 }
 
 interface ActiveNote {
@@ -50,6 +81,10 @@ interface FlatEvent {
 /** Una canción sonando (música, fanfarria o efecto). */
 export class SongPlayer {
   private readonly output: GainNode;
+  /** Las muestras de la canción, camino de la reverberación. */
+  private readonly pcm: GainNode;
+  /** m4aMPlayPitchControl: el tono de toda la canción, en centésimas. */
+  private readonly pitch: ConstantSourceNode;
   private readonly tracks: TrackState[];
   private readonly events: readonly FlatEvent[];
   private readonly loopStartIndex: number;
@@ -70,11 +105,20 @@ export class SongPlayer {
     readonly song: SongData,
     destination: AudioNode,
     loop: boolean,
+    /** Paneo de toda la canción (m4aMPlayPanpotControl), de -64 a 63. */
+    private readonly panX = 0,
   ) {
     const ctx = synth.context;
     this.output = ctx.createGain();
     this.output.gain.value = song.volume / 127;
     this.output.connect(destination);
+    this.pcm = ctx.createGain();
+    this.pcm.gain.value = this.output.gain.value;
+    this.pcm.connect(synth.pcmInput(destination));
+    if (song.reverb !== undefined) synth.setReverb(song.reverb);
+    this.pitch = ctx.createConstantSource();
+    this.pitch.offset.value = 0;
+    this.pitch.start();
     const toSeconds = secondsOfTick(song);
     this.events = song.tracks
       .flatMap((events, track) => events.map((event) => ({ time: toSeconds(event[0]), tick: event[0], track, event })))
@@ -90,11 +134,17 @@ export class SongPlayer {
       lfoDepth.gain.value = 0;
       lfo.frequency.value = (22 * 60) / 256;
       lfo.connect(lfoDepth);
+      const detune = ctx.createGain();
+      lfoDepth.connect(detune);
+      this.pitch.connect(detune);
       lfo.start();
       const bus = ctx.createGain();
       bus.gain.value = 100 / 127;
       bus.connect(this.output);
-      return { program: 0, volume: 100, pan: 64, bend: 0, bendRange: 2, mod: 0, lfoSpeed: 22, lfo, lfoDepth, bus };
+      const pcm = ctx.createGain();
+      pcm.gain.value = bus.gain.value;
+      pcm.connect(this.pcm);
+      return { program: 0, volume: 100, pan: 64, bend: 0, bendRange: 2, mod: 0, lfoSpeed: 22, lfo, lfoDepth, detune, bus, pcm };
     });
   }
 
@@ -119,12 +169,25 @@ export class SongPlayer {
     else this.endListeners.push(listener);
   }
 
+  /** m4aMPlayVolumeControl (0-256) y m4aMPlayPitchControl (1/256 de semitono), un valor por fotograma. */
+  automate(volume: readonly number[], pitch: readonly number[]): void {
+    const base = this.song.volume / 127;
+    volume.forEach((v, i) => {
+      for (const g of [this.output.gain, this.pcm.gain]) g.setValueAtTime((base * v) / 256, this.startAt + i * FRAME);
+    });
+    pitch.forEach((p, i) => this.pitch.offset.setValueAtTime((p * 100) / 256, this.startAt + i * FRAME));
+  }
+
   /** Para y suelta las notas con su release (fadeMs > 0 = fundido). */
   stop(fadeMs = 0): void {
     if (this.finished) return;
     const now = this.synth.context.currentTime;
     if (fadeMs > 0) {
-      this.output.gain.setTargetAtTime(0, now, fadeMs / 4000);
+      // m4aMPlayFadeOut: el volumen baja en 16 pasos iguales.
+      for (const g of [this.output.gain, this.pcm.gain]) {
+        g.setValueAtTime(g.value, now);
+        g.linearRampToValueAtTime(0, now + fadeMs / 1000);
+      }
       setTimeout(() => this.halt(), fadeMs + 50);
       if (this.timer) clearInterval(this.timer);
       this.timer = null;
@@ -172,9 +235,16 @@ export class SongPlayer {
     for (const t of this.tracks) {
       t.lfo.stop();
       t.lfo.disconnect();
-      setTimeout(() => t.bus.disconnect(), 500);
+      setTimeout(() => {
+        t.bus.disconnect();
+        t.pcm.disconnect();
+      }, 500);
     }
-    setTimeout(() => this.output.disconnect(), 500);
+    this.pitch.stop();
+    setTimeout(() => {
+      this.output.disconnect();
+      this.pcm.disconnect();
+    }, 500);
     for (const l of this.endListeners.splice(0)) l();
   }
 
@@ -208,7 +278,7 @@ export class SongPlayer {
     if (kind === SONG_EVENT.note) {
       const [, , key, velocity, duration] = event;
       const seconds = this.durationSeconds(event[0], duration);
-      const note = this.synth.playNote(this.song.voicegroup, state, key, velocity, at, seconds, state.bus);
+      const note = this.synth.playNote(this.song.voicegroup, state, key, velocity, at, seconds, state.bus, state.pcm, this.panX);
       if (note) this.active.push({ ...note, track });
       return;
     }
@@ -220,6 +290,7 @@ export class SongPlayer {
       case SONG_EVENT.volume:
         state.volume = value;
         state.bus.gain.setValueAtTime(value / 127, at);
+        state.pcm.gain.setValueAtTime(value / 127, at);
         return;
       case SONG_EVENT.pan:
         state.pan = value;
@@ -326,41 +397,121 @@ export class M4aSynth {
     return song;
   }
 
-  play(song: SongData, destination: AudioNode, loop: boolean): SongPlayer {
-    return new SongPlayer(this, song, destination, loop).start();
+  play(song: SongData, destination: AudioNode, loop: boolean, pan = 0): SongPlayer {
+    return new SongPlayer(this, song, destination, loop, pan).start();
   }
 
-  /** `options`: volumen (0-127) y paneo (-64 izquierda … 63 derecha), como PlayCry_NormalNoDucking. */
-  async playCry(species: string, destination: AudioNode, options?: { readonly volume?: number; readonly pan?: number }): Promise<void> {
+  /** SetPokemonCryStereo: en mono, las muestras suenan igual por los dos lados. */
+  stereo = true;
+  private reverbLevel = 0;
+  private readonly reverbs = new Map<AudioNode, { input: GainNode; wet: GainNode }>();
+
+  /** m4aSoundMode(reverb): vale para todo lo que suena, hasta que otra canción ponga la suya. */
+  setReverb(level: number): void {
+    this.reverbLevel = level;
+    for (const r of this.reverbs.values()) r.wet.gain.value = level / 256;
+  }
+
+  /**
+   * Por dónde entran las muestras a un destino. La reverberación del m4a (SoundMainRAM_Reverb) suma a cada muestra lo que
+   * salió (los dos lados) hace 7 y hace 6 fotogramas, por reverb / 512, y eso también vuelve a sonar después.
+   */
+  pcmInput(destination: AudioNode): AudioNode {
+    const known = this.reverbs.get(destination);
+    if (known) return known.input;
+    const ctx = this.context;
+    const input = ctx.createGain();
+    input.connect(destination);
+    const sum = ctx.createGain();
+    sum.channelCount = 1;
+    sum.channelCountMode = 'explicit';
+    const wet = ctx.createGain();
+    wet.gain.value = this.reverbLevel / 256;
+    input.connect(sum);
+    for (const frames of [7, 6]) {
+      const delay = ctx.createDelay(0.5);
+      delay.delayTime.value = frames * FRAME;
+      sum.connect(delay).connect(wet);
+    }
+    wet.connect(sum);
+    wet.connect(destination);
+    this.reverbs.set(destination, { input, wet });
+    return input;
+  }
+
+  /** Un grito (PlayCryInternal): volumen (0-127), paneo (-64 izquierda … 63 derecha) y modo. Resuelve al acabar. */
+  async playCry(species: string, destination: AudioNode, options: CryOptions = {}): Promise<void> {
     const bank = await this.loadBank();
     const cry = bank.cryAliases?.[species] ?? species;
     if (!bank.cries.includes(cry)) return;
-    const buffer = await this.decode(`cries/${cry}.wav`);
+    const path = `cries/${cry}.wav`;
+    if (!(await this.decode(path))) return;
+    const mode = { ...CRY_DEFAULTS, ...CRY_MODES[options.mode ?? 'normal'] };
+    const buffer = mode.reverse ? this.reversed(path) : this.ready.get(path);
     if (!buffer) return;
-    const source = this.context.createBufferSource();
-    source.buffer = buffer;
-    if (options?.volume !== undefined || options?.pan !== undefined) {
-      const gain = this.context.createGain();
-      gain.gain.value = (options.volume ?? 127) / 127;
-      const panner = this.context.createStereoPanner();
-      panner.pan.value = Math.max(-1, Math.min(1, (options.pan ?? 0) / 64));
-      source.connect(gain).connect(panner).connect(destination);
-    } else source.connect(destination);
-    source.start();
-    await new Promise<void>((resolve) => {
-      source.onended = () => resolve();
-    });
+    const ctx = this.context;
+    const at = ctx.currentTime;
+    const gain = ctx.createGain();
+    const peak = (options.volume ?? mode.volume) / 127;
+    gain.gain.setValueAtTime(peak, at);
+    const pan = this.panner(options.pan ?? 0);
+    gain.connect(pan.input);
+    pan.output.connect(destination);
+    // SetPokemonCryPitch y SetPokemonCryChorus: el tono, y una segunda voz desafinada en 1/64 de semitono.
+    const tune = ((mode.pitch + 0x80) >> 1) & 0x7f;
+    const key = ((mode.pitch + 0x80) >> 8) & 0x7f;
+    const cents = (t: number): number => (key - 60) * 100 + ((t - 0x40) / 64) * 100;
+    const voices = [cents(tune), ...(mode.chorus ? [cents((mode.chorus + tune) & 0x7f)] : [])];
+    // SetPokemonCryLength: a los `length` fotogramas suelta la nota, que se apaga por release / 256 en cada fotograma.
+    const off = at + mode.length * FRAME;
+    const tail = mode.release <= 0 ? 0 : mode.release >= 255 ? 2 : (-FRAME / Math.log(mode.release / 256)) * 5;
+    if (mode.release <= 0) gain.gain.setTargetAtTime(0, off, 0.003);
+    else gain.gain.setTargetAtTime(0, off, tail / 5);
+    await Promise.all(
+      voices.map((detune) => {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.detune.value = detune;
+        source.connect(gain);
+        source.start(at);
+        source.stop(off + tail + 0.02);
+        return new Promise<void>((resolve) => {
+          source.onended = () => resolve();
+          // Sin audio activo no avanza: se cuenta su duración.
+          if (ctx.state !== 'running') setTimeout(resolve, Math.min(buffer.duration, mode.length * FRAME + tail) * 1000);
+        });
+      }),
+    );
+    gain.disconnect();
+    pan.output.disconnect();
+  }
+
+  /**
+   * Paneo del m4a (TrkVolPitSet): derecha = (128 + y) / 256 e izquierda = (127 - y) / 256, con y de -128 a 127. Un
+   * StereoPanner reparte por potencia, así que se busca su ángulo y se compensa el volumen (en el centro, igual).
+   */
+  private panner(y: number): { input: GainNode; output: AudioNode } {
+    const right = (128 + Math.max(-128, Math.min(127, y))) / 256;
+    const left = 1 - right;
+    const input = this.context.createGain();
+    input.gain.value = Math.hypot(left, right) / Math.SQRT1_2;
+    const node = this.context.createStereoPanner();
+    node.pan.value = (Math.atan2(right, left) / (Math.PI / 2)) * 2 - 1;
+    input.connect(node);
+    return { input, output: node };
   }
 
   /** Programa una nota; devuelve lo necesario para cambiar volumen/afinación mientras suena. */
   playNote(
     group: string,
-    track: { readonly program: number; readonly pan: number; readonly bend: number; readonly bendRange: number; readonly lfoDepth: GainNode },
+    track: { readonly program: number; readonly pan: number; readonly bend: number; readonly bendRange: number; readonly detune: GainNode },
     key: number,
     velocity: number,
     at: number,
     duration: number,
     destination: AudioNode,
+    pcm: AudioNode = destination,
+    panX = 0,
   ): Omit<ActiveNote, 'track'> | null {
     const resolved = this.resolveVoice(group, track.program, key);
     if (!resolved) return null;
@@ -370,10 +521,13 @@ export class M4aSynth {
 
     const gain = ctx.createGain();
     gain.gain.value = 0;
-    const panner = ctx.createStereoPanner();
-    const panValue = voice.pan !== 0 ? voice.pan : track.pan;
-    panner.pan.value = Math.max(-1, Math.min(1, (panValue - 64) / 64));
-    gain.connect(panner).connect(destination);
+    // y = pan de la pista × 2 + panX. En mono, las muestras van al centro; los canales del Game Boy solo saben ir a un
+    // lado, al otro o a los dos (CgbPan).
+    const y = Math.max(-128, Math.min(127, ((voice.pan !== 0 ? voice.pan : track.pan) - 64) * 2 + panX));
+    const sampled = voice.type === 'sample';
+    const panner = this.panner(sampled ? (this.stereo ? y : 0) : y >= 43 ? 127 : y <= -43 ? -128 : 0);
+    gain.connect(panner.input);
+    panner.output.connect(sampled ? pcm : destination);
 
     const bendCents = (track.bend / 8192) * track.bendRange * 100;
     let source: AudioBufferSourceNode | OscillatorNode;
@@ -413,7 +567,7 @@ export class M4aSynth {
       source = src;
     }
     source.detune.value = baseCents + bendCents;
-    track.lfoDepth.connect(source.detune);
+    track.detune.connect(source.detune);
     source.connect(gain);
 
     const peak = typeGain * (velocity / 127);
@@ -421,9 +575,9 @@ export class M4aSynth {
     source.start(at);
     source.stop(end + 0.02);
     source.onended = () => {
-      track.lfoDepth.disconnect(source.detune);
+      track.detune.disconnect(source.detune);
       gain.disconnect();
-      panner.disconnect();
+      panner.output.disconnect();
     };
     return { start: at, end, gain, detune: source.detune, baseCents, sources: [source] };
   }
@@ -458,16 +612,22 @@ export class M4aSynth {
   }
 
   private sampleNow(label: string, reverse: boolean): AudioBuffer | null {
-    const cacheKey = reverse ? `rev:${label}` : `samples/${label}.wav`;
-    const ready = this.ready.get(cacheKey);
-    if (ready || !reverse) return ready ?? null;
-    const forward = this.ready.get(`samples/${label}.wav`);
+    const path = `samples/${label}.wav`;
+    return reverse ? this.reversed(path) : this.ready.get(path) ?? null;
+  }
+
+  /** La muestra al revés (gCryTable_Reverse y las voces _reverse). */
+  private reversed(path: string): AudioBuffer | null {
+    const key = `rev:${path}`;
+    const ready = this.ready.get(key);
+    if (ready) return ready;
+    const forward = this.ready.get(path);
     if (!forward) return null;
     const copy = this.context.createBuffer(1, forward.length, forward.sampleRate);
     const src = forward.getChannelData(0);
     const dst = copy.getChannelData(0);
     for (let i = 0; i < src.length; i++) dst[i] = src[src.length - 1 - i] ?? 0;
-    this.ready.set(cacheKey, copy);
+    this.ready.set(key, copy);
     return copy;
   }
 
