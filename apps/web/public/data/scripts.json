@@ -9267,6 +9267,40 @@
         }
       ]
     },
+    "EventScript_AccessPokemonBoxLink": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "playse",
+          "args": [
+            "SE_PC_LOGIN"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_StorageSystemOpened",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShowPokemonStorageSystemPC"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_TurnOffPC"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "EventScript_FailSweetScent": {
       "kind": "script",
       "commands": [

@@ -1,6 +1,7 @@
 import type { BattleAction } from '../../domain/battle/BattleTypes';
 import type { GameMenu } from '../../domain/events/DomainEvent';
-import type { ItemId } from '../../domain/items/Item';
+import type { BagSort } from '../../domain/items/BagSort';
+import type { ItemId, Pocket } from '../../domain/items/Item';
 import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import type { PokedexView } from '../../domain/pokedex/PokedexList';
 import type { Direction } from '../../domain/world/Direction';
@@ -32,7 +33,11 @@ export type GameCommand =
   | { readonly type: 'battle.shift'; readonly partyIndex: number | null }
   | { readonly type: 'item.register'; readonly itemId: ItemId }
   /** Tirar objetos de la mochila (TIRAR): no se pueden tirar los objetos clave. */
-  | { readonly type: 'item.toss'; readonly itemId: ItemId; readonly quantity: number }
+  | { readonly type: 'item.toss'; readonly itemId: ItemId; readonly quantity: number; /** De la Mochila de la Pirámide guardada. */ readonly pyramid?: boolean }
+  /** SELECT en la mochila: lleva el objeto `from` delante del que está en `to`. En la Pirámide, su lista única. */
+  | { readonly type: 'item.move'; readonly pocket: Pocket | 'pyramid'; readonly from: number; readonly to: number }
+  /** START en la mochila: ordena el bolsillo. */
+  | { readonly type: 'item.sort'; readonly pocket: Pocket; readonly by: BagSort }
   | { readonly type: 'item.use_registered' }
   | { readonly type: 'item.use'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly forgetMoveIndex?: number | null; readonly moveIndex?: number | null; readonly secondUid?: PokemonUid | null; readonly choice?: number | null }
   /** Enseña el movimiento que deja pendiente un cambio de forma (FormChangeTeachMove). */

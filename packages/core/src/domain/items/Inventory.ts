@@ -12,6 +12,15 @@ export type InventoryData = Readonly<Record<Pocket, readonly ItemStack[]>>;
 
 const EMPTY: InventoryData = { items: [], poke_balls: [], tm_hm: [], berries: [], key_items: [] };
 
+/** Lleva el elemento `from` delante del que está en `to` (`to` puede ser el final de la lista). */
+export const moveSlot = <T>(list: readonly T[], from: number, to: number): readonly T[] => {
+  const moved = list[from];
+  if (moved === undefined || to < 0 || to > list.length || to === from || to === from + 1) return list;
+  const rest = list.filter((_, i) => i !== from);
+  rest.splice(to > from ? to - 1 : to, 0, moved);
+  return rest;
+};
+
 /** Value object inmutable: la mochila del jugador organizada por bolsillos. */
 export class Inventory {
   private constructor(private readonly pockets: InventoryData) {}
@@ -61,6 +70,16 @@ export class Inventory {
       ? stacks.filter((s) => s.itemId !== itemId)
       : stacks.map((s) => (s.itemId === itemId ? { itemId, quantity: current - quantity } : s));
     return ok(new Inventory({ ...this.pockets, [pocket]: next }));
+  }
+
+  /** MoveItemSlotInPocket: lleva el hueco `from` delante del que está en `to` (SELECT en la mochila). */
+  move(pocket: Pocket, from: number, to: number): Inventory {
+    return new Inventory({ ...this.pockets, [pocket]: moveSlot(this.pockets[pocket], from, to) });
+  }
+
+  /** Cambia el orden de un bolsillo (los mismos objetos). */
+  arrange(pocket: Pocket, stacks: readonly ItemStack[]): Inventory {
+    return new Inventory({ ...this.pockets, [pocket]: stacks });
   }
 
   toJSON(): InventoryData {

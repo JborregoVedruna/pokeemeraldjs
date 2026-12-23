@@ -38,7 +38,10 @@ export const leadPokemon = (player: PlayerState): PokemonData | null => {
 
 /** El nivel que mira el Repelente: el primero que no sea huevo, aunque esté debilitado (I_REPEL_INCLUDE_FAINTED). */
 export const repelLevel = (player: PlayerState): number | null =>
-  player.data.repelStepsLeft > 0 ? player.data.party.find((p) => !p.isEgg)?.level ?? null : null;
+  player.data.repelStepsLeft > 0 && player.data.lastSpray !== 'lure' ? player.data.party.find((p) => !p.isEgg)?.level ?? null : null;
+
+/** LURE_STEP_COUNT: hay un cebo echado. */
+export const lureActive = (player: PlayerState): boolean => player.data.repelStepsLeft > 0 && player.data.lastSpray === 'lure';
 
 const HALVE: ReadonlySet<string> = new Set(['stench', 'white_smoke', 'quick_feet', 'infiltrator']);
 const DOUBLE: ReadonlySet<string> = new Set(['illuminate', 'arena_trap', 'no_guard']);
@@ -50,6 +53,7 @@ export const leadEncounterRate = (rate: number, player: PlayerState, context: En
   if (context.flute === 'up') out += Math.floor(out / 2);
   else if (context.flute === 'down') out = Math.floor(out / 2);
   if (context.leadHoldEffect === 'repel') out = Math.floor((out * 2) / 3);
+  if (lureActive(player)) out *= 2;
   const ability = context.ignoreAbility ? '' : String(leadPokemon(player)?.abilityId ?? '');
   if (HALVE.has(ability) || (HALVE_IN_WEATHER[ability] !== undefined && HALVE_IN_WEATHER[ability] === context.weather)) out = Math.floor(out / 2);
   else if (DOUBLE.has(ability)) out *= 2;

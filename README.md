@@ -1185,6 +1185,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   ellas: el bloqueo al chocar en el hielo, el Castform del Instituto Meteorológico y los combates de Gabby y Ty.
 - **Tanda 12 (FASE 26)**: en MOVER del PC, el menú con un Pokémon en la mano, la mano amarilla (SELECT: A actúa sin menú) y,
   con ella, mover varios a la vez manteniendo A.
+- **Tanda 13 (FASE 26)**: la ficha de entrenador original, con sus estrellas y su reverso; la Mochila de la Pirámide y su modo de tirar; en
+  la mochila, SELECT mueve un objeto y START ordena el bolsillo; todos los objetos del juego (antes faltaban muchos de los que
+  se encuentran en el suelo) y los de expansion en uso: mentas, Cápsula y Parche Habilidad, Caramelos Exp., cebos, Miel, Poké
+  Flauta… Partida `26k-bag`.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

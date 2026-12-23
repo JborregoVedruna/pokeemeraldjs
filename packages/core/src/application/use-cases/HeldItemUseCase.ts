@@ -1,3 +1,4 @@
+import { pyramidBagFull } from '../../domain/frontier/Pyramid';
 import { isMailItem } from '../../domain/items/Mail';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import { ItemId } from '../../domain/items/Item';
@@ -52,6 +53,7 @@ export class HeldItemUseCase {
     if (!mon || !held) return err(domainError('storage.no_item', 'No lleva ningún objeto'));
     if (isMailItem((await this.data.getGameConfig().catch(() => null))?.mail, held)) return err(domainError('mail.use_mail_menu', 'gText_DoWhatWithMail'));
     const item = await this.data.getItem(ItemId(held)).catch(() => null);
+    if (item && pyramidBagFull(player, held)) return err(domainError('storage.bag_full', 'No hay sitio en la MOCHILA'));
     const added = item ? player.inventory.add(item.pocket, item.id, 1) : null;
     if (!added?.ok) return err(domainError('storage.bag_full', 'No hay sitio en la MOCHILA'));
     const party = player.party.map((p, i) => (i === partyIndex ? p.with({ heldItemId: null }) : p));

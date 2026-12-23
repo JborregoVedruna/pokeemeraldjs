@@ -66,6 +66,14 @@ export const stringsExtractor: Extractor = {
     }
     // Opciones del menú del equipo (sCursorOptions: las del Catálogo Rotom y el Cubo Zygarde), como "party_menu.MENU_X".
     for (const m of ctx.source.read('src/data/party_menu.h').matchAll(/\[(MENU_\w+)\]\s*=\s*\{COMPOUND_STRING\("([^"]*)"\)/g)) strings[`party_menu.${m[1] ?? ''}`] = m[2] ?? '';
+    // Textos estáticos dentro de una función (los de la menta y el Caramelo Dinamax): "party_menu.Task_Mint.sText_askText".
+    {
+      const pm = ctx.source.read('src/party_menu.c').replace(/\r/g, '');
+      for (const fn of ['Task_Mint', 'Task_DynamaxCandy']) {
+        const body = new RegExp(`\\nvoid ${fn}\\(u8 taskId\\)\\n\\{([\\s\\S]*?)\\n\\}`).exec(pm)?.[1] ?? '';
+        for (const m of body.matchAll(/static const u8 (sText_\w+)\[\]\s*=\s*_\(((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)) strings[`party_menu.${fn}.${m[1] ?? ''}`] = join_(m[2] ?? '');
+      }
+    }
     // Nombre de cada tipo (gTypesInfo[TYPE_*].name, src/data/types_info.h): "gTypesInfo_FIGHTING" -> "Fighting".
     for (const m of ctx.source.read('src/data/types_info.h').matchAll(/\[(TYPE_\w+)\]\s*=\s*\{\s*\.name\s*=\s*_\("([^"]*)"\)/g)) {
       strings[`gTypesInfo_${(m[1] ?? '').replace(/^TYPE_/, '')}`] = m[2] ?? '';

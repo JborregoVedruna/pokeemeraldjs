@@ -131,6 +131,10 @@ export class PhaserRenderer implements IRendererPort {
     return this.evolution()?.aside(choose) ?? choose();
   }
 
+  tossPyramidItems(): Promise<void> {
+    return openMenu(this.game, { kind: 'pyramidToss' });
+  }
+
   choosePartyMon(): Promise<number> {
     return openMenu(this.game, { kind: 'choosePartyMon' });
   }

@@ -77,7 +77,7 @@ export const runFrontierPass = async (ctx: MenuContext, opts: FrontierPassOption
     const choice = await passScreen(ctx, depth, stars, opts, cursor);
     cursor = choice.cursor;
     if (choice.area === Area.Map) await frontierMap(ctx, depth, inFrontier);
-    else if (choice.area === Area.Card) await runTrainerCard(ctx);
+    else if (choice.area === Area.Card) await runTrainerCard(ctx, WHITE);
     else return;
     // CB2_ReshowFrontierPass: vuelve con el zoom hacia fuera.
     cursor = { ...cursor, zoomOut: choice.area } as typeof cursor;

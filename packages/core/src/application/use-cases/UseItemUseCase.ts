@@ -1,3 +1,4 @@
+import { otherAbility } from '../../domain/pokemon/AbilityItems';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { Item, ItemId, Pocket } from '../../domain/items/Item';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
@@ -11,11 +12,13 @@ import type { IClockPort } from '../ports/driven/IClockPort';
 import type { EvolutionService } from '../pokemon/EvolutionService';
 import { canLearnByMachine, teachMove } from '../../domain/pokemon/TeachMove';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
-import { MAX_PARTY_SIZE, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
+import { MAX_PARTY_SIZE, statNature, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import { PokemonInstance } from '../../domain/pokemon/PokemonInstance';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
+
+const MAX_DYNAMAX_LEVEL = 10;
 
 export interface UseItemInput {
   readonly itemId: ItemId;
@@ -53,11 +56,13 @@ export class UseItemUseCase {
       return err(domainError('item.not_usable_here', `${item.name} no se puede usar ahora`));
     }
     // Repelente: no necesita objetivo.
-    if (item.effect.kind === 'repel') {
-      if (player.data.repelStepsLeft > 0) return err(domainError('item.repel_active', 'El efecto del Repelente anterior aún dura.'));
+    // Repelentes y cebos: comparten contador; solo se mira si queda del mismo tipo.
+    if (item.effect.kind === 'repel' || item.effect.kind === 'lure') {
+      if (player.data.repelStepsLeft > 0 && (player.data.lastSpray ?? 'repel') === item.effect.kind)
+        return err(domainError(item.effect.kind === 'lure' ? 'item.lure_active' : 'item.repel_active', 'El efecto del anterior aún dura.'));
       const removedRepel = player.inventory.remove(item.pocket, item.id);
       if (!removedRepel.ok) return removedRepel;
-      this.session.player = player.withInventory(removedRepel.value).with({ repelStepsLeft: item.effect.steps });
+      this.session.player = player.withInventory(removedRepel.value).with({ repelStepsLeft: item.effect.steps, lastSpray: item.effect.kind });
       this.events.publishAll([
         { type: 'item.used', itemId: item.id, targetUid: null, context: 'field' },
         { type: 'inventory.changed', itemId: item.id, quantity: removedRepel.value.quantityOf(item.id), inventory: removedRepel.value.toJSON() },
@@ -72,6 +77,13 @@ export class UseItemUseCase {
       const up = item.effect.rate === 'up';
       this.session.player = player.setFlag(up ? flags.up : flags.down).clearFlag(up ? flags.down : flags.up);
       this.events.publish({ type: 'item.used', itemId: item.id, targetUid: null, context: 'field' });
+      return ok(undefined);
+    }
+    // Poké Flauta: despierta al equipo; no se gasta. El mensaje lo pone quien la usa (mirando si alguien dormía).
+    if (item.effect.kind === 'poke_flute') {
+      const party = player.data.party.map((p) => (p.status.kind === 'sleep' && !p.isEgg ? { ...p, status: { kind: 'none' as const } } : p));
+      this.session.player = player.with({ party });
+      this.events.publishAll([{ type: 'item.used', itemId: item.id, targetUid: null, context: 'field' }, { type: 'party.changed', party }]);
       return ok(undefined);
     }
     // Monedero y Bote de Polvo: solo dicen cuánto hay (el mensaje lo pone quien lo usa).
@@ -117,9 +129,9 @@ export class UseItemUseCase {
     const effect = item.effect;
     const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
     // Piedras y Caramelo Raro: su escena (evolución, subir de nivel) la lleva EvolutionService.
-    if ((effect.kind === 'evolution' || effect.kind === 'level_up') && target) {
+    if ((effect.kind === 'evolution' || effect.kind === 'level_up' || effect.kind === 'exp_candy') && target) {
       if (!this.evolution) return err(domainError('item.not_implemented', 'Sin escena de evolución'));
-      const used = effect.kind === 'evolution' ? await this.evolution.withItem(target.uid, item.id) : await this.evolution.rareCandy(target.uid);
+      const used = effect.kind === 'evolution' ? await this.evolution.withItem(target.uid, item.id) : await this.evolution.rareCandy(target.uid, effect.kind === 'exp_candy' ? effect.amount : undefined);
       if (!used) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
       return this.consume(item.pocket, item.id, input.targetUid);
     }
@@ -136,8 +148,9 @@ export class UseItemUseCase {
         const gain = Math.min(effect.amount, effect.limit - evs[effect.stat], 510 - total);
         const species = await this.data.getSpecies(target.data.speciesId);
         const nextEvs = { ...evs, [effect.stat]: evs[effect.stat] + gain };
-        const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, target.data.nature, species.id === 'shedinja');
-        const data = adjustFriendship({ ...target.data, evs: nextEvs, stats, currentHp: Math.min(stats.hp, target.data.currentHp + (stats.hp - target.data.stats.hp)) }, 'vitamin', { mapSection });
+        const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, statNature(target.data), species.id === 'shedinja');
+        const fed = { ...target.data, evs: nextEvs, stats, currentHp: target.data.currentHp === 0 ? 0 : Math.min(stats.hp, target.data.currentHp + (stats.hp - target.data.stats.hp)) };
+        const data = effect.friendship === undefined ? adjustFriendship(fed, 'vitamin', { mapSection }) : effect.friendship ? itemFriendship(fed, effect.friendship) : fed;
         updated = PokemonInstance.create(data);
         break;
       }
@@ -149,11 +162,31 @@ export class UseItemUseCase {
         const friendlier = itemFriendship(target.data, effect.friendship);
         if (nextEvs[effect.stat] === evs[effect.stat] && friendlier === target.data) break;
         const species = await this.data.getSpecies(target.data.speciesId);
-        const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, target.data.nature, species.id === 'shedinja');
+        const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, statNature(target.data), species.id === 'shedinja');
         const currentHp = target.currentHp === 0 ? 0 : Math.max(1, target.currentHp + (stats.hp - target.data.stats.hp));
         updated = PokemonInstance.create({ ...friendlier, evs: nextEvs, stats, currentHp });
         break;
       }
+      case 'ev_reset': {
+        if (!target || Object.values(target.data.evs).every((v) => v === 0)) break;
+        const evs = { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 };
+        updated = PokemonInstance.create(await this.withStats({ ...target.data, evs }));
+        break;
+      }
+      case 'mint':
+        // La naturaleza de verdad no cambia (los gustos siguen igual): solo la que cuenta para las estadísticas.
+        if (!target || statNature(target.data) === effect.nature) break;
+        updated = PokemonInstance.create(await this.withStats({ ...target.data, mintNature: effect.nature as PokemonData['nature'] }));
+        break;
+      case 'ability': {
+        if (!target) break;
+        const next = otherAbility(await this.data.getSpecies(target.data.speciesId), String(target.data.abilityId), effect.with);
+        if (next) updated = target.with({ abilityId: next as PokemonData['abilityId'] });
+        break;
+      }
+      case 'dynamax_candy':
+        if (target && (target.data.dynamaxLevel ?? 0) < MAX_DYNAMAX_LEVEL) updated = target.with({ dynamaxLevel: (target.data.dynamaxLevel ?? 0) + 1 });
+        break;
       case 'pp_up': {
         const slot = target?.data.moves[input.moveIndex ?? -1];
         if (!target || !slot) return err(domainError('item.choose_move', 'Elige un movimiento'));
@@ -268,6 +301,13 @@ export class UseItemUseCase {
       { type: 'party.changed', party: this.session.player.data.party },
     ]);
     return ok(undefined);
+  }
+
+  /** Recalcula las estadísticas tras cambiar los EV o la naturaleza (un debilitado sigue debilitado). */
+  private async withStats(mon: PokemonData): Promise<PokemonData> {
+    const species = await this.data.getSpecies(mon.speciesId);
+    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, mon.level, statNature(mon), species.id === 'shedinja');
+    return { ...mon, stats, currentHp: mon.currentHp === 0 ? 0 : Math.max(1, mon.currentHp + (stats.hp - mon.stats.hp)) };
   }
 
   /** Gasta una unidad del objeto y anuncia los cambios. */

@@ -1,3 +1,4 @@
+import { moveSlot } from '../../domain/items/Inventory';
 import type { GameConfig, PyramidWildMon } from '../../domain/config/GameConfig';
 import { EMPTY_FRONTIER, randomScaledTrainer, streakKey, type FrontierState } from '../../domain/frontier/Frontier';
 import { activeKey } from '../../domain/frontier/FrontierResults';
@@ -357,17 +358,47 @@ export class PyramidService {
   /** El modo de nivel guardado para el inventario: se cambia el del jugador por la Mochila de la Pirámide al entrar. */
   swapInBag(real: InventoryData, toPyramid: (bag: PyramidBag) => InventoryData): InventoryData | null {
     if (this.extra()['pyramidSavedBag']) return null;
-    this.setExtra({ pyramidSavedBag: real });
+    this.setExtra({ pyramidSavedBag: real, pyramidOrder: this.bag().map(([id]) => id) });
     return toPyramid(this.bag());
   }
 
   /** Al salir de la Pirámide: la Mochila de la Pirámide se guarda y vuelve la de verdad. */
-  swapOutBag(current: InventoryData, fromInventory: (inv: InventoryData) => PyramidBag): InventoryData | null {
+  swapOutBag(current: InventoryData): InventoryData | null {
     const saved = this.extra()['pyramidSavedBag'] as InventoryData | undefined;
     if (!saved) return null;
-    this.setBag(fromInventory(current).slice(0, 10));
-    this.setExtra({ pyramidSavedBag: null });
+    this.setBag(this.ordered(current));
+    this.setExtra({ pyramidSavedBag: null, pyramidOrder: null });
     return saved;
+  }
+
+  /**
+   * Dentro, la Mochila de la Pirámide es el inventario del jugador (por bolsillos): aquí vuelve a ser su lista única, en el
+   * orden de sus huecos (`pyramidOrder`); lo recién conseguido, al final.
+   */
+  private ordered(inv: InventoryData): PyramidBag {
+    const stacks = Object.values(inv).flat().map((s) => [String(s.itemId), s.quantity] as const);
+    const order = (this.extra()['pyramidOrder'] as readonly string[] | null | undefined) ?? [];
+    const place = (id: string): number => (order.includes(id) ? order.indexOf(id) : order.length);
+    return [...stacks].sort((a, b) => place(a[0]) - place(b[0]));
+  }
+
+  /** Lo que enseña la pantalla de la Mochila de la Pirámide. */
+  view(): { stacks: { itemId: string; quantity: number }[]; inside: boolean; lvlMode: number } {
+    const inside = this.bagSaved;
+    const bag = inside ? this.ordered(this.session.requirePlayer().data.inventory) : this.bag();
+    return { stacks: bag.map(([itemId, quantity]) => ({ itemId, quantity })), inside, lvlMode: this.state().lvlMode };
+  }
+
+  /** MovePyramidBagItemSlotInList. */
+  moveItem(from: number, to: number): void {
+    const moved = moveSlot(this.bagSaved ? this.ordered(this.session.requirePlayer().data.inventory) : this.bag(), from, to);
+    if (this.bagSaved) this.setExtra({ pyramidOrder: moved.map(([id]) => id) });
+    else this.setBag(moved);
+  }
+
+  /** RemovePyramidBagItem con la mochila guardada (fuera de la Pirámide). */
+  tossItem(id: string, quantity: number): void {
+    this.setBag(this.bag().map(([i, q]) => (i === id ? [i, q - quantity] as const : [i, q] as const)).filter(([, q]) => q > 0));
   }
 
   get bagSaved(): boolean {

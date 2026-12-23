@@ -426,18 +426,39 @@ export interface PartyTag {
   readonly ok: boolean;
 }
 
-/** Elegir un Pokémon del equipo (para un objeto, una MT…): índice o -1. */
-export const choosePartyMon = async (ctx: MenuContext, choice: PartyChoice, initial = 0): Promise<number> => {
+/** La pantalla del equipo mientras se usa algo en el elegido: esconderla (para abrir otra encima) y volver a dibujarla. */
+export interface PartyStage {
+  hide(): void;
+  show(): Promise<void>;
+}
+
+/**
+ * Elegir un Pokémon del equipo (para un objeto, una MT…): índice o -1. Con `use`, el objeto se usa sin salir de la pantalla
+ * (los mensajes salen encima); si devuelve 'again', se vuelve a elegir (Task_ReturnToChooseMonAfterText).
+ */
+export const choosePartyMon = async (ctx: MenuContext, choice: PartyChoice, initial = 0, use?: (index: number, stage: PartyStage) => Promise<'again' | 'done'>): Promise<number> => {
   const view = new PartyView(ctx);
-  const party = ctx.app.queries.player()?.party ?? [];
-  await loadIcons(ctx, party);
-  const index = Math.min(initial, Math.max(0, party.length - 1));
-  const tags = party.map((p) => choice.tag?.(p) ?? null);
-  view.draw(party, tags);
-  view.select(index);
-  view.showMessage(choice.prompt);
+  let party: readonly PokemonData[] = [];
+  let tags: (PartyTag | null)[] = [];
+  let index = initial;
+  const show = async (): Promise<void> => {
+    party = ctx.app.queries.player()?.party ?? [];
+    await loadIcons(ctx, party);
+    index = Math.min(index, Math.max(0, party.length - 1));
+    tags = party.map((p) => choice.tag?.(p) ?? null);
+    view.draw(party, tags);
+    view.select(index);
+    view.showMessage(choice.prompt);
+  };
+  await show();
   try {
-    return await pickSlot(ctx, view, party, index, tags);
+    for (;;) {
+      const picked = await pickSlot(ctx, view, party, index, tags);
+      if (picked < 0 || !use) return picked;
+      index = picked;
+      if ((await use(picked, { hide: () => view.clear(), show })) === 'done') return picked;
+      await show();
+    }
   } finally {
     view.clear();
   }

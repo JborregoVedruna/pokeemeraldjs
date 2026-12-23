@@ -20,6 +20,8 @@ export type ItemEffect =
   | { readonly kind: 'stat_boost'; readonly stat: 'attack' | 'defense' | 'speed' | 'spAttack' | 'spDefense' | 'accuracy'; readonly stages: number }
   /** Directo (como Foco Energía) y Protección X (como Neblina). */
   | { readonly kind: 'dire_hit' }
+  /** Setas Máximas: +1 a todas las estadísticas. */
+  | { readonly kind: 'all_stats' }
   | { readonly kind: 'guard_spec' }
   /** Muñeco Poké, Cola Skitty, Juguete Poké: huir de un salvaje. */
   | { readonly kind: 'battle_escape' }
@@ -33,7 +35,25 @@ export type ItemEffect =
   /** Caramelo Raro: sube un nivel. */
   | { readonly kind: 'level_up' }
   /** Vitaminas: +`amount` EV de una estadística hasta `limit`. */
-  | { readonly kind: 'ev_boost'; readonly stat: 'hp' | 'attack' | 'defense' | 'speed' | 'spAttack' | 'spDefense'; readonly amount: number; readonly limit: number }
+  | { readonly kind: 'ev_boost'; readonly stat: 'hp' | 'attack' | 'defense' | 'speed' | 'spAttack' | 'spDefense'; readonly amount: number; readonly limit: number; /** Las plumas: baja, media, alta; los mochis, null (no la cambian). Sin él, la de las vitaminas. */ readonly friendship?: readonly [number, number, number] | null }
+  /** Mochi Borrón (ItemUseOutOfBattle_ResetEVs): deja todos los EV a 0. */
+  | { readonly kind: 'ev_reset' }
+  /** Caramelos Exp. (sExpCandyExperienceTable): dan experiencia y suben los niveles que toquen. */
+  | { readonly kind: 'exp_candy'; readonly amount: number }
+  /** Mentas: cambian la naturaleza que cuenta para las estadísticas. */
+  | { readonly kind: 'mint'; readonly nature: string }
+  /** Cápsula Habilidad (la otra habilidad normal) y Parche Habilidad (la oculta, o de vuelta a la primera). */
+  | { readonly kind: 'ability'; readonly with: 'capsule' | 'patch' }
+  /** Caramelo Dinamax: +1 al nivel Dinamax. */
+  | { readonly kind: 'dynamax_candy' }
+  /** Miel (ItemUseOnFieldCB_Honey): como Dulce Aroma. */
+  | { readonly kind: 'honey' }
+  /** Cebos (ItemUseOutOfBattle_Lure): más encuentros durante unos pasos; comparten contador con los repelentes. */
+  | { readonly kind: 'lure'; readonly steps: number }
+  /** Poké Flauta: despierta al equipo. */
+  | { readonly kind: 'poke_flute' }
+  /** Mapa (ItemUseOutOfBattle_TownMap) y Enlace a la Caja: lanzan su script (`GameConfig.field.scripts`). */
+  | { readonly kind: 'field_script'; readonly script: 'townMap' | 'boxLink' }
   /** Más PP / PP Máximos: sube los PP máximos de un movimiento. */
   | { readonly kind: 'pp_up'; readonly max: boolean }
   /** Cañas de pescar: hay que mirar al agua (ItemUseOutOfBattle_Rod). */
@@ -83,6 +103,10 @@ export interface Item {
   readonly holdType?: string;
   /** Sabor de las bayas que confunden a quien no le gusta (FLAVOR_*). */
   readonly holdFlavor?: string;
+  /** Su número en la lista: el de la MT o MO y el de la baya. */
+  readonly number?: number;
+  /** Orden de su tipo al ordenar la mochila por tipo (sortType: ITEM_TYPE_*); sin él, va al final. */
+  readonly sortType?: number;
   /** Potencia de Lanzamiento con este objeto (flingPower). */
   readonly flingPower?: number;
   /** Don Natural con esta baya: tipo y potencia (gBerries). */

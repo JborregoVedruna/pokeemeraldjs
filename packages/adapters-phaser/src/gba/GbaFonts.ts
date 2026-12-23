@@ -113,6 +113,8 @@ export const installGbaUi = (game: Phaser.Game): void => {
         const c = chars[KEYPAD_BASE + i] as { xAdvance: number };
         c.xAdvance = ui?.keypadIcons?.[name]?.width ?? 8;
       });
+      addGlyph(CLEAR_PIXEL.codePointAt(0) ?? 0, space);
+      (chars[CLEAR_PIXEL.codePointAt(0) ?? 0] as { xAdvance: number }).xAdvance = 1;
       // Phaser busca los fotogramas por letra al dibujar en WebGL: se crean sobre la textura.
       for (const [code, c] of Object.entries(chars) as [string, { x: number; y: number; width: number; height: number; u0: number; v0: number; u1: number; v1: number }][]) {
         const frame = texture.add(String.fromCodePoint(Number(code)), 0, c.x, c.y, c.width, c.height);
@@ -132,12 +134,17 @@ export const gbaUi = (): GbaUiData | null => ui;
 export const fontKey = (id: GbaFontId, layer: 'fg' | 'shadow'): string => `gba:font:${id}:${layer}`;
 export const fontHeight = (id: GbaFontId): number => ui?.fonts[id]?.height ?? 16;
 
+/** Un píxel de hueco (para {CLEAR n} y {CLEAR_TO n}). */
+const CLEAR_PIXEL = '\uf8ff';
+
 /**
  * Pasa un texto a los caracteres que tiene la fuente: los códigos con nombre del original ({LV}, {PK}…) a su
  * glifo, y los caracteres que no existen a "?".
  */
 export const toFontText = (raw: string): string =>
   raw
+    // {CLEAR n}: un hueco de n píxeles. ({CLEAR_TO n} depende de lo que hay delante: lo resuelve `placeClears`.)
+    .replace(/\{CLEAR (\d+)\}/g, (_m, n: string) => CLEAR_PIXEL.repeat(Number(n)))
     .replace(/\{([A-Z_0-9]+)\}/g, (m, name: string) => {
       const icon = keypadNames.indexOf(name);
       if (icon >= 0) return String.fromCodePoint(KEYPAD_BASE + icon);
@@ -150,9 +157,14 @@ export const toFontText = (raw: string): string =>
 export const measureText = (font: GbaFontId, line: string): number => {
   const widths = ui?.fonts[font]?.widths;
   if (!widths) return line.length * 6;
+  if (line.includes('{CLEAR_TO ')) return measureText(font, placeClears(font, line));
   let w = 0;
   for (const ch of toFontText(line)) {
     const cp = ch.codePointAt(0) ?? 0;
+    if (ch === CLEAR_PIXEL) {
+      w++;
+      continue;
+    }
     if (cp >= KEYPAD_BASE) {
       w += keypadIconOf(ch)?.icon.width ?? 0;
       continue;
@@ -162,6 +174,21 @@ export const measureText = (font: GbaFontId, line: string): number => {
   }
   return w;
 };
+
+/** {CLEAR_TO n}: lo que sigue empieza en el píxel n de su renglón. */
+export const placeClears = (font: GbaFontId, value: string): string =>
+  value.includes('{CLEAR_TO ')
+    ? value.split('\n').map((line) => {
+        let out = '';
+        let rest = line;
+        for (let m = /\{CLEAR_TO (\d+)\}/.exec(rest); m; m = /\{CLEAR_TO (\d+)\}/.exec(rest)) {
+          out += rest.slice(0, m.index);
+          out += CLEAR_PIXEL.repeat(Math.max(0, Number(m[1]) - measureText(font, out)));
+          rest = rest.slice(m.index + m[0].length);
+        }
+        return out + rest;
+      }).join('\n')
+    : value;
 
 /** Parte un texto en líneas que caben en `width` píxeles (respetando los saltos que ya trae). */
 export const wrapText = (font: GbaFontId, value: string, width: number): string => {

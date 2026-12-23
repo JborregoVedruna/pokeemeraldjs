@@ -103,10 +103,17 @@ describe('Pokédex', () => {
   });
 
   it('las estrellas de la ficha: logros por flag y la Pokédex regional completa', () => {
-    const config: GameConfig = { ...TEST_BASE_CONFIG, trainerCard: { starFlags: ['FLAG_HOF'] } };
+    const config: GameConfig = { ...TEST_BASE_CONFIG, trainerCard: { starFlags: ['FLAG_HOF'] }, frontier: { symbolFlags: [['FLAG_TOWER_SILVER', 'FLAG_TOWER_GOLD']] } as unknown as NonNullable<GameConfig['frontier']> };
     const player = makePlayer({ x: 0, y: 0 }, 'down', [], { flags: ['FLAG_HOF'] });
     const done = pokedexSummary(markCaught(markCaught(player, 'zigzagoon'), 'wurmple'), CATALOG_SPECIES, 2);
     expect(trainerStars(player, config, done)).toBe(2);
+    // Los cinco cuadros del museo y todos los símbolos del Frente.
+    const symbols = config.frontier?.symbolFlags?.flat() ?? [];
+    const winner = { species: 'zigzagoon', personality: 0, isShiny: false, monName: 'Z', trainerName: 'T', rank: 3, category: 0 };
+    const painted = player.with({ contestWinners: Array.from({ length: 13 }, () => winner) });
+    expect(trainerStars(painted, config, done)).toBe(3);
+    expect(trainerStars(painted.with({ flags: ['FLAG_HOF', ...symbols] }), config, done)).toBe(4);
+    expect(trainerStars(painted.with({ flags: ['FLAG_HOF', ...symbols.slice(1)] }), config, done)).toBe(3);
   });
 });
 

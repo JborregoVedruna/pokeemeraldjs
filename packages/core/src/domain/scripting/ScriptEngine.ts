@@ -16,6 +16,7 @@ import { formatScriptText } from './ScriptText';
 import { text as gameText } from '../../shared/Texts';
 import { ItemId } from '../items/Item';
 import { MAX_STACK } from '../items/Inventory';
+import { pyramidBagFull } from '../frontier/Pyramid';
 import type { RotatingNpcAction } from '../npc/RotatingNpc';
 import type { TrendyPhraseAction } from '../easychat/TrendyPhrase';
 import { slotMachineLuck } from '../gamecorner/SlotMachine';
@@ -386,6 +387,10 @@ const DIRECTION_OF: Readonly<Record<string, Direction>> = {
   1: 'down', 2: 'up', 3: 'left', 4: 'right', DIR_SOUTH: 'down', DIR_NORTH: 'up', DIR_WEST: 'left', DIR_EAST: 'right',
 };
 /** ITEM_POTION -> potion */
+/** CheckBagHasSpace, con los límites de la Mochila de la Pirámide si se está dentro. */
+const fitsInBag = (player: PlayerState, itemId: ItemId, quantity: number): boolean =>
+  player.inventory.quantityOf(itemId) + quantity <= MAX_STACK && !pyramidBagFull(player, String(itemId), quantity);
+
 const itemIdOf = (arg: ScriptArg | undefined): ItemId => ItemId(String(arg ?? '').replace(/^ITEM_/, '').toLowerCase());
 /** Variables temporales: no se guardan en la partida. */
 const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
@@ -1719,11 +1724,11 @@ export class ScriptEngine {
           return finish({ kind: 'coins_box', amount: null });
         // ---- objetos sin mensaje y en el PC
         case 'checkitemspace':
-          temps['VAR_RESULT'] = player.inventory.quantityOf(itemIdOf(itemArg(a0))) + Math.max(1, value(a1) || 1) <= MAX_STACK ? 1 : 0;
+          temps['VAR_RESULT'] = fitsInBag(player, itemIdOf(itemArg(a0)), Math.max(1, value(a1) || 1)) ? 1 : 0;
           continue;
         case 'additem': {
           const quantity = Math.max(1, value(a1) || 1);
-          temps['VAR_RESULT'] = player.inventory.quantityOf(itemIdOf(itemArg(a0))) + quantity <= MAX_STACK ? 1 : 0;
+          temps['VAR_RESULT'] = fitsInBag(player, itemIdOf(itemArg(a0)), quantity) ? 1 : 0;
           if (!temps['VAR_RESULT']) continue;
           return finish({ kind: 'add_item', item: String(itemArg(a0)), quantity });
         }

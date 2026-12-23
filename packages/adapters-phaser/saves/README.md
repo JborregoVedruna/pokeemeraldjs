@@ -116,5 +116,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `26h-lavaridge` | Gimnasio de Lavacalda, debajo de una arena que se traga al jugador (FASE 26). | Los mismos |
 | `26i-pokedex` | Pokédex nacional con cientos de vistos y capturados (FASE 26): lista, fichas, ÁREA, GRITO, TAMAÑO y búsqueda. | Los mismos |
 | `26j-pokenav` | Ruta 117 con el POKéNAV completo (FASE 26): MATCH CALL con entrenadores y revancha cerca, condición y cintas en el equipo y las cajas. | Los mismos |
+| `26k-bag` | Como la 23k, con la mochila llena de los objetos de expansion (mentas, Caramelos Exp., Cápsula y Parche Habilidad, cebos, Miel, Poké Flauta, Mapa, Enlace a la Caja…): mover (SELECT) y ordenar (START) la mochila, y la Mochila de la Pirámide. | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

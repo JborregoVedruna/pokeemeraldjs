@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { KEYPAD_TEXTURE, fontHeight, fontKey, gbaUiReady, keypadIconOf, measureText, toFontText, wrapText, type GbaFontId } from './GbaFonts';
+import { KEYPAD_TEXTURE, fontHeight, fontKey, gbaUiReady, keypadIconOf, measureText, placeClears, toFontText, wrapText, type GbaFontId } from './GbaFonts';
 
 /** Colores de un texto del original: la letra y su sombra (el fondo lo pone la ventana). */
 export interface TextColors {
@@ -82,7 +82,7 @@ export class GbaText extends Phaser.GameObjects.Container {
   setText(value: string | readonly string[]): this {
     this.value = Array.isArray(value) ? value.join('\n') : String(value);
     const shown = this.wrapWidth > 0 ? wrapText(this.font, this.value, this.wrapWidth) : this.value;
-    const lines = toFontText(shown).split('\n');
+    const lines = toFontText(placeClears(this.font, shown)).split('\n');
     this.textWidth = Math.max(0, ...lines.map((l) => measureText(this.font, l) + this.letterSpacing * [...l].length));
     const lineHeight = fontHeight(this.font) + this.lineSpacing;
     this.textHeight = lines.length * lineHeight - this.lineSpacing;

@@ -1,3 +1,4 @@
+import { statNature } from '../pokemon/PokemonInstance';
 import type { Item } from '../items/Item';
 import { calculateStats } from '../mechanics/StatCalculator';
 import { expForLevel, levelForExp } from '../mechanics/Experience';
@@ -152,7 +153,7 @@ export const withdrawFromDaycare = (daycare: DaycareData, index: number, catalog
         moves = moves.length >= MAX_MOVES ? [...moves.slice(1), newSlot(learn.moveId, catalog)] : [...moves, newSlot(learn.moveId, catalog)];
       }
     }
-    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, mon.nature, species.id === 'shedinja');
+    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, statNature(mon), species.id === 'shedinja');
     const missing = mon.stats.hp - mon.currentHp;
     mon = { ...mon, experience, level: newLevel, moves, stats, currentHp: mon.currentHp <= 0 ? 0 : Math.max(1, stats.hp - missing) };
   }

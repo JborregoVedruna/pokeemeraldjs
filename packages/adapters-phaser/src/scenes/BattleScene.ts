@@ -1273,7 +1273,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: null };
     }
     // Objetos X, Directo, Protección X y Muñeco Poké: sobre el que está luchando, sin elegir.
-    if (['stat_boost', 'dire_hit', 'guard_spec', 'battle_escape'].includes(item.effect.kind)) {
+    if (['stat_boost', 'all_stats', 'dire_hit', 'guard_spec', 'battle_escape', 'poke_flute'].includes(item.effect.kind)) {
       // B_X_ITEMS_CROSSUSE: en dobles, los objetos X se pueden usar en el compañero.
       const side = this.state?.sides.player;
       if (item.effect.kind === 'stat_boost' && side && side.active.filter(Boolean).length > 1) {

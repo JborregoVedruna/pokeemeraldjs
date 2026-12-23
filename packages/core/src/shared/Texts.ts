@@ -59,10 +59,12 @@ type Vars = Readonly<Record<string, string | number>>;
  * corta en páginas por `\p` y quita el resto de códigos de control del original ({PAUSE_UNTIL_PRESS},
  * {COLOR …}). Sin texto, devuelve la clave (así se ve en pantalla qué falta).
  */
-export const textPages = (key: string, vars: Vars = {}): string[] => {
+export const textPages = (key: string, vars: Vars = {}): string[] => pagesOf(key, vars, false);
+
+const pagesOf = (key: string, vars: Vars, clears: boolean): string[] => {
   const raw = (lookup(key) ?? key)
     .replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (m, name: string) => (vars[name] !== undefined ? String(vars[name]) : m))
-    .replace(/\{([A-Z][A-Z0-9_]*)(?: [^}]*)?\}/g, (m, name: string) => (GLYPH_CODES.has(name) && !m.includes(' ') ? m : ''))
+    .replace(/\{([A-Z][A-Z0-9_]*)(?: [^}]*)?\}/g, (m, name: string) => ((GLYPH_CODES.has(name) && !m.includes(' ')) || (clears && /^\{CLEAR(_TO)? \d+\}$/.test(m)) ? m : ''))
     .replace(/\\[nl]/g, '\n')
     .replace(/\\"/g, '"')
     // En el charmap del original, ¥ es el glifo del Pokédólar.
@@ -72,8 +74,11 @@ export const textPages = (key: string, vars: Vars = {}): string[] => {
   return kept.length > 0 ? kept : [''];
 };
 
-/** El texto de la clave en una sola cadena (las páginas, separadas por un salto de línea). */
-export const text = (key: string, vars: Vars = {}): string => textPages(key, vars).join('\n');
+/**
+ * El texto de la clave en una sola cadena (las páginas, separadas por un salto de línea). Conserva los huecos de los textos
+ * que se dibujan de una vez ({CLEAR n}, {CLEAR_TO n}); en los cuadros de diálogo (`textPages`), que van letra a letra, no.
+ */
+export const text = (key: string, vars: Vars = {}): string => pagesOf(key, vars, true).join('\n');
 
 /** Varias claves seguidas (p. ej. las opciones de un menú). */
 export const texts = (keys: readonly string[]): string[] => keys.map((key) => text(key));

@@ -4,7 +4,6 @@ import { data } from './harness';
 
 /** Constantes que el original usa sin que existan aquí a propósito. */
 const KNOWN = new Set([
-  'ITEM_LURE', // Los cebos de expansion, que no se consiguen en Esmeralda.
   'MOVE_RELEARNER_LEVEL_UP_MOVES', // No es un movimiento: qué recuerda el Recordador.
 ]);
 
@@ -26,6 +25,15 @@ describe('datos exportados', () => {
     for (const [label, content] of Object.entries(scripts.labels)) look(content, label);
     for (const id of trainers) await data.getTrainer(id as never).catch(() => wrong.add(id));
     expect([...wrong]).toEqual([]);
+  });
+
+  it('los objetos del suelo y los escondidos de cada mapa existen', async () => {
+    const items = await data.getAllItems();
+    const wrong: string[] = [];
+    for (const name of readdirSync(new URL('../public/data/maps/', import.meta.url)))
+      for (const id of readFileSync(new URL(`../public/data/maps/${name}`, import.meta.url), 'utf8').matchAll(/"ITEM_([A-Z0-9_]+)"/g))
+        if (id[1] !== 'NONE' && !items.has(String(id[1]).toLowerCase() as never)) wrong.push(`${name}: ${id[1]}`);
+    expect(wrong).toEqual([]);
   });
 
   it('cada especie tiene su grito', async () => {

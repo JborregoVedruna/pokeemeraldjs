@@ -1,8 +1,9 @@
+import { statNature } from '../../domain/pokemon/PokemonInstance';
 import * as Storage from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { textPages } from '../../shared/Texts';
 import { calculateStats } from '../../domain/mechanics/StatCalculator';
-import { expForLevel } from '../../domain/mechanics/Experience';
+import { expForLevel, levelForExp } from '../../domain/mechanics/Experience';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import { maxPp, type MoveId } from '../../domain/pokemon/Move';
 import { MAX_MOVES, PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
@@ -76,31 +77,42 @@ export class EvolutionService {
     }
   }
 
-  /** Caramelo Raro (ItemUseOutOfBattle_RareCandy): sube un nivel, aprende y puede evolucionar. */
-  async rareCandy(uid: PokemonUid): Promise<boolean> {
+  /**
+   * Caramelo Raro (un nivel) o Caramelo Exp. (`exp` puntos, que pueden subir varios): sube las estadísticas, aprende los
+   * movimientos de los niveles que pasa y evoluciona si toca. Con el Caramelo Raro al máximo nivel, solo evoluciona.
+   */
+  async rareCandy(uid: PokemonUid, exp?: number): Promise<boolean> {
     const player = this.session.requirePlayer();
     const index = player.data.party.findIndex((p) => p.uid === uid);
     const mon = player.data.party[index];
-    if (!mon || mon.level >= 100) return false;
+    if (!mon) return false;
+    if (mon.level >= 100) {
+      const into = exp === undefined ? await this.target(mon, { kind: 'level_up' }) : null;
+      return into ? this.evolve(uid, into, true) : false;
+    }
     const species = await this.data.getSpecies(mon.speciesId);
-    const level = mon.level + 1;
-    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, level, mon.nature, species.id === 'shedinja');
-    const raised = adjustFriendship({
-      ...mon,
-      level,
-      experience: Math.max(mon.experience, expForLevel(species.growthRate, level)),
-      stats,
-      currentHp: mon.currentHp === 0 ? 0 : Math.min(stats.hp, mon.currentHp + (stats.hp - mon.stats.hp)),
-    }, 'grow_level', { mapSection: this.session.currentMap?.data.regionMapSection ?? null });
+    const max = expForLevel(species.growthRate, 100);
+    const experience = exp === undefined ? Math.max(mon.experience, expForLevel(species.growthRate, mon.level + 1)) : Math.min(max, mon.experience + exp);
+    const level = exp === undefined ? mon.level + 1 : Math.max(mon.level, levelForExp(species.growthRate, experience));
+    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, level, statNature(mon), species.id === 'shedinja');
+    const next = { ...mon, level, experience, stats, currentHp: mon.currentHp === 0 ? 0 : Math.min(stats.hp, mon.currentHp + (stats.hp - mon.stats.hp)) };
+    const raised = adjustFriendship(next, 'grow_level', { mapSection: this.session.currentMap?.data.regionMapSection ?? null });
     const updated = player.withParty(player.data.party.map((p, i) => PokemonInstance.create(i === index ? raised : p)));
     if (!updated.ok) return false;
     this.session.player = updated.value;
     const config = await this.gameConfig();
-    if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
-    await this.presenter.showMessage(textPages('STRINGID_PKMNGREWTOLV', { B_BUFF1: mon.nickname ?? species.name, B_BUFF2: level }), { ask: 'none' });
+    const name = mon.nickname ?? species.name;
+    const grew = level > mon.level;
+    if (grew && config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);
+    const message = exp === undefined
+      ? textPages('gText_PkmnElevatedToLvVar2', { STR_VAR_1: name, STR_VAR_2: level })
+      : textPages(grew ? 'gText_PkmnGainedExpAndElevatedToLvVar3' : 'gText_PkmnGainedExp', { STR_VAR_1: name, STR_VAR_2: exp, STR_VAR_3: level });
+    await this.presenter.showMessage(message, { ask: 'none' });
     await this.presenter.closeMessage();
-    for (const learn of species.levelUpMoves.filter((m) => m.level === level)) await this.learnMove(uid, learn.moveId);
-    await this.afterLevelUp([uid]);
+    if (grew) {
+      for (const learn of species.levelUpMoves.filter((m) => m.level > mon.level && m.level <= level)) await this.learnMove(uid, learn.moveId);
+      await this.afterLevelUp([uid]);
+    }
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
     return true;
   }
@@ -170,7 +182,7 @@ export class EvolutionService {
 
   /** Nueva especie: estadísticas recalculadas, misma habilidad por posición, PS perdidos conservados. */
   private evolvedData(mon: PokemonData, from: Species, to: Species): PokemonData {
-    const stats = calculateStats(to.baseStats, mon.ivs, mon.evs, mon.level, mon.nature, to.id === 'shedinja');
+    const stats = calculateStats(to.baseStats, mon.ivs, mon.evs, mon.level, statNature(mon), to.id === 'shedinja');
     const slot = Math.max(0, from.abilities.indexOf(mon.abilityId));
     const abilityId = mon.abilityId === from.hiddenAbility && to.hiddenAbility ? to.hiddenAbility : to.abilities[slot] ?? to.abilities[0] ?? mon.abilityId;
     const lost = mon.stats.hp - mon.currentHp;
@@ -181,7 +193,7 @@ export class EvolutionService {
     const player = this.session.requirePlayer();
     if (player.data.party.length >= 6 || (ball && player.inventory.quantityOf(ItemId(ball)) < 1)) return;
     const species = await this.data.getSpecies(speciesId);
-    const stats = calculateStats(species.baseStats, parent.ivs, parent.evs, parent.level, parent.nature, speciesId === 'shedinja');
+    const stats = calculateStats(species.baseStats, parent.ivs, parent.evs, parent.level, statNature(parent), speciesId === 'shedinja');
     // CreateShedinja: copia del Pokémon sin mote ni objeto, con su Poké Ball.
     const copy: PokemonData = {
       ...parent,

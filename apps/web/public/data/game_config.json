@@ -3242,7 +3242,9 @@
       "rockSmash": "EventScript_UseRockSmash",
       "strength": "EventScript_UseStrength",
       "flash": "EventScript_UseFlash",
-      "sweetScentFail": "EventScript_FailSweetScent"
+      "sweetScentFail": "EventScript_FailSweetScent",
+      "townMap": "EventScript_RegionMap",
+      "boxLink": "EventScript_AccessPokemonBoxLink"
     },
     "fieldMoveTargets": {
       "FIELD_MOVE_CUT": "cuttable_tree",
@@ -3859,6 +3861,11 @@
       "repel",
       "super_repel",
       "max_repel"
+    ],
+    "lures": [
+      "lure",
+      "super_lure",
+      "max_lure"
     ],
     "healBoxes": true,
     "thinIce": {

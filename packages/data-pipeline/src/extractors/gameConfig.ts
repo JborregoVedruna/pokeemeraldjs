@@ -747,6 +747,8 @@ export const gameConfigExtractor: Extractor = {
           strength: 'EventScript_UseStrength',
           flash: 'EventScript_UseFlash',
           sweetScentFail: 'EventScript_FailSweetScent',
+          townMap: 'EventScript_RegionMap',
+          boxLink: 'EventScript_AccessPokemonBoxLink',
         },
         // CheckObjectGraphicsInFrontOfPlayer de SetUpFieldMove_Cut/RockSmash/Strength.
         fieldMoveTargets: { FIELD_MOVE_CUT: 'cuttable_tree', FIELD_MOVE_ROCK_SMASH: 'breakable_rock', FIELD_MOVE_STRENGTH: 'pushable_boulder' },
@@ -855,6 +857,7 @@ export const gameConfigExtractor: Extractor = {
           : {}),
         // sprays.c (GetLastUsedSprayType siempre da ITEM_REPEL: el motor no tiene Cebos).
         sprays: ['repel', 'super_repel', 'max_repel'],
+        lures: ['lure', 'super_lure', 'max_lure'],
         // HealPlayerBoxes (script_pokemon_util.c): con OW_PC_HEAL >= GEN_8 la curación llega a las cajas.
         healBoxes: source.number('OW_PC_HEAL') >= source.number('GEN_8'),
         // SootopolisGymIcePerStepCallback y sSootopolisGymIceRowVars (field_tasks.c).

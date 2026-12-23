@@ -1,3 +1,5 @@
+import type { ItemId } from '../items/Item';
+import type { PlayerState } from '../player/PlayerState';
 import type { GameConfig } from '../config/GameConfig';
 import type { MapEvent, MapObjectEvent } from '../world/WorldMap';
 
@@ -196,4 +198,16 @@ export const pickupItem = (cfg: PyramidConfig, randoms: readonly number[], floor
   for (; i < cfg.pickupSlots.length; i++) if (randVal < (cfg.pickupSlots[i]?.[0] ?? 0)) break;
   const slot = cfg.pickupSlots[Math.min(i, cfg.pickupSlots.length - 1)]?.[1] ?? 0;
   return (lvl50 ? cfg.pickupItems.lvl50 : cfg.pickupItems.open)[round]?.[slot] ?? '';
+};
+
+/** PYRAMID_BAG_ITEMS_COUNT y MAX_PYRAMID_BAG_ITEM_CAPACITY. */
+const BAG_SLOTS = 10;
+const BAG_STACK = 99;
+
+/** AddPyramidBagItem: dentro de la Pirámide solo caben 10 objetos distintos y 99 de cada uno. Fuera, nunca está llena. */
+export const pyramidBagFull = (player: PlayerState, itemId: string, quantity = 1): boolean => {
+  if (!player.data.frontier?.extra?.['pyramidSavedBag']) return false;
+  const have = player.inventory.quantityOf(itemId as ItemId);
+  if (have > 0) return have + quantity > BAG_STACK;
+  return Object.values(player.data.inventory).flat().length >= BAG_SLOTS;
 };

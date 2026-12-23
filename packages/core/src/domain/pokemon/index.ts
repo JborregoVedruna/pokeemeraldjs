@@ -14,3 +14,4 @@ export * from './Friendship';
 export * from './Pokerus';
 export * from './FormChanges';
 export * from './Fusion';
+export * from './AbilityItems';

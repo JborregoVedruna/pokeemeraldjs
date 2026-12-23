@@ -1,3 +1,4 @@
+import { statNature } from '../../../pokemon/PokemonInstance';
 import { GIMMICK_KINDS, type BattlerRef, type BattleState, type GimmickKind } from '../../../battle/BattleTypes';
 import { calculateStats } from '../../../mechanics/StatCalculator';
 import { formChangeTarget, hasFormChangeMethod, revertedForm, withForm } from '../../../pokemon/FormChanges';
@@ -303,7 +304,7 @@ export class Gimmicks {
     if (!hasFixedHp(mon)) {
       const hp = mon.currentHp <= 0 ? 0 : fixed(mon.currentHp, dynamaxMultiplier(mon.dynamaxLevel ?? 0, true), 1);
       const species = this.catalog.species.get(mon.speciesId);
-      const max = species ? calculateStats(species.baseStats, mon.ivs, mon.evs, mon.level, mon.nature, false).hp : mon.stats.hp;
+      const max = species ? calculateStats(species.baseStats, mon.ivs, mon.evs, mon.level, statNature(mon), false).hp : mon.stats.hp;
       mon = draft.updatePokemon(side, uid, { currentHp: Math.min(hp, max), stats: { ...mon.stats, hp: max } });
     }
     const species = this.catalog.species.get(mon.speciesId);

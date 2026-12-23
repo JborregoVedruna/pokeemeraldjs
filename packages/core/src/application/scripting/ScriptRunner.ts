@@ -1,3 +1,4 @@
+import { pyramidBagFull } from '../../domain/frontier/Pyramid';
 import type { DemoBattleConfig } from '../../domain/config/GameConfig';
 import { closestHiddenItem, directionToHiddenItem } from '../../domain/world/HiddenItems';
 import { fluteOf, leadPokemon, scaresAway, type EncounterContext, type WildOrigin } from '../../domain/world/LeadPokemon';
@@ -1271,10 +1272,15 @@ export class ScriptRunner {
         }
         return engine.patch(run, { temps: { VAR_RESULT: fits ? 0 : 1 } });
       }
-      case 'pyramid.choose_items':
-      case 'pyramid.toss_items': {
-        // BattlePyramidChooseMonHeldItems / ChooseItemsToTossFromPyramidBag: elegir de quién se tira el objeto (con la
-        // Mochila llena al salir): el elegido lo deja.
+      case 'pyramid.toss_items':
+        // ChooseItemsToTossFromPyramidBag: la Mochila de la Pirámide, solo para tirar (no caben los objetos del equipo).
+        if (!silent) {
+          await this.presenter.tossPyramidItems?.();
+          await this.ensureVisible();
+        }
+        return run;
+      case 'pyramid.choose_items': {
+        // BattlePyramidChooseMonHeldItems: elegir de quién se quita el objeto.
         if (!silent && this.presenter.choosePartyMon) {
           const i = await this.presenter.choosePartyMon();
           const party = this.session.requirePlayer().data.party;
@@ -1497,7 +1503,9 @@ export class ScriptRunner {
   private async spraySpecial(action: string, run: ScriptRun, silent: boolean, resultVar?: string): Promise<ScriptRun> {
     const engine = await this.engineReady();
     const config = await this.gameConfig();
-    const sprays = config.field.sprays ?? [];
+    // GetLastUsedSprayType: tras un cebo, se ofrecen cebos.
+    const lure = this.session.requirePlayer().data.lastSpray === 'lure';
+    const sprays = (lure ? config.field.lures : config.field.sprays) ?? [];
     const number = (id: string): number => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0;
     const player = this.session.requirePlayer();
     const owned = sprays.filter((id) => player.inventory.quantityOf(ItemId(id)) > 0);
@@ -1521,7 +1529,7 @@ export class ScriptRunner {
       temps['VAR_0x8004'] = chosenNumber;
       const id = sprays.find((s) => number(s) === chosenNumber);
       const item = id ? await this.repository.getItem(ItemId(id)).catch(() => null) : null;
-      const steps = item && item.effect.kind === 'repel' ? item.effect.steps : 0;
+      const steps = item && (item.effect.kind === 'repel' || item.effect.kind === 'lure') ? item.effect.steps : 0;
       this.session.player = this.session.requirePlayer().with({ repelStepsLeft: steps });
     }
     return engine.patch(run, { temps });
@@ -2376,7 +2384,7 @@ export class ScriptRunner {
       const swapped = this.pyramid.swapInBag(player.data.inventory, () => inv.toJSON());
       if (swapped) this.session.player = this.session.requirePlayer().withInventory(Inventory.fromJSON(swapped));
     } else if (!inside && this.pyramid.bagSaved) {
-      const back = this.pyramid.swapOutBag(player.data.inventory, (inv) => Object.values(inv).flat().map((s) => [String(s.itemId), s.quantity] as const));
+      const back = this.pyramid.swapOutBag(player.data.inventory);
       if (back) this.session.player = this.session.requirePlayer().withInventory(Inventory.fromJSON(back));
     }
   }
@@ -4105,11 +4113,45 @@ export class ScriptRunner {
     return [...changes.values()];
   }
 
+  /** Dulce Aroma o Miel (StartSweetScentFieldEffect): el aviso y un salvaje de la casilla, o el script de que no ha servido. */
+  async sweetScent(message: readonly string[]): Promise<Result<void>> {
+    const player = this.session.requirePlayer();
+    const map = this.session.requireMap();
+    const method = encounterMethodHere(player, map);
+    const encounter = method ? this.overworld.rollEncounter(player, map, method, this.random, { guaranteed: true, context: await this.encounterContext() }) : null;
+    if (!encounter) {
+      const fail = (await this.gameConfig()).field.scripts.sweetScentFail;
+      if (fail) await this.run(fail);
+      return ok(undefined);
+    }
+    await this.presenter.showMessage(message, { ask: 'none' });
+    await this.presenter.closeMessage();
+    await this.startBattle(encounter, { canEscape: true });
+    return ok(undefined);
+  }
+
+  /** Objetos que se usan en el mapa con su propio script o efecto: Miel, Mapa y Enlace a la Caja. */
+  async useFieldItem(item: Item): Promise<Result<void>> {
+    if (item.effect.kind === 'honey') {
+      const player = this.session.requirePlayer();
+      const removed = player.inventory.remove(item.pocket, item.id);
+      if (!removed.ok) return removed;
+      this.session.player = player.withInventory(removed.value);
+      this.events.publish({ type: 'inventory.changed', itemId: item.id, quantity: removed.value.quantityOf(item.id), inventory: removed.value.toJSON() });
+      return this.sweetScent(textPages('gText_PlayerUsedVar2', { PLAYER: player.data.name, STR_VAR_2: item.name }));
+    }
+    const script = item.effect.kind === 'field_script' ? (await this.gameConfig()).field.scripts[item.effect.script] : undefined;
+    if (!script) return err(domainError('item.not_usable_here', `${item.name} no se puede usar ahora`));
+    await this.run(script);
+    return ok(undefined);
+  }
+
   /** Añade un objeto (ITEM_*) a la mochila; devuelve el objeto o null si no existe. */
   private async addItem(constant: string, quantity: number): Promise<Item | null> {
     const item = await this.repository.getItem(ItemId(constant.replace(/^ITEM_/, '').toLowerCase())).catch(() => null);
     if (!item) return null;
     const player = this.session.requirePlayer();
+    if (pyramidBagFull(player, String(item.id), quantity)) return null;
     const added = player.inventory.add(item.pocket, item.id, quantity);
     if (added.ok) {
       this.session.player = player.withInventory(added.value);
@@ -4759,15 +4801,8 @@ export class ScriptRunner {
         await this.showFieldMon(mon);
         return escapeTo(player.data.escape, 'escape_rope');
       }
-      case 'FIELD_MOVE_SWEET_SCENT': {
-        const method = encounterMethodHere(player, map);
-        const encounter = method ? this.overworld.rollEncounter(player, map, method, this.random, { guaranteed: true, context: await this.encounterContext() }) : null;
-        if (!encounter) return runScript(scripts.sweetScentFail);
-        await this.presenter.showMessage(textPages('field.used_sweet_scent', { name }), { ask: 'none' });
-        await this.presenter.closeMessage();
-        await this.startBattle(encounter, { canEscape: true });
-        return ok(undefined);
-      }
+      case 'FIELD_MOVE_SWEET_SCENT':
+        return this.sweetScent(textPages('field.used_sweet_scent', { name }));
       case 'FIELD_MOVE_SOFT_BOILED':
       case 'FIELD_MOVE_MILK_DRINK': {
         // SetUpFieldMove_SoftBoiled: hace falta más de 1/5 de los PS; se cede esa cantidad a otro.

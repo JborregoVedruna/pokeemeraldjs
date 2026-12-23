@@ -1,3 +1,4 @@
+import { sortStacks } from '../domain/items/BagSort';
 import { DemoBattleUseCase } from './use-cases/DemoBattleUseCase';
 import { repelLevel, scaresAway } from '../domain/world/LeadPokemon';
 import { maxPp } from '../domain/pokemon/Move';
@@ -74,6 +75,8 @@ export interface GameQueries {
   player(): PlayerStateData | null;
   /** Tiempo de juego acumulado, incluido el de la sesión actual. */
   playTimeMs(): number;
+  /** La Mochila de la Pirámide del modo de nivel de ahora, en el orden de sus huecos, y ese modo (0 = nivel 50, 1 = abierto). */
+  pyramidBag(): { readonly stacks: readonly { readonly itemId: string; readonly quantity: number }[]; readonly inside: boolean; readonly lvlMode: number };
   /** Configuración del juego (movimientos de campo, nombres…) para la interfaz. */
   gameConfig(): Promise<GameConfig>;
   /** El movimiento que quiere enseñar el último cambio de forma (null si no hay o ya lo sabe). */
@@ -341,6 +344,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       }
       return scripts.useItemfinder();
     }
+    if (item?.effect.kind === 'honey' || item?.effect.kind === 'field_script') {
+      if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
+      if (session.openMenu) {
+        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+        session.openMenu = null;
+      }
+      return scripts.useFieldItem(item);
+    }
     if (item?.effect.kind === 'escape') {
       if (session.openMenu) {
         ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
@@ -370,7 +381,31 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     session.player = player.with({ registeredItem: player.data.registeredItem === c.itemId ? null : c.itemId });
     return ok(undefined);
   });
+  bus.register('item.move', async (c) => {
+    if (c.pocket === 'pyramid') {
+      scripts.pyramid.moveItem(c.from, c.to);
+      return ok(undefined);
+    }
+    const player = session.requirePlayer();
+    session.player = player.withInventory(player.inventory.move(c.pocket, c.from, c.to));
+    return ok(undefined);
+  });
+  bus.register('item.sort', async (c) => {
+    const player = session.requirePlayer();
+    const [items, moves] = await Promise.all([ports.data.getAllItems(), ports.data.getAllMoves()]);
+    const nameOf = (id: string): string => {
+      const item = items.get(id as never);
+      return item?.effect.kind === 'teach_move' ? moves.get(item.effect.moveId as never)?.name ?? item.name : item?.name ?? id;
+    };
+    session.player = player.withInventory(player.inventory.arrange(c.pocket, sortStacks(player.inventory.pocket(c.pocket), c.by, (id) => items.get(id as never), nameOf)));
+    return ok(undefined);
+  });
   bus.register('item.toss', async (c) => {
+    // Fuera de la Pirámide, su mochila está guardada aparte (al elegir qué tirar antes de guardar los objetos del equipo).
+    if (c.pyramid) {
+      scripts.pyramid.tossItem(String(c.itemId), c.quantity);
+      return ok(undefined);
+    }
     const player = session.requirePlayer();
     const item = await ports.data.getItem(c.itemId).catch(() => null);
     if (!item) return err(domainError('item.unknown', 'Objeto desconocido.'));
@@ -437,6 +472,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     strings: () => ports.data.getStrings?.().catch(() => ({})) ?? Promise.resolve({}),
     namingScreen: () => ports.data.getNamingScreen?.().catch(() => null) ?? Promise.resolve(null),
     gameConfig: () => scripts.gameConfig(),
+    pyramidBag: () => scripts.pyramid.view(),
     pendingFormMove: async () => {
       const pending = session.pendingFormMove;
       const mon = pending ? session.requirePlayer().data.party.find((p) => p.uid === pending.uid) : undefined;

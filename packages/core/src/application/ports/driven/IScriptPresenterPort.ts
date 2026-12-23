@@ -489,6 +489,8 @@ export interface IScriptPresenterPort {
   factorySwap?(party: readonly PokemonData[], opponent: readonly PokemonData[]): Promise<{ readonly player: number; readonly enemy: number } | null>;
   /** El menú del equipo para elegir un Pokémon (PARTY_ACTION_CHOOSE_MON): su índice o -1. */
   choosePartyMon?(): Promise<number>;
+  /** La Mochila de la Pirámide para tirar objetos (PYRAMIDBAG_LOC_CHOOSE_TOSS). */
+  tossPyramidItems?(): Promise<void>;
   /** showcontestpainting (contest_painting.c): el cuadro de un ganador; se cierra con A o B. */
   showContestPainting?(painting: ContestPainting): Promise<void>;
   /**

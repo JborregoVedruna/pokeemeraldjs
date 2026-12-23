@@ -12,7 +12,7 @@ import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
 import { runCaughtDexPage } from '../menus/PokedexScreen';
 import { runEasyChat } from '../menus/EasyChatScreen';
-import { chooseBattleItem, chooseLadyItem, runMartSell } from '../menus/BagScreen';
+import { chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
 import { runDomeTree } from '../menus/DomeScreen';
 import { chooseHalfParty, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
@@ -86,6 +86,7 @@ export type MenuRequest =
   | { readonly kind: 'contest'; readonly controller: ContestController }
   /** El menú del equipo para elegir un Pokémon desde un script. */
   | { readonly kind: 'choosePartyMon' }
+  | { readonly kind: 'pyramidToss' }
   | { readonly kind: 'contestResults'; readonly controller: ContestController }
   /** showcontestpainting (contest_painting.c). */
   | { readonly kind: 'contestPainting'; readonly painting: ContestPainting }
@@ -323,6 +324,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'readMail':
           await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
+          break;
+        case 'pyramidToss':
+          await tossFromPyramidBag(ctx);
           break;
         case 'choosePartyMon':
           result = await choosePartyMon(ctx, { prompt: gameText('gText_ChoosePokemon') });

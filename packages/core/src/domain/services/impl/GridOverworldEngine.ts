@@ -5,7 +5,7 @@ import { BEHAVIOR_SCRIPTS, Collision, isSurfable, wildEncounterMethod, type Tile
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
-import { attractedSlot, leadEncounterRate, repelLevel, scaresAway, wildLevel, type EncounterContext } from '../../world/LeadPokemon';
+import { attractedSlot, leadEncounterRate, lureActive, repelLevel, scaresAway, wildLevel, type EncounterContext } from '../../world/LeadPokemon';
 import type { OverworldEngine, StepInput, StepOutcome, StepResult, TrainerSighting, WildEncounter } from '../OverworldEngine';
 import type { RandomSource } from '../RandomSource';
 
@@ -356,9 +356,19 @@ export class GridOverworldEngine implements OverworldEngine {
     // Dulce Aroma y la pesca fuerzan el encuentro (sin tirar la tasa).
     if (!options.guaranteed && random.nextInt(MAX_ENCOUNTER_RATE) >= rate) return null;
 
-    const slot = attractedSlot(player, table, method, context, random) ?? pickSlot(table, random)?.slot;
+    // Con un cebo, 2 de cada 10 veces se da la vuelta a la tabla (sale el hueco raro) y el nivel es uno más que el máximo de
+    // esa especie en la tabla (ChooseWildMonIndex_*, ChooseWildMonLevel).
+    const lure = lureActive(player);
+    const picked = (): EncounterTable['slots'][number] | undefined => {
+      const pick = pickSlot(table, random);
+      if (!pick) return undefined;
+      return lure && random.nextInt(10) < 2 ? table.slots[table.slots.length - 1 - pick.index] ?? pick.slot : pick.slot;
+    };
+    const slot = attractedSlot(player, table, method, context, random) ?? picked();
     if (!slot) return null;
-    const level = wildLevel(player, slot.minLevel, slot.maxLevel, random);
+    const level = lure
+      ? Math.max(...table.slots.filter((s) => s.speciesId === slot.speciesId).map((s) => Math.max(s.minLevel, s.maxLevel))) + 1
+      : wildLevel(player, slot.minLevel, slot.maxLevel, random);
 
     // El Repelente y las habilidades que espantan (WILD_CHECK_REPEL, WILD_CHECK_KEEN_EYE) no cuentan en los forzados.
     if (!options.guaranteed && (level < (repelLevel(player) ?? 0) || scaresAway(player, level, random))) return null;

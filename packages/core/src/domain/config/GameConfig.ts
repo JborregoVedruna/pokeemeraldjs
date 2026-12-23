@@ -84,6 +84,9 @@ export interface FieldScripts {
   readonly strength?: string;
   readonly flash?: string;
   readonly sweetScentFail?: string;
+  /** El Mapa (EventScript_RegionMap) y el Enlace a la Caja (EventScript_AccessPokemonBoxLink), desde la mochila. */
+  readonly townMap?: string;
+  readonly boxLink?: string;
 }
 
 export interface FieldConfig {
@@ -160,6 +163,8 @@ export interface FieldConfig {
   readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
   /** Repelentes que se ofrecen al acabarse uno (sprays.c: los NUM_SPRAY_STRENGTH seguidos desde ITEM_REPEL). */
   readonly sprays?: readonly string[];
+  /** Los cebos (los tres seguidos desde ITEM_LURE). */
+  readonly lures?: readonly string[];
   /**
    * Derrota (DoWhiteOut y, con OW_WHITEOUT_CUTSCENE >= GEN_4, FieldCB_RushInjuredPokemonToCenter): el script que se
    * lanza antes (EventScript_WhiteOut) y, si hay escena, el texto sobre negro (al Centro o a casa) y el script de quien

@@ -1,3 +1,4 @@
+import { statNature } from '../../../pokemon/PokemonInstance';
 import { err, ok, domainError, type Result } from '../../../../shared/Result';
 import { BattleId, type BattleAction, type BattlerRef, type BattleState, type SideConditions } from '../../../battle/BattleTypes';
 import type { Species } from '../../../pokemon/Species';
@@ -60,6 +61,9 @@ const itemHasEffect = (effect: Item['effect'], target: PokemonData, moveIndex?: 
       const max = (i: number): number => maxPp(catalog?.moves.get(target.moves[i]!.moveId) ?? { pp: target.moves[i]!.pp }, target.moves[i]!.ppUps);
       return effect.allMoves ? target.moves.some((m, i) => m.pp < max(i)) : moveIndex !== undefined && !!target.moves[moveIndex] && target.moves[moveIndex]!.pp < max(moveIndex);
     }
+    case 'poke_flute':
+      return true;
+    case 'all_stats':
     case 'stat_boost':
     case 'dire_hit':
     case 'guard_spec':
@@ -1120,6 +1124,30 @@ export class TurnBasedBattleEngine implements BattleEngine {
         if (activeRef) this.moves.changeStatBy(draft, activeRef, effect.stat, effect.stages, null);
         draft.updatePokemon(side, target.uid, { friendship: adjustFriendship(draft.pokemonByUid(side, target.uid)!, 'battle_item').friendship });
         break;
+      case 'all_stats':
+        // Setas Máximas: +1 a las cinco (sin precisión ni evasión).
+        if (activeRef) for (const stat of ['attack', 'defense', 'spAttack', 'spDefense', 'speed'] as const) this.moves.changeStatBy(draft, activeRef, stat, 1, null);
+        break;
+      case 'poke_flute': {
+        // Cmd_checkpokeflute: despierta a todos los del combate y a los dos equipos (menos a quien tiene Insonorizar).
+        const player = draft.side('player').trainer?.name ?? '';
+        let woke = false;
+        for (const s of ['player', 'opponent'] as const) {
+          for (const mon of draft.parties[s]) {
+            if (mon.status.kind !== 'sleep' || String(mon.abilityId) === 'soundproof') continue;
+            woke = true;
+            draft.updatePokemon(s, mon.uid, { status: { kind: 'none' } });
+            const ref = draft.activeRefs(s).find((r) => draft.battler(r)?.pokemonUid === mon.uid);
+            if (ref) {
+              draft.setVol(ref, 'nightmare', undefined);
+              draft.emit({ type: 'battle.status_cured', battleId: draft.id, target: ref, status: 'sleep' });
+            }
+          }
+        }
+        draft.message(woke ? 'STRINGID_POKEFLUTE' : 'STRINGID_POKEFLUTECATCHY', { B_PLAYER_NAME: player, B_LAST_ITEM: item.name });
+        if (woke) draft.message('STRINGID_MONHEARINGFLUTEAWOKE', {});
+        break;
+      }
       case 'dire_hit':
         if (activeRef && !draft.hasVolatile(activeRef, 'focus_energy')) {
           draft.addVolatile(activeRef, 'focus_energy');
@@ -1642,7 +1670,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const newLevel = levelForExp(species.growthRate, mon.experience);
     if (newLevel <= mon.level) return;
 
-    const plain = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, mon.nature, species.id === 'shedinja');
+    const plain = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, statNature(mon), species.id === 'shedinja');
     const stats = activeGimmickOf(draft, 'player', uid) === 'dynamax' ? withDynamaxHp({ ...mon, stats: plain }).stats : plain;
     const hpGain = stats.hp - mon.stats.hp;
     let moves: MoveSlot[] = [...mon.moves];

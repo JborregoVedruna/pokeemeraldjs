@@ -24,6 +24,8 @@ export interface PokemonData {
   readonly experience: number;
   readonly personality: number;
   readonly nature: Nature;
+  /** Naturaleza de una menta (MON_DATA_HIDDEN_NATURE): solo cuenta para las estadísticas; los gustos siguen siendo los de `nature`. */
+  readonly mintNature?: Nature;
   readonly gender: Gender;
   readonly shiny: boolean;
   readonly abilityId: AbilityId;
@@ -60,6 +62,9 @@ export interface PokemonData {
   /** Teratipo (MON_DATA_TERA_TYPE); sin él, el de su especie (teraTypeOf). En un entrenador, tenerlo dice a la IA que lo use. */
   readonly teraType?: string;
 }
+
+/** La naturaleza que cuenta para las estadísticas (la de la menta, si se le ha dado una). */
+export const statNature = (mon: Pick<PokemonData, 'nature' | 'mintNature'>): Nature => mon.mintNature ?? mon.nature;
 
 /** Puede combatir: no es un huevo y le quedan PS. */
 export const canBattle = (mon: PokemonData): boolean => !mon.isEgg && mon.currentHp > 0;

@@ -28,5 +28,33 @@
         "shadow": 11842740
       }
     }
+  },
+  "info": {
+    "types": [
+      "none",
+      "normal",
+      "fighting",
+      "flying",
+      "poison",
+      "ground",
+      "rock",
+      "bug",
+      "ghost",
+      "steel",
+      "mystery",
+      "fire",
+      "water",
+      "grass",
+      "electric",
+      "psychic",
+      "ice",
+      "dragon",
+      "dark",
+      "fairy"
+    ],
+    "colors": {
+      "fg": 4276545,
+      "shadow": 14606021
+    }
   }
 }
