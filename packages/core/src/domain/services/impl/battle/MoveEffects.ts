@@ -167,10 +167,12 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
       break;
     }
     case 'gyro_ball':
-      power = Math.min(150, Math.floor((25 * speedOf(draft, targetRef)) / speedOf(draft, userRef)) + 1);
+      power = speedOf(draft, userRef) > 0 ? Math.min(150, Math.floor((25 * speedOf(draft, targetRef)) / speedOf(draft, userRef)) + 1) : 1;
       break;
     case 'electro_ball': {
-      const ratio = speedOf(draft, userRef) / speedOf(draft, targetRef);
+      // Con la Velocidad del objetivo a 0, la potencia mínima.
+      const foeSpeed = speedOf(draft, targetRef);
+      const ratio = foeSpeed > 0 ? speedOf(draft, userRef) / foeSpeed : 0;
       power = ratio >= 4 ? 150 : ratio >= 3 ? 120 : ratio >= 2 ? 80 : ratio >= 1 ? 60 : 40;
       break;
     }

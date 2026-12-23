@@ -41,7 +41,7 @@ import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
 import type { MovementStep } from '../../domain/scripting/Movement';
-import { PC_MON_CHOSEN, ScriptEngine, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
+import { PARTY_SLOT_CANCEL, PC_MON_CHOSEN, ScriptEngine, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { AmbientCries } from '../world/AmbientCries';
@@ -2260,14 +2260,20 @@ export class ScriptRunner {
     if (this.running || this.session.mode !== 'overworld' || this.session.suspendedScript) return false;
     const player = this.session.requirePlayer();
     const sightings = this.overworld.findSpottingTrainers(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)));
-    const sighting = sightings[0];
-    if (!sighting) return false;
-    const data = await this.trainerById(sighting.trainer.trainerId);
-    if (!data) return false;
+    const usable = player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length;
+    // Los de combate doble no se acercan si el jugador no tiene dos que puedan luchar: le toca al siguiente.
+    let index = 0;
+    let data = sightings[0] ? await this.trainerById(sightings[0].trainer.trainerId) : null;
+    while (data?.doubleBattle && usable < 2) {
+      index += 1;
+      const next = sightings[index];
+      data = next ? await this.trainerById(next.trainer.trainerId) : null;
+    }
+    const sighting = sightings[index];
+    if (!sighting || !data) return false;
     // Dos entrenadores normales a la vez y el jugador con dos Pokémon que puedan luchar: combate doble contra los
     // dos (gNoOfApproachingTrainers == 2, BATTLE_TYPE_TWO_OPPONENTS).
-    const second = sightings[1];
-    const usable = player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length;
+    const second = sightings[index + 1];
     if (second && !data.doubleBattle && usable >= 2) {
       const dataB = await this.trainerById(second.trainer.trainerId);
       const battleA = sighting.trainer.scriptId ? await this.peekTrainerBattle(sighting.trainer.scriptId, sighting.trainer.localId) : null;
@@ -3171,8 +3177,8 @@ export class ScriptRunner {
         await this.ensureVisible();
         const engine = await this.engineReady();
         const loc = await this.chooseMon(effect.mode, effect.move, run.temps);
-        // PARTY_NOTHING_CHOSEN = 255; PC_MON_CHOSEN (0xFE) con la caja y el hueco en VAR_MON_BOX_ID / VAR_MON_BOX_POS.
-        const temps: Record<string, number> = { VAR_0x8004: !loc ? 255 : loc.area === 'party' ? loc.index : PC_MON_CHOSEN, VAR_RESULT: loc ? 1 : 0 };
+        // PARTY_SLOT_CANCEL si no se elige; PC_MON_CHOSEN con la caja y el hueco en VAR_MON_BOX_ID / VAR_MON_BOX_POS.
+        const temps: Record<string, number> = { VAR_0x8004: !loc ? PARTY_SLOT_CANCEL : loc.area === 'party' ? loc.index : PC_MON_CHOSEN, VAR_RESULT: loc ? 1 : 0 };
         if (loc?.area === 'box') Object.assign(temps, { VAR_MON_BOX_ID: loc.box, VAR_MON_BOX_POS: loc.index });
         // SELECT_PC_MON_MOVE_TUTOR: MoveTutor_AfterChooseBoxMon enseña el movimiento (VAR_RESULT = si lo aprendió).
         if (effect.mode === 'move_tutor') temps['VAR_RESULT'] = loc && effect.move ? ((await this.tutorMove(loc, effect.move)) ? 1 : 0) : 0;
@@ -4400,7 +4406,7 @@ export class ScriptRunner {
 
   /** El Pokémon elegido con chooseboxmon (VAR_0x8004, o del PC con PC_MON_CHOSEN). */
   private chosenLoc(temps: Readonly<Record<string, number>>): StorageLoc | null {
-    const selected = temps['VAR_0x8004'] ?? 255;
+    const selected = temps['VAR_0x8004'] ?? PARTY_SLOT_CANCEL;
     if (selected === PC_MON_CHOSEN) return { area: 'box', box: temps['VAR_MON_BOX_ID'] ?? 0, index: temps['VAR_MON_BOX_POS'] ?? 0 };
     return selected < 6 ? { area: 'party', index: selected } : null;
   }
@@ -4844,9 +4850,10 @@ export class ScriptRunner {
     const mon = Storage.monAt(this.session.requirePlayer(), loc);
     if (!mon) return;
     const speciesName = (await this.repository.getSpecies(mon.speciesId).catch(() => null))?.name ?? this.speciesName(mon.speciesId);
-    // sMonNamingScreenTemplate: empieza vacía; dejarla vacía mantiene el nombre de la especie.
+    // sMonNamingScreenTemplate: empieza vacía; dejarla vacía (o con espacios) mantiene el nombre que tenía.
     const typed = (await this.presenter.askText('', { initial: '', maxLength: NICKNAME_LENGTH, naming: { kind: 'mon', speciesId: mon.speciesId, speciesName: speciesName.toUpperCase(), gender: mon.gender } })).trim();
-    const nickname = typed === '' || typed === speciesName ? null : typed.slice(0, NICKNAME_LENGTH);
+    if (typed === '') return;
+    const nickname = typed === speciesName ? null : typed.slice(0, NICKNAME_LENGTH);
     this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, { ...mon, nickname });
   }
 

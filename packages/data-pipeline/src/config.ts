@@ -8,12 +8,12 @@ export const REPO_ROOT = resolve(here, '../../..');
 
 /**
  * Ubicación de pokeemerald-expansion. Por defecto, carpeta hermana del monorepo:
- *   Cliente/pokejs/pokeemerald-expansion-master
+ *   Cliente/pokejs/pokeemerald-expansion
  *   Cliente/pokejs/pokejs   <- este repo
  * Se puede sobrescribir con POKEEMERALD_PATH.
  */
 export const SOURCE_ROOT = resolve(
-  process.env['POKEEMERALD_PATH'] ?? resolve(REPO_ROOT, '..', 'pokeemerald-expansion-master'),
+  process.env['POKEEMERALD_PATH'] ?? resolve(REPO_ROOT, '..', 'pokeemerald-expansion'),
 );
 
 /** Salida intermedia (ignorada por git) y destino final servido por Astro. */

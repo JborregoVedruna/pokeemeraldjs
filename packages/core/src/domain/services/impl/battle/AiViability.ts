@@ -17,7 +17,7 @@ export const BEST = 4;
 export const majorOf = (move: Move): MajorStatusKind | null => statusFromEffect(move.effect.params?.['nonVolatileStatus'] as string | undefined);
 export const targetsSelf = (move: Move): boolean => ['user', 'user_and_ally', 'users_field'].includes(move.target);
 
-const HEALS_HALF: ReadonlySet<string> = new Set(['restore_hp', 'softboiled', 'roost', 'moonlight', 'morning_sun', 'synthesis']);
+const HEALS_HALF: ReadonlySet<string> = new Set(['restore_hp', 'roost', 'moonlight', 'morning_sun', 'synthesis']);
 const HAZARDS: ReadonlySet<string> = new Set(['spikes', 'stealth_rock', 'sticky_web', 'toxic_spikes', 'ceaseless_edge', 'stone_axe']);
 const ABILITY_CHANGERS: ReadonlySet<string> = new Set(['doodle', 'entrainment', 'gastro_acid', 'role_play', 'skill_swap', 'overwrite_ability']);
 const PINCH_BERRIES: ReadonlySet<string> = new Set([
@@ -29,11 +29,11 @@ const ENCORE_BAIT: ReadonlySet<string> = new Set([
   'stat_change', 'defense_curl', 'minimize', 'autotomize', 'geomancy', 'non_volatile_status', 'dream_eater', 'mirror_move', 'haze', 'bide', 'roar', 'conversion',
   'restore_hp', 'light_screen', 'rest', 'mist', 'focus_energy', 'confuse', 'transform', 'reflect', 'metronome', 'leech_seed', 'do_nothing', 'conversion_2', 'lock_on',
   'sketch', 'sleep_talk', 'snore', 'heal_bell', 'mean_look', 'nightmare', 'curse', 'lunar_dance', 'protect', 'spikes', 'foresight', 'perish_song', 'endure', 'swagger',
-  'attract', 'safeguard', 'captivate', 'morning_sun', 'synthesis', 'moonlight', 'weather', 'belly_drum', 'stat_change_half_hp', 'psych_up', 'softboiled', 'stockpile',
+  'attract', 'safeguard', 'captivate', 'morning_sun', 'synthesis', 'moonlight', 'weather', 'belly_drum', 'stat_change_half_hp', 'psych_up', 'stockpile',
   'swallow', 'spit_up', 'overwrite_ability', 'torment', 'follow_me', 'nature_power', 'charge', 'helping_hand', 'trick', 'role_play', 'assist', 'ingrain', 'magic_coat',
   'recycle', 'skill_swap', 'imprison', 'refresh', 'grudge', 'mud_sport', 'water_sport', 'camouflage', 'roost', 'gravity', 'miracle_eye', 'tailwind', 'aqua_ring',
   'magic_room', 'magnet_rise', 'gastro_acid', 'stealth_rock', 'power_swap', 'guard_swap', 'guard_split', 'sticky_web', 'lucky_chant', 'entrainment', 'heal_pulse', 'quash',
-  'electrify', 'reflect_type', 'soak', 'growth', 'copycat', 'defog', 'psycho_shift', 'power_trick', 'after_you', 'bestow', 'aurora_veil', 'parting_shot', 'instruct',
+  'electrify', 'reflect_type', 'overwrite_type', 'growth', 'copycat', 'defog', 'psycho_shift', 'power_trick', 'after_you', 'bestow', 'aurora_veil', 'parting_shot', 'instruct',
   'laser_focus', 'stat_change_magnetic', 'strength_sap', 'purify', 'shore_up', 'jungle_healing', 'stuff_cheeks', 'no_retreat', 'dark_void', 'teatime', 'shed_tail', 'tidy_up',
   'first_turn_only', 'future_sight', 'reflect_damage', 'fixed_hp_damage', 'psywave', 'hit_escape', 'fell_stinger', 'fury_cutter', 'rollout', 'false_swipe', 'earthquake',
 ]);
@@ -193,9 +193,14 @@ export class AiViability {
       case 'focus_energy':
         if (mind.ability(me) === 'super_luck' || mind.item(me) === 'scope_lens' || mind.any(me, (m) => m.criticalHitStage > 0)) score += GOOD;
         if (mind.ability(me) === 'sniper') score += GOOD;
+        if (this.critsHelp(me, foe)) score += GOOD;
+        break;
+      case 'spite':
+        score += this.spiteScore(foe, incoming, faster);
         break;
       case 'laser_focus':
         if (mind.ability(me) === 'sniper') score += GOOD;
+        if (this.critsHelp(me, foe)) score += GOOD;
         break;
       case 'substitute':
       case 'shed_tail':
@@ -404,7 +409,7 @@ export class AiViability {
       case 'heal_block':
         if (mind.any(foe, (m) => trait(m, 'healingMove')) || mind.item(foe) === 'leftovers') score += DECENT;
         break;
-      case 'soak': {
+      case 'overwrite_type': {
         const type = String(move.effect.params?.['type'] ?? 'water') as PokemonType;
         if (mind.any(me, (m) => m.category !== 'status' && mind.tools.catalog.typeChart.effectiveness(m.type, [type]) > 1)) score += DECENT;
         break;
@@ -577,6 +582,25 @@ export class AiViability {
 
   private hasFlinch(): boolean {
     return this.mind.any(this.mind.me, (m) => m.effect.kind !== 'first_turn_only' && m.secondaryEffects.some((e) => e.kind === 'flinch'));
+  }
+
+  /** ShouldBoostCritRate: un crítico se saltaría las subidas de defensa del rival o las bajadas de ataque propias. */
+  critsHelp(from: BattlerRef, foe: BattlerRef): boolean {
+    const { mind } = this;
+    return ([['physical', 'attack', 'defense'], ['special', 'spAttack', 'spDefense']] as const)
+      .some(([category, atk, def]) => mind.hasCategory(from, category) && (mind.stage(foe, def) > 0 || mind.stage(from, atk) < 0));
+  }
+
+  /** Rencor: dejar sin PP el movimiento que el rival va a usar, sobre todo si con él debilitaría a alguien. */
+  private spiteScore(foe: BattlerRef, incoming: Move | null, faster: boolean): number {
+    const { mind } = this;
+    const pp = incoming ? mind.mon(foe).moves.find((m) => m.moveId === incoming.id)?.pp ?? 0 : 0;
+    if (!incoming || pp === 0) return 0;
+    if (!faster || mind.canFaint(mind.me, foe)) return pp <= 5 && pp > 1 ? DECENT : 0;
+    if (pp > 4) return 0;
+    if (mind.view.battler(foe)?.lastMoveId !== incoming.id) return WEAK;
+    const deadly = mind.kills(foe, mind.me, incoming) || (mind.ally !== null && mind.ally !== undefined && mind.kills(foe, mind.ally, incoming));
+    return WEAK + (deadly ? BEST : DECENT);
   }
 
   private confusionScore(foe: BattlerRef): number {

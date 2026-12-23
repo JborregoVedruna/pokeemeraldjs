@@ -640,6 +640,13 @@ export class Parser {
   }
 
   private statement(out: Stmt[]): void {
+    // Atributos de C23 (`[[fallthrough]];`): solo hablan con el compilador.
+    if (this.is('[') && this.peek().v === '[') {
+      while (!this.is(']') || this.peek().v !== ']') this.i++;
+      this.i += 2;
+      this.eat(';');
+      return;
+    }
     const t = this.tok;
     if (t.t === 'i') {
       if (this.peek().v === ':' && !['default', 'case'].includes(t.v) && this.peek(2).v !== ':') {

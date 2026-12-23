@@ -53,8 +53,10 @@ export class BattleForms {
       if (!target) continue;
       if (draft.field[`changedSpecies:${ref.side}:${mon.uid}`] === undefined) draft.setField(`changedSpecies:${ref.side}:${mon.uid}`, String(species.id));
       const changed = draft.updatePokemon(ref.side, mon.uid, this.keepDynamaxHp(draft, ref, mon, withForm(mon, species, target)));
-      // La habilidad de la forma nueva (no la guardada en `ability` del combatiente).
-      draft.setVol(ref, 'ability', undefined);
+      // La habilidad de la forma nueva. Si es la misma de antes (Meloetta, los de Gigamax), sigue la que le hayan puesto
+      // (Intercambio, Abatidoras…); al megaevolucionar, siempre la de la megaevolución.
+      const mega = /mega/.test(target.formKind ?? '');
+      if (mega || String(changed.abilityId) !== String(mon.abilityId)) this.exec.abilities.set(draft, ref, undefined);
       // RecalcBattlerStats: estadísticas y tipos de la forma nueva (Truco Fuerza, Cambiavelocidad o Anegar dejan de contar).
       for (const key of ['stat:attack', 'stat:defense', 'stat:speed', 'stat:spAttack', 'stat:spDefense', 'types']) draft.setVol(ref, key, undefined);
       // Los textos los pone cada guion (BattleScript_*), no la escena.

@@ -48,12 +48,16 @@ export const movesExtractor: Extractor = {
       const target = TARGETS[get('target', 'TARGET_SELECTED')];
       if (!target) warnings.push(`${entry.key}: objetivo desconocido ${get('target', '')}`);
       const criticalHitStage = num('criticalHitStage');
+      const category = constToId(get('category', 'DAMAGE_CATEGORY_STATUS'), 'DAMAGE_CATEGORY_') as MoveCategory;
+      const params = argumentOf(f) ? argumentParams(argumentOf(f) ?? '0', (e) => source.resolve(e), (e) => source.number(e)) : {};
+      const added = parseAdditionalEffects(f.get('additionalEffects') ?? '', (e) => source.resolve(e), (e) => source.number(e));
+      const { own, secondaryEffects } = splitEffects(category, added);
 
       moves.push({
         id: constToId(entry.key, 'MOVE_') as Move['id'],
         name: stringLiterals(get('name', '""')),
         type: constToId(get('type', 'TYPE_NORMAL'), 'TYPE_') as PokemonType,
-        category: constToId(get('category', 'DAMAGE_CATEGORY_STATUS'), 'DAMAGE_CATEGORY_') as MoveCategory,
+        category,
         power: num('power'),
         accuracy: num('accuracy'),
         pp: num('pp'),
@@ -63,9 +67,9 @@ export const movesExtractor: Extractor = {
         effect: {
           kind: constToId(get('effect', 'EFFECT_HIT'), 'EFFECT_'),
           chance: null,
-          ...(argumentOf(f) ? { params: argumentParams(argumentOf(f) ?? '0', (e) => source.resolve(e), (e) => source.number(e)) } : {}),
+          ...(Object.keys({ ...params, ...own }).length > 0 ? { params: { ...params, ...own } } : {}),
         },
-        secondaryEffects: parseAdditionalEffects(f.get('additionalEffects') ?? '', (e) => source.resolve(e), (e) => source.number(e)),
+        secondaryEffects,
         flags: {
           makesContact: flag(f, 'makesContact'),
           sound: flag(f, 'soundMove'),
@@ -112,6 +116,20 @@ export const movesExtractor: Extractor = {
     writeJson(out, moves);
     return { name: 'moves', outputs: [out], count: moves.length, warnings };
   },
+};
+
+/**
+ * Desde la 1.18, gMovesInfo también pone en additionalEffects lo que hacen los movimientos de estado (Canto lleva
+ * MOVE_EFFECT_SLEEP…). El motor ya lo sabe por su efecto (EFFECT_*), así que de ellos solo quedan los cambios de
+ * estadísticas; lo que el efecto no dice pasa a sus parámetros.
+ */
+const splitEffects = (category: MoveCategory, added: readonly MoveEffect[]): { own: Record<string, string>; secondaryEffects: readonly MoveEffect[] } => {
+  if (category !== 'status') return { own: {}, secondaryEffects: added };
+  return {
+    // Cura Floral: más con Campo de Hierba.
+    own: added.some((e) => e.kind === 'floral_healing') ? { boostTerrain: 'grassy' } : {},
+    secondaryEffects: added.filter((e) => e.kind.startsWith('stat_change_effect_')),
+  };
 };
 
 /** `.zMove = { .effect = Z_EFFECT_ATK_UP_1 }` o `{ .powerOverride = 160 }`. */
@@ -182,6 +200,8 @@ const CONSTANT_PREFIXES = /^(MOVE_EFFECT_|BATTLE_WEATHER_|B_WEATHER_|STATUS1_|TY
 const paramValue = (raw: string, resolve: (e: string) => string, evaluate: (e: string) => number): number | string | boolean => {
   const r = resolve(raw);
   if (r === 'TRUE' || r === 'FALSE') return r === 'TRUE';
+  // Listas de efectos al azar ({ MOVE_EFFECT_BURN, … }): "burn,paralysis"; MOVE_EFFECT_NONE solo las cierra.
+  if (/^\{\s*MOVE_EFFECT_/.test(r)) return [...r.matchAll(/MOVE_EFFECT_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase()).filter((x) => x !== 'none').join(',');
   // Textos (STRINGID_*) y estados de los semiinvulnerables (STATE_ON_AIR…): tal cual.
   if (/^(STRINGID_|STATE_)[A-Z0-9_]+$/.test(r)) return r;
   if (/^[A-Z][A-Z0-9_]*$/.test(r) && CONSTANT_PREFIXES.test(r)) return r.replace(CONSTANT_PREFIXES, '').toLowerCase();

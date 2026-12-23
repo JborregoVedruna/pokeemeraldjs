@@ -60,7 +60,7 @@ export class SourceContext {
   }
 
   /** Miembros de un `enum { A, B = 5, C }` -> valor numérico. */
-  enumValues(rawText: string, firstMember: string): Map<string, number> {
+  enumValues(rawText: string, firstMember: string, extra: ReadonlyMap<string, string> = new Map()): Map<string, number> {
     const text = stripComments(rawText);
     const start = text.indexOf(firstMember);
     if (start < 0) throw new Error(`No se encontró ${firstMember}`);
@@ -70,7 +70,7 @@ export class SourceContext {
     for (const raw of text.slice(start, end).split(',')) {
       const m = /^\s*([A-Za-z_]\w*)\s*(?:=\s*(.+))?$/.exec(raw.trim());
       if (!m?.[1]) continue;
-      next = m[2] ? evalExpr(m[2], new Map([...this.defines, ...[...values].map(([k, v]) => [k, String(v)] as [string, string])])) : next;
+      next = m[2] ? evalExpr(m[2], new Map([...extra, ...this.defines, ...[...values].map(([k, v]) => [k, String(v)] as [string, string])])) : next;
       values.set(m[1], next);
       next++;
     }

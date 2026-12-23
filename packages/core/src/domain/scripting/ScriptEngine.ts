@@ -173,7 +173,7 @@ export type ScriptEffect =
   | { readonly kind: 'add_item'; readonly item: string; readonly quantity: number }
   /** Casillas que cambian según su metatile actual (specials.metatileRemaps); `selected` = VAR del interruptor. */
   | { readonly kind: 'metatile_remap'; readonly special: string; readonly selected: number }
-  /** Elegir un Pokémon del equipo (chooseboxmon / ChoosePartyMon): VAR_0x8004 = posición o 255. */
+  /** Elegir un Pokémon del equipo (chooseboxmon / ChoosePartyMon): VAR_0x8004 = posición o PARTY_SLOT_CANCEL. */
   /** `party`: el menú del equipo (ChoosePartyMon, ChooseContestMon); los demás, el PC (chooseboxmon). */
   | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare' | 'party'; readonly move: string | null }
   /** Elegir la mitad del equipo para un combate con pareja (VAR_RESULT = 1 si se eligió) u olvidar la elección. */
@@ -375,11 +375,11 @@ const SYMBOLS: Readonly<Record<string, number>> = {
   FALSE: 0, TRUE: 1, NO: 0, YES: 1, MALE: 0, FEMALE: 1,
   DIR_NONE: 0, DIR_SOUTH: 1, DIR_NORTH: 2, DIR_WEST: 3, DIR_EAST: 4,
   LOCALID_PLAYER: 255, OBJ_EVENT_ID_PLAYER: 255,
-  // VAR_0x8004 = PC_MON_CHOSEN (0xFE): el Pokémon está en el PC, en VAR_MON_BOX_ID / VAR_MON_BOX_POS.
-  PC_MON_CHOSEN: 0xfe,
+  // VAR_0x8004 = PC_MON_CHOSEN (0xFF): el Pokémon está en el PC, en VAR_MON_BOX_ID / VAR_MON_BOX_POS.
+  PC_MON_CHOSEN: 0xff,
   PARTY_SIZE: 6,
-  // Ningún Pokémon elegido (party_menu.h).
-  PARTY_NOTHING_CHOSEN: 255,
+  // Ningún Pokémon elegido (enum PartySlot de global.h).
+  PARTY_SLOT_CANCEL: 6, PARTY_SLOT_NONE: 6,
 };
 /** Dirección -> DIR_* (DIR_SOUTH = 1, NORTH = 2, WEST = 3, EAST = 4). */
 const DIR_VALUE: Readonly<Record<Direction, number>> = { down: 1, up: 2, left: 3, right: 4 };
@@ -395,8 +395,10 @@ const itemIdOf = (arg: ScriptArg | undefined): ItemId => ItemId(String(arg ?? ''
 /** Variables temporales: no se guardan en la partida. */
 const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
 
-/** PC_MON_CHOSEN (party_menu.h): VAR_0x8004 cuando el Pokémon elegido está en el PC. */
-export const PC_MON_CHOSEN = 0xfe;
+/** PC_MON_CHOSEN (global.h): VAR_0x8004 cuando el Pokémon elegido está en el PC. */
+export const PC_MON_CHOSEN = 0xff;
+/** PARTY_SLOT_CANCEL: VAR_0x8004 cuando se sale sin elegir a ninguno. */
+export const PARTY_SLOT_CANCEL = 6;
 
 /** El Pokémon elegido por un script: un hueco del equipo o uno del PC (VAR_MON_BOX_ID / VAR_MON_BOX_POS). */
 export type ChosenMon = { readonly area: 'party'; readonly index: number } | { readonly area: 'box'; readonly box: number; readonly index: number };
@@ -597,7 +599,7 @@ export class ScriptEngine {
       // individual con el local id delante y un script para después.
       if (cmd?.op === 'trainerbattle_lavaridge') cmd = { op: 'trainerbattle_single', args: cmd.args.slice(1, 5) };
       // callnative de una función que el juego asocia a una acción (DrawSprayMenu…): como un special.
-      if (cmd?.op === 'callnative' && typeof cmd.args[0] === 'string' && this.specialAction(cmd.args[0])) cmd = { op: 'special', args: [cmd.args[0]] };
+      if (cmd?.op === 'callnative' && typeof cmd.args[0] === 'string' && (this.specialAction(cmd.args[0]) || this.config.specials.constantResults?.[cmd.args[0]] !== undefined)) cmd = { op: 'special', args: [cmd.args[0]] };
       if (!cmd) {
         // Fin de etiqueta sin "end": se comporta como return.
         stack.pop();
@@ -612,6 +614,14 @@ export class ScriptEngine {
         const a = value(a0);
         const b = value(a1);
         temps[COMPARISON_RESULT] = a < b ? 0 : a === b ? 1 : 2;
+        continue;
+      }
+      // goto_if_between / notbetween (y call_): los dos extremos cuentan.
+      const range = /^(goto|call)_if_(not)?between$/.exec(cmd.op);
+      if (range) {
+        const v = value(a0);
+        const inside = v >= value(a1) && v <= value(a2);
+        if (inside !== (range[2] === 'not')) jump(cmd.args[3], range[1] === 'call');
         continue;
       }
       const cond = /^(goto|call)_if_(eq|ne|lt|le|gt|ge|set|unset)$/.exec(cmd.op);
@@ -964,7 +974,7 @@ export class ScriptEngine {
         }
         // ---- concursos (contest.c, contest_util.c)
         case 'choosecontestmon':
-          // ChooseContestMon: el Pokémon que se inscribe (VAR_0x8004, 255 si no se elige).
+          // ChooseContestMon: el Pokémon que se inscribe (VAR_0x8004, PARTY_SLOT_CANCEL si no se elige).
           return finish({ kind: 'choose_party_mon', mode: 'party', move: null });
         case 'startcontest':
           return finish({ kind: 'field_special', action: 'contest.start' as SpecialAction });
@@ -1451,10 +1461,10 @@ export class ScriptEngine {
               const height = env.speciesHeight?.(speciesId) ?? 0;
               const record = player.data.vars[sizeRecord.variable] ?? DEFAULT_SIZE_RECORD;
               if (sizeRecord.action === 'compare') {
-                // CompareMonSize: sin elegir (VAR_RESULT = PARTY_NOTHING_CHOSEN) no hay Pokémon.
+                // CompareMonSize: sin elegir (VAR_RESULT = PARTY_SLOT_CANCEL) no hay Pokémon.
                 const loc = chosenLoc();
                 const picked = loc ? (loc.area === 'party' ? player.data.party[loc.index] : player.data.boxes[loc.box]?.[loc.index]) : undefined;
-                const mon = value('VAR_RESULT') === 0xff ? null : picked ?? null;
+                const mon = value('VAR_RESULT') === PARTY_SLOT_CANCEL ? null : picked ?? null;
                 const out = compareSize(mon, speciesId, height, record);
                 if (out.size !== null) strVars[1] = out.size;
                 if (out.record !== record) player = player.setVar(sizeRecord.variable, out.record);

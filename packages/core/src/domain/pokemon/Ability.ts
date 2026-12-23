@@ -3,8 +3,12 @@ import type { Brand } from '../../shared/Brand';
 export type AbilityId = Brand<string, 'AbilityId'>;
 export const AbilityId = (value: string): AbilityId => value as AbilityId;
 
+export type AbilityFlag = 'cantBeCopied' | 'cantBeSwapped' | 'cantBeTraced' | 'cantBeSuppressed' | 'cantBeOverwritten' | 'breakable' | 'failsOnImposter';
+
 export interface Ability {
   readonly id: AbilityId;
   readonly name: string;
   readonly description: string;
+  /** Marcas de gAbilitiesInfo (solo las que valen TRUE): quién la puede copiar, cambiar, anular o ignorar. */
+  readonly flags?: readonly AbilityFlag[];
 }

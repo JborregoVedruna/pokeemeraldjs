@@ -1719,9 +1719,10 @@
     "name": "Yellow Flute",
     "pocket": "items",
     "price": 20,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "cure_volatile",
+      "what": "confusion"
     },
     "description": "A glass flute that snaps Pokémon out of confusion.",
     "icon": "items/yellow_flute.png",
@@ -1734,9 +1735,10 @@
     "name": "Red Flute",
     "pocket": "items",
     "price": 20,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "cure_volatile",
+      "what": "infatuation"
     },
     "description": "A glass flute that snaps Pokémon out of attraction.",
     "icon": "items/red_flute.png",
@@ -8691,9 +8693,10 @@
     "pluralName": "Persim Berries",
     "pocket": "berries",
     "price": 20,
-    "usage": "none",
+    "usage": "battle",
     "effect": {
-      "kind": "none"
+      "kind": "cure_volatile",
+      "what": "confusion"
     },
     "description": "A held item that heals confusion in battle.",
     "icon": "items/persim_berry.png",

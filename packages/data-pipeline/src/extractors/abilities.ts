@@ -1,9 +1,12 @@
 import { join } from 'node:path';
-import type { Ability } from '@pokejs/core';
+import type { Ability, AbilityFlag } from '@pokejs/core';
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
 import { constToId } from '../lib/names';
+
+const FLAGS: readonly AbilityFlag[] = ['cantBeCopied', 'cantBeSwapped', 'cantBeTraced', 'cantBeSuppressed', 'cantBeOverwritten', 'breakable', 'failsOnImposter'];
+const flagsOf = (f: Map<string, string>): AbilityFlag[] => FLAGS.filter((x) => /^(TRUE|1)$/.test((f.get(x) ?? '').trim()));
 
 /** gAbilitiesInfo (src/data/abilities.h) -> abilities.json (solo las usadas). */
 export const abilitiesExtractor: Extractor = {
@@ -19,6 +22,7 @@ export const abilitiesExtractor: Extractor = {
         id: constToId(key, 'ABILITY_') as Ability['id'],
         name: stringLiterals(f.get('name') ?? '""'),
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
+        ...(flagsOf(f).length > 0 ? { flags: flagsOf(f) } : {}),
       });
     }
     const warnings = [...state.requiredAbilities]

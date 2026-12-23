@@ -39,6 +39,7 @@ export const BATTLE_IMAGES = [
   'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
   'last_ball_window', 'last_ball_window_arrows', 'move_info_window',
   'substitute_front', 'substitute_back', 'ability_pop_up', 'ball_status_bar',
+  ...['rain', 'heavy_rain', 'sun', 'harsh_sun', 'sandstorm', 'hail', 'snow', 'fog', 'strong_winds'].map((w) => `weather_${w}`),
   ...GIMMICK_IMAGES,
   'indicator_mega', 'indicator_alpha', 'indicator_omega', 'indicator_dynamax',
   ...['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy', 'stellar'].map((t) => `indicator_tera_${t}`),

@@ -104,6 +104,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     if (atkAb === 'mega_launcher' && traits.includes('pulseMove')) mods.push(1.5);
     if (atkAb === 'sharpness' && traits.includes('slicingMove')) mods.push(1.5);
     if (atkAb === 'punk_rock' && move.flags.sound) mods.push(5325 / 4096);
+    if (atkAb === 'fire_mane' && move.type === 'fire') mods.push(1.5);
     if (atkAb === 'steelworker' && move.type === 'steel') mods.push(1.5);
     if ((atkAb === 'steely_spirit' || ac.attackerAlly === 'steely_spirit') && move.type === 'steel') mods.push(1.5);
     if (atkAb === 'water_bubble' && move.type === 'water') mods.push(2);
@@ -204,6 +205,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     if (atkAb === 'neuroforce' && effectiveness > 1) finals.push(1.25);
     if ((defAb === 'multiscale' || defAb === 'shadow_shield') && defender.pokemon.currentHp === defender.pokemon.stats.hp) finals.push(0.5);
     if ((defAb === 'filter' || defAb === 'solid_rock' || defAb === 'prism_armor') && effectiveness > 1) finals.push(0.75);
+    if (defAb === 'aura_guard' && ac.contact) finals.push(0.5);
     if (defAb === 'fluffy' && ac.contact && move.type !== 'fire') finals.push(0.5);
     if (defAb === 'fluffy' && move.type === 'fire' && !ac.contact) finals.push(2);
     if (defAb === 'ice_scales' && !physical) finals.push(0.5);

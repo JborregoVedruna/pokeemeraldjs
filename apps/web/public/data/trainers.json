@@ -28839,7 +28839,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_trainer",
+    "multiHalfParty": true
   },
   {
     "id": "TRAINER_NANCY",
@@ -30717,7 +30718,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_female",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_trainer",
+    "multiHalfParty": true
   },
   {
     "id": "TRAINER_PATRICIA",

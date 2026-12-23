@@ -1,3 +1,5 @@
+import { NEUTRAL_STAGES, type BattleStat } from '../../../pokemon/Stats';
+import { refKey } from './BattleDraft';
 import type { BattlerRef } from '../../../battle/BattleTypes';
 import type { Move } from '../../../pokemon/Move';
 import type { PokemonType } from '../../../pokemon/PokemonType';
@@ -143,8 +145,15 @@ export class AiScoring {
       case 'charge':
         if (!mind.any(me, (m) => m.type === 'electric')) score -= 10;
         break;
+      case 'psych_up': {
+        // Copiar los cambios del rival solo si, sumando los que importan, se sale ganando.
+        const gain = (Object.keys(NEUTRAL_STAGES) as BattleStat[])
+          .filter((st) => (st !== 'attack' || mind.hasCategory(me, 'physical')) && (st !== 'spAttack' || mind.hasCategory(me, 'special')))
+          .reduce((sum, st) => sum + mind.stage(foe, st) - mind.stage(me, st), 0);
+        if (gain < 0) score -= 10;
+        break;
+      }
       case 'haze':
-      case 'psych_up':
         // No perder lo que se ha subido ni regalarle lo que se le ha bajado.
         if ([me, ...(mind.ally ? [mind.ally] : [])].some((r) => mind.positiveStages(r) > 0)) score -= 10;
         if (mind.foes.some((r) => Object.values(view.battler(r)?.stages ?? {}).some((n) => n < 0))) score -= 10;
@@ -246,7 +255,6 @@ export class AiScoring {
       case 'synthesis':
       case 'rest':
       case 'restore_hp':
-      case 'softboiled':
       case 'roost': {
         if (hp >= 90 && mon.currentHp < mon.stats.hp) score -= 9;
         const dim = ['rain', 'heavy_rain', 'sandstorm', 'hail', 'snow', 'fog'].includes(view.weather.weather);
@@ -571,6 +579,7 @@ export class AiScoring {
     let score = 0;
     if (partner && partner.move.id === move.id && move.category === 'status' && move.target !== 'user' && (move.target !== 'selected' || partner.target.slot === foe.slot)) score -= 10;
     if (partner?.move.effect.kind === 'helping_hand' && move.category === 'status') score -= 7;
+    if (this.redundantTarget(move, foe, ally)) score -= 1;
     switch (move.effect.kind) {
       case 'round':
       case 'fusion_combo':
@@ -593,6 +602,22 @@ export class AiScoring {
   }
 
   /** Los que también le dan al compañero (Terremoto, Explosión, Surf). */
+  /**
+   * AI_DOUBLE_TARGET_COORDINATION: el compañero ya ha elegido un golpe que debilita seguro a ese rival; mejor repartirse.
+   * No cuenta si puede fallar, si el rival puede aguantarlo, si el compañero no va a poder atacar o si un rival más rápido
+   * puede tumbar antes a uno de los dos.
+   */
+  private redundantTarget(move: Move, foe: BattlerRef, ally: BattlerRef): boolean {
+    const { mind } = this;
+    const plan = mind.partner;
+    if (!plan || mind.foes.length < 2 || move.category === 'status' || move.target !== 'selected') return false;
+    if (plan.move.category === 'status' || plan.move.target !== 'selected' || refKey(plan.target) !== refKey(foe)) return false;
+    if (mind.damage(ally, foe, plan.move, 'min') < mind.mon(foe).currentHp || mind.view.num(foe, 'substitute') > 0 || mind.endures(ally, foe, plan.move)) return false;
+    if (!mind.has('risky') && mind.accuracy(ally, foe, plan.move) < 75) return false;
+    if (mind.incapacitated(ally) || ['semi_invulnerable', 'two_turns_attack', 'solar_beam', 'future_sight', 'focus_punch'].includes(plan.move.effect.kind)) return false;
+    return !mind.foes.some((f) => mind.moves(f).some((m) => mind.faster(f, ally, m) && (mind.kills(f, ally, m) || (refKey(f) === refKey(foe) && mind.kills(f, mind.me, m)))));
+  }
+
   private friendlyFire(move: Move, ally: BattlerRef): number {
     const { mind } = this;
     const me = mind.me;

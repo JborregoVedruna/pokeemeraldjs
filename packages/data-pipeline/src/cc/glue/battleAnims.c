@@ -413,6 +413,9 @@ void HostLaunch(u32 animType, u32 animId, u32 attacker, u32 target, u32 effect, 
     gAnimMoveDmg = damage;
     gAnimMovePower = power;
     gAnimFriendship = friendship;
+    /* Maldición mira el tipo del que la usa (jumpifuseroftype); el motor ya lo dice con el turno: 0, Fantasma. */
+    gBattleMons[attacker].types[0] = gBattleMons[attacker].types[1] = gBattleMons[attacker].types[2]
+        = (animType == ANIM_TYPE_MOVE && animId == MOVE_CURSE && turn == 0) ? TYPE_GHOST : TYPE_NORMAL;
     if (animType == ANIM_TYPE_MOVE)
         gCurrentMove = animId;
     LaunchBattleAnimation(animType, animId);

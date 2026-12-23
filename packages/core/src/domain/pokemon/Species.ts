@@ -28,6 +28,8 @@ export type EvolutionMethod =
   | { readonly kind: 'item'; readonly itemId: string }
   | { readonly kind: 'trade' }
   | { readonly kind: 'battle_end' }
+  /** EVO_LEVEL_BATTLE_ONLY: al subir de nivel en un combate, no con Caramelos Raros (Tandemaus). */
+  | { readonly kind: 'battle_level'; readonly level: number }
   | { readonly kind: 'split'; readonly from: SpeciesId }
   | { readonly kind: 'other'; readonly raw: string };
 
@@ -47,6 +49,22 @@ export type EvolutionCondition =
   | { readonly kind: 'in_map'; readonly mapId: string }
   | { readonly kind: 'species_in_party'; readonly speciesId: string }
   | { readonly kind: 'bag_item_count'; readonly itemId: string; readonly count: number }
+  /** Alguno del equipo es de ese tipo (Pancham). */
+  | { readonly kind: 'type_in_party'; readonly type: string }
+  /** El tiempo del mapa: 'rain' o 'fog' (Sliggoo). */
+  | { readonly kind: 'map_weather'; readonly weather: string }
+  /** Toxel: naturalezas movidas (forma Agudo) o tranquilas (forma Grave). */
+  | { readonly kind: 'nature'; readonly mood: 'amped' | 'low_key' }
+  /** Le faltan al menos esos PS (Yamask de Galar). */
+  | { readonly kind: 'missing_hp'; readonly value: number }
+  /** Críticos en un mismo combate (Farfetch'd de Galar). */
+  | { readonly kind: 'critical_hits'; readonly count: number }
+  /** Lo que lleva la cuenta del Pokémon (evolutionTracker): PS perdidos por retroceso (Basculin). */
+  | { readonly kind: 'recoil_damage'; readonly value: number }
+  /** … veces que ha usado un movimiento (Primeape, Stantler). */
+  | { readonly kind: 'used_move'; readonly moveId: string; readonly count: number }
+  /** … rivales de una especie con un objeto que ha debilitado (Bisharp). */
+  | { readonly kind: 'defeat_with_item'; readonly speciesId: string; readonly itemId: string; readonly count: number }
   | { readonly kind: 'other'; readonly raw: string };
 
 export interface Evolution {

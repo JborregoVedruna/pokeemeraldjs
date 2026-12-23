@@ -4,8 +4,11 @@ import type { Move, MoveEffect } from '../../../pokemon/Move';
 import { PRIMAL_WEATHER_BLOCK } from './Abilities';
 import { opponentOf, refKey, type BattleDraft } from './BattleDraft';
 import { applyWeatherForms } from './FormRules';
+import type { MajorStatusKind } from '../../../pokemon/StatusCondition';
+import { statusFromEffect } from './StatusRules';
 import type { BattleCatalog } from './BattleCatalog';
 import type { MoveExecutor } from './MoveExecutor';
+import { activeGimmick } from './Gimmicks';
 import { STRUGGLE } from './BattleCatalog';
 import type { RandomSource } from '../../RandomSource';
 
@@ -63,9 +66,18 @@ export class FieldEffects {
     const foes = draft.activeRefs(foeSide).filter(alive);
     const allies = draft.activeRefs(userRef.side).filter(alive);
     const pairOf = (r: BattlerRef) => ({ atk: e.nameOf(draft, userRef), atkSide: userRef.side, def: e.nameOf(draft, r), defSide: r.side, eff: e.nameOf(draft, r), effSide: r.side, scr: e.nameOf(draft, r), scrSide: r.side });
-    const status = (r: BattlerRef, kind: 'poison' | 'paralysis' | 'sleep'): void => {
+    const status = (r: BattlerRef, kind: MajorStatusKind): void => {
       if (draft.conditions[r.side].safeguardTurns === 0) e.tryStatus(draft, r, kind, STRUGGLE, false);
     };
+    // .onSide: pasa a todo el lado del objetivo (o del usuario con .self); la probabilidad se tira una sola vez.
+    if (effect.params?.['onSide'] === true) {
+      const refs = effect.params['self'] === true ? allies : foes;
+      const lucky = effect.chance === null || effect.chance >= 100 || this.random.nextInt(100) < effect.chance;
+      const each = this.sideEffect(draft, userRef, effect, status);
+      if (!each) return false;
+      if (lucky) for (const r of refs) each(r);
+      return true;
+    }
     switch (effect.kind) {
       case 'vine_lash':
       case 'wildfire':
@@ -76,55 +88,8 @@ export class FieldEffects {
         draft.setField(`nonTypes:${foeSide}:type`, move.type);
         draft.message(NON_TYPES[move.type]?.[0] ?? 'STRINGID_TEAMTRAPPEDWITHVINES', { eff: '', effSide: foeSide });
         return true;
-      case 'paralyze_side':
-        for (const r of foes) status(r, 'paralysis');
-        return true;
-      case 'poison_side':
-        for (const r of foes) status(r, 'poison');
-        return true;
-      case 'poison_paralyze_side':
-        for (const r of foes) status(r, this.random.nextInt(2) === 0 ? 'poison' : 'paralysis');
-        return true;
-      case 'effect_spore_side':
-        for (const r of foes) status(r, (['poison', 'paralysis', 'sleep'] as const)[this.random.nextInt(3)]!);
-        return true;
-      case 'confuse_pay_day_side':
-        // G-Maxifortuna: 100 × nivel en los combates de entrenador del jugador.
-        if (draft.kind === 'trainer' && userRef.side === 'player') {
-          draft.payDay += 100 * (draft.pokemon(userRef)?.level ?? 1);
-          draft.message('STRINGID_COINSSCATTERED', {});
-        }
-        for (const r of foes) e.confuse(draft, userRef, r, false);
-        return true;
-      case 'confuse_side':
-        for (const r of foes) e.confuse(draft, userRef, r, false);
-        return true;
-      case 'infatuate_side': {
-        const user = draft.pokemon(userRef);
-        for (const r of foes) {
-          const mon = draft.pokemon(r)!;
-          if (!user || user.gender === 'genderless' || mon.gender === 'genderless' || user.gender === mon.gender || draft.vol(r, 'infatuatedWith') !== undefined || e.abilityOf(draft, r) === 'oblivious') continue;
-          draft.setVol(r, 'infatuatedWith', refKey(userRef));
-          draft.message('STRINGID_PKMNFELLINLOVE', pairOf(r));
-        }
-        return true;
-      }
-      case 'torment_side':
-        for (const r of foes) {
-          if (draft.num(r, 'torment') > 0 || draft.field[`gimmick:${r.side}:${draft.battler(r)!.pokemonUid}`] === 'dynamax') continue;
-          draft.setVol(r, 'torment', 1);
-          draft.message('STRINGID_PKMNSUBJECTEDTOTORMENT', pairOf(r));
-        }
-        return true;
-      case 'prevent_escape_side':
-        for (const r of foes) {
-          if (draft.vol(r, 'trappedBy') !== undefined) continue;
-          draft.setVol(r, 'trappedBy', refKey(userRef));
-          draft.message('STRINGID_TARGETCANTESCAPENOW', pairOf(r));
-        }
-        return true;
       case 'fire_spin_side':
-      case 'sandblast_side': {
+      case 'sand_tomb_side': {
         const wrap = this.catalog.moves.get(effect.kind === 'fire_spin_side' ? 'fire_spin' : 'sand_tomb');
         const claw = e.items.info(draft.pokemon(userRef))?.effect === 'grip_claw';
         for (const r of foes) {
@@ -136,12 +101,6 @@ export class FieldEffects {
         }
         return true;
       }
-      case 'crit_plus_side':
-        for (const r of allies) {
-          draft.setVol(r, 'bonusCrit', Math.min(3, draft.num(r, 'bonusCrit') + 1));
-          draft.message('STRINGID_PKMNGETTINGPUMPED', pairOf(r));
-        }
-        return true;
       case 'aurora_veil': {
         const c = draft.conditions[userRef.side];
         if ((c.auroraVeilTurns ?? 0) > 0) return true;
@@ -149,26 +108,6 @@ export class FieldEffects {
         draft.message('STRINGID_PKMNAURORAVEIL', { atk: e.nameOf(draft, userRef), atkSide: userRef.side });
         return true;
       }
-      case 'recycle_berries':
-        if (this.random.nextInt(100) >= 50) return true;
-        for (const r of allies) {
-          const mon = draft.pokemon(r)!;
-          const key = `consumed:${r.side}:${mon.uid}`;
-          const id = draft.field[key];
-          if (mon.heldItemId || typeof id !== 'string' || !e.items.isBerryItem(id)) continue;
-          draft.updatePokemon(r.side, mon.uid, { heldItemId: id });
-          draft.setField(key, undefined);
-          draft.message('STRINGID_XFOUNDONEY', { ...pairOf(r), atk: e.nameOf(draft, r), atkSide: r.side, item: this.catalog.items.get(id)?.name ?? '' });
-        }
-        return true;
-      case 'heal_team':
-        for (const r of allies) {
-          const mon = draft.pokemon(r)!;
-          if (mon.currentHp >= mon.stats.hp) continue;
-          e.heal(draft, r, e.fraction(draft, r, mon.stats.hp / 6));
-          draft.message('STRINGID_PKMNREGAINEDHEALTH', pairOf(r));
-        }
-        return true;
       case 'aromatherapy':
         for (const r of allies) {
           const was = draft.pokemon(r)!.status.kind;
@@ -193,11 +132,6 @@ export class FieldEffects {
         draft.message('STRINGID_GRAVITYINTENSIFIED', {});
         for (const r of draft.activeRefs()) draft.setVol(r, 'magnetRise', undefined);
         return true;
-      case 'yawn_foe':
-        if (!alive(targetRef) || draft.pokemon(targetRef)!.status.kind !== 'none' || draft.num(targetRef, 'yawn') > 0 || this.random.nextInt(100) >= 50) return true;
-        draft.setVol(targetRef, 'yawn', 2);
-        draft.message('STRINGID_PKMNWASMADEDROWSY', pairOf(targetRef));
-        return true;
       case 'defog': {
         const c = draft.conditions[foeSide];
         draft.conditions[foeSide] = { ...c, reflectTurns: 0, lightScreenTurns: 0, auroraVeilTurns: 0 };
@@ -217,6 +151,69 @@ export class FieldEffects {
         return true;
       default:
         return false;
+    }
+  }
+
+  /** Lo que hace un efecto de todo el lado a cada uno (null si no es de los de aquí: los de estadísticas siguen su camino). */
+  private sideEffect(draft: BattleDraft, userRef: BattlerRef, effect: MoveEffect, status: (r: BattlerRef, kind: MajorStatusKind) => void): ((r: BattlerRef) => void) | null {
+    const e = this.exec;
+    const texts = (r: BattlerRef) => ({ atk: e.nameOf(draft, userRef), atkSide: userRef.side, def: e.nameOf(draft, r), defSide: r.side, eff: e.nameOf(draft, r), effSide: r.side, scr: e.nameOf(draft, r), scrSide: r.side });
+    const major = statusFromEffect(effect.kind);
+    if (major) return (r) => status(r, major);
+    switch (effect.kind) {
+      case 'random_from_list':
+        return (r) => {
+          const kind = e.randomStatus(effect);
+          if (kind) status(r, kind);
+        };
+      case 'confusion':
+        return (r) => void e.confuse(draft, userRef, r, false);
+      case 'attract':
+        return (r) => {
+          const user = draft.pokemon(userRef);
+          const mon = draft.pokemon(r)!;
+          if (!user || user.gender === 'genderless' || mon.gender === 'genderless' || user.gender === mon.gender || draft.vol(r, 'infatuatedWith') !== undefined || e.abilityOf(draft, r) === 'oblivious') return;
+          if (e.abilities.aromaVeil(draft, r)) return;
+          draft.setVol(r, 'infatuatedWith', refKey(userRef));
+          draft.message('STRINGID_PKMNFELLINLOVE', texts(r));
+        };
+      case 'torment':
+        return (r) => {
+          if (draft.num(r, 'torment') > 0 || activeGimmick(draft, r) === 'dynamax' || e.abilities.aromaVeil(draft, r)) return;
+          draft.setVol(r, 'torment', 1);
+          draft.message('STRINGID_PKMNSUBJECTEDTOTORMENT', texts(r));
+        };
+      case 'prevent_escape':
+        return (r) => {
+          if (draft.vol(r, 'trappedBy') !== undefined) return;
+          draft.setVol(r, 'trappedBy', refKey(userRef));
+          draft.message('STRINGID_TARGETCANTESCAPENOW', texts(r));
+        };
+      case 'crit_plus':
+        return (r) => {
+          draft.setVol(r, 'bonusCrit', Math.min(3, draft.num(r, 'bonusCrit') + 1));
+          draft.message('STRINGID_PKMNGETTINGPUMPED', texts(r));
+        };
+      case 'recycle':
+        // G-Maxirreserva: cada uno recupera el último objeto que gastó.
+        return (r) => {
+          const mon = draft.pokemon(r)!;
+          const key = `consumed:${r.side}:${mon.uid}`;
+          const id = draft.field[key];
+          if (mon.heldItemId || typeof id !== 'string') return;
+          draft.updatePokemon(r.side, mon.uid, { heldItemId: id });
+          draft.setField(key, undefined);
+          draft.message('STRINGID_XFOUNDONEY', { ...texts(r), atk: e.nameOf(draft, r), atkSide: r.side, item: this.catalog.items.get(id)?.name ?? '' });
+        };
+      case 'restore_hp_dynamax':
+        return (r) => {
+          const mon = draft.pokemon(r)!;
+          if (mon.currentHp >= mon.stats.hp) return;
+          e.heal(draft, r, Math.floor(mon.stats.hp / Number(effect.params?.['argument.maxHpFraction'] ?? 6)));
+          draft.message('STRINGID_PKMNREGAINEDHEALTH', texts(r));
+        };
+      default:
+        return null;
     }
   }
 

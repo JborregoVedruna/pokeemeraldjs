@@ -83,13 +83,6 @@
       "kind": "script",
       "commands": [
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_TEXT_COLOR",
-            "VAR_PREV_TEXT_COLOR"
-          ]
-        },
-        {
           "op": "return",
           "args": []
         }
@@ -6830,15 +6823,8 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE",
-            3
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_SAFARI_ZONE_STATE",
-            1
+            "VAR_SAFARI_WARP_STATE",
+            4
           ]
         },
         {
@@ -6850,17 +6836,8 @@
         {
           "op": "setwarp",
           "args": [
-            "FuchsiaCity_SafariZone_Entrance_Frlg",
-            4,
-            1
-          ]
-        },
-        {
-          "op": "setwarp",
-          "args": [
             "Route121_SafariZoneEntrance",
-            2,
-            5
+            0
           ]
         },
         {
@@ -6901,6 +6878,13 @@
           "args": []
         },
         {
+          "op": "setvar",
+          "args": [
+            "VAR_SAFARI_WARP_STATE",
+            3
+          ]
+        },
+        {
           "op": "goto",
           "args": [
             "SafariZone_EventScript_Exit"
@@ -6912,20 +6896,6 @@
       "kind": "script",
       "commands": [
         {
-          "op": "setvar",
-          "args": [
-            "VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_SAFARI_ZONE_STATE",
-            1
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "ExitSafariMode"
@@ -6934,17 +6904,8 @@
         {
           "op": "warp",
           "args": [
-            "FuchsiaCity_SafariZone_Entrance_Frlg",
-            4,
-            1
-          ]
-        },
-        {
-          "op": "warp",
-          "args": [
             "Route121_SafariZoneEntrance",
-            2,
-            5
+            0
           ]
         },
         {
@@ -6997,6 +6958,13 @@
       "kind": "script",
       "commands": [
         {
+          "op": "setvar",
+          "args": [
+            "VAR_SAFARI_WARP_STATE",
+            5
+          ]
+        },
+        {
           "op": "goto",
           "args": [
             "SafariZone_EventScript_Exit"
@@ -7038,6 +7006,13 @@
         {
           "op": "releaseall",
           "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_SAFARI_WARP_STATE",
+            2
+          ]
         },
         {
           "op": "goto",
@@ -9506,6 +9481,99 @@
           ]
         },
         {
+          "op": "callnative",
+          "args": [
+            "rockSmashRNG"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "EventScript_RockSmashWildEncounter"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            2,
+            "EventScript_RockSmashItem"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_EndSmash"
+          ]
+        }
+      ]
+    },
+    "EventScript_EndSmash": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_RockSmashItem": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "callnative",
+          "args": [
+            "Scrcmd_rockSmashGenerateItem"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8005",
+            0,
+            "EventScript_EndSmash"
+          ]
+        },
+        {
+          "op": "checkitemspace",
+          "args": [
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "EventScript_EndSmash"
+          ]
+        },
+        {
+          "op": "giveitem",
+          "args": [
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_RockSmashWildEncounter": {
+      "kind": "script",
+      "commands": [
+        {
           "op": "special",
           "args": [
             "RockSmashWildEncounter"
@@ -9523,19 +9591,6 @@
           "op": "waitstate",
           "args": []
         },
-        {
-          "op": "releaseall",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "EventScript_EndSmash": {
-      "kind": "script",
-      "commands": [
         {
           "op": "releaseall",
           "args": []
@@ -31947,7 +32002,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "BattleFrontier_Lounge6_EventScript_DeclineTrade"
           ]
         },
@@ -32201,7 +32256,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "BattleFrontier_Lounge5_EventScript_NatureGirlNoneShown"
           ]
         },
@@ -33955,7 +34010,7 @@
           "op": "goto_if_ne",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "BattleFrontier_Lounge1_EventScript_ShowMonToBreeder"
           ]
         },
@@ -33963,7 +34018,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "BattleFrontier_Lounge1_EventScript_CancelMonSelect"
           ]
         },
@@ -82241,19 +82296,6 @@
           "args": []
         },
         {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            5
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallBattleDomeFunction"
-          ]
-        },
-        {
           "op": "call",
           "args": [
             "BattleFrontier_BattleDomeBattleRoom_EventScript_DoDomeBattle"
@@ -111464,7 +111506,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "PacifidlogTown_House3_EventScript_DeclineTrade"
           ]
         },
@@ -115083,9 +115125,16 @@
           ]
         },
         {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
           "op": "special",
           "args": [
-            "ChooseHalfPartyForBattle"
+            "ChoosePartyForBattle"
           ]
         },
         {
@@ -115755,7 +115804,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "SootopolisCity_LotadAndSeedotHouse_EventScript_CancelShowSeedot"
           ]
         },
@@ -115986,7 +116035,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "SootopolisCity_LotadAndSeedotHouse_EventScript_CancelShowLotad"
           ]
         },
@@ -119685,17 +119734,10 @@
           ]
         },
         {
-          "op": "goto_if_eq",
+          "op": "goto_if_between",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
             3,
-            "SootopolisCity_EventScript_StevenHelpedWallace"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
             4,
             "SootopolisCity_EventScript_StevenHelpedWallace"
           ]
@@ -120400,18 +120442,11 @@
           ]
         },
         {
-          "op": "goto_if_ge",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
-            6,
-            "SootopolisCity_EventScript_Boy1Normal"
-          ]
-        },
-        {
-          "op": "goto_if_le",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            1,
+            2,
+            5,
             "SootopolisCity_EventScript_Boy1Normal"
           ]
         },
@@ -120554,18 +120589,11 @@
           ]
         },
         {
-          "op": "goto_if_ge",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
-            6,
-            "SootopolisCity_EventScript_NinjaBoyNormal"
-          ]
-        },
-        {
-          "op": "goto_if_le",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            1,
+            2,
+            5,
             "SootopolisCity_EventScript_NinjaBoyNormal"
           ]
         },
@@ -120667,18 +120695,11 @@
           "args": []
         },
         {
-          "op": "goto_if_le",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
-            1,
-            "SootopolisCity_EventScript_KiriGiveBerry"
-          ]
-        },
-        {
-          "op": "goto_if_ge",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            6,
+            2,
+            5,
             "SootopolisCity_EventScript_KiriGiveBerry"
           ]
         },
@@ -123431,57 +123452,19 @@
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
             1,
-            "SootopolisCity_EventScript_SetBattleSpectators"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            2,
-            "SootopolisCity_EventScript_SetBattleSpectators"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            3,
-            "SootopolisCity_EventScript_SetBattleSpectators"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            4,
-            "SootopolisCity_EventScript_SetBattleSpectators"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
             5,
             "SootopolisCity_EventScript_SetBattleSpectators"
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
             2,
-            "SootopolisCity_EventScript_CheckSetEnterCaveOfOriginObjPos"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
             3,
             "SootopolisCity_EventScript_CheckSetEnterCaveOfOriginObjPos"
           ]
@@ -123817,49 +123800,19 @@
       "kind": "script",
       "commands": [
         {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            0,
-            "SootopolisCity_EventScript_SetNormalLayout"
-          ]
-        },
-        {
-          "op": "goto_if_ge",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            6,
-            "SootopolisCity_EventScript_SetNormalLayout"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
             1,
-            "SootopolisCity_EventScript_SetLegendariesLayout"
+            5,
+            "SootopolisCity_EventScript_SetNormalLayout"
           ]
         },
         {
-          "op": "goto_if_eq",
+          "op": "goto_if_between",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
-            2,
-            "SootopolisCity_EventScript_SetLegendariesLayout"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            3,
-            "SootopolisCity_EventScript_SetLegendariesLayout"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
+            1,
             4,
             "SootopolisCity_EventScript_SetLegendariesLayout"
           ]
@@ -123906,18 +123859,11 @@
       "kind": "script",
       "commands": [
         {
-          "op": "goto_if_eq",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
-            0,
-            "SootopolisCity_EventScript_SetNormalWeather"
-          ]
-        },
-        {
-          "op": "goto_if_ge",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            6,
+            1,
+            5,
             "SootopolisCity_EventScript_SetNormalWeather"
           ]
         },
@@ -127404,7 +127350,7 @@
           "op": "setvar",
           "args": [
             "VAR_0x8004",
-            254
+            255
           ]
         },
         {
@@ -128261,9 +128207,16 @@
           ]
         },
         {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            3
+          ]
+        },
+        {
           "op": "special",
           "args": [
-            "ChooseHalfPartyForBattle"
+            "ChoosePartyForBattle"
           ]
         },
         {
@@ -147595,7 +147548,7 @@
           "args": [
             "VAR_TEMP_4",
             1,
-            "ContestHall_EventScript_Audience4MemberAlreadyEmoted"
+            "ContestHall_EventScript_AudienceMember4AlreadyEmoted"
           ]
         },
         {
@@ -147637,7 +147590,7 @@
         }
       ]
     },
-    "ContestHall_EventScript_Audience4MemberAlreadyEmoted": {
+    "ContestHall_EventScript_AudienceMember4AlreadyEmoted": {
       "kind": "script",
       "commands": [
         {
@@ -152511,7 +152464,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_SAFARI_ZONE_STATE",
+            "VAR_SAFARI_WARP_STATE",
             1
           ]
         },
@@ -152520,6 +152473,17 @@
           "args": [
             "ExitSafariMode"
           ]
+        },
+        {
+          "op": "warp",
+          "args": [
+            "Route121_SafariZoneEntrance",
+            0
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
         },
         {
           "op": "warpdoor",
@@ -152689,7 +152653,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_SAFARI_ZONE_STATE",
+            "VAR_SAFARI_WARP_STATE",
             0
           ]
         },
@@ -152722,8 +152686,8 @@
         {
           "op": "call_if_eq",
           "args": [
-            "VAR_SAFARI_ZONE_STATE",
-            2,
+            "VAR_SAFARI_WARP_STATE",
+            1,
             "SafariZone_South_EventScript_SetExitAttendantAside"
           ]
         },
@@ -159816,7 +159780,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "LilycoveCity_MoveDeletersHouse_EventScript_ComeAgain"
           ]
         },
@@ -164983,18 +164947,11 @@
           ]
         },
         {
-          "op": "goto_if_eq",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_SOOTOPOLIS_CITY_STATE",
-            0,
-            "LilycoveCity_DepartmentStore_5F_EventScript_WomanNormal"
-          ]
-        },
-        {
-          "op": "goto_if_ge",
-          "args": [
-            "VAR_SOOTOPOLIS_CITY_STATE",
-            4,
+            1,
+            3,
             "LilycoveCity_DepartmentStore_5F_EventScript_WomanNormal"
           ]
         },
@@ -173452,7 +173409,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "LilycoveCity_ContestLobby_EventScript_CancelLinkContest"
           ]
         },
@@ -175809,7 +175766,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "LilycoveCity_ContestLobby_EventScript_CancelEnterContest"
           ]
         },
@@ -183646,7 +183603,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "FortreeCity_House1_EventScript_DeclineTrade"
           ]
         },
@@ -187184,16 +187141,16 @@
           ]
         },
         {
-          "op": "special",
+          "op": "setvar",
           "args": [
-            "EnterSafariMode"
+            "VAR_SAFARI_WARP_STATE",
+            1
           ]
         },
         {
-          "op": "setvar",
+          "op": "special",
           "args": [
-            "VAR_SAFARI_ZONE_STATE",
-            2
+            "EnterSafariMode"
           ]
         },
         {
@@ -187485,7 +187442,7 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_SAFARI_ZONE_STATE",
+            "VAR_SAFARI_WARP_STATE",
             0
           ]
         },
@@ -191053,41 +191010,10 @@
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_0x8009",
             1,
-            "Route120_EventScript_RemoveKecleon"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_0x8009",
-            2,
-            "Route120_EventScript_RemoveKecleon"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_0x8009",
-            3,
-            "Route120_EventScript_RemoveKecleon"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_0x8009",
-            4,
-            "Route120_EventScript_RemoveKecleon"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_0x8009",
             5,
             "Route120_EventScript_RemoveKecleon"
           ]
@@ -206294,7 +206220,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "FallarborTown_MoveRelearnersHouse_EventScript_ComeBackWithHeartScale"
           ]
         },
@@ -212345,17 +212271,10 @@
           ]
         },
         {
-          "op": "goto_if_lt",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_TEMP_0",
             19,
-            "Route113_EventScript_DontSetAshWeather"
-          ]
-        },
-        {
-          "op": "goto_if_gt",
-          "args": [
-            "VAR_TEMP_0",
             84,
             "Route113_EventScript_DontSetAshWeather"
           ]
@@ -217031,17 +216950,10 @@
           ]
         },
         {
-          "op": "goto_if_lt",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_TEMP_1",
             34,
-            "Route111_EventScript_EndCheckSetSandstorm"
-          ]
-        },
-        {
-          "op": "goto_if_gt",
-          "args": [
-            "VAR_TEMP_1",
             107,
             "Route111_EventScript_EndCheckSetSandstorm"
           ]
@@ -217055,18 +216967,11 @@
           ]
         },
         {
-          "op": "goto_if_gt",
-          "args": [
-            "VAR_TEMP_0",
-            2000,
-            "Route111_EventScript_EndCheckSetSandstorm"
-          ]
-        },
-        {
-          "op": "goto_if_lt",
+          "op": "goto_if_notbetween",
           "args": [
             "VAR_TEMP_0",
             8,
+            2000,
             "Route111_EventScript_EndCheckSetSandstorm"
           ]
         },
@@ -231685,7 +231590,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "Route117_PokemonDayCare_EventScript_ComeAgain"
           ]
         },
@@ -256842,7 +256747,7 @@
           "op": "goto_if_ne",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "SlateportCity_NameRatersHouse_EventScript_RateMonNickname"
           ]
         },
@@ -256850,7 +256755,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "SlateportCity_NameRatersHouse_EventScript_DeclineNameRate"
           ]
         },
@@ -257448,17 +257353,10 @@
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_0x8008",
             2,
-            "SlateportCity_Harbor_EventScript_SternApproachPlayer"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_0x8008",
             3,
             "SlateportCity_Harbor_EventScript_SternApproachPlayer"
           ]
@@ -275253,6 +275151,13 @@
           ]
         },
         {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8006",
+            "VAR_RESULT"
+          ]
+        },
+        {
           "op": "bufferpartymonnick",
           "args": [
             "STR_VAR_1",
@@ -275493,17 +275398,10 @@
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_TEMP_1",
             2,
-            "RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_TEMP_1",
             3,
             "RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer"
           ]
@@ -275575,17 +275473,10 @@
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_TEMP_1",
             2,
-            "RusturfTunnel_EventScript_WandaAndBoyfriendExit"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_TEMP_1",
             3,
             "RusturfTunnel_EventScript_WandaAndBoyfriendExit"
           ]
@@ -279743,7 +279634,7 @@
           "op": "goto_if_eq",
           "args": [
             "VAR_0x8004",
-            255,
+            6,
             "RustboroCity_House1_EventScript_DeclineTrade"
           ]
         },
@@ -303906,65 +303797,37 @@
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_BIRCH_STATE",
             0,
-            "ProfBirch_EventScript_MoveToLab"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_BIRCH_STATE",
             1,
             "ProfBirch_EventScript_MoveToLab"
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_BIRCH_STATE",
             2,
-            "ProfBirch_EventScript_MoveToRoute101"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_BIRCH_STATE",
             3,
             "ProfBirch_EventScript_MoveToRoute101"
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_BIRCH_STATE",
             4,
-            "ProfBirch_EventScript_MoveToRoute103"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_BIRCH_STATE",
             5,
             "ProfBirch_EventScript_MoveToRoute103"
           ]
         },
         {
-          "op": "call_if_eq",
+          "op": "call_if_between",
           "args": [
             "VAR_BIRCH_STATE",
             6,
-            "ProfBirch_EventScript_MoveToLab"
-          ]
-        },
-        {
-          "op": "call_if_eq",
-          "args": [
-            "VAR_BIRCH_STATE",
             7,
             "ProfBirch_EventScript_MoveToLab"
           ]
@@ -323201,8 +323064,33 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_SAFARI_ZONE_STATE",
+          "variable": "VAR_SAFARI_WARP_STATE",
           "value": 1,
+          "script": "Route121_SafariZoneEntrance_EventScript_ExitSafariZone"
+        },
+        {
+          "variable": "VAR_SAFARI_WARP_STATE",
+          "value": 2,
+          "script": "Route121_SafariZoneEntrance_EventScript_ExitSafariZone"
+        },
+        {
+          "variable": "VAR_SAFARI_WARP_STATE",
+          "value": 3,
+          "script": "Route121_SafariZoneEntrance_EventScript_ExitSafariZone"
+        },
+        {
+          "variable": "VAR_SAFARI_WARP_STATE",
+          "value": 4,
+          "script": "Route121_SafariZoneEntrance_EventScript_ExitSafariZone"
+        },
+        {
+          "variable": "VAR_SAFARI_WARP_STATE",
+          "value": 5,
+          "script": "Route121_SafariZoneEntrance_EventScript_ExitSafariZone"
+        },
+        {
+          "variable": "VAR_SAFARI_WARP_STATE",
+          "value": 6,
           "script": "Route121_SafariZoneEntrance_EventScript_ExitSafariZone"
         }
       ],
@@ -323776,8 +323664,8 @@
       "onResume": null,
       "onFrame": [
         {
-          "variable": "VAR_SAFARI_ZONE_STATE",
-          "value": 2,
+          "variable": "VAR_SAFARI_WARP_STATE",
+          "value": 1,
           "script": "SafariZone_South_EventScript_EnterSafariZone"
         }
       ],

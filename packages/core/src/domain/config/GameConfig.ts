@@ -402,8 +402,12 @@ export interface GameConfig {
     readonly balls: number;
     readonly steps: number;
     readonly ball: string;
+    /** Multiplicador de captura de la zona, en tanto por ciento. */
+    readonly catchMultiplier?: number;
     readonly scripts: { readonly timesUp: string; readonly retire: string; readonly outOfBalls: string; readonly outOfBallsMidBattle: string };
   };
+  /** Cmd_pickup: lo que recoge Recogida al ganar (tanto por ciento por tramos de diez niveles) y lo de Recogemiel. */
+  readonly pickup?: { readonly items: readonly { readonly item: string; readonly percent: readonly number[] }[]; readonly honey: string };
   /** La dama de Lilycove (lilycove_lady.c): gráfico por tipo, umbral de regalos, favores y preguntas. */
   readonly lilycoveLady?: {
     readonly gfx: readonly number[];

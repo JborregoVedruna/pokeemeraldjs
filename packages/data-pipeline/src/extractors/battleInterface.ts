@@ -11,6 +11,12 @@ const UI = 'graphics/battle_interface';
 /** sTeraIndicatorDataPtrs: un indicador por tipo. */
 const TERA_TYPES = ['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy', 'stellar'] as const;
 
+/** Los dibujos del indicador del clima y el clima del motor al que corresponden. */
+const WEATHER_INDICATORS = [
+  ['rain', 'rain'], ['heavy_rain', 'heavy_rain'], ['sun', 'sun'], ['intense_sun', 'harsh_sun'], ['sandstorm', 'sandstorm'],
+  ['hail', 'hail'], ['snow', 'snow'], ['fog', 'fog'], ['strong_wind', 'strong_winds'],
+] as const;
+
 type Indexed = { width: number; height: number; pixels: Uint8Array };
 
 const blank = (width: number, height: number): RgbaImage => ({ width, height, rgba: new Uint8Array(width * height * 4) });
@@ -393,6 +399,20 @@ export const battleInterfaceExtractor: Extractor = {
       };
       save(`${name}.png`, draw((px) => (px === 8 || px === 9 ? 13 : px)));
       if (name === 'last_ball_window') save(`${name}_arrows.png`, draw((px) => (px === 8 ? 10 : px === 9 ? 11 : px)));
+    }
+
+    // Indicador del clima al elegir acción (B_SHOW_WEATHER_INDICATOR, sSpriteSheet_WeatherIndicators): cada uno con su paleta.
+    for (const [file, name] of WEATHER_INDICATORS) {
+      const path = ui(`weather_indicators/${file}.png`);
+      const pal = pngPalette(path);
+      const src = indexed(path);
+      const img = blank(src.width, src.height);
+      for (let i = 0; i < src.width * src.height; i++) {
+        const px = (src.pixels[i] ?? 0) & 0xf;
+        const col = px ? pal[px] : null;
+        if (col) img.rgba.set([col[0], col[1], col[2], 255], i * 4);
+      }
+      save(`weather_${name}.png`, img);
     }
 
     // Colores de las ventanas (sTextOnWindowsInfo_Normal) y del PP (gPPTextPalette / text_pp.pal).

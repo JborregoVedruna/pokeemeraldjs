@@ -224,7 +224,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
   let area: Storage.BoxArea | null = null;
   let areaIcons: Phaser.GameObjects.GameObject[] = [];
   fixed.push({ destroy: () => bouncer.remove(false) });
-  let cursor: Cursor = c.mode === 'deposit' ? { area: 'party', index: 0 } : { area: 'box', index: 0 };
+  let cursor: Cursor = c.mode === 'deposit' || c.mode === 'select' ? { area: 'party', index: 0 } : { area: 'box', index: 0 };
   const monAtCursor = (): PokemonData | null => {
     if (cursor.area === 'box') return c.boxMons(c.current())[cursor.index] ?? null;
     if (cursor.area === 'party' && cursor.index < 6) return c.party()[cursor.index] ?? null;
@@ -570,7 +570,8 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
 
   // ------------------------------------------------------------- arranque
   drawBox();
-  if (c.mode === 'deposit') await showParty(true);
+  // SetDefaultPartyCursorPos… al guardar y al elegir uno (chooseboxmon) se empieza en el equipo.
+  if (c.mode === 'deposit' || c.mode === 'select') await showParty(true);
   placeHand();
   message('');
   try {

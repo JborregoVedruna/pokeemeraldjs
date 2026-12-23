@@ -318,6 +318,8 @@ const parseEvolutions = (
         return [withConditions(targetRaw, { kind: 'item', itemId: constToId(paramRaw, 'ITEM_') })];
       case 'TRADE':
         return [withConditions(targetRaw, { kind: 'trade' })];
+      case 'LEVEL_BATTLE_ONLY':
+        return [withConditions(targetRaw, { kind: 'battle_level', level: evaluate(paramRaw) })];
       case 'BATTLE_END':
         return [withConditions(targetRaw, { kind: 'battle_end' })];
       case 'SPLIT_FROM_EVO':
@@ -336,7 +338,7 @@ const parseConditions = (raw: string, resolve: (e: string) => string, evaluate: 
   const inner = macroArgs(raw, 'CONDITIONS');
   if (!inner) return [];
   return inner.map((group): EvolutionCondition => {
-    const [kind = '', a = '', b = ''] = braceList(group).map((x) => resolve(x.trim()));
+    const [kind = '', a = '', b = '', c = ''] = braceList(group).map((x) => resolve(x.trim()));
     const time = (t: string) => constToId(t, 'TIME_') as 'morning' | 'day' | 'evening' | 'night';
     switch (kind) {
       case 'IF_MIN_FRIENDSHIP': return { kind: 'min_friendship', value: evaluate(a) };
@@ -362,6 +364,15 @@ const parseConditions = (raw: string, resolve: (e: string) => string, evaluate: 
       case 'IF_IN_MAP': return { kind: 'in_map', mapId: a };
       case 'IF_SPECIES_IN_PARTY': return { kind: 'species_in_party', speciesId: constToId(a, 'SPECIES_') };
       case 'IF_BAG_ITEM_COUNT': return { kind: 'bag_item_count', itemId: constToId(a, 'ITEM_'), count: evaluate(b) };
+      case 'IF_TYPE_IN_PARTY': return { kind: 'type_in_party', type: constToId(a, 'TYPE_') };
+      case 'IF_WEATHER': return { kind: 'map_weather', weather: constToId(a, 'WEATHER_') };
+      case 'IF_AMPED_NATURE': return { kind: 'nature', mood: 'amped' };
+      case 'IF_LOW_KEY_NATURE': return { kind: 'nature', mood: 'low_key' };
+      case 'IF_CURRENT_DAMAGE_GE': return { kind: 'missing_hp', value: evaluate(a) };
+      case 'IF_CRITICAL_HITS_GE': return { kind: 'critical_hits', count: evaluate(a) };
+      case 'IF_RECOIL_DAMAGE_GE': return { kind: 'recoil_damage', value: evaluate(a) };
+      case 'IF_USED_MOVE_X_TIMES': return { kind: 'used_move', moveId: constToId(a, 'MOVE_'), count: evaluate(b) };
+      case 'IF_DEFEAT_X_WITH_ITEMS': return { kind: 'defeat_with_item', speciesId: constToId(a, 'SPECIES_'), itemId: constToId(b, 'ITEM_'), count: evaluate(c) };
       default: return { kind: 'other', raw: group.trim() };
     }
   });

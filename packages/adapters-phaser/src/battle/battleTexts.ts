@@ -34,14 +34,18 @@ const nameVars = (params: Params, kind: BattleKindForText): Record<string, strin
 
 /**
  * Variables de los textos del original (STRINGID_*): el Pokémon de cada papel con su prefijo ("The opposing X" a
- * principio de frase, "the opposing X" en medio con el 2 final), el objeto, los búferes y el movimiento. Si el motor
- * solo da `scr`, vale para todos los papeles.
+ * principio de frase, "the opposing X" en medio con el 2 final), el objeto, los búferes y el movimiento. El original
+ * va cambiando de papel en sus textos (el objetivo es DEF, EFF o SCR según la versión): si falta el que pide el texto,
+ * vale el más parecido de los que haya dado el motor.
  */
+const ROLE_FALLBACK = { atk: ['scr', 'eff', 'def'], def: ['eff', 'scr', 'atk'], scr: ['eff', 'def', 'atk'], eff: ['def', 'scr', 'atk'] } as const;
+
 const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, string | number> => {
   const vars: Record<string, string | number> = {};
   for (const role of ['atk', 'def', 'scr', 'eff'] as const) {
-    const name = String(params[role] ?? params['scr'] ?? '');
-    const side = String(params[`${role}Side`] ?? params['scrSide'] ?? 'player');
+    const from = [role, ...ROLE_FALLBACK[role]].find((r) => params[r] !== undefined) ?? role;
+    const name = String(params[from] ?? '');
+    const side = String(params[`${from}Side`] ?? 'player');
     const upper = role.toUpperCase();
     vars[`B_${upper}_NAME_WITH_PREFIX`] = prefixedName(name, side, kind, false);
     vars[`B_${upper}_NAME_WITH_PREFIX2`] = prefixedName(name, side, kind, true);
@@ -49,7 +53,7 @@ const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, s
     const mine = side === 'player';
     vars[`B_${upper}_TEAM1`] = tr(mine ? 'battle_message.sText_Your1' : 'battle_message.sText_Opposing1');
     vars[`B_${upper}_TEAM2`] = tr(mine ? 'battle_message.sText_Your2' : 'battle_message.sText_Opposing2');
-    vars[`B_${upper}_ABILITY`] = String(params[`${role}Ability`] ?? '');
+    vars[`B_${upper}_ABILITY`] = String(params[`${role}Ability`] ?? params[`${from}Ability`] ?? '');
   }
   vars['B_LAST_ITEM'] = String(params['item'] ?? '');
   // Zona Safari: el jugador y el salvaje (STRINGID_CREPTCLOSER, STRINGID_THREWPOKEBLOCKATPKMN…).

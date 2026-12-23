@@ -6766,7 +6766,21 @@
       "back": "H_SLIDE"
     },
     "cursola": {
-      "front": "V_SQUISH_AND_BOUNCE",
+      "front": "SHAKE_GLOW_WHITE_SLOW",
+      "frames": [
+        [
+          0,
+          15
+        ],
+        [
+          1,
+          50
+        ],
+        [
+          0,
+          1
+        ]
+      ],
       "noFlip": true
     },
     "remoraid": {
@@ -7548,7 +7562,17 @@
       "back": "JOLT_RIGHT"
     },
     "obstagoon": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "V_STRETCH",
+      "frames": [
+        [
+          1,
+          42
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "wurmple": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -15017,7 +15041,21 @@
       "back": "V_SHAKE_H_SLIDE"
     },
     "runerigus": {
-      "front": "V_SQUISH_AND_BOUNCE",
+      "front": "VIBRATE_TO_CORNERS",
+      "frames": [
+        [
+          0,
+          30
+        ],
+        [
+          1,
+          50
+        ],
+        [
+          0,
+          1
+        ]
+      ],
       "noFlip": true
     },
     "tirtouga": {
@@ -20501,7 +20539,30 @@
       "front": "V_SQUISH_AND_BOUNCE"
     },
     "wooloo": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "ROTATE_TO_SIDES",
+      "frames": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          40
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "back": "SHRINK_GROW_VIBRATE"
     },
     "dubwool": {
       "front": "V_SQUISH_AND_BOUNCE"
@@ -20684,10 +20745,54 @@
       "front": "V_SQUISH_AND_BOUNCE"
     },
     "arrokuda": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_SPRING",
+      "frames": [
+        [
+          1,
+          10
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "barraskewda": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_STRETCH_FAR",
+      "frames": [
+        [
+          1,
+          8
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "toxel": {
       "front": "V_SQUISH_AND_BOUNCE"
@@ -20722,10 +20827,31 @@
       ]
     },
     "clobbopus": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "V_SQUISH_AND_BOUNCE",
+      "frames": [
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "grapploct": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_SHAKE_FAST",
+      "delay": 20,
+      "frames": [
+        [
+          1,
+          50
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "sinistea": {
       "front": "V_SQUISH_AND_BOUNCE"
@@ -20758,7 +20884,25 @@
       "front": "V_SQUISH_AND_BOUNCE"
     },
     "falinks": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "GROW_IN_STAGES",
+      "frames": [
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          30
+        ],
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "pincurchin": {
       "front": "SHRINK_GROW_VIBRATE",
@@ -20810,13 +20954,67 @@
       ]
     },
     "snom": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_DIP_FAST",
+      "frames": [
+        [
+          1,
+          40
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          25
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "frosmoth": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "ZIGZAG_SLOW",
+      "frames": [
+        [
+          1,
+          40
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "stonjourner": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "V_SHAKE_SLOW",
+      "frames": [
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "eiscue": {
       "front": "V_SQUISH_AND_BOUNCE"
@@ -20828,22 +21026,102 @@
       "front": "V_SQUISH_AND_BOUNCE"
     },
     "cufant": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "V_STRETCH",
+      "frames": [
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "copperajah": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "SHRINK_GROW_VIBRATE",
+      "frames": [
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "dracozolt": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_JUMPS_V_STRETCH",
+      "frames": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "arctozolt": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "ROTATE_UP_SLAM_DOWN",
+      "frames": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          50
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "dracovish": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_SHAKE",
+      "frames": [
+        [
+          1,
+          40
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "arctovish": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_SPRING_SLOW",
+      "frames": [
+        [
+          1,
+          10
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "duraludon": {
       "front": "SHAKE_FLASH_YELLOW_FAST",
@@ -21891,14 +22169,48 @@
       "back": "DIP_RIGHT_SIDE"
     },
     "slowpoke_galar": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "V_SQUISH_AND_BOUNCE_SLOW",
+      "frames": [
+        [
+          0,
+          20
+        ],
+        [
+          1,
+          50
+        ],
+        [
+          0,
+          20
+        ]
+      ]
     },
     "slowbro_galar": {
-      "front": "V_SQUISH_AND_BOUNCE",
+      "front": "V_SHAKE_TWICE_SLOW",
+      "frames": [
+        [
+          1,
+          45
+        ],
+        [
+          0,
+          10
+        ]
+      ],
       "noFlip": true
     },
     "slowking_galar": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "SWING_CONCAVE",
+      "frames": [
+        [
+          1,
+          45
+        ],
+        [
+          0,
+          10
+        ]
+      ]
     },
     "farfetchd_galar": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -22326,7 +22638,17 @@
       "noFlip": true
     },
     "corsola_galar": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "SWING_CONCAVE",
+      "frames": [
+        [
+          1,
+          40
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "skarmory_mega": {
       "front": "V_SQUISH_AND_BOUNCE"
@@ -22352,10 +22674,43 @@
       "back": "SHAKE_GLOW_BLUE"
     },
     "zigzagoon_galar": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "H_SHAKE",
+      "delay": 27,
+      "frames": [
+        [
+          1,
+          27
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     },
     "linoone_galar": {
-      "front": "V_SQUISH_AND_BOUNCE"
+      "front": "V_SPRING",
+      "frames": [
+        [
+          0,
+          14
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          0,
+          14
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          0,
+          14
+        ]
+      ]
     },
     "gardevoir_mega": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -23075,7 +23430,29 @@
       "front": "V_SQUISH_AND_BOUNCE"
     },
     "yamask_galar": {
-      "front": "V_SQUISH_AND_BOUNCE",
+      "front": "V_SLIDE_WOBBLE",
+      "frames": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          0,
+          10
+        ]
+      ],
       "noFlip": true
     },
     "garbodor_gmax": {
@@ -23121,7 +23498,33 @@
       "noFlip": true
     },
     "stunfisk_galar": {
-      "front": "V_SQUISH_AND_BOUNCE",
+      "front": "BOUNCE_ROTATE_TO_SIDES",
+      "frames": [
+        [
+          1,
+          15
+        ],
+        [
+          0,
+          15
+        ],
+        [
+          1,
+          15
+        ],
+        [
+          0,
+          15
+        ],
+        [
+          1,
+          30
+        ],
+        [
+          0,
+          1
+        ]
+      ],
       "noFlip": true
     },
     "golurk_mega": {

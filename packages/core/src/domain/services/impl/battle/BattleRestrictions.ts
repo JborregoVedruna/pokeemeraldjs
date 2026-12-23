@@ -57,6 +57,8 @@ export const moveBlockReason = (state: BattleState, actor: BattlerRef, slot: num
   if (draft.num(actor, 'taunt') > 0 && move?.category === 'status') return 'STRINGID_PKMNCANTUSEMOVETAUNT';
   if (draft.num(actor, 'torment') > 0 && b.lastMoveId === moveSlot.moveId) return 'STRINGID_PKMNCANTUSEMOVETORMENT';
   const traits = move?.traits ?? [];
+  // Luna Carmesí y Martillo Colosal: no dos veces seguidas.
+  if (traits.includes('cantUseTwice') && b.lastMoveId === moveSlot.moveId) return 'STRINGID_CURRENTMOVECANTSELECT';
   // Sellar (de un rival), Gravedad, Anticura y Golpe Garganta.
   const foes = draft.activeRefs(actor.side === 'player' ? 'opponent' : 'player');
   if (foes.some((f) => draft.num(f, 'imprison') > 0 && draft.pokemon(f)?.moves.some((m) => m.moveId === moveSlot.moveId))) return 'STRINGID_PKMNCANTUSEMOVESEALED';

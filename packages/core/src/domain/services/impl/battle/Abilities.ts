@@ -6,10 +6,12 @@ import type { PokemonType } from '../../../pokemon/PokemonType';
 import { NEUTRAL_STAGES, type BattleStat } from '../../../pokemon/Stats';
 import type { MajorStatusKind } from '../../../pokemon/StatusCondition';
 import type { RandomSource } from '../../RandomSource';
+import type { AbilityFlag } from '../../../pokemon/Ability';
 import type { BattleCatalog } from './BattleCatalog';
 import { STRUGGLE } from './BattleCatalog';
 import { opponentOf, refKey, type BattleDraft } from './BattleDraft';
 import type { MoveExecutor } from './MoveExecutor';
+import { TERRAIN_TYPE } from './MoveEffects';
 import { applyWeatherForms } from './FormRules';
 
 /**
@@ -93,6 +95,26 @@ export class Abilities {
     return this.catalog.abilities?.get(id)?.name ?? id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   }
 
+  /** Marca de gAbilitiesInfo (abilities.json); sin datos, lo que se sabe de memoria. */
+  flagged(id: string, flag: AbilityFlag): boolean {
+    const info = this.catalog.abilities?.get(id);
+    if (info) return info.flags?.includes(flag) ?? false;
+    if (flag === 'breakable') return BREAKABLE.has(id);
+    if (flag === 'cantBeCopied' || flag === 'cantBeTraced') return UNCOPYABLE.has(id);
+    return UNSUPPRESSABLE.has(id);
+  }
+
+  /**
+   * OverwriteBattlerAbility + RemoveAbilityFlags: la habilidad pasa a ser otra ('none' = anulada; undefined = la suya) y
+   * se olvida lo que la anterior tuviera a medias (Mutatipo ya usado, Liviano, Absorbe Fuego…). Quien recibe Ausente
+   * después de haberse movido, vaguea en su próximo turno.
+   */
+  set(draft: BattleDraft, ref: BattlerRef, id: string | undefined): void {
+    for (const key of ['protean', 'unburden', 'flashFire', 'slowStart', 'paradoxStat', 'truant']) draft.setVol(ref, key, undefined);
+    draft.setVol(ref, 'ability', id);
+    if (this.raw(draft, ref) === 'truant' && draft.acted.has(refKey(ref)) && ((draft.battler(ref)?.turnsOnField ?? 0) > 0 || draft.turn <= 1)) draft.setVol(ref, 'truant', 1);
+  }
+
   /** Recuadro de la habilidad (B_ABILITY_POP_UP). */
   popup(draft: BattleDraft, ref: BattlerRef, id = this.exec.abilityOf(draft, ref)): void {
     // La IA rival ya sabe cuál es (RecordAbilityBattle).
@@ -109,12 +131,13 @@ export class Abilities {
 
   /** ¿Anulada por Gas Reactivo? */
   suppressed(draft: BattleDraft, ref: BattlerRef, ability: string): boolean {
-    if (UNSUPPRESSABLE.has(ability)) return false;
+    if (this.flagged(ability, 'cantBeSuppressed') || ability === 'neutralizing_gas') return false;
+    if (this.exec.items.info(draft.pokemon(ref))?.effect === 'ability_shield') return false;
     return draft.activeRefs().some((r) => refKey(r) !== refKey(ref) && (draft.pokemon(r)?.currentHp ?? 0) > 0 && this.raw(draft, r) === 'neutralizing_gas');
   }
 
   breakable(ability: string): boolean {
-    return BREAKABLE.has(ability);
+    return this.flagged(ability, 'breakable');
   }
 
   /** Clima que cuenta (Aclimatación y Bucle Aire lo anulan). */
@@ -185,6 +208,7 @@ export class Abilities {
 
   /** Semillas (Eléctrica, Hierba, Niebla, Psíquica): +1 Def./Def. Esp. con su campo. */
   terrainSeeds(draft: BattleDraft): void {
+    this.mimicry(draft);
     const terrain = this.exec.terrain(draft);
     for (const r of draft.activeRefs()) {
       const hold = this.exec.items.info(draft.pokemon(r));
@@ -205,6 +229,7 @@ export class Abilities {
     const ability = this.exec.abilityOf(draft, ref);
     const foes = this.exec.foesOf(draft, ref);
     const scr = this.exec.scr(draft, ref);
+    if (ability === 'mimicry') return this.mimicry(draft);
     switch (ability) {
       case 'drizzle':
         return this.setWeather(draft, ref, 'rain', 'STRINGID_PKMNMADEITRAIN');
@@ -275,6 +300,22 @@ export class Abilities {
       case 'aura_break':
         this.popup(draft, ref);
         return void draft.message(ability === 'dark_aura' ? 'STRINGID_DARKAURAENTERS' : ability === 'fairy_aura' ? 'STRINGID_FAIRYAURAENTERS' : 'STRINGID_AURABREAKENTERS', scr);
+      case 'teraform_zero': {
+        // Teraformación 0: fuera el clima y el campo, una vez por combate y solo en su forma Astral.
+        const key = `teraformZero:${mon.uid}`;
+        if (String(mon.speciesId) !== 'terapagos_stellar' || draft.fieldNum(key) > 0) return;
+        draft.setField(key, 1);
+        const sky = draft.weather.weather !== 'none' && !PRIMAL_WEATHER_BLOCK[draft.weather.weather];
+        if (!sky && !this.exec.terrain(draft)) return;
+        this.popup(draft, ref);
+        if (sky) {
+          draft.weather = { weather: 'none', turnsLeft: 0 };
+          draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: 'none' });
+          applyWeatherForms(draft, this.catalog);
+        }
+        this.exec.clearTerrain(draft);
+        return;
+      }
       case 'neutralizing_gas':
         this.popup(draft, ref);
         return void draft.message('STRINGID_NEUTRALIZINGGASENTERS', {});
@@ -288,12 +329,12 @@ export class Abilities {
       }
       case 'trace': {
         // Calco: copia la habilidad de un rival al azar.
-        const options = foes.filter((f) => !UNCOPYABLE.has(this.exec.abilityOf(draft, f)));
+        const options = foes.filter((f) => !this.flagged(this.exec.abilityOf(draft, f), 'cantBeTraced'));
         const pick = options[this.random.nextInt(Math.max(1, options.length))];
         if (!pick) return;
         const copied = this.exec.abilityOf(draft, pick);
         this.popup(draft, ref);
-        draft.setVol(ref, 'ability', copied);
+        this.set(draft, ref, copied);
         draft.message('STRINGID_PKMNTRACED', { ...scr, buff1: this.exec.nameOf(draft, pick), buff2: this.name(copied) });
         return this.onEntry(draft, ref);
       }
@@ -461,6 +502,7 @@ export class Abilities {
 
   /** Al cambiar el clima o el campo: Paleosíntesis/Carga Cuark se activan o se apagan. */
   onFieldChange(draft: BattleDraft): void {
+    this.mimicry(draft);
     this.clearPrimalWeather(draft);
     for (const ref of draft.activeRefs()) {
       const ability = this.exec.abilityOf(draft, ref);
@@ -571,6 +613,16 @@ export class Abilities {
           draft.message('STRINGID_BADDREAMSDMG', { def: this.exec.nameOf(draft, foe), defSide: foe.side });
         }
         return;
+      case 'ball_fetch': {
+        // Recogebolas: la primera bola que ha fallado en el combate, si no lleva nada.
+        const ball = draft.field['failedBall'];
+        if (typeof ball !== 'string' || !ball || mon.heldItemId) break;
+        draft.setField('failedBall', '');
+        this.popup(draft, ref);
+        draft.updatePokemon(ref.side, mon.uid, { heldItemId: ball });
+        draft.message('STRINGID_FETCHEDPOKEBALL', { ...this.exec.scr(draft, ref), item: this.catalog.items.get(ball)?.name ?? '' });
+        break;
+      }
       case 'harvest':
       case 'cud_chew': {
         // Cosecha (50 %, 100 % al sol) recupera la baya; Rumia la vuelve a comer al turno siguiente.
@@ -739,7 +791,7 @@ export class Abilities {
     const user = draft.pokemon(userRef);
     if (!target || !user || dealt <= 0 || refKey(userRef) === refKey(targetRef)) return;
     const ability = this.exec.abilityOf(draft, targetRef);
-    const contact = move.flags.makesContact && this.exec.abilityOf(draft, userRef) !== 'long_reach' && this.exec.items.info(user)?.effect !== 'protective_pads' && !(move.flags.punch && this.exec.items.info(user)?.effect === 'punching_glove');
+    const contact = this.exec.makesContact(draft, userRef, move);
     const alive = target.currentHp > 0;
     const max = target.stats.hp;
     const halfCrossed = hpBefore > Math.floor(max / 2) && target.currentHp <= Math.floor(max / 2) && target.currentHp > 0;
@@ -787,10 +839,10 @@ export class Abilities {
       case 'lingering_aroma':
       case 'wandering_spirit': {
         const theirs = this.exec.abilityOf(draft, userRef);
-        if (!contact || UNSUPPRESSABLE.has(theirs) || theirs === ability) break;
+        if (!contact || this.flagged(theirs, ability === 'wandering_spirit' ? 'cantBeSwapped' : 'cantBeSuppressed') || theirs === ability) break;
         this.popup(draft, targetRef);
-        draft.setVol(userRef, 'ability', ability === 'wandering_spirit' ? 'wandering_spirit' : ability);
-        if (ability === 'wandering_spirit') draft.setVol(targetRef, 'ability', theirs);
+        this.set(draft, userRef, ability);
+        if (ability === 'wandering_spirit') this.set(draft, targetRef, theirs);
         draft.message('STRINGID_PKMNACQUIREDABILITY', { def: this.exec.nameOf(draft, userRef), defSide: userRef.side, defAbility: this.name(ability) });
         break;
       }
@@ -928,6 +980,10 @@ export class Abilities {
           else this.exec.requestSwitchOutPublic(draft, targetRef);
         }
         break;
+      case 'spicy_spray':
+        // Rociado Picante: quema al que le golpea.
+        if (alive && user.currentHp > 0 && this.exec.tryStatus(draft, userRef, 'burn', STRUGGLE, false)) this.popup(draft, targetRef);
+        break;
       case 'pickpocket':
         if (contact && alive && !target.heldItemId && user.heldItemId && this.exec.abilityOf(draft, userRef) !== 'sticky_hold') {
           this.popup(draft, targetRef);
@@ -941,14 +997,53 @@ export class Abilities {
     }
     // Del atacante: Toque Tóxico (30 % de envenenar al tocar), Cadena Tóxica (30 % de envenenar gravemente), Ladrón (Magician).
     const atkAbility = this.exec.abilityOf(draft, userRef);
-    if (atkAbility === 'poison_touch' && contact && target.currentHp > 0 && chance30() && this.exec.tryStatus(draft, targetRef, 'poison', STRUGGLE, false)) this.popup(draft, userRef);
-    if (atkAbility === 'toxic_chain' && target.currentHp > 0 && chance30() && this.exec.tryStatus(draft, targetRef, 'toxic', STRUGGLE, false)) this.popup(draft, userRef);
+    // IsMoveEffectBlockedByTarget: Polvo Escudo y la Capa Furtiva del objetivo también paran Toque Tóxico y Cadena Tóxica.
+    const guarded = ability === 'shield_dust' || this.exec.items.info(target)?.effect === 'covert_cloak';
+    if (atkAbility === 'poison_touch' && contact && !guarded && target.currentHp > 0 && chance30() && this.exec.tryStatus(draft, targetRef, 'poison', STRUGGLE, false)) this.popup(draft, userRef);
+    if (atkAbility === 'toxic_chain' && !guarded && target.currentHp > 0 && chance30() && this.exec.tryStatus(draft, targetRef, 'toxic', STRUGGLE, false)) this.popup(draft, userRef);
     if (atkAbility === 'magician' && !user.heldItemId && draft.pokemon(targetRef)?.heldItemId && this.exec.abilityOf(draft, targetRef) !== 'sticky_hold') {
       const item = draft.pokemon(targetRef)!.heldItemId!;
       this.popup(draft, userRef);
       draft.updatePokemon(userRef.side, user.uid, { heldItemId: item });
       draft.updatePokemon(targetRef.side, target.uid, { heldItemId: null });
       draft.message('STRINGID_PKMNSTOLEITEM', { atk: this.exec.nameOf(draft, userRef), atkSide: userRef.side, buff2: this.exec.nameOf(draft, targetRef), item: this.catalog.items.get(item)?.name ?? '' });
+    }
+  }
+
+  /** Velo Aroma (suyo o de su aliado): ni Atracción, Mofa, Otra Vez, Tormento, Anulación ni Anticura. Enseña el recuadro si para algo. */
+  aromaVeil(draft: BattleDraft, ref: BattlerRef): boolean {
+    const ally = this.exec.allyOf(draft, ref);
+    const holder = [ref, ...(ally ? [ally] : [])].find((r) => this.exec.abilityOf(draft, r) === 'aroma_veil');
+    if (!holder) return false;
+    this.popup(draft, holder);
+    draft.message('STRINGID_AROMAVEILPROTECTED', { def: this.exec.nameOf(draft, ref), defSide: ref.side });
+    return true;
+  }
+
+  /** Alguien se ha debilitado: Alma Corazón sube el Ataque Especial de quien la tenga. */
+  onAnyFaint(draft: BattleDraft): void {
+    for (const ref of draft.activeRefs()) {
+      if (!this.alive(draft, ref) || this.exec.abilityOf(draft, ref) !== 'soul_heart' || (draft.battler(ref)?.stages.spAttack ?? 6) >= 6) continue;
+      this.popup(draft, ref);
+      this.stat(draft, ref, 'spAttack', 1);
+    }
+  }
+
+  /** Mimetismo: el tipo del campo que haya (y el suyo cuando se acaba). */
+  mimicry(draft: BattleDraft): void {
+    const type = TERRAIN_TYPE[this.exec.terrain(draft) ?? ''];
+    for (const ref of draft.activeRefs()) {
+      const on = draft.vol(ref, 'mimicry') !== undefined;
+      const has = this.alive(draft, ref) && this.exec.abilityOf(draft, ref) === 'mimicry';
+      if (has && type && draft.vol(ref, 'mimicry') !== type) {
+        draft.setVol(ref, 'mimicry', type);
+        draft.setVol(ref, 'types', type);
+        this.popup(draft, ref);
+        draft.message('STRINGID_BATTLERTYPECHANGEDTO', { ...this.exec.scr(draft, ref), buff1: type.toUpperCase() });
+      } else if (on && (!has || !type)) {
+        draft.setVol(ref, 'mimicry', undefined);
+        draft.setVol(ref, 'types', undefined);
+      }
     }
   }
 
@@ -1045,6 +1140,14 @@ export class Abilities {
     // Velo Flor: los de tipo Planta del lado.
     if ([ref, ...(ally ? [ally] : [])].some((r) => this.exec.abilityOf(draft, r) === 'flower_veil') && this.exec.typesOf(draft.pokemon(ref)!, draft, ref).includes('grass')) return true;
     return false;
+  }
+
+  /** Títere Tóxico (Pecharunt): a quien envenena con un movimiento, además lo confunde. */
+  poisonPuppeteer(draft: BattleDraft, ref: BattlerRef, kind: MajorStatusKind, by: BattlerRef | null): void {
+    if (!by || refKey(by) === refKey(ref) || (kind !== 'poison' && kind !== 'toxic') || this.exec.abilityOf(draft, by) !== 'poison_puppeteer') return;
+    if (!String(draft.pokemon(by)?.speciesId).startsWith('pecharunt') || draft.num(ref, 'confusion') > 0) return;
+    this.popup(draft, by);
+    this.exec.confuse(draft, by, ref, false);
   }
 
   /** Sincronía: le pasa al que lo causó el veneno, la parálisis o la quemadura. */

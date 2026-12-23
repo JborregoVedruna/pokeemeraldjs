@@ -1,7 +1,7 @@
 # pokejs
 
 Motor RPG 2D estilo Pokémon para navegador, con datos y reglas migrados desde
-`pokeemerald-expansion` (carpeta hermana `../pokeemerald-expansion-master`).
+`pokeemerald-expansion` (carpeta hermana `../pokeemerald-expansion`).
 
 ## Extras propios del juego (no borrar nunca)
 
@@ -587,7 +587,6 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
 - **Constantes**: el pipeline resuelve las de `weather.h`, `script_menu.h`, `berry.h` y `PC_LOCATION_*`; `LOCALID_*`
   usados como valor se resuelven con el mapa actual, y una constante desconocida ya no vale 0: nunca coincide en una
   comparación (antes se lanzaban por error los scripts de clima anómalo de la Ruta 105).
-- Pendiente en fases posteriores (plan completo en `CLAUDE.md`): combates dobles (FASE 15).
 
 ## Sistemas de apoyo (FASE 10)
 
@@ -848,11 +847,7 @@ Las reglas salen de las tablas del original (`formChanges`), en `core/src/domain
   original y los extras con SELECT), el cartel con el nombre del mapa, el mapa de la región y el de Vuelo, las
   burbujas de emoción y la animación de pesca.
 
-Pendiente en fases posteriores:
-
-- Las opciones ESTILO DE COMBATE y ESCENA DE COMBATE se guardan pero aún no hacen nada (no hay animaciones de movimientos
-  ni la pregunta de cambiar de Pokémon): llegan con la FASE 15.
-- Los concursos de tamaño (`CompareSeedotSize`/`CompareLotadSize`) son de la casa de Arrecípolis: llegan con la FASE 21.
+Las opciones ESTILO DE COMBATE y ESCENA DE COMBATE funcionan desde la FASE 15, y los concursos de tamaño, desde la 21.
 
 ## Combate avanzado (FASE 15) — hecha
 
@@ -1142,7 +1137,7 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   arena profunda), sprite de hembra en la eclosión y el grito de la intro de RHH.
 - **Falta**: nada de esta fase (las opciones de combate que faltaban se hicieron en la FASE 26).
 
-## Calidad y publicación (FASE 26) — en curso
+## Calidad y publicación (FASE 26) — hecha
 
 - **Tanda 1**: los objetos escondidos se recogen y el Zahorí los señala (partida `26-hidden-items`); los salvajes llevan
   objetos; la habilidad y el objeto del primero del equipo cambian los encuentros (Sincronía, Gran Encanto, Imán, Presión,
@@ -1196,6 +1191,13 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 17 (FASE 26)**: rendimiento, revisión general y cierre: las animaciones de combate gastan menos de la mitad, los tests largos ya no pueden dar
   por fallido el despliegue, y si el juego no puede cargar sus datos la página lo dice y deja reintentar.
 - **Falta**: nada de esta fase; lo que necesita a otro jugador es de la FASE MULTIJUGADOR.
+
+## Actualización a pokeemerald-expansion 1.18 (2026-12-23)
+
+De `0c7181b26` a `7d5c5cbbe` (225 commits). Datos extraídos otra vez y reglas portadas: qué habilidades se pueden copiar,
+cambiar o ignorar, PP de Presión, curaciones, Lanzamiento, Don Natural, Ausente, evoluciones con condición (Feebas ya
+evoluciona por belleza), Recogida tras el combate, la IA de entrenadores y el indicador del clima al elegir acción. El
+detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), en `CLAUDE.md`.
 
 ## Audio (FASE 25) — hecha
 

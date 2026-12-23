@@ -8,6 +8,7 @@ const run = (source: string, name: string, ...args: number[]): number => {
   c.pp.define('ABS(x) ((x) < 0 ? -(x) : (x))');
   c.pp.define('CAT(a, b) a ## b');
   c.pp.define('FIRST(a, ...) a __VA_OPT__(+ __VA_ARGS__)');
+  for (const d of ['PARENS ()', 'E1(...) __VA_ARGS__', 'EVAL(...) E1(E1(E1(__VA_ARGS__)))', 'EACH_(m, a, ...) m(a) __VA_OPT__(EACH_P PARENS (m, __VA_ARGS__))', 'EACH_P() EACH_', 'ADD(a) a +']) c.pp.define(d);
   c.prelude(`typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef signed char s8; typedef short s16; typedef int s32;\n${source}`);
   const js = c.root(name);
   const { functions, table } = c.code();
@@ -44,6 +45,9 @@ describe('compilador de C a JavaScript (cc/)', () => {
 
   it('preprocesador: ##, __VA_OPT__ y macros dentro de macros', () => {
     expect(run('s32 f(void) { s32 xy = 5; return CAT(x, y) + ABS(-3) + FIRST(1) + FIRST(2, 3); }', 'f')).toBe(14);
+    // RECURSIVELY(R_FOR_EACH(…)) de metaprogram.h: cada pasada vuelve a expandir lo que la anterior dejó a medias.
+    expect(run('s32 f(void) { return EVAL(EACH_(ADD, 1, 20, 300)) 0; }', 'f')).toBe(321);
+    expect(run('s32 f(s32 n) { switch (n) { case 1: n = 5; [[fallthrough]]; case 2: return n + 1; } return 0; }', 'f', 1)).toBe(6);
     expect(lex('a /* b */ + "c;" // d', 'x').map((t) => t.v)).toEqual(['a', '+', '"c;"']);
   });
 });

@@ -44,9 +44,10 @@ export class EvolutionService {
   }
 
   /** Contexto de las condiciones (hora, zona, equipo, mochila…). */
-  async context(): Promise<EvolutionContext> {
+  async context(criticalHits?: (uid: string) => number): Promise<EvolutionContext> {
     const config = await this.gameConfig();
     const player = this.session.requirePlayer();
+    const types = new Map(await Promise.all(player.data.party.map(async (p) => [String(p.speciesId), (await this.data.getSpecies(p.speciesId).catch(() => null))?.types ?? []] as const)));
     const [moves, items] = await Promise.all([this.data.getAllMoves(), this.data.getAllItems().catch(() => new Map())]);
     const hour = new Date(this.clock?.now() ?? Date.now()).getHours();
     return {
@@ -55,6 +56,9 @@ export class EvolutionService {
       mapSection: this.session.currentMap?.data.regionMapSection ?? null,
       mapId: this.session.currentMap?.id ?? null,
       party: player.data.party,
+      speciesTypes: (id) => types.get(id) ?? [],
+      weather: this.session.weather,
+      ...(criticalHits ? { criticalHits } : {}),
       bagCount: (itemId) => player.inventory.quantityOf(ItemId(itemId)),
       moveType: (moveId) => moves.get(moveId as MoveId)?.type,
       holdEffect: (itemId) => (items.get(itemId as never) as { holdEffect?: string } | undefined)?.holdEffect,
@@ -62,12 +66,23 @@ export class EvolutionService {
   }
 
   /** ¿Puede evolucionar con este desencadenante? (sin animar nada) */
-  async target(mon: PokemonData, trigger: EvolutionTrigger): Promise<SpeciesId | null> {
+  async target(mon: PokemonData, trigger: EvolutionTrigger, criticalHits?: (uid: string) => number): Promise<SpeciesId | null> {
     const species = await this.data.getSpecies(mon.speciesId).catch(() => null);
-    return species ? evolutionTarget(mon, species, trigger, await this.context()) : null;
+    return species ? evolutionTarget(mon, species, trigger, await this.context(criticalHits)) : null;
   }
 
-  /** Tras un combate o el Caramelo Raro: evolucionan los que lo cumplen, uno tras otro. */
+  /** TryEvolvePokemon: tras un combate, los que han subido de nivel y los que evolucionan por lo que han hecho en él. */
+  async afterBattle(leveled: readonly PokemonUid[], criticalHits: (uid: string) => number): Promise<void> {
+    for (const { uid } of this.session.requirePlayer().data.party) {
+      const mon = this.session.requirePlayer().data.party.find((p) => p.uid === uid);
+      if (!mon || mon.isEgg || mon.currentHp <= 0) continue;
+      const up = leveled.includes(uid) ? await this.target(mon, { kind: 'level_up', inBattle: true }) : null;
+      const into = up ?? (await this.target(mon, { kind: 'battle_end' }, criticalHits));
+      if (into) await this.evolve(uid, into, true);
+    }
+  }
+
+  /** Tras el Caramelo Raro: evolucionan los que lo cumplen, uno tras otro. */
   async afterLevelUp(uids: readonly PokemonUid[]): Promise<void> {
     for (const uid of uids) {
       const mon = this.session.requirePlayer().data.party.find((p) => p.uid === uid);

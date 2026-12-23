@@ -7659,7 +7659,12 @@
       "kind": "present",
       "chance": null
     },
-    "secondaryEffects": [],
+    "secondaryEffects": [
+      {
+        "kind": "present",
+        "chance": 100
+      }
+    ],
     "flags": {
       "makesContact": false,
       "sound": false,
@@ -8201,7 +8206,7 @@
     "accuracy": 0,
     "pp": 10,
     "priority": 4,
-    "target": "depends",
+    "target": "user",
     "criticalHitStage": 0,
     "effect": {
       "kind": "snatch",
@@ -9439,7 +9444,7 @@
     "target": "selected",
     "criticalHitStage": 0,
     "effect": {
-      "kind": "soak",
+      "kind": "overwrite_type",
       "chance": null,
       "params": {
         "type": "water"
@@ -9611,7 +9616,7 @@
         "kind": "random_from_list",
         "chance": 20,
         "params": {
-          "argument.randomMoveEffects": "{ MOVE_EFFECT_BURN, MOVE_EFFECT_PARALYSIS, MOVE_EFFECT_FREEZE_OR_FROSTBITE }"
+          "argument.randomMoveEffects": "burn,paralysis,freeze_or_frostbite"
         }
       }
     ],

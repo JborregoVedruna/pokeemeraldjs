@@ -238,7 +238,9 @@ export class Preprocessor {
       const body = this.substitute(m, args, { name: t.v, next: intersect(t.hide, close.hide) }, t);
       for (let k = body.length - 1; k >= 0; k--) work.push(body[k] as Tok);
     }
-    return out;
+    // Como en GCC, al acabar una pasada solo quedan vetados los nombres que se encontraron dentro de su propia macro;
+    // lo demás se puede expandir en la siguiente (los RECURSIVELY(R_FOR_EACH(…)) de metaprogram.h dependen de ello).
+    return out.map((t) => (t.hide ? { ...t, hide: hidden(t.hide, t.v) ? { name: t.v, next: undefined } : undefined } : t));
   }
 
   private substitute(m: Macro, args: readonly Tok[][], hide: Hide, call: Tok): Tok[] {

@@ -88,7 +88,7 @@ export class StartWildBattleUseCase {
     const wild = held === made.heldItemId ? made : { ...made, heldItemId: held ? ItemId(held) : null };
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
     const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
-      ? { balls: player.data.safari.balls, ball: config.safari.ball, playerName: player.data.name }
+      ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: config.safari.catchMultiplier ?? 100, playerName: player.data.name }
       : undefined;
 
     const transition = this.engine.start({

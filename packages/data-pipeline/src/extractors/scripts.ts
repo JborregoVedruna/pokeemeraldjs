@@ -61,7 +61,7 @@ export const scriptsExtractor: Extractor = {
         const first = /([A-Za-z_]\w*)/.exec(m[1] ?? '')?.[1];
         if (!first) continue;
         try {
-          for (const [k, v] of source.enumValues(m[0], first)) if (!defines.has(k)) comparisonEnums.set(k, v);
+          for (const [k, v] of source.enumValues(m[0], first, defines)) if (!defines.has(k)) comparisonEnums.set(k, v);
         } catch {
           // Un enum con valores que no se pueden calcular aquí: se deja.
         }
@@ -90,6 +90,8 @@ export const scriptsExtractor: Extractor = {
       const text = source.read(file);
       for (const [name, macro] of parseMacros(text, [...text.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? ''))) macros.set(name, macro);
     }
+
+    for (const [name, macro] of safariMacros(source.read('src/data/safaris.h'), source.enumValues(source.read('include/constants/safaris.h'), 'SAFARI_EVENT_NONE'))) macros.set(name, macro);
 
     // 1) Leer todas las etiquetas de los mapas exportados y de los scripts/textos comunes.
     const files = [
@@ -447,7 +449,8 @@ const TERMINATORS = new Set(['end', 'return', 'goto', 'releaseall_end', 'goto_st
 
 /** Macros de asm/macros/event.inc que el pipeline expande (intercambios y tutores de movimientos). */
 // putitemaway: setorcopyvar VAR_0x8000/VAR_0x8001 + callstd STD_PUT_ITEM_AWAY.
-const EXPANDED_MACROS = ['ingame_trade', 'move_tutor', 'putitemaway'];
+// choosepartyforbattle…: setvar VAR_0x8005 (cuántos) + el special que abre el equipo.
+const EXPANDED_MACROS = ['ingame_trade', 'move_tutor', 'putitemaway', 'choosepartyforbattle', 'choosepartyforbattlefrontier', 'reduceplayerpartytoselectedmons'];
 
 interface Macro {
   readonly params: readonly { readonly name: string; readonly fallback: string | null }[];
@@ -467,6 +470,24 @@ const parseMacros = (text: string, names: readonly string[]): Map<string, Macro>
     macros.set(name, { params, body: (m[3] ?? '').split('\n').map((l) => l.replace(/@.*$/, '').trim()).filter(Boolean) });
   }
   return macros;
+};
+
+/**
+ * safari_enter, safari_exit y safari_exitnowarp (callnative de safari_zone.c) con lo que ya entiende el motor: la
+ * variable del estado, los special de entrar y salir y el warp de salida de esa zona (sSafariZones). Solo hay una
+ * zona en Esmeralda, así que la salida es la suya.
+ */
+const safariMacros = (zones: string, events: ReadonlyMap<string, number>): Map<string, Macro> => {
+  const zone = [...events.keys()].map((e) => new RegExp(`\\[${e}\\]\\s*=\\s*\\{([\\s\\S]*?)\\n    \\}`).exec(zones)?.[1]).find((b) => b?.includes('SAFARI_ACTIONS_RSE')) ?? '';
+  const map = /MAP_NUM\((MAP_\w+)\)/.exec(zone)?.[1];
+  const warp = /\.warpId\s*=\s*(\d+)/.exec(zone)?.[1] ?? '0';
+  if (!map) throw new Error('Zona Safari: sin warp de salida en src/data/safaris.h');
+  const macro = (body: readonly string[]): Macro => ({ params: [{ name: 'safariId', fallback: '' }], body });
+  return new Map([
+    ['safari_enter', macro(['setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_ENTERING', 'special EnterSafariMode'])],
+    ['safari_exitnowarp', macro(['special ExitSafariMode', `setwarp ${map}, ${warp}`])],
+    ['safari_exit', macro(['special ExitSafariMode', `warp ${map}, ${warp}`, 'waitstate'])],
+  ]);
 };
 
 /** Expande una línea de macro: sustituye \arg y resuelve .if/.else/.endif según el argumento. */

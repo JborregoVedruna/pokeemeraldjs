@@ -4,7 +4,7 @@ import type { TimeOfDay } from '../world/TimeOfDay';
 
 /** Cuándo se comprueba la evolución (enum EvolutionMode de pokemon.h). */
 export type EvolutionTrigger =
-  | { readonly kind: 'level_up' }
+  | { readonly kind: 'level_up'; readonly inBattle?: boolean }
   | { readonly kind: 'item'; readonly itemId: string }
   | { readonly kind: 'trade' }
   | { readonly kind: 'battle_end' };
@@ -21,9 +21,19 @@ export interface EvolutionContext {
   readonly moveType: (moveId: string) => string | undefined;
   /** Efecto del objeto equipado (HOLD_EFFECT_*): "prevent_evolve" = Piedra Eterna. */
   readonly holdEffect: (itemId: string) => string | undefined;
+  readonly speciesTypes?: (speciesId: string) => readonly string[];
+  /** WEATHER_* del mapa, en minúsculas. */
+  readonly weather?: string;
+  /** Críticos de ese Pokémon en el combate que acaba de terminar. */
+  readonly criticalHits?: (uid: string) => number;
 }
 
 const compare = (a: number, op: 'lt' | 'eq' | 'gt', b: number): boolean => (op === 'lt' ? a < b : op === 'eq' ? a === b : a > b);
+
+/** IF_WEATHER: los tiempos del mapa que valen por lluvia y por niebla. */
+const MAP_WEATHER: Readonly<Record<string, readonly string[]>> = { rain: ['rain', 'rain_thunderstorm', 'downpour'], fog: ['fog_diagonal', 'fog_horizontal'] };
+/** IF_AMPED_NATURE; las otras son las de IF_LOW_KEY_NATURE. */
+const AMPED_NATURES: ReadonlySet<string> = new Set(['hardy', 'brave', 'adamant', 'naughty', 'docile', 'impish', 'lax', 'hasty', 'jolly', 'naive', 'rash', 'sassy', 'quirky']);
 
 /** DoesMonMeetAdditionalConditions de pokemon.c. */
 export const meetsCondition = (mon: PokemonData, c: EvolutionCondition, ctx: EvolutionContext): boolean => {
@@ -50,8 +60,7 @@ export const meetsCondition = (mon: PokemonData, c: EvolutionCondition, ctx: Evo
     case 'attack_vs_defense':
       return compare(mon.stats.attack, c.op, mon.stats.defense);
     case 'min_beauty':
-      // La belleza llega con los concursos (FASE 20); hasta entonces es 0.
-      return 0 >= c.value;
+      return (mon.condition?.beauty ?? 0) >= c.value;
     case 'in_map_section':
       return ctx.mapSection === c.mapSection;
     case 'in_map':
@@ -60,6 +69,21 @@ export const meetsCondition = (mon: PokemonData, c: EvolutionCondition, ctx: Evo
       return ctx.party.some((p) => p.speciesId === c.speciesId);
     case 'bag_item_count':
       return ctx.bagCount(c.itemId) >= c.count;
+    case 'type_in_party':
+      return ctx.party.some((p) => ctx.speciesTypes?.(String(p.speciesId)).includes(c.type));
+    case 'map_weather':
+      return (MAP_WEATHER[c.weather] ?? []).includes(ctx.weather ?? '');
+    case 'nature':
+      return AMPED_NATURES.has(mon.nature) === (c.mood === 'amped');
+    case 'missing_hp':
+      return mon.currentHp > 0 && mon.stats.hp - mon.currentHp >= c.value;
+    case 'critical_hits':
+      return (ctx.criticalHits?.(String(mon.uid)) ?? 0) >= c.count;
+    case 'recoil_damage':
+      return (mon.evolutionTracker ?? 0) >= c.value;
+    case 'used_move':
+    case 'defeat_with_item':
+      return (mon.evolutionTracker ?? 0) >= c.count;
     case 'other':
       return false;
   }
@@ -78,6 +102,7 @@ export const evolutionTarget = (mon: PokemonData, species: Species, trigger: Evo
     const m = evo.method;
     const matches =
       (trigger.kind === 'level_up' && m.kind === 'level' && mon.level >= m.level) ||
+      (trigger.kind === 'level_up' && trigger.inBattle === true && m.kind === 'battle_level' && mon.level >= m.level) ||
       (trigger.kind === 'item' && m.kind === 'item' && m.itemId === trigger.itemId) ||
       (trigger.kind === 'trade' && m.kind === 'trade') ||
       (trigger.kind === 'battle_end' && m.kind === 'battle_end');

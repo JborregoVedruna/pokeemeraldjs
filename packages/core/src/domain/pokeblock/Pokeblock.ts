@@ -84,10 +84,10 @@ export const feederWithinRange = (feeders: readonly PokeblockFeeder[], mapId: st
 export const safariFeederNature = (block: Pokeblock | null, roll: { nextInt(n: number): number }, random: { nextInt(n: number): number } = roll): Nature | null => {
   if (roll.nextInt(100) >= 80 || !block) return null;
   const order = [...NATURES];
-  // Shuffle(natures, NUM_NATURES): intercambia cada uno con otro al azar.
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = random.nextInt(i + 1);
-    [order[i], order[j]] = [order[j]!, order[i]!];
+  // El barajado raro del original (pret), que se respeta por el reparto de naturalezas que da: cada pareja se
+  // intercambia la mitad de las veces.
+  for (let i = 0; i < order.length - 1; i++) {
+    for (let j = i + 1; j < order.length; j++) if (random.nextInt(2) === 1) [order[i], order[j]] = [order[j]!, order[i]!];
   }
   return order.find((nature) => pokeblockGain(nature, block) > 0) ?? null;
 };

@@ -52,6 +52,8 @@ export interface PokemonData {
   readonly ribbons?: readonly string[];
   /** Marcas puestas en el PC o en el POKéNAV (MON_DATA_MARKINGS): un bit por círculo, cuadrado, triángulo y corazón. */
   readonly markings?: number;
+  /** MON_DATA_EVOLUTION_TRACKER: la cuenta que pide su evolución (retroceso sufrido, usos de un movimiento, jefes vencidos). */
+  readonly evolutionTracker?: number;
   /** Condición de concursos (Carisma, Belleza, Dulzura, Ingenio, Dureza; 0-255) y brillo. */
   readonly condition?: { readonly cool: number; readonly beauty: number; readonly cute: number; readonly smart: number; readonly tough: number; readonly sheen: number };
   /** Es un huevo (MON_DATA_IS_EGG). Mientras lo es, `friendship` cuenta los ciclos que le faltan para eclosionar. */

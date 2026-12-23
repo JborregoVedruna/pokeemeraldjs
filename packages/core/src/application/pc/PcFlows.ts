@@ -391,7 +391,8 @@ export class PokemonStorageFlow extends PcFlow {
         await this.say(t('pc.wallpaper_changed', { box: Storage.boxName(this.player, box), wallpaper: wallpaperName(rules, id) }));
       } else if (action === (rules ? 1 : 0)) {
         const name = await this.deps.presenter.askText('', { initial: '', maxLength: 8, naming: { kind: 'box' } });
-        if (!name) continue;
+        // Vacío o solo espacios: se queda como estaba (SaveInputText).
+        if (!name.trim()) continue;
         const names = Array.from({ length: Storage.TOTAL_BOXES }, (_, i) => Storage.boxName(this.player, i));
         names[box] = name;
         this.commit(this.player.with({ boxNames: names }));

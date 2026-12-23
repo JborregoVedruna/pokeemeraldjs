@@ -1,3 +1,4 @@
+import type { AbilityFlag } from '../../../pokemon/Ability';
 import type { Item } from '../../../items/Item';
 import { MoveId, type Move } from '../../../pokemon/Move';
 import type { Species } from '../../../pokemon/Species';
@@ -10,7 +11,7 @@ export interface BattleCatalog {
   readonly items: ReadonlyMap<string, Item>;
   readonly typeChart: TypeChart;
   /** Nombres de las habilidades (textos {B_*_ABILITY}); opcional. */
-  readonly abilities?: ReadonlyMap<string, { readonly name: string }>;
+  readonly abilities?: ReadonlyMap<string, { readonly name: string; readonly flags?: readonly AbilityFlag[] }>;
 }
 
 /** Forcejeo: se usa cuando no quedan PP. Sin tipo (no aplica STAB ni tabla de tipos). */

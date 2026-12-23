@@ -18659,8 +18659,9 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_USED_MOVE_X_TIMES, MOVE_RAGE_FIST, 20}"
+            "kind": "used_move",
+            "moveId": "rage_fist",
+            "count": 20
           }
         ]
       }
@@ -24617,7 +24618,7 @@
     "sprites": {
       "front": "pokemon/slowpoke_galar/front.png",
       "frontShiny": "pokemon/slowpoke_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/slowpoke_galar/back.png",
       "backShiny": "pokemon/slowpoke_galar/back_shiny.png",
       "icon": "pokemon/slowpoke_galar/icon.png",
@@ -25261,7 +25262,7 @@
     "sprites": {
       "front": "pokemon/slowbro_galar/front.png",
       "frontShiny": "pokemon/slowbro_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/slowbro_galar/back.png",
       "backShiny": "pokemon/slowbro_galar/back_shiny.png",
       "icon": "pokemon/slowbro_galar/icon.png",
@@ -25976,8 +25977,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_CRITICAL_HITS_GE, 3}"
+            "kind": "critical_hits",
+            "count": 3
           }
         ]
       }
@@ -54957,7 +54958,7 @@
     "sprites": {
       "front": "pokemon/slowking_galar/front.png",
       "frontShiny": "pokemon/slowking_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/slowking_galar/back.png",
       "backShiny": "pokemon/slowking_galar/back_shiny.png",
       "icon": "pokemon/slowking_galar/icon.png",
@@ -62739,7 +62740,7 @@
     "sprites": {
       "front": "pokemon/corsola_galar/front.png",
       "frontShiny": "pokemon/corsola_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/corsola_galar/back.png",
       "backShiny": "pokemon/corsola_galar/back_shiny.png",
       "icon": "pokemon/corsola_galar/icon.png",
@@ -65289,8 +65290,9 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_USED_MOVE_X_TIMES, MOVE_PSYSHIELD_BASH, 20}"
+            "kind": "used_move",
+            "moveId": "psyshield_bash",
+            "count": 20
           }
         ]
       }
@@ -71758,7 +71760,7 @@
     "sprites": {
       "front": "pokemon/zigzagoon_galar/front.png",
       "frontShiny": "pokemon/zigzagoon_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/zigzagoon_galar/back.png",
       "backShiny": "pokemon/zigzagoon_galar/back_shiny.png",
       "icon": "pokemon/zigzagoon_galar/icon.png",
@@ -72147,7 +72149,7 @@
     "sprites": {
       "front": "pokemon/linoone_galar/front.png",
       "frontShiny": "pokemon/linoone_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/linoone_galar/back.png",
       "backShiny": "pokemon/linoone_galar/back_shiny.png",
       "icon": "pokemon/linoone_galar/icon.png",
@@ -123210,9 +123212,10 @@
       "spDefense": 141
     },
     "abilities": [
-      "flash_fire"
+      "water_compaction",
+      "water_compaction"
     ],
-    "hiddenAbility": "flame_body",
+    "hiddenAbility": "water_compaction",
     "catchRate": 3,
     "baseExpYield": 300,
     "evYield": {
@@ -144710,8 +144713,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_RECOIL_DAMAGE_GE, 294}"
+            "kind": "recoil_damage",
+            "value": 294
           },
           {
             "kind": "gender",
@@ -144727,8 +144730,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_RECOIL_DAMAGE_GE, 294}"
+            "kind": "recoil_damage",
+            "value": 294
           },
           {
             "kind": "gender",
@@ -148135,8 +148138,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_CURRENT_DAMAGE_GE, 49}"
+            "kind": "missing_hp",
+            "value": 49
           }
         ]
       }
@@ -148144,7 +148147,7 @@
     "sprites": {
       "front": "pokemon/yamask_galar/front.png",
       "frontShiny": "pokemon/yamask_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/yamask_galar/back.png",
       "backShiny": "pokemon/yamask_galar/back_shiny.png",
       "icon": "pokemon/yamask_galar/icon.png",
@@ -159880,7 +159883,7 @@
     "sprites": {
       "front": "pokemon/stunfisk_galar/front.png",
       "frontShiny": "pokemon/stunfisk_galar/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/stunfisk_galar/back.png",
       "backShiny": "pokemon/stunfisk_galar/back_shiny.png",
       "icon": "pokemon/stunfisk_galar/icon.png",
@@ -161370,8 +161373,10 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_DEFEAT_X_WITH_ITEMS, SPECIES_BISHARP, ITEM_LEADERS_CREST, 3}"
+            "kind": "defeat_with_item",
+            "speciesId": "bisharp",
+            "itemId": "leaders_crest",
+            "count": 3
           }
         ]
       }
@@ -170257,6 +170262,13 @@
     "formKind": "other",
     "formChanges": [
       {
+        "method": "battle_mega_evolution_item",
+        "into": "greninja_mega",
+        "args": [
+          "ITEM_GRENINJITE"
+        ]
+      },
+      {
         "method": "battle_bond",
         "into": "greninja_ash",
         "args": [
@@ -170454,6 +170466,13 @@
     "baseSpecies": "greninja",
     "formKind": "other",
     "formChanges": [
+      {
+        "method": "battle_mega_evolution_item",
+        "into": "greninja_mega",
+        "args": [
+          "ITEM_GRENINJITE"
+        ]
+      },
       {
         "method": "battle_bond",
         "into": "greninja_ash",
@@ -182570,8 +182589,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_TYPE_IN_PARTY, TYPE_DARK}"
+            "kind": "type_in_party",
+            "type": "dark"
           }
         ]
       }
@@ -191193,8 +191212,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_WEATHER, WEATHER_RAIN}"
+            "kind": "map_weather",
+            "weather": "rain"
           }
         ]
       },
@@ -191206,8 +191225,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_WEATHER, WEATHER_FOG}"
+            "kind": "map_weather",
+            "weather": "fog"
           }
         ]
       }
@@ -191377,8 +191396,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_WEATHER, WEATHER_RAIN}"
+            "kind": "map_weather",
+            "weather": "rain"
           }
         ]
       },
@@ -191390,8 +191409,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_WEATHER, WEATHER_FOG}"
+            "kind": "map_weather",
+            "weather": "fog"
           }
         ]
       }
@@ -219917,7 +219936,7 @@
       "icon": "pokemon/drampa/icon.png",
       "overworld": "pokemon/drampa/overworld.png",
       "overworldShiny": "pokemon/drampa/overworld_shiny.png",
-      "overworldSize": 32
+      "overworldSize": 64
     },
     "battlePic": {
       "frontY": 0,
@@ -230597,7 +230616,7 @@
     "sprites": {
       "front": "pokemon/wooloo/front.png",
       "frontShiny": "pokemon/wooloo/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/wooloo/back.png",
       "backShiny": "pokemon/wooloo/back_shiny.png",
       "icon": "pokemon/wooloo/icon.png",
@@ -234084,7 +234103,7 @@
     "sprites": {
       "front": "pokemon/arrokuda/front.png",
       "frontShiny": "pokemon/arrokuda/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/arrokuda/back.png",
       "backShiny": "pokemon/arrokuda/back_shiny.png",
       "icon": "pokemon/arrokuda/icon.png",
@@ -234225,7 +234244,7 @@
     "sprites": {
       "front": "pokemon/barraskewda/front.png",
       "frontShiny": "pokemon/barraskewda/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/barraskewda/back.png",
       "backShiny": "pokemon/barraskewda/back_shiny.png",
       "icon": "pokemon/barraskewda/icon.png",
@@ -234337,8 +234356,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_AMPED_NATURE}"
+            "kind": "nature",
+            "mood": "amped"
           }
         ]
       },
@@ -234350,8 +234369,8 @@
         },
         "conditions": [
           {
-            "kind": "other",
-            "raw": "{IF_LOW_KEY_NATURE}"
+            "kind": "nature",
+            "mood": "low_key"
           }
         ]
       }
@@ -235753,7 +235772,7 @@
     "sprites": {
       "front": "pokemon/clobbopus/front.png",
       "frontShiny": "pokemon/clobbopus/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/clobbopus/back.png",
       "backShiny": "pokemon/clobbopus/back_shiny.png",
       "icon": "pokemon/clobbopus/icon.png",
@@ -235912,7 +235931,7 @@
     "sprites": {
       "front": "pokemon/grapploct/front.png",
       "frontShiny": "pokemon/grapploct/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/grapploct/back.png",
       "backShiny": "pokemon/grapploct/back_shiny.png",
       "icon": "pokemon/grapploct/icon.png",
@@ -237973,7 +237992,7 @@
     "sprites": {
       "front": "pokemon/obstagoon/front.png",
       "frontShiny": "pokemon/obstagoon/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/obstagoon/back.png",
       "backShiny": "pokemon/obstagoon/back_shiny.png",
       "icon": "pokemon/obstagoon/icon.png",
@@ -238291,7 +238310,7 @@
     "sprites": {
       "front": "pokemon/cursola/front.png",
       "frontShiny": "pokemon/cursola/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/cursola/back.png",
       "backShiny": "pokemon/cursola/back_shiny.png",
       "icon": "pokemon/cursola/icon.png",
@@ -238853,7 +238872,7 @@
     "sprites": {
       "front": "pokemon/runerigus/front.png",
       "frontShiny": "pokemon/runerigus/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/runerigus/back.png",
       "backShiny": "pokemon/runerigus/back_shiny.png",
       "icon": "pokemon/runerigus/icon.png",
@@ -250375,7 +250394,7 @@
     "sprites": {
       "front": "pokemon/falinks/front.png",
       "frontShiny": "pokemon/falinks/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/falinks/back.png",
       "backShiny": "pokemon/falinks/back_shiny.png",
       "icon": "pokemon/falinks/icon.png",
@@ -250814,7 +250833,7 @@
     "sprites": {
       "front": "pokemon/snom/front.png",
       "frontShiny": "pokemon/snom/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/snom/back.png",
       "backShiny": "pokemon/snom/back_shiny.png",
       "icon": "pokemon/snom/icon.png",
@@ -250982,7 +251001,7 @@
     "sprites": {
       "front": "pokemon/frosmoth/front.png",
       "frontShiny": "pokemon/frosmoth/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/frosmoth/back.png",
       "backShiny": "pokemon/frosmoth/back_shiny.png",
       "icon": "pokemon/frosmoth/icon.png",
@@ -251121,7 +251140,7 @@
     "sprites": {
       "front": "pokemon/stonjourner/front.png",
       "frontShiny": "pokemon/stonjourner/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/stonjourner/back.png",
       "backShiny": "pokemon/stonjourner/back_shiny.png",
       "icon": "pokemon/stonjourner/icon.png",
@@ -252307,7 +252326,7 @@
     "sprites": {
       "front": "pokemon/cufant/front.png",
       "frontShiny": "pokemon/cufant/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/cufant/back.png",
       "backShiny": "pokemon/cufant/back_shiny.png",
       "icon": "pokemon/cufant/icon.png",
@@ -252470,7 +252489,7 @@
     "sprites": {
       "front": "pokemon/copperajah/front.png",
       "frontShiny": "pokemon/copperajah/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/copperajah/back.png",
       "backShiny": "pokemon/copperajah/back_shiny.png",
       "icon": "pokemon/copperajah/icon.png",
@@ -252479,7 +252498,7 @@
       "overworldSize": 32
     },
     "battlePic": {
-      "frontY": 5,
+      "frontY": 3,
       "backY": 16,
       "elevation": 0,
       "frontSize": [
@@ -252492,7 +252511,7 @@
       ],
       "shadow": [
         6,
-        7,
+        9,
         2
       ]
     },
@@ -252801,7 +252820,7 @@
     "sprites": {
       "front": "pokemon/dracozolt/front.png",
       "frontShiny": "pokemon/dracozolt/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/dracozolt/back.png",
       "backShiny": "pokemon/dracozolt/back_shiny.png",
       "icon": "pokemon/dracozolt/icon.png",
@@ -252946,7 +252965,7 @@
     "sprites": {
       "front": "pokemon/arctozolt/front.png",
       "frontShiny": "pokemon/arctozolt/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/arctozolt/back.png",
       "backShiny": "pokemon/arctozolt/back_shiny.png",
       "icon": "pokemon/arctozolt/icon.png",
@@ -253087,7 +253106,7 @@
     "sprites": {
       "front": "pokemon/dracovish/front.png",
       "frontShiny": "pokemon/dracovish/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/dracovish/back.png",
       "backShiny": "pokemon/dracovish/back_shiny.png",
       "icon": "pokemon/dracovish/icon.png",
@@ -253230,7 +253249,7 @@
     "sprites": {
       "front": "pokemon/arctovish/front.png",
       "frontShiny": "pokemon/arctovish/front_shiny.png",
-      "frontFrames": 1,
+      "frontFrames": 2,
       "back": "pokemon/arctovish/back.png",
       "backShiny": "pokemon/arctovish/back_shiny.png",
       "icon": "pokemon/arctovish/icon.png",
@@ -262189,8 +262208,8 @@
       {
         "into": "maushold_four",
         "method": {
-          "kind": "other",
-          "raw": "EVO_LEVEL_BATTLE_ONLY(25) en tandemaus"
+          "kind": "battle_level",
+          "level": 25
         },
         "conditions": [
           {
@@ -262204,8 +262223,8 @@
       {
         "into": "maushold",
         "method": {
-          "kind": "other",
-          "raw": "EVO_LEVEL_BATTLE_ONLY(25) en tandemaus"
+          "kind": "battle_level",
+          "level": 25
         },
         "conditions": [
           {
@@ -272302,9 +272321,10 @@
       "spDefense": 125
     },
     "abilities": [
-      "storm_drain"
+      "special_order",
+      "special_order"
     ],
-    "hiddenAbility": "storm_drain",
+    "hiddenAbility": "special_order",
     "catchRate": 100,
     "baseExpYield": 166,
     "evYield": {
@@ -272457,9 +272477,10 @@
       "spDefense": 125
     },
     "abilities": [
-      "storm_drain"
+      "special_order",
+      "special_order"
     ],
-    "hiddenAbility": "storm_drain",
+    "hiddenAbility": "special_order",
     "catchRate": 100,
     "baseExpYield": 166,
     "evYield": {
@@ -272612,9 +272633,10 @@
       "spDefense": 125
     },
     "abilities": [
-      "storm_drain"
+      "special_order",
+      "special_order"
     ],
-    "hiddenAbility": "storm_drain",
+    "hiddenAbility": "special_order",
     "catchRate": 100,
     "baseExpYield": 166,
     "evYield": {

@@ -47,32 +47,55 @@
   {
     "id": "armor_tail",
     "name": "Armor Tail",
-    "description": "Allies block priority moves."
+    "description": "Allies block priority moves.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "aroma_veil",
     "name": "Aroma Veil",
-    "description": "Allies can't be move-bound."
+    "description": "Allies can't be move-bound.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "as_one_ice_rider",
     "name": "As One",
-    "description": "Unnerve and Chilling Neigh."
+    "description": "Unnerve and Chilling Neigh.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten"
+    ]
   },
   {
     "id": "as_one_shadow_rider",
     "name": "As One",
-    "description": "Unnerve and Grim Neigh."
+    "description": "Unnerve and Grim Neigh.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten"
+    ]
   },
   {
     "id": "aura_break",
     "name": "Aura Break",
-    "description": "Reverses Aura Abilities."
+    "description": "Reverses Aura Abilities.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "aura_guard",
     "name": "Aura Guard",
-    "description": "Unimplemented."
+    "description": "Halves damage from contact."
   },
   {
     "id": "bad_dreams",
@@ -92,17 +115,31 @@
   {
     "id": "battle_armor",
     "name": "Battle Armor",
-    "description": "Blocks critical hits."
+    "description": "Blocks critical hits.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "battle_bond",
     "name": "Battle Bond",
-    "description": "Changes form after a KO."
+    "description": "Changes form after a KO.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "beads_of_ruin",
     "name": "Beads of Ruin",
-    "description": "Reduces others' Sp. Def."
+    "description": "Reduces others' Sp. Def.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "beast_boost",
@@ -117,7 +154,10 @@
   {
     "id": "big_pecks",
     "name": "Big Pecks",
-    "description": "Defense can't be lowered."
+    "description": "Defense can't be lowered.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "blaze",
@@ -127,7 +167,10 @@
   {
     "id": "bulletproof",
     "name": "Bulletproof",
-    "description": "Blocks ball and bomb moves."
+    "description": "Blocks ball and bomb moves.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "cheek_pouch",
@@ -147,7 +190,10 @@
   {
     "id": "clear_body",
     "name": "Clear Body",
-    "description": "Stats can't be lowered."
+    "description": "Stats can't be lowered.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "cloud_nine",
@@ -162,12 +208,24 @@
   {
     "id": "comatose",
     "name": "Comatose",
-    "description": "Always drowsing."
+    "description": "Always drowsing.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten"
+    ]
   },
   {
     "id": "commander",
     "name": "Commander",
-    "description": "Commands from ally Dondozo."
+    "description": "Commands from ally Dondozo.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "competitive",
@@ -182,7 +240,10 @@
   {
     "id": "contrary",
     "name": "Contrary",
-    "description": "Reverses stat changes."
+    "description": "Reverses stat changes.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "corrosion",
@@ -222,7 +283,10 @@
   {
     "id": "damp",
     "name": "Damp",
-    "description": "Prevents self-destruction."
+    "description": "Prevents self-destruction.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "dancer",
@@ -242,7 +306,10 @@
   {
     "id": "dazzling",
     "name": "Dazzling",
-    "description": "Allies block priority moves."
+    "description": "Allies block priority moves.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "defeatist",
@@ -267,7 +334,16 @@
   {
     "id": "disguise",
     "name": "Disguise",
-    "description": "Shroud protects once."
+    "description": "Shroud protects once.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "breakable",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "download",
@@ -297,7 +373,10 @@
   {
     "id": "dry_skin",
     "name": "Dry Skin",
-    "description": "Heat hurts, Water restores."
+    "description": "Heat hurts, Water restores.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "early_bird",
@@ -307,7 +386,10 @@
   {
     "id": "earth_eater",
     "name": "Earth Eater",
-    "description": "Restores if hit by Ground."
+    "description": "Restores if hit by Ground.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "eelevate",
@@ -332,22 +414,46 @@
   {
     "id": "embody_aspect_cornerstone_mask",
     "name": "Embody Aspect",
-    "description": "Terastal raises Defense."
+    "description": "Terastal raises Defense.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "embody_aspect_hearthflame_mask",
     "name": "Embody Aspect",
-    "description": "Terastal raises Attack."
+    "description": "Terastal raises Attack.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "embody_aspect_teal_mask",
     "name": "Embody Aspect",
-    "description": "Terastal raises Speed."
+    "description": "Terastal raises Speed.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "embody_aspect_wellspring_mask",
     "name": "Embody Aspect",
-    "description": "Terastal raises Sp. Def."
+    "description": "Terastal raises Sp. Def.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "emergency_exit",
@@ -362,7 +468,10 @@
   {
     "id": "filter",
     "name": "Filter",
-    "description": "Weakens “supereffective”."
+    "description": "Weakens “supereffective”.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "fire_mane",
@@ -382,27 +491,43 @@
   {
     "id": "flash_fire",
     "name": "Flash Fire",
-    "description": "Powers up Fire if hit by it."
+    "description": "Powers up Fire if hit by it.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "flower_gift",
     "name": "Flower Gift",
-    "description": "Sun ups allies' Atk & Sp.Def."
+    "description": "Sun ups allies' Atk & Sp.Def.",
+    "flags": [
+      "cantBeCopied",
+      "breakable"
+    ]
   },
   {
     "id": "flower_veil",
     "name": "Flower Veil",
-    "description": "Mist for Grass-type allies."
+    "description": "Mist for Grass-type allies.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "fluffy",
     "name": "Fluffy",
-    "description": "Halves contact, heat hurts."
+    "description": "Halves contact, heat hurts.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "forecast",
     "name": "Forecast",
-    "description": "Changes with the weather."
+    "description": "Changes with the weather.",
+    "flags": [
+      "cantBeCopied"
+    ]
   },
   {
     "id": "forewarn",
@@ -412,7 +537,10 @@
   {
     "id": "friend_guard",
     "name": "Friend Guard",
-    "description": "Reduces damage to allies."
+    "description": "Reduces damage to allies.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "frisk",
@@ -427,7 +555,10 @@
   {
     "id": "fur_coat",
     "name": "Fur Coat",
-    "description": "Halves physical damage."
+    "description": "Halves physical damage.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "gale_wings",
@@ -447,7 +578,10 @@
   {
     "id": "good_as_gold",
     "name": "Good as Gold",
-    "description": "Immunity to status moves."
+    "description": "Immunity to status moves.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "gooey",
@@ -462,7 +596,10 @@
   {
     "id": "grass_pelt",
     "name": "Grass Pelt",
-    "description": "Grassy Terrain ups Defense."
+    "description": "Grassy Terrain ups Defense.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "grassy_surge",
@@ -477,12 +614,20 @@
   {
     "id": "guard_dog",
     "name": "Guard Dog",
-    "description": "Raises Atk if intimidated."
+    "description": "Raises Atk if intimidated.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "gulp_missile",
     "name": "Gulp Missile",
-    "description": "Spits when hit after Dive."
+    "description": "Spits when hit after Dive.",
+    "flags": [
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "guts",
@@ -507,12 +652,18 @@
   {
     "id": "heatproof",
     "name": "Heatproof",
-    "description": "Halves Fire-type damage."
+    "description": "Halves Fire-type damage.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "heavy_metal",
     "name": "Heavy Metal",
-    "description": "Doubles weight."
+    "description": "Doubles weight.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "honey_gather",
@@ -532,7 +683,13 @@
   {
     "id": "hunger_switch",
     "name": "Hunger Switch",
-    "description": "Changes form every turn."
+    "description": "Changes form every turn.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "hustle",
@@ -547,7 +704,10 @@
   {
     "id": "hyper_cutter",
     "name": "Hyper Cutter",
-    "description": "Attack can't be lowered."
+    "description": "Attack can't be lowered.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "ice_body",
@@ -557,32 +717,59 @@
   {
     "id": "ice_face",
     "name": "Ice Face",
-    "description": "Hail & snow renew free hit."
+    "description": "Hail & snow renew free hit.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "breakable",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "ice_scales",
     "name": "Ice Scales",
-    "description": "Halves special damage."
+    "description": "Halves special damage.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "illuminate",
     "name": "Illuminate",
-    "description": "Accuracy can't be lowered."
+    "description": "Accuracy can't be lowered.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "illusion",
     "name": "Illusion",
-    "description": "Disguises as a partner."
+    "description": "Disguises as a partner.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "immunity",
     "name": "Immunity",
-    "description": "Prevents poisoning."
+    "description": "Prevents poisoning.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "imposter",
     "name": "Imposter",
-    "description": "Transforms into the foe."
+    "description": "Transforms into the foe.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "infiltrator",
@@ -597,12 +784,18 @@
   {
     "id": "inner_focus",
     "name": "Inner Focus",
-    "description": "Prevents flinching."
+    "description": "Prevents flinching.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "insomnia",
     "name": "Insomnia",
-    "description": "Prevents sleep."
+    "description": "Prevents sleep.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "intimidate",
@@ -632,7 +825,10 @@
   {
     "id": "keen_eye",
     "name": "Keen Eye",
-    "description": "Accuracy can't be lowered."
+    "description": "Accuracy can't be lowered.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "klutz",
@@ -642,12 +838,18 @@
   {
     "id": "leaf_guard",
     "name": "Leaf Guard",
-    "description": "Blocks status in sunlight."
+    "description": "Blocks status in sunlight.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "levitate",
     "name": "Levitate",
-    "description": "Not hit by Ground attacks."
+    "description": "Not hit by Ground attacks.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "libero",
@@ -657,17 +859,26 @@
   {
     "id": "light_metal",
     "name": "Light Metal",
-    "description": "Halves weight."
+    "description": "Halves weight.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "lightning_rod",
     "name": "Lightning Rod",
-    "description": "Draws Electr. to up Sp. Atk."
+    "description": "Draws Electr. to up Sp. Atk.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "limber",
     "name": "Limber",
-    "description": "Prevents paralysis."
+    "description": "Prevents paralysis.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "lingering_aroma",
@@ -692,7 +903,10 @@
   {
     "id": "magic_bounce",
     "name": "Magic Bounce",
-    "description": "Reflects status moves."
+    "description": "Reflects status moves.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "magic_guard",
@@ -707,7 +921,10 @@
   {
     "id": "magma_armor",
     "name": "Magma Armor",
-    "description": "Prevents freezing."
+    "description": "Prevents freezing.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "magnet_pull",
@@ -717,7 +934,10 @@
   {
     "id": "marvel_scale",
     "name": "Marvel Scale",
-    "description": "Ups Defense if statused."
+    "description": "Ups Defense if statused.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "mega_launcher",
@@ -742,7 +962,10 @@
   {
     "id": "minds_eye",
     "name": "Mind's Eye",
-    "description": "Grants Foresight."
+    "description": "Grants Foresight.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "minus",
@@ -752,7 +975,10 @@
   {
     "id": "mirror_armor",
     "name": "Mirror Armor",
-    "description": "Bounces stat-lowering."
+    "description": "Bounces stat-lowering.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "misty_surge",
@@ -772,7 +998,10 @@
   {
     "id": "motor_drive",
     "name": "Motor Drive",
-    "description": "Ups Speed if hit by Electr."
+    "description": "Ups Speed if hit by Electr.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "moxie",
@@ -782,12 +1011,22 @@
   {
     "id": "multiscale",
     "name": "Multiscale",
-    "description": "Reduces damage at full HP."
+    "description": "Reduces damage at full HP.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "multitype",
     "name": "Multitype",
-    "description": "Matches Plate or Z-Crystal."
+    "description": "Matches Plate or Z-Crystal.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten"
+    ]
   },
   {
     "id": "mummy",
@@ -812,7 +1051,13 @@
   {
     "id": "neutralizing_gas",
     "name": "Neutralizing Gas",
-    "description": "Nullifies others' Abilities."
+    "description": "Nullifies others' Abilities.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "no_guard",
@@ -827,7 +1072,10 @@
   {
     "id": "oblivious",
     "name": "Oblivious",
-    "description": "Blocks Attract and Taunt."
+    "description": "Blocks Attract and Taunt.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "opportunist",
@@ -842,7 +1090,10 @@
   {
     "id": "overcoat",
     "name": "Overcoat",
-    "description": "Blocks weather and powder."
+    "description": "Blocks weather and powder.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "overgrow",
@@ -852,7 +1103,10 @@
   {
     "id": "own_tempo",
     "name": "Own Tempo",
-    "description": "Prevents confusion."
+    "description": "Prevents confusion.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "parental_bond",
@@ -862,7 +1116,10 @@
   {
     "id": "pastel_veil",
     "name": "Pastel Veil",
-    "description": "Allies can't be poisoned."
+    "description": "Allies can't be poisoned.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "perish_body",
@@ -907,7 +1164,12 @@
   {
     "id": "poison_puppeteer",
     "name": "Poison Puppeteer",
-    "description": "Poisoning also confuses."
+    "description": "Poisoning also confuses.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "poison_touch",
@@ -917,12 +1179,24 @@
   {
     "id": "power_construct",
     "name": "Power Construct",
-    "description": "Changes Forme at half HP."
+    "description": "Changes Forme at half HP.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "power_of_alchemy",
     "name": "Power Of Alchemy",
-    "description": "Copies fainted ally Ability."
+    "description": "Copies fainted ally Ability.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "power_spot",
@@ -962,7 +1236,13 @@
   {
     "id": "protosynthesis",
     "name": "Protosynthesis",
-    "description": "Sunlight boosts best stat."
+    "description": "Sunlight boosts best stat.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "psychic_surge",
@@ -972,7 +1252,10 @@
   {
     "id": "punk_rock",
     "name": "Punk Rock",
-    "description": "Boosts and resists sound."
+    "description": "Boosts and resists sound.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "pure_power",
@@ -982,17 +1265,29 @@
   {
     "id": "purifying_salt",
     "name": "Purifying Salt",
-    "description": "Guards from status & Ghost."
+    "description": "Guards from status & Ghost.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "quark_drive",
     "name": "Quark Drive",
-    "description": "Electr. field ups best stat."
+    "description": "Electr. field ups best stat.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "queenly_majesty",
     "name": "Queenly Majesty",
-    "description": "Allies block priority moves."
+    "description": "Allies block priority moves.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "quick_draw",
@@ -1017,7 +1312,11 @@
   {
     "id": "receiver",
     "name": "Receiver",
-    "description": "Copies fainted ally Ability."
+    "description": "Copies fainted ally Ability.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "reckless",
@@ -1047,7 +1346,15 @@
   {
     "id": "rks_system",
     "name": "RKS System",
-    "description": "Matches held memory's type."
+    "description": "Matches held memory's type.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "rock_head",
@@ -1092,17 +1399,31 @@
   {
     "id": "sand_veil",
     "name": "Sand Veil",
-    "description": "Ups evasion in a sandstorm."
+    "description": "Ups evasion in a sandstorm.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "sap_sipper",
     "name": "Sap Sipper",
-    "description": "Ups Attack if hit by Grass."
+    "description": "Ups Attack if hit by Grass.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "schooling",
     "name": "Schooling",
-    "description": "Forms a school at high HP."
+    "description": "Forms a school at high HP.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "scrappy",
@@ -1152,22 +1473,39 @@
   {
     "id": "shell_armor",
     "name": "Shell Armor",
-    "description": "Blocks critical hits."
+    "description": "Blocks critical hits.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "shield_dust",
     "name": "Shield Dust",
-    "description": "Blocks foes' added effects."
+    "description": "Blocks foes' added effects.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "shields_down",
     "name": "Shields Down",
-    "description": "Shell breaks at half HP."
+    "description": "Shell breaks at half HP.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "simple",
     "name": "Simple",
-    "description": "Doubles stat changes."
+    "description": "Doubles stat changes.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "skill_link",
@@ -1192,7 +1530,10 @@
   {
     "id": "snow_cloak",
     "name": "Snow Cloak",
-    "description": "Ups evasion in hail or snow."
+    "description": "Ups evasion in hail or snow.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "snow_warning",
@@ -1207,7 +1548,10 @@
   {
     "id": "solid_rock",
     "name": "Solid Rock",
-    "description": "Weakens “supereffective”."
+    "description": "Weakens “supereffective”.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "soul_heart",
@@ -1217,7 +1561,15 @@
   {
     "id": "soundproof",
     "name": "Soundproof",
-    "description": "Avoids sound-based moves."
+    "description": "Avoids sound-based moves.",
+    "flags": [
+      "breakable"
+    ]
+  },
+  {
+    "id": "special_order",
+    "name": "Special Order",
+    "description": "Unimplemented."
   },
   {
     "id": "speed_boost",
@@ -1252,7 +1604,15 @@
   {
     "id": "stance_change",
     "name": "Stance Change",
-    "description": "Swaps Forme as it battles."
+    "description": "Swaps Forme as it battles.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "static",
@@ -1287,12 +1647,18 @@
   {
     "id": "sticky_hold",
     "name": "Sticky Hold",
-    "description": "Held item can't be removed."
+    "description": "Held item can't be removed.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "storm_drain",
     "name": "Storm Drain",
-    "description": "Draws Water to up Sp. Atk."
+    "description": "Draws Water to up Sp. Atk.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "strong_jaw",
@@ -1302,12 +1668,18 @@
   {
     "id": "sturdy",
     "name": "Sturdy",
-    "description": "Negates 1-hit KO attacks."
+    "description": "Negates 1-hit KO attacks.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "suction_cups",
     "name": "Suction Cups",
-    "description": "Can't be forced to switch."
+    "description": "Can't be forced to switch.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "super_luck",
@@ -1337,7 +1709,10 @@
   {
     "id": "sweet_veil",
     "name": "Sweet Veil",
-    "description": "Protects allies from sleep."
+    "description": "Protects allies from sleep.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "swift_swim",
@@ -1347,7 +1722,10 @@
   {
     "id": "sword_of_ruin",
     "name": "Sword of Ruin",
-    "description": "Reduces others' Defense."
+    "description": "Reduces others' Defense.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "symbiosis",
@@ -1362,12 +1740,18 @@
   {
     "id": "tablets_of_ruin",
     "name": "Tablets of Ruin",
-    "description": "Reduces others' Attack."
+    "description": "Reduces others' Attack.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "tangled_feet",
     "name": "Tangled Feet",
-    "description": "Boosts evasion if confused."
+    "description": "Boosts evasion if confused.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "tangling_hair",
@@ -1382,22 +1766,44 @@
   {
     "id": "telepathy",
     "name": "Telepathy",
-    "description": "Dodges ally's attacks."
+    "description": "Dodges ally's attacks.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "tera_shell",
     "name": "Tera Shell",
-    "description": "Resists all types at full HP."
+    "description": "Resists all types at full HP.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "breakable"
+    ]
   },
   {
     "id": "tera_shift",
     "name": "Tera Shift",
-    "description": "Changes form on entry."
+    "description": "Changes form on entry.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "teraform_zero",
     "name": "Teraform Zero",
-    "description": "Zeroes weather and terrain."
+    "description": "Zeroes weather and terrain.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "teravolt",
@@ -1407,12 +1813,18 @@
   {
     "id": "thermal_exchange",
     "name": "Thermal Exchange",
-    "description": "Ups Attack if hit by Fire."
+    "description": "Ups Attack if hit by Fire.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "thick_fat",
     "name": "Thick Fat",
-    "description": "Halves Fire and Ice damage."
+    "description": "Halves Fire and Ice damage.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "tinted_lens",
@@ -1447,7 +1859,11 @@
   {
     "id": "trace",
     "name": "Trace",
-    "description": "Copies a foe's Ability."
+    "description": "Copies a foe's Ability.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeTraced"
+    ]
   },
   {
     "id": "transistor",
@@ -1462,7 +1878,10 @@
   {
     "id": "truant",
     "name": "Truant",
-    "description": "Moves only every two turns."
+    "description": "Moves only every two turns.",
+    "flags": [
+      "cantBeOverwritten"
+    ]
   },
   {
     "id": "turboblaze",
@@ -1472,7 +1891,10 @@
   {
     "id": "unaware",
     "name": "Unaware",
-    "description": "Ignores foes' stat changes."
+    "description": "Ignores foes' stat changes.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "unburden",
@@ -1492,7 +1914,10 @@
   {
     "id": "vessel_of_ruin",
     "name": "Vessel of Ruin",
-    "description": "Reduces others' Sp. Atk."
+    "description": "Reduces others' Sp. Atk.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "victory_star",
@@ -1502,12 +1927,18 @@
   {
     "id": "vital_spirit",
     "name": "Vital Spirit",
-    "description": "Prevents sleep."
+    "description": "Prevents sleep.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "volt_absorb",
     "name": "Volt Absorb",
-    "description": "Restores if hit by Electric."
+    "description": "Restores if hit by Electric.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "wandering_spirit",
@@ -1517,12 +1948,18 @@
   {
     "id": "water_absorb",
     "name": "Water Absorb",
-    "description": "Restores HP if hit by Water."
+    "description": "Restores HP if hit by Water.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "water_bubble",
     "name": "Water Bubble",
-    "description": "Guards from Fire and burns."
+    "description": "Guards from Fire and burns.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "water_compaction",
@@ -1532,7 +1969,10 @@
   {
     "id": "water_veil",
     "name": "Water Veil",
-    "description": "Prevents burns."
+    "description": "Prevents burns.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "weak_armor",
@@ -1542,12 +1982,18 @@
   {
     "id": "well_baked_body",
     "name": "Well-Baked Body",
-    "description": "Ups Defense if hit by Fire."
+    "description": "Ups Defense if hit by Fire.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "white_smoke",
     "name": "White Smoke",
-    "description": "Stats can't be lowered."
+    "description": "Stats can't be lowered.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "wimp_out",
@@ -1562,26 +2008,50 @@
   {
     "id": "wind_rider",
     "name": "Wind Rider",
-    "description": "Wind moves raise Attack."
+    "description": "Wind moves raise Attack.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "wonder_guard",
     "name": "Wonder Guard",
-    "description": "Only “supereffective” hits."
+    "description": "Only “supereffective” hits.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "breakable"
+    ]
   },
   {
     "id": "wonder_skin",
     "name": "Wonder Skin",
-    "description": "May avoid status moves."
+    "description": "May avoid status moves.",
+    "flags": [
+      "breakable"
+    ]
   },
   {
     "id": "zen_mode",
     "name": "Zen Mode",
-    "description": "Changes shape at half HP."
+    "description": "Changes shape at half HP.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeTraced",
+      "failsOnImposter"
+    ]
   },
   {
     "id": "zero_to_hero",
     "name": "Zero to Hero",
-    "description": "Changes form upon switch."
+    "description": "Changes form upon switch.",
+    "flags": [
+      "cantBeCopied",
+      "cantBeSwapped",
+      "cantBeTraced",
+      "cantBeSuppressed",
+      "cantBeOverwritten",
+      "failsOnImposter"
+    ]
   }
 ]

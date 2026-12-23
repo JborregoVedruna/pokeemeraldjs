@@ -23,6 +23,8 @@ export type ItemEffect =
   /** Setas Máximas: +1 a todas las estadísticas. */
   | { readonly kind: 'all_stats' }
   | { readonly kind: 'guard_spec' }
+  /** Flautas Amarilla (confusión) y Roja (enamoramiento), en combate. */
+  | { readonly kind: 'cure_volatile'; readonly what: 'confusion' | 'infatuation' }
   /** Muñeco Poké, Cola Skitty, Juguete Poké: huir de un salvaje. */
   | { readonly kind: 'battle_escape' }
   | { readonly kind: 'restore_pp'; readonly amount: number | 'full'; readonly allMoves: boolean }

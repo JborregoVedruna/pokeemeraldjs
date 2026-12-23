@@ -416,6 +416,8 @@ export class ExecuteBattleTurnUseCase {
         },
       });
     }
+    // Recogida y Recogemiel, al ganar.
+    if (outcome?.kind === 'win') await this.pickUpItems(state.rules?.arena === true || Number(state.field?.['facility'] ?? 0) > 0);
     // Lo robado a los salvajes, a la mochila (wildItemPending).
     for (const id of String(state.field?.['stolenItems'] ?? '').split(',').filter(Boolean)) {
       const item = await this.data.getItem(ItemId(id)).catch(() => null);
@@ -434,8 +436,28 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.showMap(this.session.effectiveMap(), this.session.requirePlayer());
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
     // Evoluciones de los que subieron de nivel (no tras perder: se vuelve a casa).
-    if (this.evolution && outcome?.kind !== 'lose' && leveled.length > 0) await this.evolution.afterLevelUp(leveled);
+    // Las que piden algo del combate (críticos de Farfetch'd de Galar) se miran en todo el equipo.
+    if (this.evolution && outcome?.kind !== 'lose') await this.evolution.afterBattle(leveled, (uid) => Number(state.field?.[`crits:${uid}`] ?? 0));
     await this.onReturnToOverworld(outcome ?? null);
+  }
+
+  /** Cmd_pickup: los que no llevan nada pueden acabar con un objeto (Recogida, un 10 %; Recogemiel, un 5 % por tramo de diez niveles). */
+  private async pickUpItems(facility: boolean): Promise<void> {
+    const pickup = (await this.data.getGameConfig().catch(() => null))?.pickup;
+    // En las instalaciones del Frente, lo que llevan vuelve a ser lo de antes al salir.
+    if (!pickup || facility) return;
+    const player = this.session.requirePlayer();
+    const party = player.data.party.map((mon) => {
+      if (mon.isEgg || mon.heldItemId) return mon;
+      const tier = Math.min(9, Math.floor((mon.level - 1) / 10));
+      let item: string | undefined;
+      if (String(mon.abilityId) === 'pickup' && this.random.nextInt(10) === 0) {
+        let roll = this.random.nextInt(100);
+        item = pickup.items.find((x) => (roll -= x.percent[tier] ?? 0) < 0)?.item;
+      } else if (String(mon.abilityId) === 'honey_gather' && this.random.nextInt(100) < (tier + 1) * 5) item = pickup.honey;
+      return item ? { ...mon, heldItemId: ItemId(item) } : mon;
+    });
+    if (party.some((m, i) => m !== player.data.party[i])) this.session.player = player.with({ party });
   }
 }
 

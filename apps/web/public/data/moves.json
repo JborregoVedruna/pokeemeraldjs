@@ -6392,7 +6392,7 @@
         "kind": "random_from_list",
         "chance": 50,
         "params": {
-          "argument.randomMoveEffects": "{ MOVE_EFFECT_POISON, MOVE_EFFECT_PARALYSIS, MOVE_EFFECT_SLEEP }"
+          "argument.randomMoveEffects": "poison,paralysis,sleep"
         }
       }
     ],
@@ -6433,7 +6433,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
-    "description": "For 4 turns, prevents foe from using last used move.",
+    "description": "Prevents the foe from using its last move for 4 turns.",
     "contest": {
       "category": "smart",
       "effect": "make_following_mons_nervous",
@@ -10397,7 +10397,7 @@
       "kind": "heal_pulse",
       "chance": null,
       "params": {
-        "moveProperty": "floral_healing"
+        "boostTerrain": "grassy"
       }
     },
     "secondaryEffects": [],
@@ -11365,8 +11365,12 @@
     },
     "secondaryEffects": [
       {
-        "kind": "effect_spore_side",
-        "chance": 100
+        "kind": "random_from_list",
+        "chance": 100,
+        "params": {
+          "argument.randomMoveEffects": "paralysis,poison,sleep",
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -11491,10 +11495,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "crit_plus_side",
+        "kind": "crit_plus",
         "chance": 100,
         "params": {
-          "self": true
+          "self": true,
+          "onSide": true
         }
       }
     ],
@@ -11536,8 +11541,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "infatuate_side",
-        "chance": 100
+        "kind": "attract",
+        "chance": 100,
+        "params": {
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -11664,10 +11672,12 @@
     },
     "secondaryEffects": [
       {
-        "kind": "heal_team",
+        "kind": "restore_hp_dynamax",
         "chance": 100,
         "params": {
-          "self": true
+          "argument.maxHpFraction": 6,
+          "self": true,
+          "onSide": true
         }
       }
     ],
@@ -11799,7 +11809,14 @@
     },
     "secondaryEffects": [
       {
-        "kind": "confuse_pay_day_side",
+        "kind": "confusion",
+        "chance": 100,
+        "params": {
+          "onSide": true
+        }
+      },
+      {
+        "kind": "payday",
         "chance": 100
       }
     ],
@@ -11930,8 +11947,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "poison_side",
-        "chance": 100
+        "kind": "poison",
+        "chance": 100,
+        "params": {
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -11972,8 +11992,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "torment_side",
-        "chance": 100
+        "kind": "torment",
+        "chance": 100,
+        "params": {
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -12088,10 +12111,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "recycle_berries",
-        "chance": 100,
+        "kind": "recycle",
+        "chance": 50,
         "params": {
-          "self": true
+          "self": true,
+          "onSide": true
         }
       }
     ],
@@ -12178,7 +12202,7 @@
     },
     "secondaryEffects": [
       {
-        "kind": "sandblast_side",
+        "kind": "sand_tomb_side",
         "chance": 100
       }
     ],
@@ -12220,8 +12244,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "confuse_side",
-        "chance": 100
+        "kind": "confusion",
+        "chance": 100,
+        "params": {
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -12262,8 +12289,8 @@
     },
     "secondaryEffects": [
       {
-        "kind": "yawn_foe",
-        "chance": 100
+        "kind": "yawn",
+        "chance": 50
       }
     ],
     "flags": {
@@ -12388,8 +12415,12 @@
     },
     "secondaryEffects": [
       {
-        "kind": "poison_paralyze_side",
-        "chance": 100
+        "kind": "random_from_list",
+        "chance": 100,
+        "params": {
+          "argument.randomMoveEffects": "paralysis,poison",
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -12525,8 +12556,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "prevent_escape_side",
-        "chance": 100
+        "kind": "prevent_escape",
+        "chance": 100,
+        "params": {
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -12651,8 +12685,11 @@
     },
     "secondaryEffects": [
       {
-        "kind": "paralyze_side",
-        "chance": 100
+        "kind": "paralysis",
+        "chance": 100,
+        "params": {
+          "onSide": true
+        }
       }
     ],
     "flags": {
@@ -16468,7 +16505,7 @@
     },
     "secondaryEffects": [
       {
-        "kind": "trap_both",
+        "kind": "jaw_lock",
         "chance": 100
       }
     ],
@@ -16572,7 +16609,7 @@
     "accuracy": 0,
     "pp": 10,
     "priority": 0,
-    "target": "user",
+    "target": "user_and_ally",
     "criticalHitStage": 0,
     "effect": {
       "kind": "jungle_healing",
@@ -17380,7 +17417,7 @@
     "accuracy": 0,
     "pp": 10,
     "priority": 0,
-    "target": "user",
+    "target": "user_and_ally",
     "criticalHitStage": 0,
     "effect": {
       "kind": "life_dew",
@@ -18014,7 +18051,7 @@
     "accuracy": 0,
     "pp": 15,
     "priority": 4,
-    "target": "depends",
+    "target": "user",
     "criticalHitStage": 0,
     "effect": {
       "kind": "magic_coat",
@@ -18056,7 +18093,7 @@
     "target": "selected",
     "criticalHitStage": 0,
     "effect": {
-      "kind": "soak",
+      "kind": "overwrite_type",
       "chance": null,
       "params": {
         "type": "psychic"
@@ -19949,7 +19986,7 @@
     "target": "user",
     "criticalHitStage": 0,
     "effect": {
-      "kind": "softboiled",
+      "kind": "heal_pulse",
       "chance": null
     },
     "secondaryEffects": [],
@@ -22949,7 +22986,15 @@
       "kind": "hit_enemy_heal_ally",
       "chance": null
     },
-    "secondaryEffects": [],
+    "secondaryEffects": [
+      {
+        "kind": "pollen_puff",
+        "chance": 100,
+        "params": {
+          "argument.maxHpFraction": 2
+        }
+      }
+    ],
     "flags": {
       "makesContact": false,
       "sound": false,
@@ -23431,7 +23476,12 @@
       "kind": "present",
       "chance": null
     },
-    "secondaryEffects": [],
+    "secondaryEffects": [
+      {
+        "kind": "present",
+        "chance": 100
+      }
+    ],
     "flags": {
       "makesContact": false,
       "sound": false,
@@ -28824,7 +28874,7 @@
     "accuracy": 0,
     "pp": 10,
     "priority": 4,
-    "target": "depends",
+    "target": "user",
     "criticalHitStage": 0,
     "effect": {
       "kind": "snatch",
@@ -28992,7 +29042,7 @@
     "target": "selected",
     "criticalHitStage": 0,
     "effect": {
-      "kind": "soak",
+      "kind": "overwrite_type",
       "chance": null,
       "params": {
         "type": "water"
@@ -29036,7 +29086,7 @@
     "target": "user",
     "criticalHitStage": 0,
     "effect": {
-      "kind": "softboiled",
+      "kind": "restore_hp",
       "chance": null
     },
     "secondaryEffects": [],
@@ -33557,7 +33607,7 @@
         "kind": "random_from_list",
         "chance": 20,
         "params": {
-          "argument.randomMoveEffects": "{ MOVE_EFFECT_BURN, MOVE_EFFECT_PARALYSIS, MOVE_EFFECT_FREEZE_OR_FROSTBITE }"
+          "argument.randomMoveEffects": "burn,paralysis,freeze_or_frostbite"
         }
       }
     ],

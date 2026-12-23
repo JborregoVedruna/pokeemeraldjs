@@ -192,6 +192,9 @@ const medicineEffect = (body: string, tables: Map<string, Map<number, string>>, 
   if (x) return { effect: { kind: 'stat_boost', stat: x as never, stages: 2 }, usage };
   if (at(0).includes('1 << 5') || at(0).includes('DIRE_HIT')) return { effect: { kind: 'dire_hit' }, usage };
   const i3 = bits(3);
+  // Flautas Amarilla y Roja: solo quitan la confusión o el enamoramiento.
+  if (at(3).trim() === 'ITEM3_CONFUSION') return { effect: { kind: 'cure_volatile', what: 'confusion' }, usage };
+  if (at(0).includes('ITEM0_INFATUATION')) return { effect: { kind: 'cure_volatile', what: 'infatuation' }, usage };
   if (i3.includes('ITEM3_GUARD_SPEC')) return { effect: { kind: 'guard_spec' }, usage };
   const i4 = bits(4);
   const i5 = bits(5);

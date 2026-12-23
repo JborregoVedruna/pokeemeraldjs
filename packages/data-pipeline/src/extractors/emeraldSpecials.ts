@@ -159,7 +159,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   ShouldTryRematchBattle: 'trainer.should_rematch',
   IsTrainerRegistered: 'trainer.registered',
   SavePlayerParty: 'party.save',
-  ChooseHalfPartyForBattle: 'party.choose_half',
+  ChoosePartyForBattle: 'party.choose_half',
   ReducePlayerPartyToSelectedMons: 'party.reduce_selected',
   LoadPlayerParty: 'party.load',
   HasEnoughMonsForDoubleBattle: 'party.double_battle_state',

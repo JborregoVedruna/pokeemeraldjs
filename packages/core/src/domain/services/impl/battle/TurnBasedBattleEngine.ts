@@ -50,14 +50,18 @@ const PKBL_TO_ESCAPE = [[0, 0, 0], [3, 5, 0], [2, 3, 0], [1, 2, 0], [1, 1, 0]];
 const PLAYER: BattlerRef = { side: 'player', slot: 0 };
 
 /** ¿El objeto haría algo sobre ese Pokémon? (Si no, no se gasta, como en el original.) */
-const itemHasEffect = (effect: Item['effect'], target: PokemonData, moveIndex?: number, catalog?: BattleCatalog): boolean => {
+const itemHasEffect = (effect: Item['effect'], target: PokemonData, moveIndex?: number, catalog?: BattleCatalog, vol: Readonly<Record<string, unknown>> = {}): boolean => {
   if (target.isEgg) return false;
   const cures = (list: readonly string[] | 'all' | undefined): boolean => list !== undefined && target.status.kind !== 'none' && (list === 'all' || list.includes(target.status.kind));
+  const confused = Number(vol['confusion'] ?? 0) > 0;
+  const infatuated = vol['infatuatedWith'] !== undefined;
   switch (effect.kind) {
     case 'heal_hp':
-      return target.currentHp > 0 && (target.currentHp < target.stats.hp || cures(effect.cure));
+      return target.currentHp > 0 && (target.currentHp < target.stats.hp || cures(effect.cure) || (effect.cure === 'all' && (confused || infatuated)));
     case 'cure_status':
-      return cures(effect.statuses);
+      return cures(effect.statuses) || (effect.statuses === 'all' && target.currentHp > 0 && (confused || infatuated));
+    case 'cure_volatile':
+      return target.currentHp > 0 && (effect.what === 'confusion' ? confused : infatuated);
     case 'revive':
       return target.currentHp === 0;
     case 'restore_pp': {
@@ -174,6 +178,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.setField('safariPlayer', setup.safari.playerName);
       draft.setField('safariCatch', Math.floor(((wild?.catchRate ?? 0) * 100) / 1275));
       draft.setField('safariEscape', 3);
+      draft.setField('safariMultiplier', setup.safari.catchMultiplier ?? 100);
       draft.setField('safariGoNear', 0);
       draft.setField('safariPkbl', 0);
       draft.setField('safariPkblThrows', 0);
@@ -790,7 +795,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
         const target = action.targetPartyIndex !== null
           ? state.sides.player.party[action.targetPartyIndex]
           : state.sides.player.party.find((p) => p.uid === activeUid);
-        if (!target || !itemHasEffect(item.effect, target, action.moveIndex, this.catalog)) return err(domainError('battle.item_no_effect', 'No tendría ningún efecto.'));
+        // La confusión y el enamoramiento solo los tiene el que está en el campo.
+        const vol = state.sides.player.active.find((b) => b && b.pokemonUid === target?.uid)?.vol;
+        if (!target || !itemHasEffect(item.effect, target, action.moveIndex, this.catalog, vol)) return err(domainError('battle.item_no_effect', 'No tendría ningún efecto.'));
         if (item.effect.kind === 'battle_escape' && state.kind !== 'wild') return err(domainError('battle.item_no_effect', 'No tendría ningún efecto.'));
       }
       return ok(undefined);
@@ -1021,7 +1028,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (!wild || !species || !ball) return;
     const balls = Math.max(0, draft.fieldNum('safariBalls') - 1);
     draft.setField('safariBalls', balls);
-    const caught = this.throwAt(draft, ball, wild, species, Math.floor((draft.fieldNum('safariCatch') * 1275) / 100));
+    // sSafariZones[].catchMultiplier (150 en Hoenn): se aplica sobre el ratio de la zona.
+    const caught = this.throwAt(draft, ball, wild, species, (Math.floor((draft.fieldNum('safariCatch') * 1275) / 100) * draft.fieldNum('safariMultiplier')) / 100);
     if (caught) return;
     if (balls === 0) {
       draft.message('STRINGID_OUTOFSAFARIBALLS', {});
@@ -1047,6 +1055,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     );
     draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: ball.id, shakes: Math.min(3, result.shakes), success: result.success, ...(result.critical ? { critical: true } : {}) });
     if (!result.success) {
+      // La primera que falla se la puede quedar quien tenga Recogebolas ('' = ya recogida).
+      if (draft.field['failedBall'] === undefined) draft.setField('failedBall', String(ball.id));
       // gBallEscapeStringIds: según las veces que se ha agitado (en la crítica, siempre "¡Por qué poco!").
       const texts = ['STRINGID_PKMNBROKEFREE', 'STRINGID_ITAPPEAREDCAUGHT', 'STRINGID_AARGHALMOSTHADIT', 'STRINGID_SHOOTSOCLOSE'] as const;
       draft.message(texts[result.critical ? 3 : Math.min(3, result.shakes)]!, {});
@@ -1069,6 +1079,19 @@ export class TurnBasedBattleEngine implements BattleEngine {
     draft.emit({ type: 'battle.caught', battleId: draft.id, pokemonUid: wild.uid });
     this.finish(draft, { kind: 'caught', pokemonUid: wild.uid });
     return true;
+  }
+
+  /** Quita la confusión y el enamoramiento, con su texto. */
+  private cureVolatiles(draft: BattleDraft, ref: BattlerRef, confusion: boolean, infatuation: boolean): void {
+    if (confusion && draft.num(ref, 'confusion') > 0) {
+      draft.setVol(ref, 'confusion', undefined);
+      draft.removeVolatile(ref, 'confusion');
+      draft.message('STRINGID_PKMNHEALEDCONFUSION', this.moves.scr(draft, ref));
+    }
+    if (infatuation && draft.vol(ref, 'infatuatedWith') !== undefined) {
+      draft.setVol(ref, 'infatuatedWith', undefined);
+      draft.message('STRINGID_PKMNGOTOVERITSINFATUATION', this.moves.scr(draft, ref));
+    }
   }
 
   private useItem(draft: BattleDraft, action: Extract<BattleAction, { kind: 'item' }>): void {
@@ -1106,6 +1129,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
     const cure = (list: readonly string[] | 'all' | undefined): void => {
       const kind = draft.pokemonByUid(side, target.uid)?.status.kind ?? 'none';
+      // ItemHealMonVolatile: solo los que curan todo (Cura Total, Restaurar Todo, Polvo Curación…) quitan también la
+      // confusión y el enamoramiento; el Antídoto y los de un estado, no.
+      if (list === 'all' && activeRef) this.cureVolatiles(draft, activeRef, true, true);
       if (list === undefined || kind === 'none' || (list !== 'all' && !list.includes(kind))) return;
       draft.updatePokemon(side, target.uid, { status: { kind: 'none' } });
       if (activeRef) draft.emit({ type: 'battle.status_cured', battleId: draft.id, target: activeRef, status: kind });
@@ -1145,6 +1171,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
         draft.message('pp_restored', { pokemon: target.nickname ?? this.catalog.species.get(target.speciesId)?.name ?? '' });
         break;
       }
+      case 'cure_volatile':
+        // Flauta Amarilla (confusión) y Flauta Roja (enamoramiento): no se gastan.
+        if (activeRef) this.cureVolatiles(draft, activeRef, effect.what === 'confusion', effect.what === 'infatuation');
+        break;
       case 'stat_boost':
         // Objetos X: +2 (B_X_ITEMS_BUFF Gen 7+); también suben la amistad (FRIENDSHIP_EVENT_X_ITEM).
         if (activeRef) this.moves.changeStatBy(draft, activeRef, effect.stat, effect.stages, null);
@@ -1255,8 +1285,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
       if (status !== 'none') draft.emit({ type: 'battle.status_cured', battleId: draft.id, target: ref, status });
     }
-    // Premonición / Deseo Oculto y Deseo, por posición.
-    for (const ref of draft.activeRefs()) {
+    // Premonición / Deseo Oculto y Deseo, por posición (también las que se han quedado vacías).
+    const places = (['player', 'opponent'] as const).flatMap((side) => (draft.isDouble ? [0, 1] : [0]).map((slot) => ({ side, slot })));
+    for (const ref of places) {
       const key = `future:${refKey(ref)}`;
       const left = draft.fieldNum(key);
       if (left > 0) {
@@ -1265,7 +1296,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
           const moveId = String(draft.field[`${key}:move`] ?? '');
           const user = String(draft.field[`${key}:user`] ?? '');
           for (const k of [key, `${key}:move`, `${key}:user`]) draft.setField(k, undefined);
-          if ((draft.pokemon(ref)?.currentHp ?? 0) > 0) m.futureAttack(draft, ref, user, moveId);
+          // Si en ese sitio ya no hay nadie, va al de al lado.
+          const other = draft.isDouble ? { side: ref.side, slot: 1 - ref.slot } : ref;
+          const at = [ref, other].find((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0);
+          if (at) m.futureAttack(draft, at, user, moveId);
         }
       }
       const wish = `wish:${refKey(ref)}`;
@@ -1542,9 +1576,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const fainted = String(mon.abilityId);
       if (ally && (draft.pokemon(ally)?.currentHp ?? 0) > 0 && ['receiver', 'power_of_alchemy'].includes(this.moves.abilityOf(draft, ally)) && !['trace', 'receiver', 'power_of_alchemy', 'wonder_guard', 'imposter', 'illusion'].includes(fainted)) {
         this.moves.abilities.popup(draft, ally);
-        draft.setVol(ally, 'ability', fainted);
+        this.moves.abilities.set(draft, ally, fainted);
         draft.message('STRINGID_RECEIVERABILITYTAKEOVER', { ...this.moves.scr(draft, ally), scrAbility: this.moves.abilities.name(fainted) });
       }
+      this.moves.abilities.onAnyFaint(draft);
       this.moves.gimmicks.undoDynamax(draft, ref.side, mon.uid);
       revertForm(draft, this.catalog, ref.side, mon.uid, 'faint');
       if (ref.side === 'opponent') this.awardExperience(draft, mon);

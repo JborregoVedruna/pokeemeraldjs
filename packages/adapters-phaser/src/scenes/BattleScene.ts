@@ -192,6 +192,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private environment = 'plain';
   /** La última bola, mientras se elige la acción (y la que se ha mandado lanzar con R). */
   private lastBall: LastBall | null = null;
+  private weatherIndicator: Phaser.GameObjects.Image | null = null;
   private thrownWithR: string | null = null;
   private keys: ReturnType<typeof bindKeys> | null = null;
   /** Mientras se elige objetivo: los botones van aquí. */
@@ -217,6 +218,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const base = this.registry.get(REGISTRY_KEYS.assetsBaseUrl) as string | undefined;
     if (base) this.load.setBaseURL(base);
     this.ensureBallTexture();
+    this.weatherIndicator = null;
 
     // En negro hasta que empieza la entrada en escena.
     this.curtain = this.add.rectangle(0, 0, 240, 160, 0).setOrigin(0).setDepth(DEPTH.ui + 60);
@@ -963,6 +965,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     if (token !== this.menuToken) return;
     this.windows?.setMessage('');
+    this.hideWeatherIndicator();
     await this.submit({ type: 'battle.submit_actions', actions: chosen });
   }
 
@@ -977,6 +980,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const stop = this.startSelectionBounce(ref);
     try {
       for (;;) {
+        this.showWeatherIndicator(state);
         this.lastBall = this.showLastBall(state);
         const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack);
         this.lastBall?.hide();
@@ -1136,7 +1140,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         if (reason) {
           const item = mon.heldItemId ? (this.catalog?.items.get(mon.heldItemId)?.name ?? '') : '';
           const moveName = this.catalog?.moves.get((reason === 'STRINGID_ITEMALLOWSONLYYMOVE' ? locked : mon.moves[index]?.moveId) ?? '')?.name ?? '';
-          await this.say(battleMessage(reason, { atk: this.nameOfMon(mon), atkSide: 'player', move: moveName, item }, state.kind));
+          await this.say(battleMessage(reason, { atk: this.nameOfMon(mon), atkSide: 'player', move: moveName, buff1: moveName, item }, state.kind));
           continue;
         }
         const usedMove = (gimmick === 'z_move' && selected ? zMoves[index]?.id : undefined) ?? mon.moves[index]?.moveId ?? '';
@@ -1150,6 +1154,31 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   /** La ventana de la última bola: solo contra un salvaje al que se le pueda lanzar (CanThrowLastUsedBall). */
+  /**
+   * ShowWeatherIndicator (B_SHOW_WEATHER_INDICATOR): mientras se eligen las acciones, el dibujo del clima baja desde
+   * arriba, un píxel por fotograma, hasta quedar en (120, 8). Con Aclimatación o Bucle Aire no hay clima que enseñar.
+   */
+  private showWeatherIndicator(state: BattleState): void {
+    if (this.weatherIndicator) return;
+    const key = `battle:weather_${state.weather.weather}`;
+    const calm = (['player', 'opponent'] as const).some((side) => state.sides[side].active.some((b) => {
+      const mon = b && state.sides[side].party.find((p) => p.uid === b.pokemonUid);
+      return !!mon && mon.currentHp > 0 && ['cloud_nine', 'air_lock'].includes(String(b.vol?.['ability'] ?? mon.abilityId));
+    }));
+    if (calm || state.weather.weather === 'none' || !this.textures.exists(key)) return;
+    this.weatherIndicator = this.add.image(120, -8, key).setDepth(DEPTH.ui - 3);
+    this.tweens.add({ targets: this.weatherIndicator, y: 8, duration: (16 * 1000) / 60 });
+  }
+
+  /** HideWeatherIndicator: al terminar de elegir todos, sube y se va. */
+  private hideWeatherIndicator(): void {
+    const image = this.weatherIndicator;
+    if (!image) return;
+    this.weatherIndicator = null;
+    this.tweens.killTweensOf(image);
+    this.tweens.add({ targets: image, y: -8, duration: ((image.y + 8) * 1000) / 60, onComplete: () => image.destroy() });
+  }
+
   private showLastBall(state: BattleState): LastBall | null {
     const foes = state.sides.opponent.active.flatMap((b) => (b && (state.sides.opponent.party.find((p) => p.uid === b.pokemonUid)?.currentHp ?? 0) > 0 ? [b] : []));
     if (state.kind !== 'wild' || foes.length !== 1 || foes[0]!.vol?.['semi'] || this.boxesFull()) return null;

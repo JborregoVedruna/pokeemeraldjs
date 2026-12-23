@@ -297,7 +297,7 @@ export const gameConfigExtractor: Extractor = {
             latePrizeAfter: Number(/arenaWinStreaks\[lvlMode\]\s*>\s*(\d+)\)/.exec(ac)?.[1] ?? 41),
           };
         })(),
-        // battle_factory.c: funciones, datos, los rangos de Pokémon de alquiler por desafío (sInitialRentalMonRanges,
+        // battle_factory.c: funciones, datos, los rangos de Pokémon de alquiler por desafío (sInitialRentalMonPools,
         // por índice; los 8 primeros del nivel 50, los otros del abierto), los IV fijos (sFixedIVTable), los estilos de
         // cada efecto (gBattleMoveEffects.battleFactoryStyle) y cuántos movimientos hacen falta (sRequiredMoveCounts).
         factory: (() => {
@@ -311,7 +311,8 @@ export const gameConfigExtractor: Extractor = {
             if (minus) return (monIndex.get(minus[1] ?? '') ?? 0) - Number(minus[2]);
             return monIndex.get(e) ?? Number(e);
           };
-          const ranges = [...(/sInitialRentalMonRanges\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(fc)?.[1] ?? '').matchAll(/\{\s*([^,}]+),\s*([^}]+)\}/g)].map((m) => [val(m[1] ?? ''), val(m[2] ?? '')]);
+          const ranges = [...(/sInitialRentalMonPools\[[^=]*=\s*\{([\s\S]*?)\n\};/.exec(fc)?.[1] ?? '').matchAll(/FRONTIER_MON_RANGE_POOL\(\s*([^,)]+),\s*([^)]+)\)/g)].map((m) => [val(m[1] ?? ''), val(m[2] ?? '')]);
+          if (ranges.length !== 16) throw new Error(`Fábrica Batalla: ${ranges.length} rangos de alquiler en vez de 16`);
           const ivs = [...(/sFixedIVTable\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(fc)?.[1] ?? '').matchAll(/\{\s*(\d+),\s*(\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])]);
           const styleNames = [...(/enum\s+FactoryStyle\s*\{([^}]*)\}/.exec(h)?.[1] ?? '').matchAll(/FACTORY_STYLE_(\w+)/g)].map((m) => m[1] ?? '');
           const effects = source.read('src/data/battle_move_effects.h');
@@ -1087,13 +1088,14 @@ export const gameConfigExtractor: Extractor = {
           groups: { '2': ['berry_blender.BLENDER_DUDE', 'berry_blender.BLENDER_LASSIE'], '3': ['berry_blender.BLENDER_MISS', 'berry_blender.BLENDER_LADDIE', 'berry_blender.BLENDER_LASSIE'] },
         },
       },
-      // Lo que pide cada mecánica al jugador: el objeto de CheckBagHasItem en su función Can… y los flags de battle.h.
+      // Lo que pide cada mecánica al jugador: el objeto de HasPlayerUnlockedGimmick y los flags de battle.h.
       gimmicks: (() => {
-        const itemIn = (file: string, fn: string): string => {
-          const text = source.read(file);
-          const at = text.indexOf(`bool32 ${fn}(enum BattlerId battler)\n`) >= 0 ? text.indexOf(`bool32 ${fn}(enum BattlerId battler)\n`) : text.search(new RegExp(`bool32 ${fn}\\([^)]*\\)\\s*\\{`));
-          const item = /CheckBagHasItem\(ITEM_(\w+)/.exec(text.slice(Math.max(0, at)))?.[1];
-          if (!item) throw new Error(`Sin objeto clave en ${fn}`);
+        // HasPlayerUnlockedGimmick: varios `case` seguidos comparten el objeto del primer return que venga detrás.
+        const unlocked = /bool32 HasPlayerUnlockedGimmick\([^)]*\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/battle_gimmick.c'))?.[1] ?? '';
+        const itemOf = (gimmick: string): string => {
+          const at = unlocked.indexOf(`case ${gimmick}:`);
+          const item = at < 0 ? undefined : /CheckBagHasItem\(ITEM_(\w+)/.exec(unlocked.slice(at))?.[1];
+          if (!item) throw new Error(`Sin objeto clave para ${gimmick} en HasPlayerUnlockedGimmick`);
           return item.toLowerCase();
         };
         const config = source.read('include/config/battle.h');
@@ -1103,11 +1105,11 @@ export const gameConfigExtractor: Extractor = {
         };
         const alwaysCharged = /#define\s+B_TERA_ORB_ALWAYS_CHARGED\s+TRUE/.test(config);
         return {
-          mega: { item: itemIn('src/battle_util.c', 'CanMegaEvolve') },
-          ultra_burst: { item: itemIn('src/battle_util.c', 'CanUltraBurst') },
-          z_move: { item: itemIn('src/battle_z_move.c', 'CanUseZMove') },
-          dynamax: { item: itemIn('src/battle_dynamax.c', 'CanDynamax'), flag: flag('B_FLAG_DYNAMAX_BATTLE') },
-          tera: { item: itemIn('src/battle_terastal.c', 'CanTerastallize'), ...(alwaysCharged ? {} : { flag: flag('B_FLAG_TERA_ORB_CHARGED'), spend: true, noCostFlag: flag('B_FLAG_TERA_ORB_NO_COST') }) },
+          mega: { item: itemOf('GIMMICK_MEGA') },
+          ultra_burst: { item: itemOf('GIMMICK_ULTRA_BURST') },
+          z_move: { item: itemOf('GIMMICK_Z_MOVE') },
+          dynamax: { item: itemOf('GIMMICK_DYNAMAX'), flag: flag('B_FLAG_DYNAMAX_BATTLE') },
+          tera: { item: itemOf('GIMMICK_TERA'), ...(alwaysCharged ? {} : { flag: flag('B_FLAG_TERA_ORB_CHARGED'), spend: true, noCostFlag: flag('B_FLAG_TERA_ORB_NO_COST') }) },
         };
       })(),
       // Fusiones (struct Fusion y las tablas de cambio de movimientos de Kyurem) y los objetos que preguntan la forma
@@ -1143,10 +1145,21 @@ export const gameConfigExtractor: Extractor = {
           emptyMove: 'confusion',
         };
       })(),
+      // Cmd_pickup (battle_script_commands.c): sPickupTable, con `_` como 0.
+      pickup: (() => {
+        const table = /sPickupTable\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(source.read('src/battle_script_commands.c'))?.[1] ?? '';
+        const items = [...table.matchAll(/\{\s*ITEM_(\w+),\s*\{([^}]*)\}\s*\}/g)].map((m) => ({ item: (m[1] ?? '').toLowerCase(), percent: (m[2] ?? '').split(',').map((x) => x.trim()).filter(Boolean).map((x) => (x === '_' ? 0 : Number(x))) }));
+        if (items.length === 0) throw new Error('sPickupTable vacía');
+        return { items, honey: 'honey' };
+      })(),
       safari: {
         flag: 'FLAG_SYS_SAFARI_MODE',
-        balls: 30,
-        steps: 500,
+        ...(() => {
+          // sSafariZones[SAFARI_EVENT_HOENN] (src/data/safaris.h).
+          const zone = /\[SAFARI_EVENT_HOENN\]\s*=\s*\{([\s\S]*?)\n    \}/.exec(source.read('src/data/safaris.h'))?.[1] ?? '';
+          const n = (field: string): number => Number(new RegExp(`\\.${field}\\s*=\\s*(\\d+)`).exec(zone)?.[1]);
+          return { balls: n('startingBalls'), steps: n('startingSteps'), catchMultiplier: n('catchMultiplier') };
+        })(),
         ball: 'safari_ball',
         scripts: {
           timesUp: 'SafariZone_EventScript_TimesUp',
@@ -1387,6 +1400,8 @@ export const gameConfigExtractor: Extractor = {
         // Sin cable, adaptador inalámbrico ni lector de tarjetas: siempre 0. El mantillo depende de OW_BERRY_MULCH_USAGE
         // (si se activa, la mochila decide y no es una constante).
         constantResults: {
+          // rockSmashRNG: con OW_ROCK_SMASH_ITEMS en GEN_3 las rocas nunca dan objetos, siempre toca mirar el encuentro.
+          rockSmashRNG: source.enumValues(source.read('include/constants/field_specials.h'), 'ROCK_SMASH_ENCOUNTER').get('ROCK_SMASH_ENCOUNTER') ?? 1,
           // Solo existe la base del jugador (las de otros llegan por mezcla de registros).
           IsCurSecretBaseOwnedByAnotherPlayer: 0,
           // Los combates contra dos entrenadores a la vez ya lanzan los dos scripts: nunca hace falta el segundo.

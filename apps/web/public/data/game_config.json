@@ -5869,10 +5869,6 @@
         [
           31,
           31
-        ],
-        [
-          31,
-          31
         ]
       ],
       "styles": [
@@ -5931,7 +5927,6 @@
         "stat_change_half_hp": 1,
         "belly_drum": 1,
         "psych_up": 1,
-        "softboiled": 3,
         "swallow": 3,
         "torment": 2,
         "memento": 4,
@@ -17772,10 +17767,466 @@
     },
     "emptyMove": "confusion"
   },
+  "pickup": {
+    "items": [
+      {
+        "item": "potion",
+        "percent": [
+          35,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "tiny_mushroom",
+        "percent": [
+          25,
+          10,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "repel",
+        "percent": [
+          8,
+          30,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "super_potion",
+        "percent": [
+          8,
+          10,
+          30,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "poke_doll",
+        "percent": [
+          8,
+          10,
+          9,
+          30,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "big_mushroom",
+        "percent": [
+          3,
+          10,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "super_repel",
+        "percent": [
+          3,
+          10,
+          9,
+          9,
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "full_heal",
+        "percent": [
+          3,
+          3,
+          9,
+          8,
+          9,
+          30,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "revive",
+        "percent": [
+          3,
+          3,
+          3,
+          8,
+          8,
+          9,
+          30,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "hyper_potion",
+        "percent": [
+          3,
+          3,
+          3,
+          4,
+          8,
+          9,
+          8,
+          30,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "ether",
+        "percent": [
+          1,
+          1,
+          3,
+          4,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "max_repel",
+        "percent": [
+          0,
+          3,
+          3,
+          4,
+          4,
+          9,
+          8,
+          8,
+          30,
+          0
+        ]
+      },
+      {
+        "item": "moon_stone",
+        "percent": [
+          0,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          5,
+          9,
+          10
+        ]
+      },
+      {
+        "item": "sun_stone",
+        "percent": [
+          0,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          5,
+          9,
+          10
+        ]
+      },
+      {
+        "item": "rare_candy",
+        "percent": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          5,
+          4,
+          5
+        ]
+      },
+      {
+        "item": "nugget",
+        "percent": [
+          0,
+          0,
+          3,
+          4,
+          4,
+          4,
+          4,
+          5,
+          4,
+          5
+        ]
+      },
+      {
+        "item": "max_potion",
+        "percent": [
+          0,
+          0,
+          3,
+          4,
+          4,
+          4,
+          8,
+          8,
+          9,
+          30
+        ]
+      },
+      {
+        "item": "max_ether",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          4,
+          4,
+          4,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "item": "pp_up",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          4,
+          4,
+          5,
+          4,
+          5
+        ]
+      },
+      {
+        "item": "big_nugget",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          4,
+          5,
+          4,
+          5
+        ]
+      },
+      {
+        "item": "destiny_knot",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "item": "leftovers",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "item": "mental_herb",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "item": "power_herb",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "item": "white_herb",
+        "percent": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "item": "balm_mushroom",
+        "percent": [
+          0,
+          0,
+          1,
+          4,
+          4,
+          4,
+          4,
+          5,
+          4,
+          5
+        ]
+      },
+      {
+        "item": "max_revive",
+        "percent": [
+          0,
+          0,
+          0,
+          4,
+          4,
+          4,
+          4,
+          7,
+          9,
+          9
+        ]
+      },
+      {
+        "item": "elixir",
+        "percent": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          4,
+          5,
+          4,
+          5
+        ]
+      },
+      {
+        "item": "max_elixir",
+        "percent": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          4,
+          5
+        ]
+      },
+      {
+        "item": "bottle_cap",
+        "percent": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "honey": "honey"
+  },
   "safari": {
     "flag": "FLAG_SYS_SAFARI_MODE",
     "balls": 30,
     "steps": 500,
+    "catchMultiplier": 150,
     "ball": "safari_ball",
     "scripts": {
       "timesUp": "SafariZone_EventScript_TimesUp",
@@ -18897,7 +19348,7 @@
       "ShouldTryRematchBattle": "trainer.should_rematch",
       "IsTrainerRegistered": "trainer.registered",
       "SavePlayerParty": "party.save",
-      "ChooseHalfPartyForBattle": "party.choose_half",
+      "ChoosePartyForBattle": "party.choose_half",
       "ReducePlayerPartyToSelectedMons": "party.reduce_selected",
       "LoadPlayerParty": "party.load",
       "HasEnoughMonsForDoubleBattle": "party.double_battle_state",
@@ -20192,6 +20643,7 @@
       }
     },
     "constantResults": {
+      "rockSmashRNG": 1,
       "IsCurSecretBaseOwnedByAnotherPlayer": 0,
       "ShouldTryGetTrainerScript": 0,
       "IsWirelessAdapterConnected": 0,
