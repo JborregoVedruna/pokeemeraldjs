@@ -7,7 +7,7 @@ import { measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { FAST_FORWARD_SPEEDS, SAVE_SLOTS, getOptions, setOptions, type GameOptions } from './settings';
-import { choicePositions, paginate, turnPage } from './optionsLayout';
+import { NAV_BUTTONS, choicePositions, paginate, turnPage, type NavButton } from './optionsLayout';
 import { DEFAULT_KEYS, KEY_ACTIONS, captureNextKey, getKeyBindings, keyLabel, setKeyBindings, type KeyAction } from '../input/KeyMap';
 
 interface OptionColors {
@@ -17,13 +17,14 @@ interface OptionColors {
   readonly selected: TextColors;
   readonly value: TextColors;
 }
+const NAV_LABEL: Readonly<Record<NavButton, string>> = { previous: 'options.previous', next: 'options.next', continue: 'options.continue' };
 const DATA_KEY = 'options:data';
 /** Una fila: su nombre, sus valores (con el elegido en rojo) o una acción. */
 type Row =
   | { readonly kind: 'choice'; readonly label: string; readonly values: readonly string[]; get(): number; set(v: number): void }
   | { readonly kind: 'frame'; readonly label: string }
   | { readonly kind: 'action'; readonly label: string; readonly run: () => Promise<void> }
-  | { readonly kind: 'exit'; readonly label: string };
+  | { readonly kind: 'nav'; readonly label: '' };
 
 /** Texto de un valor del original sin su {COLOR GREEN}{SHADOW LIGHT_GREEN} (el color lo pone la pantalla). */
 const value = (key: string): string => tr(key);
@@ -31,7 +32,8 @@ const value = (key: string): string => tr(key);
 /**
  * OPCIONES del original (option_menu.c) + extras propios de pokejs:
  * si hay más opciones de las que caben en pantalla, se paginan automáticamente usando
- * R para la página siguiente y L para la página anterior.
+ * R para la página siguiente y L para la página anterior, o los botones de la última línea
+ * (PREVIOUS, NEXT y, a la derecha, CONTINUE, que guarda y sale).
  */
 export const runOptions = async (ctx: MenuContext): Promise<void> => {
   const options: GameOptions = { ...getOptions() };
@@ -49,7 +51,7 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
     { kind: 'action', label: tr('options.export_save'), run: () => exportSave(ctx) },
     { kind: 'action', label: tr('options.import_save'), run: () => importSave(ctx) },
   ];
-  await runOptionPages(ctx, options, tr('option_menu.gText_Option'), paginate<Row>(allRows, { kind: 'exit', label: tr('gText_Cancel2') }));
+  await runOptionPages(ctx, options, tr('option_menu.gText_Option'), paginate<Row>(allRows, { kind: 'nav', label: '' }));
 };
 
 /** Páginas de opciones con el aspecto del original; R avanza de página y L retrocede. */
@@ -64,6 +66,9 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
   let dynamic: { destroy(): void }[] = [];
   let page = 0;
   let index = 0;
+  // El botón marcado de la última línea; con una sola página solo está CONTINUE.
+  const buttons = pages.length > 1 ? NAV_BUTTONS : NAV_BUTTONS.slice(-1);
+  let button = buttons.length - 1;
   const currentRows = (): readonly Row[] => pages[page] ?? [];
   const drawFixed = (): void => {
     destroyAll(fixed);
@@ -100,6 +105,13 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
       } else if (r.kind === 'frame') {
         put(104, y, value('option_menu.gText_FrameType'), data.value);
         put(128, y, String(options.frameType), data.selected);
+      } else if (r.kind === 'nav') {
+        const colors = (k: number): TextColors => (i === index && k === button ? data.selected : data.value);
+        buttons.forEach((b, k) => {
+          const label = tr(NAV_LABEL[b]);
+          if (b === 'continue') put(198, y, label, colors(k), true);
+          else put(b === 'previous' ? 8 : 80, y, label, colors(k));
+        });
       }
     });
     // La fila marcada sin oscurecer (WIN0) y el resto un 25 % más oscuro.
@@ -114,21 +126,27 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
       const b = await ctx.input.next();
       const rows = currentRows();
       const row = rows[index];
-      if (b === 'b' || (b === 'a' && row?.kind === 'exit')) {
+      const pressed: NavButton | null = b === 'a' && row?.kind === 'nav' ? (buttons[button] ?? null) : null;
+      if (b === 'b' || pressed === 'continue') {
         ctx.sound('select');
         break;
       }
-      if ((b === 'r' || b === 'l') && pages.length > 1) {
-        page = turnPage(page, pages.length, b);
-        index = 0;
+      if ((b === 'r' || b === 'l' || pressed) && pages.length > 1) {
+        page = turnPage(page, pages.length, b === 'r' || pressed === 'next' ? 'r' : 'l');
+        // Con los botones, la marca se queda en ellos para poder seguir pasando páginas.
+        index = pressed ? currentRows().length - 1 : 0;
         ctx.sound('select');
         drawFixed();
         render();
         continue;
       }
-      if (b === 'up') index = (index + rows.length - 1) % rows.length;
-      else if (b === 'down') index = (index + 1) % rows.length;
-      else if ((b === 'left' || b === 'right') && row?.kind === 'choice') row.set((row.get() + (b === 'left' ? row.values.length - 1 : 1)) % row.values.length);
+      if (b === 'up' || b === 'down') {
+        index = (index + (b === 'up' ? rows.length - 1 : 1)) % rows.length;
+        button = buttons.length - 1;
+      } else if ((b === 'left' || b === 'right') && row?.kind === 'nav') {
+        if (buttons.length < 2) continue;
+        button = (button + (b === 'left' ? buttons.length - 1 : 1)) % buttons.length;
+      } else if ((b === 'left' || b === 'right') && row?.kind === 'choice') row.set((row.get() + (b === 'left' ? row.values.length - 1 : 1)) % row.values.length);
       else if ((b === 'left' || b === 'right') && row?.kind === 'frame') {
         options.frameType = ((options.frameType - 1 + (b === 'left' ? 19 : 1)) % 20) + 1;
         setOptions(options);

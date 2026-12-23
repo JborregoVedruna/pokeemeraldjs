@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FAST_FORWARD_SPEEDS, FastForwardToggle } from '../src/input/fastForwardToggle';
-import { MAX_OPTIONS_PER_PAGE, choicePositions, paginate, turnPage } from '../src/menus/optionsLayout';
+import { NAV_BUTTONS, MAX_OPTIONS_PER_PAGE, choicePositions, paginate, turnPage } from '../src/menus/optionsLayout';
 
 // Extras propios de pokejs en OPCIONES (CLAUDE.md, sección 8): no se pueden perder.
 
@@ -25,6 +25,14 @@ describe('paginación del menú de opciones (L/R)', () => {
     expect(turnPage(1, 2, 'r')).toBe(0);
     expect(turnPage(0, 3, 'l')).toBe(2);
     expect(turnPage(0, 1, 'r')).toBe(0);
+  });
+});
+
+describe('botones de la última línea', () => {
+  it('PREVIOUS, NEXT y, el último, CONTINUE, con su texto', async () => {
+    expect([...NAV_BUTTONS]).toEqual(['previous', 'next', 'continue']);
+    const { default: ui } = await import('../src/text/ui-en.json');
+    expect(NAV_BUTTONS.map((b) => (ui as Record<string, string>)[`options.${b}`])).toEqual(['PREVIOUS', 'NEXT', 'CONTINUE']);
   });
 });
 

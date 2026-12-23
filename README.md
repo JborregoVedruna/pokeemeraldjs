@@ -807,8 +807,8 @@ Las reglas salen de las tablas del original (`formChanges`), en `core/src/domain
   Las teclas se pueden cambiar en OPCIONES. Si se asigna Control a un botón, Ctrl+W cerraría la pestaña al moverse
   con WASD y el navegador no deja bloquearlo: en ese caso pide confirmación antes de cerrar.
 - **OPCIONES** (`menus/OptionsScreen.ts`, guardadas en el navegador): las 6 del original y las propias de pokejs en una
-  sola lista; si no caben, se paginan (6 por página + SALIR) y **R**/**L** pasan a la página siguiente/anterior (la
-  cabecera muestra `L/R 1/2`). La
+  sola lista; si no caben, se paginan (6 por página) y **R**/**L** pasan a la página siguiente/anterior (la
+  cabecera muestra `L/R 1/2`). La última línea tiene los botones PREVIOUS, NEXT y, a la derecha, CONTINUE (salir). La
   paginación y el reparto de los valores están en `menus/optionsLayout.ts` (puro, con tests).
   - VEL. TEXTO, ESCENA, ESTILO, SONIDO y MARCO (original); MÚSICA y EFECTOS. MODO BOTONES no se migra (ver
     "Excepciones").

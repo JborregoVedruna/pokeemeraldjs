@@ -52,3 +52,7 @@ export const choicePositions = (widths: readonly number[]): readonly ChoicePosit
   }
   return out;
 };
+
+/** Los botones de la última línea de cada página: a la izquierda los de cambiar de página y a la derecha el de salir. */
+export const NAV_BUTTONS = ['previous', 'next', 'continue'] as const;
+export type NavButton = (typeof NAV_BUTTONS)[number];
