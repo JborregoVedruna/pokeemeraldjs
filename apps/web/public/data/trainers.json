@@ -10462,7 +10462,13 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_elite_four",
     "battleMusic": "mus_vs_elite_four",
-    "victoryMusic": "mus_victory_league"
+    "victoryMusic": "mus_victory_league",
+    "mugshot": {
+      "color": "blue",
+      "x": 0,
+      "y": 5,
+      "scale": 416
+    }
   },
   {
     "id": "TRAINER_DREW",
@@ -14333,7 +14339,13 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_elite_four",
     "battleMusic": "mus_vs_elite_four",
-    "victoryMusic": "mus_victory_league"
+    "victoryMusic": "mus_victory_league",
+    "mugshot": {
+      "color": "pink",
+      "x": -4,
+      "y": 4,
+      "scale": 432
+    }
   },
   {
     "id": "TRAINER_GRACE",
@@ -30851,7 +30863,13 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_elite_four",
     "battleMusic": "mus_vs_elite_four",
-    "victoryMusic": "mus_victory_league"
+    "victoryMusic": "mus_victory_league",
+    "mugshot": {
+      "color": "green",
+      "x": 0,
+      "y": 0,
+      "scale": 512
+    }
   },
   {
     "id": "TRAINER_PRESLEY",
@@ -34067,7 +34085,13 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_elite_four",
     "battleMusic": "mus_vs_elite_four",
-    "victoryMusic": "mus_victory_league"
+    "victoryMusic": "mus_victory_league",
+    "mugshot": {
+      "color": "purple",
+      "x": 0,
+      "y": 0,
+      "scale": 512
+    }
   },
   {
     "id": "TRAINER_SIENNA",
@@ -38151,7 +38175,13 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
     "battleMusic": "mus_vs_champion",
-    "victoryMusic": "mus_victory_league"
+    "victoryMusic": "mus_victory_league",
+    "mugshot": {
+      "color": "yellow",
+      "x": -8,
+      "y": 7,
+      "scale": 392
+    }
   },
   {
     "id": "TRAINER_WALLY_MAUVILLE",

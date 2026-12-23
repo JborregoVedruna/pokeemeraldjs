@@ -1,3 +1,4 @@
+import type { BattleTransitionView } from '../../../domain/battle/BattleTransition';
 import type { BattleEnvironment } from '../../../domain/battle/BattleEnvironment';
 import type { BattleState } from '../../../domain/battle/BattleTypes';
 import type { DomainEvent } from '../../../domain/events/DomainEvent';
@@ -27,6 +28,8 @@ import type { IScriptPresenterPort } from './IScriptPresenterPort';
 export interface IRendererPort extends IScriptPresenterPort {
   setMode(mode: RenderMode): Promise<void>;
   showMap(map: WorldMap, player: PlayerState): Promise<void>;
+  /** La transición de entrada al combate, sobre el mapa; al acabar, la pantalla está en negro. */
+  battleTransition?(view: BattleTransitionView): Promise<void>;
   showBattle(state: BattleState, context: BattleViewContext): Promise<void>;
   /** Estado autoritativo tras cada transición (menús: PP, equipo, objetos). */
   updateBattle(state: BattleState, context: BattleViewContext): Promise<void>;

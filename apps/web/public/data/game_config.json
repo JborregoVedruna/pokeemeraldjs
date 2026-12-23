@@ -4020,6 +4020,115 @@
       "threshold": 20
     }
   },
+  "battleTransitions": {
+    "wild": {
+      "normal": [
+        "slice",
+        "white_bars_fade"
+      ],
+      "cave": [
+        "clockwise_wipe",
+        "grid_squares"
+      ],
+      "flash": [
+        "blur",
+        "grid_squares"
+      ],
+      "water": [
+        "wave",
+        "ripple"
+      ]
+    },
+    "trainer": {
+      "normal": [
+        "pokeballs_trail",
+        "angled_wipes"
+      ],
+      "cave": [
+        "shuffle",
+        "big_pokeball"
+      ],
+      "flash": [
+        "blur",
+        "grid_squares"
+      ],
+      "water": [
+        "swirl",
+        "ripple"
+      ]
+    },
+    "classes": {
+      "TEAM MAGMA": "magma",
+      "MAGMA LEADER": "magma",
+      "MAGMA ADMIN": "magma",
+      "TEAM AQUA": "aqua",
+      "AQUA LEADER": "aqua",
+      "AQUA ADMIN": "aqua"
+    },
+    "species": {
+      "groudon": "groudon",
+      "groudon_primal": "groudon",
+      "kyogre": "kyogre",
+      "kyogre_primal": "kyogre",
+      "rayquaza": "rayquaza",
+      "rayquaza_mega": "rayquaza",
+      "deoxys": "blur",
+      "deoxys_attack": "blur",
+      "deoxys_defense": "blur",
+      "deoxys_speed": "blur",
+      "lugia": "blur",
+      "ho_oh": "blur",
+      "mew": "grid_squares",
+      "regirock": "regirock",
+      "regice": "regice",
+      "registeel": "registeel"
+    },
+    "groups": {
+      "frontier": {
+        "random": [
+          "frontier_logo_wiggle",
+          "frontier_logo_wave",
+          "frontier_squares",
+          "frontier_squares_scroll",
+          "frontier_circles_meet",
+          "frontier_circles_cross",
+          "frontier_circles_asymmetric_spiral",
+          "frontier_circles_symmetric_spiral",
+          "frontier_circles_meet_in_seq",
+          "frontier_circles_cross_in_seq",
+          "frontier_circles_asymmetric_spiral_in_seq",
+          "frontier_circles_symmetric_spiral_in_seq"
+        ]
+      },
+      "pyramid": {
+        "random": [
+          "frontier_squares",
+          "frontier_squares_scroll",
+          "frontier_squares_spiral"
+        ]
+      },
+      "dome": {
+        "random": [
+          "frontier_logo_wiggle",
+          "frontier_squares",
+          "frontier_squares_scroll",
+          "frontier_squares_spiral"
+        ]
+      },
+      "hill": {
+        "pair": [
+          "pokeballs_trail",
+          "big_pokeball"
+        ]
+      },
+      "pyramid_wild": {
+        "pair": [
+          "blur",
+          "grid_squares"
+        ]
+      }
+    }
+  },
   "trainerHill": {
     "activeVar": "VAR_TRAINER_HILL_IS_ACTIVE",
     "floorMaps": [

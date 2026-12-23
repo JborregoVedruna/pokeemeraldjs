@@ -1,3 +1,4 @@
+import { enterBattle } from './enterBattle';
 import { ItemId } from '../../domain/items/Item';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
@@ -90,6 +91,7 @@ export class StartTrainerBattleUseCase {
     this.session.mode = 'battle';
     this.audio.playMusic(trainer.battleMusic);
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(trainer.trainerClass) };
+    await this.enter(trainer, second && double ? second : null, null, double);
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.
@@ -99,6 +101,17 @@ export class StartTrainerBattleUseCase {
     await this.renderer.playSequence(transition.events);
     await this.renderer.updateBattle(state, context);
     return ok(state);
+  }
+
+  /** La transición de entrada (GetTrainerBattleTransition; en las instalaciones, GetSpecialBattleTransition). */
+  private async enter(trainer: Trainer, second: Trainer | null, partner: Trainer | null, double: boolean): Promise<void> {
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const group = this.session.pendingTrainerBattle?.transition ?? null;
+    const count = double && !group ? 2 : 1;
+    await enterBattle(this.renderer, this.session, config, {
+      enemyLevel: trainer.party.slice(0, count).reduce((n, m) => n + m.level, 0), count, random: (n) => this.random.nextInt(n), group,
+      trainer, opponents: second ? [trainer, second] : [trainer], partner,
+    });
   }
 
   /**
@@ -138,6 +151,7 @@ export class StartTrainerBattleUseCase {
     this.session.mode = 'battle';
     this.audio.playMusic(trainer.battleMusic);
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(trainer.trainerClass) };
+    await this.enter(trainer, second, partner, true);
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events))).incrementStat('total_battles').incrementStat('trainer_battles');

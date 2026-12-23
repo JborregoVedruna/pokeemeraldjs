@@ -29,6 +29,7 @@ import { rayquazaSceneExtractor } from './rayquazaScene';
 import { summaryScreenExtractor } from './summaryScreen';
 import { pokedexScreenExtractor } from './pokedexScreen';
 import { shopExtractor } from './shop';
+import { battleTransitionsExtractor } from './battleTransitions';
 import { battleInterfaceExtractor } from './battleInterface';
 import { factoryScreenExtractor } from './factoryScreen';
 import { domeScreenExtractor } from './domeScreen';
@@ -75,6 +76,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   pokedexScreenExtractor,
   shopExtractor,
   battleInterfaceExtractor,
+  battleTransitionsExtractor,
   factoryScreenExtractor,
   domeScreenExtractor,
   frontierPassExtractor,

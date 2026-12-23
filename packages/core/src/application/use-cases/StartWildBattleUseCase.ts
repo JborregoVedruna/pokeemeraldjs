@@ -1,3 +1,4 @@
+import { enterBattle } from './enterBattle';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
@@ -120,6 +121,11 @@ export class StartWildBattleUseCase {
     this.audio.playSfx('encounter');
     this.audio.playMusic(options.music ?? config.audio.wildBattle);
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
+    await enterBattle(this.renderer, this.session, config, {
+      enemyLevel: wild.level, random: (n) => this.random.nextInt(n),
+      legendary: options.legendary ? String(own.baseSpecies ?? own.id) : null,
+      group: options.facility && String(player.mapId).includes('Pyramid') ? 'pyramid_wild' : null,
+    });
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.

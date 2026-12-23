@@ -1,3 +1,4 @@
+import type { BattleTransitionConfig } from '../battle/BattleTransition';
 import type { FormItemRules } from '../pokemon/Fusion';
 import type { GimmickKind } from '../battle/BattleTypes';
 import type { Direction } from '../world/Direction';
@@ -463,6 +464,8 @@ export interface GameConfig {
    * El Frente Batalla (frontier_util.c): FRONTIER_DATA_BATTLE_OUTCOME y los FRONTIER_UTIL_FUNC_* de CallFrontierUtilFunc
    * (en camelCase).
    */
+  /** Las transiciones de entrada al combate (sin ellas, se entra directamente). */
+  readonly battleTransitions?: BattleTransitionConfig;
   readonly frontier?: {
     readonly battleOutcomeData: number;
     readonly functions?: Readonly<Record<string, number>>;

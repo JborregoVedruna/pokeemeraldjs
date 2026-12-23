@@ -937,6 +937,7 @@ export const gameConfigExtractor: Extractor = {
         // el estado 2, hasta 3 fans, y a partir de 20.
         counter: { mask: 0x7f, increments: [2, 1, 2, 1], stateVar: 'VAR_LILYCOVE_FAN_CLUB_STATE', state: 2, maxFans: 3, threshold: 20 },
       },
+      battleTransitions: battleTransitionsConfig(source),
       // La Colina Entrenador (trainer_hill.c, include/constants/trainer_hill.h): los pisos en orden, la entrada y la
       // azotea, TRAINER_HILL_FUNC_* (en camelCase), los TRAINER_HILL_PLAYER_STATUS_*, HILL_MODE_EXPERT, la IA de los
       // combates de instalación (AI_FLAG_CHECK_BAD_MOVE | CHECK_VIABILITY | TRY_TO_FAINT), su música (GetBattleBGM:
@@ -1775,6 +1776,37 @@ const mirageTowerTiles = (source: ExtractContext['source'], metatile: (name: str
  * gTimeOfDayBlend y MapHasNaturalLight (overworld.c): el tinte de cada parte del día como multiplicadores de 0 a 256
  * (los de `isTint = TRUE`; los demás no tiñen) y los tipos de mapa que se tiñen.
  */
+/** Las transiciones de entrada al combate (battle_setup.c: sus tablas, los equipos malvados y los legendarios). */
+const battleTransitionsConfig = (source: ExtractContext['source']): NonNullable<GameConfig['battleTransitions']> => {
+  const c = source.read('src/battle_setup.c');
+  const ids = (text: string): string[] => [...text.matchAll(/B_TRANSITION_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase());
+  const table = (name: string): string => new RegExp(String.raw`sBattleTransitionTable_${name}\[\](?:\[2\])?\s*=\s*\{([\s\S]*?)\n\};`).exec(c)?.[1] ?? '';
+  const byPlace = (name: string): NonNullable<GameConfig['battleTransitions']>['wild'] =>
+    Object.fromEntries([...table(name).matchAll(/\[TRANSITION_TYPE_(\w+)\]\s*=\s*\{([^}]*)\}/g)].map((m) => [(m[1] ?? '').toLowerCase(), ids(m[2] ?? '')])) as never;
+  // GetTrainerBattleTransition: las clases de cada equipo, por su nombre visible.
+  const classNames = new Map([...source.read('src/battle_main.c').matchAll(/\[(TRAINER_CLASS_\w+)\]\s*=\s*\{\s*_\("([^"]*)"\)/g)].map((m) => [m[1] ?? '', (m[2] ?? '').replace('{PKMN}', 'POKéMON')]));
+  const classes: Record<string, string> = {};
+  for (const m of c.matchAll(/if \(trainerClass == (TRAINER_CLASS_\w+)([\s\S]*?)\)\s*return B_TRANSITION_(\w+);/g))
+    for (const id of [m[1] ?? '', ...((m[2] ?? '').match(/TRAINER_CLASS_\w+/g) ?? [])]) classes[classNames.get(id) ?? id] = (m[3] ?? '').toLowerCase();
+  // BattleSetup_StartLegendaryBattle y StartRegiBattle.
+  const species: Record<string, string> = {};
+  for (const m of c.matchAll(/((?:case SPECIES_\w+:\s*|default:\s*)+)(?:CreateBattleStartTask\(|transitionId = )B_TRANSITION_(\w+)/g))
+    for (const s of (m[1] ?? '').match(/SPECIES_\w+/g) ?? []) species[s.replace(/^SPECIES_/, '').replace(/^DEOXYS_NORMAL$/, 'DEOXYS').toLowerCase()] = (m[2] ?? '').toLowerCase();
+  const special = /GROUP_E_READER:\s*return (\w+);[\s\S]*?GROUP_E_READER:\s*return (\w+);/.exec(c);
+  const wildPyramid = /PYRAMID_LOCATION_NONE\)\s*return B_TRANSITION_(\w+);[\s\S]*?PYRAMID_LOCATION_NONE\)\s*return B_TRANSITION_(\w+);/.exec(c.slice(c.indexOf('GetWildBattleTransition(void)\n')));
+  const pair = (a: string | undefined, b: string | undefined, first: string, second: string): readonly [string, string] => [(a ?? first).replace('B_TRANSITION_', '').toLowerCase(), (b ?? second).replace('B_TRANSITION_', '').toLowerCase()];
+  return {
+    wild: byPlace('Wild'), trainer: byPlace('Trainer'), classes, species,
+    groups: {
+      frontier: { random: ids(table('BattleFrontier')) },
+      pyramid: { random: ids(table('BattlePyramid')) },
+      dome: { random: ids(table('BattleDome')) },
+      hill: { pair: pair(special?.[1], special?.[2], 'pokeballs_trail', 'big_pokeball') },
+      pyramid_wild: { pair: pair(wildPyramid?.[1], wildPyramid?.[2], 'blur', 'grid_squares') },
+    },
+  };
+};
+
 const dayNightConfig = (c: string): { tints: Record<string, [number, number, number]>; mapTypes: string[] } => {
   const defines = new Map<string, string>();
   for (const m of c.matchAll(/^#define (TINT_\w+) (.+)$/gm)) defines.set(m[1] ?? '', m[2] ?? '');

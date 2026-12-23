@@ -56,6 +56,8 @@ export interface Trainer {
   readonly multiHalfParty?: boolean;
   /** Sprite de espaldas (los compañeros de los combates con pareja): imagen de 64×64 por fotograma. */
   readonly backSprite?: string;
+  /** Entra con su retrato (B_TRANSITION_MUGSHOT): el color de su franja y cómo se coloca su foto. */
+  readonly mugshot?: { readonly color: string; readonly x: number; readonly y: number; readonly scale: number };
 }
 
 /** Flag que marca a un entrenador como derrotado (en el original, trainer + TRAINER_FLAGS_START). */

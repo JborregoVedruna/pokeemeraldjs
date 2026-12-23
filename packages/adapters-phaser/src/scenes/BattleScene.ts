@@ -157,6 +157,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** La ventana del juicio de la Arena Batalla, mientras dura. */
   private arenaWindow: ArenaJudgmentWindow | null = null;
   private bg: Phaser.GameObjects.Image | null = null;
+  private curtain: Phaser.GameObjects.Rectangle | null = null;
   /** El jugador (y su compañero) de espaldas, hasta que lanzan la primera bola; en la Zona Safari, siempre. */
   private playerBacks: { readonly back: TrainerBack; readonly sprite: Phaser.GameObjects.Sprite }[] = [];
   /** Los salvajes que han entrado con el fondo, mientras se presentan (hasta su evento de salida). */
@@ -194,6 +195,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (base) this.load.setBaseURL(base);
     this.ensureBallTexture();
 
+    // En negro hasta que empieza la entrada en escena.
+    this.curtain = this.add.rectangle(0, 0, 240, 160, 0).setOrigin(0).setDepth(DEPTH.ui + 60);
     this.ready = this.loadUi();
 
     // Teclado (flechas o WASD, A, B…; ver KeyMap.ts) y mando táctil, con el mismo reparto.
@@ -349,6 +352,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     for (const b of this.playerBacks) actors.push({ target: b.sprite, x: b.sprite.x, from: 240 });
     const env = this.environment;
     const [backdrop, entry] = await this.loadIntroImages(env);
+    this.curtain?.destroy();
+    this.curtain = null;
     if (!backdrop) {
       if (wild.length > 0) this.wildReveal = this.revealWild(wild);
       return;

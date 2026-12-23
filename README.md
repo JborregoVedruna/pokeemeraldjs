@@ -1163,6 +1163,8 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 4**: la entrada en escena del combate (el fondo que se desliza, la hierba o el agua por delante, los entrenadores y
   salvajes que llegan con él), el jugador de espaldas que lanza la primera bola, los destellos de los variocolor y la animación
   de cada especie al salir, en la ficha, al nacer y en el Salón de la Fama.
+- **Tanda 5**: las transiciones de entrada al combate del original, según el sitio, el nivel y el rival: los equipos Aqua y Magma,
+  los legendarios, los retratos del Alto Mando (partida `26c-elite-four`) y las del Frente Batalla.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha
@@ -1274,8 +1276,7 @@ pruebas y documentación.
 - **Noticias y brotes (tanda 6):** las noticias Pokémon con sus días especiales (rebajas de Slateport, día de servicio
   del Casino) y los brotes masivos que anuncia la tele (partidas `22s` y `22t`).
 - **Falta** (apuntado en CLAUDE.md): nada de esta fase; los programas de TV que solo salen con otros jugadores o por la mezcla
-  de registros van a la FASE MULTIJUGADOR; el sonido de la lluvia (FASE 25) y las tablas de color exactas con un shader (FASE 26); rendirse en los combates de instalación va a la FASE 23; las transiciones de entrada al combate (`battle_transition.c`)
-  van a la FASE 26. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
+  de registros van a la FASE MULTIJUGADOR; el sonido de la lluvia (FASE 25) y las tablas de color exactas con un shader (FASE 26); rendirse en los combates de instalación va a la FASE 23. Las islas de evento (Isla Sur, Isla Ombligo, Isla Lejana e Isla
   Origen) van con el Regalo Misterioso (FASE MULTIJUGADOR).
 
 ## Historia IV (FASE 21) — hecha

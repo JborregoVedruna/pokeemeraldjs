@@ -104,6 +104,11 @@ export const trainersExtractor: Extractor = {
       if (m[1] && file) picOf.set(m[1], file);
     }
 
+    // mugshotCoords y mugshotRotation (los tres últimos de TRAINER_FRONT_PIC).
+    const mugshotOf = new Map<string, { x: number; y: number; scale: number }>();
+    for (const m of picsSource.matchAll(/\[(TRAINER_PIC_\w+)\]\s*=\s*\{\s*\.frontPic\s*=\s*TRAINER_FRONT_PIC\(\w+,\s*\w+,\s*(-?\d+)(?:,\s*(-?\d+))?(?:,\s*(0x[0-9A-Fa-f]+|\d+))?/g))
+      mugshotOf.set(m[1] ?? '', { x: Number(m[2]), y: Number(m[3] ?? 0), scale: Number(m[4] ?? 0x200) });
+
     // 3) trainers.party
     const blocks = parseParty(ctx.source.read(SOURCE_PATHS.trainersParty));
     const trainers: Trainer[] = [];
@@ -166,6 +171,7 @@ export const trainersExtractor: Extractor = {
         ...(VICTORY_MUSIC[trainerClass] ? { victoryMusic: VICTORY_MUSIC[trainerClass] } : {}),
         ...((field('Multi Party') ?? '').toLowerCase() === 'half' ? { multiHalfParty: true } : {}),
         ...(backSprite ? { backSprite } : {}),
+        ...(field('Mugshot') ? { mugshot: { color: (field('Mugshot') ?? '').trim().toLowerCase(), ...(mugshotOf.get(pic) ?? { x: 0, y: 0, scale: 0x200 }) } } : {}),
       });
     }
     const out = join(ctx.dataDir, 'trainers.json');

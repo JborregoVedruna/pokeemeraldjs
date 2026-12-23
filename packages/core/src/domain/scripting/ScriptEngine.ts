@@ -99,6 +99,8 @@ export type ScriptEffect =
       readonly rematch?: boolean;
       /** Combate de instalación (FacilityTrainerBattle: la Colina Entrenador): sin dinero ni desmayo al perder. */
       readonly facility?: boolean;
+      /** De qué instalación es, para su transición de entrada (GetSpecialBattleTransition). */
+      readonly transition?: string;
       /** Combate del Frente Batalla: el script sigue también al perder. */
       readonly frontier?: boolean;
       /** Palacio Batalla (y la Carpa de Verdanturf): los Pokémon eligen sus movimientos. */

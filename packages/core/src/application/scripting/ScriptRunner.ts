@@ -2712,6 +2712,7 @@ export class ScriptRunner {
     return {
       kind: 'trainer_battle', trainer: id, intro: null, defeat: fmt(defeat),
       after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true,
+      transition: facility === frontier.facilityIds?.['dome'] ? 'dome' : 'frontier',
       ...(palace ? { palace: true } : {}),
       ...(arena ? { arena: true } : {}),
       ...(mode === frontier.modes?.['doubles'] ? { double: true } : {}),
@@ -2731,7 +2732,7 @@ export class ScriptRunner {
       const intro = data ? await this.tower.speech(data.speech.before) : '';
       const defeat = data ? await this.tower.speech(data.speech.lose) : '';
       const fmt = (t: string) => (t ? formatScriptText(t, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] }) : null);
-      return { kind: 'trainer_battle', trainer: tid, intro: fmt(intro), defeat: fmt(defeat), after: { kind: 'continue' }, facePlayer: true, facility: true, frontier: true, pyramidLocalId: localId } as never;
+      return { kind: 'trainer_battle', trainer: tid, intro: fmt(intro), defeat: fmt(defeat), after: { kind: 'continue' }, facePlayer: true, facility: true, transition: 'pyramid', frontier: true, pyramidLocalId: localId } as never;
     }
     // Solo en los pisos de la Colina: en los demás mapas, cada entrenador lleva su script.
     const hill = (await this.gameConfig()).trainerHill;
@@ -2740,7 +2741,7 @@ export class ScriptRunner {
     if (!id) return null;
     const intro = await this.trainerHill.speech(id, 'before');
     const defeat = await this.trainerHill.speech(id, 'lose');
-    return { kind: 'trainer_battle', trainer: id, intro: intro.length ? intro : null, defeat: defeat.length ? defeat : null, after: { kind: 'end' }, facePlayer: true, facility: true };
+    return { kind: 'trainer_battle', trainer: id, intro: intro.length ? intro : null, defeat: defeat.length ? defeat : null, after: { kind: 'end' }, facePlayer: true, facility: true, transition: 'hill' };
   }
 
   /** El trainerbattle con el que empieza el script del entrenador (sin ejecutar nada), o null si no empieza así. */
@@ -2778,6 +2779,7 @@ export class ScriptRunner {
     this.session.pendingTrainerBattle = {
       trainerId: first[0].trainer.trainerId, after: { kind: 'end' }, secondTrainerId: second[0].trainer.trainerId,
       ...(first[2].facility ? { facility: true } : {}),
+      ...(first[2].transition ? { transition: first[2].transition } : {}),
     };
     const started = await this.startTrainerBattle(withDefeat(first[1], first[2]), withDefeat(second[1], second[2]));
     if (!started) this.session.pendingTrainerBattle = null;
@@ -3331,6 +3333,7 @@ export class ScriptRunner {
           ...(second ? { secondTrainerId: effect.trainerB } : {}),
           ...(effect.rematch ? { rematchOf: effect.trainer } : {}),
           ...(effect.facility ? { facility: true } : {}),
+          ...(effect.transition ? { transition: effect.transition } : {}),
           ...(effect.frontier ? { frontier: true } : {}),
           ...(effect.palace && config.frontier?.palaceNatures ? { palace: config.frontier.palaceNatures } : {}),
           ...(effect.arena ? { arena: true } : {}),
