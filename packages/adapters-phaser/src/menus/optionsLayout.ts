@@ -55,4 +55,19 @@ export const choicePositions = (widths: readonly number[]): readonly ChoicePosit
 
 /** Los botones de la última línea de cada página: a la izquierda los de cambiar de página y a la derecha el de salir. */
 export const NAV_BUTTONS = ['previous', 'next', 'continue'] as const;
-export type NavButton = (typeof NAV_BUTTONS)[number];
+/** Los de KEYBOARD: además, RESET justo a la izquierda de CONFIRM. */
+export const KEYBOARD_BUTTONS = ['previous', 'next', 'reset', 'confirm'] as const;
+export type NavButton = (typeof NAV_BUTTONS)[number] | (typeof KEYBOARD_BUTTONS)[number];
+
+/** Dónde va cada botón: el primero en 8, el último alineado a 198 y los del medio repartidos con el mismo hueco. */
+export const navLayout = (widths: readonly number[]): readonly ChoicePosition[] => {
+  const left = 8;
+  const total = widths.reduce((sum, w) => sum + w, 0);
+  const gap = widths.length > 1 ? (RIGHT_X - left - total) / (widths.length - 1) : 0;
+  let x = left;
+  return widths.map((w, k) => {
+    const pos = k === widths.length - 1 ? { x: RIGHT_X, right: true } : { x: Math.round(x), right: false };
+    x += w + gap;
+    return pos;
+  });
+};

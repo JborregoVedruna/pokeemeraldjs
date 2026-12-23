@@ -815,7 +815,8 @@ Las reglas salen de las tablas del original (`formChanges`), en `core/src/domain
   - **AVANCE RÁP.**: x1 (desactivado), x2, x4, x10 o x20 (por defecto x20). Se usa manteniendo Mayús izq. o
     activándolo con Bloq Mayús / el botón FF táctil (`input/fastForwardToggle.ts`, que también funciona con el Bloq
     Mayús de macOS). Los pasos de más no se dibujan, así que x20 no multiplica el coste de pintar.
-  - **KEYBOARD**: elegir un botón y pulsar la tecla nueva; RESTABLECER vuelve a las de fábrica.
+  - **KEYBOARD**: elegir un botón y pulsar la tecla nueva; con el mismo aspecto que OPCIONES, en dos páginas; en la
+    última línea, RESET vuelve a las de fábrica y CONFIRM sale.
   - **EXPORTAR PARTIDA**: se elige la ranura y se descarga un `.json` (`pokejs-ranura-N-nombre.json`).
   - **IMPORTAR PARTIDA**: se elige la ranura (pide confirmación si tiene partida) y se escoge un `.json`; se
     comprueba que sea una partida válida (comando `game.import_save`).

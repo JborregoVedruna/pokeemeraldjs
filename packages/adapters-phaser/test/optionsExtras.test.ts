@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FAST_FORWARD_SPEEDS, FastForwardToggle } from '../src/input/fastForwardToggle';
-import { NAV_BUTTONS, MAX_OPTIONS_PER_PAGE, choicePositions, paginate, turnPage } from '../src/menus/optionsLayout';
+import { KEYBOARD_BUTTONS, MAX_OPTIONS_PER_PAGE, NAV_BUTTONS, choicePositions, navLayout, paginate, turnPage } from '../src/menus/optionsLayout';
 
 // Extras propios de pokejs en OPCIONES (CLAUDE.md, sección 8): no se pueden perder.
 
@@ -33,6 +33,17 @@ describe('botones de la última línea', () => {
     expect([...NAV_BUTTONS]).toEqual(['previous', 'next', 'continue']);
     const { default: ui } = await import('../src/text/ui-en.json');
     expect(NAV_BUTTONS.map((b) => (ui as Record<string, string>)[`options.${b}`])).toEqual(['PREVIOUS', 'NEXT', 'CONTINUE']);
+  });
+
+  it('KEYBOARD acaba en RESET y CONFIRM, y los botones no se solapan', async () => {
+    const { default: ui } = await import('../src/text/ui-en.json');
+    expect(KEYBOARD_BUTTONS.slice(-2)).toEqual(['reset', 'confirm']);
+    expect((ui as Record<string, string>)['options.confirm']).toBe('CONFIRM');
+    const widths = [48, 24, 30, 42];
+    const pos = navLayout(widths);
+    expect(pos[0]).toEqual({ x: 8, right: false });
+    expect(pos[3]).toEqual({ x: 198, right: true });
+    for (let k = 0; k < 3; k++) expect(pos[k]!.x + widths[k]!).toBeLessThan(pos[k + 1]!.right ? 198 - widths[k + 1]! : pos[k + 1]!.x);
   });
 });
 

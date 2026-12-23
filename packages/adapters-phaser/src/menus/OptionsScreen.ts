@@ -2,12 +2,12 @@ import { errorText, text as tr, texts as trs } from '@pokejs/core';
 import { pickFromList } from './CursorList';
 import { slotLabel, slotName } from './SaveScreen';
 import { downloadJson, pickJsonFile } from './saveFiles';
-import { MENU_DEPTH, SMALL, background, cursor, destroyAll, frame, lightText, text, type MenuContext } from './ui';
+import { MENU_DEPTH, destroyAll, type MenuContext } from './ui';
 import { measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { FAST_FORWARD_SPEEDS, SAVE_SLOTS, getOptions, setOptions, type GameOptions } from './settings';
-import { NAV_BUTTONS, choicePositions, paginate, turnPage, type NavButton } from './optionsLayout';
+import { KEYBOARD_BUTTONS, MAX_ROWS_PER_PAGE, NAV_BUTTONS, choicePositions, navLayout, paginate, turnPage, type NavButton } from './optionsLayout';
 import { DEFAULT_KEYS, KEY_ACTIONS, captureNextKey, getKeyBindings, keyLabel, setKeyBindings, type KeyAction } from '../input/KeyMap';
 
 interface OptionColors {
@@ -17,13 +17,15 @@ interface OptionColors {
   readonly selected: TextColors;
   readonly value: TextColors;
 }
-const NAV_LABEL: Readonly<Record<NavButton, string>> = { previous: 'options.previous', next: 'options.next', continue: 'options.continue' };
+const NAV_LABEL: Readonly<Record<NavButton, string>> = { previous: 'options.previous', next: 'options.next', reset: 'options.reset_keys', continue: 'options.continue', confirm: 'options.confirm' };
 const DATA_KEY = 'options:data';
 /** Una fila: su nombre, sus valores (con el elegido en rojo) o una acción. */
 type Row =
   | { readonly kind: 'choice'; readonly label: string; readonly values: readonly string[]; get(): number; set(v: number): void }
   | { readonly kind: 'frame'; readonly label: string }
   | { readonly kind: 'action'; readonly label: string; readonly run: () => Promise<void> }
+  /** Una tecla de KEYBOARD: A espera la nueva. */
+  | { readonly kind: 'key'; readonly label: string; readonly action: KeyAction }
   | { readonly kind: 'nav'; readonly label: '' };
 
 /** Texto de un valor del original sin su {COLOR GREEN}{SHADOW LIGHT_GREEN} (el color lo pone la pantalla). */
@@ -47,7 +49,7 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
     { kind: 'choice', label: tr('options.music'), values: trs(['options.on', 'options.off']), get: () => (options.music ? 0 : 1), set: (v) => (options.music = v === 0) },
     { kind: 'choice', label: tr('options.sounds'), values: trs(['options.on', 'options.off']), get: () => (options.sounds ? 0 : 1), set: (v) => (options.sounds = v === 0) },
     { kind: 'choice', label: tr('options.fast_forward'), values: FAST_FORWARD_SPEEDS.map((s) => `x${s}`), get: () => Math.max(0, FAST_FORWARD_SPEEDS.findIndex((s) => s === options.fastForward)), set: (v) => (options.fastForward = FAST_FORWARD_SPEEDS[v] ?? 20) },
-    { kind: 'action', label: tr('options.keyboard'), run: () => runKeys(ctx) },
+    { kind: 'action', label: tr('options.keyboard'), run: () => runKeys(ctx, options) },
     { kind: 'action', label: tr('options.export_save'), run: () => exportSave(ctx) },
     { kind: 'action', label: tr('options.import_save'), run: () => importSave(ctx) },
   ];
@@ -55,21 +57,24 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
 };
 
 /** Páginas de opciones con el aspecto del original; R avanza de página y L retrocede. */
-const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: string, pages: readonly (readonly Row[])[]): Promise<void> => {
+const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: string, pages: readonly (readonly Row[])[], all: readonly NavButton[] = NAV_BUTTONS, D = MENU_DEPTH + 20): Promise<void> => {
   const { scene } = ctx;
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/option_menu.json'));
   });
   const data = (scene.cache.json.get(DATA_KEY) as OptionColors | undefined) ?? { background: 0x8c94ff, fill: 0xffffff, label: TEXT_COLORS.dark, selected: TEXT_COLORS.red, value: TEXT_COLORS.dark };
-  const D = MENU_DEPTH + 20;
   let fixed: { destroy(): void }[] = [];
   let dynamic: { destroy(): void }[] = [];
   let page = 0;
   let index = 0;
-  // El botón marcado de la última línea; con una sola página solo está CONTINUE.
-  const buttons = pages.length > 1 ? NAV_BUTTONS : NAV_BUTTONS.slice(-1);
+  // El botón marcado de la última línea (el último sale); con una sola página no hacen falta PREVIOUS ni NEXT.
+  const buttons = pages.length > 1 ? all : all.filter((b) => b !== 'previous' && b !== 'next');
+  /** La tecla de KEYBOARD que está esperando la pulsación. */
+  let waiting: KeyAction | null = null;
   let button = buttons.length - 1;
   const currentRows = (): readonly Row[] => pages[page] ?? [];
+  /** Altura de una fila: con varias páginas, la línea de los botones va siempre abajo del todo. */
+  const rowY = (i: number): number => (pages.length > 1 && currentRows()[i]?.kind === 'nav' ? MAX_ROWS_PER_PAGE - 1 : i) * 16;
   const drawFixed = (): void => {
     destroyAll(fixed);
     fixed = [scene.add.rectangle(0, 0, 240, 160, data.background).setOrigin(0).setDepth(D).setScrollFactor(0)];
@@ -81,7 +86,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
       fixed.push(hint);
     }
     fixed.push(new GbaWindow(scene, { left: 2, top: 5, width: 26, height: 14 }, { depth: D + 1, fill: data.fill }));
-    currentRows().forEach((r, i) => fixed.push(new GbaText(scene, 2 * 8 + 8, 5 * 8 + i * 16 + 1, r.label, { colors: data.label }).setDepth(D + 2).setScrollFactor(0)));
+    currentRows().forEach((r, i) => fixed.push(new GbaText(scene, 2 * 8 + 8, 5 * 8 + rowY(i) + 1, r.label, { colors: data.label }).setDepth(D + 2).setScrollFactor(0)));
   };
   const put = (x: number, y: number, label: string, colors: TextColors, right = false): void => {
     const t = new GbaText(scene, 0, 5 * 8 + y + 1, label, { colors }).setDepth(D + 2).setScrollFactor(0);
@@ -93,7 +98,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
     dynamic = [];
     const rows = currentRows();
     rows.forEach((r, i) => {
-      const y = i * 16;
+      const y = rowY(i);
       if (r.kind === 'choice') {
         const sel = r.get();
         const positions = choicePositions(r.values.map((v) => measureText('normal', v)));
@@ -106,16 +111,15 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
         put(104, y, value('option_menu.gText_FrameType'), data.value);
         put(128, y, String(options.frameType), data.selected);
       } else if (r.kind === 'nav') {
-        const colors = (k: number): TextColors => (i === index && k === button ? data.selected : data.value);
-        buttons.forEach((b, k) => {
-          const label = tr(NAV_LABEL[b]);
-          if (b === 'continue') put(198, y, label, colors(k), true);
-          else put(b === 'previous' ? 8 : 80, y, label, colors(k));
-        });
+        const labels = buttons.map((b) => tr(NAV_LABEL[b]));
+        navLayout(labels.map((l) => measureText('normal', l))).forEach((pos, k) => put(pos.x, y, labels[k] ?? '', i === index && k === button ? data.selected : data.value, pos.right));
+      } else if (r.kind === 'key') {
+        if (waiting === r.action) put(198, y, tr('options.press_a_key'), data.selected, true);
+        else put(198, y, getKeyBindings()[r.action].map(keyLabel).join(' / '), data.value, true);
       }
     });
     // La fila marcada sin oscurecer (WIN0) y el resto un 25 % más oscuro.
-    const band = { top: 5 * 8 + index * 16, bottom: 5 * 8 + index * 16 + 16 };
+    const band = { top: 5 * 8 + rowY(index), bottom: 5 * 8 + rowY(index) + 16 };
     dynamic.push(scene.add.rectangle(16, 5 * 8, 208, band.top - 5 * 8, 0x000000, 0.25).setOrigin(0).setDepth(D + 3).setScrollFactor(0));
     dynamic.push(scene.add.rectangle(16, band.bottom, 208, 5 * 8 + 14 * 8 - band.bottom, 0x000000, 0.25).setOrigin(0).setDepth(D + 3).setScrollFactor(0));
   };
@@ -127,9 +131,25 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
       const rows = currentRows();
       const row = rows[index];
       const pressed: NavButton | null = b === 'a' && row?.kind === 'nav' ? (buttons[button] ?? null) : null;
-      if (b === 'b' || pressed === 'continue') {
+      if (b === 'b' || (pressed && pressed === buttons.at(-1))) {
         ctx.sound('select');
         break;
+      }
+      if (pressed === 'reset') {
+        setKeyBindings(DEFAULT_KEYS);
+        ctx.sound('select');
+        render();
+        continue;
+      }
+      if (b === 'a' && row?.kind === 'key') {
+        ctx.sound('select');
+        waiting = row.action;
+        render();
+        assignKey(row.action, await captureNextKey());
+        waiting = null;
+        ctx.sound('select');
+        render();
+        continue;
       }
       if ((b === 'r' || b === 'l' || pressed) && pages.length > 1) {
         page = turnPage(page, pages.length, b === 'r' || pressed === 'next' ? 'r' : 'l');
@@ -174,56 +194,22 @@ const ACTION_LABEL: Readonly<Record<KeyAction, string>> = {
   start: 'keys.start', select: 'keys.select', fast: 'keys.fast',
 };
 
+/** La tecla nueva pasa a ser la principal de ese botón y se quita de los demás. */
+const assignKey = (action: KeyAction, code: string): void => {
+  const current = getKeyBindings();
+  const next = { ...current } as Record<KeyAction, readonly string[]>;
+  for (const a of KEY_ACTIONS) next[a] = current[a].filter((c) => c !== code);
+  next[action] = [code, ...current[action].slice(1).filter((c) => c !== code)];
+  setKeyBindings(next);
+};
+
 /**
- * KEYBOARD: submenú para cambiar todas las teclas del juego. A en una fila espera la tecla nueva
- * (que pasa a ser la principal y se quita de los demás botones); RESTABLECER vuelve a las de fábrica.
+ * KEYBOARD: submenú para cambiar todas las teclas del juego, con el mismo aspecto que OPCIONES (fondo, marco elegido y
+ * páginas). A en una fila espera la tecla nueva; en la última línea, RESET vuelve a las de fábrica y CONFIRM sale.
  */
-const runKeys = async (ctx: MenuContext): Promise<void> => {
-  const { scene } = ctx;
-  const depth = MENU_DEPTH + 30;
-  const entries = [...KEY_ACTIONS, 'reset', 'exit'] as const;
-  // 13 filas de 10 px: el marco empieza en 12 para que la última (SALIR) quepa en los 160 px de alto.
-  const ROW_H = 10;
-  const frameY = 12;
-  const top = frameY + 4;
-  const o: { destroy(): void }[] = [background(scene, 0x5870a8, 0x6880b8, depth - 1), lightText(scene, 8, 0, tr('options.keyboard'), 10, depth), frame(scene, 4, frameY, 232, entries.length * ROW_H + 10, depth)];
-  const names = entries.map((e, i) => text(scene, 20, top + i * ROW_H, tr(e === 'reset' ? 'options.reset_keys' : e === 'exit' ? 'gText_Cancel' : ACTION_LABEL[e]), SMALL, depth + 1));
-  const keys = entries.map((_, i) => text(scene, 120, top + i * ROW_H, '', SMALL, depth + 1));
-  const arrow = cursor(scene, depth + 2);
-  o.push(...names, ...keys, arrow);
-  let index = 0;
-  let waiting = -1;
-  const render = (): void => {
-    const b = getKeyBindings();
-    entries.forEach((e, i) => keys[i]?.setText(i === waiting ? tr('options.press_a_key') : e === 'reset' || e === 'exit' ? '' : b[e].map(keyLabel).join(' / ')));
-    arrow.setPosition(10, top + index * ROW_H - 1);
-  };
-  render();
-  try {
-    for (;;) {
-      const button = await ctx.input.next();
-      const entry = entries[index];
-      if (button === 'b' || (button === 'a' && entry === 'exit')) break;
-      if (button === 'up') index = (index + entries.length - 1) % entries.length;
-      else if (button === 'down') index = (index + 1) % entries.length;
-      else if (button === 'a' && entry === 'reset') setKeyBindings(DEFAULT_KEYS);
-      else if (button === 'a' && entry && entry !== 'exit' && entry !== 'reset') {
-        waiting = index;
-        render();
-        const code = await captureNextKey();
-        waiting = -1;
-        const current = getKeyBindings();
-        const next = { ...current } as Record<KeyAction, readonly string[]>;
-        for (const a of KEY_ACTIONS) next[a] = current[a].filter((c) => c !== code);
-        next[entry] = [code, ...current[entry].slice(1).filter((c) => c !== code)];
-        setKeyBindings(next);
-      } else continue;
-      ctx.sound('select');
-      render();
-    }
-  } finally {
-    destroyAll(o);
-  }
+const runKeys = (ctx: MenuContext, options: GameOptions): Promise<void> => {
+  const rows = KEY_ACTIONS.map((action): Row => ({ kind: 'key', label: tr(ACTION_LABEL[action]), action }));
+  return runOptionPages(ctx, options, tr('options.keyboard'), paginate<Row>(rows, { kind: 'nav', label: '' }), KEYBOARD_BUTTONS, MENU_DEPTH + 30);
 };
 
 /** EXPORTAR PARTIDA: elige una ranura con partida y la descarga como JSON. */
