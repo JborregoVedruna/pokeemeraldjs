@@ -20,7 +20,7 @@ import { MoveExecutor } from './MoveExecutor';
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
 import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
 import { arenaCategory, arenaMindDelta, arenaSkillDelta } from './ArenaStyle';
-import { applyWeatherForms, revertAllForms, revertForm } from './FormRules';
+import { applyBeginBattleForms, applyWeatherForms, revertAllForms, revertForm } from './FormRules';
 import { canBattle } from '../../../pokemon/PokemonInstance';
 
 /** Origen de los estados que causan los objetos (Llamasorbe, Toxiorbe): sin inmunidad de tipo de movimiento. */
@@ -143,21 +143,24 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.setField('safariPkbl', 0);
       draft.setField('safariPkblThrows', 0);
     }
-    draft.emit({ type: 'battle.started', battleId: state.id, state });
+    // FORM_CHANGE_BEGIN_BATTLE / _BEGIN_WILD_ENCOUNTER, antes de que salgan (el combate empieza ya con esas formas).
+    applyBeginBattleForms(draft, this.catalog, setup.kind === 'wild');
+    draft.emit({ type: 'battle.started', battleId: state.id, state: draft.toState() });
     draft.message(setup.kind === 'wild' ? 'wild_appeared' : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
       pokemon: this.moves.nameOf(draft, OPPONENT),
       trainer: setup.opponentTrainer?.name ?? '',
       trainerClass: setup.opponentTrainer?.trainerClass ?? '',
       ...(setup.opponentTrainerB ? { trainer2: setup.opponentTrainerB.name, trainerClass2: setup.opponentTrainerB.trainerClass } : {}),
     });
-    opponentLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'opponent', slot }, pokemon: mon }));
+    opponentLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'opponent', slot }, pokemon: draft.pokemonByUid('opponent', mon.uid) ?? mon }));
     // En la Zona Safari el jugador no saca a ningún Pokémon.
-    if (!setup.safari) playerLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'player', slot }, pokemon: mon }));
+    if (!setup.safari) playerLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'player', slot }, pokemon: draft.pokemonByUid('player', mon.uid) ?? mon }));
     draft.recordParticipation();
     if (setup.initialWeather.weather !== 'none') {
       draft.emit({ type: 'battle.weather_changed', battleId: state.id, weather: setup.initialWeather.weather });
     }
     applyWeatherForms(draft, this.catalog);
+    for (const ref of draft.activeRefs()) this.moves.forms.onSwitchIn(draft, ref);
     // Al salir: habilidades (por orden de Velocidad), Globo Helio y las bayas de quien ya viene con pocos PS o un estado.
     this.switchInEffects(draft, draft.activeRefs());
     // Arena Batalla: el árbitro abre el primer enfrentamiento (BattleScript_ArenaTurnBeginning).
@@ -1246,6 +1249,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
         turnsOnField: after.turnsOnField + 1,
       });
     }
+    // HandleEndTurnFormChange: Modo Daruma, Agrupamiento, Escudo Limitado, Banco y Mutapetito.
+    for (const ref of draft.activeRefs()) this.moves.forms.endOfTurn(draft, ref);
     draft.emit({ type: 'battle.turn_ended', battleId: draft.id, turn: draft.turn });
   }
 
@@ -1375,6 +1380,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.message('STRINGID_HEALINGWISHHEALED', this.moves.scr(draft, ref));
     }
     this.moves.entryHazards(draft, ref);
+    // ABILITYEFFECT_SWITCH_IN_FORM_CHANGE (Agrupamiento, Escudo Limitado) y Teracambio.
+    this.moves.forms.onSwitchIn(draft, ref);
     this.switchInEffects(draft, [ref]);
     // Al salir con pocos PS o con un estado, sus bayas actúan en seguida.
     this.moves.checkBerries(draft, ref);

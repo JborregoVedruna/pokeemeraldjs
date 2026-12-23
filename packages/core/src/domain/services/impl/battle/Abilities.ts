@@ -918,6 +918,15 @@ export class Abilities {
       this.stat(draft, userRef, stat, 1);
       return;
     }
+    // Vínculo (B_BATTLE_BOND, Gen 9+): una vez por combate, +1 a Ataque, At. Esp. y Velocidad al debilitar a uno.
+    if (ability === 'battle_bond' && String(draft.pokemon(userRef)?.speciesId ?? '') === 'greninja_battle_bond') {
+      const uid = draft.pokemon(userRef)?.uid ?? '';
+      if (draft.field[`battleBondBoost:${userRef.side}:${uid}`] !== undefined) return;
+      draft.setField(`battleBondBoost:${userRef.side}:${uid}`, 1);
+      this.popup(draft, userRef);
+      for (const st of ['attack', 'spAttack', 'speed'] as const) this.stat(draft, userRef, st, 1);
+      return;
+    }
     if (ability === 'beast_boost') {
       const mon = this.exec.statsOf(draft, userRef)!;
       const best = BEST_STATS.reduce((a, b) => (mon.stats[b as 'attack'] > mon.stats[a as 'attack'] ? b : a));
@@ -978,6 +987,8 @@ export class Abilities {
   statusImmune(draft: BattleDraft, ref: BattlerRef, kind: MajorStatusKind): boolean {
     const ability = this.exec.abilityOf(draft, ref);
     if ((STATUS_IMMUNE[ability] ?? []).includes(kind)) return true;
+    // Escudo Limitado: en forma Meteoro (Minior con más de la mitad de PS) no sufre estados.
+    if (ability === 'shields_down' && /^minior(_meteor_\w+)?$/.test(String(draft.pokemon(ref)?.speciesId ?? ''))) return true;
     if (ability === 'leaf_guard' && ['sun', 'harsh_sun'].includes(this.weatherFor(draft, ref))) return true;
     // Velo Pastel y Velo Dulce protegen también al aliado.
     const ally = this.exec.allyOf(draft, ref);

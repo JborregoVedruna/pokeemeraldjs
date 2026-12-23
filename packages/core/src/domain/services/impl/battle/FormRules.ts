@@ -1,6 +1,8 @@
 import type { SideId } from '../../../battle/BattleTypes';
 import type { PokemonUid } from '../../../pokemon/PokemonInstance';
-import { battleWeatherForm, revertedForm, withForm } from '../../../pokemon/FormChanges';
+import { battleWeatherForm, formChangeTarget, revertedForm, withForm } from '../../../pokemon/FormChanges';
+import type { PokemonData } from '../../../pokemon/PokemonInstance';
+import type { MoveId } from '../../../pokemon/Move';
 import type { BattleCatalog } from './BattleCatalog';
 import type { BattleDraft } from './BattleDraft';
 
@@ -35,9 +37,50 @@ export const revertForm = (
 ): void => {
   const mon = draft.pokemonByUid(side, uid);
   const species = mon ? catalog.species.get(mon.speciesId) : undefined;
-  const into = species ? revertedForm(species, moment) : null;
+  let into = species ? revertedForm(species, moment) : null;
+  // TryBattleFormChange: al acabar o al debilitarse sin forma indicada, la especie con la que empezó (changedSpecies).
+  const saved = draft.field[`changedSpecies:${side}:${uid}`];
+  if (!into && (moment === 'end_battle' || moment === 'faint') && typeof saved === 'string' && saved !== species?.id) into = saved as never;
   const target = into ? catalog.species.get(into) : undefined;
-  if (mon && species && target) draft.updatePokemon(side, uid, withForm(mon, species, target));
+  if (mon && species && target) {
+    let changed = withForm(mon, species, target);
+    // TryToSetBattleFormChangeMoves (END_BATTLE): Zacian y Zamazenta recuperan su movimiento.
+    if (moment === 'end_battle') changed = swapFormMoves(changed, species, 'end_battle');
+    draft.updatePokemon(side, uid, changed);
+  }
+  if (moment === 'end_battle') draft.setField(`changedSpecies:${side}:${uid}`, undefined);
+};
+
+/** TryToSetBattleFormChangeMoves: con BEGIN/END_BATTLE, el movimiento param2 pasa a ser param3 (Testarazo y Espada Indómita). */
+const swapFormMoves = (mon: PokemonData, from: { formChanges?: readonly { method: string; into: string; args?: readonly string[] }[]; id: string }, method: 'begin_battle' | 'end_battle'): PokemonData => {
+  const change = (from.formChanges ?? []).find((c) => c.method === method && c.args?.[1] && c.args?.[2] && c.into !== from.id);
+  if (!change) return mon;
+  const lower = (c: string) => c.replace(/^MOVE_/, '').toLowerCase();
+  const original = lower(change.args?.[1] ?? '');
+  const replacement = lower(change.args?.[2] ?? '');
+  return { ...mon, moves: mon.moves.map((m) => (String(m.moveId) === original ? { ...m, moveId: replacement as MoveId } : m)) };
+};
+
+/**
+ * FORM_CHANGE_BEGIN_BATTLE (TryFormChange de cada Pokémon de los dos equipos al empezar): Zacian y Zamazenta con su
+ * objeto (y su movimiento), Xerneas activo, Minior en su forma de núcleo; con un salvaje, FORM_CHANGE_BEGIN_WILD_ENCOUNTER.
+ */
+export const applyBeginBattleForms = (draft: BattleDraft, catalog: BattleCatalog, wild: boolean): void => {
+  for (const side of ['player', 'opponent'] as const) {
+    for (const mon of [...draft.parties[side]]) {
+      const species = catalog.species.get(mon.speciesId);
+      if (!species || mon.currentHp <= 0) continue;
+      const methods = side === 'opponent' && wild ? ['begin_wild_encounter', 'begin_battle'] : ['begin_battle'];
+      for (const method of methods) {
+        const into = formChangeTarget(species, method, { heldItemId: mon.heldItemId ? String(mon.heldItemId) : null });
+        const target = into !== species.id ? catalog.species.get(into) : undefined;
+        if (!target) continue;
+        draft.setField(`changedSpecies:${side}:${mon.uid}`, String(species.id));
+        draft.updatePokemon(side, mon.uid, swapFormMoves(withForm(mon, species, target), species, 'begin_battle'));
+        break;
+      }
+    }
+  }
 };
 
 /** Al acabar el combate, todos (los dos equipos) vuelven a su forma base. */

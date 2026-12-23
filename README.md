@@ -1149,6 +1149,14 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
 
+## Formas y mecánicas de expansion (FASE 24) — en curso
+
+- **Tanda 1 (cambios de forma en combate):** las tablas FORM_CHANGE_BATTLE_* y sus habilidades (Modo Daruma, Banco,
+  Agrupamiento, Escudo Limitado, Cambio Táctico, Disfraz, Cara de Hielo, Tragamisil, Mutapetito, Cambio Heroico,
+  Teracambio, Vínculo), Zacian y Zamazenta coronados y Canto Arcaico.
+- **Falta** (apuntado en CLAUDE.md): Megaevolución, movimientos Z, Dinamax, Teracristalización, Ultraexplosión,
+  fusiones y los cambios de forma fuera del combate (tandas 2–6).
+
 ## Frente Batalla (FASE 23) — hecha
 
 - **Tanda 1 (mapas y datos):** los 56 mapas del Frente Batalla (sus siete instalaciones, la recepción, las zonas de

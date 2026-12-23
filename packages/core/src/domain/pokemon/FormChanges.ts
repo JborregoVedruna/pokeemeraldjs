@@ -102,3 +102,134 @@ export const appearanceSpeciesId = (species: Species | undefined, speciesId: str
   return letter === 0 ? speciesId : (species.forms?.[letter - 1] as string | undefined) ?? speciesId;
 };
 
+
+/** Lo que mira GetFormChangeTargetSpecies_Internal (struct FormChangeContext). */
+export interface FormChangeContext {
+  readonly heldItemId?: string | null;
+  readonly abilityId?: string;
+  /** El estado (STATUS1_*: sleep, poison, burn, freeze, frostbite, paralysis, toxic). */
+  readonly status?: string;
+  readonly hp?: number;
+  readonly maxHp?: number;
+  readonly level?: number;
+  readonly moves?: readonly string[];
+  /** gCurrentMove y su categoría (los cambios antes o después de un movimiento, o al recibir un golpe). */
+  readonly move?: string;
+  readonly moveCategory?: 'physical' | 'special' | 'status';
+  readonly gmaxFactor?: boolean;
+  readonly teraType?: string;
+  /** gBattleEnvironment (BATTLE_ENVIRONMENT_*), en minúsculas sin prefijo. */
+  readonly environment?: string;
+  readonly night?: boolean;
+  /** El objeto usado y la opción del menú (FORM_CHANGE_ITEM_USE / _MULTICHOICE). */
+  readonly itemUsed?: string;
+  readonly multichoice?: number;
+  readonly learnedMove?: string;
+}
+
+const STATUS_MASKS: Readonly<Record<string, readonly string[]>> = {
+  STATUS1_SLEEP: ['sleep'], STATUS1_POISON: ['poison'], STATUS1_BURN: ['burn'], STATUS1_FREEZE: ['freeze'],
+  STATUS1_PARALYSIS: ['paralysis'], STATUS1_TOXIC_POISON: ['toxic'], STATUS1_FROSTBITE: ['frostbite'],
+  STATUS1_ICY_ANY: ['freeze', 'frostbite'], STATUS1_PSN_ANY: ['poison', 'toxic'],
+};
+const statusMatches = (mask: string, status: string | undefined): boolean =>
+  !!status && mask.split('|').some((m) => (STATUS_MASKS[m.trim()] ?? []).includes(status));
+const lower = (c: string | undefined, prefix: string): string => (c ?? '').replace(new RegExp(`^${prefix}`), '').toLowerCase();
+const isNone = (c: string | undefined, prefix: string): boolean => !c || c === `${prefix}NONE` || c === '0';
+
+/**
+ * GetFormChangeTargetSpecies_Internal: la forma a la que cambia `species` por `method` con `ctx` (la última entrada que
+ * se cumple de la tabla; si ninguna, la misma). FORM_CHANGE_BATTLE_WEATHER va aparte (battleWeatherForm).
+ */
+export const formChangeTarget = (species: Species, method: string, ctx: FormChangeContext): SpeciesId => {
+  let target = species.id;
+  const changes = species.formChanges ?? [];
+  const hpCheck = (cmp: string | undefined, percent: string | undefined): boolean => {
+    if (!ctx.maxHp) return false;
+    const check = Math.floor((((ctx.hp ?? 0) * 100 * 100) / ctx.maxHp));
+    const p = Number(percent ?? 0) * 100;
+    return cmp === 'HP_HIGHER_THAN' ? check > p : cmp === 'HP_LOWER_EQ_THAN' ? check <= p : false;
+  };
+  for (const c of changes) {
+    if (c.method !== method || c.into === species.id) continue;
+    const [a1, a2, a3, a4] = c.args ?? [];
+    let ok = false;
+    switch (method) {
+      case 'item_hold': {
+        const itemOk = isNone(a1, 'ITEM_') || lower(a1, 'ITEM_') === (ctx.heldItemId ?? '');
+        const abilityOk = isNone(a2, 'ABILITY_') || lower(a2, 'ABILITY_') === ctx.abilityId;
+        // No vuelve a la forma base si ya está en la del objeto que lleva (dar una Tabla a un Arceus de su tipo).
+        const currentItemForm = changes.some((o) => o.into === species.id && !isNone(o.args?.[0], 'ITEM_') && lower(o.args?.[0], 'ITEM_') === (ctx.heldItemId ?? ''));
+        ok = itemOk && abilityOk && !currentItemForm;
+        break;
+      }
+      case 'item_use':
+        ok = lower(a1, 'ITEM_') === ctx.itemUsed && !(a2 === 'DAY' && ctx.night) && !(a2 === 'NIGHT' && !ctx.night) && !(a3 && !isNone(a3, 'STATUS1_') && statusMatches(a3, ctx.status));
+        break;
+      case 'item_use_multichoice':
+        ok = lower(a1, 'ITEM_') === ctx.itemUsed && Number(a2 ?? 0) === ctx.multichoice;
+        break;
+      // FORM_CHANGE_MOVE (Keldeo con Espada Mística): fuera del combate, al aprender u olvidar el movimiento.
+      case 'move':
+        ok = false;
+        break;
+      case 'begin_battle':
+      case 'end_battle':
+        ok = isNone(a1, 'ITEM_') || lower(a1, 'ITEM_') === (ctx.heldItemId ?? '');
+        break;
+      case 'end_battle_environment':
+        ok = lower(a1, 'BATTLE_ENVIRONMENT_') === ctx.environment;
+        break;
+      case 'withdraw': case 'deposit': case 'faint': case 'days_passed': case 'begin_wild_encounter':
+        ok = true;
+        break;
+      case 'status':
+        ok = statusMatches(a1 ?? '', ctx.status);
+        break;
+      case 'time_of_day':
+        ok = (a1 === 'DAY' && !ctx.night) || (a1 === 'NIGHT' && !!ctx.night);
+        break;
+      case 'battle_mega_evolution_item': case 'battle_primal_reversion': case 'battle_ultra_burst':
+        ok = lower(a1, 'ITEM_') === (ctx.heldItemId ?? '');
+        break;
+      case 'battle_mega_evolution_move':
+        ok = (ctx.moves ?? []).includes(lower(a1, 'MOVE_'));
+        break;
+      case 'battle_switch_out':
+        ok = isNone(a1, 'ABILITY_') || lower(a1, 'ABILITY_') === ctx.abilityId;
+        break;
+      case 'battle_hp_percent_during_move':
+        ok = lower(a1, 'ABILITY_') === ctx.abilityId && lower(a4, 'MOVE_') === ctx.move && hpCheck(a2, a3);
+        break;
+      case 'battle_hp_percent_turn_end':
+      case 'battle_hp_percent_send_out':
+        ok = lower(a1, 'ABILITY_') === ctx.abilityId && (ctx.level ?? 0) >= Number(a4 ?? 0) && hpCheck(a2, a3);
+        break;
+      case 'battle_gigantamax':
+        ok = !!ctx.gmaxFactor;
+        break;
+      case 'battle_hit_by_move_category':
+        ok = lower(a1, 'ABILITY_') === ctx.abilityId && lower(a2, 'DAMAGE_CATEGORY_') === ctx.moveCategory;
+        break;
+      case 'battle_switch_in': case 'battle_turn_end': case 'battle_hit_by_confusion_self_dmg': case 'battle_bond':
+        ok = lower(a1, 'ABILITY_') === ctx.abilityId;
+        break;
+      case 'battle_terastallization':
+        ok = lower(a1, 'TYPE_') === ctx.teraType;
+        break;
+      case 'battle_before_move': case 'battle_after_move':
+        ok = lower(a1, 'MOVE_') === ctx.move && (isNone(a2, 'ABILITY_') || lower(a2, 'ABILITY_') === ctx.abilityId);
+        break;
+      case 'battle_before_move_category':
+        ok = lower(a1, 'DAMAGE_CATEGORY_') === ctx.moveCategory && (isNone(a2, 'ABILITY_') || lower(a2, 'ABILITY_') === ctx.abilityId);
+        break;
+      default:
+        ok = false;
+    }
+    if (ok) target = c.into;
+  }
+  return target;
+};
+
+/** ¿Tiene la especie cambios de forma por este método (DoesSpeciesHaveFormChangeMethod)? */
+export const hasFormChangeMethod = (species: Species, method: string): boolean => (species.formChanges ?? []).some((c) => c.method === method);

@@ -13,6 +13,7 @@ import { STRUGGLE } from './BattleCatalog';
 import { opponentOf, refKey, type BattleDraft } from './BattleDraft';
 import { buildStatus, canReceiveStatus, statusFromEffect } from './StatusRules';
 import { applyWeatherForms } from './FormRules';
+import { BattleForms } from './BattleForms';
 import { HeldItems } from './HeldItems';
 import { Abilities } from './Abilities';
 import { basePowerOf, hiddenPowerType, isTwoTurnMove, rollMagnitude, rollPresent, SEMI_INVULNERABLE_HIT, TERRAIN_TYPE, type PowerContext } from './MoveEffects';
@@ -67,6 +68,8 @@ export class MoveExecutor {
   readonly items: HeldItems;
   /** Habilidades (Intimidación, Absorbe Agua, Nado Rápido…). */
   readonly abilities: Abilities;
+  /** Los cambios de forma en combate (FORM_CHANGE_BATTLE_*). */
+  readonly forms: BattleForms;
   /** Quién está usando un movimiento ahora (Rompemoldes, quién causa los cambios de estadística o de estado). */
   private currentUser: BattlerRef | null = null;
   private moldBreaking = false;
@@ -78,6 +81,7 @@ export class MoveExecutor {
   ) {
     this.items = new HeldItems(catalog, random);
     this.abilities = new Abilities(this, catalog, random);
+    this.forms = new BattleForms(this, catalog);
     // Lo que los objetos necesitan saber de las habilidades (Nerviosismo, Gula, Maduración, Carrillo, Liviano…).
     this.items.hooks = {
       ability: (draft, ref) => this.abilityOf(draft, ref),
@@ -315,7 +319,8 @@ export class MoveExecutor {
         draft.message('STRINGID_PKMNISCONFUSED', this.scr(draft, ref));
         if (this.random.nextInt(3) === 0) {
           draft.message('STRINGID_ITHURTCONFUSION', {});
-          this.dealDamage(draft, ref, this.confusionDamage(draft, ref), 1, false);
+          // Disfraz y Cara de Hielo también aguantan el golpe de la confusión (y caen).
+          if (!this.forms.onConfusionHit(draft, ref)) this.dealDamage(draft, ref, this.confusionDamage(draft, ref), 1, false);
           this.endLocks(draft, ref);
           return false;
         }
@@ -500,6 +505,8 @@ export class MoveExecutor {
       const back = typeof by === 'string' ? draft.refOf(by) : null;
       targets = back ? [back] : [];
     }
+    // Cambio Táctico (TryFormChangeBeforeMove): la forma Filo para atacar, la Escudo con Escudo Real.
+    this.forms.beforeMove(draft, userRef, move);
     draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: move.effect.kind === 'metronome' || move.effect.kind === 'sleep_talk' ? [] : targets });
 
     // ---- movimientos que fallan por sus condiciones
@@ -666,6 +673,8 @@ export class MoveExecutor {
 
   /** Golpe/Enfado (2-3 turnos, luego confusión) y Rodar (5 turnos). */
   private afterMove(draft: BattleDraft, userRef: BattlerRef, move: Move): void {
+    // Canto Arcaico (FORM_CHANGE_BATTLE_AFTER_MOVE) y Tragamisil con Surf o Buceo.
+    this.forms.afterMove(draft, userRef, move);
     if (!draft.pokemon(userRef) || draft.pokemon(userRef)!.currentHp === 0) return;
     if (move.secondaryEffects.some((e) => e.kind === 'thrash' || e.kind === 'uproar')) {
       const uproar = move.secondaryEffects.some((e) => e.kind === 'uproar');
@@ -968,6 +977,12 @@ export class MoveExecutor {
       return { dealt: taken, effectiveness };
     }
 
+    // DoesBattlerNegateDamage: Disfraz y Cara de Hielo no reciben el daño; cambian de forma.
+    if (targetRef.side !== userRef.side && this.forms.negatesDamage(draft, targetRef, move)) {
+      if (critical) draft.message('critical_hit');
+      this.forms.onHit(draft, userRef, targetRef, move);
+      return { dealt: 0, effectiveness };
+    }
     if (move.effect.kind === 'false_swipe') amount = Math.min(amount, target.currentHp - 1);
     // Aguante: se queda con 1 PS.
     if (draft.num(targetRef, 'enduring') > 0 && amount >= target.currentHp) {
@@ -1039,6 +1054,8 @@ export class MoveExecutor {
     this.abilities.afterHit(draft, userRef, targetRef, move, move.type, dealt, critical, hpBefore);
     this.mentalHerb(draft, userRef);
     if (dealt > 0 && (draft.pokemon(targetRef)?.currentHp ?? 1) === 0) this.abilities.onKnockOut(draft, userRef);
+    // ABILITYEFFECT_FORM_CHANGE_ON_HIT: Tragamisil escupe su presa al que le golpea.
+    if (dealt > 0 && (draft.pokemon(targetRef)?.currentHp ?? 0) > 0) this.forms.onHit(draft, userRef, targetRef, move);
     // Globo Helio: estalla al recibir un golpe. Tarjeta Roja y Botón Escape.
     if (dealt > 0) this.hitItems(draft, userRef, targetRef);
     // Roca del Rey: a veces hace retroceder (si el objetivo aún no ha actuado).
