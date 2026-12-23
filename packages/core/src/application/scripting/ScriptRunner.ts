@@ -2208,7 +2208,7 @@ export class ScriptRunner {
     this.session.pendingTrainerBattle = null;
     if (outcome?.kind === 'lose' && !pending?.facility) {
       this.session.suspendedScript = null;
-      await this.whiteOut();
+      await this.whiteOut(outcome.forfeited);
       return;
     }
     // Perder en la Colina: sin desmayo; se vuelve al piso y su ON_RESUME lo lleva a la entrada (frontier_get). En el
@@ -2733,8 +2733,11 @@ export class ScriptRunner {
       const fmt = (t: string) => (t ? formatScriptText(t, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] }) : null);
       return { kind: 'trainer_battle', trainer: tid, intro: fmt(intro), defeat: fmt(defeat), after: { kind: 'continue' }, facePlayer: true, facility: true, frontier: true, pyramidLocalId: localId } as never;
     }
-    const id = this.trainerHill?.trainerIdOf(localId);
-    if (!id || !this.trainerHill) return null;
+    // Solo en los pisos de la Colina: en los demás mapas, cada entrenador lleva su script.
+    const hill = (await this.gameConfig()).trainerHill;
+    if (!hill || !this.trainerHill || this.trainerHill.floorOf(hill, String(this.session.currentMap?.id ?? '')) < 0) return null;
+    const id = this.trainerHill.trainerIdOf(localId);
+    if (!id) return null;
     const intro = await this.trainerHill.speech(id, 'before');
     const defeat = await this.trainerHill.speech(id, 'lose');
     return { kind: 'trainer_battle', trainer: id, intro: intro.length ? intro : null, defeat: defeat.length ? defeat : null, after: { kind: 'end' }, facePlayer: true, facility: true };
@@ -4144,7 +4147,7 @@ export class ScriptRunner {
    * Derrota: el equipo se cura y el jugador reaparece en el último lugar de
    * curación (setrespawn) o, si no hay, en su casa (DoWhiteOut).
    */
-  private async whiteOut(): Promise<void> {
+  private async whiteOut(forfeited = false): Promise<void> {
     const config = await this.gameConfig();
     const player = this.session.requirePlayer();
     const home = genderedValue(config.playerHome, player.data.gender);
@@ -4162,7 +4165,7 @@ export class ScriptRunner {
       if (withScene && this.presenter.showWhiteoutMessage) {
         // FieldCB_RushInjuredPokemonToCenter: con la pantalla en negro, el texto del jugador que corre al Centro (o a
         // casa); luego aparece el mapa y quien cura habla (EventScript_AfterWhiteOutHeal / ...MomHeal).
-        await this.presenter.showWhiteoutMessage(textPages(target.home ? cutscene.homeText : cutscene.centerText, { PLAYER: player.data.name }));
+        await this.presenter.showWhiteoutMessage(textPages((forfeited ? (target.home ? cutscene.homeForfeitText : cutscene.centerForfeitText) : null) ?? (target.home ? cutscene.homeText : cutscene.centerText), { PLAYER: player.data.name }));
       }
       await this.warp(target.mapId, null, target.x, target.y);
     } else {

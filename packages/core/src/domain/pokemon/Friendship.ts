@@ -58,3 +58,7 @@ export const itemFriendship = (mon: PokemonData, change: readonly [number, numbe
   const friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, mon.friendship + (change[level] ?? 0)));
   return friendship === mon.friendship ? mon : { ...mon, friendship };
 };
+
+/** GetMonAffectionHearts (B_AFFECTION_MECHANICS): de 0 a 5 corazones según la amistad. */
+export const affectionHearts = (friendship: number): number =>
+  friendship >= MAX_FRIENDSHIP ? 5 : friendship >= 220 ? 4 : friendship >= 180 ? 3 : friendship >= 130 ? 2 : friendship >= 80 ? 1 : 0;

@@ -780,6 +780,8 @@ export const gameConfigExtractor: Extractor = {
                 cutscene: {
                   centerText: 'field_screen_effect.sText_PlayerScurriedToCenter',
                   homeText: 'field_screen_effect.sText_PlayerScurriedBackHome',
+                  centerForfeitText: 'field_screen_effect.sText_PlayerRegroupCenter',
+                  homeForfeitText: 'field_screen_effect.sText_PlayerRegroupHome',
                   centerScript: 'EventScript_AfterWhiteOutHeal',
                   homeScript: 'EventScript_AfterWhiteOutMomHeal',
                 },

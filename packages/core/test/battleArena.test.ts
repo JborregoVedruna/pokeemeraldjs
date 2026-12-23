@@ -64,10 +64,12 @@ describe('Combates de instalación: rendirse', () => {
     initialWeather: { weather: 'none', turnsLeft: null }, canEscape: false, ...(facility ? { facility: true } : {}),
   });
 
-  it('en uno de instalación HUIR termina el combate como abandonado; en uno normal no se puede', () => {
+  it('en uno de instalación HUIR termina el combate como abandonado; en uno normal es rendirse y se pierde', () => {
     const engine = new TurnBasedBattleEngine(CATALOG, new DefaultDamageCalculator(), new MidRandom());
     const normal = engine.start(setup(false)).state;
-    expect(engine.legalActions(normal, { side: 'player', slot: 0 }).some((a) => a.kind === 'run')).toBe(false);
+    const lost = engine.submitActions(normal, [{ kind: 'run', actor: { side: 'player', slot: 0 } }]);
+    if (!lost.ok) throw new Error(lost.error.message);
+    expect(lost.value.state.outcome).toEqual({ kind: 'lose', forfeited: true });
     const facility = engine.start(setup(true)).state;
     const r = engine.submitActions(facility, [{ kind: 'run', actor: { side: 'player', slot: 0 } }]);
     if (!r.ok) throw new Error(r.error.message);

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { rawText, text as tr } from '@pokejs/core';
+import { wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { rightAligned } from '../gba/MoneyText';
@@ -14,6 +15,15 @@ export interface MoveSlotView {
   readonly type: string;
   /** Símbolo de eficacia contra el objetivo tras "PP" (B_SHOW_EFFECTIVENESS), p. ej. "{CIRCLE_DOT}"; vacío si no. */
   readonly effectiveness?: string;
+}
+
+/** Lo que enseña la ventana de información de un movimiento. */
+export interface MoveInfo {
+  /** DAMAGE_CATEGORY_*: 0 físico, 1 especial, 2 de estado. */
+  readonly category: number;
+  readonly power: number;
+  readonly accuracy: number;
+  readonly description: string;
 }
 
 /** Lo que el menú de movimientos hace con START y el cursor (HandleInputChooseMove con las mecánicas). */
@@ -73,6 +83,14 @@ export class BattleWindows {
     return this.pending !== null;
   }
 
+  /** El texto partido en las páginas de dos líneas que caben en el cuadro. */
+  pagesOf(text: string): string[] {
+    const lines = wrapText('normal', text, 26 * 8).split('\n');
+    const pages: string[] = [];
+    for (let i = 0; i < lines.length; i += 2) pages.push(lines.slice(i, i + 2).join('\n'));
+    return pages;
+  }
+
   /** Cuadro de mensaje (BG0_Y = 0) con el texto dado. */
   setMessage(text: string): void {
     this.clearMenu();
@@ -113,8 +131,10 @@ export class BattleWindows {
   }
 
   /** Movimientos (BG0_Y = 320): índice del elegido o -1 con B. */
-  chooseMove(moves: readonly MoveSlotView[], initial: number, hooks: MoveMenuHooks | null = null): Promise<number> {
+  chooseMove(moves: readonly MoveSlotView[], initial: number, hooks: MoveMenuHooks | null = null, describe: ((index: number) => MoveInfo | null) | null = null): Promise<number> {
     this.clearMenu();
+    this.describe = describe;
+    this.showInfoTab(!!describe);
     this.box.setTexture('battle:textbox_move');
     this.message.setVisible(false);
     this.hooks = hooks;
@@ -126,6 +146,41 @@ export class BattleWindows {
   }
 
   private hooks: MoveMenuHooks | null = null;
+  private describe: ((index: number) => MoveInfo | null) | null = null;
+  /** La ventana con la descripción del movimiento (B_SHOW_MOVE_DESCRIPTION, con L). */
+  private info: { destroy(): void }[] | null = null;
+  private infoTab: Phaser.GameObjects.Image | null = null;
+
+  /** La pestaña "L" de la izquierda (sSpriteTemplate_MoveInfoWindow): entra a un píxel por fotograma. */
+  private showInfoTab(on: boolean): void {
+    this.infoTab?.destroy();
+    this.infoTab = null;
+    if (!on || !this.scene.textures.exists('battle:move_info_window')) return;
+    this.infoTab = this.scene.add.image(-14, 92, 'battle:move_info_window').setDepth(this.depth - 1);
+    this.scene.tweens.add({ targets: this.infoTab, x: 14, duration: (28 * 1000) / 60 });
+  }
+
+  /** MoveSelectionDisplayMoveDescription: categoría, potencia, precisión y descripción (ventana 1,7 de 18×6). */
+  private openInfo(): void {
+    const m = this.describe?.(this.index);
+    if (!m) return;
+    const { scene } = this;
+    const depth = this.depth + 10;
+    const colors = this.colors('menu');
+    const put = (x: number, y: number, value: string): GbaText => new GbaText(scene, 8 + x, 57 + y, value, { font: 'narrow', colors }).setDepth(depth + 1);
+    const number = (n: number): string => (n < 2 ? tr('gText_BattleSwitchWhich5') : String(n));
+    this.info = [
+      new GbaWindow(scene, { left: 1, top: 7, width: 18, height: 6 }, { depth }),
+      put(3, 0, tr('battle.move_category')), put(56, 0, `${tr('battle.move_power')}${number(m.power)}`), put(108, 0, `${tr('battle.move_accuracy')}${number(m.accuracy)}`),
+      put(0, 16, wrapText('narrow', m.description, 18 * 8)),
+      scene.add.image(38, 64, 'summary:category_icons', m.category).setDepth(depth + 1),
+    ];
+  }
+
+  private closeInfo(): void {
+    for (const o of this.info ?? []) o.destroy();
+    this.info = null;
+  }
 
   /** Los cuatro nombres, el cursor y el detalle; con un movimiento Z a la vista, su nombre y su potencia o efecto. */
   private drawMoves(moves: readonly MoveSlotView[]): void {
@@ -187,6 +242,17 @@ export class BattleWindows {
       }
       return true;
     }
+    if (p.kind === 'move' && this.info) {
+      if (button === 'l' || button === 'a' || button === 'b') {
+        this.closeInfo();
+        this.sound();
+      }
+      return true;
+    }
+    if (p.kind === 'move' && button === 'l' && this.describe) {
+      this.openInfo();
+      return true;
+    }
     if (p.kind === 'move' && this.hooks) {
       if (button === 'start') {
         const views = this.hooks.onStart(this.index);
@@ -246,6 +312,8 @@ export class BattleWindows {
   }
 
   private finish(value: number): void {
+    this.closeInfo();
+    this.showInfoTab(false);
     const p = this.pending;
     this.pending = null;
     if (value >= 0) this.sound();

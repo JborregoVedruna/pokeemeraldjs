@@ -24,6 +24,7 @@ export const BATTLE_IMAGES = [
   'healthbox_doubles_player', 'healthbox_doubles_opponent',
   'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'exp_empty', 'exp_full',
   'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
+  'last_ball_window', 'last_ball_window_arrows', 'move_info_window',
   'substitute_front', 'substitute_back', 'ability_pop_up', 'ball_status_bar',
   ...GIMMICK_IMAGES,
   'indicator_mega', 'indicator_alpha', 'indicator_omega', 'indicator_dynamax',
@@ -168,6 +169,11 @@ export class BattleHud {
   /**
    * Dobles: con START los PS del jugador se ven en números (PrintHpOnHealthbox con yOffset 8) en vez de la barra.
    */
+  /** B_HIDE_HEALTHBOX_IN_ANIMS: mientras dura la animación de un movimiento no se ve. */
+  conceal(on: boolean): void {
+    this.container.setAlpha(on ? 0 : 1);
+  }
+
   showHpNumbers(on: boolean): void {
     if (!this.doublesHpText) return;
     this.numbersShown = on;

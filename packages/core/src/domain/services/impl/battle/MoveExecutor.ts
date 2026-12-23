@@ -1,3 +1,4 @@
+import { affectionHearts } from '../../../pokemon/Friendship';
 import type { ActiveBattler, BattlerRef, SideConditions, SideId } from '../../../battle/BattleTypes';
 import type { Weather } from '../../../battle/Weather';
 import { applyAccuracyStage, applyStatStage } from '../../../mechanics/StatStages';
@@ -410,6 +411,13 @@ export class MoveExecutor {
       },
       this.random,
     ).damage;
+  }
+
+  /** GetBattlerAffectionHearts: los corazones de uno del jugador (no cuentan megaevolucionado ni en el Frente). */
+  affection(draft: BattleDraft, ref: BattlerRef): number {
+    const mon = ref.side === 'player' && draft.fieldNum('facility') === 0 ? draft.pokemon(ref) : null;
+    if (!mon || /mega/.test(this.catalog.species.get(mon.speciesId)?.formKind ?? '')) return 0;
+    return affectionHearts(mon.friendship);
   }
 
   /** Al fallar o terminar: se acaban Golpe/Enfado/Rodar y lo que estuviera cargando. */
@@ -1022,7 +1030,7 @@ export class MoveExecutor {
             reflect: (sideConditions.reflectTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
             lightScreen: (sideConditions.lightScreenTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
           },
-          extraCritStages: draft.num(userRef, 'bonusCrit') + (draft.hasVolatile(userRef, 'focus_energy') ? 2 : 0) + this.items.critStages(user) + (typeof crit === 'number' ? crit : 0),
+          extraCritStages: (this.affection(draft, userRef) === 5 ? 2 : 0) + draft.num(userRef, 'bonusCrit') + (draft.hasVolatile(userRef, 'focus_energy') ? 2 : 0) + this.items.critStages(user) + (typeof crit === 'number' ? crit : 0),
           // Siempre crítico (y Aguzar, Ensañamiento); nunca con Conjuro del otro lado ni con Armadura Batalla.
           ...(draft.fieldNum(`luckyChant:${targetRef.side}`) > 0 || crit === 'never' ? { forceCritical: false } : has(move, 'alwaysCriticalHit') || draft.num(userRef, 'laserFocus') > 0 || crit === 'always' ? { forceCritical: true } : {}),
           // Los objetos de elección no cuentan con Dinamax.
@@ -1086,6 +1094,14 @@ export class MoveExecutor {
     }
     // Cinta Focus / Banda Focus: aguanta con 1 PS.
     amount = this.items.endure(draft, targetRef, amount, () => this.scr(draft, targetRef));
+    // Afecto: aguanta con 1 PS un 10, 15 o 20 % de las veces "para que no te pongas triste".
+    if (amount >= target.currentHp && target.currentHp > 1) {
+      const chance = [0, 0, 0, 10, 15, 20][this.affection(draft, targetRef)] ?? 0;
+      if (chance > 0 && this.random.nextInt(100) < chance) {
+        amount = target.currentHp - 1;
+        draft.message('STRINGID_TARGETTOUGHEDITOUT', this.pair(draft, userRef, targetRef));
+      }
+    }
     const hpBefore = target.currentHp;
     const dealt = this.dealDamage(draft, targetRef, amount, effectiveness, critical);
     if (critical) draft.message('critical_hit');
@@ -3134,7 +3150,7 @@ export class MoveExecutor {
     const acc = Math.floor(applyAccuracyStage(accuracy, accStage, evasion) * this.abilities.accuracyMultiplier(draft, userRef, targetRef, move));
     // Lupa, Telescopio y, del objetivo, Polvo Brillo.
     // Gravedad: ×5/3.
-    const gravity = (draft.fieldNum('gravity') > 0 ? 5 / 3 : 1) * (draft.num(userRef, 'micle') > 0 ? 1.2 : 1);
+    const gravity = (draft.fieldNum('gravity') > 0 ? 5 / 3 : 1) * (draft.num(userRef, 'micle') > 0 ? 1.2 : 1) * (this.affection(draft, targetRef) === 5 ? 0.9 : 1);
     draft.setVol(userRef, 'micle', undefined);
     const total = Math.floor(acc * gravity * this.items.accuracyMultiplier(user, target, draft.acted.has(refKey(targetRef))));
     return this.random.nextInt(100) < total;

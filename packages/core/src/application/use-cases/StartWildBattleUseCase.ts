@@ -15,7 +15,7 @@ import { BattleId, type BattleState } from '../../domain/battle/BattleTypes';
 import type { BattleEngine } from '../../domain/services/BattleEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import type { WildEncounter } from '../../domain/services/OverworldEngine';
-import { battleWeatherFor } from '../../domain/world/OverworldWeather';
+import { battleTerrainFor, battleWeatherFor } from '../../domain/world/OverworldWeather';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -98,6 +98,7 @@ export class StartWildBattleUseCase {
       opponentTrainer: null,
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
+      initialTerrain: battleTerrainFor(this.session.weather),
       canEscape: options.canEscape ?? true,
       ...(options.facility ? { facility: true } : {}),
       playerTrainerId: player.data.trainerId,

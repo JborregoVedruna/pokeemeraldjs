@@ -9,7 +9,7 @@ import type { BattleEngine } from '../../domain/services/BattleEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import type { Trainer } from '../../domain/trainer/Trainer';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
-import { battleWeatherFor } from '../../domain/world/OverworldWeather';
+import { battleTerrainFor, battleWeatherFor } from '../../domain/world/OverworldWeather';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -73,6 +73,7 @@ export class StartTrainerBattleUseCase {
       ...(second && double ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
+      initialTerrain: battleTerrainFor(this.session.weather),
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
@@ -125,6 +126,7 @@ export class StartTrainerBattleUseCase {
       opponentTrainer: trainer,
       ...(second ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
+      initialTerrain: battleTerrainFor(this.session.weather),
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,

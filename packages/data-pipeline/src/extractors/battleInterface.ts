@@ -304,6 +304,38 @@ export const battleInterfaceExtractor: Extractor = {
       save('ability_pop_up.png', out);
     }
 
+    // Fondos de los campos (DrawTerrainTypeBattleBackground: el fondo del movimiento, con una sola paleta).
+    for (const terrain of ['electric', 'misty', 'grassy', 'psychic']) {
+      const base = join(root, 'graphics/battle_anims/backgrounds', `${terrain}_terrain`);
+      if (!existsSync(`${base}.png`)) {
+        warnings.push(`Sin el fondo del campo ${terrain}`);
+        continue;
+      }
+      const pal = loadPalette(`${base}.pal`);
+      const img = blank(240, 160);
+      const back = pal[0] ?? [0, 0, 0];
+      for (let i = 0; i < 240 * 160; i++) img.rgba.set([back[0], back[1], back[2], 255], i * 4);
+      drawMap(img, indexed(`${base}.png`), readFileSync(`${base}.bin`), 64, [0, 20], 30, (_p, px) => pal[px] ?? null);
+      save(`env_terrain_${terrain}.png`, img);
+    }
+    // Ventana de la última bola (last_used_ball_r_cycle: las flechas, índices 8 y 9, ocultas salvo al pulsar R) y la de
+    // "información del movimiento" (move_info_window_l), con la paleta del recuadro de habilidad.
+    for (const [file, name] of [['last_used_ball_r_cycle.png', 'last_ball_window'], ['move_info_window_l.png', 'move_info_window']] as const) {
+      if (!existsSync(ui(file))) continue;
+      const src = indexed(ui(file));
+      const draw = (index: (px: number) => number): RgbaImage => {
+        const img = blank(src.width, src.height);
+        for (let i = 0; i < src.width * src.height; i++) {
+          const px = index((src.pixels[i] ?? 0) & 0xf);
+          const col = px ? popupPal[px] : null;
+          if (col) img.rgba.set([col[0], col[1], col[2], 255], i * 4);
+        }
+        return img;
+      };
+      save(`${name}.png`, draw((px) => (px === 8 || px === 9 ? 13 : px)));
+      if (name === 'last_ball_window') save(`${name}_arrows.png`, draw((px) => (px === 8 ? 10 : px === 9 ? 11 : px)));
+    }
+
     // Colores de las ventanas (sTextOnWindowsInfo_Normal) y del PP (gPPTextPalette / text_pp.pal).
     const menuPal = loadPalette(ui('text.pal'));
     const ppPal = loadPalette(ui('text_pp.pal'));

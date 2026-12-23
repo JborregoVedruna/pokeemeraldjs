@@ -41,9 +41,10 @@ import {
 } from '@pokejs/core';
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
-import { BattleWindows, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
+import { BattleWindows, type MoveInfo, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
 import { GimmickTrigger } from '../battle/GimmickTrigger';
 import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment';
+import { LastBall, rememberThrownBall } from '../battle/LastBall';
 import { MENU_BLOCKING_KEY, choosePokeblock, openMenu } from './MenuScene';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { bindKeys } from '../input/KeyMap';
@@ -158,6 +159,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private readonly actionCursor = new Map<number, number>();
   private readonly moveCursor = new Map<number, number>();
   private advance: (() => void) | null = null;
+  /** El fondo del sitio (debajo del de un campo). */
+  private environment = 'plain';
+  /** La última bola, mientras se elige la acción (y la que se ha mandado lanzar con R). */
+  private lastBall: LastBall | null = null;
+  private thrownWithR: string | null = null;
+  private keys: ReturnType<typeof bindKeys> | null = null;
   /** Mientras se elige objetivo: los botones van aquí. */
   private buttonHook: ((button: PadButton) => void) | null = null;
   private menuToken = 0;
@@ -188,10 +195,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       if (this.registry.get(MENU_BLOCKING_KEY) === true) return;
       if (this.buttonHook) return this.buttonHook(button);
       if (button === 'start' && this.windows?.isChoosing && this.state?.format === 'double') return this.swapHpBarsWithText();
+      if (this.lastBall?.handle(button)) return;
       if (this.windows?.handle(button)) return;
       if (button === 'a' || button === 'b') this.advance?.();
     };
-    bindKeys(this, onButton);
+    this.keys = bindKeys(this, onButton);
     const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
     const stopPad = pad?.onPress(onButton);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -225,6 +233,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.load.image(`battle:${name}`, `battle/${name}.png`);
         pending++;
       }
+    if (!this.textures.exists('summary:category_icons')) {
+      this.load.spritesheet('summary:category_icons', 'summary/category_icons.png', { frameWidth: 16, frameHeight: 16 });
+      pending++;
+    }
     // Las bolas del resumen del equipo (llena, vacía, con estado, debilitado).
     if (!this.textures.exists('battle:ball_display')) {
       this.load.spritesheet('battle:ball_display', 'battle/ball_display.png', { frameWidth: 8, frameHeight: 8 });
@@ -292,7 +304,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       this.safariHud = new SafariHud(this, DEPTH.ui - 2);
       this.safariHud.setBalls(Number(state.field?.['safariBalls'] ?? 0));
     }
-    await this.setEnvironment(context.environment ?? 'plain');
+    this.environment = context.environment ?? 'plain';
+    await this.setEnvironment(this.environment);
     this.windows?.setMessage('');
     this.clearTrainer();
     this.clearPartyBalls();
@@ -575,8 +588,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'battle.ability_popup':
         return this.showAbilityPopUp(event.at, event.pokemon, event.ability);
       case 'battle.terrain_changed':
-        // El campo no tiene gráfico propio en la escena; sus textos llegan como battle.message.
-        return;
+        // B_TERRAIN_BG_CHANGE: el fondo del campo mientras dura; al acabarse, el del sitio.
+        return this.setEnvironment(event.terrain !== 'none' ? `terrain_${event.terrain}` : this.environment);
       case 'battle.semi_invulnerable':
         // Vuelo, Excavar, Buceo…: desaparece hasta que ataca.
         this.sprites.get(keyOf(event.at))?.setVisible(!event.hidden);
@@ -715,7 +728,15 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const stop = this.startSelectionBounce(ref);
     try {
       for (;;) {
+        this.lastBall = this.showLastBall(state);
         const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack);
+        this.lastBall?.hide();
+        this.lastBall = null;
+        if (this.thrownWithR) {
+          const itemId = this.thrownWithR;
+          this.thrownWithR = null;
+          return { kind: 'item', actor: ref, itemId: itemId as never, targetPartyIndex: null };
+        }
         if (choice < 0) return canGoBack ? 'back' : null;
         this.actionCursor.set(ref.slot, choice);
         let action: BattleAction | null = null;
@@ -728,9 +749,13 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
             if (await this.battleAsk([tr('STRINGID_QUESTIONFORFEITMATCH')])) return { kind: 'run', actor: ref };
             continue;
           }
-          // En combates de entrenador: "¡No se puede huir de un combate contra un entrenador!".
-          if (state.kind !== 'wild' || !state.canEscape || (this.catalog && isTrappedIn(state, ref, this.catalog) && this.heldEffect(mine) !== 'can_always_run')) {
-            await this.say(state.kind !== 'wild' ? tr('STRINGID_NORUNNINGFROMTRAINERS') : tr('STRINGID_CANTESCAPE'));
+          // B_RUN_TRAINER_BATTLE: rendirse contra un entrenador es como perder (BattleScript_QuestionForfeitBattle).
+          if (state.kind === 'trainer') {
+            if (await this.battleAsk(textPages('STRINGID_QUESTIONFORFEITBATTLE'))) return { kind: 'run', actor: ref };
+            continue;
+          }
+          if (!state.canEscape || (this.catalog && isTrappedIn(state, ref, this.catalog) && this.heldEffect(mine) !== 'can_always_run')) {
+            await this.say(tr('STRINGID_CANTESCAPE'));
             continue;
           }
           action = { kind: 'run', actor: ref };
@@ -854,7 +879,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     try {
       for (;;) {
         const current = Math.min(this.moveCursor.get(ref.slot) ?? 0, views.length - 1);
-        const index = await this.windows.chooseMove(shownViews(), current, hooks);
+        const index = await this.windows.chooseMove(shownViews(), current, hooks, (i) => this.moveInfo(mon, i, dynamaxed || (gimmick === 'dynamax' && selected)));
         if (index < 0) return null;
         this.moveCursor.set(ref.slot, index);
         // Sin PP, anulado, con Mofa, con Tormento o bloqueado por un objeto de elección.
@@ -873,6 +898,46 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     } finally {
       trigger?.destroy();
     }
+  }
+
+  /** La ventana de la última bola: solo contra un salvaje al que se le pueda lanzar (CanThrowLastUsedBall). */
+  private showLastBall(state: BattleState): LastBall | null {
+    const foes = state.sides.opponent.active.flatMap((b) => (b && (state.sides.opponent.party.find((p) => p.uid === b.pokemonUid)?.currentHp ?? 0) > 0 ? [b] : []));
+    if (state.kind !== 'wild' || foes.length !== 1 || foes[0]!.vol?.['semi'] || this.boxesFull()) return null;
+    return LastBall.create(this, {
+      balls: (this.context?.inventory.poke_balls ?? []).map((b) => String(b.itemId)),
+      double: state.format === 'double',
+      depth: DEPTH.ui - 3,
+      held: () => (this.keys?.isDown('r') ?? false) || ((this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined)?.isDown('r') ?? false),
+      sound: () => this.selectSound(),
+      icon: (id) => this.itemIcon(id),
+      throwBall: (id) => {
+        this.thrownWithR = id;
+        this.windows?.cancel();
+      },
+    });
+  }
+
+  private async itemIcon(id: string): Promise<string | null> {
+    const path = this.catalog?.items.get(id as never)?.icon;
+    if (!path) return null;
+    const key = `battle:item:${id}`;
+    if (!this.textures.exists(key)) {
+      await new Promise<void>((resolve) => {
+        this.load.image(key, path);
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.load.start();
+      });
+    }
+    return this.textures.exists(key) ? key : null;
+  }
+
+  /** Categoría, potencia, precisión y descripción del movimiento bajo el cursor (con Dinamax, las del Dinamax). */
+  private moveInfo(mon: PokemonData, index: number, dynamax: boolean): MoveInfo | null {
+    const base = this.catalog?.moves.get(mon.moves[index]?.moveId ?? '');
+    if (!base || !this.catalog) return null;
+    const move = dynamax ? maxMoveFor(mon, base, this.catalog) : base;
+    return { category: { physical: 0, special: 1, status: 2 }[base.category], power: move.power ?? 0, accuracy: dynamax ? 0 : base.accuracy, description: move.description ?? base.description ?? '' };
   }
 
   /** MoveSelectionDisplayZMove: el nombre del movimiento Z (o "Z-" y el suyo si es de estado) y su potencia o su efecto. */
@@ -1019,7 +1084,18 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: null };
     }
     // Objetos X, Directo, Protección X y Muñeco Poké: sobre el que está luchando, sin elegir.
-    if (['stat_boost', 'dire_hit', 'guard_spec', 'battle_escape'].includes(item.effect.kind)) return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: null };
+    if (['stat_boost', 'dire_hit', 'guard_spec', 'battle_escape'].includes(item.effect.kind)) {
+      // B_X_ITEMS_CROSSUSE: en dobles, los objetos X se pueden usar en el compañero.
+      const side = this.state?.sides.player;
+      if (item.effect.kind === 'stat_boost' && side && side.active.filter(Boolean).length > 1) {
+        const index = await this.choosePartyMember(false, true);
+        if (index === null) return null;
+        if (side.active.some((b) => b?.pokemonUid === side.party[index]?.uid)) return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: index };
+        await this.say(tr('gText_WontHaveEffect'));
+        return null;
+      }
+      return { kind: 'item', actor: ref, itemId: item.id, targetPartyIndex: null };
+    }
     const target = await this.choosePartyMember(false, true);
     if (target === null) return null;
     // Éter (y Baya Zanama): a qué movimiento.
@@ -1540,6 +1616,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await loadMoveAnimation(this, data, moveId);
     const move = this.catalog?.moves.get(moveId as never);
     const self = !target || (target.side === user.side && target.slot === user.slot) || move?.category === 'status' && target.side === user.side;
+    // B_HIDE_HEALTHBOX_IN_ANIMS: los recuadros de PS se quitan mientras dura.
+    for (const hud of this.huds.values()) hud.conceal(true);
     await playMoveAnimation(anim, {
       scene: this,
       user: this.sprites.get(keyOf(user)) ?? null,
@@ -1552,6 +1630,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       wait: (ms) => this.wait(ms),
       depth: 5,
     });
+    for (const hud of this.huds.values()) hud.conceal(false);
     // Al acabar la animación se cortan los efectos que se repiten (Ventisca, Tornado).
     this.time.delayedCall(1500, () => this.stopLoops());
   }
@@ -1617,6 +1696,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** La bola del capturado, que se queda a la vista hasta que se desvanece. */
   private async throwBall(ballId: string, result: { readonly shakes: number; readonly success: boolean; readonly critical?: boolean; readonly blocked?: boolean }): Promise<void> {
     const state = this.state;
+    if (!result.blocked && !this.safariHud) rememberThrownBall(ballId);
     // GetCatchingBattler: el primero en pie.
     const ref = this.onField.has(keyOf(OPPONENT)) ? OPPONENT : ({ side: 'opponent', slot: 1 } as const);
     const target = this.sprites.get(keyOf(ref)) ?? null;
@@ -1651,7 +1731,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** Escribe el texto letra a letra en el cuadro de mensaje; A/B o un toque lo completan y avanzan. */
   private say(raw: string): Promise<void> {
-    const pages = raw.split('\n\n').filter((p) => p.length > 0);
+    const pages = raw.split('\n\n').filter((p) => p.length > 0).flatMap((page) => this.windows?.pagesOf(page) ?? [page]);
     return pages.reduce<Promise<void>>((chain, page) => chain.then(() => this.sayPage(page)), Promise.resolve());
   }
 
@@ -1662,8 +1742,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   /** Pregunta con el cuadro SÍ/NO del combate: la última página se queda escrita mientras se elige. */
-  async battleAsk(pages: readonly string[]): Promise<boolean> {
+  async battleAsk(asked: readonly string[]): Promise<boolean> {
     await this.ready;
+    // Lo que no cabe en las dos líneas del cuadro pasa a otra página.
+    const pages = asked.flatMap((page) => this.windows?.pagesOf(page) ?? [page]);
     const last = pages[pages.length - 1] ?? '';
     for (const page of pages.slice(0, -1)) if (page.length > 0) await this.sayPage(page);
     await this.sayPage(last, true);

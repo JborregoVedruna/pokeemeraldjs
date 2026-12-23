@@ -99,7 +99,8 @@ export type BattlePhase =
 
 export type BattleOutcome =
   | { readonly kind: 'win' }
-  | { readonly kind: 'lose' }
+  /** `forfeited`: el jugador se ha rendido contra un entrenador. */
+  | { readonly kind: 'lose'; readonly forfeited?: boolean }
   | { readonly kind: 'draw' }
   | { readonly kind: 'fled' }
   | { readonly kind: 'opponent_fled' }

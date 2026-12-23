@@ -22,9 +22,14 @@ export const battleWeatherFor = (weather: OverworldWeather | null | undefined): 
       return 'sun';
     case 'sandstorm':
       return 'sandstorm';
+    // B_OVERWORLD_SNOW: desde la 9.ª generación, nieve y no granizo.
     case 'snow':
-      return 'hail';
+      return 'snow';
     default:
       return 'none';
   }
 };
+
+/** Campo con el que empieza el combate (B_THUNDERSTORM_TERRAIN y B_OVERWORLD_FOG, 8.ª generación en adelante). */
+export const battleTerrainFor = (weather: OverworldWeather | null | undefined): 'electric' | 'misty' | null =>
+  weather === 'rain_thunderstorm' ? 'electric' : weather === 'fog_horizontal' || weather === 'fog_diagonal' ? 'misty' : null;

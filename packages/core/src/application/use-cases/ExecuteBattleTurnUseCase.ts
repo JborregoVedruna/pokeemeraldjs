@@ -33,6 +33,9 @@ export type BattleTurnInput =
 /** Tope de dinero (MAX_MONEY). */
 const MAX_MONEY = 999_999;
 
+/** sWhiteOutBadgeMoney: por cada nivel del Pokémon más alto, según las medallas. */
+const WHITEOUT_MONEY = [8, 16, 24, 36, 48, 64, 80, 100, 120] as const;
+
 export class ExecuteBattleTurnUseCase {
   /** Los errantes (lo pone createGameApplication). */
   roamers: RoamerService | null = null;
@@ -57,7 +60,11 @@ export class ExecuteBattleTurnUseCase {
   private doublePrize = new Set<string>();
   private berries = new Set<string>();
 
+  /** Las flags de las medallas (para el dinero que se pierde). */
+  private badgeFlags: readonly string[] = [];
+
   private async loadItemSets(): Promise<void> {
+    if (this.badgeFlags.length === 0) this.badgeFlags = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).flags.badges;
     if (this.berries.size > 0) return;
     const items = typeof this.data.getAllItems === 'function' ? await this.data.getAllItems().catch(() => new Map()) : new Map();
     for (const item of items.values()) {
@@ -302,9 +309,13 @@ export class ExecuteBattleTurnUseCase {
       return out;
     }
     if (state.outcome?.kind === 'lose') {
-      const lost = Math.floor(player.data.money / 2);
+      // Cmd_getmoneyreward (B_WHITEOUT_MONEY, 4.ª generación en adelante): según las medallas y el nivel más alto.
+      const level = Math.max(1, ...player.data.party.filter((p) => !p.isEgg).map((p) => p.level));
+      const badges = this.badgeFlags.filter((f) => player.hasFlag(f)).length;
+      const lost = Math.min(player.data.money, (WHITEOUT_MONEY[Math.min(badges, WHITEOUT_MONEY.length - 1)] ?? 0) * level);
       this.session.player = player.with({ money: player.data.money - lost });
-      return [message('whited_out', { player: player.data.name, amount: lost, trainer: trainer?.name ?? '' })];
+      const paid = message(state.kind === 'trainer' ? 'STRINGID_PLAYERWHITEOUT2_TRAINER' : 'STRINGID_PLAYERWHITEOUT2_WILD', { buff1: lost });
+      return state.outcome.forfeited ? [paid] : [message('STRINGID_PLAYERWHITEOUT', {}), paid, message('STRINGID_PLAYERWHITEOUT3', {})];
     }
     return [];
   }

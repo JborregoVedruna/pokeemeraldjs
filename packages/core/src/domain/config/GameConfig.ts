@@ -166,7 +166,7 @@ export interface FieldConfig {
    */
   readonly whiteout?: {
     readonly beforeScript?: string;
-    readonly cutscene?: { readonly centerText: string; readonly homeText: string; readonly centerScript: string; readonly homeScript: string };
+    readonly cutscene?: { readonly centerText: string; readonly homeText: string; /** Si se ha rendido contra un entrenador. */ readonly centerForfeitText?: string; readonly homeForfeitText?: string; readonly centerScript: string; readonly homeScript: string };
   };
   /**
    * Gritos de ambiente (UpdateAmbientCry / ChooseAmbientCrySpecies de overworld.c): la habilidad que acorta la espera a

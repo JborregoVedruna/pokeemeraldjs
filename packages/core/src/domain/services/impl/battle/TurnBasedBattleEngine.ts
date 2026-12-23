@@ -6,7 +6,7 @@ import { attemptCapture } from '../../../mechanics/Capture';
 import { tryEscape } from '../../../mechanics/Escape';
 import type { EffortValues } from '../../../pokemon/Stats';
 import { addEffortValues, experienceGain, levelForExp } from '../../../mechanics/Experience';
-import { adjustFriendship, itemFriendship } from '../../../pokemon/Friendship';
+import { adjustFriendship, affectionHearts, itemFriendship } from '../../../pokemon/Friendship';
 import { calculateStats } from '../../../mechanics/StatCalculator';
 import { applyStatStage } from '../../../mechanics/StatStages';
 import type { Item } from '../../../items/Item';
@@ -81,6 +81,15 @@ const doubled = (evs: EffortValues): EffortValues => ({
  * recibe un BattleState y devuelve el siguiente junto con los eventos en orden.
  * Fases: intro → awaiting_actions ⇄ resolving_turn → (awaiting_replacement) → finished.
  */
+/** BattleScript_AffectionBasedStatusHeal: el texto de cada estado. */
+const AFFECTION_CURE_TEXT: Readonly<Record<string, string>> = {
+  poison: 'STRINGID_ATTACKEREXPELLEDTHEPOISON', toxic: 'STRINGID_ATTACKEREXPELLEDTHEPOISON', sleep: 'STRINGID_ATTACKERSHOOKITSELFAWAKE',
+  paralysis: 'STRINGID_ATTACKERBROKETHROUGHPARALYSIS', burn: 'STRINGID_ATTACKERHEALEDITSBURN', freeze: 'STRINGID_ATTACKERMELTEDTHEICE', frostbite: 'STRINGID_ATTACKERHEALEDITSFROSTBITE',
+};
+
+/** Turnos de un campo que no se acaba (el que trae el clima del mapa). */
+const PERMANENT_TERRAIN = 9999;
+
 export class TurnBasedBattleEngine implements BattleEngine {
   private readonly moves: MoveExecutor;
   private readonly ai: BattleAi;
@@ -167,6 +176,14 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.emit({ type: 'battle.weather_changed', battleId: state.id, weather: setup.initialWeather.weather });
     }
     applyWeatherForms(draft, this.catalog);
+    // FIELD_EFFECT_OVERWORLD_TERRAIN: la tormenta del mapa trae Campo Eléctrico y la niebla, Campo de Niebla, sin fin.
+    if (setup.initialTerrain) {
+      draft.setField('terrain', setup.initialTerrain);
+      draft.setField('terrainTurns', PERMANENT_TERRAIN);
+      draft.message({ electric: 'STRINGID_ELECTRICCURRENTISRUNNING', misty: 'STRINGID_MISTSWIRLSAROUND', psychic: 'STRINGID_SEEMSWEIRD', grassy: 'STRINGID_ISCOVEREDWITHGRASS' }[setup.initialTerrain], {});
+      draft.emit({ type: 'battle.terrain_changed', battleId: state.id, terrain: setup.initialTerrain });
+      this.moves.abilities.onFieldChange(draft);
+    }
     for (const ref of draft.activeRefs()) this.moves.forms.onSwitchIn(draft, ref);
     // Al salir: habilidades (por orden de Velocidad), Globo Helio y las bayas de quien ya viene con pocos PS o un estado.
     this.switchInEffects(draft, draft.activeRefs());
@@ -222,8 +239,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (canBattle(p) && !onField && (!owners || owners[i] === actor.slot)) actions.push({ kind: 'switch', actor, partyIndex: i });
     });
     if (state.kind === 'wild' && state.canEscape && actor.side === 'player') actions.push({ kind: 'run', actor });
-    // BattleScript_AskIfWantsToForfeitMatch: en los combates de instalación (Frente, Colina) HUIR es rendirse.
-    if (state.kind === 'trainer' && Number(state.field?.['facility'] ?? 0) > 0 && actor.side === 'player') actions.push({ kind: 'run', actor });
+    // Contra un entrenador, HUIR es rendirse (BattleScript_AskIfWantsToForfeitMatch y B_RUN_TRAINER_BATTLE).
+    if (state.kind === 'trainer' && actor.side === 'player') actions.push({ kind: 'run', actor });
     return actions;
   }
 
@@ -913,6 +930,11 @@ export class TurnBasedBattleEngine implements BattleEngine {
           this.finish(draft, { kind: 'forfeited' });
           return;
         }
+        // B_RUN_TRAINER_BATTLE: rendirse contra un entrenador es como perder (BattleScript_ForfeitBattleGaveMoney).
+        if (draft.kind === 'trainer' && action.actor.side === 'player') {
+          this.finish(draft, { kind: 'lose', forfeited: true });
+          return;
+        }
         // El salvaje de la Zona Safari que huye (AI_Flee); el jugador huye siempre (HandleAction_SafariZoneRun).
         // El salvaje que huye (el errante, AI_Roaming): "¡El POKéMON salvaje huyó!".
         if (draft.fieldNum('roamer') > 0 && action.actor.side === 'opponent') {
@@ -1148,6 +1170,16 @@ export class TurnBasedBattleEngine implements BattleEngine {
         draft.message('pelted_by_hail', m.who(draft, ref));
       }
     }
+    // HandleEndTurnAffection: con 4 corazones o más, un 20 % de las veces se cura solo el estado.
+    for (const ref of alive()) {
+      const mon = draft.pokemon(ref)!;
+      const cured = AFFECTION_CURE_TEXT[mon.status.kind];
+      if (!cured || m.affection(draft, ref) < 4 || this.random.nextInt(100) >= 20) continue;
+      draft.message(cured, atk(ref));
+      const status = mon.status.kind;
+      draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
+      if (status !== 'none') draft.emit({ type: 'battle.status_cured', battleId: draft.id, target: ref, status });
+    }
     // Premonición / Deseo Oculto y Deseo, por posición.
     for (const ref of draft.activeRefs()) {
       const key = `future:${refKey(ref)}`;
@@ -1378,7 +1410,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const terrainTurns = draft.fieldNum('terrainTurns');
     if (terrainTurns > 0) {
       if (terrainTurns - 1 === 0) m.clearTerrain(draft);
-      else draft.setField('terrainTurns', terrainTurns - 1);
+      else if (terrainTurns < PERMANENT_TERRAIN) draft.setField('terrainTurns', terrainTurns - 1);
     }
     this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
     m.abilities.onFieldChange(draft);
@@ -1588,6 +1620,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (sharers.includes(uid)) amount = Math.max(1, Math.floor(amount / 2));
       const mine = this.catalog.species.get(mon.speciesId);
       if (mine?.evolutions.some((e) => e.method.kind === 'level' && e.method.level <= mon.level)) amount = Math.floor((amount * 4915) / 4096);
+      // Con mucho afecto (4 corazones), un 20 % más.
+      if (affectionHearts(mon.friendship) >= 4) amount = Math.floor((amount * 4915) / 4096);
       const expAfter = mon.experience + amount;
       draft.updatePokemon('player', uid, { experience: expAfter, evs: addEffortValues(mon.evs, mon.pokerus ? doubled(species.evYield) : species.evYield) });
       draft.emit({ type: 'battle.exp_gained', battleId: draft.id, pokemonUid: uid, amount, expBefore: mon.experience, expAfter });

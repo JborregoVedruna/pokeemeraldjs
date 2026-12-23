@@ -515,7 +515,7 @@ describe('Aplicación', () => {
       }
     });
 
-    it('al perder se pierde la mitad del dinero y se reaparece curado en el último lugar de curación', async () => {
+    it('al perder se pierde dinero según las medallas y el nivel y se reaparece curado en el último lugar de curación', async () => {
       route101 = routeWithTrainer('TRAINER_STRONG');
       try {
         const { app } = setup();
@@ -527,7 +527,9 @@ describe('Aplicación', () => {
         await fightToTheEnd(app);
         const player = app.session.requirePlayer();
         expect(app.session.mode).toBe('overworld');
-        expect(player.data.money).toBe(moneyBefore - Math.floor(moneyBefore / 2));
+        // Sin medallas: 8 por el nivel más alto (sWhiteOutBadgeMoney), no la mitad del dinero.
+        const top = Math.max(...player.data.party.map((p) => p.level));
+        expect(player.data.money).toBe(moneyBefore - 8 * top);
         expect(player.position.toJSON()).toEqual({ x: 5, y: 10 });
         expect(player.data.party.every((p) => p.currentHp === p.stats.hp)).toBe(true);
         expect(player.hasFlag('FLAG_DEFEATED_TRAINER_STRONG')).toBe(false);

@@ -1157,6 +1157,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 2**: la captura como en el original (partida `26b-catch`): cada Poké Ball con su efecto (Malla, Nido, Turno, Acopio,
   Buceo…), captura crítica, la bola que absorbe, rebota y se agita con sus partículas, la ficha de la Pokédex, el mote y
   cambiarlo por uno del equipo; los Pokémon salen y vuelven a su bola.
+- **Tanda 3**: lanzar la última bola con R, los datos del movimiento con L, el afecto, rendirse contra un entrenador y el
+  dinero que se pierde según las medallas, la tormenta y la niebla que crean campo (con su fondo), los recuadros ocultos en
+  las animaciones y los objetos X sobre el compañero.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha
