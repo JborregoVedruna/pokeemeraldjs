@@ -274,6 +274,18 @@ export const gameConfigExtractor: Extractor = {
             latePrizeAfter: Number(/palaceWinStreaks\[battleMode\]\[lvlMode\]\s*>\s*(\d+)\)\s*\n\s*gSaveBlock2Ptr->frontier\.palacePrize/.exec(pc)?.[1] ?? 41),
           };
         })(),
+        arena: (() => {
+          const ac = source.read('src/battle_arena.c');
+          const items = (name: string): string[] => [...(new RegExp(String.raw`${name}\[\]\s*=\s*\{([^}]*)\}`).exec(ac)?.[1] ?? '').matchAll(/ITEM_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase());
+          const h = source.read('include/constants/battle_arena.h');
+          return {
+            functions: Object.fromEntries([...h.matchAll(/#define\s+BATTLE_ARENA_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            data: Object.fromEntries([...h.matchAll(/#define\s+ARENA_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            earlyPrizes: items('sShortStreakPrizeItems'),
+            latePrizes: items('sLongStreakPrizeItems'),
+            latePrizeAfter: Number(/arenaWinStreaks\[lvlMode\]\s*>\s*(\d+)\)/.exec(ac)?.[1] ?? 41),
+          };
+        })(),
         tentFunctions: (() => {
           const th = source.read('include/constants/battle_tent.h');
           const tc = source.read('src/battle_tent.c');

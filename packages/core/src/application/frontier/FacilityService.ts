@@ -78,14 +78,24 @@ export class FacilityService {
 
   /** Tras darlo (GiveXxxPrize con hueco en la mochila), el premio queda vacío. */
   clearPrize(config: FrontierConfig, special: string): void {
-    this.setPrize(special === 'palace.call' ? 'palacePrize' : `tentPrize:${special.replace(/^tent\./, '')}`, '');
+    this.setPrize(special === 'palace.call' ? 'palacePrize' : special === 'arena.call' ? 'arenaPrize' : `tentPrize:${special.replace(/^tent\./, '')}`, '');
     void config;
   }
 
   /** CallBattlePalaceFunction. */
-  async palace(config: FrontierConfig, temps: Readonly<Record<string, number>>, itemNumber: (item: string) => number): Promise<FacilityCallResult> {
-    const p = config.palace;
+  palace(config: FrontierConfig, temps: Readonly<Record<string, number>>, itemNumber: (item: string) => number): Promise<FacilityCallResult> {
+    return this.prizeFacility(config, 'palace', temps, itemNumber);
+  }
+
+  /** CallBattleArenaFunction (la Arena tiene la misma forma: reto, datos, guardar, premio y el nombre del rival). */
+  arena(config: FrontierConfig, temps: Readonly<Record<string, number>>, itemNumber: (item: string) => number): Promise<FacilityCallResult> {
+    return this.prizeFacility(config, 'arena', temps, itemNumber);
+  }
+
+  private async prizeFacility(config: FrontierConfig, kind: 'palace' | 'arena', temps: Readonly<Record<string, number>>, itemNumber: (item: string) => number): Promise<FacilityCallResult> {
+    const p = config[kind];
     if (!p) return {};
+    const prizeKey = `${kind}Prize`;
     const f = p.functions;
     const fn = temps['VAR_0x8004'] ?? 0;
     const arg = temps['VAR_0x8005'] ?? 0;
@@ -100,18 +110,23 @@ export class FacilityService {
       case f['init']:
         return this.init(config, 0, true);
       case f['getData']:
-        if (arg === p.data['prize']) return { temps: { VAR_RESULT: this.prize('palacePrize') ? itemNumber(this.prize('palacePrize')) : 0 } };
+        if (arg === p.data['prize']) return { temps: { VAR_RESULT: this.prize(prizeKey) ? itemNumber(this.prize(prizeKey)) : 0 } };
         if (arg === p.data['winStreak']) return { temps: { VAR_RESULT: streak } };
         if (arg === p.data['winStreakActive']) return { temps: { VAR_RESULT: state.extra?.[active] === true ? 1 : 0 } };
         return {};
       case f['setData']:
-        if (arg === p.data['prize'] && value === 0) this.setPrize('palacePrize', '');
+        if (arg === p.data['prize'] && value === 0) this.setPrize(prizeKey, '');
         else if (arg === p.data['winStreak']) this.save({ ...state, streaks: { ...state.streaks, [key]: value } });
         else if (arg === p.data['winStreakActive']) this.save({ ...state, extra: { ...(state.extra ?? {}), [active]: value !== 0 } });
         return {};
       case f['getCommentId']:
         // GetPalaceCommentId: hasta 50 seguidas, un comentario al azar de tres; después, el 3 y, desde 99, el 4.
         return { temps: { VAR_RESULT: streak < 50 ? this.random.nextInt(3) : streak < 99 ? 3 : 4 } };
+      case f['getTrainerName']: {
+        // BufferArenaOpponentName: el nombre del rival en STR_VAR_1.
+        const data = await this.tower.trainerData(this.tower.opponents[0] ?? '');
+        return { strVars: { 0: data?.name ?? '' } };
+      }
       case f['getOpponentIntro']:
         return this.tower.call(config, { VAR_0x8004: config.towerFunctions?.['getOpponentIntro'] ?? 7, VAR_0x8005: 0 });
       case f['incrementStreak']: {
@@ -129,11 +144,11 @@ export class FacilityService {
         return this.pause(config, arg);
       case f['setPrize']: {
         const list = streak > p.latePrizeAfter ? p.latePrizes : p.earlyPrizes;
-        this.setPrize('palacePrize', list[this.random.nextInt(Math.max(1, list.length))] ?? '');
+        this.setPrize(prizeKey, list[this.random.nextInt(Math.max(1, list.length))] ?? '');
         return {};
       }
       case f['givePrize']: {
-        const item = this.prize('palacePrize');
+        const item = this.prize(prizeKey);
         return item ? { givePrize: item } : { temps: { VAR_RESULT: 0 } };
       }
       default:

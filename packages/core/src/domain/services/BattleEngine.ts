@@ -29,6 +29,10 @@ export interface BattleSetup {
   readonly roamer?: boolean;
   /** Combate de instalación (BATTLE_TYPE_TRAINER_HILL / FRONTIER): sin experiencia (BattleTypeAllowsExp). */
   readonly facility?: boolean;
+  /** Arena Batalla (BATTLE_TYPE_ARENA): tres turnos por enfrentamiento y juicio. */
+  readonly arena?: boolean;
+  /** El nombre del jugador (para los textos del árbitro). */
+  readonly playerName?: string;
   /** Palacio Batalla (BATTLE_TYPE_PALACE): las naturalezas y sus estilos (gNaturesInfo). */
   readonly palace?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>>;
   /** Por defecto true. */

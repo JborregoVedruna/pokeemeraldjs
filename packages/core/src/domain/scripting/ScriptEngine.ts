@@ -96,6 +96,8 @@ export type ScriptEffect =
       readonly frontier?: boolean;
       /** Palacio Batalla (y la Carpa de Verdanturf): los Pokémon eligen sus movimientos. */
       readonly palace?: boolean;
+      /** Arena Batalla (y la Carpa de Fallarbor): tres turnos y juicio. */
+      readonly arena?: boolean;
     }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
@@ -306,7 +308,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
+  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */

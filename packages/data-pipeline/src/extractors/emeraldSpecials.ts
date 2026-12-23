@@ -227,6 +227,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   BufferBattleTowerElevatorFloors: 'tower.elevator_floors',
   TryHideBattleTowerReporter: 'tower.hide_reporter',
   CallBattlePalaceFunction: 'palace.call',
+  CallBattleArenaFunction: 'arena.call',
   CallVerdanturfTentFunction: 'tent.verdanturf',
   CallFallarborTentFunction: 'tent.fallarbor',
   CallSlateportTentFunction: 'tent.slateport',

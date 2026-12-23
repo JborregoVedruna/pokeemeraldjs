@@ -57,6 +57,8 @@ export type BattleEvent =
   | { readonly type: 'battle.pokemon_withdrawn'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemonUid: PokemonUid }
   | { readonly type: 'battle.move_used'; readonly battleId: BattleId; readonly user: BattlerRef; readonly moveId: MoveId; readonly targets: readonly BattlerRef[] }
   | { readonly type: 'battle.move_missed'; readonly battleId: BattleId; readonly user: BattlerRef; readonly target: BattlerRef }
+  /** Arena Batalla: el juicio (por categoría, para el jugador: 2 gana, 1 empata, 0 pierde) y el marcador. */
+  | { readonly type: 'battle.arena_judgment'; readonly battleId: BattleId; readonly categories: readonly number[]; readonly playerScore: number; readonly opponentScore: number; readonly playerMon: string; readonly opponentMon: string }
   | { readonly type: 'battle.damage_dealt'; readonly battleId: BattleId; readonly target: BattlerRef; readonly amount: number; readonly hpBefore: number; readonly hpAfter: number; readonly maxHp: number; readonly effectiveness: number; readonly critical: boolean }
   | { readonly type: 'battle.healed'; readonly battleId: BattleId; readonly target: BattlerRef; readonly hpBefore: number; readonly hpAfter: number; readonly maxHp: number; /** Con su texto propio ('X recuperó PS'): objetos de la mochila. El resto lleva su mensaje aparte. */ readonly announce?: boolean }
   | { readonly type: 'battle.stat_changed'; readonly battleId: BattleId; readonly target: BattlerRef; readonly stat: BattleStat; readonly delta: number; readonly newStage: number; /** Objeto que la ha subido (bayas, Seguro Debilidad…). */ readonly item?: string }

@@ -25,6 +25,7 @@ import {
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BattleWindows, type MoveSlotView } from '../battle/BattleWindows';
+import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment';
 import { MENU_BLOCKING_KEY, choosePokeblock, openMenu } from './MenuScene';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { bindKeys } from '../input/KeyMap';
@@ -115,6 +116,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Salidas ya contadas junto con su pareja ("¡Adelante, X e Y!"). */
   private readonly alreadySentOut = new Set<string>();
   private windows: BattleWindows | null = null;
+  /** La ventana del juicio de la Arena Batalla, mientras dura. */
+  private arenaWindow: ArenaJudgmentWindow | null = null;
   private bg: Phaser.GameObjects.Image | null = null;
   private ready: Promise<void> = Promise.resolve();
   /** Recuerdo de los cursores de acción y de movimiento de cada combatiente (gActionSelectionCursor…). */
@@ -170,6 +173,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     if (!this.cache.json.exists(BATTLE_ANIMS_KEY)) {
       this.load.json(BATTLE_ANIMS_KEY, '../data/battle_anims.json');
+      pending++;
+    }
+    // Arena Batalla: los símbolos del juicio (16×16).
+    if (!this.textures.exists(ARENA_SYMBOLS_KEY)) {
+      this.load.spritesheet(ARENA_SYMBOLS_KEY, 'battle/arena_judgment_symbols.png', { frameWidth: 16, frameHeight: 16 });
       pending++;
     }
     for (const name of BATTLE_IMAGES)
@@ -563,8 +571,21 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         if (item?.effect.kind === 'poke_ball') return;
         return this.say(tr('STRINGID_PLAYERUSEDITEM', { B_LAST_ITEM: item?.name ?? event.itemId }));
       }
-      case 'battle.message':
-        return this.say(battleMessage(event.key, event.params, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
+      case 'battle.arena_judgment':
+        this.arenaWindow?.destroy();
+        this.arenaWindow = new ArenaJudgmentWindow(this, event.categories, event.playerMon, event.opponentMon, DEPTH.ui + 20);
+        return;
+      case 'battle.message': {
+        await this.say(battleMessage(event.key, event.params, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
+        // El juicio de la Arena: tras cada categoría, sus símbolos; con el resultado, se cierra la ventana.
+        const category = ['STRINGID_REF_JUDGE_MIND', 'STRINGID_REF_JUDGE_SKILL', 'STRINGID_REF_JUDGE_BODY'].indexOf(event.key);
+        if (category >= 0) this.arenaWindow?.reveal(category);
+        if (/^STRINGID_REF_(PLAYER_WON|OPPONENT_WON|DRAW)$/.test(event.key)) {
+          this.arenaWindow?.destroy();
+          this.arenaWindow = null;
+        }
+        return;
+      }
       case 'battle.ended': {
         const trainer = this.state?.sides.opponent.trainer;
         if (event.outcome.kind === 'win' && this.state?.kind === 'trainer' && trainer) {

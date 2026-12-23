@@ -55,6 +55,9 @@ const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, s
   // Zona Safari: el jugador y el salvaje (STRINGID_CREPTCLOSER, STRINGID_THREWPOKEBLOCKATPKMN…).
   vars['B_PLAYER_NAME'] = String(params['playerName'] ?? '');
   vars['B_OPPONENT_MON1_NAME'] = String(params['opponentMon'] ?? '');
+  // Arena Batalla: el Pokémon del jugador y el entrenador rival (los textos del árbitro).
+  vars['B_PLAYER_MON1_NAME'] = String(params['playerMon'] ?? '');
+  vars['B_TRAINER1_NAME'] = String(params['trainer1'] ?? '');
   vars['B_BUFF1'] = String(params['buff1'] ?? '');
   vars['B_BUFF2'] = String(params['buff2'] ?? '');
   vars['B_CURRENT_MOVE'] = String(params['move'] ?? '');

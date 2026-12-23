@@ -84,6 +84,34 @@ export const battleInterfaceExtractor: Extractor = {
       outputs.push(out);
     };
 
+    // Arena Batalla: los símbolos del juicio (círculo, triángulo, cruz y la raya; 16×16 cada uno), con su paleta
+    // (gBattleArenaJudgmentSymbolsPalette) y el índice 0 transparente.
+    {
+      const file = join(ctx.source.root, 'graphics/battle_frontier/arena_judgment_symbols.png');
+      if (existsSync(file)) {
+        const raw = readFileSync(file);
+        const { header, pixels } = decodeIndexed(raw);
+        const pal: Rgb[] = [];
+        for (let o = 8; o < raw.length;) {
+          const len = raw.readUInt32BE(o);
+          const type = raw.toString('ascii', o + 4, o + 8);
+          if (type === 'PLTE') for (let i = 0; i < len; i += 3) pal.push([raw[o + 8 + i] ?? 0, raw[o + 9 + i] ?? 0, raw[o + 10 + i] ?? 0] as unknown as Rgb);
+          o += 12 + len;
+        }
+        const img = blank(header.width, header.height);
+        for (let i = 0; i < pixels.length; i++) {
+          const idx = pixels[i] ?? 0;
+          const c = pal[idx] as unknown as number[] | undefined;
+          if (idx === 0 || !c) continue;
+          img.rgba[i * 4] = c[0] ?? 0;
+          img.rgba[i * 4 + 1] = c[1] ?? 0;
+          img.rgba[i * 4 + 2] = c[2] ?? 0;
+          img.rgba[i * 4 + 3] = 255;
+        }
+        save('arena_judgment_symbols.png', img);
+      }
+    }
+
     // Cuadro de texto: paletas 0 y 1 (textbox.gbapal).
     const textPal = [...loadPalette(ui('textbox_0.pal')), ...loadPalette(ui('textbox_1.pal'))];
     const textTiles = indexed(ui('textbox.png'));

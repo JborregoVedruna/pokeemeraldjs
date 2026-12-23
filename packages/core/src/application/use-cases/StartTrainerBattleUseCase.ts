@@ -74,6 +74,7 @@ export class StartTrainerBattleUseCase {
       shiftStyle: this.session.battleStyle === 'shift',
       ...(this.session.pendingTrainerBattle?.facility ? { facility: true } : {}),
       ...(this.session.pendingTrainerBattle?.palace ? { palace: this.session.pendingTrainerBattle.palace } : {}),
+      ...(this.session.pendingTrainerBattle?.arena ? { arena: true, playerName: player.data.name } : {}),
     });
     const state = transition.state;
     this.session.battle = state;

@@ -95,5 +95,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `23c-battle-tower-anabel` | Vestíbulo de la Torre con racha activa de 33 en individuales abierto: tras un combate sale Anabel (símbolo de plata). | — |
 | `23d-battle-palace` | Vestíbulo del Palacio Batalla, delante de la recepción de individuales (equipo de nivel 100: modo abierto). | — |
 | `23e-verdanturf-tent` | Carpa de Verdanturf, delante de la recepcionista (reglas del Palacio, tres combates). | — |
+| `23f-battle-arena` | Vestíbulo de la Arena Batalla, delante de la recepcionista (modo abierto). | — |
+| `23g-fallarbor-tent` | Carpa de Fallarbor, delante de la recepcionista (reglas de la Arena, tres combates). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

@@ -822,6 +822,7 @@ export class ScriptRunner {
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
       }
       case 'palace.call':
+      case 'arena.call':
       case 'tent.verdanturf':
       case 'tent.fallarbor':
       case 'tent.slateport':
@@ -833,8 +834,8 @@ export class ScriptRunner {
         const itemNumber = (item: string): number => this.data?.constants?.[`ITEM_${item.toUpperCase()}`] ?? 1;
         const out: FacilityCallResult & TowerCallResult = action === 'tower.call'
           ? await this.tower.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0)
-          : action === 'palace.call'
-            ? await this.facilities.palace(frontier, run.temps, itemNumber)
+          : action === 'palace.call' || action === 'arena.call'
+            ? await (action === 'palace.call' ? this.facilities.palace(frontier, run.temps, itemNumber) : this.facilities.arena(frontier, run.temps, itemNumber))
             : await this.facilities.tent(frontier, action.replace(/^tent\./, ''), run.temps, itemNumber);
         if (out.givePrize) {
           // GiveXxxPrize: a la mochila si cabe (VAR_RESULT = TRUE y su nombre en STR_VAR_1).
@@ -1847,10 +1848,12 @@ export class ScriptRunner {
     const idB = mode === frontier.modes?.['multis'] ? this.tower.opponents[1] : undefined;
     const dataB = idB ? await this.tower.trainerData(idB) : null;
     const palace = facility === frontier.facilityIds?.['palace'];
+    const arena = facility === frontier.facilityIds?.['arena'];
     return {
       kind: 'trainer_battle', trainer: id, intro: null, defeat: fmt(defeat),
       after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true,
       ...(palace ? { palace: true } : {}),
+      ...(arena ? { arena: true } : {}),
       ...(mode === frontier.modes?.['doubles'] ? { double: true } : {}),
       ...(idB ? { trainerB: idB, defeatB: fmt(dataB ? await this.tower.speech(dataB.speech.lose) : ''), partner: TOWER_PARTNER, double: true } : {}),
     };
@@ -2296,6 +2299,7 @@ export class ScriptRunner {
           ...(effect.facility ? { facility: true } : {}),
           ...(effect.frontier ? { frontier: true } : {}),
           ...(effect.palace && config.frontier?.palaceNatures ? { palace: config.frontier.palaceNatures } : {}),
+          ...(effect.arena ? { arena: true } : {}),
         };
         this.session.suspendedScript = run;
         const started = await this.startTrainerBattle(

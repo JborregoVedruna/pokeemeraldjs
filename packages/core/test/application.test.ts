@@ -74,6 +74,7 @@ const noopRenderer: IRendererPort = {
   },
   moveObject: async (target, steps) => {
     shown.push(`move:${String(target)}:${steps.length}`);
+    for (const st of steps) if (st.kind === 'visibility') shown.push(`visible:${String(target)}:${st.visible}`);
   },
   setObjectVisible: async () => {},
   setObjectPosition: async () => {},
@@ -627,5 +628,74 @@ describe('Aplicación', () => {
     } finally {
       route101 = ROUTE_101;
     }
+  });
+});
+
+// Arreglos de la FASE 23 (tanda 3–4): un script que hace warp + waitstate termina ahí (no sigue en la etiqueta de
+// abajo), el jugador se vuelve visible al llegar a otro mapa y, oculto, sigue oculto al volver de un combate.
+describe('scripts: warp, waitstate y la visibilidad del jugador', () => {
+  const setupWith = (script: { op: string; args: unknown[] }[]) => {
+    const scriptData = {
+      ...data,
+      getScripts: async () => ({
+        labels: {
+          Route101_EventScript_Boy: { kind: 'script', commands: script },
+          Test_Movement_Hide: { kind: 'movement', steps: ['set_invisible'] },
+        },
+        mapScripts: {},
+      }),
+    } as IDataRepositoryPort;
+    const random = new SeededRandom(7);
+    const app = createGameApplication(
+      { renderer: noopRenderer, audio: noopAudio, data: scriptData, storage: new InMemorySaveStorage(), events: new InMemoryEventPublisher(), random, clock: { now: () => 0, isoNow: () => '' } },
+      createDomainServices(CATALOG, random, { encountersEnabled: false }),
+    );
+    return app;
+  };
+  const talkToBoy = async (app: ReturnType<typeof setupWith>) => {
+    const boy = app.session.requireMap().data.events.find((e) => e.kind === 'npc' && 'scriptId' in e && e.scriptId === 'Route101_EventScript_Boy');
+    if (!boy || boy.kind !== 'npc') throw new Error('falta el NPC de prueba');
+    const p = app.session.requirePlayer();
+    app.session.player = p.moveTo(p.mapId, TilePosition.of(boy.at.x + 1, boy.at.y), 'left');
+    await app.commands.dispatch({ type: 'player.interact' });
+  };
+
+  it('tras warp y waitstate el script no sigue (WarpToLobbyWon de las Carpas no cae en PauseChallenge)', async () => {
+    const app = setupWith([
+      { op: 'warp', args: ['Route101', 10, 18] },
+      { op: 'waitstate', args: [] },
+      { op: 'setflag', args: ['FLAG_FELL_THROUGH'] },
+      { op: 'end', args: [] },
+    ]);
+    await newGame(app);
+    await talkToBoy(app);
+    expect(app.session.requirePlayer().hasFlag('FLAG_FELL_THROUGH')).toBe(false);
+    expect(app.session.requirePlayer().position.toJSON()).toEqual({ x: 10, y: 18 });
+  });
+
+  it('el jugador oculto antes del warp aparece en el mapa nuevo', async () => {
+    const app = setupWith([
+      { op: 'applymovement', args: ['LOCALID_PLAYER', 'Test_Movement_Hide'] },
+      { op: 'waitmovement', args: [0] },
+      { op: 'warp', args: ['Route101', 10, 18] },
+      { op: 'waitstate', args: [] },
+      { op: 'end', args: [] },
+    ]);
+    await newGame(app);
+    shown.length = 0;
+    await talkToBoy(app);
+    expect(shown.filter((x) => x.startsWith('visible:player'))).toEqual(['visible:player:false', 'visible:player:true']);
+    expect(app.session.playerInvisible).toBe(false);
+  });
+
+  it('el jugador oculto sigue oculto al volver de un combate', async () => {
+    const app = setupWith([
+      { op: 'applymovement', args: ['LOCALID_PLAYER', 'Test_Movement_Hide'] },
+      { op: 'waitmovement', args: [0] },
+      { op: 'end', args: [] },
+    ]);
+    await newGame(app);
+    await talkToBoy(app);
+    expect(app.session.playerInvisible).toBe(true);
   });
 });

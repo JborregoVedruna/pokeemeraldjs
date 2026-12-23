@@ -36,4 +36,32 @@ describe('tablas exportadas', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  it('ningún movimiento se exporta como script (los que siguen en la etiqueta de abajo, sin step_end)', () => {
+    const scripts = read<{ labels: Record<string, { kind: string; commands?: { op: string }[] }> }>('scripts.json');
+    const movementOp = /^(walk|face|jump|delay|slide|set_invisible|set_visible|emote|lock_facing|unlock_facing|walk_in_place)/;
+    const bad = Object.entries(scripts.labels)
+      .filter(([, l]) => l.kind === 'script' && (l.commands?.length ?? 0) > 0 && (l.commands ?? []).every((c) => movementOp.test(c.op) || c.op === 'goto'))
+      .filter(([, l]) => (l.commands ?? []).some((c) => movementOp.test(c.op)))
+      .map(([k]) => k);
+    expect(bad).toEqual([]);
+    expect((scripts.labels['BattleFrontier_BattlePalaceBattleRoom_Movement_PlayerEnterRoom'] as { steps?: string[] }).steps)
+      .toEqual(['set_visible', 'walk_up', 'walk_up', 'walk_up', 'walk_up', 'face_right']);
+  });
+
+  it('las macros con .if/.elseif eligen su rama: copyvar solo desde variables (frontier_set con constantes)', () => {
+    const scripts = read<{ labels: Record<string, { kind: string; commands?: { op: string; args: unknown[] }[] }> }>('scripts.json');
+    const bad: string[] = [];
+    // Solo los del Frente y las Carpas (sus macros): algún script del original usa copyvar con una constante a propósito.
+    for (const [k, l] of Object.entries(scripts.labels)) {
+      if (l.kind !== 'script' || !/^(BattleFrontier_|\w+_BattleTent|Apprentice_)/.test(k)) continue;
+      for (const c of l.commands ?? []) {
+        if (c.op !== 'copyvar') continue;
+        const from = c.args[1];
+        if (typeof from === 'number' || (typeof from === 'string' && !/^VAR_/.test(from))) bad.push(`${k}: copyvar ${String(c.args[0])}, ${String(from)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
 });
+

@@ -499,6 +499,14 @@ export interface GameConfig {
       readonly latePrizes: readonly string[];
       readonly latePrizeAfter: number;
     };
+    /** La Arena Batalla (battle_arena.c): funciones, datos y premios (misma forma que el Palacio). */
+    readonly arena?: {
+      readonly functions: Readonly<Record<string, number>>;
+      readonly data: Readonly<Record<string, number>>;
+      readonly earlyPrizes: readonly string[];
+      readonly latePrizes: readonly string[];
+      readonly latePrizeAfter: number;
+    };
     /** Las funciones de cada Carpa (battle_tent.c) y sus premios. */
     readonly tentFunctions?: Readonly<Record<string, { readonly functions: Readonly<Record<string, number>>; readonly rewards: readonly string[] }>>;
     /** Las Carpas: su modo de nivel, combates por reto, nivel mínimo y la lista de cada instalación. */

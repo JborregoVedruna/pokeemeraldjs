@@ -19,6 +19,7 @@ import { BattleDraft, freshBattler, opponentOf, refKey } from './BattleDraft';
 import { MoveExecutor } from './MoveExecutor';
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
 import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
+import { arenaCategory, arenaMindDelta, arenaSkillDelta } from './ArenaStyle';
 import { applyWeatherForms, revertAllForms, revertForm } from './FormRules';
 import { canBattle } from '../../../pokemon/PokemonInstance';
 
@@ -122,12 +123,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
       participants: {},
       outcome: null,
       ...(setup.playerTrainerId !== undefined ? { playerTrainerId: setup.playerTrainerId } : {}),
-      ...(setup.palace ? { rules: { palace: setup.palace } } : {}),
+      ...(setup.palace || setup.arena ? { rules: { ...(setup.palace ? { palace: setup.palace } : {}), ...(setup.arena ? { arena: true } : {}) } } : {}),
     };
     const draft = new BattleDraft(state);
     if (setup.shiftStyle) draft.setField('shiftStyle', 1);
     if (setup.roamer) draft.setField('roamer', 1);
     if (setup.facility) draft.setField('facility', 1);
+    if (setup.playerName) draft.setField('playerName', setup.playerName);
     if (setup.safari) {
       // Zona Safari: safariCatchFactor = ratio de captura × 100 / 1275 y safariEscapeFactor = 3.
       const wild = this.catalog.species.get(opponentLeads[0]!.speciesId);
@@ -158,6 +160,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     applyWeatherForms(draft, this.catalog);
     // Al salir: habilidades (por orden de Velocidad), Globo Helio y las bayas de quien ya viene con pocos PS o un estado.
     this.switchInEffects(draft, draft.activeRefs());
+    // Arena Batalla: el árbitro abre el primer enfrentamiento (BattleScript_ArenaTurnBeginning).
+    if (setup.arena) this.arenaMatchup(draft);
     this.awaitActions(draft);
     return { state: draft.toState(), events: draft.events };
   }
@@ -196,6 +200,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (actions.length === 0) actions.push({ kind: 'fight', actor, moveSlot: STRUGGLE_SLOT, target });
     // Atrapado (Atadura, Mal de Ojo, Arraigo…): ni cambiar ni huir.
     if (isTrappedIn(state, actor, this.catalog) || this.moves.abilities.trapsFoe(draft, actor)) return actions;
+    // Arena Batalla: no se cambia (PARTY_ACTION_CANT_SWITCH); solo entra otro cuando cae el de ahora.
+    if (state.rules?.arena) return actions;
     draft.parties[actor.side].forEach((p, i) => {
       // No se puede cambiar por uno que ya está en el campo.
       const onField = draft.active[actor.side].some((b) => b?.pokemonUid === p.uid);
@@ -319,8 +325,83 @@ export class TurnBasedBattleEngine implements BattleEngine {
       this.checkFaints(draft);
     }
     if (draft.phase !== 'finished' && draft.rules?.palace) this.palaceFlavor(draft, draft.rules.palace);
+    if (draft.phase !== 'finished' && draft.rules?.arena) {
+      // HandleEndTurnArenaTurnEnd: en el tercer turno del enfrentamiento, con los dos en pie, el juicio.
+      const turn = draft.fieldNum('arenaTurn') + 1;
+      draft.setField('arenaTurn', turn);
+      const p = draft.activeRefs('player')[0];
+      const o = draft.activeRefs('opponent')[0];
+      if (turn >= 2 && p && o && (draft.pokemon(p)?.currentHp ?? 0) > 0 && (draft.pokemon(o)?.currentHp ?? 0) > 0) {
+        this.arenaJudgment(draft, p, o);
+        this.checkFaints(draft);
+      }
+    }
     if (draft.phase !== 'finished') this.advance(draft);
     return ok({ state: draft.toState(), events: draft.events });
+  }
+
+  /** BattleArena_InitPoints y el aviso del árbitro al empezar cada enfrentamiento ("¡a luchar!"). */
+  private arenaMatchup(draft: BattleDraft): void {
+    const p = draft.activeRefs('player')[0];
+    const o = draft.activeRefs('opponent')[0];
+    if (!p || !o) return;
+    draft.setField('arenaTurn', -1);
+    for (const [side, ref] of [['player', p], ['opponent', o]] as const) {
+      draft.setField(`arenaMind:${side}`, 0);
+      draft.setField(`arenaSkill:${side}`, 0);
+      draft.setField(`arenaStartHp:${side}`, Math.max(1, draft.pokemon(ref)?.currentHp ?? 1));
+    }
+    draft.message('STRINGID_REF_COMMENCE_BATTLE', { playerMon: this.moves.nameOf(draft, p), opponentMon: this.moves.nameOf(draft, o) });
+  }
+
+  /** Mente y técnica del que acaba de usar un movimiento (lo que pasó desde `from` en los eventos). */
+  private arenaScore(draft: BattleDraft, ref: BattlerRef, from: number): void {
+    const events = draft.events.slice(from);
+    const used = events.find((e) => e.type === 'battle.move_used' && e.user.side === ref.side && e.user.slot === ref.slot);
+    const moveId = used && used.type === 'battle.move_used' ? used.moveId : null;
+    const move = moveId ? this.catalog.moves.get(moveId) : undefined;
+    if (move) draft.setField(`arenaMind:${ref.side}`, draft.fieldNum(`arenaMind:${ref.side}`) + arenaMindDelta(move));
+    draft.setField(`arenaSkill:${ref.side}`, draft.fieldNum(`arenaSkill:${ref.side}`) + arenaSkillDelta(events, !!move));
+  }
+
+  /**
+   * BattleScript_ArenaDoJudgment: mente, técnica y cuerpo (2 puntos por ganar cada una, 1 por empatar); el que pierde
+   * cae (los dos, si empatan).
+   */
+  private arenaJudgment(draft: BattleDraft, p: BattlerRef, o: BattlerRef): void {
+    const pm = draft.pokemon(p)!;
+    const om = draft.pokemon(o)!;
+    const body = (side: 'player' | 'opponent', hp: number) => Math.floor((hp * 100) / Math.max(1, draft.fieldNum(`arenaStartHp:${side}`)));
+    const categories = [
+      arenaCategory(draft.fieldNum('arenaMind:player'), draft.fieldNum('arenaMind:opponent')),
+      arenaCategory(draft.fieldNum('arenaSkill:player'), draft.fieldNum('arenaSkill:opponent')),
+      arenaCategory(body('player', pm.currentHp), body('opponent', om.currentHp)),
+    ];
+    const playerScore = categories.reduce((a, c) => a + c, 0);
+    const opponentScore = categories.reduce((a, c) => a + (2 - c), 0);
+    const names = { playerMon: this.moves.nameOf(draft, p), opponentMon: this.moves.nameOf(draft, o) };
+    draft.message('STRINGID_REF_THATS_IT', names);
+    draft.emit({ type: 'battle.arena_judgment', battleId: draft.id, categories, playerScore, opponentScore, ...names });
+    draft.message('STRINGID_REF_JUDGE_MIND', names);
+    draft.message('STRINGID_REF_JUDGE_SKILL', names);
+    draft.message('STRINGID_REF_JUDGE_BODY', names);
+    const trainer = draft.toState().sides.opponent.trainer?.name ?? '';
+    const score = { buff1: String(playerScore), buff2: String(opponentScore), trainer1: trainer, playerName: String(draft.field['playerName'] ?? '') };
+    const lose = (ref: BattlerRef) => draft.updatePokemon(ref.side, draft.pokemon(ref)!.uid, { currentHp: 0 });
+    if (playerScore > opponentScore) {
+      draft.message('STRINGID_REF_PLAYER_WON', { ...names, ...score });
+      draft.message('STRINGID_DEFEATEDOPPONENTBYREFEREE', names);
+      lose(o);
+    } else if (playerScore < opponentScore) {
+      draft.message('STRINGID_REF_OPPONENT_WON', { ...names, ...score });
+      draft.message('STRINGID_LOSTTOOPPONENTBYREFEREE', names);
+      lose(p);
+    } else {
+      draft.message('STRINGID_REF_DRAW', names);
+      draft.message('STRINGID_TIEDOPPONENTBYREFEREE', names);
+      lose(p);
+      lose(o);
+    }
   }
 
   /** El Pokémon con la mitad de PS o menos y despierto pasa a su segundo estilo (palaceFlags). */
@@ -638,7 +719,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
           this.moves.palaceLoaf(draft, action.actor);
           return;
         }
+        const from = draft.events.length;
         this.moves.execute(draft, action.actor, action.moveSlot, action.target);
+        if (draft.rules?.arena) this.arenaScore(draft, action.actor, from);
         return;
       }
       case 'switch': {
@@ -1267,6 +1350,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const mon = draft.pokemonByUid(ref.side, uid);
     if (mon) draft.emit({ type: 'battle.pokemon_sent_out', battleId: draft.id, at: ref, pokemon: mon });
     draft.recordParticipation();
+    // Arena: un enfrentamiento nuevo cuando los dos tienen ya a su Pokémon en el campo.
+    if (draft.rules?.arena && draft.activeRefs('player').every((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) && draft.activeRefs('opponent').every((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0)) this.arenaMatchup(draft);
     applyWeatherForms(draft, this.catalog);
     // Deseo Cura / Danza Lunar: el que entra en su sitio sale curado (y con los PP, Danza Lunar).
     const wish = draft.fieldNum(`healingWish:${refKey(ref)}`);

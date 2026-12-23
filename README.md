@@ -1173,7 +1173,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   según su naturaleza), sus funciones y premios, las Carpas (su lista, nivel e IV) y guardar y retomar. Partidas
   `23d-battle-palace` y `23e-verdanturf-tent`. Arreglado de paso: las condiciones de las macros del Frente, los
   movimientos que siguen en la etiqueta siguiente, el resultado del combate en VAR_RESULT y `waitstate` tras un warp.
-- **Falta** (apuntado en CLAUDE.md): terminar de probar la tanda 4 (final del reto, Spenser) y las tandas 5–10.
+- **Tanda 5 (Arena Batalla y Carpa de Fallarbor, en curso):** tres turnos por enfrentamiento, puntos de mente y
+  técnica, el juicio con el cuerpo y su ventana, sin cambios; las funciones de la Arena y su Carpa. Partidas
+  `23f-battle-arena` y `23g-fallarbor-tent`.
+- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de las tandas 4 y 5, y las tandas 6–10.
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

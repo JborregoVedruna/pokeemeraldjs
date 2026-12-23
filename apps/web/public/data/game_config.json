@@ -5586,6 +5586,42 @@
       ],
       "latePrizeAfter": 41
     },
+    "arena": {
+      "functions": {
+        "init": 0,
+        "getData": 1,
+        "setData": 2,
+        "save": 3,
+        "setPrize": 4,
+        "givePrize": 5,
+        "getTrainerName": 6
+      },
+      "data": {
+        "prize": 0,
+        "winStreak": 1,
+        "winStreakActive": 2
+      },
+      "earlyPrizes": [
+        "hp_up",
+        "protein",
+        "iron",
+        "calcium",
+        "carbos",
+        "zinc"
+      ],
+      "latePrizes": [
+        "bright_powder",
+        "white_herb",
+        "quick_claw",
+        "leftovers",
+        "mental_herb",
+        "kings_rock",
+        "focus_band",
+        "scope_lens",
+        "choice_band"
+      ],
+      "latePrizeAfter": 41
+    },
     "tentFunctions": {
       "verdanturf": {
         "functions": {
@@ -7107,6 +7143,7 @@
       "BufferBattleTowerElevatorFloors": "tower.elevator_floors",
       "TryHideBattleTowerReporter": "tower.hide_reporter",
       "CallBattlePalaceFunction": "palace.call",
+      "CallBattleArenaFunction": "arena.call",
       "CallVerdanturfTentFunction": "tent.verdanturf",
       "CallFallarborTentFunction": "tent.fallarbor",
       "CallSlateportTentFunction": "tent.slateport",

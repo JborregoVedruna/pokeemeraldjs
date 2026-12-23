@@ -119,7 +119,7 @@ export interface BattleState {
   readonly field?: Readonly<Record<string, number | string>>;
   /** Turno a medias mientras el jugador elige quién entra (fase awaiting_switch): las acciones que faltan. */
   /** Reglas de instalación del Frente: el Palacio (los movimientos los elige la naturaleza). */
-  readonly rules?: { readonly palace?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>> };
+  readonly rules?: { /** Arena Batalla: tres turnos y juicio. */ readonly arena?: boolean; readonly palace?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>> };
   readonly pending?: {
     readonly actor: BattlerRef;
     readonly batonPass: boolean;

@@ -82,6 +82,11 @@ export const stringsExtractor: Extractor = {
         }
       });
     }
+    // gRefereeStringsTable (battle_message.c): el árbitro de la Arena Batalla, como "STRINGID_REF_<mensaje>".
+    {
+      const table = /gRefereeStringsTable\[\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/battle_message.c'))?.[1] ?? '';
+      for (const m of table.matchAll(/\[B_MSG_REF_(\w+)\]\s*=\s*COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)/g)) strings[`STRINGID_REF_${m[1] ?? ''}`] = m[2] ?? '';
+    }
     // PrintHyphens (frontier_util.c): la línea de 36 guiones de las ventanas de resultados del Frente.
     {
       const fu = ctx.source.read('src/frontier_util.c');
