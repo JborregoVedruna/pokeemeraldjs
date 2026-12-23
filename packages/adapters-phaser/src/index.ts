@@ -19,4 +19,6 @@ export { runProfessorIntro, type ProfessorCharacter, type ProfessorIntroData } f
 export type { StarterScreenData } from './menus/StarterScreen';
 export { defaultProfile, type NewGameProfile, type TitleChoice } from './menus/TitleScreen';
 export * from './menus/screenFx';
+export { animateFront } from './battle/MonAnimation';
+export { shinyStars } from './battle/BattleIntro';
 export { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './menus/ui';

@@ -141,6 +141,7 @@ Lista de extras propios que deben mantenerse siempre:
 - **Submenú Keyboard en el menú de opciones:** Habrá una opción **Keyboard** que, al entrar, abrirá un submenú para cambiar todas las teclas del juego. Tiene la misma estética que OPCIONES (fondo, marco elegido en FRAME, páginas) y su última línea acaba en **RESET** y, a su derecha, **CONFIRM** (sale).
 - **Exportar e importar save en el menú de opciones:** Habrá dos opciones para gestionar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).
 - **AUDIO en el menú de opciones:** una opción AUDIO (ON / OFF, por defecto ON) que silencia todo el juego (música, efectos y gritos) sin tocar las opciones de MÚSICA y EFECTOS (`channelVolumes` en `menus/audioOption.ts`). Al probar en el navegador algo que no sea de audio, se pone en OFF (en desarrollo, `window.pokejsOptions`).
+- **Intro de créditos propia:** la escena corta de antes de la película de Esmeralda (la de RHH, `emerald/ExpansionIntro.ts`) dice **PRET x RHH x JUAKYLC** y debajo **POKEEMERALD EXPANSION JS** (`assets/pokejs/intro_credits.png`, dibujo propio: el pipeline no lo genera ni lo toca), y en lugar de Porygon y el huevo sale un **Metagross variocolor** con su animación de frente, su grito y sus destellos.
 - **Botón FF en el mando táctil:** en móvil, un botón FF arriba en el centro activa/desactiva el avance rápido (igual que Bloq Mayús).
 - Sus tests están en `packages/adapters-phaser/test/optionsExtras.test.ts` y deben pasar siempre.
 

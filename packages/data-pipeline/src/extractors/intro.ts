@@ -107,21 +107,14 @@ export const introExtractor: Extractor = {
     const sparkleCoords = [...(/sSparkleCoords\[\]\[2\]\s*=\s*\{([\s\S]*?)\};/.exec(introC)?.[1] ?? '').matchAll(/\{\s*(\d+)\s*,\s*(\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
     if (Object.keys(timers).length === 0) warnings.push('Sin tiempos de la película de introducción');
 
-    // Intro de RHH (expansion_intro.c, EXPANSION_INTRO): "POWERED BY" (BG3, 4bpp) y los créditos (BG2, 8bpp) con
-    // credits.pal; el huevo mareado (32×32 por fotograma) y Porygon (64×64) con su paleta y la variocolor.
+    // Intro de RHH (expansion_intro.c, EXPANSION_INTRO): solo "POWERED BY" (BG3, 4bpp) con credits.pal. Los créditos
+    // (assets/pokejs/intro_credits.png) y el Metagross que sustituye a Porygon y al huevo son propios de pokejs.
     let expansionIntro: Record<string, unknown> | undefined;
     if (source.number('EXPANSION_INTRO') !== 0) {
       const creditsPal = new PaletteRam().load(loadPalette(g('expansion_intro/credits.pal')), 0, 48);
-      const shiny = loadPalette(g('expansion_intro/sprites/shiny.pal'));
       expansionIntro = {
         poweredBy: save('expansion_powered_by.png', composeTilemap({ tiles: g('expansion_intro/powered_by.png'), map: g('expansion_intro/powered_by.bin'), palette: creditsPal, mapWidth: 32, widthTiles: 30, heightTiles: 20 })),
-        credits: save('expansion_credits.png', composeTilemap({ tiles: g('expansion_intro/rhh_credits.png'), map: g('expansion_intro/rhh_credits.bin'), palette: creditsPal, mapWidth: 32, widthTiles: 30, heightTiles: 20, bpp8: true, transparentZero: true })),
-        dizzy: save('expansion_dizzy_egg.png', spriteRgba(g('expansion_intro/sprites/dizzy_egg.png'), undefined, 0xf)),
-        porygon: save('expansion_porygon.png', spriteRgba(g('expansion_intro/sprites/porygon.png'), undefined, 0xf)),
-        porygonShiny: save('expansion_porygon_shiny.png', spriteRgba(g('expansion_intro/sprites/porygon.png'), shiny, 0xf)),
-        sounds: { hop: 'se_bike_hop', slap: 'se_m_double_slap' },
-        // PlayCryInternal(SPECIES_NONE, 0, 120, …): el grito de SPECIES_NONE (su cryId) a volumen 120.
-        cry: { species: (/\[SPECIES_NONE\]\s*=\s*\{[\s\S]*?\.cryId\s*=\s*CRY_(\w+)/.exec(source.read('src/data/pokemon/species_info.h'))?.[1] ?? 'PORYGON').toLowerCase(), volume: 120 },
+        sounds: { shiny: 'se_shiny' },
       };
     }
 

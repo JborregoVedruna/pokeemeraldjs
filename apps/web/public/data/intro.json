@@ -2,17 +2,8 @@
   "copyright": "intro/copyright.png",
   "expansionIntro": {
     "poweredBy": "intro/expansion_powered_by.png",
-    "credits": "intro/expansion_credits.png",
-    "dizzy": "intro/expansion_dizzy_egg.png",
-    "porygon": "intro/expansion_porygon.png",
-    "porygonShiny": "intro/expansion_porygon_shiny.png",
     "sounds": {
-      "hop": "se_bike_hop",
-      "slap": "se_m_double_slap"
-    },
-    "cry": {
-      "species": "porygon",
-      "volume": 120
+      "shiny": "se_shiny"
     }
   },
   "title": {

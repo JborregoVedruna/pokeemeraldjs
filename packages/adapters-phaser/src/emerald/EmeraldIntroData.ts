@@ -5,16 +5,10 @@
  */
 export interface EmeraldIntroData {
   readonly copyright: string;
-  /** Intro de RHH tras el copyright (expansion_intro.c, EXPANSION_INTRO). */
+  /** Intro de RHH tras el copyright (expansion_intro.c, EXPANSION_INTRO), con los créditos y el Pokémon de pokejs. */
   readonly expansionIntro?: {
     readonly poweredBy: string;
-    readonly credits: string;
-    readonly dizzy: string;
-    readonly porygon: string;
-    readonly porygonShiny: string;
-    readonly sounds: { readonly hop: string; readonly slap: string };
-    /** El grito del choque (especie y volumen). */
-    readonly cry?: { readonly species: string; readonly volume: number };
+    readonly sounds: { readonly shiny: string };
   };
   readonly title: {
     readonly rayquaza: string;
