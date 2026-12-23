@@ -119,7 +119,7 @@ export class StartWildBattleUseCase {
     this.session.wildImmunitySteps = 0;
     this.audio.playSfx('encounter');
     this.audio.playMusic(options.music ?? config.audio.wildBattle);
-    const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
+    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.

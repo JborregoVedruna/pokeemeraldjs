@@ -105,6 +105,8 @@ export const speciesExtractor: Extractor = {
     for (const special of breedingSpecialMoves(source)) state.requiredMoves.add(special.moveConstant);
 
     const species: Species[] = [];
+    // Las animaciones en combate (pokemon_animation.c), en su propio fichero: solo las usa la presentación.
+    const monAnimations: Record<string, { front?: string; delay?: number; frames?: number[][]; back?: string; noFlip?: boolean }> = {};
     for (const { constant, fields, defines, base, body } of selected) {
       const id = idOf(constant);
       const resolve = (e: string): string => source.resolve(e, defines);
@@ -219,6 +221,17 @@ export const speciesExtractor: Extractor = {
         ...(fields.has('forceTeraType') ? { forceTeraType: constToId(fields.get('forceTeraType') ?? '', 'TYPE_') } : {}),
       });
       state.exportedSpecies.add(id);
+      const frames = [...resolve(get('frontAnimFrames', '')).matchAll(/ANIMCMD_FRAME\(\s*(\d+)\s*,\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      const frontAnim = /^ANIM_(\w+)/.exec(resolve(get('frontAnimId', '')))?.[1];
+      const backAnim = /^BACK_ANIM_(\w+)/.exec(resolve(get('backAnimId', '')))?.[1];
+      const delay = num('frontAnimDelay');
+      monAnimations[id] = {
+        front: frontAnim ?? 'V_SQUISH_AND_BOUNCE',
+        ...(delay ? { delay } : {}),
+        ...(frames.length > 0 ? { frames } : {}),
+        ...(backAnim && backAnim !== 'NONE' ? { back: backAnim } : {}),
+        ...(isTrue(fields, 'noFlip') ? { noFlip: true } : {}),
+      };
       const cry = resolve(get('cryId', ''));
       if (cry.startsWith('CRY_')) state.speciesCries.set(id, constToId(cry, 'CRY_'));
     }
@@ -228,7 +241,15 @@ export const speciesExtractor: Extractor = {
     exportEggGraphics(ctx, warnings);
     const out = join(ctx.dataDir, 'species.json');
     writeJson(out, species);
-    return { name: 'species', outputs: [out], count: species.length, warnings };
+    const animSource = source.read('src/pokemon_animation.c');
+    const backSets = Object.fromEntries([...animSource.matchAll(/\[\(BACK_ANIM_(\w+) - 1\) \* 3\]\s*=\s*([^\n]+)/g)].map((m) => [m[1] ?? '', [...(m[2] ?? '').matchAll(/ANIM_(\w+)/g)].map((a) => a[1] ?? '')]));
+    const natures = Object.fromEntries([...source.read('src/pokemon.c').matchAll(/\[NATURE_(\w+)\]\s*=\s*\{([\s\S]*?)\n\s{4}\}/g)].flatMap((m) => {
+      const back = /\.backAnim\s*=\s*(\d+)/.exec(m[2] ?? '')?.[1];
+      return back === undefined ? [] : [[(m[1] ?? '').toLowerCase(), Number(back)]];
+    }));
+    const animOut = join(ctx.dataDir, 'mon_animations.json');
+    writeJson(animOut, { species: monAnimations, backSets, natures });
+    return { name: 'species', outputs: [out, animOut], count: species.length, warnings };
   },
 };
 

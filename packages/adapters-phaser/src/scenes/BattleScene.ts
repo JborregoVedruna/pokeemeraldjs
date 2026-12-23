@@ -39,7 +39,10 @@ import {
   type PokemonData,
   type SideId,
 } from '@pokejs/core';
-import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
+import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
+import { introShade, playBattleIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
+import { everyFrame, wait as frames } from '../menus/screenFx';
+import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type TrainerBack } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BattleWindows, type MoveInfo, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
 import { GimmickTrigger } from '../battle/GimmickTrigger';
@@ -154,6 +157,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** La ventana del juicio de la Arena Batalla, mientras dura. */
   private arenaWindow: ArenaJudgmentWindow | null = null;
   private bg: Phaser.GameObjects.Image | null = null;
+  /** El jugador (y su compañero) de espaldas, hasta que lanzan la primera bola; en la Zona Safari, siempre. */
+  private playerBacks: { readonly back: TrainerBack; readonly sprite: Phaser.GameObjects.Sprite }[] = [];
+  /** Los salvajes que han entrado con el fondo, mientras se presentan (hasta su evento de salida). */
+  private wildReveal: Promise<void> | null = null;
   private ready: Promise<void> = Promise.resolve();
   /** Recuerdo de los cursores de acción y de movimiento de cada combatiente (gActionSelectionCursor…). */
   private readonly actionCursor = new Map<number, number>();
@@ -304,20 +311,135 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       this.safariHud = new SafariHud(this, DEPTH.ui - 2);
       this.safariHud.setBalls(Number(state.field?.['safariBalls'] ?? 0));
     }
+    this.wildReveal = null;
     this.environment = context.environment ?? 'plain';
     await this.setEnvironment(this.environment);
     this.windows?.setMessage('');
     this.clearTrainer();
     this.clearPartyBalls();
     await this.loadSprites(state);
+    await this.enterScene(state, context);
+    if (state.kind === 'trainer' && state.sides.opponent.trainer) this.showPartyBalls(state);
+  }
+
+  /** La entrada (battle_intro.c): el fondo se desliza y con él llegan los entrenadores y los salvajes. */
+  private async enterScene(state: BattleState, context: BattleViewContext): Promise<void> {
+    const ui = this.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
+    const actors: IntroActor[] = [];
+    const wild: { readonly ref: BattlerRef; readonly mon: PokemonData; readonly fade: () => Promise<void> }[] = [];
     if (state.kind === 'trainer' && state.sides.opponent.trainer) {
       this.trainerSprites = this.trainerPics(state).map(({ key, x }) => {
-        const image = this.add.image(x - 140, TRAINER_SPOT.y, this.textures.exists(key) ? key : '__MISSING');
-        void this.tween({ targets: image, x, duration: 500, ease: 'Quad.easeOut' });
+        const image = this.add.image(x, TRAINER_SPOT.y, this.textures.exists(key) ? key : '__MISSING');
+        actors.push({ target: image, x, from: -240 });
         return image;
       });
-      this.showPartyBalls(state);
+    } else {
+      // SpriteCB_WildMon: los salvajes entran en gris y recuperan su color al llegar.
+      for (const slot of [0, 1]) {
+        const ref: BattlerRef = { side: 'opponent', slot };
+        const mon = this.activeOf(state, ref);
+        if (!mon) continue;
+        const sprite = this.placeSprite(ref, mon);
+        const tone = introShade(this, sprite);
+        wild.push({ ref, mon, fade: tone.fade });
+        actors.push({ target: sprite, x: sprite.x, from: -240 }, { target: tone.shade, x: sprite.x, from: -240 });
+      }
     }
+    await this.createPlayerBacks(state, context, ui);
+    for (const b of this.playerBacks) actors.push({ target: b.sprite, x: b.sprite.x, from: 240 });
+    const env = this.environment;
+    const [backdrop, entry] = await this.loadIntroImages(env);
+    if (!backdrop) {
+      if (wild.length > 0) this.wildReveal = this.revealWild(wild);
+      return;
+    }
+    this.bg?.setVisible(false);
+    await playBattleIntro(this, {
+      environment: env, slide: ui?.environmentSlides?.[env] ?? 3, backdrop, entry, actors,
+      depth: { back: -10, front: DEPTH.ui - 3, cover: DEPTH.ui + 50 },
+    });
+    this.bg?.setVisible(true);
+    if (wild.length > 0) this.wildReveal = this.revealWild(wild);
+  }
+
+  /** SpriteCB_WildMonShowHealthbox: entra el recuadro, recupera su color, grita y se anima; el texto va a la vez. */
+  private async revealWild(wild: readonly { readonly ref: BattlerRef; readonly mon: PokemonData; readonly fade: () => Promise<void> }[]): Promise<void> {
+    for (const { ref, mon } of wild) void this.showHud(ref, mon, 0);
+    await Promise.all(wild.map((w) => w.fade()));
+    void this.sendOutCries(wild.map((w) => [w.ref, w.mon] as const));
+    for (const { ref } of wild) void this.animate(ref);
+    await Promise.all(wild.map((w) => this.shine(w.ref, w.mon)));
+  }
+
+  private async loadIntroImages(env: string): Promise<[string | null, string | null]> {
+    const keys = [`battle:env_slide_${env}`, `battle:env_entry_${env}`] as const;
+    await this.loadImages(keys.filter((k) => !this.textures.exists(k)).map((k) => [k, `battle/${k.slice('battle:'.length)}.png`]));
+    return [this.textures.exists(keys[0]) ? keys[0] : null, this.textures.exists(keys[1]) ? keys[1] : null];
+  }
+
+  private async loadImages(images: readonly (readonly [string, string])[], frameWidth?: number): Promise<void> {
+    if (images.length === 0) return;
+    for (const [key, path] of images) {
+      if (frameWidth) this.load.spritesheet(key, path, { frameWidth, frameHeight: frameWidth });
+      else this.load.image(key, path);
+    }
+    await new Promise<void>((resolve) => {
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+      this.load.start();
+    });
+  }
+
+  /** PlayerHandleDrawTrainerPic: el jugador de espaldas y, con un compañero, los dos (él a la izquierda). */
+  private async createPlayerBacks(state: BattleState, context: BattleViewContext, ui: BattleInterfaceData | undefined): Promise<void> {
+    for (const b of this.playerBacks) b.sprite.destroy();
+    this.playerBacks = [];
+    const own = ui?.trainerBacks?.[ui.playerBacks?.[context.playerGender ?? 'male'] ?? ''];
+    if (!own) return;
+    const partner = state.sides.player.trainerB;
+    const partnerBack = partner ? Object.values(ui?.trainerBacks ?? {}).find((b) => partner.backSprite?.endsWith(b.image.replace('trainer_back_', '/') + '.png')) : undefined;
+    const wanted: [TrainerBack, number][] = partner ? [[own, 32], ...(partnerBack ? [[partnerBack, 90] as [TrainerBack, number]] : [])] : [[own, 80]];
+    await this.loadImages(wanted.filter(([b]) => !this.textures.exists(`battle:${b.image}`)).map(([b]) => [`battle:${b.image}`, `battle/${b.image}.png`]), 64);
+    this.playerBacks = wanted
+      .filter(([b]) => this.textures.exists(`battle:${b.image}`))
+      .map(([back, x]) => ({ back, sprite: this.add.sprite(x, 80, `battle:${back.image}`, back.idle).setDepth(2) }));
+  }
+
+  /**
+   * BtlController_HandleIntroTrainerBallThrow: al sacar al primero, el jugador lanza (sus dibujos) mientras sale por la
+   * izquierda en 50 fotogramas; la bola sale a los 31 (con compañero, 24).
+   */
+  private async playerThrows(): Promise<void> {
+    const backs = this.playerBacks;
+    if (backs.length === 0) return;
+    this.playerBacks = [];
+    for (const { back, sprite } of backs) {
+      const from = sprite.x;
+      void everyFrame(this, (n) => {
+        if (!sprite.active) return true;
+        let t = n;
+        let frame = back.idle;
+        for (const [f, d] of back.throw) {
+          frame = f;
+          if (t < d) break;
+          t -= d;
+        }
+        sprite.setFrame(frame).setX(Math.round(from + ((-40 - from) * (n + 1)) / 50));
+        if (n < 49) return false;
+        sprite.destroy();
+        return true;
+      });
+    }
+    await frames(this, backs.length > 1 ? 24 : 31);
+  }
+
+  /** TryShinyAnimation: las estrellas de los variocolor al salir. */
+  private async shine(ref: BattlerRef, mon: PokemonData): Promise<void> {
+    if (!mon.shiny) return;
+    const key = 'battle:gold_stars';
+    if (!this.textures.exists(key)) await this.loadImages([[key, 'battle_anims/gold_stars.png']]);
+    if (!this.textures.exists(key)) return;
+    const { x, y } = this.spotOf(ref, mon);
+    await shinyStars(this, key, x, y, 5, () => this.audio()?.playSound('se_shiny', { pan: panOf(ref.side) }));
   }
 
   /** Foto y sitio de cada entrenador rival (uno, o dos si son dos entrenadores). */
@@ -490,8 +612,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private async trainerComesBack(): Promise<void> {
     const state = this.state;
     if (!state || this.trainerSprites.length > 0) return;
-    this.trainerSprites = this.trainerPics(state).map(({ key, x }) => this.add.image(x + 120, TRAINER_SPOT.y, this.textures.exists(key) ? key : '__MISSING'));
-    await Promise.all(this.trainerSprites.map((image, i) => this.tween({ targets: image, x: this.trainerPics(state)[i]?.x ?? TRAINER_SPOT.x, duration: 450, ease: 'Quad.easeOut' })));
+    this.trainerSprites = this.trainerPics(state).map(({ key, x }) => this.add.image(x + 32 + 96, TRAINER_SPOT.y, this.textures.exists(key) ? key : '__MISSING'));
+    // BtlController_HandleTrainerSlide: entra 96 píxeles, 2 por fotograma, y se queda algo más a la derecha.
+    await Promise.all(this.trainerSprites.map((image) => this.tween({ targets: image, x: image.x - 96, duration: (48 * 1000) / 60 })));
   }
 
   updateBattle(state: BattleState, context: BattleViewContext): void {
@@ -1276,10 +1399,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION y _ULTRA_BURST: sus sprites y sonidos hasta que la pantalla se pone blanca. */
   private async formChangeAnim(ref: BattlerRef, mon: PokemonData, anim: FormChangeAnim): Promise<void> {
+    this.settle();
     return this.generalAnim(ref, anim === 'primal' ? `primal_${this.indicatorOf(ref, mon) ?? 'alpha'}` : anim);
   }
 
   private async generalAnim(ref: BattlerRef, id: string): Promise<void> {
+    this.settle();
     if (!getOptions().battleScene) return;
     const data = this.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
     const general = data?.general?.[id];
@@ -1357,6 +1482,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** Cambio Banda: los dos Pokémon del lado (y sus recuadros) se cambian de sitio. */
   private async swapAllies(side: SideId): Promise<void> {
+    this.settle();
     const a = keyOf({ side, slot: 0 });
     const b = keyOf({ side, slot: 1 });
     const sa = this.sprites.get(a);
@@ -1396,7 +1522,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const pair: [BattlerRef, PokemonData][] = [[ref, mon], ...(partner ? [[partnerRef, partner] as [BattlerRef, PokemonData]] : [])];
     if (partner) this.alreadySentOut.add(keyOf(partnerRef));
 
-    void this.sendOutCries(pair);
+    // Los salvajes han entrado ya con el fondo (`revealWild`).
+    if (this.wildReveal && ref.side === 'opponent') {
+      const shown = this.wildReveal;
+      this.wildReveal = null;
+      return shown;
+    }
     if (ref.side === 'player') {
       // Con compañero (BATTLE_TYPE_INGAME_PARTNER): "X sacó a Z. ¡Adelante, N!" (sText_InGamePartnerSentOutZGoN).
       const ally = state?.sides.player.trainerB;
@@ -1405,8 +1536,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         : partner
           ? tr('battle.go_two_pokemon', { pokemon1: this.nameOfMon(mon), pokemon2: this.nameOfMon(partner) })
           : tr('battle.go_pokemon', { pokemon: this.nameOfMon(mon) });
-      this.hidePartyBalls('player');
       await this.say(text);
+      this.hidePartyBalls('player');
+      await this.playerThrows();
+      void this.sendOutCries(pair);
       await Promise.all(pair.map(([r, m]) => this.appear(r, m)));
     } else {
       // Primer Pokémon de un entrenador: "¡X sacó a Y!" y el entrenador sale de escena.
@@ -1418,9 +1551,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         // Dos entrenadores: cada uno saca el suyo (sText_TwoTrainersSentPkmn); uno: "X sacó a A y B".
         await this.say(battleMessage(partner ? (state?.sides.opponent.trainerB ? 'two_trainers_sent_out' : 'trainer_sent_out_two') : 'trainer_sent_out', names, 'trainer'));
         this.hidePartyBalls('opponent');
-        await Promise.all(this.trainerSprites.map((image) => this.tween({ targets: image, x: image.x + 140, duration: 350, ease: 'Quad.easeIn' })));
-        this.clearTrainer();
+        // El entrenador se va en 35 fotogramas mientras se abre la bola.
+        const leaving = this.trainerSprites;
+        this.trainerSprites = [];
+        for (const image of leaving) void this.tween({ targets: image, x: 280, duration: (35 * 1000) / 60 }).then(() => image.destroy());
       }
+      void this.sendOutCries(pair);
       await Promise.all(pair.map(async ([r, m], i) => {
         const sprite = sprites[i]!;
         const spot = this.spotOf(r, m);
@@ -1428,15 +1564,42 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         if (state?.kind === 'trainer') return this.sendOutFromBall(r, m, sprite);
         sprite.setX(spot.x + 120);
         await this.tween({ targets: sprite, x: spot.x, duration: 450, ease: 'Quad.easeOut' });
-        // Pequeña animación de entrada usando los frames de la hoja frontal, si los hay.
-        if (sprite.texture.frameTotal > 2) {
-          sprite.setFrame(1);
-          await this.wait(180);
-          sprite.setFrame(0);
-        }
+        void this.animate(r);
       }));
     }
-    for (const [r, m] of pair) this.showHud(r, m);
+    await Promise.all(pair.map(async ([r, m]) => {
+      await Promise.all([this.showHud(r, m, r.side === 'player' && r.slot === 1 ? 20 : 0), this.shine(r, m)]);
+    }));
+  }
+
+  /** Las animaciones de los Pokémon en marcha (`animate`). */
+  private readonly monAnims = new Map<string, () => void>();
+
+  /**
+   * BattleAnimateFrontSprite / BattleAnimateBackSprite: el Pokémon hace la animación de su especie (de espaldas, la que
+   * toca a su naturaleza). No se espera a que acabe.
+   */
+  private animate(ref: BattlerRef): Promise<void> {
+    const key = keyOf(ref);
+    const sprite = this.sprites.get(key);
+    const mon = this.onField.get(key);
+    const data = this.cache.json.get(MON_ANIMATIONS_KEY) as MonAnimationData | undefined;
+    const own = mon ? data?.species[this.looksLike(mon)] : undefined;
+    if (!sprite || !mon || !data || !own) return Promise.resolve();
+    this.monAnims.get(key)?.();
+    const run = ref.side === 'opponent'
+      ? animateMon(this, sprite, { id: own.front ?? null, delay: own.delay ?? 0, frames: own.frames ?? [] })
+      : animateMon(this, sprite, { id: data.backSets[own.back ?? '']?.[data.natures[mon.nature] ?? 0] ?? null });
+    this.monAnims.set(key, run.stop);
+    return run.done.then(() => {
+      if (this.monAnims.get(key) === run.stop) this.monAnims.delete(key);
+    });
+  }
+
+  /** Para las que queden: otra animación va a mover los sprites. */
+  private settle(): void {
+    for (const stop of [...this.monAnims.values()]) stop();
+    this.monAnims.clear();
   }
 
   /** Pone el sprite del Pokémon en su sitio (sin animar). */
@@ -1470,6 +1633,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       return;
     }
     await releaseMon(host, ball, sprite, ball.x, ball.y);
+    void this.animate(ref);
   }
 
   /** BATTLER_COORD_X / Y de un hueco, sin los desplazamientos de la especie. */
@@ -1482,7 +1646,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return { scene: this, ballId, ballTexture: (await this.ballSprite(ballId)) ?? BALL_TEXTURE, styles: ui?.ballParticles ?? {}, sound: (id) => this.audio()?.playSound(id) };
   }
 
-  private showHud(ref: BattlerRef, mon: PokemonData): void {
+  /** El recuadro; con `slide`, entra deslizándose tras esos fotogramas. */
+  private showHud(ref: BattlerRef, mon: PokemonData, slide?: number): Promise<void> {
     const hud = this.hud(ref);
     hud?.set({
       name: this.nameOfMon(mon),
@@ -1496,6 +1661,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
     if (ref.side === 'player') hud?.showHpNumbers(this.hpNumbers);
     this.lowHealth(ref);
+    return (slide === undefined ? null : hud?.slideIn(slide)) ?? Promise.resolve();
   }
 
   /** Los Pokémon del jugador con la barra en rojo. */
@@ -1524,6 +1690,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   private async recall(ref: BattlerRef): Promise<void> {
+    this.settle();
     const key = keyOf(ref);
     const sprite = this.sprites.get(key);
     const mon = this.onField.get(key);
@@ -1610,6 +1777,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** La animación del movimiento (battle/MoveAnimation.ts) con sus sprites y sonidos del original. */
   private async animateMove(user: BattlerRef, target: BattlerRef | null, moveId: string): Promise<void> {
+    this.settle();
     const data = this.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
     const anim = data?.moves[moveId];
     if (!data || !anim) return this.lunge(user);
@@ -1636,6 +1804,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   private async lunge(ref: BattlerRef): Promise<void> {
+    this.settle();
     const sprite = this.sprites.get(keyOf(ref));
     if (!sprite) return;
     const dx = ref.side === 'player' ? 10 : -10;
@@ -1643,6 +1812,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   private async blink(ref: BattlerRef): Promise<void> {
+    this.settle();
     const sprite = this.sprites.get(keyOf(ref));
     if (!sprite) return;
     for (let i = 0; i < 3; i++) {
@@ -1654,6 +1824,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   private async faint(ref: BattlerRef): Promise<void> {
+    this.settle();
     const key = keyOf(ref);
     const sprite = this.sprites.get(key);
     if (sprite) {
@@ -1663,6 +1834,13 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     this.onField.delete(key);
     this.hud(ref)?.hide();
+    // B_ANIMATE_MON_AFTER_KO: los del otro lado hacen su animación y gritan.
+    for (const [other, mon] of this.onField) {
+      const at = refOf(other);
+      if (at.side === ref.side || mon.currentHp <= 0) continue;
+      void this.animate(at);
+      void this.audio()?.playCry(mon.speciesId, { pan: panOf(at.side) > 0 ? 25 : -25 });
+    }
   }
 
   private async gainExp(uid: string, amount: number, before: number, after: number): Promise<void> {
@@ -1700,6 +1878,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     // GetCatchingBattler: el primero en pie.
     const ref = this.onField.has(keyOf(OPPONENT)) ? OPPONENT : ({ side: 'opponent', slot: 1 } as const);
     const target = this.sprites.get(keyOf(ref)) ?? null;
+    this.settle();
     // BattleScript_BallThrow / BattleScript_SafariBallThrow: STRINGID_PLAYERUSEDITEM ("You used X!"); en la Zona
     // Safari el recuadro descuenta la bola al lanzarla.
     await this.say(tr('STRINGID_PLAYERUSEDITEM', { B_LAST_ITEM: this.catalog?.items.get(ballId as never)?.name ?? ballId }));
@@ -1709,6 +1888,13 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       mon: result.blocked ? null : target, spot: this.baseSpot(ref), depth: DEPTH.ui - 1,
       ...(this.safariHud ? { from: { x: 55, y: 85 } } : {}),
     });
+    // B_ANIMATE_MON_AFTER_FAILED_POKEBALL: si se escapa, se anima y grita (y, si es variocolor, brilla).
+    const escaped = this.onField.get(keyOf(ref));
+    if (!result.success && !result.blocked && escaped) {
+      void this.animate(ref);
+      void this.audio()?.playCry(escaped.speciesId, { pan: 25 });
+      void this.shine(ref, escaped);
+    }
     // SpriteCB_Ball_Capture_Step: 220 fotogramas después, la bola se desvanece (mientras, sigue el combate).
     if (ball) this.time.delayedCall((220 * 1000) / 60, () => void fadeCaughtBall(this, ball));
   }

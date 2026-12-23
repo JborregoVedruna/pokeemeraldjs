@@ -1,3 +1,4 @@
+import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
 import type { BallMachine, DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
@@ -2538,7 +2539,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     const cy = SCREEN_HEIGHT / 2 - 16;
     const bg = this.add.rectangle(cx, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0x101828);
     const egg = this.textures.exists(eggKey) ? this.add.sprite(cx, cy + 16, eggKey, 0) : null;
-    const mon = this.textures.exists(monKey) ? this.add.image(cx, cy + 9, monKey, 0).setVisible(false) : null;
+    const mon = this.textures.exists(monKey) ? this.add.sprite(cx, cy + 9, monKey, 0).setVisible(false) : null;
     const white = this.add.rectangle(cx, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0xffffff).setAlpha(0);
     const container = this.add.container(0, 0, [bg, ...(egg ? [egg] : []), ...(mon ? [mon] : []), white]).setScrollFactor(0).setDepth(DEPTH.ui - 1);
     const audio = this.audio();
@@ -2590,7 +2591,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
       await this.wait(frames(8));
       await new Promise<void>((resolve) => this.tweens.add({ targets: white, alpha: 0, duration: frames(32), onComplete: () => resolve() }));
       void audio?.playCry(speciesId);
-      await this.wait(frames(40));
+      if (mon) animateFront(this, mon, look);
+      await this.wait(frames(70));
     } finally {
       container.destroy();
       if (mapMusic) audio?.playMusic(mapMusic);

@@ -67,6 +67,289 @@
     "kyogre",
     "rayquaza"
   ],
+  "environmentSlides": {
+    "grass": 1,
+    "long_grass": 1,
+    "sand": 2,
+    "underwater": 2,
+    "water": 2,
+    "pond": 1,
+    "mountain": 1,
+    "cave": 1,
+    "building": 3,
+    "plain": 3,
+    "frontier": 3,
+    "gym": 3,
+    "leader": 3,
+    "magma": 3,
+    "aqua": 3,
+    "sidney": 3,
+    "phoebe": 3,
+    "glacia": 3,
+    "drake": 3,
+    "champion": 3,
+    "groudon": 1,
+    "kyogre": 2,
+    "rayquaza": 3
+  },
+  "trainerBacks": {
+    "brendan": {
+      "image": "trainer_back_brendan",
+      "idle": 3,
+      "throw": [
+        [
+          0,
+          24
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          3,
+          50
+        ]
+      ]
+    },
+    "may": {
+      "image": "trainer_back_may",
+      "idle": 3,
+      "throw": [
+        [
+          0,
+          24
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          3,
+          50
+        ]
+      ]
+    },
+    "red": {
+      "image": "trainer_back_red",
+      "idle": 0,
+      "throw": [
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          24
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "leaf": {
+      "image": "trainer_back_leaf",
+      "idle": 0,
+      "throw": [
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          24
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "rs_brendan": {
+      "image": "trainer_back_rs_brendan",
+      "idle": 3,
+      "throw": [
+        [
+          0,
+          24
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          3,
+          50
+        ]
+      ]
+    },
+    "rs_may": {
+      "image": "trainer_back_rs_may",
+      "idle": 3,
+      "throw": [
+        [
+          0,
+          24
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          3,
+          50
+        ]
+      ]
+    },
+    "wally": {
+      "image": "trainer_back_wally",
+      "idle": 3,
+      "throw": [
+        [
+          0,
+          24
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          3,
+          50
+        ]
+      ]
+    },
+    "steven": {
+      "image": "trainer_back_steven",
+      "idle": 3,
+      "throw": [
+        [
+          0,
+          24
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          3,
+          50
+        ]
+      ]
+    },
+    "pokedude": {
+      "image": "trainer_back_pokedude",
+      "idle": 0,
+      "throw": [
+        [
+          1,
+          24
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          3,
+          24
+        ],
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    "old_man": {
+      "image": "trainer_back_old_man",
+      "idle": 0,
+      "throw": [
+        [
+          1,
+          24
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          3,
+          24
+        ],
+        [
+          0,
+          9
+        ]
+      ]
+    }
+  },
+  "playerBacks": {
+    "male": "brendan",
+    "female": "may"
+  },
   "ballParticles": {
     "strange": {
       "sheet": 1,

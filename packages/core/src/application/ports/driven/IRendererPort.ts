@@ -11,6 +11,8 @@ export interface BattleViewContext {
   readonly inventory: InventoryData;
   /** Fondo del combate (BATTLE_ENVIRONMENT_*); solo al empezar. */
   readonly environment?: BattleEnvironment;
+  /** El jugador (su dibujo de espaldas al empezar). */
+  readonly playerGender?: 'male' | 'female';
 }
 
 export type RenderMode = 'boot' | 'overworld' | 'battle' | 'menu';

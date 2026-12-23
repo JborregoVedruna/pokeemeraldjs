@@ -29,6 +29,10 @@ export const gameConfigExtractor: Extractor = {
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const { source } = ctx;
     const warnings: string[] = [];
+    // Los tamaños de la Pokédex los calcula `species`; extrayendo solo este fichero se conservan los que tenía.
+    const before = join(ctx.dataDir, 'game_config.json');
+    const old = !ctx.state.pokedex && existsSync(before) ? JSON.parse(readFileSync(before, 'utf8')) as { regionalDexSize?: number; pokedex?: { regionalSize: number; nationalSize: number } } : null;
+    const dex = ctx.state.pokedex ?? (old?.pokedex ? { ratingMax: old.regionalDexSize ?? 0, regionalSize: old.pokedex.regionalSize, nationalSize: old.pokedex.nationalSize } : null);
 
     // Iniciales: sStarterMon de starter_choose.c (GRASS/FIRE/WATER_STARTER con IS_FRLG = FALSE).
     const starterC = source.read('src/starter_choose.c');
@@ -907,9 +911,9 @@ export const gameConfigExtractor: Extractor = {
         },
       },
       // REGIONAL_DEX_COUNT - 1 sin los singulares (Jirachi y Deoxys): GetPokedexRatingText.
-      regionalDexSize: ctx.state.pokedex?.ratingMax ?? 0,
+      regionalDexSize: dex?.ratingMax ?? 0,
       // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
-      pokedex: { regionalName: 'HOENN', regionalSize: ctx.state.pokedex?.regionalSize ?? 0, nationalSize: ctx.state.pokedex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
+      pokedex: { regionalName: 'HOENN', regionalSize: dex?.regionalSize ?? 0, nationalSize: dex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
       // Club de fans de Lilycove (field_specials.c): VAR_FANCLUB_FAN_COUNTER guarda un bit por miembro (desde
       // FANCLUB_MEMBER1); de quién hablan los que no son fans (BufferFanClubTrainerName, sin registros de cable).
       fanClub: {

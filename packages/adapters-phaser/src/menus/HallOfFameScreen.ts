@@ -1,3 +1,4 @@
+import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
 import { text as tr, type HallOfFameMon, type HallOfFamePcView, type HallOfFameView } from '@pokejs/core';
 import { fontToFit, measureText } from '../gba/GbaFonts';
@@ -110,12 +111,8 @@ export const runHallOfFame = async (ctx: MenuContext, view: HallOfFameView, save
       }).done;
       // DoMonFrontSpriteAnimation (con el grito, salvo los huevos).
       if (!mon.isEgg) void ctx.audio?.playCry(mon.speciesId);
-      if (sprite.texture.frameTotal > 2) {
-        sprite.setFrame(1);
-        await wait(scene, 15);
-        sprite.setFrame(0);
-        await wait(scene, 15);
-      } else await wait(scene, 30);
+      animateFront(scene, sprite, mon.isEgg ? 'egg' : String(mon.speciesId));
+      await wait(scene, 30);
       printMonInfo(mon, view.nationalDex, catalog, put);
       await wait(scene, 120);
       // Task_Hof_TryDisplayAnotherMon: el que ya se ha visto se tiñe y queda detrás.

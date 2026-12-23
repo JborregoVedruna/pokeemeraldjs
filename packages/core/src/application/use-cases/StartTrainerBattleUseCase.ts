@@ -89,7 +89,7 @@ export class StartTrainerBattleUseCase {
     this.session.battle = state;
     this.session.mode = 'battle';
     this.audio.playMusic(trainer.battleMusic);
-    const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(trainer.trainerClass) };
+    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(trainer.trainerClass) };
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     // Pokédex: los rivales que salen quedan vistos.
@@ -137,7 +137,7 @@ export class StartTrainerBattleUseCase {
     this.session.battle = state;
     this.session.mode = 'battle';
     this.audio.playMusic(trainer.battleMusic);
-    const context = { inventory: player.data.inventory, environment: this.session.battleEnvironment(trainer.trainerClass) };
+    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(trainer.trainerClass) };
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events))).incrementStat('total_battles').incrementStat('trainer_battles');

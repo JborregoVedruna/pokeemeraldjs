@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { loadPalette, type RgbaImage } from '../lib/gbaGraphics';
-import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
+import { decodeIndexed, encodeRgba, readChunks, type Rgb } from '../lib/png';
 import { rgb555, rgbInt } from '../lib/tiles';
 
 const UI = 'graphics/battle_interface';
@@ -63,6 +63,11 @@ const tileStrip = (sheet: Indexed, from: number, count: number, color: (px: numb
 const indexed = (file: string): Indexed => {
   const { header, pixels } = decodeIndexed(readFileSync(file));
   return { width: header.width, height: header.height, pixels };
+};
+
+const pngPalette = (file: string): Rgb[] => {
+  const plte = readChunks(readFileSync(file)).find((c) => c.type === 'PLTE')?.data ?? [];
+  return Array.from({ length: Math.floor(plte.length / 3) }, (_, i) => [plte[i * 3] ?? 0, plte[i * 3 + 1] ?? 0, plte[i * 3 + 2] ?? 0]);
 };
 
 /**
@@ -266,8 +271,11 @@ export const battleInterfaceExtractor: Extractor = {
     const envSource = readFileSync(join(root, 'src/data/battle_environment.h'), 'utf8');
     const gfxSource = readFileSync(join(root, 'src/data/graphics/battle_environment.h'), 'utf8');
     const fileOf = new Map<string, string>();
-    for (const m of gfxSource.matchAll(/(gBattleEnvironment(?:Tiles|Palette|Tilemap)_\w+)\[\]\s*=\s*INC\w+\("([^"]+)"/g)) fileOf.set(m[1] ?? '', m[2] ?? '');
+    for (const m of gfxSource.matchAll(/(gBattleEnvironment(?:Anim)?(?:Tiles|Palette|Tilemap)_\w+)\[\]\s*=\s*INC\w+\("([^"]+)"/g)) fileOf.set(m[1] ?? '', m[2] ?? '');
     const environments: string[] = [];
+    // La entrada en escena (battle_intro.c): BattleIntroSlide1-3 de cada entorno y su capa de delante (la hierba, el agua…).
+    const slideAlias = new Map([...envSource.matchAll(/#define\s+(\w+_BATTLE_INTRO_SLIDE)\s+BattleIntroSlide(\d)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+    const environmentSlides: Record<string, number> = {};
     for (const m of envSource.matchAll(/^\s{4}\[BATTLE_ENVIRONMENT_(\w+)\]\s*=\s*\{([\s\S]*?)\n\s{4}\},/gm)) {
       const id = (m[1] ?? '').toLowerCase();
       const body = m[2] ?? '';
@@ -287,6 +295,45 @@ export const battleInterfaceExtractor: Extractor = {
       drawMap(img, indexed(join(root, tilesFile)), readFileSync(join(root, mapFile)), 64, [0, 20], 30, (p, px) => pal[(p - 2) * 16 + px] ?? null);
       save(`env_${id}.png`, img);
       environments.push(id);
+      // El fondo entero (512 de ancho): la mitad de arriba y la de abajo se deslizan en sentidos contrarios.
+      const whole = blank(512, 160);
+      for (let i = 0; i < 512 * 160; i++) whole.rgba.set([0, 0, 0, 255], i * 4);
+      drawMap(whole, indexed(join(root, tilesFile)), readFileSync(join(root, mapFile)), 64, [0, 20], 64, (p, px) => pal[(p - 2) * 16 + px] ?? null);
+      save(`env_slide_${id}.png`, whole);
+      const entry = /ENVIRONMENT_ENTRY\((\w+)\)/.exec(body)?.[1];
+      const entryTiles = entry ? fileOf.get(`gBattleEnvironmentAnimTiles_${entry}`) : undefined;
+      const entryMap = entry ? fileOf.get(`gBattleEnvironmentAnimTilemap_${entry}`) : undefined;
+      if (entryTiles && entryMap && existsSync(join(root, entryTiles))) {
+        const front = blank(256, 256);
+        drawMap(front, indexed(join(root, entryTiles)), readFileSync(join(root, entryMap)), 32, [0, 32], 32, (p, px) => (px ? pal[(p - 2) * 16 + px] ?? null : null));
+        save(`env_entry_${id}.png`, front);
+      }
+      const slide = /\.battleIntroSlide\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
+      environmentSlides[id] = Number(/BattleIntroSlide(\d)/.exec(slide)?.[1] ?? slideAlias.get(slide) ?? 3);
+    }
+
+    // Los entrenadores de espaldas (TRAINER_BACK_PIC, 64×64 por dibujo) con la paleta de su foto, y su animación al lanzar.
+    const picsSource = readFileSync(join(root, 'src/data/graphics/trainers.h'), 'utf8');
+    const picFile = new Map([...picsSource.matchAll(/(gTrainer(?:Front|Back)Pic_\w+|gTrainer(?:BackPic)?Palette_\w+)\[\]\s*=\s*INCGFX_U\d+\("([^"]+\.(?:png|pal))"/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const animFrames = new Map([...picsSource.matchAll(/AnimCmd (sAnim\w+)\[\]\s*=\s*\{([\s\S]*?)\};/g)].map((m) => [m[1] ?? '', [...(m[2] ?? '').matchAll(/ANIMCMD_FRAME\((\d+),\s*(\d+)/g)].map((f) => [Number(f[1]), Number(f[2])])]));
+    const animTables = new Map([...picsSource.matchAll(/AnimCmd \*const (sBackAnims_\w+)\[\]\s*=\s*\{([\s\S]*?)\};/g)].map((m) => [m[1] ?? '', (m[2] ?? '').match(/sAnim\w+/g) ?? []]));
+    const trainerBacks: Record<string, { image: string; idle: number; throw: number[][] }> = {};
+    for (const m of picsSource.matchAll(/\[TRAINER_PIC_(\w+)\]\s*=\s*\{[^}]*?\.backPic\s*=\s*TRAINER_BACK_PIC\(\s*\d+\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)/g)) {
+      const id = (m[1] ?? '').toLowerCase();
+      const file = picFile.get(m[2] ?? '');
+      if (id === 'none' || id === 'count' || !file || !existsSync(join(root, file))) continue;
+      const own = picFile.get(m[3] ?? '') ?? picFile.get((m[3] ?? '').replace('gTrainerPalette_', 'gTrainerFrontPic_')) ?? file;
+      const pal = own.endsWith('.pal') ? loadPalette(join(root, own)) : pngPalette(join(root, own));
+      const src = indexed(join(root, file));
+      const img = blank(src.width, src.height);
+      for (let i = 0; i < src.width * src.height; i++) {
+        const px = (src.pixels[i] ?? 0) & 0xf;
+        const c = px ? pal[px] : null;
+        if (c) img.rgba.set([c[0], c[1], c[2], 255], i * 4);
+      }
+      save(`trainer_back_${id}.png`, img);
+      const [idle, thrown] = animTables.get(m[4] ?? '') ?? [];
+      trainerBacks[id] = { image: `trainer_back_${id}`, idle: animFrames.get(idle ?? '')?.[0]?.[0] ?? Number(/GeneralFrame(\d)/.exec(idle ?? '')?.[1] ?? 0), throw: animFrames.get(thrown ?? '') ?? [[0, 1]] };
     }
 
     // Recuadro de habilidad (ability_pop_up.png, B_ABILITY_POP_UP): dos sprites de 64×32 con su paleta.
@@ -350,6 +397,9 @@ export const battleInterfaceExtractor: Extractor = {
       // sBattlerTextColor (7 sobre 1) y sAbilityTextColor (9 sobre 1).
       abilityPopUp: { name: { fg: c(popupPal[7]), shadow: c(popupPal[1]) }, ability: { fg: c(popupPal[9]), shadow: c(popupPal[1]) } },
       environments,
+      environmentSlides,
+      trainerBacks,
+      playerBacks: { male: 'brendan', female: 'may' },
       ballParticles,
       // GetTeraTypeRGB (gTypesInfo[].teraTypeRGBValue): el color con el que se tiñe un Pokémon teracristalizado.
       teraColors,

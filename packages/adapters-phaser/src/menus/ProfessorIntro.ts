@@ -1,3 +1,4 @@
+import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
 import { formatScriptText, text as tr } from '@pokejs/core';
 import { GbaText } from '../gba/GbaText';
@@ -71,8 +72,8 @@ export const runProfessorIntro = async (ctx: MenuContext, data: ProfessorIntroDa
   const spot = add(image(ctx, data.background, 0, 0, MENU_DEPTH - 1).setAlpha(0));
   add(image(ctx, data.platform, 0, 0, MENU_DEPTH));
   // Sprites: el centro en (x, y) como en el original.
-  const sprite = (path: string, frameIndex?: number): Phaser.GameObjects.Image =>
-    add(scene.add.image(0, 0, textureKey(path), frameIndex).setScrollFactor(0).setDepth(MENU_DEPTH + 10).setVisible(false).setAlpha(0));
+  const sprite = (path: string, frameIndex?: number): Phaser.GameObjects.Sprite =>
+    add(scene.add.sprite(0, 0, textureKey(path), frameIndex).setScrollFactor(0).setDepth(MENU_DEPTH + 10).setVisible(false).setAlpha(0));
   const professor = sprite(data.professor);
   const demo = demoFront && scene.textures.exists(textureKey(demoFront)) ? sprite(demoFront, 0) : null;
   const characters = data.characters.map((c) => sprite(c.sprite));
@@ -211,7 +212,7 @@ const chooseCharacter = async (ctx: MenuContext, labels: readonly string[], init
 };
 
 /** Poké Ball que se abre y suelta al Pokémon (CreatePokeballSpriteToReleaseMon): destello y crece. */
-const releaseFromBall = async (ctx: MenuContext, mon: Phaser.GameObjects.Image, speciesId: string): Promise<void> => {
+const releaseFromBall = async (ctx: MenuContext, mon: Phaser.GameObjects.Sprite, speciesId: string): Promise<void> => {
   const { scene } = ctx;
   const ball = scene.add.graphics().setScrollFactor(0).setDepth(MENU_DEPTH + 11);
   ball.fillStyle(0x202020).fillCircle(0, 0, 6).fillStyle(0xe83030).slice(0, 0, 5, Math.PI, 0, false).fillPath();
@@ -227,4 +228,5 @@ const releaseFromBall = async (ctx: MenuContext, mon: Phaser.GameObjects.Image, 
   await tween(scene, { targets: mon, scale: 1, duration: 20 * FRAME_MS });
   mon.clearTint();
   void ctx.audio?.playCry(speciesId);
+  animateFront(scene, mon, speciesId);
 };

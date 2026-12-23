@@ -1,16 +1,29 @@
 import Phaser from 'phaser';
 import { text as tr, type MajorStatusKind } from '@pokejs/core';
+import { everyFrame } from '../menus/screenFx';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { rightAligned } from '../gba/MoneyText';
 import { GIMMICK_IMAGES } from './GimmickTrigger';
 
 /** Datos de battle_interface.json (los extrae el data-pipeline). */
+export interface TrainerBack {
+  readonly image: string;
+  readonly idle: number;
+  readonly throw: readonly (readonly [number, number])[];
+}
+
 export interface BattleInterfaceData {
   readonly message: TextColors & { fill: number };
   readonly menu: TextColors & { fill: number };
   readonly pp: readonly TextColors[];
   readonly healthbox: TextColors & { fill: number };
   readonly environments: readonly string[];
+  /** BattleIntroSlide1-3 de cada entorno. */
+  readonly environmentSlides?: Readonly<Record<string, number>>;
+  /** Los entrenadores de espaldas: su hoja (64×64), el dibujo quieto y los del lanzamiento ([dibujo, fotogramas]). */
+  readonly trainerBacks?: Readonly<Record<string, TrainerBack>>;
+  /** El entrenador de espaldas de cada personaje jugable. */
+  readonly playerBacks?: Readonly<Record<'male' | 'female', string>>;
   /** Color de cada teratipo. */
   readonly teraColors?: Readonly<Record<string, number>>;
   /** Recuadro de habilidad: colores del nombre y de la habilidad. */
@@ -147,9 +160,11 @@ export class BattleHud {
       this.expFill = null;
     }
     this.container = scene.add.container(x, y, parts).setDepth(depth).setVisible(false);
+    this.homeX = x;
     this.homeY = y;
   }
 
+  private readonly homeX: number;
   private readonly homeY: number;
   private stopBounce: (() => void) | null = null;
 
@@ -250,6 +265,19 @@ export class BattleHud {
 
   hide(): void {
     this.container.setVisible(false);
+  }
+
+  /** StartHealthboxSlideIn: entra desde su lado, 5 píxeles por fotograma (el derecho del jugador, 20 fotogramas después). */
+  async slideIn(delay: number): Promise<void> {
+    const from = this.isPlayer ? 115 : -115;
+    this.container.setX(this.homeX + from);
+    await everyFrame(this.scene, (n) => {
+      if (!this.container.active) return true;
+      if (n < delay) return false;
+      const left = 115 - 5 * (n - delay + 1);
+      this.container.setX(this.homeX + Math.sign(from) * Math.max(0, left));
+      return left <= 0;
+    }).done;
   }
 
   /** Anima la barra de PS hasta `to` (un píxel por fotograma, como MoveBattleBar). */
