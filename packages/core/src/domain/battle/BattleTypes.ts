@@ -62,9 +62,14 @@ export interface BattleSide {
   readonly owners?: readonly number[];
 }
 
+/** Mecánicas que se activan al elegir el movimiento (enum Gimmick): Megaevolución, movimiento Z, Ultraexplosión, Dinamax y Teracristalización. */
+export type GimmickKind = 'mega' | 'z_move' | 'ultra_burst' | 'dynamax' | 'tera';
+/** En el orden en que se miran (AssignUsableGimmicks: la primera que se puede). */
+export const GIMMICK_KINDS: readonly GimmickKind[] = ['mega', 'z_move', 'ultra_burst', 'dynamax', 'tera'];
+
 /** Acción elegida para un combatiente en la fase de selección. */
 export type BattleAction =
-  | { readonly kind: 'fight'; readonly actor: BattlerRef; readonly moveSlot: number; readonly target: BattlerRef; /** Palacio Batalla: no llega a usarlo (palaceUnableToUseMove). */ readonly loaf?: boolean }
+  | { readonly kind: 'fight'; readonly actor: BattlerRef; readonly moveSlot: number; readonly target: BattlerRef; /** Palacio Batalla: no llega a usarlo (palaceUnableToUseMove). */ readonly loaf?: boolean; /** Activa esta mecánica antes de usarlo (RET_GIMMICK). */ readonly gimmick?: GimmickKind }
   | { readonly kind: 'switch'; readonly actor: BattlerRef; readonly partyIndex: number }
   | { readonly kind: 'item'; readonly actor: BattlerRef; readonly itemId: ItemId; readonly targetPartyIndex: number | null; /** Éter: el movimiento. */ readonly moveIndex?: number }
   | { readonly kind: 'run'; readonly actor: BattlerRef }

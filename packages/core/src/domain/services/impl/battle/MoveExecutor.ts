@@ -13,7 +13,9 @@ import { STRUGGLE } from './BattleCatalog';
 import { opponentOf, refKey, type BattleDraft } from './BattleDraft';
 import { buildStatus, canReceiveStatus, statusFromEffect } from './StatusRules';
 import { applyWeatherForms } from './FormRules';
+import { PRIMAL_WEATHER_BLOCK } from './Abilities';
 import { BattleForms } from './BattleForms';
+import { Gimmicks } from './Gimmicks';
 import { HeldItems } from './HeldItems';
 import { Abilities } from './Abilities';
 import { basePowerOf, hiddenPowerType, isTwoTurnMove, rollMagnitude, rollPresent, SEMI_INVULNERABLE_HIT, TERRAIN_TYPE, type PowerContext } from './MoveEffects';
@@ -24,6 +26,9 @@ const STAT_KEYS: Readonly<Record<string, BattleStat>> = {
   spAttack: 'spAttack', spAtk: 'spAttack', spDefense: 'spDefense', spDef: 'spDefense',
   accuracy: 'accuracy', evasion: 'evasion',
 };
+
+/** DoesSpeciesUseHoldItemToChangeForm: los cambios de forma por el objeto que se lleva. */
+const ITEM_FORM_METHODS = new Set(['battle_mega_evolution_item', 'battle_primal_reversion', 'battle_ultra_burst', 'item_hold', 'begin_battle']);
 
 const SELF_TARGETS = new Set(['user', 'users_field', 'user_and_ally', 'field', 'user_or_ally']);
 
@@ -70,6 +75,8 @@ export class MoveExecutor {
   readonly abilities: Abilities;
   /** Los cambios de forma en combate (FORM_CHANGE_BATTLE_*). */
   readonly forms: BattleForms;
+  /** Megaevolución, Ultraexplosión… y la regresión primigenia. */
+  readonly gimmicks: Gimmicks;
   /** Quién está usando un movimiento ahora (Rompemoldes, quién causa los cambios de estadística o de estado). */
   private currentUser: BattlerRef | null = null;
   private moldBreaking = false;
@@ -82,6 +89,7 @@ export class MoveExecutor {
     this.items = new HeldItems(catalog, random);
     this.abilities = new Abilities(this, catalog, random);
     this.forms = new BattleForms(this, catalog);
+    this.gimmicks = new Gimmicks(this, catalog);
     // Lo que los objetos necesitan saber de las habilidades (Nerviosismo, Gula, Maduración, Carrillo, Liviano…).
     this.items.hooks = {
       ability: (draft, ref) => this.abilityOf(draft, ref),
@@ -90,6 +98,21 @@ export class MoveExecutor {
       unnerved: (draft, ref) => this.foesOf(draft, ref).some((f) => ['unnerve', 'as_one_ice_rider', 'as_one_shadow_rider'].includes(this.abilityOf(draft, f))),
       ally: (draft, ref) => this.allyOf(draft, ref),
     };
+  }
+
+  /**
+   * CanBattlerGetOrLoseItem: no se puede quitar ni dar el objeto que cambia de forma a uno de los dos (megapiedras, orbes,
+   * tablas…), los cristales Z, la Energía Potenciadora con un Pokémon paradoja ni las máscaras de Ogerpon.
+   */
+  canMoveItem(a: BattlerRef, b: BattlerRef, itemId: string | null | undefined, draft: BattleDraft): boolean {
+    if (!itemId) return true;
+    const constant = `ITEM_${String(itemId).toUpperCase()}`;
+    const effect = this.catalog.items.get(itemId)?.holdEffect;
+    if (effect === 'z_crystal') return false;
+    const species = [a, b].map((r) => this.catalog.species.get(draft.pokemon(r)?.speciesId ?? ''));
+    if (species.some((s) => (s?.formChanges ?? []).some((c) => ITEM_FORM_METHODS.has(c.method) && c.args?.[0] === constant))) return false;
+    if (effect === 'booster_energy' && species.some((s) => [s?.abilities[0], s?.hiddenAbility].some((x) => x === 'protosynthesis' || x === 'quark_drive'))) return false;
+    return !(effect === 'ogerpon_mask' && String(species[0]?.id ?? '').startsWith('ogerpon'));
   }
 
   /** Parámetros de los textos STRINGID_*: el Pokémon del que se habla ({B_SCR_NAME_WITH_PREFIX}) y su bando. */
@@ -509,6 +532,17 @@ export class MoveExecutor {
     this.forms.beforeMove(draft, userRef, move);
     draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: move.effect.kind === 'metronome' || move.effect.kind === 'sleep_talk' ? [] : targets });
 
+    // CancelerWeatherPrimal: el fuego se apaga con el diluvio y el agua se evapora con el sol abrasador.
+    if (move.category !== 'status') {
+      const w = this.abilities.weather(draft);
+      const mt = this.moveType(draft, userRef, move);
+      if ((w === 'heavy_rain' && mt === 'fire') || (w === 'harsh_sun' && mt === 'water')) {
+        draft.message(mt === 'fire' ? 'STRINGID_MOVEFIZZLEDOUTINTHEHEAVYRAIN' : 'STRINGID_MOVEEVAPORATEDINTHEHARSHSUNLIGHT', {});
+        this.endLocks(draft, userRef);
+        return;
+      }
+    }
+
     // ---- movimientos que fallan por sus condiciones
     const failure = this.failsBeforeHit(draft, userRef, targets[0] ?? null, move);
     if (failure) {
@@ -896,11 +930,18 @@ export class MoveExecutor {
     return total;
   }
 
+  /** B_WEATHER_STRONG_WINDS debilita los golpes supereficaces contra el tipo Volador. */
+  private weakenedByWinds(draft: BattleDraft, targetRef: BattlerRef, move: Move): boolean {
+    const target = draft.pokemon(targetRef);
+    return !!target && this.abilities.weather(draft) === 'strong_winds' && this.typesOf(target, draft, targetRef).includes('flying') && this.catalog.typeChart.effectiveness(move.type, ['flying']) > 1;
+  }
+
   /** Un golpe: daño (con Sustituto, Banda Focus…), crítico y efectos secundarios. null si no afecta. */
   private strike(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move, targetsCount: number): { dealt: number; effectiveness: number } | null {
     const user = draft.pokemon(userRef)!;
     const target = draft.pokemon(targetRef)!;
-    const targetTypes = this.typesOf(target, draft, targetRef);
+    // Ráfaga Delta: lo que es supereficaz contra Volador pasa a ser normal contra ese tipo.
+    const targetTypes = this.weakenedByWinds(draft, targetRef, move) ? this.typesOf(target, draft, targetRef).filter((t) => t !== 'flying') : this.typesOf(target, draft, targetRef);
     // Profecía / Detector: los Fantasma reciben Normal y Lucha.
     // Diana: el que la lleva pierde sus inmunidades de tipo (como con Profecía).
     const foresight = draft.num(targetRef, 'foresight') > 0 || this.items.info(target)?.effect === 'ring_target';
@@ -1134,7 +1175,7 @@ export class MoveExecutor {
       }
       case 'steal_item': {
         // Ladrón / Antojo: se queda el objeto si no lleva ninguno.
-        if (!target || user.heldItemId || !target.heldItemId || draft.num(targetRef, 'substitute') > 0 || this.abilityOf(draft, targetRef) === 'sticky_hold') return;
+        if (!target || user.heldItemId || !target.heldItemId || draft.num(targetRef, 'substitute') > 0 || this.abilityOf(draft, targetRef) === 'sticky_hold' || !this.canMoveItem(userRef, targetRef, target.heldItemId, draft)) return;
         const item = this.catalog.items.get(target.heldItemId);
         draft.updatePokemon(userRef.side, user.uid, { heldItemId: target.heldItemId });
         draft.updatePokemon(targetRef.side, target.uid, { heldItemId: null });
@@ -1142,7 +1183,7 @@ export class MoveExecutor {
         return;
       }
       case 'knock_off': {
-        if (!target || !target.heldItemId || this.abilityOf(draft, targetRef) === 'sticky_hold') return;
+        if (!target || !target.heldItemId || this.abilityOf(draft, targetRef) === 'sticky_hold' || !this.canMoveItem(userRef, targetRef, target.heldItemId, draft)) return;
         const item = this.catalog.items.get(target.heldItemId);
         draft.updatePokemon(targetRef.side, target.uid, { heldItemId: null });
         draft.message('STRINGID_PKMNKNOCKEDOFF', { ...this.pair(draft, userRef, targetRef), item: item?.name ?? '' });
@@ -1491,6 +1532,9 @@ export class MoveExecutor {
       case 'weather': {
         const w = WEATHER_FROM_PARAM[String(move.effect.params?.['weatherType'] ?? '')];
         if (!w || draft.weather.weather === w) return fail();
+        // BattleScript_FailOnPrimalWeather: contra el clima primigenio, el movimiento no puede.
+        const primal = PRIMAL_WEATHER_BLOCK[draft.weather.weather];
+        if (primal) return void draft.message(primal, {});
         const rock = this.items.info(user)?.effect === WEATHER_ROCK[w];
         draft.weather = { weather: w, turnsLeft: rock ? 8 : 5 };
         draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: w });
@@ -1855,6 +1899,7 @@ export class MoveExecutor {
       }
       case 'trick': {
         if (!target || (!user.heldItemId && !target.heldItemId) || this.abilityOf(draft, targetRef) === 'sticky_hold') return fail();
+        if (!this.canMoveItem(userRef, targetRef, target.heldItemId, draft) || !this.canMoveItem(userRef, targetRef, user.heldItemId, draft)) return fail();
         const mine = user.heldItemId;
         draft.updatePokemon(userRef.side, user.uid, { heldItemId: target.heldItemId });
         draft.updatePokemon(targetRef.side, target.uid, { heldItemId: mine });
@@ -1908,7 +1953,9 @@ export class MoveExecutor {
       case 'weather_and_switch': {
         // Fría Acogida: nieve y se retira.
         const w = WEATHER_FROM_PARAM[String(move.effect.params?.['weatherType'] ?? 'snow')] ?? 'snow';
-        if (draft.weather.weather !== w) {
+        const primal = PRIMAL_WEATHER_BLOCK[draft.weather.weather];
+        if (primal) draft.message(primal, {});
+        else if (draft.weather.weather !== w) {
           draft.weather = { weather: w, turnsLeft: this.items.info(user)?.effect === WEATHER_ROCK[w] ? 8 : 5 };
           draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: w });
           applyWeatherForms(draft, this.catalog);
@@ -1963,7 +2010,7 @@ export class MoveExecutor {
         return;
       case 'bestow': {
         // Ofrenda: le da su objeto al objetivo si no lleva ninguno.
-        if (!target || !user.heldItemId || target.heldItemId) return fail();
+        if (!target || !user.heldItemId || target.heldItemId || !this.canMoveItem(userRef, targetRef, user.heldItemId, draft)) return fail();
         const item = this.catalog.items.get(user.heldItemId);
         draft.updatePokemon(targetRef.side, target.uid, { heldItemId: user.heldItemId });
         draft.updatePokemon(userRef.side, user.uid, { heldItemId: null });

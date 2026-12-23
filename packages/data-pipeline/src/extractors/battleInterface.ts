@@ -8,6 +8,9 @@ import { rgb555, rgbInt } from '../lib/tiles';
 
 const UI = 'graphics/battle_interface';
 
+/** sTeraIndicatorDataPtrs: un indicador por tipo. */
+const TERA_TYPES = ['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy', 'stellar'] as const;
+
 type Indexed = { width: number; height: number; pixels: Uint8Array };
 
 const blank = (width: number, height: number): RgbaImage => ({ width, height, rgba: new Uint8Array(width * height * 4) });
@@ -148,6 +151,30 @@ export const battleInterfaceExtractor: Extractor = {
       }
       save(`${name}.png`, img);
     }
+
+    // Mecánicas (src/data/graphics/gimmicks.h): el botón de cada una (32×64: apagado y encendido, cada uno con su paleta)
+    // y el indicador junto al nivel (8×16, con la paleta de su grupo: mega, misc o tera).
+    const cut = (file: string, pal: readonly Rgb[], top: number, height: number): RgbaImage => {
+      const s = indexed(ui(file));
+      const img = blank(s.width, height);
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < s.width; x++) {
+          const px = (s.pixels[(top + y) * s.width + x] ?? 0) & 0xf;
+          const c = px ? pal[px] : null;
+          if (c) img.rgba.set([c[0], c[1], c[2], 255], (y * s.width + x) * 4);
+        }
+      return img;
+    };
+    for (const [file, id] of [['mega', 'mega'], ['z_move', 'z_move'], ['burst', 'ultra_burst'], ['dynamax', 'dynamax'], ['tera', 'tera']] as const) {
+      const pal = loadPalette(ui(`${file}_trigger.png`));
+      save(`gimmick_${id}_off.png`, cut(`${file}_trigger.png`, pal, 0, 32));
+      save(`gimmick_${id}_on.png`, cut(`${file}_trigger.png`, pal, 32, 32));
+    }
+    const miscPal = loadPalette(ui('misc_indicator.pal'));
+    const teraPal = loadPalette(ui('tera_indicator.pal'));
+    save('indicator_mega.png', cut('mega_indicator.png', loadPalette(ui('mega_indicator.png')), 0, 16));
+    for (const id of ['alpha', 'omega', 'dynamax']) save(`indicator_${id}.png`, cut(`${id}_indicator.png`, miscPal, 0, 16));
+    for (const type of TERA_TYPES) save(`indicator_tera_${type}.png`, cut(`${type}_indicator.png`, teraPal, 0, 16));
 
     // Recuadros: paleta de ball_status_bar (TAG_HEALTHBOX_PAL); la imagen ya está en su forma (-mwidth 8).
     const hbPal = loadPalette(ui('ball_status_bar.png'));

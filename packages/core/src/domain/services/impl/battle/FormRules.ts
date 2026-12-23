@@ -40,6 +40,8 @@ export const revertForm = (
   let into = species ? revertedForm(species, moment) : null;
   // TryBattleFormChange: al acabar o al debilitarse sin forma indicada, la especie con la que empezó (changedSpecies).
   const saved = draft.field[`changedSpecies:${side}:${uid}`];
+  // CanBattlerFormChange(FORM_CHANGE_FAINT): la forma primigenia solo se pierde al acabar el combate.
+  if (moment === 'faint' && species?.formKind === 'primal') return;
   if (!into && (moment === 'end_battle' || moment === 'faint') && typeof saved === 'string' && saved !== species?.id) into = saved as never;
   const target = into ? catalog.species.get(into) : undefined;
   if (mon && species && target) {

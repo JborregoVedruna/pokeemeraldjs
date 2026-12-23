@@ -1159,6 +1159,31 @@
       "file": "battle_anims/pokeblock.png",
       "w": 16,
       "h": 16
+    },
+    "ANIM_TAG_MEGA_PARTICLES": {
+      "file": "battle_anims/mega_particles.png",
+      "w": 16,
+      "h": 16
+    },
+    "ANIM_TAG_MEGA_STONE": {
+      "file": "battle_anims/mega_stone.png",
+      "w": 64,
+      "h": 64
+    },
+    "ANIM_TAG_ALPHA_STONE": {
+      "file": "battle_anims/alpha_stone.png",
+      "w": 64,
+      "h": 64
+    },
+    "ANIM_TAG_OMEGA_STONE": {
+      "file": "battle_anims/omega_stone.png",
+      "w": 64,
+      "h": 64
+    },
+    "ANIM_TAG_ULTRA_BURST_SYMBOL": {
+      "file": "battle_anims/ultra_burst_symbol.png",
+      "w": 32,
+      "h": 32
     }
   },
   "moves": {
@@ -13007,6 +13032,72 @@
       ],
       "sounds": [
         "se_m_tail_whip"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "mega": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_MEGA_PARTICLES",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_MEGA_STONE",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_mega_kick",
+        "se_m_solar_beam"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "primal_alpha": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_ALPHA_STONE",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_solar_beam"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "primal_omega": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_OMEGA_STONE",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_solar_beam"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "ultra_burst": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_SPARK_2",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_ULTRA_BURST_SYMBOL",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_charge",
+        "se_orb"
       ],
       "lunge": false,
       "shake": false

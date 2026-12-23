@@ -3950,11 +3950,11 @@
       }
     }
   },
-  "regionalDexSize": 0,
+  "regionalDexSize": 212,
   "pokedex": {
     "regionalName": "HOENN",
-    "regionalSize": 0,
-    "nationalSize": 0,
+    "regionalSize": 214,
+    "nationalSize": 1025,
     "nationalFlag": "FLAG_SYS_NATIONAL_DEX"
   },
   "fanClub": {
@@ -17495,6 +17495,27 @@
           "berry_blender.BLENDER_LASSIE"
         ]
       }
+    }
+  },
+  "gimmicks": {
+    "mega": {
+      "item": "mega_ring"
+    },
+    "ultra_burst": {
+      "item": "z_power_ring"
+    },
+    "z_move": {
+      "item": "z_power_ring"
+    },
+    "dynamax": {
+      "item": "dynamax_band",
+      "flag": null
+    },
+    "tera": {
+      "item": "tera_orb",
+      "flag": null,
+      "spend": true,
+      "noCostFlag": null
     }
   },
   "safari": {

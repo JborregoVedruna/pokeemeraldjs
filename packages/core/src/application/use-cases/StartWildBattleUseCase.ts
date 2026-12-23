@@ -1,3 +1,4 @@
+import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { feederWithinRange, safariFeederNature } from '../../domain/pokeblock/Pokeblock';
@@ -66,6 +67,8 @@ export class StartWildBattleUseCase {
       canEscape: options.canEscape ?? true,
       ...(options.facility ? { facility: true } : {}),
       playerTrainerId: player.data.trainerId,
+      playerName: player.data.name,
+      gimmicks: playerGimmicks(player, config),
       ...(safari ? { safari } : {}),
       ...(options.roamer ? { roamer: true } : {}),
     });

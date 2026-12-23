@@ -1,3 +1,5 @@
+import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
+import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -71,11 +73,13 @@ export class StartTrainerBattleUseCase {
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       canEscape: false,
       playerTrainerId: player.data.trainerId,
+      playerName: player.data.name,
+      gimmicks: playerGimmicks(player, await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)),
       // BattleScript_FaintedMonTryChoose: en los combates del Frente (BATTLE_TYPE_FRONTIER) no se pregunta si cambiar.
       shiftStyle: this.session.battleStyle === 'shift' && !this.session.pendingTrainerBattle?.frontier,
       ...(this.session.pendingTrainerBattle?.facility ? { facility: true } : {}),
       ...(this.session.pendingTrainerBattle?.palace ? { palace: this.session.pendingTrainerBattle.palace } : {}),
-      ...(this.session.pendingTrainerBattle?.arena ? { arena: true, playerName: player.data.name } : {}),
+      ...(this.session.pendingTrainerBattle?.arena ? { arena: true } : {}),
     });
     const state = transition.state;
     this.session.battle = state;
@@ -120,6 +124,8 @@ export class StartTrainerBattleUseCase {
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       canEscape: false,
       playerTrainerId: player.data.trainerId,
+      playerName: player.data.name,
+      gimmicks: playerGimmicks(player, await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)),
     });
     const state = transition.state;
     this.session.battle = state;

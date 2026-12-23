@@ -1,4 +1,5 @@
 import type { BattlerRef } from '../../../battle/BattleTypes';
+import type { FormChangeAnim } from '../../../events/DomainEvent';
 import type { Move } from '../../../pokemon/Move';
 import { formChangeTarget, hasFormChangeMethod, withForm, type FormChangeContext } from '../../../pokemon/FormChanges';
 import type { BattleCatalog } from './BattleCatalog';
@@ -36,7 +37,7 @@ export class BattleForms {
    * TryBattleFormChange: con el primer método que cambia la forma, la nueva forma (misma naturaleza, IV, EV; la habilidad
    * de su hueco). No cambia si está transformado. Guarda la especie de antes (changedSpecies) para volver al acabar.
    */
-  tryChange(draft: BattleDraft, ref: BattlerRef, methods: readonly string[], extra: Partial<FormChangeContext> = {}): boolean {
+  tryChange(draft: BattleDraft, ref: BattlerRef, methods: readonly string[], extra: Partial<FormChangeContext> = {}, anim?: FormChangeAnim): boolean {
     const mon = draft.pokemon(ref);
     if (!mon || mon.currentHp <= 0) return false;
     if (draft.num(ref, 'transformed') > 0 || draft.vol(ref, 'transformedInto') !== undefined) return false;
@@ -52,7 +53,10 @@ export class BattleForms {
       const changed = draft.updatePokemon(ref.side, mon.uid, withForm(mon, species, target));
       // La habilidad de la forma nueva (no la guardada en `ability` del combatiente).
       draft.setVol(ref, 'ability', undefined);
-      draft.emit({ type: 'battle.form_changed', battleId: draft.id, at: ref, pokemon: changed });
+      // RecalcBattlerStats: estadísticas y tipos de la forma nueva (Truco Fuerza, Cambiavelocidad o Anegar dejan de contar).
+      for (const key of ['stat:attack', 'stat:defense', 'stat:speed', 'stat:spAttack', 'stat:spDefense', 'types']) draft.setVol(ref, key, undefined);
+      // Los textos los pone cada guion (BattleScript_*), no la escena.
+      draft.emit({ type: 'battle.form_changed', battleId: draft.id, at: ref, pokemon: changed, silent: true, ...(anim ? { anim } : {}) });
       return true;
     }
     return false;

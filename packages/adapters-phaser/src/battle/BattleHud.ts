@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { text as tr, type MajorStatusKind } from '@pokejs/core';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { rightAligned } from '../gba/MoneyText';
+import { GIMMICK_IMAGES } from './GimmickTrigger';
 
 /** Datos de battle_interface.json (los extrae el data-pipeline). */
 export interface BattleInterfaceData {
@@ -22,6 +23,9 @@ export const BATTLE_IMAGES = [
   'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'exp_empty', 'exp_full',
   'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
   'substitute_front', 'substitute_back', 'ability_pop_up', 'ball_status_bar',
+  ...GIMMICK_IMAGES,
+  'indicator_mega', 'indicator_alpha', 'indicator_omega', 'indicator_dynamax',
+  ...['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy', 'stellar'].map((t) => `indicator_tera_${t}`),
 ] as const;
 
 const HP_WIDTH = 48;
@@ -36,6 +40,8 @@ export interface HudData {
   readonly status: MajorStatusKind;
   /** Progreso de experiencia hacia el siguiente nivel (0-1); solo para el jugador. */
   readonly expRatio?: number;
+  /** Indicador junto al nivel (GetIndicatorSpriteSrc): mega, alpha, omega, dynamax o tera_<tipo>. */
+  readonly indicator?: string | null;
 }
 
 /**
@@ -178,6 +184,7 @@ export class BattleHud {
       this.gender = new GbaText(this.scene, this.name.x + this.name.width, 3, symbol, { font: 'small', colors: data.gender === 'male' ? TEXT_COLORS.blue : TEXT_COLORS.red });
       this.container.add(this.gender);
     }
+    if (data.indicator !== undefined) this.setIndicator(data.indicator);
     this.setLevel(data.level);
     this.hp = data.hp;
     this.maxHp = Math.max(1, data.maxHp);
@@ -205,9 +212,31 @@ export class BattleHud {
     }
   }
 
+  private indicator: Phaser.GameObjects.Image | null = null;
+  private shownLevel = 1;
+
+  /** Centro del recuadro en pantalla (gHealthboxSpriteIds). */
+  get center(): { x: number; y: number } {
+    return { x: this.container.x + 32, y: this.homeY + 16 };
+  }
+
+  /** CreateIndicatorSprite: el símbolo de la mecánica activa ocupa el sitio de "Nv" (sIndicatorPositions). */
+  setIndicator(id: string | null): void {
+    this.indicator?.destroy();
+    this.indicator = null;
+    if (id && this.scene.textures.exists(`battle:indicator_${id}`)) {
+      this.indicator = this.scene.add.image(0, 7, `battle:indicator_${id}`);
+      this.container.add(this.indicator);
+    }
+    this.setLevel(this.shownLevel);
+  }
+
   setLevel(level: number): void {
+    this.shownLevel = level;
+    // UpdateIndicatorLevelData: se aparta según las cifras del nivel, que entonces va sin "Nv".
+    this.indicator?.setX((this.isPlayer ? 81 : 72) + (level >= 100 ? -4 : level < 10 ? 5 : 0));
     // UpdateLvlInHealthbox: "{LV_2}nivel" alineado a la derecha del sprite derecho (32 jugador, 24 rival).
-    this.level.setText(`{LV_2}${level}`);
+    this.level.setText(this.indicator ? String(level) : `{LV_2}${level}`);
     this.level.setX((this.isPlayer ? 96 : 88) - this.level.width);
   }
 

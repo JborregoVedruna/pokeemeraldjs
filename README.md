@@ -1154,8 +1154,11 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 1 (cambios de forma en combate):** las tablas FORM_CHANGE_BATTLE_* y sus habilidades (Modo Daruma, Banco,
   Agrupamiento, Escudo Limitado, Cambio Táctico, Disfraz, Cara de Hielo, Tragamisil, Mutapetito, Cambio Heroico,
   Teracambio, Vínculo), Zacian y Zamazenta coronados y Canto Arcaico.
-- **Falta** (apuntado en CLAUDE.md): Megaevolución, movimientos Z, Dinamax, Teracristalización, Ultraexplosión,
-  fusiones y los cambios de forma fuera del combate (tandas 2–6).
+- **Tanda 2 (Megaevolución y regresión primigenia):** el botón en el menú de movimientos (START), la piedra y el Mega
+  Aro, el orden del turno recalculado, los textos, la IA, el indicador junto al nivel y la vuelta al acabar; Groudon y
+  Kyogre primigenios y los climas primigenios (también el de Mega-Rayquaza). Partida `24-mega`.
+- **Falta** (apuntado en CLAUDE.md): movimientos Z, Dinamax, Teracristalización, Ultraexplosión,
+  fusiones y los cambios de forma fuera del combate (tandas 3–6).
 
 ## Frente Batalla (FASE 23) — hecha
 

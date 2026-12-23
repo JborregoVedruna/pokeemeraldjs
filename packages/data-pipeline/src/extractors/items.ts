@@ -52,6 +52,8 @@ const EFFECTS: Readonly<Record<string, { effect: ItemEffect; usage: ItemUsageCon
 const BREEDING_HOLD_EFFECTS = new Set(['HOLD_EFFECT_PREVENT_EVOLVE', 'HOLD_EFFECT_DESTINY_KNOT', 'HOLD_EFFECT_POWER_ITEM', 'HOLD_EFFECT_MIRROR_HERB', 'HOLD_EFFECT_LIGHT_BALL']);
 /** Objetos que la crianza mira por su nombre (ITEM_OVAL_CHARM: más probabilidad de huevo). */
 const BREEDING_ITEMS = new Set(['ITEM_OVAL_CHARM']);
+/** Objetos clave de las mecánicas de combate (Megaevolución, movimientos Z, Dinamax, Teracristalización). */
+const GIMMICK_ITEMS = new Set(['ITEM_MEGA_RING', 'ITEM_Z_POWER_RING', 'ITEM_DYNAMAX_BAND', 'ITEM_TERA_ORB']);
 /**
  * holdEffectParam y secondaryId del objeto al llevarlo: el número (porcentaje, fracción…), el tipo (TYPE_*: los
  * objetos que potencian un tipo y las bayas que lo resisten) y el sabor (FLAVOR_*: las bayas que confunden).
@@ -240,7 +242,7 @@ export const itemsExtractor: Extractor = {
       const battleHold = holdEffect !== '' && !isNoneConstant(holdEffect);
       const known = machine
         ? { effect: { kind: 'teach_move' as const, moveId: constToId(machine, 'MOVE_') }, usage: 'field' as const }
-        : (/_BERRY$/.test(key) ? EFFECTS[key] ?? medicineEffect(body, tables, (v) => source.number(v, localDefines)) : medicineEffect(body, tables, (v) => source.number(v, localDefines)) ?? EFFECTS[key]) ?? fieldEffect ?? (referenced.has(key) || breeding || /^ITEM_\w+_BERRY$/.test(key) || battleHold ? { effect: { kind: 'none' as const }, usage: 'none' as const } : undefined);
+        : (/_BERRY$/.test(key) ? EFFECTS[key] ?? medicineEffect(body, tables, (v) => source.number(v, localDefines)) : medicineEffect(body, tables, (v) => source.number(v, localDefines)) ?? EFFECTS[key]) ?? fieldEffect ?? (referenced.has(key) || breeding || GIMMICK_ITEMS.has(key) || /^ITEM_\w+_BERRY$/.test(key) || battleHold ? { effect: { kind: 'none' as const }, usage: 'none' as const } : undefined);
       if (!known) continue;
       const f = parseFields(body);
       const gift = naturalGift.get(key);

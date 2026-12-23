@@ -16,6 +16,18 @@ export interface MoveSlotView {
   readonly effectiveness?: string;
 }
 
+/** Lo que el menú de movimientos hace con START y el cursor (HandleInputChooseMove con las mecánicas). */
+export interface MoveMenuHooks {
+  /** START: enciende o apaga la mecánica; devuelve los movimientos que se ven ahora (o null si no cambia nada). */
+  readonly onStart: (index: number) => readonly MoveSlotView[] | null;
+  /** El cursor pasa a otro movimiento. */
+  readonly onCursor: (index: number) => void;
+  /** Vista del movimiento Z del marcado (MoveSelectionDisplayZMove), o null si se ven los cuatro. */
+  readonly special: (index: number) => { readonly name: string; readonly line: string; readonly type: string } | null;
+  /** B: true si solo apaga el movimiento Z y el menú sigue abierto. */
+  readonly onCancel: () => boolean;
+}
+
 /** GetCurrentPPToMaxPPState (battle_message.c): 0 amarillo, 1 naranja, 2 rojo, 3 normal. */
 export const ppState = (pp: number, max: number): number => {
   if (max === pp) return 3;
@@ -101,22 +113,42 @@ export class BattleWindows {
   }
 
   /** Movimientos (BG0_Y = 320): índice del elegido o -1 con B. */
-  chooseMove(moves: readonly MoveSlotView[], initial: number): Promise<number> {
+  chooseMove(moves: readonly MoveSlotView[], initial: number, hooks: MoveMenuHooks | null = null): Promise<number> {
     this.clearMenu();
     this.box.setTexture('battle:textbox_move');
     this.message.setVisible(false);
+    this.hooks = hooks;
+    this.index = Math.min(initial, moves.length - 1);
+    this.drawMoves(moves);
+    return new Promise((resolve) => {
+      this.pending = { kind: 'move', resolve, cancellable: true, count: moves.length };
+    });
+  }
+
+  private hooks: MoveMenuHooks | null = null;
+
+  /** Los cuatro nombres, el cursor y el detalle; con un movimiento Z a la vista, su nombre y su potencia o efecto. */
+  private drawMoves(moves: readonly MoveSlotView[]): void {
+    this.clearMenu();
     this.moves = moves;
+    const special = this.hooks?.special(this.index) ?? null;
+    if (special) {
+      const put = (row: number, value: string): void => {
+        this.objects.push(new GbaText(this.scene, 16, row * 8 + 1, value, { font: 'narrow', colors: this.colors('menu') }).setDepth(this.depth + 1));
+      };
+      put(15, special.name);
+      put(17, special.line);
+      this.cursorImg = this.scene.add.image(8, 15 * 8, 'battle:cursor').setOrigin(0).setDepth(this.depth + 2);
+      this.drawDetail({ name: special.name, pp: 1, maxPp: 1, type: special.type });
+      return;
+    }
     const spots = [[16, 15], [88, 15], [16, 17], [88, 17]] as const;
     spots.forEach(([x, row], i) => {
       const m = moves[i];
       this.objects.push(new GbaText(this.scene, x, row * 8 + 1, m ? m.name : '-', { font: 'narrow', colors: this.colors('menu') }).setDepth(this.depth + 1));
     });
-    this.index = Math.min(initial, moves.length - 1);
-    this.placeCursor();
+    this.placeCursor('move');
     this.drawDetail();
-    return new Promise((resolve) => {
-      this.pending = { kind: 'move', resolve, cancellable: true, count: moves.length };
-    });
   }
 
   /**
@@ -155,6 +187,23 @@ export class BattleWindows {
       }
       return true;
     }
+    if (p.kind === 'move' && this.hooks) {
+      if (button === 'start') {
+        const views = this.hooks.onStart(this.index);
+        if (views) {
+          this.sound();
+          this.drawMoves(views);
+        }
+        return true;
+      }
+      if (button === 'b' && this.hooks.onCancel()) {
+        this.sound();
+        this.drawMoves(this.moves);
+        return true;
+      }
+      // Con el movimiento Z a la vista no se mueve el cursor.
+      if (button !== 'a' && button !== 'b' && this.hooks.special(this.index)) return true;
+    }
     let next = this.index;
     if (button === 'left' && this.index & 1) next = this.index - 1;
     else if (button === 'right' && !(this.index & 1)) next = this.index + 1;
@@ -171,7 +220,10 @@ export class BattleWindows {
       this.index = next;
       this.sound();
       this.placeCursor();
-      if (p.kind === 'move') this.drawDetail();
+      if (p.kind === 'move') {
+        this.hooks?.onCursor(next);
+        this.drawDetail();
+      }
     }
     return true;
   }
@@ -205,9 +257,9 @@ export class BattleWindows {
     audio?.playSfx?.('select');
   }
 
-  private placeCursor(): void {
+  private placeCursor(kind?: 'move'): void {
     this.cursorImg?.destroy();
-    const p = this.pending?.kind ?? (this.box.texture.key === 'battle:textbox_move' ? 'move' : 'action');
+    const p = kind ?? this.pending?.kind ?? (this.box.texture.key === 'battle:textbox_move' ? 'move' : 'action');
     if (p === 'yesno') {
       this.cursorImg = this.scene.add.image(25 * 8, (9 + this.index * 2) * 8, 'battle:cursor').setOrigin(0).setDepth(this.depth + 3);
       return;
@@ -227,10 +279,10 @@ export class BattleWindows {
   }
 
   /** PP y TIPO del movimiento marcado. */
-  private drawDetail(): void {
+  private drawDetail(shown?: MoveSlotView): void {
     for (const o of this.detail) o.destroy();
     this.detail = [];
-    const m = this.moves[this.index];
+    const m = shown ?? this.moves[this.index];
     if (!m) return;
     const menu = this.colors('menu');
     const pp = this.data?.pp[ppState(m.pp, m.maxPp)] ?? menu;

@@ -17,6 +17,7 @@ import { BattleAi } from './BattleAi';
 import { STRUGGLE, STRUGGLE_SLOT, type BattleCatalog } from './BattleCatalog';
 import { BattleDraft, freshBattler, opponentOf, refKey } from './BattleDraft';
 import { MoveExecutor } from './MoveExecutor';
+import { usableGimmickIn } from './Gimmicks';
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
 import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
 import { arenaCategory, arenaMindDelta, arenaSkillDelta } from './ArenaStyle';
@@ -130,6 +131,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (setup.roamer) draft.setField('roamer', 1);
     if (setup.facility) draft.setField('facility', 1);
     if (setup.playerName) draft.setField('playerName', setup.playerName);
+    for (const kind of setup.gimmicks ?? []) draft.setField(`gimmickItem:${kind}`, 1);
     if (setup.safari) {
       // Zona Safari: safariCatchFactor = ratio de captura × 100 / 1275 y safariEscapeFactor = 3.
       const wild = this.catalog.species.get(opponentLeads[0]!.speciesId);
@@ -176,6 +178,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const mon = draft.pokemon(ref);
       if (!mon || mon.currentHp === 0) continue;
       if (this.moves.items.info(mon)?.effect === 'air_balloon') draft.message('STRINGID_AIRBALLOONFLOAT', this.moves.scr(draft, ref));
+      // TryPrimalReversion: justo antes de su habilidad.
+      this.moves.gimmicks.primalReversion(draft, ref);
       this.moves.abilities.onEntry(draft, ref);
     }
     for (const ref of ordered) this.moves.checkBerries(draft, ref);
@@ -233,6 +237,11 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (!validation.ok) return validation;
       playerActions.push(action);
     }
+    // La mecánica elegida tiene que poder usarse, y la misma no la pueden usar los dos a la vez.
+    const gimmicks = playerActions.flatMap((a) => (a.kind === 'fight' && a.gimmick ? [a] : []));
+    if (gimmicks.some((a) => usableGimmickIn(draftView, a.actor, this.catalog) !== a.gimmick) || new Set(gimmicks.map((a) => a.gimmick)).size !== gimmicks.length) {
+      return err(domainError('battle.illegal_action', 'Esa mecánica no se puede usar ahora'));
+    }
     // Los dos no pueden cambiar por el mismo Pokémon.
     const switches = playerActions.filter((a): a is Extract<BattleAction, { kind: 'switch' }> => a.kind === 'switch').map((a) => a.partyIndex);
     if (new Set(switches).size !== switches.length) return err(domainError('battle.illegal_action', 'Ese Pokémon ya va a salir'));
@@ -249,21 +258,56 @@ export class TurnBasedBattleEngine implements BattleEngine {
         ? this.random.nextInt(100) < draft.fieldNum('safariEscape') * 5 ? { kind: 'run', actor: ref } : { kind: 'safari_watch', actor: ref }
         : roamer && !isTrappedIn(state, ref, this.catalog) && !this.moves.abilities.trapsFoe(draft, ref)
           ? { kind: 'run', actor: ref }
-          : this.ai.chooseAction(draft, ref, this.legalActions(state, ref))));
+          : this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))));
     const partnerActions = partnered
-      ? draft.activeRefs('player').filter((r) => r.slot === 1 && (draft.pokemon(r)?.currentHp ?? 0) > 0).map((ref) => this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))
+      ? draft.activeRefs('player').filter((r) => r.slot === 1 && (draft.pokemon(r)?.currentHp ?? 0) > 0).map((ref) => this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref))))
       : [];
     // Palacio Batalla: cada uno usa lo que le pide su naturaleza (ChooseMoveAndTargetInBattlePalace).
     const palace = state.rules?.palace;
     const styled = (list: readonly BattleAction[]): BattleAction[] => (palace ? list.map((a) => (a.kind === 'fight' ? this.palaceSelect(draft, state, a, palace) : a)) : [...list]);
     const ordered = this.order(draft, [...styled(playerActions), ...styled(partnerActions), ...styled(opponentActions)]);
-    // Lo que va a hacer cada uno (Golpe Bajo, Persecución) y el aviso de Puño Certero antes de nada.
+    // Lo que va a hacer cada uno (Golpe Bajo, Persecución).
     for (const action of ordered) {
       if (action.kind !== 'fight') continue;
       const moveId = draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId;
       draft.planned.set(refKey(action.actor), { kind: 'fight', ...(moveId ? { moveId } : {}) });
+    }
+    return this.runActions(draft, ordered);
+  }
+
+  /** La IA de los entrenadores activa siempre la mecánica que puede (BattleAI_ChooseMoveIndex con USE_GIMMICK). */
+  private withGimmick(draft: BattleDraft, action: BattleAction): BattleAction {
+    if (draft.kind !== 'trainer' || action.kind !== 'fight') return action;
+    const kind = usableGimmickIn(draft, action.actor, this.catalog);
+    return kind ? { ...action, gimmick: kind } : action;
+  }
+
+  /**
+   * Antes del primer movimiento del turno, tras los cambios y los objetos (TryDoGimmicksBeforeMoves y
+   * TryDoMoveEffectsBeforeMoves): por Velocidad, las mecánicas elegidas (Megaevolución…); después se vuelve a mirar el
+   * orden (B_MEGA_EVO_TURN_ORDER, Gen 7+) y los que se preparan avisan (Puño Certero, Pico Cañón, Trampa Coraza).
+   */
+  private beforeMoves(draft: BattleDraft, queue: BattleAction[]): BattleAction[] {
+    const trickRoom = draft.fieldNum('trickRoom') > 0 ? -1 : 1;
+    const speed = (a: BattleAction): number => this.effectiveSpeed(draft, a.actor) * trickRoom;
+    const alive = (a: BattleAction): boolean => (draft.pokemon(a.actor)?.currentHp ?? 0) > 0;
+    let changed = false;
+    for (const action of [...queue].sort((a, b) => speed(b) - speed(a))) {
+      if (action.kind !== 'fight' || !action.gimmick || !alive(action)) continue;
+      this.activateGimmick(draft, action);
+      changed = true;
+    }
+    let next = queue.map((a) => {
+      if (a.kind !== 'fight' || !a.gimmick) return a;
+      const { gimmick: _done, ...rest } = a;
+      return rest;
+    });
+    if (changed) next = this.reorderFights(draft, next);
+    for (const action of [...next].sort((a, b) => speed(b) - speed(a))) {
+      if (action.kind !== 'fight' || !alive(action)) continue;
+      const moveId = draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId;
       const move = moveId ? this.catalog.moves.get(moveId) : undefined;
-      if (move?.effect.kind === 'focus_punch' && forcedMoveSlot(state, action.actor) === null) draft.message('STRINGID_PKMNTIGHTENINGFOCUS', this.moves.scr(draft, action.actor));
+      if (move?.effect.kind === 'focus_punch' && forcedMoveSlot(draft.toState(), action.actor) === null) draft.message('STRINGID_PKMNTIGHTENINGFOCUS', this.moves.scr(draft, action.actor));
       // Pico Cañón se calienta y Trampa Coraza se prepara antes de que nadie actúe.
       if (move?.effect.kind === 'beak_blast') {
         draft.setVol(action.actor, 'beakBlast', 1);
@@ -271,7 +315,33 @@ export class TurnBasedBattleEngine implements BattleEngine {
       }
       if (move?.effect.kind === 'shell_trap') draft.message('STRINGID_PREPARESHELLTRAP', this.moves.scr(draft, action.actor));
     }
-    return this.runActions(draft, ordered);
+    return next;
+  }
+
+  /** TryActivateGimmick (con Forcejeo, noValidMoves, no). */
+  private activateGimmick(draft: BattleDraft, action: BattleAction): void {
+    if (action.kind === 'fight' && action.gimmick && action.moveSlot !== STRUGGLE_SLOT) this.moves.gimmicks.activate(draft, action.actor, action.gimmick);
+  }
+
+  /** TryChangeTurnOrder: los que faltan por usar un movimiento, otra vez por prioridad y Velocidad (sin nuevas tiradas). */
+  private reorderFights(draft: BattleDraft, queue: BattleAction[]): BattleAction[] {
+    const trickRoom = draft.fieldNum('trickRoom') > 0 ? -1 : 1;
+    const key = (action: BattleAction) => {
+      const mon = draft.pokemon(action.actor);
+      const slot = action.kind === 'fight' ? mon?.moves[action.moveSlot] : undefined;
+      const move = slot ? this.catalog.moves.get(slot.moveId) : undefined;
+      const ability = this.moves.abilityOf(draft, action.actor);
+      const last = !!mon && (this.moves.items.movesLast(mon) || ability === 'stall' || (ability === 'mycelium_might' && move?.category === 'status'));
+      return {
+        priority: move ? this.moves.abilities.priorityOf(draft, action.actor, move) : 0,
+        quick: draft.quickClaw.has(refKey(action.actor)) ? 1 : last ? -1 : 0,
+        speed: this.effectiveSpeed(draft, action.actor),
+      };
+    };
+    const fights = queue.filter((a) => a.kind === 'fight').map((action) => ({ action, ...key(action) }));
+    fights.sort((a, b) => b.priority - a.priority || b.quick - a.quick || trickRoom * (b.speed - a.speed));
+    let i = 0;
+    return queue.map((a) => (a.kind === 'fight' ? fights[i++]!.action : a));
   }
 
   /**
@@ -279,9 +349,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
    * Relevo…), se para en la fase awaiting_switch con las que faltan.
    */
   private runActions(draft: BattleDraft, actions: readonly BattleAction[]): Result<BattleTransition> {
-    const queue = [...actions];
+    let queue = [...actions];
     while (queue.length > 0) {
       if (draft.phase === 'finished') break;
+      if (queue[0]!.kind === 'fight' && draft.fieldNum('beforeMovesTurn') !== draft.turn) {
+        draft.setField('beforeMovesTurn', draft.turn);
+        queue = this.beforeMoves(draft, queue);
+      }
       const action = queue.shift()!;
       const actor = draft.pokemon(action.actor);
       if (!actor || actor.currentHp === 0) continue;
@@ -685,6 +759,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const moveId = draft.pokemon(other.actor)?.moves[other.moveSlot]?.moveId;
       if (!moveId || this.catalog.moves.get(moveId)?.effect.kind !== 'pursuit' || (draft.pokemon(other.actor)?.currentHp ?? 0) === 0) continue;
       draft.setVol(leaving, 'switchingOut', 1);
+      // Con Persecución, quien la usa activa su mecánica ahora.
+      this.activateGimmick(draft, other);
       this.moves.execute(draft, other.actor, other.moveSlot, leaving);
       draft.setVol(leaving, 'switchingOut', undefined);
     }
@@ -1277,6 +1353,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       revertForm(draft, this.catalog, ref.side, mon.uid, 'faint');
       if (ref.side === 'opponent') this.awardExperience(draft, mon);
     }
+    this.moves.abilities.clearPrimalWeather(draft);
     if (draft.ableCount('player') === 0) return this.finish(draft, { kind: 'lose' });
     if (draft.ableCount('opponent') === 0) return this.finish(draft, { kind: 'win' });
   }
@@ -1382,6 +1459,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     this.moves.entryHazards(draft, ref);
     // ABILITYEFFECT_SWITCH_IN_FORM_CHANGE (Agrupamiento, Escudo Limitado) y Teracambio.
     this.moves.forms.onSwitchIn(draft, ref);
+    this.moves.abilities.clearPrimalWeather(draft);
     this.switchInEffects(draft, [ref]);
     // Al salir con pocos PS o con un estado, sus bayas actúan en seguida.
     this.moves.checkBerries(draft, ref);

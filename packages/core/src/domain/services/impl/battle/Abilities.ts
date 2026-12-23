@@ -59,6 +59,17 @@ const ABSORB: Readonly<Record<string, { type: PokemonType; heal?: boolean; stat?
   storm_drain: { type: 'water', stat: 'spAttack' }, sap_sipper: { type: 'grass', stat: 'attack' }, well_baked_body: { type: 'fire', stat: 'defense', amount: 2 },
 };
 
+/** Climas primigenios (B_WEATHER_PRIMAL_ANY): el texto cuando otro clima intenta cambiarlos. */
+export const PRIMAL_WEATHER_BLOCK: Readonly<Record<string, string>> = {
+  harsh_sun: 'STRINGID_EXTREMELYHARSHSUNLIGHTWASNOTLESSENED', heavy_rain: 'STRINGID_NORELIEFROMHEAVYRAIN', strong_winds: 'STRINGID_MYSTERIOUSAIRCURRENTBLOWSON',
+};
+/** La habilidad que mantiene cada uno y el texto al acabarse. */
+const PRIMAL_WEATHER: Readonly<Record<string, { readonly ability: string; readonly end: string }>> = {
+  harsh_sun: { ability: 'desolate_land', end: 'STRINGID_EXTREMESUNLIGHTFADED' },
+  heavy_rain: { ability: 'primordial_sea', end: 'STRINGID_HEAVYRAINLIFTED' },
+  strong_winds: { ability: 'delta_stream', end: 'STRINGID_STRONGWINDSDISSIPATED' },
+};
+
 /** Velocidad ×2 con un clima o campo. */
 const WEATHER_SPEED: Readonly<Record<string, readonly string[]>> = {
   swift_swim: ['rain', 'heavy_rain'], chlorophyll: ['sun', 'harsh_sun'], sand_rush: ['sandstorm'], slush_rush: ['hail', 'snow'],
@@ -129,9 +140,31 @@ export class Abilities {
     if (draft.weather.weather === weather) return;
     const rocks: Readonly<Record<string, string>> = { rain: 'damp_rock', sun: 'heat_rock', sandstorm: 'smooth_rock', hail: 'icy_rock', snow: 'icy_rock' };
     this.popup(draft, ref);
+    // Contra el clima primigenio, los demás no pueden (BattleScript_BlockedByPrimalWeather).
+    const blocked = PRIMAL_WEATHER_BLOCK[draft.weather.weather];
+    if (blocked) return draft.message(blocked, {});
     draft.weather = { weather, turnsLeft: this.exec.items.info(draft.pokemon(ref))?.effect === rocks[weather] ? 8 : 5 };
     draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
     draft.message(text, this.exec.scr(draft, ref));
+    applyWeatherForms(draft, this.catalog);
+  }
+
+  /** Tierra del Ocaso, Mar del Albor y Ráfaga Delta: sin límite de turnos, mientras su dueño siga en el campo. */
+  private setPrimalWeather(draft: BattleDraft, ref: BattlerRef, weather: Weather): void {
+    if (draft.weather.weather === weather) return;
+    this.popup(draft, ref);
+    draft.weather = { weather, turnsLeft: null };
+    draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
+    applyWeatherForms(draft, this.catalog);
+  }
+
+  /** BS_TryToClearPrimalWeather: sin nadie en pie con su habilidad, el clima primigenio se acaba. */
+  clearPrimalWeather(draft: BattleDraft): void {
+    const primal = PRIMAL_WEATHER[draft.weather.weather];
+    if (!primal || draft.activeRefs().some((r) => this.alive(draft, r) && this.exec.abilityOf(draft, r) === primal.ability)) return;
+    draft.weather = { weather: 'none', turnsLeft: null };
+    draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: 'none', silent: true });
+    draft.message(primal.end, {});
     applyWeatherForms(draft, this.catalog);
   }
 
@@ -177,6 +210,12 @@ export class Abilities {
         return this.setWeather(draft, ref, 'sandstorm', 'STRINGID_PKMNSXWHIPPEDUPSANDSTORM');
       case 'snow_warning':
         return this.setWeather(draft, ref, 'snow', 'STRINGID_SNOWWARNINGSNOW');
+      case 'desolate_land':
+        return this.setPrimalWeather(draft, ref, 'harsh_sun');
+      case 'primordial_sea':
+        return this.setPrimalWeather(draft, ref, 'heavy_rain');
+      case 'delta_stream':
+        return this.setPrimalWeather(draft, ref, 'strong_winds');
       case 'electric_surge':
       case 'hadron_engine':
         return this.setTerrain(draft, ref, 'electric');
@@ -417,6 +456,7 @@ export class Abilities {
 
   /** Al cambiar el clima o el campo: Paleosíntesis/Carga Cuark se activan o se apagan. */
   onFieldChange(draft: BattleDraft): void {
+    this.clearPrimalWeather(draft);
     for (const ref of draft.activeRefs()) {
       const ability = this.exec.abilityOf(draft, ref);
       if (ability !== 'protosynthesis' && ability !== 'quark_drive') continue;

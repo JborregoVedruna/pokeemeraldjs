@@ -23,6 +23,14 @@ interface MoveAnim {
   readonly shake: boolean;
 }
 
+/** Animaciones generales que usa el motor: el Pokécubo de la Zona Safari y las mecánicas de forma. */
+const GENERAL_ANIMS: readonly (readonly [string, string])[] = [
+  ['pokeblock_throw', 'gBattleAnimGeneral_PokeblockThrow'],
+  ['mega', 'gBattleAnimGeneral_MegaEvolution'],
+  ['primal_alpha', 'General_PrimalReversion_Alpha'],
+  ['primal_omega', 'General_PrimalReversion_Omega'],
+  ['ultra_burst', 'gBattleAnimGeneral_UltraBurst'],
+];
 const MAX_SPRITES = 3;
 const MAX_SOUNDS = 4;
 
@@ -137,7 +145,7 @@ export const battleAnimsExtractor: Extractor = {
     }
     // Animaciones generales que usa el motor (B_ANIM_*): lanzar un Pokécubo en la Zona Safari.
     const general: Record<string, MoveAnim> = {};
-    for (const [id, label] of [['pokeblock_throw', 'gBattleAnimGeneral_PokeblockThrow']] as const) {
+    for (const [id, label] of GENERAL_ANIMS) {
       const anim = { sprites: [] as AnimSprite[], sounds: [] as string[], lunge: false, shake: false };
       collect(label, anim, 0, new Set());
       general[id] = anim;

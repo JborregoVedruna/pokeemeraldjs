@@ -1073,6 +1073,29 @@ export const gameConfigExtractor: Extractor = {
           groups: { '2': ['berry_blender.BLENDER_DUDE', 'berry_blender.BLENDER_LASSIE'], '3': ['berry_blender.BLENDER_MISS', 'berry_blender.BLENDER_LADDIE', 'berry_blender.BLENDER_LASSIE'] },
         },
       },
+      // Lo que pide cada mecánica al jugador: el objeto de CheckBagHasItem en su función Can… y los flags de battle.h.
+      gimmicks: (() => {
+        const itemIn = (file: string, fn: string): string => {
+          const text = source.read(file);
+          const at = text.indexOf(`bool32 ${fn}(enum BattlerId battler)\n`) >= 0 ? text.indexOf(`bool32 ${fn}(enum BattlerId battler)\n`) : text.search(new RegExp(`bool32 ${fn}\\([^)]*\\)\\s*\\{`));
+          const item = /CheckBagHasItem\(ITEM_(\w+)/.exec(text.slice(Math.max(0, at)))?.[1];
+          if (!item) throw new Error(`Sin objeto clave en ${fn}`);
+          return item.toLowerCase();
+        };
+        const config = source.read('include/config/battle.h');
+        const flag = (name: string): string | null => {
+          const v = new RegExp(`#define\\s+${name}\\s+(\\w+)`).exec(config)?.[1] ?? '0';
+          return v === '0' ? null : v;
+        };
+        const alwaysCharged = /#define\s+B_TERA_ORB_ALWAYS_CHARGED\s+TRUE/.test(config);
+        return {
+          mega: { item: itemIn('src/battle_util.c', 'CanMegaEvolve') },
+          ultra_burst: { item: itemIn('src/battle_util.c', 'CanUltraBurst') },
+          z_move: { item: itemIn('src/battle_z_move.c', 'CanUseZMove') },
+          dynamax: { item: itemIn('src/battle_dynamax.c', 'CanDynamax'), flag: flag('B_FLAG_DYNAMAX_BATTLE') },
+          tera: { item: itemIn('src/battle_terastal.c', 'CanTerastallize'), ...(alwaysCharged ? {} : { flag: flag('B_FLAG_TERA_ORB_CHARGED'), spend: true, noCostFlag: flag('B_FLAG_TERA_ORB_NO_COST') }) },
+        };
+      })(),
       safari: {
         flag: 'FLAG_SYS_SAFARI_MODE',
         balls: 30,

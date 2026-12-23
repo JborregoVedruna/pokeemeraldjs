@@ -8201,6 +8201,45 @@
     "reusable": true
   },
   {
+    "id": "mega_ring",
+    "name": "Mega Ring",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Enables Pokémon with Mega Stones to Mega Evolve.",
+    "icon": "items/mega_ring.png",
+    "reusable": true
+  },
+  {
+    "id": "z_power_ring",
+    "name": "Z-Power Ring",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "A ring that enables Pokémon to use Z-Power.",
+    "icon": "items/z_power_ring.png",
+    "reusable": true
+  },
+  {
+    "id": "dynamax_band",
+    "name": "Dynamax Band",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "Allows Pokémon to Dynamax when at a Power Spot.",
+    "icon": "items/dynamax_band.png",
+    "reusable": true
+  },
+  {
     "id": "mach_bike",
     "name": "Mach Bike",
     "pocket": "key_items",
@@ -8754,6 +8793,19 @@
     },
     "description": "A peculiar scroll that makes certain Pokémon evolve.",
     "icon": "items/scroll_of_waters.png",
+    "reusable": true
+  },
+  {
+    "id": "tera_orb",
+    "name": "Tera Orb",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "none",
+    "effect": {
+      "kind": "none"
+    },
+    "description": "When charged, it can cause Pokémon to Terastallize.",
+    "icon": "items/tera_orb.png",
     "reusable": true
   },
   {

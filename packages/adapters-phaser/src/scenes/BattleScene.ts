@@ -12,19 +12,22 @@ import {
   isTrappedIn,
   moveBlockReason,
   maxPp,
+  usableGimmick,
   type BattleAction,
   type BattleCatalog,
   type BattlerRef,
   type BattleState,
   type BattleViewContext,
   type DomainEvent,
+  type FormChangeAnim,
   type IGameCommandBus,
   type PokemonData,
   type SideId,
 } from '@pokejs/core';
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
-import { BattleWindows, type MoveSlotView } from '../battle/BattleWindows';
+import { BattleWindows, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
+import { GimmickTrigger } from '../battle/GimmickTrigger';
 import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment';
 import { MENU_BLOCKING_KEY, choosePokeblock, openMenu } from './MenuScene';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
@@ -512,9 +515,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.hud(event.target)?.setStatus('none');
         return;
       case 'battle.weather_changed':
-        return this.say(WEATHER_TEXT[event.weather]);
+        return event.silent ? undefined : this.say(WEATHER_TEXT[event.weather]);
       case 'battle.form_changed':
-        return this.changeForm(event.at, event.pokemon, event.silent === true);
+        return this.changeForm(event.at, event.pokemon, event.silent === true, event.anim);
       case 'battle.ally_switched':
         return this.swapAllies(event.side);
       case 'battle.ability_popup':
@@ -655,7 +658,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         if (choice < 0) return canGoBack ? 'back' : null;
         this.actionCursor.set(ref.slot, choice);
         let action: BattleAction | null = null;
-        if (choice === 0) action = await this.chooseMove(ref);
+        if (choice === 0) action = await this.chooseMove(ref, chosen);
         else if (choice === 1) action = await this.chooseItem(ref);
         else if (choice === 2) action = await this.chooseSwitch(ref, chosen);
         else if (choice === 3) {
@@ -719,7 +722,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   /** HandleInputChooseMove: los cuatro movimientos con su PP, su tipo y la eficacia contra el objetivo. */
-  private async chooseMove(ref: BattlerRef): Promise<BattleAction | null> {
+  private async chooseMove(ref: BattlerRef, chosen: readonly BattleAction[] = []): Promise<BattleAction | null> {
     const state = this.state;
     const mon = state ? this.activeOf(state, ref) : null;
     if (!state || !mon || !this.windows) return null;
@@ -741,22 +744,42 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const max = move ? maxPp(move, slot.ppUps ?? 0) : slot.pp;
       return { name: move?.name ?? String(slot.moveId), pp: slot.pp, maxPp: max, type: move ? TYPE_LABEL[move.type] : '', effectiveness: this.effectivenessAgainst(slot.moveId, defaultTarget) };
     });
-    for (;;) {
-      const current = Math.min(this.moveCursor.get(ref.slot) ?? 0, views.length - 1);
-      const index = await this.windows.chooseMove(views, current);
-      if (index < 0) return null;
-      this.moveCursor.set(ref.slot, index);
-      // Sin PP, anulado, con Mofa, con Tormento o bloqueado por un objeto de elección.
-      const reason = blocked(index);
-      if (reason) {
-        const item = mon.heldItemId ? (this.catalog?.items.get(mon.heldItemId)?.name ?? '') : '';
-        const moveName = this.catalog?.moves.get((reason === 'STRINGID_ITEMALLOWSONLYYMOVE' ? locked : mon.moves[index]?.moveId) ?? '')?.name ?? '';
-        await this.say(battleMessage(reason, { atk: this.nameOfMon(mon), atkSide: 'player', move: moveName, item }, state.kind));
-        continue;
+    // La mecánica que puede usar (si el compañero no ha elegido ya la misma este turno): su botón y START.
+    const usable = this.catalog ? usableGimmick(state, ref, this.catalog) : null;
+    const gimmick = usable && !chosen.some((a) => a.kind === 'fight' && a.gimmick === usable) ? usable : null;
+    let selected = false;
+    const hud = this.huds.get(keyOf(ref));
+    const trigger = gimmick && hud ? new GimmickTrigger(this, gimmick, hud.center, state.format === 'double' ? 4 : 10, DEPTH.ui - 6) : null;
+    const hooks: MoveMenuHooks | null = gimmick ? {
+      onStart: () => {
+        selected = !selected;
+        trigger?.setOn(selected);
+        return views;
+      },
+      onCursor: () => {},
+      special: () => null,
+      onCancel: () => false,
+    } : null;
+    try {
+      for (;;) {
+        const current = Math.min(this.moveCursor.get(ref.slot) ?? 0, views.length - 1);
+        const index = await this.windows.chooseMove(views, current, hooks);
+        if (index < 0) return null;
+        this.moveCursor.set(ref.slot, index);
+        // Sin PP, anulado, con Mofa, con Tormento o bloqueado por un objeto de elección.
+        const reason = blocked(index);
+        if (reason) {
+          const item = mon.heldItemId ? (this.catalog?.items.get(mon.heldItemId)?.name ?? '') : '';
+          const moveName = this.catalog?.moves.get((reason === 'STRINGID_ITEMALLOWSONLYYMOVE' ? locked : mon.moves[index]?.moveId) ?? '')?.name ?? '';
+          await this.say(battleMessage(reason, { atk: this.nameOfMon(mon), atkSide: 'player', move: moveName, item }, state.kind));
+          continue;
+        }
+        const target = state.format === 'double' ? await this.chooseTarget(ref, mon.moves[index]?.moveId ?? '', views, index) : defaultTarget;
+        if (!target) continue;
+        return { kind: 'fight', actor: ref, moveSlot: index, target, ...(gimmick && selected ? { gimmick } : {}) };
       }
-      const target = state.format === 'double' ? await this.chooseTarget(ref, mon.moves[index]?.moveId ?? '', views, index) : defaultTarget;
-      if (!target) continue;
-      return { kind: 'fight', actor: ref, moveSlot: index, target };
+    } finally {
+      trigger?.destroy();
     }
   }
 
@@ -1029,7 +1052,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   /** Cambio de forma en combate (Predicción…): carga la hoja de la forma nueva y la pone. */
-  private async changeForm(ref: BattlerRef, mon: PokemonData, silent = false): Promise<void> {
+  private async changeForm(ref: BattlerRef, mon: PokemonData, silent = false, anim?: FormChangeAnim): Promise<void> {
     // Transformación (silent): cambia de aspecto pero conserva su nombre.
     const previous = this.onField.get(keyOf(ref));
     this.onField.set(keyOf(ref), silent && previous ? { ...mon, nickname: this.nameOfMon(previous) } : mon);
@@ -1042,9 +1065,38 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.load.start();
       });
     }
+    if (anim) await this.formChangeAnim(ref, mon, anim);
     if (this.textures.exists(key)) this.sprites.get(keyOf(ref))?.setTexture(key, 0);
+    if (anim) {
+      // SoundTask_PlayNormalCry y el fundido de vuelta desde el blanco.
+      void this.audio()?.playCry(String(mon.speciesId));
+      this.cameras.main.flash((16 * 1000) / 60, 255, 255, 255);
+    }
+    this.showHud(ref, this.onField.get(keyOf(ref)) ?? mon);
     // gText_PkmnTransformed (Transformación trae su propio texto).
     if (!silent) await this.say(tr('battle.transformed', { Pokemon: this.who(ref) }));
+  }
+
+  /** B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION y _ULTRA_BURST: sus sprites y sonidos hasta que la pantalla se pone blanca. */
+  private async formChangeAnim(ref: BattlerRef, mon: PokemonData, anim: FormChangeAnim): Promise<void> {
+    if (!getOptions().battleScene) return;
+    const data = this.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
+    const id = anim === 'primal' ? `primal_${this.indicatorOf(mon) ?? 'alpha'}` : anim;
+    const general = data?.general?.[id];
+    if (!data || !general) return;
+    await loadMoveAnimation(this, data, general);
+    const sprite = this.sprites.get(keyOf(ref)) ?? null;
+    await playMoveAnimation(general, {
+      scene: this, user: sprite, target: sprite, userSide: ref.side, contact: false, self: true,
+      playSound: (sound) => this.audio()?.playSound(sound), tween: (config) => this.tween(config), wait: (ms) => this.wait(ms), depth: 5,
+    });
+  }
+
+  /** GetIndicatorSpriteSrc: el símbolo que acompaña al nivel según la forma. */
+  private indicatorOf(mon: PokemonData): string | null {
+    const species = this.catalog?.species.get(mon.speciesId);
+    if (species?.formKind === 'primal') return species.types.includes('ground') ? 'omega' : 'alpha';
+    return species?.formKind === 'mega' ? 'mega' : null;
   }
 
   /**
@@ -1187,6 +1239,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       maxHp: mon.stats.hp,
       status: mon.status.kind,
       ...(ref.side === 'player' ? { expRatio: this.expRatio(mon) } : {}),
+      indicator: this.indicatorOf(mon),
     });
     if (ref.side === 'player') hud?.showHpNumbers(this.hpNumbers);
   }

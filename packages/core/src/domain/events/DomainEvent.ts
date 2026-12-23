@@ -16,6 +16,9 @@ import type { EncounterMethod, MapId } from '../world/WorldMap';
  * cambios hacia fuera (Phaser los anima; la UI de Astro los refleja).
  * Todos son datos planos serializables.
  */
+/** Animación de un cambio de forma en combate. */
+export type FormChangeAnim = 'mega' | 'primal' | 'ultra_burst' | 'dynamax' | 'tera';
+
 export type DomainEvent = OverworldEvent | BattleEvent | GameEvent;
 export type DomainEventType = DomainEvent['type'];
 export type DomainEventOf<T extends DomainEventType> = Extract<DomainEvent, { type: T }>;
@@ -64,9 +67,9 @@ export type BattleEvent =
   | { readonly type: 'battle.stat_changed'; readonly battleId: BattleId; readonly target: BattlerRef; readonly stat: BattleStat; readonly delta: number; readonly newStage: number; /** Objeto que la ha subido (bayas, Seguro Debilidad…). */ readonly item?: string }
   | { readonly type: 'battle.status_applied'; readonly battleId: BattleId; readonly target: BattlerRef; readonly status: MajorStatusKind }
   | { readonly type: 'battle.status_cured'; readonly battleId: BattleId; readonly target: BattlerRef; readonly status: MajorStatusKind }
-  | { readonly type: 'battle.weather_changed'; readonly battleId: BattleId; readonly weather: Weather }
+  | { readonly type: 'battle.weather_changed'; readonly battleId: BattleId; readonly weather: Weather; /** Sin su texto (el motor pone otro). */ readonly silent?: boolean }
   /** Cambio de forma en combate (Predicción de Castform…): `pokemon` ya con la forma nueva. */
-  | { readonly type: 'battle.form_changed'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData; /** Sin el texto "¡X se transformó!" (Transformación lleva el suyo). */ readonly silent?: boolean }
+  | { readonly type: 'battle.form_changed'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData; /** Sin el texto "¡X se transformó!" (Transformación lleva el suyo). */ readonly silent?: boolean; /** Animación propia (B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION, _ULTRA_BURST…). */ readonly anim?: FormChangeAnim }
   /** Recuadro de la habilidad (B_ABILITY_POP_UP): "<pokemon>'s" y el nombre de la habilidad. */
   | { readonly type: 'battle.ability_popup'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: string; readonly ability: string }
   /** Cambio Banda: los dos del lado se cambian de sitio. */

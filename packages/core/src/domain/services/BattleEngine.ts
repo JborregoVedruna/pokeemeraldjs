@@ -1,7 +1,7 @@
 import type { PokemonUid } from '../pokemon/PokemonInstance';
 import type { MoveId } from '../pokemon/Move';
 import type { Result } from '../../shared/Result';
-import type { BattleAction, BattleFormat, BattleKind, BattleState } from '../battle/BattleTypes';
+import type { BattleAction, BattleFormat, BattleKind, BattleState, GimmickKind } from '../battle/BattleTypes';
 import type { WeatherState } from '../battle/Weather';
 import type { DomainEvent } from '../events/DomainEvent';
 import type { PokemonData } from '../pokemon/PokemonInstance';
@@ -31,7 +31,9 @@ export interface BattleSetup {
   readonly facility?: boolean;
   /** Arena Batalla (BATTLE_TYPE_ARENA): tres turnos por enfrentamiento y juicio. */
   readonly arena?: boolean;
-  /** El nombre del jugador (para los textos del árbitro). */
+  /** Mecánicas cuyo objeto clave lleva el jugador en la mochila (Mega Aro, Pulsera Z…: CheckBagHasItem). */
+  readonly gimmicks?: readonly GimmickKind[];
+  /** El nombre del jugador (para los textos del árbitro y de la Megaevolución). */
   readonly playerName?: string;
   /** Palacio Batalla (BATTLE_TYPE_PALACE): las naturalezas y sus estilos (gNaturesInfo). */
   readonly palace?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>>;

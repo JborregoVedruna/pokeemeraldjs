@@ -9,6 +9,8 @@ export interface BattleAnimData {
     readonly lunge: boolean;
     readonly shake: boolean;
   }>>;
+  /** Animaciones generales (B_ANIM_*): Megaevolución, regresión primigenia… */
+  readonly general?: BattleAnimData['moves'];
 }
 
 export const BATTLE_ANIMS_KEY = 'battle:anims';
@@ -32,8 +34,8 @@ export interface MoveAnimationTarget {
 }
 
 /** Carga los gráficos que usa una animación (una vez). */
-export const loadMoveAnimation = async (scene: Phaser.Scene, data: BattleAnimData, moveId: string): Promise<void> => {
-  const anim = data.moves[moveId];
+export const loadMoveAnimation = async (scene: Phaser.Scene, data: BattleAnimData, move: string | BattleAnimData['moves'][string]): Promise<void> => {
+  const anim = typeof move === 'string' ? data.moves[move] : move;
   if (!anim) return;
   let pending = 0;
   for (const s of anim.sprites) {
