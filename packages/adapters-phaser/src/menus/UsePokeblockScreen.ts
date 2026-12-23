@@ -1,55 +1,19 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { CONDITION_ORDER, EMPTY_CONDITION, text as tr, textPages, type Condition, type ConditionStat, type PokemonData } from '@pokejs/core';
 import { wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { runYesNo } from './GbaMenu';
+import { drawGraph, loadConditionIcons } from './conditionGraph';
+import { conditionGraphPoints, graphStep } from './conditionLogic';
 import { BLACK, ScreenFade, everyFrame, wait, waitOrPress } from './screenFx';
 import { FRAMES_PER_CHAR, getOptions } from './settings';
 import { MENU_DEPTH, destroyAll, monName, textureKey, type MenuContext } from './ui';
 
 const DIR = 'pokeblock';
-/** CONDITION_GRAPH_CENTER_X/Y (menu_specialized.h). */
-const CENTER_X = 155;
-const CENTER_Y = Math.floor((121 + 56) / 2) + 3;
-/** sConditionToLineLength (menu_specialized.c): de 4 a 35 píxeles según la condición (0–255). */
-const LINE_LENGTH: readonly number[] = (() => {
-  const runs: [number, number][] = [[4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 2], [10, 2], [11, 2], [12, 2], [13, 4], [14, 4], [15, 4], [16, 6], [17, 6], [18, 6], [19, 8], [20, 8], [21, 8], [22, 10], [23, 10], [24, 10], [25, 12], [26, 12], [27, 14], [28, 14], [29, 16], [30, 16], [31, 17], [32, 18], [33, 19], [34, 20], [35, 1]];
-  return runs.flatMap(([v, n]) => Array<number>(n).fill(v));
-})();
-/** GRAPH_COOL, BEAUTY, CUTE, SMART, TOUGH: el orden de los vértices. */
-const GRAPH_ORDER: readonly ConditionStat[] = ['cool', 'beauty', 'cute', 'smart', 'tough'];
-
-/**
- * ConditionGraph_CalcPositions: los cinco vértices del pentágono (carisma arriba y los demás a 51/256 de vuelta,
- * en el sentido de TOUGH → SMART → CUTE → BEAUTY), con los ajustes de un píxel del original.
- */
-export const conditionGraphPoints = (c: Condition): { x: number; y: number }[] => {
-  const length = (v: number): number => LINE_LENGTH[Math.max(0, Math.min(255, v))] ?? 4;
-  const values = [c.cool, c.tough, c.smart, c.cute, c.beauty];
-  const out: { x: number; y: number }[] = Array.from({ length: 5 }, () => ({ x: CENTER_X, y: CENTER_Y }));
-  out[0] = { x: CENTER_X, y: CENTER_Y - length(values[0] ?? 0) };
-  let sinIdx = 64;
-  let posIdx = 0;
-  for (let i = 1; i < 5; i++) {
-    sinIdx += 51;
-    if (--posIdx < 0) posIdx = 4;
-    if (posIdx === 2) sinIdx++;
-    const len = length(values[i] ?? 0);
-    const sin = (k: number): number => Math.trunc(Math.sin(((k & 0xff) / 256) * Math.PI * 2) * 256);
-    let x = CENTER_X + ((len * sin(64 + sinIdx)) >> 8);
-    const y = CENTER_Y - ((len * sin(sinIdx)) >> 8);
-    if (posIdx <= 2 && (len !== 32 || posIdx !== 2)) x++;
-    out[posIdx] = { x, y };
-  }
-  return out;
-};
-
 export interface UsePokeblockOptions {
   readonly party: () => readonly PokemonData[];
   readonly blockName: string;
-  /** Sin `feed`: solo se mira la condición (POKéNAV > CONDICIÓN). */
-  readonly view?: readonly PokemonData[];
   /** Darle el Pokécubo: null si no se lo come (brillo al máximo). */
   readonly feed?: (partyIndex: number) => { readonly before: Condition; readonly after: Condition; readonly enhancements: Readonly<Record<ConditionStat, number>>; readonly reaction: number } | null;
 }
@@ -64,13 +28,11 @@ export const runUsePokeblock = async (ctx: MenuContext, options: UsePokeblockOpt
   const files = ['use_graph.png', 'use_updown.png', 'feeding_bg.png', 'case.png'];
   await ctx.load(() => {
     for (const f of files) if (!scene.textures.exists(textureKey(`${DIR}/${f}`))) scene.load.image(textureKey(`${DIR}/${f}`), ctx.asset(`${DIR}/${f}`));
-    if (!scene.textures.exists('cond:pokeball')) scene.load.spritesheet('cond:pokeball', ctx.asset(`${DIR}/cond_pokeball.png`), { frameWidth: 16, frameHeight: 16 });
-    if (!scene.textures.exists('cond:cancel')) scene.load.image('cond:cancel', ctx.asset(`${DIR}/cond_cancel.png`));
-    if (!scene.textures.exists('cond:placeholder')) scene.load.image('cond:placeholder', ctx.asset(`${DIR}/cond_placeholder.png`));
+    loadConditionIcons(ctx);
     if (!scene.textures.exists('cond:updown')) scene.load.spritesheet('cond:updown', ctx.asset(`${DIR}/use_updown.png`), { frameWidth: 32, frameHeight: 16 });
   });
-  const party = (options.view ?? options.party()).filter((p) => !p.isEgg);
-  const all = options.view ?? options.party();
+  const party = options.party().filter((p) => !p.isEgg);
+  const all = options.party();
   const objects: { destroy(): void }[] = [];
   const add = <T extends { destroy(): void }>(o: T): T => {
     objects.push(o);
@@ -84,23 +46,16 @@ export const runUsePokeblock = async (ctx: MenuContext, options: UsePokeblockOpt
   const nature = add(new GbaText(scene, 2, 14 * 8 + 1, '', { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4));
   let pic: Phaser.GameObjects.Image | null = null;
   // Lista: una Poké Ball por Pokémon (x 226), huecos (x 230) y CANCEL (x 222), cada 20 píxeles.
-  const balls = all.map((_p, i) => add(scene.add.sprite(226, i * 20 + 8, 'cond:pokeball', 0).setScrollFactor(0).setDepth(depth + 2)));
-  for (let i = all.length; i < 6; i++) add(scene.add.image(230, i * 20 + 8, 'cond:placeholder').setScrollFactor(0).setDepth(depth + 2));
-  const cancel = add(scene.add.image(222, 6 * 20 + 8, 'cond:cancel').setScrollFactor(0).setDepth(depth + 2));
+  const balls = all.map((_p, i) => add(scene.add.sprite(226, i * 20 + 8, 'pokenav:cond_ball', 0).setScrollFactor(0).setDepth(depth + 2)));
+  for (let i = all.length; i < 6; i++) add(scene.add.image(230, i * 20 + 8, 'pokenav:cond_placeholder').setScrollFactor(0).setDepth(depth + 2));
+  const cancel = add(scene.add.image(222, 6 * 20 + 8, 'pokenav:cond_cancel_1').setScrollFactor(0).setDepth(depth + 2));
   const selections = party.length + 1;
   let selection = 0;
   const partyIndex = (sel: number): number => all.indexOf(party[sel]!);
 
-  const drawGraph = (c: Condition): void => {
-    graph.clear();
-    const pts = conditionGraphPoints(c);
-    const order = GRAPH_ORDER.map((_s, i) => pts[i]!);
-    graph.fillStyle(0x00ff00, 11 / 16);
-    graph.fillPoints(order.map((p) => new Phaser.Math.Vector2(p.x, p.y)), true);
-  };
   const show = async (): Promise<void> => {
-    balls.forEach((b, i) => b.setFrame(i === partyIndex(selection) && selection < party.length ? 1 : 0));
-    cancel.setAlpha(selection === party.length ? 1 : 0.6);
+    balls.forEach((b, i) => b.setFrame(i === partyIndex(selection) && selection < party.length ? 0 : 1));
+    cancel.setTexture(`pokenav:cond_cancel_${selection === party.length ? 0 : 1}`);
     pic?.destroy();
     pic = null;
     const mon = party[selection];
@@ -118,7 +73,7 @@ export const runUsePokeblock = async (ctx: MenuContext, options: UsePokeblockOpt
     }
     name.setText(`${monName(ctx.catalog, mon)}/${tr('gText_LevelSymbol')}${mon.level}`);
     nature.setText(`${tr('use_pokeblock.sText_NatureSlash')}${tr(`nature.${mon.nature}`)}`);
-    drawGraph({ ...EMPTY_CONDITION, ...mon.condition });
+    drawGraph(graph, conditionGraphPoints({ ...EMPTY_CONDITION, ...mon.condition }));
   };
 
   // Ventana de texto (WIN_TEXT 1,17 de 28×2 con DrawTextBorderOuter).
@@ -181,13 +136,12 @@ export const runUsePokeblock = async (ctx: MenuContext, options: UsePokeblockOpt
       toggle(true);
       (box as GbaWindow | null)?.setVisible(false);
       // ShowPokeblockResults: el gráfico pasa a la nueva condición y se dice qué mejoró.
-      drawGraph(result.before);
+      const [from, to] = [conditionGraphPoints(result.before), conditionGraphPoints(result.after)];
+      drawGraph(graph, from);
       await fade.to(BLACK, 0);
       await ctx.input.next(['a', 'b']);
-      const steps = 10;
-      for (let s = 1; s <= steps; s++) {
-        const mix = (k: keyof Condition): number => Math.round(result.before[k] + ((result.after[k] - result.before[k]) * s) / steps);
-        drawGraph({ cool: mix('cool'), beauty: mix('beauty'), cute: mix('cute'), smart: mix('smart'), tough: mix('tough'), sheen: result.after.sheen });
+      for (let step = 0; step < 10; step++) {
+        drawGraph(graph, graphStep(from, to, step));
         await wait(scene, 1);
       }
       // LoadAndCreateUpDownSprites: una flecha en cada condición que subió.

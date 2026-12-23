@@ -73,13 +73,6 @@ export const pokeblockExtractor: Extractor = {
       save('use_mon_frame.png', composeTilemap({ tiles: use('mon_frame.png'), map: use('mon_frame.bin'), palette: frameRam, mapWidth: 32, widthTiles: 30, heightTiles: 20, transparentZero: true }));
       save('use_condition.png', spriteRgba(use('condition.png')));
       save('use_updown.png', spriteRgba(use('updown.png')));
-      // Iconos de la lista (LoadConditionSelectionIcons): la Poké Ball de cada Pokémon (dos imágenes: normal y
-      // elegida), el hueco vacío y CANCEL, con cancel.pal (la línea 0 para las bolas y la 1 para CANCEL).
-      const cond = (n: string): string => join(root, 'graphics/pokenav/condition', n);
-      const cancelPal = loadPalette(cond('cancel.pal'));
-      save('cond_pokeball.png', spriteRgba(cond('pokeball.png'), cancelPal.slice(0, 16)));
-      save('cond_placeholder.png', spriteRgba(cond('pokeball_placeholder.png'), cancelPal.slice(0, 16)));
-      save('cond_cancel.png', spriteRgba(cond('cancel.png'), cancelPal.slice(16, 32)));
       // Escena de comer (pokeblock_feed.c): las casillas del entorno "edificio" con feeding_bg.bin y la paleta de
       // la Frontera Batalla en las líneas 2–4.
       const building = join(root, 'graphics/battle_environment/building/tiles.png');

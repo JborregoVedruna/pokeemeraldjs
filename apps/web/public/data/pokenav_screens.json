@@ -41,6 +41,275 @@
       "fill": 16187391
     }
   },
+  "condition": {
+    "text": {
+      "fg": 6447731,
+      "shadow": 16187391
+    },
+    "male": {
+      "fg": 4312575,
+      "shadow": 35773
+    },
+    "female": {
+      "fg": 16751764,
+      "shadow": 12409426
+    },
+    "list": {
+      "fg": 16777215,
+      "shadow": 6976379,
+      "fill": 6466790,
+      "male": {
+        "fg": 2744063,
+        "shadow": 23212
+      },
+      "female": {
+        "fg": 16753869,
+        "shadow": 9705504
+      }
+    },
+    "info": {
+      "fg": 16777215,
+      "shadow": 6976379,
+      "fill": 6466790
+    }
+  },
+  "ribbons": {
+    "list": {
+      "fg": 16777215,
+      "shadow": 6976379,
+      "fill": 16751722,
+      "male": {
+        "fg": 2744063,
+        "shadow": 23212
+      },
+      "female": {
+        "fg": 16753869,
+        "shadow": 9705504
+      }
+    },
+    "info": {
+      "fg": 16777215,
+      "shadow": 6976379,
+      "fill": 16751722
+    },
+    "name": {
+      "fg": 0,
+      "shadow": 13487565,
+      "fill": 16764382,
+      "male": {
+        "fg": 2744063,
+        "shadow": 23212
+      },
+      "female": {
+        "fg": 16753869,
+        "shadow": 9705504
+      }
+    },
+    "index": {
+      "fg": 0,
+      "shadow": 13487565,
+      "fill": 16764382
+    },
+    "description": {
+      "fg": 0,
+      "shadow": 13487565,
+      "fill": 16774869
+    },
+    "icons": [
+      {
+        "id": "champion",
+        "icon": 0,
+        "palette": 1,
+        "gift": false
+      },
+      {
+        "id": "cool_normal",
+        "icon": 1,
+        "palette": 1,
+        "gift": false
+      },
+      {
+        "id": "cool_super",
+        "icon": 2,
+        "palette": 1,
+        "gift": false
+      },
+      {
+        "id": "cool_hyper",
+        "icon": 3,
+        "palette": 1,
+        "gift": false
+      },
+      {
+        "id": "cool_master",
+        "icon": 4,
+        "palette": 1,
+        "gift": false
+      },
+      {
+        "id": "beauty_normal",
+        "icon": 1,
+        "palette": 2,
+        "gift": false
+      },
+      {
+        "id": "beauty_super",
+        "icon": 2,
+        "palette": 2,
+        "gift": false
+      },
+      {
+        "id": "beauty_hyper",
+        "icon": 3,
+        "palette": 2,
+        "gift": false
+      },
+      {
+        "id": "beauty_master",
+        "icon": 4,
+        "palette": 2,
+        "gift": false
+      },
+      {
+        "id": "cute_normal",
+        "icon": 1,
+        "palette": 3,
+        "gift": false
+      },
+      {
+        "id": "cute_super",
+        "icon": 2,
+        "palette": 3,
+        "gift": false
+      },
+      {
+        "id": "cute_hyper",
+        "icon": 3,
+        "palette": 3,
+        "gift": false
+      },
+      {
+        "id": "cute_master",
+        "icon": 4,
+        "palette": 3,
+        "gift": false
+      },
+      {
+        "id": "smart_normal",
+        "icon": 1,
+        "palette": 4,
+        "gift": false
+      },
+      {
+        "id": "smart_super",
+        "icon": 2,
+        "palette": 4,
+        "gift": false
+      },
+      {
+        "id": "smart_hyper",
+        "icon": 3,
+        "palette": 4,
+        "gift": false
+      },
+      {
+        "id": "smart_master",
+        "icon": 4,
+        "palette": 4,
+        "gift": false
+      },
+      {
+        "id": "tough_normal",
+        "icon": 1,
+        "palette": 5,
+        "gift": false
+      },
+      {
+        "id": "tough_super",
+        "icon": 2,
+        "palette": 5,
+        "gift": false
+      },
+      {
+        "id": "tough_hyper",
+        "icon": 3,
+        "palette": 5,
+        "gift": false
+      },
+      {
+        "id": "tough_master",
+        "icon": 4,
+        "palette": 5,
+        "gift": false
+      },
+      {
+        "id": "winning",
+        "icon": 5,
+        "palette": 1,
+        "gift": false
+      },
+      {
+        "id": "victory",
+        "icon": 6,
+        "palette": 1,
+        "gift": false
+      },
+      {
+        "id": "artist",
+        "icon": 7,
+        "palette": 2,
+        "gift": false
+      },
+      {
+        "id": "effort",
+        "icon": 8,
+        "palette": 3,
+        "gift": false
+      },
+      {
+        "id": "marine",
+        "icon": 9,
+        "palette": 2,
+        "gift": true
+      },
+      {
+        "id": "land",
+        "icon": 9,
+        "palette": 4,
+        "gift": true
+      },
+      {
+        "id": "sky",
+        "icon": 9,
+        "palette": 5,
+        "gift": true
+      },
+      {
+        "id": "country",
+        "icon": 10,
+        "palette": 4,
+        "gift": true
+      },
+      {
+        "id": "national",
+        "icon": 10,
+        "palette": 5,
+        "gift": true
+      },
+      {
+        "id": "earth",
+        "icon": 11,
+        "palette": 1,
+        "gift": true
+      },
+      {
+        "id": "world",
+        "icon": 11,
+        "palette": 2,
+        "gift": true
+      }
+    ]
+  },
   "cities": [
     {
       "section": "MAPSEC_LITTLEROOT_TOWN",

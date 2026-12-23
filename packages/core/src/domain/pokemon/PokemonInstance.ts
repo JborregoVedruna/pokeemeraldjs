@@ -48,6 +48,8 @@ export interface PokemonData {
   readonly pokerus?: { readonly strain: number; readonly daysLeft: number };
   /** Cintas (effort, las de concursos…). */
   readonly ribbons?: readonly string[];
+  /** Marcas puestas en el PC o en el POKéNAV (MON_DATA_MARKINGS): un bit por círculo, cuadrado, triángulo y corazón. */
+  readonly markings?: number;
   /** Condición de concursos (Carisma, Belleza, Dulzura, Ingenio, Dureza; 0-255) y brillo. */
   readonly condition?: { readonly cool: number; readonly beauty: number; readonly cute: number; readonly smart: number; readonly tough: number; readonly sheen: number };
   /** Es un huevo (MON_DATA_IS_EGG). Mientras lo es, `friendship` cuenta los ciclos que le faltan para eclosionar. */

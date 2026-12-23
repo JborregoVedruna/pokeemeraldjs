@@ -3,6 +3,7 @@ import { expForLevel, rawText, text as tr, type PokemonData } from '@pokejs/core
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
 import { animateFront, speciesAnimation } from '../battle/MonAnimation';
 import { GbaText, type TextColors } from '../gba/GbaText';
+import { loadMarkings, markingsTexture } from './markings';
 import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
 /** data/summary_screen.json (colores de sTextColors con las paletas de la pantalla). */
@@ -104,6 +105,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
   const regionMap = await ctx.app.queries.regionMap();
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/summary_screen.json'));
+    loadMarkings(ctx, 'summary');
     for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
     for (const p of PAGE_IMAGES) if (!scene.textures.exists(`summary:tabs_${p}`)) scene.load.image(`summary:tabs_${p}`, ctx.asset(`summary/tabs_${p}.png`));
     for (const p of ['exp_bar', 'a_button', 'effect_battle', 'effect_contest', 'five_moves']) if (!scene.textures.exists(`summary:${p}`)) scene.load.image(`summary:${p}`, ctx.asset(`summary/${p}.png`));
@@ -217,6 +219,8 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
       objects.push(sprite);
       if (cried !== index && !egg) animateFront(scene, sprite, id, flipped);
     }
+    // CreateMonMarkingsSprite: en (60, 26).
+    objects.push(scene.add.image(60, 26, markingsTexture('summary'), mon.markings ?? 0).setDepth(MENU_DEPTH + 1.5).setScrollFactor(0));
     put(8, 12 * 8 + 1, monName(catalog, mon), 1);
     // Mirando un movimiento, la ventana EFFECT tapa la especie, el nivel y la Poké Ball (PSS_LABEL_WINDOW_PORTRAIT_SPECIES).
     const detail = page >= 2 && selected !== null;

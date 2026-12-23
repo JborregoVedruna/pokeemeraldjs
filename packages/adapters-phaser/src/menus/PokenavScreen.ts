@@ -1,12 +1,11 @@
-import { text as tr } from '@pokejs/core';
-import type { ConditionStat, PlayerStateData, PokemonData } from '@pokejs/core';
-import { pickFromList } from './CursorList';
+import type { ConditionStat } from '@pokejs/core';
+import { runConditionSearch, runPartyCondition } from './pokenav/conditionPage';
 import { MENU_IMAGES, runMenu, type MenuStart } from './pokenav/mainMenu';
 import { runMatchCallPage } from './pokenav/matchCallPage';
 import { runRegionMap } from './pokenav/regionMapPage';
+import { runRibbons } from './pokenav/ribbonPages';
 import { PokenavShell, SHELL_IMAGES, type PokenavData } from './pokenav/shell';
-import { background, destroyAll, frame, lightText, monName, type MenuContext } from './ui';
-import { runUsePokeblock } from './UsePokeblockScreen';
+import type { MenuContext } from './ui';
 
 const DATA_KEY = 'pokenav:data';
 
@@ -45,17 +44,17 @@ export const runPokenav = async (ctx: MenuContext, options: { readonly tutorial?
         if (called && tutorial) tutorial = 'exit';
         start = { menu: 'main', cursor: 2 };
         continue;
-      } else if (feature.to === 'ribbons') {
-        await ribbons(ctx);
+      }
+      if (feature.to === 'ribbons') {
+        await runRibbons(shell, view.ribbonMons);
         start = { menu: 'main', cursor: 3 };
       } else if (feature.to === 'search') {
-        await searchCondition(ctx, player, feature.stat);
+        await runConditionSearch(shell, feature.stat);
         start = { menu: 'search', cursor: CONDITIONS.indexOf(feature.stat) };
       } else {
-        await runUsePokeblock(ctx, { party: () => player.party, blockName: '', view: player.party });
+        await runPartyCondition(shell, player.party);
         start = { menu: 'condition', cursor: 0 };
       }
-      await shell.slideHeader('down');
     }
   } finally {
     shell.destroy();
@@ -63,29 +62,3 @@ export const runPokenav = async (ctx: MenuContext, options: { readonly tutorial?
 };
 
 const CONDITIONS: readonly ConditionStat[] = ['cool', 'beauty', 'cute', 'smart', 'tough'];
-
-/** BUSCAR: los Pokémon (equipo y cajas) de mayor a menor en esa condición. */
-const searchCondition = async (ctx: MenuContext, player: PlayerStateData, stat: ConditionStat): Promise<void> => {
-  const mons = [...player.party, ...player.boxes.flat().filter((m): m is PokemonData => !!m)].filter((m) => !m.isEgg);
-  mons.sort((a, b) => (b.condition?.[stat] ?? 0) - (a.condition?.[stat] ?? 0));
-  await runUsePokeblock(ctx, { party: () => mons.slice(0, 6), blockName: '', view: mons.slice(0, 6) });
-};
-
-/** CINTAS: los Pokémon con cintas (equipo y cajas) y, con A, las suyas con su descripción. */
-const ribbons = async (ctx: MenuContext): Promise<void> => {
-  const player = ctx.app.queries.player();
-  if (!player) return;
-  const mons = [...player.party, ...player.boxes.flat().filter((m): m is PokemonData => !!m)].filter((m) => (m.ribbons ?? []).length > 0);
-  if (mons.length === 0) {
-    await ctx.say(tr('pokenav.no_ribbons'));
-    return;
-  }
-  for (;;) {
-    const o: { destroy(): void }[] = [background(ctx.scene, 0xd85890, 0xe070a0), lightText(ctx.scene, 8, 6, tr('pokenav.ribbons')), frame(ctx.scene, 4, 22, 232, 104)];
-    const picked = await pickFromList(ctx, mons.map((m) => `${monName(ctx.catalog, m)}  ×${(m.ribbons ?? []).length}`), { x: 4, y: 22, width: 232, visibleRows: 6, rowHeight: 16, bare: true });
-    destroyAll(o);
-    if (typeof picked !== 'number' || picked < 0) return;
-    const mon = mons[picked];
-    for (const r of mon?.ribbons ?? []) await ctx.say(tr(`ribbon.${r}`));
-  }
-};

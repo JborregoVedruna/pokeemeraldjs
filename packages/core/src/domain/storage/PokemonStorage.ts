@@ -187,15 +187,18 @@ export const replaceMonAt = (player: PlayerState, loc: StorageLoc, mon: PokemonD
 /** Quita un Pokémon de un hueco de una caja (sin más reglas: guardería con chooseboxmon). */
 export const clearSlot = (player: PlayerState, box: number, slot: number): PlayerState => setSlot(player, box, slot, null);
 
-/** Cambia el objeto de un Pokémon de cualquier sitio (null lo quita). */
-export const setHeldItemAt = (player: PlayerState, loc: StorageLoc, itemId: ItemId | null): PlayerState => {
+const updateAt = (player: PlayerState, loc: StorageLoc, change: Partial<PokemonData>): PlayerState => {
   if (loc.area === 'party') {
-    const party = player.data.party.map((m, i) => (i === loc.index ? { ...m, heldItemId: itemId } : m));
+    const party = player.data.party.map((m, i) => (i === loc.index ? { ...m, ...change } : m));
     return player.with({ party });
   }
   const mon = monAtSlot(player, loc.box, loc.index);
-  return mon ? setSlot(player, loc.box, loc.index, { ...mon, heldItemId: itemId }) : player;
+  return mon ? setSlot(player, loc.box, loc.index, { ...mon, ...change }) : player;
 };
+/** Cambia el objeto de un Pokémon de cualquier sitio (null lo quita). */
+export const setHeldItemAt = (player: PlayerState, loc: StorageLoc, itemId: ItemId | null): PlayerState => updateAt(player, loc, { heldItemId: itemId });
+/** Las marcas de un Pokémon de cualquier sitio (MON_DATA_MARKINGS). */
+export const setMarkingsAt = (player: PlayerState, loc: StorageLoc, markings: number): PlayerState => updateAt(player, loc, { markings });
 
 /**
  * SetMonFormPSS: las formas que cambian al mover en el PC. Al dejar uno en el equipo, FORM_CHANGE_WITHDRAW; en una caja,

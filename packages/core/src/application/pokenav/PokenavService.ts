@@ -4,7 +4,9 @@ import { pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { regionMapPosition } from '../../domain/world/RegionMap';
 import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
-import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
+import type { ConditionStat } from '../../domain/pokeblock/Pokeblock';
+import { conditionRanking, ribbonRanking, type RankedMon } from '../../domain/pokenav/MonRanking';
+import { boxName, setMarkingsAt, type StorageLoc } from '../../domain/storage/PokemonStorage';
 import type { TrainerId } from '../../domain/trainer/Trainer';
 import { text } from '../../shared/Texts';
 import type { GameSession } from '../session/GameSession';
@@ -40,7 +42,7 @@ export interface PokenavView {
   readonly matchCall: boolean;
   readonly ribbons: boolean;
   /** Los que tienen cintas, del equipo y de las cajas. */
-  readonly ribbonMons: readonly PokemonData[];
+  readonly ribbonMons: readonly RankedMon[];
   /** Un registrado de esta zona quiere revancha. */
   readonly rematchNearby: boolean;
 }
@@ -102,10 +104,21 @@ export class PokenavService {
       trainerBattles: player.stat('trainer_battles'),
       matchCall: !flags.matchCall || player.hasFlag(flags.matchCall),
       ribbons: !flags.ribbonGet || player.hasFlag(flags.ribbonGet),
-      ribbonMons: [...player.data.party, ...player.data.boxes.flat()].filter((m): m is PokemonData => !!m && !m.isEgg && (m.ribbons ?? []).length > 0),
+      ribbonMons: ribbonRanking(player),
       // AreAnyTrainerRematchesNearby
       rematchNearby: !!here && contacts.some((c) => c.mapSec === here && !!rematch && c.ready),
     };
+  }
+
+  /** CONDICIÓN > BUSCAR: todos los Pokémon según una condición, con el nombre de su caja (null: van en el equipo). */
+  searchCondition(stat: ConditionStat): readonly (RankedMon & { readonly box: string | null })[] {
+    const player = this.session.requirePlayer();
+    return conditionRanking(player, stat).map((e) => ({ ...e, box: e.loc.area === 'box' ? boxName(player, e.loc.box) : null }));
+  }
+
+  /** Las marcas de un Pokémon. */
+  setMarkings(loc: StorageLoc, markings: number): void {
+    this.session.player = setMarkingsAt(this.session.requirePlayer(), loc, markings);
   }
 
   /** Llama a un contacto: devuelve las páginas del mensaje ya formateadas. */

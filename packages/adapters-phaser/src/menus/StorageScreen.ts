@@ -6,6 +6,7 @@ import { ScrollArrow } from '../gba/ScrollArrow';
 import { chooseItemToGive } from './BagScreen';
 import { runGbaMenu, runYesNo } from './GbaMenu';
 import { loadIcons } from './PartyScreen';
+import { loadMarkings, markingsTexture, runMarkingsMenu } from './markings';
 import { runSummary, summaryExtrasFor } from './SummaryScreen';
 import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
@@ -60,6 +61,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/storage.json'));
     for (const name of IMAGES) if (!scene.textures.exists(IMG(name))) scene.load.image(IMG(name), ctx.asset(`storage/${name}.png`));
+    loadMarkings(ctx, 'storage');
     if (!scene.textures.exists(IMG('hand_cursor'))) scene.load.spritesheet(IMG('hand_cursor'), ctx.asset('storage/hand_cursor.png'), { frameWidth: 32, frameHeight: 32 });
     for (let w = 0; w < 16; w++) if (!scene.textures.exists(IMG(`wallpaper_${w}`))) scene.load.image(IMG(`wallpaper_${w}`), ctx.asset(`storage/wallpaper_${w}.png`));
   });
@@ -161,6 +163,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     const put = (x: number, y: number, value: string, font: 'normal' | 'short' | 'small'): void => {
       displayObjects.push(new GbaText(scene, x, 88 + y, value, { font, colors: colors.display }).setDepth(D + 3).setScrollFactor(0));
     };
+    if (!mon.isEgg) displayObjects.push(scene.add.image(40, 150, markingsTexture('storage'), mon.markings ?? 0).setDepth(D + 3).setScrollFactor(0));
     put(6, 0, monName(ctx.catalog, mon), 'normal');
     if (!mon.isEgg) {
       put(6, 15, `/${species?.name ?? ''}`, 'short');
@@ -241,6 +244,16 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
   // ------------------------------------------------------------- acciones
   /** gText_PkmnIsSelected: "{DYNAMIC 0} is selected." con el nombre. */
   const selectedText = (name: string): string => (rawText('pokemon_storage_system.gText_PkmnIsSelected') ?? '{DYNAMIC 0} is selected.').replace('{DYNAMIC 0}', name);
+  /** Otra pantalla encima (la ficha, la mochila): lo de aquí se esconde mientras está. */
+  const covered = async <T>(run: () => Promise<T>): Promise<T> => {
+    const shown = [...fixed, ...boxObjects, ...displayObjects, ...messageObjects, hand, shadow, heldIcon].filter((o): o is Phaser.GameObjects.Image => !!o && 'visible' in o && !!o.visible);
+    shown.forEach((o) => o.setVisible(false));
+    try {
+      return await run();
+    } finally {
+      shown.forEach((o) => o.active && o.setVisible(true));
+    }
+  };
   const summary = async (): Promise<void> => {
     // En la caja, la ficha pasa por los Pokémon que hay (se salta los huecos).
     if (cursor.area === 'box') {
@@ -249,12 +262,12 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
       const list = monsOf(box);
       // SUMMARY_MODE_BOX: la ficha sabe en qué hueco de la caja está cada uno (para el mote y el Recordador).
       const slots = c.boxMons(box).flatMap((m, slot) => (m ? [slot] : []));
-      await runSummary(ctx, list, Math.max(0, list.findIndex((m) => m === mon)), undefined, summaryExtrasFor(ctx, (i) => (slots[i] === undefined ? null : { area: 'box', box, index: slots[i] })));
+      await covered(() => runSummary(ctx, list, Math.max(0, list.findIndex((m) => m === mon)), undefined, summaryExtrasFor(ctx, (i) => (slots[i] === undefined ? null : { area: 'box', box, index: slots[i] }))));
       redraw();
       return;
     }
     // Con un Pokémon en la mano (SUMMARY_MODE_BOX_CURSOR) la ficha no deja cambiar el mote ni recordar.
-    await runSummary(ctx, c.party(), cursor.area === 'party' ? cursor.index : 0, undefined, c.holding() ? undefined : summaryExtrasFor(ctx, (i) => ({ area: 'party', index: i })));
+    await covered(() => runSummary(ctx, c.party(), cursor.area === 'party' ? cursor.index : 0, undefined, c.holding() ? undefined : summaryExtrasFor(ctx, (i) => ({ area: 'party', index: i }))));
   };
   const show = async (messages: readonly string[]): Promise<void> => {
     for (const m of messages) if (m) await tell(m);
@@ -331,21 +344,29 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     }
   };
 
+  /** MARCAR (Task_ShowMarkMenu). */
+  const mark = async (spot: StorageSpot, mon: PokemonData): Promise<void> => {
+    message(tr('storage.mark_poke'));
+    c.mark(spot, await runMarkingsMenu(ctx, 0xb0, 0x10, D + 40, mon.markings ?? 0));
+    message('');
+  };
+
   /** Menú del Pokémon marcado según lo que se está haciendo (SetMenuTexts_Mon). */
   const monMenu = async (mon: PokemonData): Promise<boolean> => {
     const spot = spotOf();
     if (!spot) return false;
     const name = monName(ctx.catalog, mon);
     if (c.mode === 'select') {
-      // OPTION_SELECT_MON: ELEGIR (si vale para el script), DATOS y CANCELAR; no se puede liberar.
+      // OPTION_SELECT_MON: ELEGIR (si vale para el script), DATOS, MARCAR y CANCELAR; no se puede liberar.
       const canSelect = c.selectable?.(mon) ?? true;
-      const labels = [...(canSelect ? [tr('storage.select')] : []), tr('gText_Summary'), tr('gText_Cancel2')];
+      const labels = [...(canSelect ? [tr('storage.select')] : []), tr('gText_Summary'), tr('storage.mark'), tr('gText_Cancel2')];
       const pick = await menu(labels, selectedText(name));
       if (canSelect && pick === 0) {
         c.select?.(spot);
         return true;
       }
       if (pick === (canSelect ? 1 : 0)) await summary();
+      else if (pick === (canSelect ? 2 : 1)) await mark(spot, mon);
       redraw();
       return false;
     }
@@ -360,17 +381,20 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
         const item = mon.heldItemId ? ctx.catalog.items.get(mon.heldItemId as never) : undefined;
         if (item) await tell(item.description);
       } else if (!held && pick === 0) {
-        const itemId = await chooseItemToGive(ctx);
+        const itemId = await covered(() => chooseItemToGive(ctx));
         if (itemId) await show((await c.giveItem(spot, itemId)).messages);
       }
       redraw();
       return false;
     }
     const first = c.mode === 'withdraw' ? tr('storage.withdraw') : c.mode === 'deposit' ? tr('storage.store') : tr('storage.move');
-    const labels = [first, tr('gText_Summary'), tr('storage.release'), tr('gText_Cancel2')];
-    const pick = await menu(labels, selectedText(name));
-    if (pick === 0) {
-      if (c.mode === 'withdraw' && spot.area === 'box') {
+    // Al mover, además, SACAR (de una caja) o DEJAR (del equipo).
+    const quick = c.mode === 'move' ? (spot.area === 'box' ? 'withdraw' : 'store') : null;
+    const actions = [c.mode === 'withdraw' ? 'withdraw' : c.mode === 'deposit' ? 'store' : 'move', 'summary', ...(quick ? [quick] : []), 'mark', 'release'] as const;
+    const labels = [first, tr('gText_Summary'), ...(quick ? [tr(`storage.${quick}`)] : []), tr('storage.mark'), tr('storage.release'), tr('gText_Cancel2')];
+    const action = actions[await menu(labels, selectedText(name))];
+    if (action === 'withdraw' || action === 'store' || action === 'move') {
+      if (action === 'withdraw' && spot.area === 'box') {
         const r = await c.withdraw(spot.box, spot.index);
         if (!r.ok) await show(r.messages);
         else {
@@ -380,7 +404,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
           await new Promise((resolve) => scene.time.delayedCall(400, resolve));
           await showParty(false);
         }
-      } else if (c.mode === 'deposit' && spot.area === 'party') {
+      } else if (action === 'store' && spot.area === 'party') {
         const box = await chooseBox(tr('storage.deposit_in_which_box'));
         if (box >= 0) {
           const r = await c.store(spot.index, box);
@@ -391,9 +415,11 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
         const r = await c.pickUp(spot);
         if (!r.ok) await show(r.messages);
       }
-    } else if (pick === 1) {
+    } else if (action === 'summary') {
       await summary();
-    } else if (pick === 2) {
+    } else if (action === 'mark') {
+      await mark(spot, mon);
+    } else if (action === 'release') {
       if (!(await ask(tr('pc.release_poke')))) return false;
       const r = await c.release(spot);
       redraw();

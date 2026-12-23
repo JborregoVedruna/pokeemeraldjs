@@ -1175,6 +1175,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   `26g-field-moves` y `26h-lavaridge`).
 - **Tanda 9 (FASE 26)**: la Pokédex entera: la lista con la rueda de sprites y su menú START, las fichas con huella, ÁREA, GRITO
   (con su onda) y TAMAÑO, y con SELECT la búsqueda y los órdenes de la lista (partida `26i-pokedex`).
+- **Tanda 10 (FASE 26)**: el POKéNAV entero: el menú, el mapa con zoom, planos de ciudades y monumentos, MATCH CALL (lista con
+  las revanchas, llamar y página de datos), CONDICIÓN (gráfico del equipo y BUSCAR por condición) y CINTAS. También las marcas
+  de los Pokémon (círculo, cuadrado, triángulo y corazón), que se ponen en el PC o al BUSCAR, y SACAR/DEJAR al mover en el PC.
+  Partida `26j-pokenav`.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

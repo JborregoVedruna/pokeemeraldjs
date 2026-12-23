@@ -212,6 +212,8 @@ export interface StorageController {
   pickUp(spot: StorageSpot): Promise<StorageResult>;
   place(spot: StorageSpot): Promise<StorageResult>;
   release(spot: StorageSpot): Promise<StorageResult>;
+  /** MARCAR: las marcas del Pokémon. */
+  mark(spot: StorageSpot, markings: number): void;
   takeItem(spot: StorageSpot): Promise<StorageResult>;
   giveItem(spot: StorageSpot, itemId: string): Promise<StorageResult>;
   /** Temas de fondos (nombres) y sus fondos; el último puede ser el de los amigos. */

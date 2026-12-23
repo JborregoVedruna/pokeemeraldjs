@@ -35,6 +35,9 @@ const beside = (parts: readonly Sheet[]): Sheet => {
   return { width, height, pixels };
 };
 
+/** La misma hoja en espejo. */
+const mirrored = (sheet: Sheet): Sheet => ({ ...sheet, pixels: sheet.pixels.map((_p, i) => sheet.pixels[Math.floor(i / sheet.width) * sheet.width + sheet.width - 1 - (i % sheet.width)] ?? 0) });
+
 /**
  * Las pantallas del POKéNAV (pokenav_main_menu.c, pokenav_menu_handler_gfx.c, pokenav_region_map.c): la cabecera y la
  * barra de ayuda, el fondo y las opciones del menú, los letreros de cada pantalla y el mapa con su zoom y los planos de las
@@ -54,6 +57,9 @@ export const pokenavScreensExtractor: Extractor = {
       outputs.push(out);
     };
     const color = (pal: readonly Rgb[], i: number): number => rgbInt(pal[i] ?? [0, 0, 0]);
+    // DARK_GRAY y LIGHT_GRAY sobre un fondo; en las listas de Pokémon, el sexo en LIGHT_RED/GREEN o LIGHT_GREEN/BLUE.
+    const textFill = (pal: readonly Rgb[], fill = 1) => ({ fg: color(pal, 2), shadow: color(pal, 3), fill: color(pal, fill) });
+    const monList = (pal: readonly Rgb[]) => ({ ...textFill(pal), male: { fg: color(pal, 5), shadow: color(pal, 6) }, female: { fg: color(pal, 7), shadow: color(pal, 8) } });
 
     // La cabecera (BG0): la barra de arriba y, en las filas 21 a 23, la de ayuda, que sube 32 píxeles al abrir algo.
     const headerPal = loadPalette(file('header.png'));
@@ -111,6 +117,47 @@ export const pokenavScreensExtractor: Extractor = {
     const listPal = loadPalette(file('match_call/list_window.pal'));
     const messageBoxPal = loadPalette(file('match_call/call_window.pal'));
 
+    // ---- CONDICIÓN (pokenav_conditions_gfx.c): el fondo del gráfico (al buscar, con el recuadro del puesto), la lista de la
+    // derecha (Poké Balls, huecos y CANCELAR), los brillos y la lista de resultados.
+    const conditionPal = loadPalette(file('condition/graph.png'));
+    const graphMap = Buffer.from(readFileSync(file('condition/graph.bin')));
+    save('cond_graph', encodeSheet(composeSheet(readSheet(file('condition/graph.png')), graphMap, 32, 20), conditionPal));
+    const box = readFileSync(file('options/options.bin'));
+    for (let y = 0; y < 4; y++) box.copy(graphMap, ((5 + y) * 32) * 2, y * 18, y * 18 + 18);
+    save('cond_graph_search', encodeSheet(composeSheet(readSheet(file('condition/graph.png')), graphMap, 32, 20), conditionPal));
+    const cancelPal = loadPalette(file('condition/cancel.pal'));
+    for (const i of [0, 1]) save(`cond_cancel_${i}`, encodeSheet(readSheet(file('condition/cancel.png')), cancelPal.slice(i * 16, i * 16 + 16)));
+    save('cond_ball', encodeSheet(readSheet(file('condition/pokeball.png')), cancelPal));
+    save('cond_placeholder', encodeSheet(readSheet(file('condition/pokeball_placeholder.png')), cancelPal));
+    save('cond_sparkle', encodeSheet(readSheet(file('condition/sparkle.png')), loadPalette(file('condition/sparkle.png'))));
+    const conditionTextPal = loadPalette(file('condition/text.pal'));
+    const resultsPal = loadPalette(file('condition/search_results.png'));
+    save('cond_results', encodeSheet(composeSheet(readSheet(file('condition/search_results.png')), readFileSync(file('condition/search_results.bin')), 32, 20), resultsPal));
+    const resultsListPal = loadPalette(file('condition/search_results_list.pal'));
+
+    // ---- CINTAS (pokenav_ribbons_list.c, pokenav_ribbons_summary.c): los dos fondos y las cintas, pequeñas (media casilla
+    // y su espejo) y grandes, en sus cinco paletas.
+    const ribbonListPal = loadPalette(file('ribbons/list_bg.png'));
+    save('ribbon_list', encodeSheet(composeSheet(readSheet(file('ribbons/list_bg.png')), readFileSync(file('ribbons/list_bg.bin')), 32, 20), ribbonListPal));
+    const ribbonUiPal = loadPalette(file('ribbons/list_ui.pal'));
+    const ribbonPal = loadPalette(file('ribbons/summary_bg.png'));
+    save('ribbon_summary', encodeSheet(composeSheet(readSheet(file('ribbons/summary_bg.png')), readFileSync(file('ribbons/summary_bg.bin')), 32, 20), ribbonPal));
+    const monInfoPal = loadPalette(file('ribbons/mon_info.pal'));
+    const small = readSheet(file('ribbons/icons.png'));
+    for (let i = 1; i <= 5; i++) {
+      const pal = loadPalette(file(`ribbons/icons${i}.pal`));
+      save(`ribbon_small_${i}`, encodeSheet(beside([small, mirrored(small)]), pal));
+      save(`ribbon_big_${i}`, encodeSheet(readSheet(file('ribbons/icons_big.png')), pal));
+    }
+    const summary = ctx.source.read('src/pokenav_ribbons_summary.c').replace(/\r/g, '');
+    const icons = [...(/RIBBONGFX_CHAMPION,[\s\S]*?\}/.exec(summary)?.[0] ?? '').matchAll(/(RIBBONGFX_\w+),/g)].map((m) => m[1]);
+    const gifts = new Set([...summary.matchAll(/\{\d, \d, (\w+),\s*TRUE\}/g)].map((m) => m[1]));
+    // sRibbonGfxData, en el orden en que se enseñan: el dibujo, su paleta y si es de las de regalo (van en su propia fila).
+    const ribbons = [...summary.matchAll(/\[(\w+?)_RIBBON(_\w+)?\]\s*=\s*\{ (RIBBONGFX_\w+),\s*TO_PAL_OFFSET\(PALTAG_RIBBON_ICONS_(\d)\)\}/g)].map((m) => ({
+      id: `${m[1]}${m[2] ?? ''}`.toLowerCase(), icon: icons.indexOf(m[3]), palette: Number(m[4]), gift: gifts.has(`${m[1]}_RIBBON${m[2] ?? ''}`),
+    }));
+    if (ribbons.length !== 32 || ribbons.some((r) => r.icon < 0)) warnings.push(`Cintas: ${ribbons.length}`);
+
     // ---- El mapa: entero (512×512, da la vuelta) para poder ampliarlo, el cursor grande y los planos.
     const map = composeTilemap({ tiles: file('region_map/map.png'), map: file('region_map/map.bin'), palette: new PaletteRam().load(loadPalette(file('region_map/map.pal')), 7 * 16), mapWidth: 64, widthTiles: 64, heightTiles: 64, bpp8: true, affine: true });
     save('map', encodeRgba(map.width, map.height, map.rgba));
@@ -152,6 +199,14 @@ export const pokenavScreensExtractor: Extractor = {
         info: { fg: color(callPal, 2), shadow: color(callPal, 3), fill: color(callPal, 1) },
         message: { fg: color(messageBoxPal, 2), shadow: color(messageBoxPal, 3), fill: color(messageBoxPal, 1) },
       },
+      condition: {
+        // Sobre el gráfico: azul, con el sexo en rojo o verde; la lista de resultados y su puesto.
+        text: { fg: color(conditionTextPal, 8), shadow: color(conditionTextPal, 9) },
+        male: { fg: color(conditionTextPal, 4), shadow: color(conditionTextPal, 5) },
+        female: { fg: color(conditionTextPal, 6), shadow: color(conditionTextPal, 7) },
+        list: monList(resultsListPal), info: textFill(resultsPal),
+      },
+      ribbons: { list: monList(ribbonUiPal), info: textFill(ribbonListPal), name: monList(monInfoPal), index: textFill(ribbonPal), description: textFill(ribbonPal, 4), icons: ribbons },
       cities, cityFlags, hidden, landmarks, layout,
     });
     outputs.push(out);

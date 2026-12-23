@@ -4,12 +4,14 @@ import { GbaText, type TextColors } from '../../gba/GbaText';
 import { Layer } from '../frameScreen';
 import { everyFrame } from '../screenFx';
 import { MENU_DEPTH, type MenuContext } from '../ui';
+import type { MonColors } from './monText';
 
 interface TextFill {
   readonly fg: number;
   readonly shadow: number;
   readonly fill: number;
 }
+type MonListColors = MonColors & { readonly fill: number };
 
 /** Lo que exporta el pipeline (pokenav_screens.json). */
 export interface PokenavData {
@@ -17,6 +19,16 @@ export interface PokenavData {
   readonly message: TextFill;
   readonly info: TextFill;
   readonly call: { readonly list: TextFill; readonly name: TextFill; readonly field: TextColors; readonly info: TextFill; readonly message: TextFill };
+  readonly condition: { readonly text: TextColors; readonly male: TextColors; readonly female: TextColors; readonly list: MonListColors; readonly info: TextFill };
+  readonly ribbons: {
+    readonly list: MonListColors;
+    readonly info: TextFill;
+    readonly name: MonListColors;
+    readonly index: TextFill;
+    readonly description: TextFill;
+    /** Las cintas en el orden en que se enseñan: su dibujo, su paleta (1 a 5) y si son de las de regalo. */
+    readonly icons: readonly { readonly id: string; readonly icon: number; readonly palette: number; readonly gift: boolean }[];
+  };
   /** Planos de las ciudades, por la casilla de la zona en la que está el cursor. */
   readonly cities: readonly { readonly section: string; readonly index: number; readonly image: string }[];
   /** FLAG_VISITED_* de cada ciudad. */

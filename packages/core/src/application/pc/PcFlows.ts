@@ -218,6 +218,7 @@ export class PokemonStorageFlow extends PcFlow {
         const name = await this.nameOf(mon);
         return done([t('pc.was_released', { name }), t('pc.bye_bye', { name })]);
       },
+      mark: (spot, markings) => this.commit(Storage.setMarkingsAt(this.player, spot, markings)),
       takeItem: async (spot) => {
         const mon = Storage.monAt(this.player, spot);
         const item = mon?.heldItemId ? await this.item(mon.heldItemId) : null;

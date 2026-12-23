@@ -57,10 +57,10 @@ export class Buttons {
   held(button: PadButton): boolean {
     return this.pressed === button || (this.ctx.held?.(button) ?? false);
   }
-  /** JOY_REPEAT: al pulsar y, tras 40 fotogramas, cada 5. */
-  repeat(button: 'up' | 'down' | 'left' | 'right'): boolean {
+  /** JOY_REPEAT: al pulsar y, tras `delay` fotogramas, cada `every` (gKeyRepeatStartDelay y …ContinueDelay). */
+  repeat(button: 'up' | 'down' | 'left' | 'right', delay = 40, every = 5): boolean {
     const n = this.heldFor.get(button) ?? 0;
-    return this.new(button) || (n > 40 && (n - 41) % 5 === 0);
+    return this.new(button) || (n > delay && (n - delay - 1) % every === 0);
   }
   /** Olvida lo pulsado mientras no se atendía. */
   flush(): void {
