@@ -1,8 +1,9 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { hstack, loadPalette, spriteRgba } from '../lib/gbaGraphics';
+import { composeSheet, encodeSheet, readSheet } from '../lib/indexedLayers';
 import { encodeRgba } from '../lib/png';
 
 /**
@@ -31,6 +32,9 @@ export const fieldEmotesExtractor: Extractor = {
     // Poder Secreto (fldeff_misc.c): la roca que se rompe, la enredadera que cae y el arbusto que se aparta.
     for (const [name, palette, size, durations] of [
       ['ash', 'general_1', 16, [12, 12, 8, 12, 12]],
+      // Gimnasio de Lavaridge: la nube al hundirse o salir de la arena y el chorro que lanza hacia arriba.
+      ['ash_puff', 'ash', 16, [6, 6, 6, 6, 6]],
+      ['ash_launch', 'ash', 16, [6, 6, 6, 6, 6]],
       ['secret_power_cave', 'secret_power_cave', 16, [8, 8, 8, 8, 8]],
       ['secret_power_tree', 'secret_power_plant', 16, [8, 8, 8, 8, 8]],
       ['secret_power_shrub', 'secret_power_plant', 16, [8, 8, 8, 8, 8]],
@@ -41,6 +45,22 @@ export const fieldEmotesExtractor: Extractor = {
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
       effects[name] = { sheet: `field_effects/${name}.png`, frameWidth: size, frameHeight: size, durations: [...durations] };
+    }
+    // Vuelo: el pájaro, con los colores del jugador (LoadPlayerObjectEventPalette).
+    for (const [gender, palette] of [['male', 'brendan'], ['female', 'may']] as const) {
+      if (!existsSync(pic('bird')) || !existsSync(pal(palette))) continue;
+      const img = spriteRgba(pic('bird'), loadPalette(pal(palette)));
+      const out = join(ctx.assetsDir, 'field_effects', `bird_${gender}.png`);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    }
+    // La franja del Pokémon que usa un movimiento de campo (FldEff_FieldMoveShowMon), al aire libre y en interiores.
+    for (const name of ['field_move_streaks', 'field_move_streaks_indoors']) {
+      const map = join(root, 'graphics/field_effects/pics', `${name}.bin`);
+      if (!existsSync(pic(name)) || !existsSync(map)) continue;
+      const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);
+      writeBinary(out, encodeSheet(composeSheet(readSheet(pic(name)), readFileSync(map), 32, 10), loadPalette(pic(name))));
+      outputs.push(out);
     }
     // Bases secretas: el destello de la alfombra de purpurina (gFieldEffectObjectTemplate_Sparkle, paleta NPC_2; el
     // sprite se borra a los 32 fotogramas) y la columna de arena del adorno (sSpriteTemplate_SandPillar: tres dibujos de

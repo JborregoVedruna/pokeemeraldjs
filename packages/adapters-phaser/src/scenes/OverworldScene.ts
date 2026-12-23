@@ -2,6 +2,9 @@ import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
 import type { BallMachine, DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
+import { arriveWith, fieldMovePose, leaveWith, showMonBand, type PlayerFxHost } from '../overworld/PlayerFx';
+import { lookSpecies } from '../menus/ui';
+import { isOutdoorMapType, type PokemonData, type WarpEffect } from '@pokejs/core';
 import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelearner } from './MenuScene';
 import {
   text as tr,
@@ -2526,21 +2529,71 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }
   }
 
-  /** El Pokémon que usa el movimiento de campo aparece en una franja (FLDEFF_FIELD_MOVE_SHOW_MON). */
-  async showFieldMoveMon(speciesId: string): Promise<void> {
-    const key = `fieldmon:${speciesId}`;
+  /** La pose del jugador y la franja con el Pokémon (FLDEFF_FIELD_MOVE_SHOW_MON). */
+  async showFieldMoveMon(mon: PokemonData, options: { readonly pose: boolean }): Promise<void> {
+    const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
+    const species = catalog ? lookSpecies(catalog, mon) : undefined;
+    const path = (mon.shiny ? species?.sprites.frontShiny : species?.sprites.front) ?? `pokemon/${mon.speciesId}/front.png`;
+    const key = `fieldmon:${path}`;
     await this.loadOnce(() => {
-      if (!this.textures.exists(key)) this.load.spritesheet(key, `pokemon/${speciesId}/front.png`, { frameWidth: 64, frameHeight: 64 });
+      if (!this.textures.exists(key)) this.load.spritesheet(key, path, { frameWidth: 64, frameHeight: 64 });
+      for (const [k, file] of [['field:streaks', 'field_move_streaks'], ['field:streaks_indoors', 'field_move_streaks_indoors']] as const)
+        if (!this.textures.exists(k)) this.load.image(k, `field_effects/${file}.png`);
     }).catch(() => undefined);
-    const band = this.add.rectangle(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, SCREEN_WIDTH, 0, 0xf8f8f8).setStrokeStyle(2, 0x5aa9e6);
-    const container = this.add.container(0, 0, [band]).setScrollFactor(0).setDepth(DEPTH.ui);
-    const mon = this.textures.exists(key) ? this.add.image(SCREEN_WIDTH + 40, SCREEN_HEIGHT / 2, key, 0) : null;
-    if (mon) container.add(mon);
-    await new Promise<void>((resolve) => this.tweens.add({ targets: band, height: 72, duration: 150, onComplete: () => resolve() }));
-    if (mon) await new Promise<void>((resolve) => this.tweens.add({ targets: mon, x: SCREEN_WIDTH / 2, duration: 250, ease: 'Cubic.easeOut', onComplete: () => resolve() }));
-    await this.wait(600);
-    if (mon) await new Promise<void>((resolve) => this.tweens.add({ targets: mon, x: -40, duration: 250, ease: 'Cubic.easeIn', onComplete: () => resolve() }));
-    container.destroy();
+    if (!this.textures.exists(key)) return;
+    const host = this.playerFx();
+    const restore = options.pose && host ? await fieldMovePose(host) : null;
+    // IsMapTypeOutdoors: Ruta, pueblo, ciudad, submarino y las rutas marítimas.
+    await showMonBand(this, { mon: key, outdoors: isOutdoorMapType(this.shownMap?.data.mapType), cry: () => void this.audio()?.playCry(species?.id ?? mon.speciesId) });
+    restore?.();
+  }
+
+  /** Cómo se va o llega el jugador (caer, Vuelo, Teletransporte, la Cuerda Huida, la arena de Lavaridge). */
+  async playWarpEffect(effect: WarpEffect, phase: 'out' | 'in'): Promise<void> {
+    const host = this.playerFx();
+    if (host) await (phase === 'out' ? leaveWith(host, effect) : arriveWith(host, effect));
+  }
+
+  private playerFx(): PlayerFxHost | null {
+    const player = this.player;
+    if (!player) return null;
+    const set = this.chars?.player[this.gender];
+    const texture = (id: string | undefined): string => (id ? charTexture(id) : '');
+    const camera = this.cameras.main;
+    const base = CHARACTER_FRAME.height / 2 - TILE_SIZE / 2;
+    let still = false;
+    return {
+      scene: this,
+      audio: this.audio(),
+      player,
+      gender: this.gender,
+      look: { normal: texture(set?.['normal']), riding: texture(set?.['surfing']), pose: texture(set?.['field_move']) },
+      load: (enqueue) => this.loadOnce(enqueue).catch(() => undefined),
+      face: (direction) => this.faceActor(player, direction),
+      facing: () => (player.getData('facing') as Direction | undefined) ?? 'down',
+      effect: (name) => void this.playFieldEffect(name, this.tileOf(player), 0),
+      jump: (direction) => this.playStep(player, { kind: 'jump', direction, distance: 1 }),
+      freeze: (on) => {
+        if (on) camera.stopFollow();
+        else {
+          camera.stopFollow();
+          camera.startFollow(player, true, 1, 1, 0, base);
+        }
+        still = on;
+      },
+      pan: (y) => {
+        if (still) camera.setScroll(camera.scrollX, this.panFrom(camera, y));
+        else camera.setFollowOffset(0, base - y);
+      },
+    };
+  }
+
+  /** La posición de la cámara parada sin el temblor anterior, más el nuevo. */
+  private panned = 0;
+  private panFrom(camera: Phaser.Cameras.Scene2D.Camera, y: number): number {
+    const to = camera.scrollY - this.panned + y;
+    this.panned = y;
+    return to;
   }
 
   /** Bocadillo sobre la cabeza ("!", "?" o corazón). */

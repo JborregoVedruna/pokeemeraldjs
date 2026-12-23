@@ -607,6 +607,9 @@ const toBehavior = (mb: string): TileBehavior => {
   if (/STAIR/.test(mb)) return 'stairs';
   if (/ARROW_WARP/.test(mb)) return 'arrow_warp';
   if (mb === 'MB_MOSSDEEP_GYM_WARP') return 'teleport_warp';
+  // Las arenas del gimnasio de Lavaridge: las que se tragan al jugador y las que lo lanzan hacia arriba.
+  if (mb === 'MB_LAVARIDGE_GYM_1F_WARP') return 'ash_warp';
+  if (mb === 'MB_LAVARIDGE_GYM_B1F_WARP') return 'geyser_warp';
   if (/WARP/.test(mb)) return 'warp_pad';
   if (/SIGN/.test(mb)) return 'sign';
   if (/BOOKSHELF/.test(mb)) return 'bookshelf';

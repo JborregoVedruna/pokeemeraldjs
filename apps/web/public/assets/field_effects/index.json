@@ -11,6 +11,30 @@
       12
     ]
   },
+  "ash_puff": {
+    "sheet": "field_effects/ash_puff.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "ash_launch": {
+    "sheet": "field_effects/ash_launch.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
   "secret_power_cave": {
     "sheet": "field_effects/secret_power_cave.png",
     "frameWidth": 16,

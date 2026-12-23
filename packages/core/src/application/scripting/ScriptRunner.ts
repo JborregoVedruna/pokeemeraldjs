@@ -89,7 +89,7 @@ import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
-import type { PresenterTarget, TradeView } from '../ports/driven/IScriptPresenterPort';
+import type { PresenterTarget, TradeView, WarpEffect } from '../ports/driven/IScriptPresenterPort';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
 import { SecretBaseService } from '../secretbase/SecretBaseService';
@@ -167,9 +167,7 @@ export class ScriptRunner {
       showFieldMoveMon: async (slot) => {
         const mon = this.session.requirePlayer().data.party[slot];
         if (!mon) return;
-        const cry = this.audio.playCry(mon.speciesId);
-        await this.presenter.showFieldMoveMon(mon.speciesId);
-        await cry;
+        await this.showFieldMon(mon);
       },
     });
   }
@@ -3249,7 +3247,7 @@ export class ScriptRunner {
         if (messageOpen) await this.presenter.closeMessage();
         const target = effect.mapConstant ?? this.session.holeWarp;
         const at = this.session.requirePlayer().position;
-        if (target) await this.warp(target, null, at.x, at.y);
+        if (target) await this.warp(target, null, at.x, at.y, false, false, 'fall');
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'give_mon': {
@@ -4184,6 +4182,11 @@ export class ScriptRunner {
     }
   }
 
+  /** La pose, solo a pie: ni montado en el agua, ni buceando (Cascada y Buceo no la hacen). */
+  private showFieldMon(mon: PokemonData): Promise<void> {
+    return this.presenter.showFieldMoveMon(mon, { pose: this.session.requirePlayer().data.movementMode !== 'surf' && this.session.requirePlayer().data.movementMode !== 'underwater' });
+  }
+
   /**
    * Efecto de un movimiento de campo (FLDEFF_USE_*): sale el Pokémon con su grito y,
    * según el movimiento, el jugador se sube al agua, trepa la cascada o bucea.
@@ -4191,9 +4194,7 @@ export class ScriptRunner {
   private async fieldEffect(effect: FieldEffect, partySlot: number): Promise<void> {
     const mon = this.session.requirePlayer().data.party[partySlot];
     if (mon) {
-      const cry = this.audio.playCry(mon.speciesId);
-      await this.presenter.showFieldMoveMon(mon.speciesId);
-      await cry;
+      await this.showFieldMon(mon);
     }
     const config = await this.gameConfig();
     const map = this.session.requireMap();
@@ -4609,12 +4610,12 @@ export class ScriptRunner {
   }
 
   /** Overworld_ResetStateAfterFly/Teleport/DigEscRope (fuera Fuerza y Destello) y viaje al punto. */
-  private async escapeWarp(point: HealPoint, config: GameConfig): Promise<void> {
+  private async escapeWarp(point: HealPoint, config: GameConfig, effect: WarpEffect): Promise<void> {
     const cleared = [config.field.strengthFlag, config.field.flashFlag].filter(Boolean);
     this.session.player = this.session.requirePlayer().with({ flags: this.session.requirePlayer().data.flags.filter((f) => !cleared.includes(f)), movementMode: 'walk' }).face('down');
     this.running = true;
     try {
-      await this.warp(point.mapId, null, point.x, point.y);
+      await this.warp(point.mapId, null, point.x, point.y, false, false, effect);
     } finally {
       this.running = false;
     }
@@ -4641,7 +4642,7 @@ export class ScriptRunner {
     }
     await this.presenter.showMessage(textPages('gText_PlayerUsedVar2', { PLAYER: player.data.name, STR_VAR_2: itemName }), { ask: 'none' });
     await this.presenter.closeMessage();
-    await this.escapeWarp(escape, await this.gameConfig());
+    await this.escapeWarp(escape, await this.gameConfig(), 'escape_rope');
     return ok(undefined);
   }
 
@@ -4676,9 +4677,9 @@ export class ScriptRunner {
       const heal = (await this.repository.getHealLocations().catch(() => [])).find((h) => h.id === healId);
       return heal?.fly ?? (heal ? { mapId: heal.mapId, x: heal.x, y: heal.y } : null);
     };
-    const escapeTo = async (point: HealPoint | null): Promise<Result<void>> => {
+    const escapeTo = async (point: HealPoint | null, effect: WarpEffect): Promise<Result<void>> => {
       if (!point) return cantUse;
-      await this.escapeWarp(point, config);
+      await this.escapeWarp(point, config, effect);
       return ok(undefined);
     };
 
@@ -4688,9 +4689,7 @@ export class ScriptRunner {
       (p) => p.move === fieldMove && p.mapId === map.id && !player.hasFlag(p.flag) && p.positions.some(([x, y]) => x === player.position.x && y === player.position.y),
     );
     if (puzzle) {
-      const cry = this.audio.playCry(mon.speciesId);
-      await this.presenter.showFieldMoveMon(mon.speciesId);
-      await cry;
+      await this.showFieldMon(mon);
       for (const change of puzzle.metatiles) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
       await this.presenter.setMetatiles(puzzle.metatiles.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
       this.audio.playSound(puzzle.sound);
@@ -4744,23 +4743,21 @@ export class ScriptRunner {
         });
         const destination = all[choice] && player.hasFlag(all[choice].visitedFlag) ? all[choice] : undefined;
         if (!destination) return ok(undefined);
-        const cry = this.audio.playCry(mon.speciesId);
-        await this.presenter.showFieldMoveMon(mon.speciesId);
-        await cry;
-        return escapeTo(await flyTarget(player.data.gender === 'female' ? destination.femaleHealLocation ?? destination.healLocation : destination.healLocation));
+        await this.showFieldMon(mon);
+        return escapeTo(await flyTarget(player.data.gender === 'female' ? destination.femaleHealLocation ?? destination.healLocation : destination.healLocation), 'fly');
       }
       case 'FIELD_MOVE_TELEPORT': {
         if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
         const home = genderedValue(config.playerHome, player.data.gender);
         const target = await flyTarget(player.data.respawn ?? home);
         if (!target) return cantUse;
-        await this.presenter.showFieldMoveMon(mon.speciesId);
-        return escapeTo(target);
+        await this.showFieldMon(mon);
+        return escapeTo(target, 'teleport');
       }
       case 'FIELD_MOVE_DIG': {
         if (!map.data.allowEscaping || !player.data.escape) return cantUse;
-        await this.presenter.showFieldMoveMon(mon.speciesId);
-        return escapeTo(player.data.escape);
+        await this.showFieldMon(mon);
+        return escapeTo(player.data.escape, 'escape_rope');
       }
       case 'FIELD_MOVE_SWEET_SCENT': {
         const method = encounterMethodHere(player, map);
@@ -5165,7 +5162,7 @@ export class ScriptRunner {
   }
 
   /** Warp desde un script: misma secuencia que al cruzar una puerta. */
-  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null, teleport = false, white = false): Promise<void> {
+  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null, teleport = false, white = false, effect: WarpEffect | null = null): Promise<void> {
     const id = await this.resolveMapId(mapConstant);
     if (!id) {
       this.events.publish({ type: 'game.error', code: 'map.unavailable', message: `El mapa ${mapConstant} todavía no está disponible` });
@@ -5186,6 +5183,7 @@ export class ScriptRunner {
     const sounds = teleport ? this.config?.field.teleportWarp : undefined;
     if (teleport) this.session.keepObjectsFor = map.id;
     if (sounds) this.audio.playSound(sounds.enterSound);
+    if (effect) await this.presenter.playWarpEffect?.(effect, 'out');
     this.leaveMusic(map, player);
     await this.presenter.fadeOut(250, white);
     const effective = await this.prepareMap(map);
@@ -5194,7 +5192,7 @@ export class ScriptRunner {
     // El jugador se vuelve a crear al llegar (InitPlayerAvatar): visible aunque un script lo ocultara antes del warp
     // (set_invisible al entrar en el ascensor de la Torre).
     this.session.playerInvisible = false;
-    await this.presenter.moveObject('player', [{ kind: 'visibility', visible: true }]);
+    await this.presenter.moveObject('player', [{ kind: 'visibility', visible: !effect || !this.presenter.playWarpEffect }]);
     // ON_WARP_INTO_MAP_TABLE del mapa nuevo antes de verlo (p. ej. girar al jugador hacia el profesor).
     // El mapa ya está dibujado (aún en negro), así que los giros y movimientos se le pasan a la escena.
     const scripts = (await this.load()).mapScripts[map.id];
@@ -5202,6 +5200,7 @@ export class ScriptRunner {
     if (entry) await this.execute(entry.script, null, { silent: false });
     // warpwhitefade: el mapa nuevo aparece desde blanco (FieldCB_WarpExitFadeFromWhite).
     await this.presenter.fadeIn(250, white);
+    if (effect) await this.presenter.playWarpEffect?.(effect, 'in');
     this.events.publish({ type: 'map.changed', from, to: map.id, position: player.position.toJSON(), facing: this.session.requirePlayer().facing, via: 'warp' });
   }
 

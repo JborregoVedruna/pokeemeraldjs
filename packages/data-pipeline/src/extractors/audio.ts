@@ -89,12 +89,11 @@ export const audioExtractor: Extractor = {
     // Música y sonidos que pone el motor según la configuración del juego.
     const configFile = join(ctx.dataDir, 'game_config.json');
     if (existsSync(configFile)) {
-      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { gameCorner?: { sounds: Record<string, string> } | null; audio: Record<string, string>; field?: { surfMusic?: string; pushSound?: string; flashSound?: string }; specials: { metatileTables: Record<string, { sound: string | null }>; narrations: Record<string, { fanfare?: string }> } };
+      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { gameCorner?: { sounds: Record<string, string> } | null; audio: Record<string, string>; field?: { surfMusic?: string; pushSound?: string; flashSound?: string }; specials: { metatileTables: Record<string, { sound: string | null }>; demoBattles?: unknown } };
       for (const id of Object.values(config.audio)) if (typeof id === 'string' && id) wanted.add(id);
       for (const id of Object.values(config.gameCorner?.sounds ?? {})) if (id) wanted.add(id);
       for (const id of [config.field?.surfMusic, config.field?.pushSound, config.field?.flashSound]) if (id) wanted.add(id);
       for (const t of Object.values(config.specials.metatileTables)) if (t.sound) wanted.add(t.sound);
-      for (const n of Object.values(config.specials.narrations)) if (n.fanfare) wanted.add(n.fanfare);
       // Bases secretas: Poder Secreto y lo que suena al usar los adornos (cualquier se_/mus_ de su configuración).
       const collect = (value: unknown): void => {
         if (typeof value === 'string') {
@@ -102,6 +101,7 @@ export const audioExtractor: Extractor = {
         } else if (value && typeof value === 'object') for (const v of Object.values(value)) collect(v);
       };
       collect((config as { secretBases?: unknown }).secretBases);
+      collect(config.specials.demoBattles);
       // La música de los combates legendarios y lo demás del campo (teletransporte…).
       collect(config.audio);
       collect(config.field);

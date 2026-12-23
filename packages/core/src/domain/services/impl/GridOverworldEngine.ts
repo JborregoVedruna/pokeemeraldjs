@@ -20,7 +20,7 @@ const LEDGE_DIRECTION: Partial<Record<TileBehavior, Direction>> = {
 };
 
 /** Comportamientos en los que un warp se activa aunque la celda sea sólida (se "entra" en ellos). */
-const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp']);
+const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp', 'ash_warp', 'geyser_warp']);
 
 const VERTICAL_RAIL: ReadonlySet<TileBehavior> = new Set(['vertical_rail', 'isolated_vertical_rail']);
 const HORIZONTAL_RAIL: ReadonlySet<TileBehavior> = new Set(['horizontal_rail', 'isolated_horizontal_rail']);

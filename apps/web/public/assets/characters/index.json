@@ -880,6 +880,16 @@
       "frameWidth": 32,
       "frameHeight": 32
     },
+    "brendan_field_move": {
+      "sheet": "characters/brendan_field_move.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "may_field_move": {
+      "sheet": "characters/may_field_move.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
     "surf_blob": {
       "sheet": "characters/surf_blob.png",
       "frameWidth": 32,
@@ -1284,7 +1294,8 @@
       "surfing": "brendan_surfing",
       "underwater": "brendan_underwater",
       "running": "brendan_normal_running",
-      "fishing": "brendan_fishing"
+      "fishing": "brendan_fishing",
+      "field_move": "brendan_field_move"
     },
     "female": {
       "normal": "may_normal",
@@ -1293,7 +1304,8 @@
       "surfing": "may_surfing",
       "underwater": "may_underwater",
       "running": "may_normal_running",
-      "fishing": "may_fishing"
+      "fishing": "may_fishing",
+      "field_move": "may_field_move"
     }
   },
   "shadows": {

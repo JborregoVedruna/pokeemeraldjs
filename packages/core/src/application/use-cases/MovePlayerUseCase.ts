@@ -8,12 +8,13 @@ import type { OverworldEngine, WildEncounter } from '../../domain/services/Overw
 import type { DomainEvent } from '../../domain/events/DomainEvent';
 import { isObjectVisible, type MapId, type MapObjectEvent, type WorldMap } from '../../domain/world/WorldMap';
 import { TilePosition } from '../../domain/world/TilePosition';
-import { Collision } from '../../domain/world/TileBehavior';
+import { Collision, type TileBehavior } from '../../domain/world/TileBehavior';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
+import type { WarpEffect } from '../ports/driven/IScriptPresenterPort';
 import { NO_MAP_SCRIPTS, type MapLifecycle } from '../scripting/MapLifecycle';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
@@ -38,6 +39,8 @@ export interface MovePlayerOutput {
 
 /** Pasos sin encuentros al llegar a un mapa o acabar un combate. */
 const WILD_IMMUNITY_STEPS = 4;
+
+const SAND_WARPS: Partial<Record<TileBehavior, WarpEffect>> = { ash_warp: 'ash', geyser_warp: 'geyser' };
 
 export class MovePlayerUseCase {
   constructor(
@@ -188,20 +191,29 @@ export class MovePlayerUseCase {
         this.session.keepObjectsFor = next.id;
         if (teleport.enterSound) this.audio?.playSound(teleport.enterSound);
       }
+      // Las arenas de Lavaridge (DoLavaridgeGym1FWarp y DoLavaridgeGymB1FWarp).
+      const effect = outcome.kind === 'warp' && map.contains(result.player.position) ? SAND_WARPS[map.tileAt(result.player.position).behavior] ?? null : null;
       if (outcome.kind === 'warp') {
+        if (effect) await this.renderer.playWarpEffect?.(effect, 'out');
         this.lifecycle.leaveMusic?.(next, arrived);
         await this.renderer.fadeOut(250);
       }
       const effective = await this.lifecycle.prepareMap(next);
       if (teleport?.exitSound) this.audio?.playSound(teleport.exitSound);
       await this.renderer.showMap(effective, this.session.requirePlayer());
+      if (effect && this.renderer.playWarpEffect) await this.renderer.moveObject('player', [{ kind: 'visibility', visible: false }]);
       if (outcome.kind === 'warp') await this.renderer.fadeIn(250);
+      if (effect) {
+        await this.renderer.playWarpEffect?.(effect, 'in');
+        // Sale de la arena de un salto: una casilla a la derecha.
+        if (effect === 'geyser') this.session.player = arrived.moveTo(next.id, arrived.position.step('right'), 'right');
+      }
       this.events.publish({
         type: 'map.changed',
         from: map.id,
         to: next.id,
-        position: arrived.position.toJSON(),
-        facing: arrived.facing,
+        position: this.session.requirePlayer().position.toJSON(),
+        facing: this.session.requirePlayer().facing,
         via: outcome.kind,
       });
       return ok({ encounter: null, script: null, enteredMap: outcome.kind });

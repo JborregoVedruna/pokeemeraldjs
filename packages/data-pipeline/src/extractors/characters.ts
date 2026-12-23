@@ -128,8 +128,9 @@ export const charactersExtractor: Extractor = {
       if (g.frames.length >= 18) save(`${id}_running`, g.frames, 9, g.shadow);
     }
     // Pescar (OBJ_EVENT_GFX_*_FISHING): los 12 fotogramas tal cual (0-3 oeste, 4-7 norte, 8-11 sur; el este en
-    // espejo), para las animaciones de sacar y guardar la caña y de que pique (sAnimTable_Fishing).
-    for (const id of ['brendan_fishing', 'may_fishing']) {
+    // espejo), para las animaciones de sacar y guardar la caña y de que pique (sAnimTable_Fishing). Y los 5 de la pose
+    // de los movimientos de campo (OBJ_EVENT_GFX_*_FIELD_MOVE).
+    for (const id of ['brendan_fishing', 'may_fishing', 'brendan_field_move', 'may_field_move']) {
       const g = reader.read(id);
       const first = g?.frames[0];
       if (!g || !first) {
@@ -151,8 +152,8 @@ export const charactersExtractor: Extractor = {
       save('surf_blob', [0, 1, 2].map((i) => ({ width: 32, height: 32, rgba: crop(blob, i * 32, 0, 32, 32).rgba })), 0);
     }
     const player = {
-      male: { ...PLAYER_GFX.male, running: `${PLAYER_GFX.male.normal}_running`, fishing: 'brendan_fishing' },
-      female: { ...PLAYER_GFX.female, running: `${PLAYER_GFX.female.normal}_running`, fishing: 'may_fishing' },
+      male: { ...PLAYER_GFX.male, running: `${PLAYER_GFX.male.normal}_running`, fishing: 'brendan_fishing', field_move: 'brendan_field_move' },
+      female: { ...PLAYER_GFX.female, running: `${PLAYER_GFX.female.normal}_running`, fishing: 'may_fishing', field_move: 'may_field_move' },
     };
     // Las sombras (FLDEFFOBJ_SHADOW_S/M/L): el dibujo como máscara negra (su paleta es la del clima y se mezclan).
     const shadows: Record<string, string> = {};

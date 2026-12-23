@@ -331,6 +331,9 @@ export interface MoveRelearnerView {
  * el renderer: cada promesa se resuelve cuando termina la animación o el
  * jugador responde.
  */
+/** Caer por un agujero, hundirse en la arena o salir despedido de ella (Lavaridge), Excavar o la Cuerda Huida, Teletransporte y Vuelo. */
+export type WarpEffect = 'fall' | 'ash' | 'geyser' | 'escape_rope' | 'teleport' | 'fly';
+
 /** Lo que necesita la escena de un intercambio. */
 export interface TradeView {
   readonly sent: PokemonData;
@@ -605,8 +608,16 @@ export interface IScriptPresenterPort {
   setObjectPosition(target: PresenterTarget, position: TilePositionData, facing: Direction): Promise<void>;
   faceObject(target: PresenterTarget, direction: Direction): Promise<void>;
   delay(ms: number): Promise<void>;
-  /** El Pokémon que usa un movimiento de campo aparece un momento en pantalla (FLDEFF_FIELD_MOVE_SHOW_MON). */
-  showFieldMoveMon(speciesId: string): Promise<void>;
+  /**
+   * El Pokémon que usa un movimiento de campo cruza la pantalla y grita (FLDEFF_FIELD_MOVE_SHOW_MON); con `pose`, antes el
+   * jugador se quita la gorra (SetPlayerAvatarFieldMove).
+   */
+  showFieldMoveMon(mon: PokemonData, options: { readonly pose: boolean }): Promise<void>;
+  /**
+   * Cómo se va o llega el jugador en los cambios de mapa especiales: `out` antes del fundido e `in` con el mapa nuevo a la
+   * vista y el jugador oculto (lo vuelve a mostrar).
+   */
+  playWarpEffect?(effect: WarpEffect, phase: 'out' | 'in'): Promise<void>;
   /**
    * Escena de evolución (evolution_scene.c). Con `canStop`, B la detiene: devuelve false si se ha cancelado. La
    * pantalla sigue abierta (los mensajes y las preguntas salen en ella) hasta `closeEvolution`.

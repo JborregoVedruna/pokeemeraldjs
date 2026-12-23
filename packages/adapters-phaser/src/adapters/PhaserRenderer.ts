@@ -1,6 +1,6 @@
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
-import type { TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
+import type { WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
 import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
@@ -509,8 +509,12 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playEggHatch(speciesId, shiny, personality, gender);
   }
 
-  async showFieldMoveMon(speciesId: string): Promise<void> {
-    await this.overworld()?.showFieldMoveMon(speciesId);
+  async showFieldMoveMon(mon: PokemonData, options: { readonly pose: boolean }): Promise<void> {
+    await this.overworld()?.showFieldMoveMon(mon, options);
+  }
+
+  async playWarpEffect(effect: WarpEffect, phase: 'out' | 'in'): Promise<void> {
+    await this.overworld()?.playWarpEffect(effect, phase);
   }
 
   delay(ms: number): Promise<void> {

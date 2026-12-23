@@ -1170,6 +1170,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   robado a un salvaje va a la mochila (o vuelve con él si se le captura).
 - **Tanda 7 (FASE 26)**: la escena de evolución del original (destellos, fondo que gira, siluetas que se alternan, B la
   para; partida `26e-evolution`) y la de intercambio (la bola, la luz que viaja entre consolas y el cruce; `26f-trade`).
+- **Tanda 8 (FASE 26)**: la pose del jugador y la franja con el Pokémon al usar un movimiento de campo, Vuelo, Teletransporte,
+  Excavar y la Cuerda Huida con sus animaciones, y las caídas por agujeros y las arenas de Lavacalda (partidas
+  `26g-field-moves` y `26h-lavaridge`).
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha
