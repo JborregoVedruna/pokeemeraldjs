@@ -1149,7 +1149,7 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
   animaciones tras debilitarse o escapar) y tres de la IA.
 
-## Frente Batalla (FASE 23) — en curso
+## Frente Batalla (FASE 23) — hecha
 
 - **Tanda 1 (mapas y datos):** los 56 mapas del Frente Batalla (sus siete instalaciones, la recepción, las zonas de
   fuera, el Centro Pokémon, la tienda, los salones, el Salón de Clasificación, el servicio de canje y la casa de Scott)
@@ -1187,8 +1187,13 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   NPC con sus frases, salvajes por racha y Lucy con su cura previa), la cortina y los objetos equipados que vuelven.
   Partida `23l-battle-pike`. Arreglado de paso: tras un script que lleva a otro mapa (una coordenada, un objeto) corre
   el ON_FRAME del nuevo, y las noticias de la TV (`getpokenewsactive`) estaban tapadas por un caso antiguo.
-- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de la tanda 4, en el Pike las salas de estado,
-  curas, NPC, doble y Lucy (tanda 10), la tanda 10 y la pantalla propia de la Mochila de la Pirámide (FASE 26).
+- **Tanda 10 (el resto):** el servicio de canje de PB y los tutores (listas con su ventana, descripción e icono), el
+  Salón de Clasificación, los salones (maníaco, jugador de apuestas, niña de las naturalezas, medidor de IV), el
+  Aprendiz (preguntas, mochila MOSTRAR, su frase y su combate en la Torre), el Pase del Frente con su mapa y rendirse
+  con HUIR en los combates de instalación. Arreglados de paso: el gráfico de los objetos `var_N` al crearlos y los
+  sprites sobre la capa de arriba según la elevación (puentes, cima de la Pirámide).
+- **Falta** (apuntado en CLAUDE.md, FASE 26): la pantalla propia de la Mochila de la Pirámide y la ficha de entrenador
+  con los gráficos del original.
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

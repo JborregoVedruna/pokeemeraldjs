@@ -74,6 +74,8 @@ const DELTA: Readonly<Record<Direction, { x: number; y: number }>> = {
   up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
 };
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
+/** sElevationToPriority (event_object_movement.c): la prioridad del sprite según la elevación de su casilla. */
+const ELEVATION_TO_PRIORITY = [2, 2, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 0, 0, 2];
 
 /** Lo que recibe una escena en el mapa (`runOverworldCutscene`). */
 export interface OverworldCutscene {
@@ -319,7 +321,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         this.walkInPlace(event.direction, WALK_STEP_MS);
         return new Promise((resolve) => {
           this.tweens.add({ targets: actor, x: target.x, y: target.y, duration: WALK_STEP_MS * 2, ease: 'Linear', onComplete: () => {
-            actor.setDepth(DEPTH.actors + actor.y);
+            actor.setDepth(this.depthFor(actor, actor.y));
             resolve();
           } });
         });
@@ -375,7 +377,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         if (actor.active && this.textures.exists(charTexture(gfx))) actor.setTexture(charTexture(gfx), characterFrame((actor.getData('facing') as Direction | undefined) ?? event.facing));
       });
     }
-    actor.setOrigin(0.5, 1).setDepth(DEPTH.actors + y);
+    actor.setOrigin(0.5, 1).setDepth(this.depthFor(actor, y, x));
     actor.setData('facing', event.facing).setData('originalFacing', event.facing);
     // shadowSize de su gráfico (las bolas de objeto: la del gráfico de la bola).
     const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);
@@ -452,7 +454,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (!player) return;
     const { x, y } = toPixel(tile);
     this.tweens.killTweensOf(player);
-    player.setPosition(x, y).setFrame(characterFrame(facing)).setDepth(DEPTH.actors + y);
+    player.setPosition(x, y).setFrame(characterFrame(facing)).setDepth(this.depthFor(player, y, x));
     player.setData('facing', facing);
     this.playerLook(false);
     this.cameras.main.startFollow(player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
@@ -594,7 +596,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
         duration,
         ease: 'Linear',
         onUpdate: (tween) => {
-          actor.setDepth(DEPTH.actors + actor.y);
+          actor.setDepth(this.depthFor(actor, actor.y));
           // Pie adelantado durante la primera mitad del paso, de pie en la segunda.
           if (tween.progress > 0.5 && !lockAnim) this.faceActor(actor, facing, 0);
         },
@@ -631,7 +633,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
           const t = tween.getValue() ?? 0;
           const hop = Math.sin(Math.PI * t) * 8;
           actor.setPosition(from.x + (target.x - from.x) * t, from.y + (target.y - from.y) * t - hop);
-          actor.setDepth(DEPTH.actors + from.y + (target.y - from.y) * t);
+          actor.setDepth(this.depthFor(actor, from.y + (target.y - from.y) * t, from.x + (target.x - from.x) * t));
         },
         onComplete: () => {
           actor.setPosition(target.x, target.y);
@@ -1775,7 +1777,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     if (!actor) return;
     const { x, y } = toPixel(position);
     this.tweens.killTweensOf(actor);
-    actor.setPosition(x, y).setDepth(DEPTH.actors + y);
+    actor.setPosition(x, y).setDepth(this.depthFor(actor, y, x));
     this.faceActor(actor, facing);
   }
 
@@ -2119,6 +2121,29 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
 
   private actorOf(target: PresenterTarget): Actor | null {
     return target === 'player' ? this.player : (this.mapObjects.get(target) ?? null);
+  }
+
+  /**
+   * La profundidad de un sprite en (x, y) (el pie): por su altura en el mapa (y), y con la prioridad de su elevación
+   * (sElevationToPriority: las elevaciones pares desde la 4, como los puentes o la cima de la Pirámide, van sobre la capa
+   * de arriba del mapa). Como ObjectEventUpdateElevation, las casillas de elevación 0 o 15 no la cambian.
+   */
+  private depthFor(actor: Actor, y: number, x = actor.x): number {
+    const map = this.shownMap;
+    let elevation = (actor.getData('elevation') as number | undefined) ?? 3;
+    if (map) {
+      const tx = Math.floor(x / TILE_SIZE);
+      const ty = Math.round(y / TILE_SIZE) - 1;
+      const tile = tx >= 0 && ty >= 0 && tx < map.data.width && ty < map.data.height ? map.data.tiles[ty * map.data.width + tx] : undefined;
+      const e = tile?.elevation;
+      if (e !== undefined && e !== 0 && e !== 15) {
+        elevation = e;
+        actor.setData('elevation', e);
+      }
+    }
+    const priority = ELEVATION_TO_PRIORITY[elevation] ?? 2;
+    // Sobre la capa de arriba (DEPTH.overhead) pero por debajo de la oscuridad y el clima: ordenados por y en un margen.
+    return priority <= 1 ? DEPTH.overhead + 1 + y / 10_000 : DEPTH.actors + y;
   }
 
   private tileOf(actor: Actor): TilePositionData {
