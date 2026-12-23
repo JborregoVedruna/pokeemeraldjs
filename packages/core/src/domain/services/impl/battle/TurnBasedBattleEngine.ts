@@ -17,6 +17,7 @@ import { MAX_MOVES, type PokemonData, type PokemonUid } from '../../../pokemon/P
 import type { BattleEngine, BattleSetup, BattleTransition } from '../../BattleEngine';
 import type { DamageCalculator } from '../../DamageCalculator';
 import type { RandomSource } from '../../RandomSource';
+import { STEADY_RANDOM } from './AiMind';
 import { BattleAi } from './BattleAi';
 import { STRUGGLE, STRUGGLE_SLOT, type BattleCatalog } from './BattleCatalog';
 import { BattleDraft, freshBattler, opponentOf, refKey } from './BattleDraft';
@@ -118,7 +119,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     private readonly random: RandomSource,
   ) {
     this.moves = new MoveExecutor(catalog, damage, random);
-    this.ai = new BattleAi(catalog, damage, random);
+    this.ai = new BattleAi({ catalog, random, moves: new MoveExecutor(catalog, damage, STEADY_RANDOM), speed: (draft, ref) => this.effectiveSpeed(draft, ref) });
   }
 
   start(setup: BattleSetup): BattleTransition {

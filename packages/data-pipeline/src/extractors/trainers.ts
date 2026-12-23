@@ -18,6 +18,8 @@ const AI_FLAGS: Readonly<Record<string, readonly TrainerAiFlag[]>> = {
   'try to faint': ['try_to_faint'],
   'check viability': ['check_viability'],
   'basic trainer': ['check_bad_move', 'try_to_faint', 'check_viability'],
+  'force setup first turn': ['force_setup_first_turn'],
+  risky: ['risky'],
   'smart switching': ['smart_switching'],
 };
 

@@ -10,8 +10,8 @@ import type { MajorStatusKind, VolatileStatus } from '../../../pokemon/StatusCon
 import type { DamageCalculator, DamageContext } from '../../DamageCalculator';
 import type { RandomSource } from '../../RandomSource';
 import type { BattleCatalog } from './BattleCatalog';
-import { STRUGGLE } from './BattleCatalog';
-import { opponentOf, refKey, type BattleDraft } from './BattleDraft';
+import { STRUGGLE, STRUGGLE_SLOT } from './BattleCatalog';
+import { BattleDraft, opponentOf, refKey } from './BattleDraft';
 import { buildStatus, canReceiveStatus, statusFromEffect } from './StatusRules';
 import { applyWeatherForms } from './FormRules';
 import { PRIMAL_WEATHER_BLOCK } from './Abilities';
@@ -76,6 +76,26 @@ const multiHitCount = (random: RandomSource): number => {
  * golpes, Protección, Sustituto, la semiinvulnerabilidad (Vuelo, Excavar, Buceo), el daño con sus variantes y los
  * efectos de cada movimiento (MoveEffects).
  */
+/** Lo que cree la IA que hará un golpe. */
+export interface MoveEstimate {
+  readonly min: number;
+  readonly median: number;
+  readonly max: number;
+  readonly effectiveness: number;
+  /** La baya del objetivo lo reduciría a la mitad. */
+  readonly resisted: boolean;
+}
+
+const ALWAYS_HITS = 101;
+
+/** Señales de que un movimiento probado ha hecho algo o no ha servido de nada (wouldWork). */
+const PROBE_EFFECTS: ReadonlySet<string> = new Set(['battle.stat_changed', 'battle.status_applied', 'battle.healed', 'battle.substitute', 'battle.damage_dealt']);
+const PROBE_FAILURES: ReadonlySet<string> = new Set([
+  'STRINGID_BUTITFAILED', 'but_it_failed', 'already_has_status', 'hp_full', 'doesnt_affect', 'no_target', 'stat_wont_go_higher', 'stat_wont_go_lower',
+  'STRINGID_ITDOESNTAFFECT', 'STRINGID_PKMNUSEDSAFEGUARD', 'STRINGID_PKMNPROTECTEDBYMIST', 'STRINGID_PKMNSXMADEITINEFFECTIVE', 'STRINGID_PKMNSXBLOCKSY',
+  'STRINGID_PKMNPREVENTSUSAGE', 'STRINGID_PSYCHICTERRAINPREVENTS', 'STRINGID_PKMNAVOIDEDATTACK', 'STRINGID_PKMNMOVEBOUNCEDABILITY',
+]);
+
 export class MoveExecutor {
   /** Objetos equipados (bayas, Restos, Vidasfera…). */
   readonly items: HeldItems;
@@ -535,6 +555,8 @@ export class MoveExecutor {
     // Movimientos ya usados desde que salió (Último Recurso).
     const used = String(draft.vol(userRef, 'usedMoves') ?? '').split(',').filter(Boolean);
     if (!used.includes(move.id)) draft.setVol(userRef, 'usedMoves', [...used, move.id].join(','));
+    // Lo que la IA rival ya le ha visto usar (gBattleHistory->usedMoves; se recuerda aunque se retire).
+    if (!called) draft.setField(`seenMoves:${user.uid}`, [...new Set([...String(draft.field[`seenMoves:${user.uid}`] ?? '').split(',').filter(Boolean), move.id])].join(','));
     // Mismo Destino, Rabia, Rencor y Asalto Espadón acaban cuando vuelve a actuar.
     draft.setVol(userRef, 'destinyBond', undefined);
     draft.setVol(userRef, 'grudge', undefined);
@@ -981,7 +1003,7 @@ export class MoveExecutor {
     // Tipo variable: Bola Clima, Poder Oculto…
     const type = this.moveType(draft, userRef, baseMove);
     // Géiser Fotónico y Moluscañón: físico si el Ataque es mayor que el Ataque Especial.
-    const category = baseMove.effect.kind === 'photon_geyser' || baseMove.effect.kind === 'shell_side_arm' || (activeGimmick(draft, userRef) === 'tera' && (baseMove.effect.kind === 'tera_blast' || (baseMove.effect.kind === 'tera_starstorm' && String(user.speciesId).startsWith('terapagos')))) ? this.bestCategory(draft, userRef) : baseMove.category;
+    const category = this.categoryOf(draft, userRef, baseMove);
     // Encadenado: siempre 5; Dado Trucado: 4 o 5; Amor Filial: un segundo golpe de 1/4.
     const loaded = this.items.info(user)?.effect === 'loaded_dice';
     const parentalBond = this.abilityOf(draft, userRef) === 'parental_bond' && !baseMove.strikeCount && !baseMove.multiHit && targetsCount === 1 && !this.isFixedDamage(baseMove) && !isTwoTurnMove(baseMove);
@@ -1038,6 +1060,156 @@ export class MoveExecutor {
     return total;
   }
 
+  /** Todo lo que cuenta en el cálculo de un golpe (lo usan el golpe de verdad y las cuentas de la IA). */
+  private damageContext(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move, targetsCount: number, targetTypes: readonly PokemonType[], foresight: boolean): DamageContext {
+    const user = draft.pokemon(userRef)!;
+    const target = draft.pokemon(targetRef)!;
+    const sideConditions = draft.conditions[targetRef.side];
+    const sides = this.calcSides(draft, userRef, targetRef, move);
+    const crit = this.abilities.critStages(draft, userRef, targetRef);
+    return {
+      attacker: { pokemon: sides.attacker, types: this.typesOf(user, draft, userRef), stages: sides.attackerStages, abilityId: this.abilityOf(draft, userRef) },
+      defender: { pokemon: sides.defender, types: foresight ? targetTypes.filter((t) => t !== 'ghost' || (move.type !== 'normal' && move.type !== 'fighting')) : targetTypes, stages: sides.defenderStages, abilityId: this.abilityOf(draft, targetRef) },
+      move,
+      weather: this.abilities.weatherFor(draft, targetRef),
+      typeChart: this.catalog.typeChart,
+      isDoubleBattle: draft.isDouble,
+      targetsCount,
+      abilityContext: this.abilityContext(draft, userRef, targetRef, move),
+      ...this.teraContext(draft, userRef, move),
+      screens: {
+        reflect: (sideConditions.reflectTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
+        lightScreen: (sideConditions.lightScreenTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
+      },
+      extraCritStages: (this.affection(draft, userRef) === 5 ? 2 : 0) + draft.num(userRef, 'bonusCrit') + (draft.hasVolatile(userRef, 'focus_energy') ? 2 : 0) + this.items.critStages(user) + (typeof crit === 'number' ? crit : 0),
+      // Siempre crítico (y Aguzar, Ensañamiento); nunca con Conjuro del otro lado ni con Armadura Batalla.
+      ...(draft.fieldNum(`luckyChant:${targetRef.side}`) > 0 || crit === 'never' ? { forceCritical: false } : has(move, 'alwaysCriticalHit') || draft.num(userRef, 'laserFocus') > 0 || crit === 'always' ? { forceCritical: true } : {}),
+      // Los objetos de elección no cuentan con Dinamax.
+      items: { attacker: activeGimmick(draft, userRef) === 'dynamax' && /^choice_/.test(this.items.info(user)?.effect ?? '') ? null : this.items.info(user), defender: this.items.info(target) },
+      defenderCanEvolve: (this.catalog.species.get(target.speciesId)?.evolutions.length ?? 0) > 0,
+    };
+  }
+
+  /** Físico o especial al usarlo: Géiser Fotónico, Moluscañón y los de Teracristal miran la mejor estadística. */
+  private categoryOf(draft: BattleDraft, userRef: BattlerRef, move: Move): Move['category'] {
+    const kind = move.effect.kind;
+    const best = kind === 'photon_geyser' || kind === 'shell_side_arm' || (activeGimmick(draft, userRef) === 'tera' && (kind === 'tera_blast' || (kind === 'tera_starstorm' && String(draft.pokemon(userRef)?.speciesId).startsWith('terapagos'))));
+    return best ? this.bestCategory(draft, userRef) : move.category;
+  }
+
+  /**
+   * AI_CalcDamage: el daño mínimo, medio y máximo que haría un movimiento ahora, sin usarlo (0 si no le afecta o no puede
+   * salir). Trabaja sobre un borrador de usar y tirar: las comprobaciones de las habilidades y los objetos dejan mensajes.
+   */
+  estimate(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, base: Move, risky = false): MoveEstimate {
+    const scratch = new BattleDraft(draft.toState());
+    const none = (effectiveness: number): MoveEstimate => ({ min: 0, median: 0, max: 0, effectiveness, resisted: false });
+    const user = scratch.pokemon(userRef);
+    const target = scratch.pokemon(targetRef);
+    if (!user || !target) return none(1);
+    const own = this.abilityOf(scratch, userRef);
+    this.currentUser = userRef;
+    this.moldBreaking = ['mold_breaker', 'teravolt', 'turboblaze'].includes(own) || has(base, 'ignoresTargetAbility');
+    const type = this.moveType(scratch, userRef, base);
+    const probe: Move = { ...base, type };
+    const targetTypes = this.weakenedByWinds(scratch, targetRef, probe) ? this.typesOf(target, scratch, targetRef).filter((t) => t !== 'flying') : this.typesOf(target, scratch, targetRef);
+    const foresight = scratch.num(targetRef, 'foresight') > 0 || this.items.info(target)?.effect === 'ring_target';
+    const plain = foresight && (type === 'normal' || type === 'fighting') ? targetTypes.filter((t) => t !== 'ghost') : targetTypes;
+    let effectiveness = type === 'mystery' ? 1 : this.catalog.typeChart.effectiveness(type, plain);
+    const extraType = this.extraFactor(scratch, userRef, targetRef, probe, targetTypes, effectiveness).type;
+    effectiveness *= extraType;
+    if (type === 'ground' && base.effect.kind !== 'smack_down' && !this.grounded(scratch, targetRef)) return none(0);
+    if (effectiveness === 0 || this.abilities.blocksMove(new BattleDraft(draft.toState()), userRef, targetRef, base, type)) return none(0);
+    const weather = this.abilities.weather(scratch);
+    if ((weather === 'heavy_rain' && type === 'fire') || (weather === 'harsh_sun' && type === 'water')) return none(effectiveness);
+    // Los que dependen de lo que haga el otro (Golpe Bajo, Puño Certero…) los juzga la puntuación, no el daño.
+    const waits = ['sucker_punch', 'focus_punch', 'shell_trap', 'me_first', 'reflect_damage', 'fling', 'natural_gift'].includes(base.effect.kind);
+    if (!waits && this.failsBeforeHit(scratch, userRef, targetRef, base)) return none(effectiveness);
+    if (base.effect.kind === 'reflect_damage') return { min: 1, median: 1, max: 1, effectiveness, resisted: false };
+    const fixed = this.fixedDamage(scratch, userRef, targetRef, probe, effectiveness);
+    if (fixed !== null) return fixed <= 0 ? none(effectiveness) : { min: fixed, median: fixed, max: fixed, effectiveness, resisted: false };
+    if (base.effect.kind === 'magnitude') scratch.setVol(userRef, 'rolledPower', 70);
+    if (base.effect.kind === 'present') scratch.setVol(userRef, 'rolledPower', 80);
+    const ate = this.ateType(scratch, userRef, base, base.type) && own !== 'liquid_voice' ? 1.2 : 1;
+    const category = this.categoryOf(scratch, userRef, base);
+    const targetsCount = this.targetsOf(scratch, userRef, base, targetRef).length;
+    const hit = (index: number, roll: number, berry: boolean): { damage: number; resisted: boolean } => {
+      const power = basePowerOf(scratch, this.powerContext(scratch), userRef, targetRef, base, index);
+      const move: Move = { ...base, type, category, power: Math.max(1, Math.floor(power * ate)) };
+      const context = this.damageContext(scratch, userRef, targetRef, move, targetsCount, targetTypes, foresight);
+      const crit = context.forceCritical === true || (risky && context.forceCritical === undefined && move.criticalHitStage + (context.extraCritStages ?? 0) >= 2);
+      const items = berry || !context.items ? context.items : { ...context.items, defender: null };
+      const result = this.damage.calculate({ ...context, ...(items ? { items } : {}), forceCritical: crit, fixedRoll: roll }, this.random);
+      if (result.immune) return { damage: 0, resisted: false };
+      const extra = this.extraFactor(scratch, userRef, targetRef, move, targetTypes, result.effectiveness);
+      return { damage: Math.max(1, Math.floor(result.damage * extra.type * extra.other)), resisted: result.resistBerryUsed === true };
+    };
+    const bond = own === 'parental_bond' && !base.strikeCount && !base.multiHit && targetsCount === 1 && !isTwoTurnMove(base);
+    const loaded = this.items.info(user)?.effect === 'loaded_dice';
+    const strikes = (roll: number): number => base.strikeCount ?? (base.multiHit ? (own === 'skill_link' ? 5 : roll === 85 ? (loaded ? 4 : 2) : roll === 100 ? 5 : loaded ? 4 : 3) : 1);
+    let resisted = false;
+    const total = (roll: number): number => {
+      let sum = 0;
+      const n = strikes(roll);
+      for (let i = 0; i < n; i++) {
+        const one = hit(base.effect.kind === 'triple_kick' ? i : 0, roll, i === 0);
+        let damage = one.damage;
+        if (one.resisted) {
+          // AI_DAMAGES_THROUGH_BERRIES: si aun con la baya caería en dos golpes, cuenta como si no la llevara.
+          resisted = true;
+          const whole = hit(0, roll, false).damage;
+          if (damage + whole >= target.currentHp) damage = whole;
+        }
+        sum += damage;
+      }
+      return bond ? sum + Math.floor(sum / 4) : sum;
+    };
+    return { min: total(85), median: total(92), max: total(100), effectiveness, resisted };
+  }
+
+  /**
+   * ¿Serviría de algo usar ese movimiento de estado ahora? Lo prueba en un borrador de usar y tirar, acertando siempre:
+   * falso si falla, no afecta o no cambia nada.
+   */
+  wouldWork(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
+    const scratch = new BattleDraft(draft.toState());
+    if (move.effect.kind !== 'lock_on') scratch.setVol(userRef, 'lockOn', 1);
+    scratch.setVol(userRef, 'charging', undefined);
+    this.execute(scratch, userRef, STRUGGLE_SLOT, targetRef, move);
+    // La habilidad del objetivo se lo queda (Pararrayos, Absorbe Agua…): pasa algo, pero no lo que se quería.
+    if (userRef.side !== targetRef.side && this.abilities.blocksMove(new BattleDraft(draft.toState()), userRef, targetRef, move, this.moveType(draft, userRef, move))) return false;
+    const did = scratch.events.some((e) => PROBE_EFFECTS.has(e.type));
+    const failed = scratch.num(userRef, 'lastFailed') > 0 || scratch.events.some((e) => e.type === 'battle.message' && PROBE_FAILURES.has(e.key));
+    return did || !failed;
+  }
+
+  /** ¿Podría recibir ese estado de ese movimiento? (tipo, habilidad, Velo Sagrado, Sustituto, el clima, el campo…). */
+  canInflict(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, kind: MajorStatusKind, move: Move): boolean {
+    const scratch = new BattleDraft(draft.toState());
+    const self = refKey(userRef) === refKey(targetRef);
+    if (!self && targetRef.side !== userRef.side && scratch.conditions[targetRef.side].safeguardTurns > 0) return false;
+    if (!self && scratch.num(targetRef, 'substitute') > 0 && !has(move, 'ignoresSubstitute') && !move.flags.sound) return false;
+    this.currentUser = userRef;
+    this.moldBreaking = false;
+    return this.tryStatus(scratch, targetRef, kind, move, false);
+  }
+
+  /** Lo que cambiaría de verdad una estadística (0 si está protegida o al tope). */
+  stageChange(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, stat: BattleStat, amount: number): number {
+    const scratch = new BattleDraft(draft.toState());
+    if (userRef.side !== targetRef.side && amount < 0 && (scratch.conditions[targetRef.side].mistTurns > 0 || scratch.num(targetRef, 'substitute') > 0)) return 0;
+    const before = scratch.battler(targetRef)?.stages[stat] ?? 0;
+    this.currentUser = userRef;
+    this.moldBreaking = false;
+    this.changeStatBy(scratch, targetRef, stat, amount, userRef);
+    return (scratch.battler(targetRef)?.stages[stat] ?? 0) - before;
+  }
+
+  /** Probabilidad de acertar (0-100), sin tirar: CalcMoveAccuracy para la IA. */
+  accuracyOf(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): number {
+    return this.hitChance(new BattleDraft(draft.toState()), userRef, targetRef, move);
+  }
+
   /** B_WEATHER_STRONG_WINDS debilita los golpes supereficaces contra el tipo Volador. */
   private weakenedByWinds(draft: BattleDraft, targetRef: BattlerRef, move: Move): boolean {
     const target = draft.pokemon(targetRef);
@@ -1072,35 +1244,9 @@ export class MoveExecutor {
       amount = fixed;
       effectiveness = 1;
     } else {
-      const sideConditions = draft.conditions[targetRef.side];
-      const sides = this.calcSides(draft, userRef, targetRef, move);
-      const crit = this.abilities.critStages(draft, userRef, targetRef);
       // Espectro Ladrón: se queda con las subidas del objetivo antes de golpear.
       if (move.secondaryEffects.some((e) => e.kind === 'steal_stats')) this.stealStats(draft, userRef, targetRef);
-      const result = this.damage.calculate(
-        {
-          attacker: { pokemon: sides.attacker, types: this.typesOf(user, draft, userRef), stages: sides.attackerStages, abilityId: this.abilityOf(draft, userRef) },
-          defender: { pokemon: sides.defender, types: foresight ? targetTypes.filter((t) => t !== 'ghost' || (move.type !== 'normal' && move.type !== 'fighting')) : targetTypes, stages: sides.defenderStages, abilityId: this.abilityOf(draft, targetRef) },
-          move,
-          weather: this.abilities.weatherFor(draft, targetRef),
-          typeChart: this.catalog.typeChart,
-          isDoubleBattle: draft.isDouble,
-          targetsCount,
-          abilityContext: this.abilityContext(draft, userRef, targetRef, move),
-          ...this.teraContext(draft, userRef, move),
-          screens: {
-            reflect: (sideConditions.reflectTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
-            lightScreen: (sideConditions.lightScreenTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
-          },
-          extraCritStages: (this.affection(draft, userRef) === 5 ? 2 : 0) + draft.num(userRef, 'bonusCrit') + (draft.hasVolatile(userRef, 'focus_energy') ? 2 : 0) + this.items.critStages(user) + (typeof crit === 'number' ? crit : 0),
-          // Siempre crítico (y Aguzar, Ensañamiento); nunca con Conjuro del otro lado ni con Armadura Batalla.
-          ...(draft.fieldNum(`luckyChant:${targetRef.side}`) > 0 || crit === 'never' ? { forceCritical: false } : has(move, 'alwaysCriticalHit') || draft.num(userRef, 'laserFocus') > 0 || crit === 'always' ? { forceCritical: true } : {}),
-          // Los objetos de elección no cuentan con Dinamax.
-          items: { attacker: activeGimmick(draft, userRef) === 'dynamax' && /^choice_/.test(this.items.info(user)?.effect ?? '') ? null : this.items.info(user), defender: this.items.info(target) },
-          defenderCanEvolve: (this.catalog.species.get(target.speciesId)?.evolutions.length ?? 0) > 0,
-        },
-        this.random,
-      );
+      const result = this.damage.calculate(this.damageContext(draft, userRef, targetRef, move, targetsCount, targetTypes, foresight), this.random);
       if (result.immune) return this.immune(draft, targetRef), null;
       // La gema se gasta antes del golpe ("La gema potenció el ataque de X") y la baya que lo reduce, al recibirlo.
       if (result.gemUsed) {
@@ -3198,17 +3344,24 @@ export class MoveExecutor {
   }
 
   private hits(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
+    if (!draft.pokemon(userRef) || !draft.pokemon(targetRef)) return false;
+    const chance = this.hitChance(draft, userRef, targetRef, move);
+    return chance === ALWAYS_HITS || this.random.nextInt(100) < chance;
+  }
+
+  /** Probabilidad de acertar (ALWAYS_HITS si no hay que tirar). */
+  private hitChance(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): number {
     const user = draft.pokemon(userRef);
     const target = draft.pokemon(targetRef);
-    if (!user || !target) return false;
-    if (move.effect.kind === 'ohko') return this.random.nextInt(100) < 30 + (user.level - target.level);
-    if (move.accuracy === 0 || (move.special && move.category !== 'status') || this.abilities.alwaysHits(draft, userRef, targetRef)) return true;
+    if (!user || !target) return 0;
+    if (move.effect.kind === 'ohko') return 30 + (user.level - target.level);
+    if (move.accuracy === 0 || (move.special && move.category !== 'status') || this.abilities.alwaysHits(draft, userRef, targetRef)) return ALWAYS_HITS;
     // Fijar Blanco / Telépata: el siguiente acierta seguro. Minimizado: los que lo pisan aciertan siempre.
-    if (draft.num(userRef, 'lockOn') > 0 || draft.num(targetRef, 'glaiveRush') > 0) return true;
-    if (has(move, 'minimizeDoubleDamage') && draft.num(targetRef, 'minimized') > 0) return true;
+    if (draft.num(userRef, 'lockOn') > 0 || draft.num(targetRef, 'glaiveRush') > 0) return ALWAYS_HITS;
+    if (has(move, 'minimizeDoubleDamage') && draft.num(targetRef, 'minimized') > 0) return ALWAYS_HITS;
     const w = draft.weather.weather;
-    if (has(move, 'alwaysHitsInRain') && (w === 'rain' || w === 'heavy_rain')) return true;
-    if (has(move, 'alwaysHitsInHailSnow') && (w === 'hail' || w === 'snow')) return true;
+    if (has(move, 'alwaysHitsInRain') && (w === 'rain' || w === 'heavy_rain')) return ALWAYS_HITS;
+    if (has(move, 'alwaysHitsInHailSnow') && (w === 'hail' || w === 'snow')) return ALWAYS_HITS;
     let accuracy = move.accuracy;
     if (has(move, 'accuracy50InSun') && (w === 'sun' || w === 'harsh_sun')) accuracy = 50;
     // Profecía, Vista Lince y Ignorante no miran las subidas de evasión; Ignorante del objetivo, las de precisión.
@@ -3220,8 +3373,7 @@ export class MoveExecutor {
     // Gravedad: ×5/3.
     const gravity = (draft.fieldNum('gravity') > 0 ? 5 / 3 : 1) * (draft.num(userRef, 'micle') > 0 ? 1.2 : 1) * (this.affection(draft, targetRef) === 5 ? 0.9 : 1);
     draft.setVol(userRef, 'micle', undefined);
-    const total = Math.floor(acc * gravity * this.items.accuracyMultiplier(user, target, draft.acted.has(refKey(targetRef))));
-    return this.random.nextInt(100) < total;
+    return Math.floor(acc * gravity * this.items.accuracyMultiplier(user, target, draft.acted.has(refKey(targetRef))));
   }
 
   private immune(draft: BattleDraft, targetRef: BattlerRef): void {

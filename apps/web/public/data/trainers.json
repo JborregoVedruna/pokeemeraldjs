@@ -4382,7 +4382,8 @@
     "items": [],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 15,
@@ -6264,7 +6265,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -6310,7 +6312,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -6403,7 +6406,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -18888,7 +18892,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -18957,7 +18962,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -20025,7 +20031,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -20853,7 +20860,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -21187,7 +21195,8 @@
     "items": [],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": true,
     "baseReward": 10,
@@ -21385,7 +21394,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -23225,7 +23235,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -28023,7 +28034,8 @@
     "items": [],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 15,
@@ -34345,7 +34357,8 @@
     "aiFlags": [
       "check_bad_move",
       "try_to_faint",
-      "check_viability"
+      "check_viability",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 25,
@@ -40050,7 +40063,8 @@
     ],
     "aiFlags": [
       "check_bad_move",
-      "try_to_faint"
+      "try_to_faint",
+      "force_setup_first_turn"
     ],
     "doubleBattle": false,
     "baseReward": 12,
@@ -40521,7 +40535,8 @@
     "aiFlags": [
       "check_bad_move",
       "try_to_faint",
-      "check_viability"
+      "check_viability",
+      "risky"
     ],
     "doubleBattle": false,
     "baseReward": 25,
@@ -40640,7 +40655,8 @@
     "aiFlags": [
       "check_bad_move",
       "try_to_faint",
-      "check_viability"
+      "check_viability",
+      "risky"
     ],
     "doubleBattle": true,
     "baseReward": 25,
@@ -40777,7 +40793,8 @@
     "aiFlags": [
       "check_bad_move",
       "try_to_faint",
-      "check_viability"
+      "check_viability",
+      "risky"
     ],
     "doubleBattle": true,
     "baseReward": 25,
@@ -40914,7 +40931,8 @@
     "aiFlags": [
       "check_bad_move",
       "try_to_faint",
-      "check_viability"
+      "check_viability",
+      "risky"
     ],
     "doubleBattle": true,
     "baseReward": 25,
@@ -41051,7 +41069,8 @@
     "aiFlags": [
       "check_bad_move",
       "try_to_faint",
-      "check_viability"
+      "check_viability",
+      "risky"
     ],
     "doubleBattle": true,
     "baseReward": 25,

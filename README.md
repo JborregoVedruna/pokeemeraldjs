@@ -1194,6 +1194,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   JavaScript (`packages/data-pipeline/src/cc`) y el juego los ejecuta en una pequeña máquina con la memoria y el chip de vídeo del
   GBA (`packages/adapters-phaser/src/battle/anims`). Valen para los movimientos, los estados, los objetos, el clima, los cambios de
   características, la Megaevolución y los concursos. Los rivales tienen su sombra y el clima avisa cada turno de que sigue.
+- **Tanda 16 (FASE 26)**: los entrenadores piensan como en el original: puntúan cada movimiento contra cada objetivo según lo listos que sean
+  (los novatos solo evitan lo que no sirve; los líderes y el Alto Mando comparan golpes, estados, subidas y clima), en dobles cuentan
+  con su compañero, cambian de Pokémon y usan objetos cuando les conviene, y solo saben de los tuyos lo que les has enseñado.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

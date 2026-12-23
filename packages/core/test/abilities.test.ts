@@ -130,7 +130,7 @@ describe('IA de los entrenadores', () => {
     const e = engine();
     const base = makePokemon('snorlax', 40, ['tackle']);
     const low = { ...base, currentHp: Math.floor(base.stats.hp / 5), status: { kind: 'poison' as const } };
-    const t = submit(e, startTrainer(e, [makePokemon('zigzagoon', 10, ['splash'])], [low], trainer(['full_restore'])).state);
+    const t = submit(e, startTrainer(e, [makePokemon('snorlax', 40, ['splash'])], [low], trainer(['full_restore'])).state);
     expect(messages(t.events)).toContain('STRINGID_TRAINER1USEDITEM');
     const after = t.state.sides.opponent.party[0]!;
     expect(after.status.kind).toBe('none');
@@ -143,7 +143,7 @@ describe('IA de los entrenadores', () => {
 
   it('Usa un objeto X el primer turno', () => {
     const e = engine();
-    const t = submit(e, startTrainer(e, [makePokemon('zigzagoon', 10, ['splash'])], [makePokemon('snorlax', 40, ['tackle'])], trainer(['x_attack'])).state);
+    const t = submit(e, startTrainer(e, [makePokemon('snorlax', 40, ['splash'])], [makePokemon('snorlax', 40, ['tackle'])], trainer(['x_attack'])).state);
     expect(t.state.sides.opponent.active[0]!.stages.attack).toBe(2);
   });
 });

@@ -95,6 +95,9 @@ export class Abilities {
 
   /** Recuadro de la habilidad (B_ABILITY_POP_UP). */
   popup(draft: BattleDraft, ref: BattlerRef, id = this.exec.abilityOf(draft, ref)): void {
+    // La IA rival ya sabe cuál es (RecordAbilityBattle).
+    const mon = draft.pokemon(ref);
+    if (mon) draft.setField(`seenAbility:${mon.uid}`, id);
     draft.emit({ type: 'battle.ability_popup', battleId: draft.id, at: ref, pokemon: this.exec.nameOf(draft, ref), ability: this.name(id) });
   }
 

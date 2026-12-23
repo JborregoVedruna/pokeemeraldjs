@@ -29,7 +29,7 @@ export interface TrainerPokemonTemplate {
 }
 
 /** AI_FLAG_* simplificados. */
-export type TrainerAiFlag = 'check_bad_move' | 'try_to_faint' | 'check_viability' | 'smart_switching' | 'random';
+export type TrainerAiFlag = 'check_bad_move' | 'try_to_faint' | 'check_viability' | 'force_setup_first_turn' | 'risky' | 'smart_switching' | 'random';
 
 export interface Trainer {
   readonly id: TrainerId;

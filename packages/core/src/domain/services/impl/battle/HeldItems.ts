@@ -322,6 +322,9 @@ export class HeldItems {
 
   /** El objeto que se usa (B_ANIM_HELD_ITEM_EFFECT o _BERRY) y, si cura, el brillo de curarse. */
   private anim(draft: BattleDraft, ref: BattlerRef, item: Item, heals = false): void {
+    // La IA rival ya sabe qué lleva (RecordItemEffectBattle).
+    const mon = draft.pokemon(ref);
+    if (mon) draft.setField(`seenItem:${mon.uid}`, String(item.id));
     draft.anim(ref, this.isBerry(item) ? 'held_berry' : 'held_item');
     if (heals) draft.anim(ref, 'simple_heal');
   }
