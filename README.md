@@ -1165,6 +1165,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   de cada especie al salir, en la ficha, al nacer y en el Salón de la Fama.
 - **Tanda 5**: las transiciones de entrada al combate del original, según el sitio, el nivel y el rival: los equipos Aqua y Magma,
   los legendarios, los retratos del Alto Mando (partida `26c-elite-four`) y las del Frente Batalla.
+- **Tanda 6 (FASE 26)**: el combate en el que Wally captura a su Ralts se ve entero (partida `26d-wally-catch`); las barras
+  de PS y experiencia van a la velocidad de la configuración; los objetos perdidos o cambiados en combate vuelven, y lo
+  robado a un salvaje va a la mochila (o vuelve con él si se le captura).
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha
