@@ -1,3 +1,4 @@
+import { readPyramid } from '../lib/pyramid';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { objectEventGfxIds } from '../lib/objectEvents';
 import { join } from 'node:path';
@@ -396,6 +397,8 @@ export const gameConfigExtractor: Extractor = {
             texts: { twoGood: 0, oneGood: 15, twoBad: 21, oneBad: 36, balanced: 42 },
           };
         })(),
+        // La Pirámide Batalla (battle_pyramid.c, lib/pyramid.ts).
+        pyramid: readPyramid(source, camel),
         tentFunctions: (() => {
           const th = source.read('include/constants/battle_tent.h');
           const tc = source.read('src/battle_tent.c');

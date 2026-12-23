@@ -1,0 +1,445 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 8,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 8,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "BattlePyramidSquare10"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_none"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 8,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1307,
+        1307,
+        1307,
+        1307,
+        1233,
+        1257,
+        1237,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1233,
+        1237,
+        1307,
+        1233,
+        1257,
+        1237,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1233,
+        1257,
+        1237,
+        1309,
+        1233,
+        1257,
+        1237,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1233,
+        1257,
+        1237,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307,
+        1307
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 8,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 48,
+          "y": 0,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattlePyramid_TrainerBattle"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 0,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattlePyramid_TrainerBattle"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 96,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattlePyramid_TrainerBattle"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 0,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattlePyramid_TrainerBattle"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "girl_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 48,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattlePyramid_FindItemBall"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 80,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattlePyramid_FindItemBall"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 16,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "BattlePyramid_FindItemBall"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "building-battlepyramid",
+      "image": "../tilesets/building-battlepyramid.png",
+      "imagewidth": 512,
+      "imageheight": 736,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1466,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

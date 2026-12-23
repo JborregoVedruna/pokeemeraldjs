@@ -267,6 +267,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     }
     this.setupCamera(map.data.width * TILE_SIZE, map.data.height * TILE_SIZE);
     this.applyFlash(map.data.flashLevel ?? 0, false);
+    // La Pirámide: su radio de luz en píxeles (pyramidLightRadius).
+    if (map.data.lightRadius !== undefined) void this.setLightRadius(map.data.lightRadius);
     this.weather?.set(map.data.weather ?? 'none');
     this.weatherName = map.data.weather ?? 'none';
     void this.loadShadows();
@@ -1887,6 +1889,30 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, IScri
     o.dark.destroy();
     o.color.destroy();
     o.circle.destroy();
+  }
+
+  /**
+   * El círculo de luz de la Pirámide (WriteBattlePyramidViewScanlineEffectBuffer): oscuro fuera del radio, en píxeles,
+   * alrededor del jugador.
+   */
+  async setLightRadius(radius: number): Promise<void> {
+    if (!this.darkness) {
+      const layer = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.overhead + 10);
+      layer.fillStyle(0x000000, 1).fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+      const hole = this.make.graphics({}, false);
+      const mask = hole.createGeometryMask();
+      mask.setInvertAlpha(true);
+      layer.setMask(mask);
+      this.darkness = { layer, hole, radius };
+    }
+    this.darkness.radius = radius;
+    this.updateDarkness();
+    await this.wait(1000 / 30);
+  }
+
+  /** ShowMapNamePopup: el cartel del nombre del mapa (con el piso en la Pirámide). */
+  async showMapName(name: string, floor?: number): Promise<void> {
+    await this.showRegionName(floor !== undefined ? tr(`map_popup.pyramid.${floor}`) : name, undefined, undefined);
   }
 
   /** Radio de luz por nivel (sFlashLevelToRadius de field_screen_effect.c). */

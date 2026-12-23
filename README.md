@@ -1180,7 +1180,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   tres, las pistas de tipo y estilo, IV por desafío. Partidas `23h-battle-factory` y `23i-slateport-tent`.
 - **Tanda 7 (Domo Batalla):** el torneo de 16 con su cuadro, las fichas de participantes y combates, los combates
   de la consola, elegir dos de tres, el público y el confeti. Partida `23j-battle-dome`.
-- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de la tanda 4 y las tandas 8–10.
+- **Tanda 8 (Pirámide Batalla):** pisos de 16 cuadros al azar con su paleta, entrenadores y bolas, pistas, salvajes por
+  ronda, oscuridad, su mochila y su menú START. Partida `23k-battle-pyramid`.
+- **Falta** (apuntado en CLAUDE.md): probar en el navegador el final de la tanda 4, las tandas 9–10 y la pantalla
+  propia de la Mochila de la Pirámide (FASE 26).
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

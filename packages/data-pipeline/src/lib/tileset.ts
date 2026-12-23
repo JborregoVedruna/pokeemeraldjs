@@ -116,7 +116,8 @@ export interface ComposedTileset {
  * Cada metatile ocupa 2 huecos: [2i] = capas bajo el jugador, [2i+1] = capa sobre el jugador.
  * Replica las capas del GBA: NORMAL (BG2 | BG1), COVERED (BG3+BG2 | —), SPLIT (BG3 | BG1).
  */
-export const composeTilesets = (root: string, primarySrc: TilesetSource, secondarySrc: TilesetSource): ComposedTileset => {
+/** `paletteOverride`: una paleta cambiada (los pisos de la Pirámide cambian la 6, SetPyramidFloorPalette). */
+export const composeTilesets = (root: string, primarySrc: TilesetSource, secondarySrc: TilesetSource, paletteOverride?: { readonly index: number; readonly colors: readonly Rgb[] }): ComposedTileset => {
   const primary = load(root, primarySrc);
   const secondary = load(root, secondarySrc);
   const secondaryCount = secondary.metatiles.length / 8;
@@ -126,7 +127,7 @@ export const composeTilesets = (root: string, primarySrc: TilesetSource, seconda
   attributes.set(secondary.attributes, NUM_METATILES_IN_PRIMARY);
 
   const paletteAt = (index: number): readonly Rgb[] =>
-    (index < NUM_PALS_IN_PRIMARY ? primary.palettes[index] : secondary.palettes[index]) ?? [];
+    paletteOverride && index === paletteOverride.index ? paletteOverride.colors : (index < NUM_PALS_IN_PRIMARY ? primary.palettes[index] : secondary.palettes[index]) ?? [];
   const backdrop = paletteAt(0)[0] ?? [0, 0, 0];
 
   const columns = 32;

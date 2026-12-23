@@ -337,6 +337,7 @@ export class MenuScene extends Phaser.Scene {
       const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
       if (app.session.openMenu) await app.commands.dispatch({ type: 'ui.close_menu', menu: 'start' });
       // RETIRARSE de la Zona Safari: el script se lanza con el menú ya cerrado.
+      if (result === 'rest' || result === 'pyramid_retire') this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => void app.commands.dispatch({ type: 'pyramid.menu', action: result === 'rest' ? 'rest' : 'retire' }), 0));
       if (result === 'retire') this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => void app.commands.dispatch({ type: 'safari.retire' }), 0));
     }
     const done = this.done;

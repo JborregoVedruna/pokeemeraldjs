@@ -171,6 +171,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       await scripts.run(script);
       return ok(undefined);
     }
+    // TryStartMiscWalkingScripts: la salida de un piso de la Pirámide (MB_BATTLE_PYRAMID_WARP) lleva al siguiente.
+    if (!enteredMap && (await scripts.pyramidExitStep())) return ok(undefined);
     if (enteredMap) {
       await scripts.afterEnter();
       // Al cruzar una conexión se comprueba el disparador de la casilla de llegada.
@@ -192,6 +194,11 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.matchCallStep())) return ok(undefined);
     // Los entrenadores que te ven tienen prioridad sobre los Pokémon salvajes.
     if (await scripts.checkTrainerSight()) return ok(undefined);
+    // StandardWildEncounter en un piso de la Pirámide: su tasa y el salvaje de la ronda (GenerateBattlePyramidWildMon).
+    if (!encounter && !enteredMap) {
+      const pyramidWild = await scripts.pyramidEncounter();
+      if (pyramidWild) return done(await startWildBattle.execute(pyramidWild.encounter, { opponent: pyramidWild.mon, facility: true }));
+    }
     if (encounter) {
       // TryStartRoamerEncounter: en la ruta del errante, a veces es él (con Repelente, solo si su nivel lo deja).
       const walker = session.requirePlayer();
@@ -367,6 +374,10 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       // Tras el warp a la entrada, su ON_FRAME (salir andando del mostrador).
       await scripts.checkFrameScripts();
     }
+    return ok(undefined);
+  });
+  bus.register('pyramid.menu', async (c) => {
+    if (session.mode === 'overworld' && !scripts.isRunning) await scripts.pyramidMenu(c.action);
     return ok(undefined);
   });
   bus.register('ui.close_menu', async (c) => {

@@ -9472,6 +9472,5309 @@
         "balanced": 42
       }
     },
+    "pyramid": {
+      "functions": {
+        "init": 0,
+        "getData": 1,
+        "setData": 2,
+        "save": 3,
+        "setPrize": 4,
+        "givePrize": 5,
+        "seedFloor": 6,
+        "setItem": 7,
+        "hideItem": 8,
+        "setTrainers": 9,
+        "showHintText": 10,
+        "updateStreak": 11,
+        "currentLocation": 12,
+        "updateLight": 13,
+        "clearHeldItems": 14,
+        "setFloorPalette": 15,
+        "startMenu": 16,
+        "restoreParty": 17
+      },
+      "data": {
+        "prize": 0,
+        "winStreak": 1,
+        "winStreakActive": 2,
+        "winStreak_50": 3,
+        "winStreakOpen": 4,
+        "winStreakActive_50": 5,
+        "winStreakActiveOpen": 6,
+        "trainerFlags": 7
+      },
+      "lightSet": 0,
+      "lightIncr": 1,
+      "locations": {
+        "none": 0,
+        "floor": 1,
+        "top": 2
+      },
+      "rounds": 20,
+      "maxTrainers": 8,
+      "floorTemplates": [
+        {
+          "numItems": 7,
+          "numTrainers": 3,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 128,
+          "layoutOffsets": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3
+          ]
+        },
+        {
+          "numItems": 6,
+          "numTrainers": 3,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 128,
+          "layoutOffsets": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4
+          ]
+        },
+        {
+          "numItems": 5,
+          "numTrainers": 3,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 120,
+          "layoutOffsets": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "numItems": 4,
+          "numTrainers": 4,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 120,
+          "layoutOffsets": [
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6
+          ]
+        },
+        {
+          "numItems": 4,
+          "numTrainers": 4,
+          "itemPositions": 0,
+          "trainerPositions": 1,
+          "runMultiplier": 112,
+          "layoutOffsets": [
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            7,
+            7
+          ]
+        },
+        {
+          "numItems": 3,
+          "numTrainers": 5,
+          "itemPositions": 0,
+          "trainerPositions": 2,
+          "runMultiplier": 112,
+          "layoutOffsets": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "numItems": 3,
+          "numTrainers": 5,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 104,
+          "layoutOffsets": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "numItems": 2,
+          "numTrainers": 4,
+          "itemPositions": 0,
+          "trainerPositions": 1,
+          "runMultiplier": 104,
+          "layoutOffsets": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        {
+          "numItems": 4,
+          "numTrainers": 5,
+          "itemPositions": 0,
+          "trainerPositions": 2,
+          "runMultiplier": 96,
+          "layoutOffsets": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "numItems": 3,
+          "numTrainers": 6,
+          "itemPositions": 0,
+          "trainerPositions": 4,
+          "runMultiplier": 96,
+          "layoutOffsets": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "numItems": 2,
+          "numTrainers": 3,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 88,
+          "layoutOffsets": [
+            12,
+            13,
+            14,
+            12,
+            13,
+            14,
+            12,
+            13
+          ]
+        },
+        {
+          "numItems": 4,
+          "numTrainers": 5,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 88,
+          "layoutOffsets": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        },
+        {
+          "numItems": 3,
+          "numTrainers": 7,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 80,
+          "layoutOffsets": [
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12
+          ]
+        },
+        {
+          "numItems": 2,
+          "numTrainers": 4,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 80,
+          "layoutOffsets": [
+            13,
+            13,
+            13,
+            13,
+            13,
+            13,
+            13,
+            13
+          ]
+        },
+        {
+          "numItems": 3,
+          "numTrainers": 6,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 80,
+          "layoutOffsets": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14
+          ]
+        },
+        {
+          "numItems": 3,
+          "numTrainers": 8,
+          "itemPositions": 0,
+          "trainerPositions": 0,
+          "runMultiplier": 80,
+          "layoutOffsets": [
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15
+          ]
+        }
+      ],
+      "templateOptions": [
+        [
+          40,
+          0
+        ],
+        [
+          70,
+          1
+        ],
+        [
+          90,
+          2
+        ],
+        [
+          100,
+          3
+        ],
+        [
+          35,
+          1
+        ],
+        [
+          55,
+          2
+        ],
+        [
+          75,
+          3
+        ],
+        [
+          90,
+          4
+        ],
+        [
+          100,
+          10
+        ],
+        [
+          35,
+          2
+        ],
+        [
+          55,
+          3
+        ],
+        [
+          75,
+          4
+        ],
+        [
+          90,
+          5
+        ],
+        [
+          100,
+          11
+        ],
+        [
+          35,
+          3
+        ],
+        [
+          55,
+          4
+        ],
+        [
+          75,
+          5
+        ],
+        [
+          90,
+          6
+        ],
+        [
+          100,
+          12
+        ],
+        [
+          35,
+          4
+        ],
+        [
+          55,
+          5
+        ],
+        [
+          75,
+          6
+        ],
+        [
+          90,
+          7
+        ],
+        [
+          100,
+          13
+        ],
+        [
+          35,
+          5
+        ],
+        [
+          55,
+          6
+        ],
+        [
+          75,
+          7
+        ],
+        [
+          90,
+          8
+        ],
+        [
+          100,
+          14
+        ],
+        [
+          35,
+          6
+        ],
+        [
+          55,
+          7
+        ],
+        [
+          75,
+          8
+        ],
+        [
+          90,
+          9
+        ],
+        [
+          100,
+          15
+        ]
+      ],
+      "templateOffsets": [
+        0,
+        4,
+        9,
+        14,
+        19,
+        24,
+        29
+      ],
+      "borderedSquares": [
+        [
+          1,
+          4,
+          -1,
+          -1
+        ],
+        [
+          0,
+          2,
+          5,
+          -1
+        ],
+        [
+          1,
+          3,
+          6,
+          -1
+        ],
+        [
+          2,
+          7,
+          -1,
+          -1
+        ],
+        [
+          0,
+          5,
+          8,
+          -1
+        ],
+        [
+          1,
+          4,
+          6,
+          9
+        ],
+        [
+          2,
+          5,
+          7,
+          10
+        ],
+        [
+          3,
+          6,
+          11,
+          -1
+        ],
+        [
+          4,
+          9,
+          12,
+          -1
+        ],
+        [
+          5,
+          8,
+          10,
+          13
+        ],
+        [
+          6,
+          9,
+          11,
+          14
+        ],
+        [
+          7,
+          10,
+          15,
+          -1
+        ],
+        [
+          8,
+          13,
+          -1,
+          -1
+        ],
+        [
+          9,
+          12,
+          14,
+          -1
+        ],
+        [
+          10,
+          13,
+          15,
+          -1
+        ],
+        [
+          11,
+          14,
+          -1,
+          -1
+        ]
+      ],
+      "pickupSlots": [
+        [
+          31,
+          0
+        ],
+        [
+          46,
+          1
+        ],
+        [
+          61,
+          2
+        ],
+        [
+          71,
+          3
+        ],
+        [
+          81,
+          4
+        ],
+        [
+          91,
+          5
+        ],
+        [
+          94,
+          6
+        ],
+        [
+          97,
+          7
+        ],
+        [
+          100,
+          8
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          46,
+          1
+        ],
+        [
+          61,
+          2
+        ],
+        [
+          71,
+          3
+        ],
+        [
+          81,
+          4
+        ],
+        [
+          91,
+          5
+        ],
+        [
+          94,
+          6
+        ],
+        [
+          97,
+          8
+        ],
+        [
+          100,
+          9
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          30,
+          1
+        ],
+        [
+          61,
+          2
+        ],
+        [
+          71,
+          3
+        ],
+        [
+          81,
+          4
+        ],
+        [
+          91,
+          5
+        ],
+        [
+          94,
+          6
+        ],
+        [
+          97,
+          7
+        ],
+        [
+          100,
+          8
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          43,
+          1
+        ],
+        [
+          58,
+          2
+        ],
+        [
+          68,
+          3
+        ],
+        [
+          78,
+          4
+        ],
+        [
+          88,
+          5
+        ],
+        [
+          92,
+          7
+        ],
+        [
+          96,
+          8
+        ],
+        [
+          100,
+          9
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          43,
+          1
+        ],
+        [
+          58,
+          2
+        ],
+        [
+          68,
+          3
+        ],
+        [
+          78,
+          4
+        ],
+        [
+          88,
+          5
+        ],
+        [
+          92,
+          6
+        ],
+        [
+          96,
+          7
+        ],
+        [
+          100,
+          9
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          30,
+          1
+        ],
+        [
+          58,
+          2
+        ],
+        [
+          68,
+          3
+        ],
+        [
+          78,
+          4
+        ],
+        [
+          88,
+          5
+        ],
+        [
+          92,
+          6
+        ],
+        [
+          96,
+          7
+        ],
+        [
+          100,
+          8
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          43,
+          1
+        ],
+        [
+          58,
+          2
+        ],
+        [
+          68,
+          3
+        ],
+        [
+          78,
+          4
+        ],
+        [
+          88,
+          5
+        ],
+        [
+          92,
+          6
+        ],
+        [
+          96,
+          8
+        ],
+        [
+          100,
+          9
+        ]
+      ],
+      "pickupOffsets": [
+        0,
+        9,
+        18,
+        27,
+        36,
+        45,
+        54
+      ],
+      "pickupItems": {
+        "lvl50": [
+          [
+            "hyper_potion",
+            "fluffy_tail",
+            "cheri_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "dire_hit",
+            "pecha_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_attack",
+            "rawst_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_defense",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_speed",
+            "chesto_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_accuracy",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_sp_atk",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "guard_spec",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "fluffy_tail",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "dire_hit",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_attack",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_defense",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_speed",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_accuracy",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_sp_atk",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "guard_spec",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "fluffy_tail",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "dire_hit",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_attack",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_defense",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ]
+        ],
+        "open": [
+          [
+            "hyper_potion",
+            "fluffy_tail",
+            "cheri_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "dire_hit",
+            "pecha_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_attack",
+            "rawst_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_defense",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_speed",
+            "chesto_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_accuracy",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_sp_atk",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "guard_spec",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "fluffy_tail",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "dire_hit",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_attack",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_defense",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_speed",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_accuracy",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_sp_atk",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "guard_spec",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "fluffy_tail",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "bright_powder",
+            "shell_bell",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "dire_hit",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "leftovers",
+            "choice_band",
+            "full_restore",
+            "max_elixir"
+          ],
+          [
+            "hyper_potion",
+            "x_attack",
+            "lum_berry",
+            "ether",
+            "lum_berry",
+            "revive",
+            "scope_lens",
+            "focus_band",
+            "max_revive",
+            "sacred_ash"
+          ],
+          [
+            "hyper_potion",
+            "x_defense",
+            "lum_berry",
+            "ether",
+            "leppa_berry",
+            "revive",
+            "quick_claw",
+            "kings_rock",
+            "full_restore",
+            "max_elixir"
+          ]
+        ]
+      },
+      "textGroups": [
+        [
+          "FACILITY_CLASS_AROMA_LADY",
+          3
+        ],
+        [
+          "FACILITY_CLASS_RUIN_MANIAC",
+          4
+        ],
+        [
+          "FACILITY_CLASS_TUBER_F",
+          1
+        ],
+        [
+          "FACILITY_CLASS_TUBER_M",
+          0
+        ],
+        [
+          "FACILITY_CLASS_COOLTRAINER_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_COOLTRAINER_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_HEX_MANIAC",
+          3
+        ],
+        [
+          "FACILITY_CLASS_LADY",
+          3
+        ],
+        [
+          "FACILITY_CLASS_BEAUTY",
+          3
+        ],
+        [
+          "FACILITY_CLASS_RICH_BOY",
+          2
+        ],
+        [
+          "FACILITY_CLASS_POKEMANIAC",
+          2
+        ],
+        [
+          "FACILITY_CLASS_SWIMMER_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_BLACK_BELT",
+          4
+        ],
+        [
+          "FACILITY_CLASS_GUITARIST",
+          2
+        ],
+        [
+          "FACILITY_CLASS_KINDLER",
+          2
+        ],
+        [
+          "FACILITY_CLASS_CAMPER",
+          0
+        ],
+        [
+          "FACILITY_CLASS_BUG_MANIAC",
+          2
+        ],
+        [
+          "FACILITY_CLASS_PSYCHIC_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_PSYCHIC_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_GENTLEMAN",
+          4
+        ],
+        [
+          "FACILITY_CLASS_SCHOOL_KID_M",
+          0
+        ],
+        [
+          "FACILITY_CLASS_SCHOOL_KID_F",
+          1
+        ],
+        [
+          "FACILITY_CLASS_POKEFAN_M",
+          4
+        ],
+        [
+          "FACILITY_CLASS_POKEFAN_F",
+          5
+        ],
+        [
+          "FACILITY_CLASS_EXPERT_M",
+          4
+        ],
+        [
+          "FACILITY_CLASS_EXPERT_F",
+          5
+        ],
+        [
+          "FACILITY_CLASS_YOUNGSTER",
+          0
+        ],
+        [
+          "FACILITY_CLASS_FISHERMAN",
+          4
+        ],
+        [
+          "FACILITY_CLASS_CYCLING_TRIATHLETE_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_SWIMMING_TRIATHLETE_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_CYCLING_TRIATHLETE_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_SWIMMING_TRIATHLETE_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_DRAGON_TAMER",
+          2
+        ],
+        [
+          "FACILITY_CLASS_BIRD_KEEPER",
+          2
+        ],
+        [
+          "FACILITY_CLASS_NINJA_BOY",
+          0
+        ],
+        [
+          "FACILITY_CLASS_BATTLE_GIRL",
+          3
+        ],
+        [
+          "FACILITY_CLASS_PARASOL_LADY",
+          3
+        ],
+        [
+          "FACILITY_CLASS_SWIMMER_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_PICNICKER",
+          1
+        ],
+        [
+          "FACILITY_CLASS_SAILOR",
+          2
+        ],
+        [
+          "FACILITY_CLASS_COLLECTOR",
+          2
+        ],
+        [
+          "FACILITY_CLASS_PKMN_BREEDER_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_PKMN_BREEDER_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_PKMN_RANGER_M",
+          2
+        ],
+        [
+          "FACILITY_CLASS_PKMN_RANGER_F",
+          3
+        ],
+        [
+          "FACILITY_CLASS_LASS",
+          3
+        ],
+        [
+          "FACILITY_CLASS_BUG_CATCHER",
+          0
+        ],
+        [
+          "FACILITY_CLASS_HIKER",
+          4
+        ]
+      ],
+      "hintTexts": [
+        [
+          [
+            "BattlePyramid_Text_ExitHintUp1",
+            "BattlePyramid_Text_ExitHintLeft1",
+            "BattlePyramid_Text_ExitHintRight1",
+            "BattlePyramid_Text_ExitHintDown1"
+          ],
+          [
+            "BattlePyramid_Text_ZeroItemsRemaining1",
+            "BattlePyramid_Text_OneItemRemaining1",
+            "BattlePyramid_Text_TwoItemsRemaining1",
+            "BattlePyramid_Text_ThreeItemsRemaining1",
+            "BattlePyramid_Text_FourItemsRemaining1",
+            "BattlePyramid_Text_FiveItemsRemaining1",
+            "BattlePyramid_Text_SixItemsRemaining1",
+            "BattlePyramid_Text_SevenItemsRemaining1",
+            "BattlePyramid_Text_EightItemsRemaining1"
+          ],
+          [
+            "BattlePyramid_Text_ZeroTrainersRemaining1",
+            "BattlePyramid_Text_OneTrainersRemaining1",
+            "BattlePyramid_Text_TwoTrainersRemaining1",
+            "BattlePyramid_Text_ThreeTrainersRemaining1",
+            "BattlePyramid_Text_FourTrainersRemaining1",
+            "BattlePyramid_Text_FiveTrainersRemaining1",
+            "BattlePyramid_Text_SixTrainersRemaining1",
+            "BattlePyramid_Text_SevenTrainersRemaining1"
+          ]
+        ],
+        [
+          [
+            "BattlePyramid_Text_ExitHintUp2",
+            "BattlePyramid_Text_ExitHintLeft2",
+            "BattlePyramid_Text_ExitHintRight2",
+            "BattlePyramid_Text_ExitHintDown2"
+          ],
+          [
+            "BattlePyramid_Text_ZeroItemsRemaining2",
+            "BattlePyramid_Text_OneItemRemaining2",
+            "BattlePyramid_Text_TwoItemsRemaining2",
+            "BattlePyramid_Text_ThreeItemsRemaining2",
+            "BattlePyramid_Text_FourItemsRemaining2",
+            "BattlePyramid_Text_FiveItemsRemaining2",
+            "BattlePyramid_Text_SixItemsRemaining2",
+            "BattlePyramid_Text_SevenItemsRemaining2",
+            "BattlePyramid_Text_EightItemsRemaining2"
+          ],
+          [
+            "BattlePyramid_Text_ZeroTrainersRemaining2",
+            "BattlePyramid_Text_OneTrainersRemaining2",
+            "BattlePyramid_Text_TwoTrainersRemaining2",
+            "BattlePyramid_Text_ThreeTrainersRemaining2",
+            "BattlePyramid_Text_FourTrainersRemaining2",
+            "BattlePyramid_Text_FiveTrainersRemaining2",
+            "BattlePyramid_Text_SixTrainersRemaining2",
+            "BattlePyramid_Text_SevenTrainersRemaining2"
+          ]
+        ],
+        [
+          [
+            "BattlePyramid_Text_ExitHintUp3",
+            "BattlePyramid_Text_ExitHintLeft3",
+            "BattlePyramid_Text_ExitHintRight3",
+            "BattlePyramid_Text_ExitHintDown3"
+          ],
+          [
+            "BattlePyramid_Text_ZeroItemsRemaining3",
+            "BattlePyramid_Text_OneItemRemaining3",
+            "BattlePyramid_Text_TwoItemsRemaining3",
+            "BattlePyramid_Text_ThreeItemsRemaining3",
+            "BattlePyramid_Text_FourItemsRemaining3",
+            "BattlePyramid_Text_FiveItemsRemaining3",
+            "BattlePyramid_Text_SixItemsRemaining3",
+            "BattlePyramid_Text_SevenItemsRemaining3",
+            "BattlePyramid_Text_EightItemsRemaining3"
+          ],
+          [
+            "BattlePyramid_Text_ZeroTrainersRemaining3",
+            "BattlePyramid_Text_OneTrainersRemaining3",
+            "BattlePyramid_Text_TwoTrainersRemaining3",
+            "BattlePyramid_Text_ThreeTrainersRemaining3",
+            "BattlePyramid_Text_FourTrainersRemaining3",
+            "BattlePyramid_Text_FiveTrainersRemaining3",
+            "BattlePyramid_Text_SixTrainersRemaining3",
+            "BattlePyramid_Text_SevenTrainersRemaining3"
+          ]
+        ],
+        [
+          [
+            "BattlePyramid_Text_ExitHintUp4",
+            "BattlePyramid_Text_ExitHintLeft4",
+            "BattlePyramid_Text_ExitHintRight4",
+            "BattlePyramid_Text_ExitHintDown4"
+          ],
+          [
+            "BattlePyramid_Text_ZeroItemsRemaining4",
+            "BattlePyramid_Text_OneItemRemaining4",
+            "BattlePyramid_Text_TwoItemsRemaining4",
+            "BattlePyramid_Text_ThreeItemsRemaining4",
+            "BattlePyramid_Text_FourItemsRemaining4",
+            "BattlePyramid_Text_FiveItemsRemaining4",
+            "BattlePyramid_Text_SixItemsRemaining4",
+            "BattlePyramid_Text_SevenItemsRemaining4",
+            "BattlePyramid_Text_EightItemsRemaining4"
+          ],
+          [
+            "BattlePyramid_Text_ZeroTrainersRemaining4",
+            "BattlePyramid_Text_OneTrainersRemaining4",
+            "BattlePyramid_Text_TwoTrainersRemaining4",
+            "BattlePyramid_Text_ThreeTrainersRemaining4",
+            "BattlePyramid_Text_FourTrainersRemaining4",
+            "BattlePyramid_Text_FiveTrainersRemaining4",
+            "BattlePyramid_Text_SixTrainersRemaining4",
+            "BattlePyramid_Text_SevenTrainersRemaining4"
+          ]
+        ],
+        [
+          [
+            "BattlePyramid_Text_ExitHintUp5",
+            "BattlePyramid_Text_ExitHintLeft5",
+            "BattlePyramid_Text_ExitHintRight5",
+            "BattlePyramid_Text_ExitHintDown5"
+          ],
+          [
+            "BattlePyramid_Text_ZeroItemsRemaining5",
+            "BattlePyramid_Text_OneItemRemaining5",
+            "BattlePyramid_Text_TwoItemsRemaining5",
+            "BattlePyramid_Text_ThreeItemsRemaining5",
+            "BattlePyramid_Text_FourItemsRemaining5",
+            "BattlePyramid_Text_FiveItemsRemaining5",
+            "BattlePyramid_Text_SixItemsRemaining5",
+            "BattlePyramid_Text_SevenItemsRemaining5",
+            "BattlePyramid_Text_EightItemsRemaining5"
+          ],
+          [
+            "BattlePyramid_Text_ZeroTrainersRemaining5",
+            "BattlePyramid_Text_OneTrainersRemaining5",
+            "BattlePyramid_Text_TwoTrainersRemaining5",
+            "BattlePyramid_Text_ThreeTrainersRemaining5",
+            "BattlePyramid_Text_FourTrainersRemaining5",
+            "BattlePyramid_Text_FiveTrainersRemaining5",
+            "BattlePyramid_Text_SixTrainersRemaining5",
+            "BattlePyramid_Text_SevenTrainersRemaining5"
+          ]
+        ],
+        [
+          [
+            "BattlePyramid_Text_ExitHintUp6",
+            "BattlePyramid_Text_ExitHintLeft6",
+            "BattlePyramid_Text_ExitHintRight6",
+            "BattlePyramid_Text_ExitHintDown6"
+          ],
+          [
+            "BattlePyramid_Text_ZeroItemsRemaining6",
+            "BattlePyramid_Text_OneItemRemaining6",
+            "BattlePyramid_Text_TwoItemsRemaining6",
+            "BattlePyramid_Text_ThreeItemsRemaining6",
+            "BattlePyramid_Text_FourItemsRemaining6",
+            "BattlePyramid_Text_FiveItemsRemaining6",
+            "BattlePyramid_Text_SixItemsRemaining6",
+            "BattlePyramid_Text_SevenItemsRemaining6",
+            "BattlePyramid_Text_EightItemsRemaining6"
+          ],
+          [
+            "BattlePyramid_Text_ZeroTrainersRemaining6",
+            "BattlePyramid_Text_OneTrainersRemaining6",
+            "BattlePyramid_Text_TwoTrainersRemaining6",
+            "BattlePyramid_Text_ThreeTrainersRemaining6",
+            "BattlePyramid_Text_FourTrainersRemaining6",
+            "BattlePyramid_Text_FiveTrainersRemaining6",
+            "BattlePyramid_Text_SixTrainersRemaining6",
+            "BattlePyramid_Text_SevenTrainersRemaining6"
+          ]
+        ]
+      ],
+      "hintTypes": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        3,
+        4
+      ],
+      "encounterMusic": {
+        "TEAM_AQUA": "aqua",
+        "AQUA_ADMIN": "aqua",
+        "AQUA_LEADER": "aqua",
+        "AROMA_LADY": "female",
+        "BATTLE_GIRL": "intense",
+        "SWIMMER_F": "female",
+        "POKEFAN": "twins",
+        "DRAGON_TAMER": "intense",
+        "COOLTRAINER": "cool",
+        "GUITARIST": "intense",
+        "SAILOR": "male",
+        "TWINS": "twins",
+        "INTERVIEWER": "interviewer",
+        "RUIN_MANIAC": "hiker",
+        "GENTLEMAN": "rich",
+        "SWIMMER_M": "female",
+        "POKEMANIAC": "suspicious",
+        "BLACK_BELT": "intense",
+        "OLD_COUPLE": "intense",
+        "BUG_MANIAC": "suspicious",
+        "CAMPER": "male",
+        "KINDLER": "hiker",
+        "TEAM_MAGMA": "magma",
+        "MAGMA_ADMIN": "magma",
+        "MAGMA_LEADER": "magma",
+        "LASS": "female",
+        "BUG_CATCHER": "male",
+        "NINJA_BOY": "suspicious",
+        "RICH_BOY": "rich",
+        "HEX_MANIAC": "suspicious",
+        "BEAUTY": "female",
+        "LADY": "female",
+        "PARASOL_LADY": "female",
+        "PICNICKER": "girl",
+        "PKMN_BREEDER": "female",
+        "COLLECTOR": "suspicious",
+        "PKMN_RANGER": "cool",
+        "RIVAL": "male",
+        "YOUNG_COUPLE": "girl",
+        "PSYCHIC": "intense",
+        "SR_AND_JR": "twins",
+        "ELITE_FOUR": "female",
+        "YOUNGSTER": "male",
+        "EXPERT": "intense",
+        "TRIATHLETE": "male",
+        "BIRD_KEEPER": "cool",
+        "FISHERMAN": "hiker",
+        "CHAMPION": "male",
+        "TUBER_M": "male",
+        "TUBER_F": "girl",
+        "SIS_AND_BRO": "swimmer",
+        "HIKER": "hiker",
+        "LEADER": "female",
+        "SCHOOL_KID": "male"
+      },
+      "wildMons": {
+        "lvl50": [
+          [
+            {
+              "species": "plusle",
+              "lvl": 35,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "spark",
+                "encore"
+              ]
+            },
+            {
+              "species": "minun",
+              "lvl": 35,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunderbolt",
+                "quick_attack"
+              ]
+            },
+            {
+              "species": "pikachu",
+              "lvl": 37,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunderbolt",
+                "slam"
+              ]
+            },
+            {
+              "species": "electabuzz",
+              "lvl": 37,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_punch",
+                "swift",
+                "screech"
+              ]
+            },
+            {
+              "species": "vileplume",
+              "lvl": 39,
+              "abilityNum": 2,
+              "moves": [
+                "stun_spore",
+                "giga_drain",
+                "protect"
+              ]
+            },
+            {
+              "species": "manectric",
+              "lvl": 39,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunder",
+                "quick_attack"
+              ]
+            },
+            {
+              "species": "breloom",
+              "lvl": 40,
+              "abilityNum": 2,
+              "moves": [
+                "stun_spore",
+                "focus_punch",
+                "giga_drain",
+                "mach_punch"
+              ]
+            },
+            {
+              "species": "jolteon",
+              "lvl": 40,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunder",
+                "pin_missile",
+                "quick_attack"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "gulpin",
+              "lvl": 36,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "sludge",
+                "protect"
+              ]
+            },
+            {
+              "species": "roselia",
+              "lvl": 36,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "giga_drain",
+                "magical_leaf",
+                "petal_dance"
+              ]
+            },
+            {
+              "species": "butterfree",
+              "lvl": 38,
+              "abilityNum": 2,
+              "moves": [
+                "poison_powder",
+                "gust",
+                "psybeam"
+              ]
+            },
+            {
+              "species": "seviper",
+              "lvl": 38,
+              "abilityNum": 2,
+              "moves": [
+                "poison_fang",
+                "swagger",
+                "crunch",
+                "poison_tail"
+              ]
+            },
+            {
+              "species": "skarmory",
+              "lvl": 40,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "fly",
+                "steel_wing"
+              ]
+            },
+            {
+              "species": "ludicolo",
+              "lvl": 40,
+              "abilityNum": 1,
+              "moves": [
+                "toxic",
+                "protect",
+                "dive",
+                "rain_dance"
+              ]
+            },
+            {
+              "species": "crobat",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "confuse_ray",
+                "mean_look",
+                "bite"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "shadow_punch",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "growlithe",
+              "lvl": 37,
+              "abilityNum": 2,
+              "moves": [
+                "flame_wheel",
+                "take_down"
+              ]
+            },
+            {
+              "species": "vulpix",
+              "lvl": 37,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "flamethrower"
+              ]
+            },
+            {
+              "species": "magcargo",
+              "lvl": 39,
+              "abilityNum": 1,
+              "moves": [
+                "flamethrower",
+                "rock_slide",
+                "protect"
+              ]
+            },
+            {
+              "species": "ninetales",
+              "lvl": 39,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "quick_attack",
+                "flamethrower"
+              ]
+            },
+            {
+              "species": "medicham",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "fire_punch",
+                "high_jump_kick"
+              ]
+            },
+            {
+              "species": "weezing",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "flamethrower",
+                "protect"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "confuse_ray",
+                "mean_look",
+                "shadow_punch"
+              ]
+            },
+            {
+              "species": "houndoom",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "bite",
+                "solar_beam",
+                "overheat"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "dunsparce",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "spite",
+                "toxic",
+                "protect"
+              ]
+            },
+            {
+              "species": "banette",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "will_o_wisp",
+                "night_shade"
+              ]
+            },
+            {
+              "species": "misdreavus",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "spite",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "ninetales",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "will_o_wisp",
+                "overheat"
+              ]
+            },
+            {
+              "species": "absol",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "bite",
+                "aerial_ace",
+                "shadow_ball",
+                "protect"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "protect",
+                "toxic",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "shedinja",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "toxic",
+                "spite"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "spite",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "haunter",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "night_shade",
+                "thunderbolt",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "chimecho",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "double_edge",
+                "toxic",
+                "psychic",
+                "protect"
+              ]
+            },
+            {
+              "species": "solrock",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "rock_slide",
+                "fire_blast",
+                "toxic"
+              ]
+            },
+            {
+              "species": "misdreavus",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "spite",
+                "shadow_ball",
+                "pain_split"
+              ]
+            },
+            {
+              "species": "claydol",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "ancient_power",
+                "self_destruct",
+                "psychic"
+              ]
+            },
+            {
+              "species": "weezing",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "sludge_bomb",
+                "self_destruct",
+                "protect"
+              ]
+            },
+            {
+              "species": "flygon",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "crunch",
+                "dragon_claw",
+                "dragon_breath"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "thunderbolt",
+                "psychic",
+                "giga_drain",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "diglett",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "rock_slide",
+                "slash",
+                "dig"
+              ]
+            },
+            {
+              "species": "trapinch",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "rock_slide",
+                "earthquake",
+                "giga_drain"
+              ]
+            },
+            {
+              "species": "wynaut",
+              "lvl": 42,
+              "abilityNum": 0,
+              "moves": [
+                "destiny_bond",
+                "splash",
+                "counter",
+                "mirror_coat"
+              ]
+            },
+            {
+              "species": "diglett",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "rock_slide",
+                "magnitude",
+                "toxic"
+              ]
+            },
+            {
+              "species": "trapinch",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "rock_slide",
+                "earthquake",
+                "giga_drain",
+                "protect"
+              ]
+            },
+            {
+              "species": "wynaut",
+              "lvl": 44,
+              "abilityNum": 0,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "destiny_bond"
+              ]
+            },
+            {
+              "species": "wobbuffet",
+              "lvl": 45,
+              "abilityNum": 0,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "destiny_bond"
+              ]
+            },
+            {
+              "species": "dugtrio",
+              "lvl": 45,
+              "abilityNum": 1,
+              "moves": [
+                "rock_slide",
+                "sludge_bomb",
+                "earthquake",
+                "protect"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "glalie",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "crunch",
+                "protect"
+              ]
+            },
+            {
+              "species": "sneasel",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "crush_claw",
+                "spite"
+              ]
+            },
+            {
+              "species": "dewgong",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "blizzard",
+                "double_edge",
+                "surf"
+              ]
+            },
+            {
+              "species": "piloswine",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "earthquake",
+                "toxic"
+              ]
+            },
+            {
+              "species": "jynx",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "blizzard",
+                "lovely_kiss",
+                "psychic"
+              ]
+            },
+            {
+              "species": "cloyster",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "surf",
+                "protect"
+              ]
+            },
+            {
+              "species": "walrein",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "blizzard",
+                "body_slam",
+                "surf"
+              ]
+            },
+            {
+              "species": "lapras",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "sing",
+                "body_slam",
+                "ice_beam",
+                "psychic"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "weezing",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "sludge_bomb",
+                "fire_blast"
+              ]
+            },
+            {
+              "species": "electrode",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "thunderbolt",
+                "rollout"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "destiny_bond",
+                "lick",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "golem",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "protect",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "pineco",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "double_edge",
+                "giga_drain"
+              ]
+            },
+            {
+              "species": "solrock",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "fire_spin",
+                "psywave"
+              ]
+            },
+            {
+              "species": "forretress",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "toxic",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "shiftry",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "giga_drain",
+                "solar_beam",
+                "protect"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "wobbuffet",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "safeguard",
+                "destiny_bond"
+              ]
+            },
+            {
+              "species": "metang",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "toxic",
+                "sludge_bomb",
+                "psychic"
+              ]
+            },
+            {
+              "species": "exeggutor",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "egg_bomb",
+                "psychic",
+                "hypnosis"
+              ]
+            },
+            {
+              "species": "slowking",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "surf",
+                "ice_beam",
+                "flamethrower"
+              ]
+            },
+            {
+              "species": "xatu",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "confuse_ray",
+                "shadow_ball",
+                "psychic",
+                "steel_wing"
+              ]
+            },
+            {
+              "species": "alakazam",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "fire_punch",
+                "ice_punch",
+                "toxic"
+              ]
+            },
+            {
+              "species": "starmie",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "thunderbolt",
+                "surf",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "espeon",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "dig",
+                "shadow_ball"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "golem",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "earthquake",
+                "protect"
+              ]
+            },
+            {
+              "species": "steelix",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "iron_tail",
+                "crunch",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "omastar",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "surf",
+                "mud_shot",
+                "ancient_power"
+              ]
+            },
+            {
+              "species": "lunatone",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "hypnosis",
+                "psywave",
+                "explosion"
+              ]
+            },
+            {
+              "species": "shuckle",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "protect",
+                "wrap"
+              ]
+            },
+            {
+              "species": "armaldo",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "ancient_power",
+                "protect",
+                "aerial_ace"
+              ]
+            },
+            {
+              "species": "cradily",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "sludge_bomb",
+                "giga_drain",
+                "confuse_ray"
+              ]
+            },
+            {
+              "species": "aerodactyl",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "rock_slide",
+                "bite"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "poliwrath",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "submission",
+                "focus_punch",
+                "surf"
+              ]
+            },
+            {
+              "species": "hariyama",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "fake_out",
+                "surf",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "breloom",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "spore",
+                "focus_punch",
+                "protect"
+              ]
+            },
+            {
+              "species": "medicham",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_punch",
+                "fire_punch",
+                "ice_punch",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "hitmonchan",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_punch",
+                "fire_punch",
+                "ice_punch",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "hitmonlee",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "mega_kick",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "heracross",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "megahorn",
+                "earthquake",
+                "focus_punch",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "machamp",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "rock_slide",
+                "earthquake",
+                "focus_punch",
+                "seismic_toss"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "quagsire",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "rain_dance",
+                "surf",
+                "protect"
+              ]
+            },
+            {
+              "species": "tropius",
+              "lvl": 41,
+              "abilityNum": 2,
+              "moves": [
+                "sunny_day",
+                "solar_beam"
+              ]
+            },
+            {
+              "species": "pupitar",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "sandstorm",
+                "earthquake",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "lapras",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "hail",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "cacturne",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "sandstorm",
+                "giga_drain",
+                "solar_beam"
+              ]
+            },
+            {
+              "species": "flareon",
+              "lvl": 44,
+              "abilityNum": 2,
+              "moves": [
+                "sunny_day",
+                "flamethrower",
+                "protect"
+              ]
+            },
+            {
+              "species": "walrein",
+              "lvl": 45,
+              "abilityNum": 2,
+              "moves": [
+                "hail",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "gyarados",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "rain_dance",
+                "thunder",
+                "hydro_pump"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "pineco",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "take_down"
+              ]
+            },
+            {
+              "species": "shuckle",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "earthquake",
+                "protect"
+              ]
+            },
+            {
+              "species": "venomoth",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "silver_wind",
+                "poison_powder",
+                "sleep_powder",
+                "psychic"
+              ]
+            },
+            {
+              "species": "scizor",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "quick_attack",
+                "metal_claw",
+                "fury_cutter",
+                "pursuit"
+              ]
+            },
+            {
+              "species": "heracross",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "megahorn",
+                "brick_break",
+                "earthquake",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "forretress",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "earthquake",
+                "protect"
+              ]
+            },
+            {
+              "species": "armaldo",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "water_pulse",
+                "protect",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "shedinja",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "toxic",
+                "spite",
+                "grudge"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "sableye",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "night_shade",
+                "psychic",
+                "aerial_ace"
+              ]
+            },
+            {
+              "species": "sneasel",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "taunt",
+                "feint_attack",
+                "quick_attack"
+              ]
+            },
+            {
+              "species": "crawdaunt",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "crabhammer",
+                "ice_beam",
+                "surf"
+              ]
+            },
+            {
+              "species": "shiftry",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "shadow_ball",
+                "aerial_ace",
+                "giga_drain"
+              ]
+            },
+            {
+              "species": "cacturne",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "giga_drain",
+                "needle_arm"
+              ]
+            },
+            {
+              "species": "absol",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "bite",
+                "protect",
+                "slash"
+              ]
+            },
+            {
+              "species": "houndoom",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "overheat",
+                "crunch",
+                "shadow_ball",
+                "protect"
+              ]
+            },
+            {
+              "species": "umbreon",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "shadow_ball",
+                "iron_tail",
+                "quick_attack"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "octillery",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "octazooka",
+                "ice_beam",
+                "fire_blast"
+              ]
+            },
+            {
+              "species": "dewgong",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "water_pulse",
+                "ice_beam",
+                "headbutt"
+              ]
+            },
+            {
+              "species": "pelipper",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "protect",
+                "supersonic",
+                "surf"
+              ]
+            },
+            {
+              "species": "quagsire",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "rock_tomb",
+                "surf"
+              ]
+            },
+            {
+              "species": "ludicolo",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "protect",
+                "solar_beam",
+                "toxic",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "slowking",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "headbutt",
+                "swagger"
+              ]
+            },
+            {
+              "species": "starmie",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "water_pulse",
+                "thunderbolt",
+                "confuse_ray",
+                "blizzard"
+              ]
+            },
+            {
+              "species": "blastoise",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "hydro_pump",
+                "bite",
+                "ice_beam"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "duskull",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "night_shade",
+                "will_o_wisp",
+                "shadow_ball",
+                "protect"
+              ]
+            },
+            {
+              "species": "haunter",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "spite",
+                "hypnosis",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "banette",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "spite",
+                "will_o_wisp"
+              ]
+            },
+            {
+              "species": "misdreavus",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "perish_song",
+                "spite",
+                "mean_look"
+              ]
+            },
+            {
+              "species": "sableye",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "mean_look",
+                "dig",
+                "night_shade"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "toxic",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "shedinja",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "spite",
+                "grudge",
+                "protect"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "destiny_bond",
+                "spite",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "mawile",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "crunch",
+                "toxic",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "magneton",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "thunderbolt",
+                "thunder_wave"
+              ]
+            },
+            {
+              "species": "steelix",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "rock_throw",
+                "double_edge",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "scizor",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "metal_claw",
+                "slash"
+              ]
+            },
+            {
+              "species": "forretress",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "toxic"
+              ]
+            },
+            {
+              "species": "skarmory",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "steel_wing",
+                "toxic",
+                "fly",
+                "protect"
+              ]
+            },
+            {
+              "species": "aggron",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "take_down",
+                "surf",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "metagross",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "psychic",
+                "shadow_ball",
+                "brick_break"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "dragonair",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "toxic",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "vibrava",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "dragon_breath",
+                "crunch",
+                "steel_wing"
+              ]
+            },
+            {
+              "species": "altaria",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "dragon_claw",
+                "sing",
+                "protect"
+              ]
+            },
+            {
+              "species": "flygon",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "dragon_claw",
+                "fire_blast"
+              ]
+            },
+            {
+              "species": "aerodactyl",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "rock_slide",
+                "dragon_claw"
+              ]
+            },
+            {
+              "species": "gyarados",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "surf",
+                "thrash",
+                "bite"
+              ]
+            },
+            {
+              "species": "kingdra",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "hydro_pump",
+                "ice_beam",
+                "protect"
+              ]
+            },
+            {
+              "species": "charizard",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "focus_punch",
+                "fire_blast",
+                "iron_tail"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "arcanine",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "fire_blast",
+                "take_down"
+              ]
+            },
+            {
+              "species": "poliwrath",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "hydro_pump",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "raichu",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "thunder",
+                "thunder_wave",
+                "slam"
+              ]
+            },
+            {
+              "species": "vaporeon",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "surf",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "jolteon",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "thunderbolt",
+                "pin_missile"
+              ]
+            },
+            {
+              "species": "flareon",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "bite"
+              ]
+            },
+            {
+              "species": "ninetales",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "will_o_wisp",
+                "protect"
+              ]
+            },
+            {
+              "species": "starmie",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "surf",
+                "thunderbolt",
+                "psychic"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "kangaskhan",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "flamethrower",
+                "surf",
+                "dizzy_punch"
+              ]
+            },
+            {
+              "species": "swellow",
+              "lvl": 42,
+              "abilityNum": 2,
+              "moves": [
+                "aerial_ace",
+                "hyper_beam",
+                "toxic"
+              ]
+            },
+            {
+              "species": "ursaring",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "earthquake",
+                "focus_punch",
+                "protect"
+              ]
+            },
+            {
+              "species": "porygon2",
+              "lvl": 46,
+              "abilityNum": 2,
+              "moves": [
+                "psybeam",
+                "hyper_beam",
+                "shadow_ball",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "tauros",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "hyper_beam",
+                "surf",
+                "thunderbolt"
+              ]
+            },
+            {
+              "species": "fearow",
+              "lvl": 48,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "fly",
+                "mirror_move",
+                "protect"
+              ]
+            },
+            {
+              "species": "snorlax",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "body_slam",
+                "shadow_ball",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "slaking",
+              "lvl": 50,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "earthquake",
+                "shadow_ball",
+                "ice_beam"
+              ]
+            }
+          ]
+        ],
+        "open": [
+          [
+            {
+              "species": "plusle",
+              "lvl": 15,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "spark",
+                "encore"
+              ]
+            },
+            {
+              "species": "minun",
+              "lvl": 15,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunderbolt",
+                "quick_attack"
+              ]
+            },
+            {
+              "species": "pikachu",
+              "lvl": 13,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunderbolt",
+                "slam"
+              ]
+            },
+            {
+              "species": "electabuzz",
+              "lvl": 13,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_punch",
+                "swift",
+                "screech"
+              ]
+            },
+            {
+              "species": "vileplume",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "stun_spore",
+                "giga_drain",
+                "protect"
+              ]
+            },
+            {
+              "species": "manectric",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunder",
+                "quick_attack"
+              ]
+            },
+            {
+              "species": "breloom",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "stun_spore",
+                "focus_punch",
+                "giga_drain",
+                "mach_punch"
+              ]
+            },
+            {
+              "species": "jolteon",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "thunder",
+                "pin_missile",
+                "quick_attack"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "gulpin",
+              "lvl": 14,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "sludge",
+                "protect"
+              ]
+            },
+            {
+              "species": "roselia",
+              "lvl": 14,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "giga_drain",
+                "magical_leaf",
+                "petal_dance"
+              ]
+            },
+            {
+              "species": "butterfree",
+              "lvl": 12,
+              "abilityNum": 2,
+              "moves": [
+                "poison_powder",
+                "gust",
+                "psybeam"
+              ]
+            },
+            {
+              "species": "seviper",
+              "lvl": 12,
+              "abilityNum": 2,
+              "moves": [
+                "poison_fang",
+                "swagger",
+                "crunch",
+                "poison_tail"
+              ]
+            },
+            {
+              "species": "skarmory",
+              "lvl": 7,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "fly",
+                "steel_wing"
+              ]
+            },
+            {
+              "species": "ludicolo",
+              "lvl": 7,
+              "abilityNum": 1,
+              "moves": [
+                "toxic",
+                "protect",
+                "dive",
+                "rain_dance"
+              ]
+            },
+            {
+              "species": "crobat",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "confuse_ray",
+                "mean_look",
+                "bite"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "shadow_punch",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "growlithe",
+              "lvl": 13,
+              "abilityNum": 2,
+              "moves": [
+                "flame_wheel",
+                "take_down"
+              ]
+            },
+            {
+              "species": "vulpix",
+              "lvl": 13,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "flamethrower"
+              ]
+            },
+            {
+              "species": "magcargo",
+              "lvl": 11,
+              "abilityNum": 1,
+              "moves": [
+                "flamethrower",
+                "rock_slide",
+                "protect"
+              ]
+            },
+            {
+              "species": "ninetales",
+              "lvl": 11,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "quick_attack",
+                "flamethrower"
+              ]
+            },
+            {
+              "species": "medicham",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "fire_punch",
+                "high_jump_kick"
+              ]
+            },
+            {
+              "species": "weezing",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "flamethrower",
+                "protect"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "confuse_ray",
+                "mean_look",
+                "shadow_punch"
+              ]
+            },
+            {
+              "species": "houndoom",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "bite",
+                "solar_beam",
+                "overheat"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "dunsparce",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "spite",
+                "toxic",
+                "protect"
+              ]
+            },
+            {
+              "species": "banette",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "will_o_wisp",
+                "night_shade"
+              ]
+            },
+            {
+              "species": "misdreavus",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "spite",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "ninetales",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "will_o_wisp",
+                "overheat"
+              ]
+            },
+            {
+              "species": "absol",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "bite",
+                "aerial_ace",
+                "shadow_ball",
+                "protect"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "protect",
+                "toxic",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "shedinja",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "toxic",
+                "spite"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "grudge",
+                "spite",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "haunter",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "night_shade",
+                "thunderbolt",
+                "sludge_bomb"
+              ]
+            },
+            {
+              "species": "chimecho",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "double_edge",
+                "toxic",
+                "psychic",
+                "protect"
+              ]
+            },
+            {
+              "species": "solrock",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "rock_slide",
+                "fire_blast",
+                "toxic"
+              ]
+            },
+            {
+              "species": "misdreavus",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "spite",
+                "shadow_ball",
+                "pain_split"
+              ]
+            },
+            {
+              "species": "claydol",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "ancient_power",
+                "self_destruct",
+                "psychic"
+              ]
+            },
+            {
+              "species": "weezing",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "sludge_bomb",
+                "self_destruct",
+                "protect"
+              ]
+            },
+            {
+              "species": "flygon",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "crunch",
+                "dragon_claw",
+                "dragon_breath"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "thunderbolt",
+                "psychic",
+                "giga_drain",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "diglett",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "rock_slide",
+                "slash",
+                "dig"
+              ]
+            },
+            {
+              "species": "trapinch",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "rock_slide",
+                "earthquake",
+                "giga_drain"
+              ]
+            },
+            {
+              "species": "wynaut",
+              "lvl": 8,
+              "abilityNum": 0,
+              "moves": [
+                "destiny_bond",
+                "splash",
+                "counter",
+                "mirror_coat"
+              ]
+            },
+            {
+              "species": "diglett",
+              "lvl": 8,
+              "abilityNum": 1,
+              "moves": [
+                "earthquake",
+                "rock_slide",
+                "magnitude",
+                "toxic"
+              ]
+            },
+            {
+              "species": "trapinch",
+              "lvl": 6,
+              "abilityNum": 1,
+              "moves": [
+                "rock_slide",
+                "earthquake",
+                "giga_drain",
+                "protect"
+              ]
+            },
+            {
+              "species": "wynaut",
+              "lvl": 6,
+              "abilityNum": 0,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "destiny_bond"
+              ]
+            },
+            {
+              "species": "wobbuffet",
+              "lvl": 5,
+              "abilityNum": 0,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "destiny_bond"
+              ]
+            },
+            {
+              "species": "dugtrio",
+              "lvl": 5,
+              "abilityNum": 1,
+              "moves": [
+                "rock_slide",
+                "sludge_bomb",
+                "earthquake",
+                "protect"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "glalie",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "crunch",
+                "protect"
+              ]
+            },
+            {
+              "species": "sneasel",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "crush_claw",
+                "spite"
+              ]
+            },
+            {
+              "species": "dewgong",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "blizzard",
+                "double_edge",
+                "surf"
+              ]
+            },
+            {
+              "species": "piloswine",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "earthquake",
+                "toxic"
+              ]
+            },
+            {
+              "species": "jynx",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "blizzard",
+                "lovely_kiss",
+                "psychic"
+              ]
+            },
+            {
+              "species": "cloyster",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "surf",
+                "protect"
+              ]
+            },
+            {
+              "species": "walrein",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "blizzard",
+                "body_slam",
+                "surf"
+              ]
+            },
+            {
+              "species": "lapras",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "sing",
+                "body_slam",
+                "ice_beam",
+                "psychic"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "weezing",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "sludge_bomb",
+                "fire_blast"
+              ]
+            },
+            {
+              "species": "electrode",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "thunderbolt",
+                "rollout"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "destiny_bond",
+                "lick",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "golem",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "protect",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "pineco",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "double_edge",
+                "giga_drain"
+              ]
+            },
+            {
+              "species": "solrock",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "fire_spin",
+                "psywave"
+              ]
+            },
+            {
+              "species": "forretress",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "toxic",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "shiftry",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "giga_drain",
+                "solar_beam",
+                "protect"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "wobbuffet",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "counter",
+                "mirror_coat",
+                "safeguard",
+                "destiny_bond"
+              ]
+            },
+            {
+              "species": "metang",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "toxic",
+                "sludge_bomb",
+                "psychic"
+              ]
+            },
+            {
+              "species": "exeggutor",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "egg_bomb",
+                "psychic",
+                "hypnosis"
+              ]
+            },
+            {
+              "species": "slowking",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "surf",
+                "ice_beam",
+                "flamethrower"
+              ]
+            },
+            {
+              "species": "xatu",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "confuse_ray",
+                "shadow_ball",
+                "psychic",
+                "steel_wing"
+              ]
+            },
+            {
+              "species": "alakazam",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "fire_punch",
+                "ice_punch",
+                "toxic"
+              ]
+            },
+            {
+              "species": "starmie",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "thunderbolt",
+                "surf",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "espeon",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "dig",
+                "shadow_ball"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "golem",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "self_destruct",
+                "earthquake",
+                "protect"
+              ]
+            },
+            {
+              "species": "steelix",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "iron_tail",
+                "crunch",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "omastar",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "surf",
+                "mud_shot",
+                "ancient_power"
+              ]
+            },
+            {
+              "species": "lunatone",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "hypnosis",
+                "psywave",
+                "explosion"
+              ]
+            },
+            {
+              "species": "shuckle",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "protect",
+                "wrap"
+              ]
+            },
+            {
+              "species": "armaldo",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "ancient_power",
+                "protect",
+                "aerial_ace"
+              ]
+            },
+            {
+              "species": "cradily",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "sludge_bomb",
+                "giga_drain",
+                "confuse_ray"
+              ]
+            },
+            {
+              "species": "aerodactyl",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "rock_slide",
+                "bite"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "poliwrath",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "submission",
+                "focus_punch",
+                "surf"
+              ]
+            },
+            {
+              "species": "hariyama",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "fake_out",
+                "surf",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "breloom",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "spore",
+                "focus_punch",
+                "protect"
+              ]
+            },
+            {
+              "species": "medicham",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_punch",
+                "fire_punch",
+                "ice_punch",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "hitmonchan",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_punch",
+                "fire_punch",
+                "ice_punch",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "hitmonlee",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "mega_kick",
+                "focus_punch"
+              ]
+            },
+            {
+              "species": "heracross",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "megahorn",
+                "earthquake",
+                "focus_punch",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "machamp",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "rock_slide",
+                "earthquake",
+                "focus_punch",
+                "seismic_toss"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "quagsire",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "rain_dance",
+                "surf",
+                "protect"
+              ]
+            },
+            {
+              "species": "tropius",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "sunny_day",
+                "solar_beam"
+              ]
+            },
+            {
+              "species": "pupitar",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "sandstorm",
+                "earthquake",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "lapras",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "hail",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "cacturne",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "sandstorm",
+                "giga_drain",
+                "solar_beam"
+              ]
+            },
+            {
+              "species": "flareon",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "sunny_day",
+                "flamethrower",
+                "protect"
+              ]
+            },
+            {
+              "species": "walrein",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "hail",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "gyarados",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "rain_dance",
+                "thunder",
+                "hydro_pump"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "pineco",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "take_down"
+              ]
+            },
+            {
+              "species": "shuckle",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "earthquake",
+                "protect"
+              ]
+            },
+            {
+              "species": "venomoth",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "silver_wind",
+                "poison_powder",
+                "sleep_powder",
+                "psychic"
+              ]
+            },
+            {
+              "species": "scizor",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "quick_attack",
+                "metal_claw",
+                "fury_cutter",
+                "pursuit"
+              ]
+            },
+            {
+              "species": "heracross",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "megahorn",
+                "brick_break",
+                "earthquake",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "forretress",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "earthquake",
+                "protect"
+              ]
+            },
+            {
+              "species": "armaldo",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "water_pulse",
+                "protect",
+                "rock_slide"
+              ]
+            },
+            {
+              "species": "shedinja",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "toxic",
+                "spite",
+                "grudge"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "sableye",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "night_shade",
+                "psychic",
+                "aerial_ace"
+              ]
+            },
+            {
+              "species": "sneasel",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "taunt",
+                "feint_attack",
+                "quick_attack"
+              ]
+            },
+            {
+              "species": "crawdaunt",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "crabhammer",
+                "ice_beam",
+                "surf"
+              ]
+            },
+            {
+              "species": "shiftry",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "shadow_ball",
+                "aerial_ace",
+                "giga_drain"
+              ]
+            },
+            {
+              "species": "cacturne",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "giga_drain",
+                "needle_arm"
+              ]
+            },
+            {
+              "species": "absol",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "bite",
+                "protect",
+                "slash"
+              ]
+            },
+            {
+              "species": "houndoom",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "overheat",
+                "crunch",
+                "shadow_ball",
+                "protect"
+              ]
+            },
+            {
+              "species": "umbreon",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "shadow_ball",
+                "iron_tail",
+                "quick_attack"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "octillery",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "octazooka",
+                "ice_beam",
+                "fire_blast"
+              ]
+            },
+            {
+              "species": "dewgong",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "water_pulse",
+                "ice_beam",
+                "headbutt"
+              ]
+            },
+            {
+              "species": "pelipper",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "protect",
+                "supersonic",
+                "surf"
+              ]
+            },
+            {
+              "species": "quagsire",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "rock_tomb",
+                "surf"
+              ]
+            },
+            {
+              "species": "ludicolo",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "protect",
+                "solar_beam",
+                "toxic",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "slowking",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "headbutt",
+                "swagger"
+              ]
+            },
+            {
+              "species": "starmie",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "water_pulse",
+                "thunderbolt",
+                "confuse_ray",
+                "blizzard"
+              ]
+            },
+            {
+              "species": "blastoise",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "hydro_pump",
+                "bite",
+                "ice_beam"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "duskull",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "night_shade",
+                "will_o_wisp",
+                "shadow_ball",
+                "protect"
+              ]
+            },
+            {
+              "species": "haunter",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "toxic",
+                "spite",
+                "hypnosis",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "banette",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "spite",
+                "will_o_wisp"
+              ]
+            },
+            {
+              "species": "misdreavus",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "perish_song",
+                "spite",
+                "mean_look"
+              ]
+            },
+            {
+              "species": "sableye",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "mean_look",
+                "dig",
+                "night_shade"
+              ]
+            },
+            {
+              "species": "dusclops",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "will_o_wisp",
+                "toxic",
+                "shadow_ball"
+              ]
+            },
+            {
+              "species": "shedinja",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "shadow_ball",
+                "spite",
+                "grudge",
+                "protect"
+              ]
+            },
+            {
+              "species": "gengar",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "psychic",
+                "destiny_bond",
+                "spite",
+                "night_shade"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "mawile",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "crunch",
+                "toxic",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "magneton",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "thunderbolt",
+                "thunder_wave"
+              ]
+            },
+            {
+              "species": "steelix",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "rock_throw",
+                "double_edge",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "scizor",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "metal_claw",
+                "slash"
+              ]
+            },
+            {
+              "species": "forretress",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "explosion",
+                "toxic"
+              ]
+            },
+            {
+              "species": "skarmory",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "steel_wing",
+                "toxic",
+                "fly",
+                "protect"
+              ]
+            },
+            {
+              "species": "aggron",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "take_down",
+                "surf",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "metagross",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "psychic",
+                "shadow_ball",
+                "brick_break"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "dragonair",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "thunder_wave",
+                "toxic",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "vibrava",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "dragon_breath",
+                "crunch",
+                "steel_wing"
+              ]
+            },
+            {
+              "species": "altaria",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "dragon_claw",
+                "sing",
+                "protect"
+              ]
+            },
+            {
+              "species": "flygon",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "dragon_claw",
+                "fire_blast"
+              ]
+            },
+            {
+              "species": "aerodactyl",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "rock_slide",
+                "dragon_claw"
+              ]
+            },
+            {
+              "species": "gyarados",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "surf",
+                "thrash",
+                "bite"
+              ]
+            },
+            {
+              "species": "kingdra",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "hydro_pump",
+                "ice_beam",
+                "protect"
+              ]
+            },
+            {
+              "species": "charizard",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "focus_punch",
+                "fire_blast",
+                "iron_tail"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "arcanine",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "fire_blast",
+                "take_down"
+              ]
+            },
+            {
+              "species": "poliwrath",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "hydro_pump",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "raichu",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "thunder",
+                "thunder_wave",
+                "slam"
+              ]
+            },
+            {
+              "species": "vaporeon",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "surf",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "jolteon",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "thunderbolt",
+                "pin_missile"
+              ]
+            },
+            {
+              "species": "flareon",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "bite"
+              ]
+            },
+            {
+              "species": "ninetales",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "flamethrower",
+                "will_o_wisp",
+                "protect"
+              ]
+            },
+            {
+              "species": "starmie",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "ice_beam",
+                "surf",
+                "thunderbolt",
+                "psychic"
+              ]
+            }
+          ],
+          [
+            {
+              "species": "kangaskhan",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "flamethrower",
+                "surf",
+                "dizzy_punch"
+              ]
+            },
+            {
+              "species": "swellow",
+              "lvl": 10,
+              "abilityNum": 2,
+              "moves": [
+                "aerial_ace",
+                "hyper_beam",
+                "toxic"
+              ]
+            },
+            {
+              "species": "ursaring",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "earthquake",
+                "focus_punch",
+                "protect"
+              ]
+            },
+            {
+              "species": "porygon2",
+              "lvl": 8,
+              "abilityNum": 2,
+              "moves": [
+                "psybeam",
+                "hyper_beam",
+                "shadow_ball",
+                "ice_beam"
+              ]
+            },
+            {
+              "species": "tauros",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "earthquake",
+                "hyper_beam",
+                "surf",
+                "thunderbolt"
+              ]
+            },
+            {
+              "species": "fearow",
+              "lvl": 6,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "fly",
+                "mirror_move",
+                "protect"
+              ]
+            },
+            {
+              "species": "snorlax",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "body_slam",
+                "shadow_ball",
+                "earthquake"
+              ]
+            },
+            {
+              "species": "slaking",
+              "lvl": 5,
+              "abilityNum": 2,
+              "moves": [
+                "hyper_beam",
+                "earthquake",
+                "shadow_ball",
+                "ice_beam"
+              ]
+            }
+          ]
+        ]
+      },
+      "exitMetatile": 654,
+      "floorMetatile": 653,
+      "earlyPrizes": [
+        "hp_up",
+        "protein",
+        "iron",
+        "calcium",
+        "carbos",
+        "zinc"
+      ],
+      "latePrizes": [
+        "bright_powder",
+        "white_herb",
+        "quick_claw",
+        "leftovers",
+        "mental_herb",
+        "kings_rock",
+        "focus_band",
+        "scope_lens",
+        "choice_band"
+      ],
+      "latePrizeAfter": 41,
+      "bagStart": [
+        [
+          "hyper_potion",
+          1
+        ],
+        [
+          "ether",
+          1
+        ]
+      ],
+      "bagSize": 10,
+      "squares": [
+        "BattlePyramidSquare01",
+        "BattlePyramidSquare02",
+        "BattlePyramidSquare03",
+        "BattlePyramidSquare04",
+        "BattlePyramidSquare05",
+        "BattlePyramidSquare06",
+        "BattlePyramidSquare07",
+        "BattlePyramidSquare08",
+        "BattlePyramidSquare09",
+        "BattlePyramidSquare10",
+        "BattlePyramidSquare11",
+        "BattlePyramidSquare12",
+        "BattlePyramidSquare13",
+        "BattlePyramidSquare14",
+        "BattlePyramidSquare15",
+        "BattlePyramidSquare16"
+      ],
+      "floorEncounters": [
+        {
+          "rate": 4,
+          "slots": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "rate": 4,
+          "slots": [
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            3
+          ]
+        },
+        {
+          "rate": 4,
+          "slots": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            4,
+            5
+          ]
+        },
+        {
+          "rate": 4,
+          "slots": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            5,
+            6,
+            5,
+            6
+          ]
+        },
+        {
+          "rate": 4,
+          "slots": [
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            6,
+            6,
+            6,
+            7,
+            6,
+            7
+          ]
+        },
+        {
+          "rate": 4,
+          "slots": [
+            5,
+            5,
+            5,
+            4,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "rate": 8,
+          "slots": [
+            7,
+            7,
+            6,
+            6,
+            6,
+            5,
+            5,
+            5,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ]
+    },
     "tentFunctions": {
       "verdanturf": {
         "functions": {
@@ -10997,6 +16300,13 @@
       "CallBattleFactoryFunction": "factory.call",
       "CallBattleDomeFunction": "dome.call",
       "DoDomeConfetti": "dome.confetti",
+      "CallBattlePyramidFunction": "pyramid.call",
+      "GetBattlePyramidHint": "pyramid.lobby_hint",
+      "DoBattlePyramidMonsHaveHeldItem": "pyramid.mons_have_items",
+      "TryStoreHeldItemsInPyramidBag": "pyramid.store_items",
+      "BattlePyramidChooseMonHeldItems": "pyramid.choose_items",
+      "ChooseItemsToTossFromPyramidBag": "pyramid.toss_items",
+      "ShowMapNamePopup": "map.name_popup",
       "CallVerdanturfTentFunction": "tent.verdanturf",
       "CallFallarborTentFunction": "tent.fallarbor",
       "CallSlateportTentFunction": "tent.slateport",

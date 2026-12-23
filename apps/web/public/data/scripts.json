@@ -2873,6 +2873,840 @@
       "kind": "text",
       "text": "Greetings!\\nIt's time for POKéMON NEWS.\\pSLATEPORT's most popular kind of guy,\\nthe ENERGY GURU, is in the news again!\\pHe promises to, “Stupendously go for\\nit in just this many days: {STR_VAR_1}!”\\pWhile he refused to elaborate on what\\nhe will stupendously go for, the\\lENERGY GURU advised, “Save up your\\lmoney. That'll be good…”\\pIt sounds like a trip to SLATEPORT\\nwould be well worth your while that day.\\pThat's the news on POKéMON NEWS."
     },
+    "gText_BattlePyramidConfirmRetire": {
+      "kind": "text",
+      "text": "Are you sure you want to quit your\\nPYRAMID quest?"
+    },
+    "gText_BattlePyramidConfirmRest": {
+      "kind": "text",
+      "text": "Your BATTLE PYRAMID quest will be\\nsaved so that you may quit for now.\\lIs that okay?"
+    },
+    "BattlePyramid_Retire": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto",
+          "args": [
+            "BattleFrontier_BattlePyramid_EventScript_WarpToLobbyLost"
+          ]
+        }
+      ]
+    },
+    "BattleFrontier_BattlePyramid_EventScript_WarpToLobbyLost": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            2
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            4
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallFrontierUtilFunc"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            2
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            7
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            255
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "BattleFrontier_BattlePyramid_EventScript_WarpToLobby"
+          ]
+        }
+      ]
+    },
+    "BattleFrontier_BattlePyramid_EventScript_WarpToLobby": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            13
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            14
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "HealPlayerParty"
+          ]
+        },
+        {
+          "op": "warpsilent",
+          "args": [
+            "BattleFrontier_BattlePyramidLobby",
+            7,
+            13
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattlePyramid_WarpToNextFloor": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "call",
+          "args": [
+            "BattleFrontier_EventScript_IncrementWinStreak"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            1
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            2
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallFrontierUtilFunc"
+          ]
+        },
+        {
+          "op": "addvar",
+          "args": [
+            "VAR_RESULT",
+            1
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            2
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            2
+          ]
+        },
+        {
+          "op": "copyvar",
+          "args": [
+            "VAR_0x8006",
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallFrontierUtilFunc"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            7,
+            "BattlePyramid_WarpToTop"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            6
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            2
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            0
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallFrontierUtilFunc"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_RESULT",
+            0
+          ]
+        },
+        {
+          "op": "warp",
+          "args": [
+            "BattleFrontier_BattlePyramidFloor",
+            1,
+            1
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattlePyramid_WarpToTop": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "warp",
+          "args": [
+            "BattleFrontier_BattlePyramidTop",
+            17,
+            17
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattleFrontier_EventScript_IncrementWinStreak": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            17
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallFrontierUtilFunc"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BattlePyramid_Text_SevenTrainersRemaining6": {
+      "kind": "text",
+      "text": "Can you keep winning against\\nthe seven remaining TRAINERS?"
+    },
+    "BattlePyramid_Text_SixTrainersRemaining6": {
+      "kind": "text",
+      "text": "Can you keep winning against\\nthe six remaining TRAINERS?"
+    },
+    "BattlePyramid_Text_FiveTrainersRemaining6": {
+      "kind": "text",
+      "text": "Can you keep winning against\\nthe five remaining TRAINERS?"
+    },
+    "BattlePyramid_Text_FourTrainersRemaining6": {
+      "kind": "text",
+      "text": "Can you keep winning against\\nthe four remaining TRAINERS?"
+    },
+    "BattlePyramid_Text_ThreeTrainersRemaining6": {
+      "kind": "text",
+      "text": "Can you keep winning against\\nthe three remaining TRAINERS?"
+    },
+    "BattlePyramid_Text_TwoTrainersRemaining6": {
+      "kind": "text",
+      "text": "Can you keep winning against\\nthe two remaining TRAINERS?"
+    },
+    "BattlePyramid_Text_OneTrainersRemaining6": {
+      "kind": "text",
+      "text": "Can you keep winning against\\nthe last remaining TRAINER?"
+    },
+    "BattlePyramid_Text_ZeroTrainersRemaining6": {
+      "kind": "text",
+      "text": "There aren't any TRAINERS left that\\ncan take you on now…"
+    },
+    "BattlePyramid_Text_EightItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are eight more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_SevenItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are seven more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_SixItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are six more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_FiveItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are five more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_FourItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are four more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_ThreeItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are three more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_TwoItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are two more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_OneItemRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there is one more\\nitem on this floor."
+    },
+    "BattlePyramid_Text_ZeroItemsRemaining6": {
+      "kind": "text",
+      "text": "Have you collected any items?\\pI believe there are no more\\nitems on this floor."
+    },
+    "BattlePyramid_Text_ExitHintDown6": {
+      "kind": "text",
+      "text": "The exit happens to be in\\nthe {DOWN_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintRight6": {
+      "kind": "text",
+      "text": "The exit happens to be in\\nthe {RIGHT_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintLeft6": {
+      "kind": "text",
+      "text": "The exit happens to be in\\nthe {LEFT_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintUp6": {
+      "kind": "text",
+      "text": "The exit happens to be in\\nthe {UP_ARROW} direction."
+    },
+    "BattlePyramid_Text_SevenTrainersRemaining5": {
+      "kind": "text",
+      "text": "You may have what it takes to beat\\nthe seven expert TRAINERS who remain."
+    },
+    "BattlePyramid_Text_SixTrainersRemaining5": {
+      "kind": "text",
+      "text": "You may have what it takes to beat\\nthe six expert TRAINERS who remain."
+    },
+    "BattlePyramid_Text_FiveTrainersRemaining5": {
+      "kind": "text",
+      "text": "You may have what it takes to beat\\nthe five expert TRAINERS who remain."
+    },
+    "BattlePyramid_Text_FourTrainersRemaining5": {
+      "kind": "text",
+      "text": "You may have what it takes to beat\\nthe four expert TRAINERS who remain."
+    },
+    "BattlePyramid_Text_ThreeTrainersRemaining5": {
+      "kind": "text",
+      "text": "You may have what it takes to beat\\nthe three expert TRAINERS who remain."
+    },
+    "BattlePyramid_Text_TwoTrainersRemaining5": {
+      "kind": "text",
+      "text": "You may have what it takes to beat\\nthe two expert TRAINERS who remain."
+    },
+    "BattlePyramid_Text_OneTrainersRemaining5": {
+      "kind": "text",
+      "text": "You may have what it takes to beat\\nthe one expert TRAINER who remains."
+    },
+    "BattlePyramid_Text_ZeroTrainersRemaining5": {
+      "kind": "text",
+      "text": "Your skills are beyond reproach.\\pThere are no more TRAINERS here\\nwho have any chance of beating you."
+    },
+    "BattlePyramid_Text_EightItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are eight items…"
+    },
+    "BattlePyramid_Text_SevenItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are seven items…"
+    },
+    "BattlePyramid_Text_SixItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are six items…"
+    },
+    "BattlePyramid_Text_FiveItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are five items…"
+    },
+    "BattlePyramid_Text_FourItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are four items…"
+    },
+    "BattlePyramid_Text_ThreeItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are three items…"
+    },
+    "BattlePyramid_Text_TwoItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are two items…"
+    },
+    "BattlePyramid_Text_OneItemRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there is one item…"
+    },
+    "BattlePyramid_Text_ZeroItemsRemaining5": {
+      "kind": "text",
+      "text": "On this floor of the PYRAMID,\\nI hear there are no items…"
+    },
+    "BattlePyramid_Text_ExitHintDown5": {
+      "kind": "text",
+      "text": "The exit?\\nIt's that {DOWN_ARROW} way."
+    },
+    "BattlePyramid_Text_ExitHintRight5": {
+      "kind": "text",
+      "text": "The exit?\\nIt's that {RIGHT_ARROW} way."
+    },
+    "BattlePyramid_Text_ExitHintLeft5": {
+      "kind": "text",
+      "text": "The exit?\\nIt's that {LEFT_ARROW} way."
+    },
+    "BattlePyramid_Text_ExitHintUp5": {
+      "kind": "text",
+      "text": "The exit?\\nIt's that {UP_ARROW} way."
+    },
+    "BattlePyramid_Text_SevenTrainersRemaining4": {
+      "kind": "text",
+      "text": "Maybe you could sweep through\\nthe seven TRAINERS left on this floor."
+    },
+    "BattlePyramid_Text_SixTrainersRemaining4": {
+      "kind": "text",
+      "text": "Maybe you could sweep through\\nthe six TRAINERS left on this floor."
+    },
+    "BattlePyramid_Text_FiveTrainersRemaining4": {
+      "kind": "text",
+      "text": "Maybe you could sweep through\\nthe five TRAINERS left on this floor."
+    },
+    "BattlePyramid_Text_FourTrainersRemaining4": {
+      "kind": "text",
+      "text": "Maybe you could sweep through\\nthe four TRAINERS left on this floor."
+    },
+    "BattlePyramid_Text_ThreeTrainersRemaining4": {
+      "kind": "text",
+      "text": "Maybe you could sweep through\\nthe three TRAINERS left on this floor."
+    },
+    "BattlePyramid_Text_TwoTrainersRemaining4": {
+      "kind": "text",
+      "text": "Maybe you could sweep through\\nthe two TRAINERS left on this floor."
+    },
+    "BattlePyramid_Text_OneTrainersRemaining4": {
+      "kind": "text",
+      "text": "Maybe you could complete your sweep\\nwith the one TRAINER left on this floor."
+    },
+    "BattlePyramid_Text_ZeroTrainersRemaining4": {
+      "kind": "text",
+      "text": "There isn't a single person left who\\ncan defeat you now…"
+    },
+    "BattlePyramid_Text_EightItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be eight more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_SevenItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be seven more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_SixItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be six more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_FiveItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be five more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_FourItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be four more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_ThreeItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be three more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_TwoItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be two more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_OneItemRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appears to be only one more\\nitem on the ground."
+    },
+    "BattlePyramid_Text_ZeroItemsRemaining4": {
+      "kind": "text",
+      "text": "You're strong, so you've earned\\na hint!\\pThere appear to be no more\\nitems on the ground."
+    },
+    "BattlePyramid_Text_ExitHintDown4": {
+      "kind": "text",
+      "text": "On this floor, the exit is somewhere\\nin the {DOWN_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintRight4": {
+      "kind": "text",
+      "text": "On this floor, the exit is somewhere\\nin the {RIGHT_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintLeft4": {
+      "kind": "text",
+      "text": "On this floor, the exit is somewhere\\nin the {LEFT_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintUp4": {
+      "kind": "text",
+      "text": "On this floor, the exit is somewhere\\nin the {UP_ARROW} direction."
+    },
+    "BattlePyramid_Text_SevenTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pBut there are seven more TRAINERS\\non this floor. Can you beat them all?"
+    },
+    "BattlePyramid_Text_SixTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pBut there are six more TRAINERS\\non this floor. Can you beat them all?"
+    },
+    "BattlePyramid_Text_FiveTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pBut there are five more TRAINERS\\non this floor. Can you beat them all?"
+    },
+    "BattlePyramid_Text_FourTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pBut there are four more TRAINERS\\non this floor. Can you beat them all?"
+    },
+    "BattlePyramid_Text_ThreeTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pBut there are three more TRAINERS\\non this floor. Can you beat them all?"
+    },
+    "BattlePyramid_Text_TwoTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pBut there are two more TRAINERS\\non this floor. Can you beat them both?"
+    },
+    "BattlePyramid_Text_OneTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pBut there's still one more TRAINER\\non this floor. Can you prevail?"
+    },
+    "BattlePyramid_Text_ZeroTrainersRemaining3": {
+      "kind": "text",
+      "text": "That's pretty impressive!\\pYou've gone through all the TRAINERS\\non this floor."
+    },
+    "BattlePyramid_Text_EightItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are eight items left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_SevenItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are seven items left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_SixItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are six items left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_FiveItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are five items left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_FourItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are four items left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_ThreeItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are three items left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_TwoItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are two items left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_OneItemRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there's but one item left\\nwaiting to be found on this floor."
+    },
+    "BattlePyramid_Text_ZeroItemsRemaining3": {
+      "kind": "text",
+      "text": "How's your stock of items holding up?\\pI reckon there are no more items\\nwaiting to be found on this floor.\\lYou take care now!"
+    },
+    "BattlePyramid_Text_ExitHintDown3": {
+      "kind": "text",
+      "text": "The exit is over\\nthat {DOWN_ARROW} way."
+    },
+    "BattlePyramid_Text_ExitHintRight3": {
+      "kind": "text",
+      "text": "The exit is over\\nthat {RIGHT_ARROW} way."
+    },
+    "BattlePyramid_Text_ExitHintLeft3": {
+      "kind": "text",
+      "text": "The exit is over\\nthat {LEFT_ARROW} way."
+    },
+    "BattlePyramid_Text_ExitHintUp3": {
+      "kind": "text",
+      "text": "The exit is over\\nthat {UP_ARROW} way."
+    },
+    "BattlePyramid_Text_SevenTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there are seven TRAINERS left!\\nSomeone will humble you!"
+    },
+    "BattlePyramid_Text_SixTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there are six TRAINERS left!\\nSomeone will humble you!"
+    },
+    "BattlePyramid_Text_FiveTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there are five TRAINERS left!\\nSomeone will humble you!"
+    },
+    "BattlePyramid_Text_FourTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there are four TRAINERS left!\\nSomeone will humble you!"
+    },
+    "BattlePyramid_Text_ThreeTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there are three TRAINERS left!\\nSomeone will humble you!"
+    },
+    "BattlePyramid_Text_TwoTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there are two TRAINERS left!\\nSomeone will humble you!"
+    },
+    "BattlePyramid_Text_OneTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there's one TRAINER left!\\nI'm sure you will be humbled!"
+    },
+    "BattlePyramid_Text_ZeroTrainersRemaining2": {
+      "kind": "text",
+      "text": "This is so upsetting!\\pBut there are no more TRAINERS\\nwho can engage you!"
+    },
+    "BattlePyramid_Text_EightItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere are eight items\\nlying around here."
+    },
+    "BattlePyramid_Text_SevenItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere are seven items left\\nlying around here."
+    },
+    "BattlePyramid_Text_SixItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere are six items left\\nlying around here."
+    },
+    "BattlePyramid_Text_FiveItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere are five items left\\nlying around here."
+    },
+    "BattlePyramid_Text_FourItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere are four items left\\nlying around here."
+    },
+    "BattlePyramid_Text_ThreeItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere are three items left\\nlying around here."
+    },
+    "BattlePyramid_Text_TwoItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere are two items left\\nlying around here."
+    },
+    "BattlePyramid_Text_OneItemRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere is just one item\\nlying around here."
+    },
+    "BattlePyramid_Text_ZeroItemsRemaining2": {
+      "kind": "text",
+      "text": "Because you won, I'll tell you\\na little secret!\\pThere isn't anything left\\nlying around here."
+    },
+    "BattlePyramid_Text_ExitHintDown2": {
+      "kind": "text",
+      "text": "The exit on this floor is in\\nthe {DOWN_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintRight2": {
+      "kind": "text",
+      "text": "The exit on this floor is in\\nthe {RIGHT_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintLeft2": {
+      "kind": "text",
+      "text": "The exit on this floor is in\\nthe {LEFT_ARROW} direction."
+    },
+    "BattlePyramid_Text_ExitHintUp2": {
+      "kind": "text",
+      "text": "The exit on this floor is in\\nthe {UP_ARROW} direction."
+    },
+    "BattlePyramid_Text_SevenTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pBut there are still seven tough\\nTRAINERS other than me!"
+    },
+    "BattlePyramid_Text_SixTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pBut there are still six tough\\nTRAINERS other than me!"
+    },
+    "BattlePyramid_Text_FiveTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pBut there are still five tough\\nTRAINERS other than me!"
+    },
+    "BattlePyramid_Text_FourTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pBut there are still four tough\\nTRAINERS other than me!"
+    },
+    "BattlePyramid_Text_ThreeTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pBut there are still three tough\\nTRAINERS other than me!"
+    },
+    "BattlePyramid_Text_TwoTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pBut there are still two tough\\nTRAINERS other than me!"
+    },
+    "BattlePyramid_Text_OneTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pBut there's still one tough\\nTRAINER other than me!"
+    },
+    "BattlePyramid_Text_ZeroTrainersRemaining1": {
+      "kind": "text",
+      "text": "You were really awesome!\\pThere's no one left that\\ncan beat you!"
+    },
+    "BattlePyramid_Text_EightItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere are eight items left to\\nbe found."
+    },
+    "BattlePyramid_Text_SevenItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere are seven items left to\\nbe found."
+    },
+    "BattlePyramid_Text_SixItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere are six items left to\\nbe found."
+    },
+    "BattlePyramid_Text_FiveItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere are five items left to\\nbe found."
+    },
+    "BattlePyramid_Text_FourItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere are four items left to\\nbe found."
+    },
+    "BattlePyramid_Text_ThreeItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere are three items left to\\nbe found."
+    },
+    "BattlePyramid_Text_TwoItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere are two items left to\\nbe found."
+    },
+    "BattlePyramid_Text_OneItemRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere is one item left to\\nbe found."
+    },
+    "BattlePyramid_Text_ZeroItemsRemaining1": {
+      "kind": "text",
+      "text": "Are you looking for items?\\pThere isn't anything left to\\nbe found!"
+    },
+    "BattlePyramid_Text_ExitHintDown1": {
+      "kind": "text",
+      "text": "This floor's exit is in\\nthat direction: {DOWN_ARROW}"
+    },
+    "BattlePyramid_Text_ExitHintRight1": {
+      "kind": "text",
+      "text": "This floor's exit is in\\nthat direction: {RIGHT_ARROW}"
+    },
+    "BattlePyramid_Text_ExitHintLeft1": {
+      "kind": "text",
+      "text": "This floor's exit is in\\nthat direction: {LEFT_ARROW}"
+    },
+    "BattlePyramid_Text_ExitHintUp1": {
+      "kind": "text",
+      "text": "This floor's exit is in\\nthat direction: {UP_ARROW}"
+    },
     "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMReject": {
       "kind": "text",
       "text": "If we meet again, you have to team up\\nwith me. You'll do that, right?"
@@ -33887,6 +34721,110 @@
         }
       ]
     },
+    "BattlePyramid_FindItemBall": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            7
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "callstd",
+          "args": [
+            "STD_FIND_ITEM"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8007",
+            0,
+            "BattlePyramid_FindItemBallEnd"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            8
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "BattlePyramid_FindItemBallEnd"
+          ]
+        }
+      ]
+    },
+    "BattlePyramid_FindItemBallEnd": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattlePyramid_TrainerBattle": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "facilitytrainerbattle",
+          "args": [
+            7
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            10
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Partner8": {
       "kind": "script",
       "commands": [
@@ -36954,28 +37892,6 @@
           "args": [
             "BattleFrontier_BattleTowerBattleRoom_EventScript_WarpToLobby"
           ]
-        }
-      ]
-    },
-    "BattleFrontier_EventScript_IncrementWinStreak": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            17
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallFrontierUtilFunc"
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
         }
       ]
     },
@@ -49655,138 +50571,6 @@
           "args": [
             "BattleFrontier_BattlePyramid_EventScript_WarpToLobbyLost"
           ]
-        }
-      ]
-    },
-    "BattleFrontier_BattlePyramid_EventScript_WarpToLobbyLost": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            2
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            4
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallFrontierUtilFunc"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            2
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            7
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            255
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallBattlePyramidFunction"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattlePyramid_EventScript_WarpToLobby"
-          ]
-        }
-      ]
-    },
-    "BattleFrontier_BattlePyramid_EventScript_WarpToLobby": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            13
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            0
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallBattlePyramidFunction"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            14
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallBattlePyramidFunction"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "HealPlayerParty"
-          ]
-        },
-        {
-          "op": "warpsilent",
-          "args": [
-            "BattleFrontier_BattlePyramidLobby",
-            7,
-            13
-          ]
-        },
-        {
-          "op": "waitstate",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
         }
       ]
     },
@@ -323255,6 +324039,118 @@
           "script": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_TurnPlayerNorth"
         }
       ]
+    },
+    "BattlePyramidSquare01": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare02": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare03": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare04": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare05": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare06": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare07": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare08": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare09": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare10": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare11": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare12": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare13": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare14": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare15": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
+    },
+    "BattlePyramidSquare16": {
+      "onTransition": null,
+      "onLoad": null,
+      "onResume": null,
+      "onFrame": [],
+      "onWarpInto": []
     },
     "BattleFrontier_ExchangeServiceCorner": {
       "onTransition": null,

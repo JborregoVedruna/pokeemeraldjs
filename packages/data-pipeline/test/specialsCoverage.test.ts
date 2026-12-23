@@ -17,9 +17,6 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
 
     // 7) el Domo Batalla.
 
-    // 8) la Pirámide Batalla.
-    'BattlePyramidChooseMonHeldItems', 'CallBattlePyramidFunction', 'ChooseItemsToTossFromPyramidBag',
-    'DoBattlePyramidMonsHaveHeldItem', 'GetBattlePyramidHint', 'TryStoreHeldItemsInPyramidBag', 'ShowMapNamePopup',
     // 9) el Pike Batalla.
     'CallBattlePikeFunction', 'CloseBattlePikeCurtain',
     // 10) el resto: tutores, servicio de canje, Salón de Clasificación y los salones.

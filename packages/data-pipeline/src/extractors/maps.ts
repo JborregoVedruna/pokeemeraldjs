@@ -1,3 +1,4 @@
+import { parseJascPal } from '../lib/pal';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
@@ -148,14 +149,30 @@ export const mapsExtractor: Extractor = {
 
     for (const name of INITIAL_SCOPE.maps) {
       const raw = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
-      const layout = layouts.find((l) => l.id === raw.layout);
-      if (!layout) throw new Error(`${name}: layout ${raw.layout} no encontrado`);
+      const rawLayout = layouts.find((l) => l.id === raw.layout);
+      if (!rawLayout) throw new Error(`${name}: layout ${raw.layout} no encontrado`);
+      // GenerateBattlePyramidFloorLayout: el piso de la Pirámide es de 4×4 cuadros de 8×8 (los BATTLE_PYRAMID_SQUARE*);
+      // aquí, de 32×32 con los 16 en orden, y el motor lo arma de verdad al entrar.
+      const pyramidFloor = raw.layout === 'LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR';
+      const layout: RawLayout = pyramidFloor ? { ...rawLayout, width: rawLayout.width * 4, height: rawLayout.height * 4 } : rawLayout;
+      const pyramidBlocks = pyramidFloor ? (() => {
+        const out = Buffer.alloc(layout.width * layout.height * 2);
+        for (let i = 0; i < 16; i++) {
+          const sq = layouts.find((l) => l.id === `LAYOUT_BATTLE_PYRAMID_SQUARE${String(i + 1).padStart(2, '0')}`);
+          if (!sq) continue;
+          const b = readFileSync(join(root, sq.blockdata_filepath));
+          for (let y = 0; y < sq.height; y++) for (let x = 0; x < sq.width; x++) {
+            out.writeUInt16LE(b.readUInt16LE((y * sq.width + x) * 2), (((Math.floor(i / 4) * sq.height) + y) * layout.width + (i % 4) * sq.width + x) * 2);
+          }
+        }
+        return out;
+      })() : undefined;
 
       const entry = composedFor(layout);
       const { tileset } = entry;
 
       // map.bin: u16 por celda (bits 0-9 metatile, 10-11 colisión, 12-15 elevación).
-      const grid = readGrid(layout);
+      const grid = readGrid(layout, pyramidBlocks);
       const { tiles, metatileIds, below, above, cutGrass } = grid;
       // border.bin: los 2×2 metatiles que se repiten fuera del mapa (GetBorderBlockAt de fieldmap.c).
       const borderFile = layout.border_filepath ? join(root, layout.border_filepath) : null;
@@ -398,6 +415,19 @@ export const mapsExtractor: Extractor = {
       const tmjFile = join(ctx.assetsDir, 'maps', `${name}.tmj`);
       writeJson(tmjFile, toTiled(data, entry.key, tileset, below, above));
       outputs.push(tmjFile);
+      // Los 8 pisos de la Pirámide: la paleta 6 de gBattlePyramidFloor_Pal (pyramid_floor.pal, 16 colores por piso).
+      if (pyramidFloor) {
+        const pal = parseJascPal(readFileSync(join(root, 'graphics/battle_frontier/pyramid_floor.pal'), 'utf8'));
+        for (let f = 0; f * 16 < pal.length; f++) {
+          const ts = composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset), { index: 6, colors: pal.slice(f * 16, f * 16 + 16) });
+          const key = `${entry.key}__pyramid${f}`;
+          const png = join(ctx.assetsDir, 'tilesets', `${key}.png`);
+          writeBinary(png, ts.png);
+          const file = join(ctx.assetsDir, 'maps', `${name}__floor${f}.tmj`);
+          writeJson(file, toTiled(data, key, ts, below, above));
+          outputs.push(png, file);
+        }
+      }
       // Variantes del mapa (setmaplayoutindex de sus scripts): sus celdas y su .tmj.
       for (const [layoutId, variant] of Object.entries(data.layouts ?? {})) {
         const file = join(ctx.assetsDir, 'maps', variant.tiledAsset.replace(/^maps\//, ''));

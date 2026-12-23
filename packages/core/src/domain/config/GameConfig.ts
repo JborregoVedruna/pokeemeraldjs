@@ -257,6 +257,15 @@ export interface RecordBoard {
   readonly rows: readonly { readonly text: string; readonly record: string; readonly textY: number; readonly numberY: number }[];
 }
 
+/** Un salvaje de la Pirámide (PyramidWildMon). */
+export interface PyramidWildMon {
+  readonly species: string;
+  readonly lvl: number;
+  /** 0, 1 o 2 (ABILITY_RANDOM). */
+  readonly abilityNum: number;
+  readonly moves: readonly string[];
+}
+
 export interface GameConfig {
   /**
    * Extras de la ficha (P_SUMMARY_SCREEN_RENAME / P_SUMMARY_SCREEN_MOVE_RELEARNER de pokemon_summary_screen.c): A en la
@@ -547,6 +556,38 @@ export interface GameConfig {
       readonly statTextOffsets: readonly number[];
       readonly playerClass?: string;
       readonly texts: { readonly twoGood: number; readonly oneGood: number; readonly twoBad: number; readonly oneBad: number; readonly balanced: number };
+    };
+    /** La Pirámide Batalla (battle_pyramid.c). */
+    readonly pyramid?: {
+      readonly functions: Readonly<Record<string, number>>;
+      readonly data: Readonly<Record<string, number>>;
+      readonly lightSet: number;
+      readonly lightIncr: number;
+      readonly locations: { readonly none: number; readonly floor: number; readonly top: number };
+      readonly rounds: number;
+      readonly maxTrainers: number;
+      readonly floorTemplates: readonly { readonly numItems: number; readonly numTrainers: number; readonly itemPositions: number; readonly trainerPositions: number; readonly runMultiplier: number; readonly layoutOffsets: readonly number[] }[];
+      readonly templateOptions: readonly (readonly number[])[];
+      readonly templateOffsets: readonly number[];
+      readonly borderedSquares: readonly (readonly number[])[];
+      readonly pickupSlots: readonly (readonly number[])[];
+      readonly pickupOffsets: readonly number[];
+      readonly pickupItems: { readonly lvl50: readonly (readonly string[])[]; readonly open: readonly (readonly string[])[] };
+      readonly textGroups: readonly (readonly [string, number])[];
+      /** sPostBattleTexts[grupo][tipo][índice]: etiquetas de texto de los scripts. */
+      readonly hintTexts: readonly (readonly (readonly string[])[])[];
+      readonly hintTypes: readonly number[];
+      readonly encounterMusic: Readonly<Record<string, string>>;
+      readonly wildMons: { readonly lvl50: readonly (readonly PyramidWildMon[])[]; readonly open: readonly (readonly PyramidWildMon[])[] };
+      readonly exitMetatile: number;
+      readonly floorMetatile: number;
+      readonly earlyPrizes: readonly string[];
+      readonly latePrizes: readonly string[];
+      readonly latePrizeAfter: number;
+      readonly bagStart: readonly (readonly [string, number])[];
+      readonly bagSize: number;
+      readonly squares: readonly string[];
+      readonly floorEncounters: readonly { readonly rate: number; readonly slots: readonly number[] }[];
     };
     /** Las funciones de cada Carpa (battle_tent.c) y sus premios. */
     readonly tentFunctions?: Readonly<Record<string, { readonly functions: Readonly<Record<string, number>>; readonly rewards: readonly string[] }>>;

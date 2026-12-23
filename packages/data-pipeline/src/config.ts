@@ -382,6 +382,8 @@ export const INITIAL_SCOPE = {
       'PikeCorridor', 'PikeLobby', 'PikeRoomFinal', 'PikeRoomNormal', 'PikeRoomWildMons', 'PikeThreePathRoom',
       'PyramidFloor', 'PyramidLobby', 'PyramidTop', 'TowerBattleRoom', 'TowerCorridor', 'TowerElevator', 'TowerLobby',
       'TowerMultiBattleRoom', 'TowerMultiCorridor', 'TowerMultiPartnerRoom'].map((r) => `BattleFrontier_Battle${r}`),
+    // Los 16 cuadros de 8×8 con que se arman los pisos de la Pirámide (GenerateBattlePyramidFloorLayout) y sus objetos.
+    ...Array.from({ length: 16 }, (_, i) => `BattlePyramidSquare${String(i + 1).padStart(2, '0')}`),
     'BattleFrontier_ExchangeServiceCorner',
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `BattleFrontier_Lounge${n}`),
     'BattleFrontier_Mart',

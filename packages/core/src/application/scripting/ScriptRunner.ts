@@ -58,6 +58,9 @@ import { BattleTowerService, TOWER_PARTNER, type TowerCallResult } from '../fron
 import { FacilityService, type FacilityCallResult } from '../frontier/FacilityService';
 import { FactoryService, type FactoryCallResult } from '../frontier/FactoryService';
 import { DomeService, type DomeCallResult } from '../frontier/DomeService';
+import { PyramidService, type PyramidCallResult } from '../frontier/PyramidService';
+export type { PyramidCallResult };
+import type { PyramidSquare } from '../../domain/frontier/Pyramid';
 import { battleStyle, matchResult, matchTrainers, partyMovePoints, statsText, type DomeEnv, type DomeMoveInfo } from '../../domain/frontier/Dome';
 import type { DomeTreeTrainer, DomeTreeMatch, DomeTreeView } from '../ports/driven/IScriptPresenterPort';
 import { natureEffect } from '../../domain/pokemon/Nature';
@@ -66,7 +69,7 @@ import { calculateStats } from '../../domain/mechanics/StatCalculator';
 import type { FrontierMonData } from '../../domain/frontier/Frontier';
 import { streakKey } from '../../domain/frontier/Frontier';
 import { resultsLines, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
-import { MAX_STACK } from '../../domain/items/Inventory';
+import { Inventory, MAX_STACK } from '../../domain/items/Inventory';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -138,6 +141,7 @@ export class ScriptRunner {
     this.facilities = new FacilityService(session, random, this.tower);
     this.factoryRentals = new FactoryService(session, random, this.tower);
     this.dome = new DomeService(session, random, this.tower);
+    this.pyramid = new PyramidService(session, random, this.tower);
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -321,6 +325,7 @@ export class ScriptRunner {
   readonly facilities: FacilityService;
   readonly factoryRentals: FactoryService;
   readonly dome: DomeService;
+  readonly pyramid: PyramidService;
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -373,7 +378,9 @@ export class ScriptRunner {
     const player = this.session.requirePlayer();
     const config = await this.gameConfig();
     // GenerateTrainerHillFloorLayout: un piso de la Colina toma el layout y los entrenadores del modo del reto.
-    const map = config.trainerHill && this.trainerHill ? await this.trainerHill.applyFloor(config.trainerHill, loaded) : loaded;
+    const hillMap = config.trainerHill && this.trainerHill ? await this.trainerHill.applyFloor(config.trainerHill, loaded) : loaded;
+    const map = await this.pyramidFloor(config, hillMap);
+    await this.pyramidBag(config, map);
     this.session.currentMap = map;
     this.session.rememberOutdoor();
     // Al cargar un mapa, el jugador se crea visible (un ON_WARP puede ocultarlo después).
@@ -418,6 +425,10 @@ export class ScriptRunner {
     if (scripts?.onLoad) await this.execute(scripts.onLoad, null, { silent: true });
     // ON_RESUME: también al cargar el mapa (y al volver de un combate): pasos especiales, agujeros…
     if (scripts?.onResume) await this.execute(scripts.onResume, null, { silent: true });
+    // La Pirámide: el radio de luz que ha puesto su ON_TRANSITION (pyramid_updatelight 32).
+    if (/^BattleFrontier_BattlePyramid(Floor|Top)$/.test(String(map.id))) {
+      this.session.currentMap = new WorldMap({ ...this.session.requireMap().data, lightRadius: this.pyramid.light() } as never);
+    }
     // Bases secretas: la entrada abierta de la base del jugador y, dentro, sus adornos y su PC.
     await this.secretBases.onMapLoaded(map);
     // Un setweather de ON_TRANSITION se aplica al cargar el mapa, sin doweather (como pokeemerald).
@@ -835,6 +846,52 @@ export class ScriptRunner {
         }
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
       }
+      case 'pyramid.call': {
+        // CallBattlePyramidFunction.
+        const frontier = config.frontier;
+        if (!frontier) return run;
+        const engine = await this.engineReady();
+        const itemNumber = (item: string): number => this.data?.constants?.[`ITEM_${item.toUpperCase()}`] ?? 1;
+        const out: PyramidCallResult = this.pyramid.call(frontier, run.temps, itemNumber);
+        if (out.light !== undefined) {
+          // UpdatePyramidLightRadius: el radio crece de 4 en 4 cada 2 fotogramas hasta el nuevo (con su sonido).
+          const from = this.pyramid.light();
+          if ((run.temps['VAR_0x8006'] ?? 0) === frontier.pyramid?.lightIncr && out.light > from) {
+            const se = run.temps['VAR_0x8007'];
+            if (se !== undefined && !silent) this.audio.playSound('se_save');
+            for (let r = from; r < out.light; r += 4) if (!silent) await this.presenter.setLightRadius?.(Math.min(out.light, r + 4));
+          } else if (!silent) await this.presenter.setLightRadius?.(out.light);
+          const s = this.frontier.state();
+          this.session.player = this.session.requirePlayer().with({ frontier: { ...s, extra: { ...(s.extra ?? {}), pyramidLight: out.light } } });
+        }
+        if (out.item) return engine.patch(run, { temps: { VAR_0x8000: itemNumber(out.item), VAR_0x8001: 1 } });
+        if (out.hideLastTalked) {
+          const id = this.session.requirePlayer().getVar('VAR_LAST_TALKED');
+          this.pyramid.hideItem(id);
+          const st = this.session.objects.get(id);
+          if (st) st.visible = false;
+          if (!silent) await this.presenter.setObjectVisible(id, false, null);
+        }
+        if (out.hint && !silent) {
+          // ShowFieldMessage: la pista se queda en pantalla (el script sigue con waitmessage y waitbuttonpress).
+          const raw = (await this.load()).labels[out.hint];
+          const pages = formatScriptText(raw?.kind === 'text' ? raw.text : '', { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] });
+          if (pages.length > 0) {
+            await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
+            this.specialOpenedMessage = true;
+          }
+        }
+        if (out.startMenu && !silent) await this.presenter.openStartMenu?.('pyramid');
+        if (out.givePrize) {
+          const before = this.session.requirePlayer().inventory.quantityOf(out.givePrize as ItemId);
+          const item = await this.addItem(out.givePrize, 1);
+          const got = !!item && this.session.requirePlayer().inventory.quantityOf(out.givePrize as ItemId) > before;
+          if (got) this.pyramid.clearPrize();
+          return engine.patch(run, { temps: { VAR_RESULT: got ? 1 : 0 }, strVars: { 0: item?.name ?? '' } });
+        }
+        if (out.save && !silent && this.saveGame) await this.saveGame();
+        return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
+      }
       case 'dome.confetti':
         // DoDomeConfetti: el confeti cae mientras el script sigue (VAR_0x8004 = 180 fotogramas).
         if (!silent) void this.presenter.playDomeConfetti?.();
@@ -992,6 +1049,62 @@ export class ScriptRunner {
         return run;
       case 'frontier.close_points_window':
         if (!silent) await this.presenter.closeBattlePoints?.();
+        return run;
+      case 'pyramid.lobby_hint': {
+        // GetBattlePyramidHint: la ronda de la racha de VAR_0x8004 (para decir de qué tipo son los salvajes).
+        const engine = await this.engineReady();
+        const rounds = config.frontier?.pyramid?.rounds ?? 20;
+        return engine.patch(run, { temps: { VAR_RESULT: Math.floor((run.temps['VAR_0x8004'] ?? 0) / 7) % rounds } });
+      }
+      case 'pyramid.mons_have_items': {
+        // DoBattlePyramidMonsHaveHeldItem: alguno de los tres lleva objeto.
+        const engine = await this.engineReady();
+        return engine.patch(run, { temps: { VAR_RESULT: this.session.requirePlayer().data.party.slice(0, 3).some((m) => !!m.heldItemId) ? 1 : 0 } });
+      }
+      case 'pyramid.store_items': {
+        // TryStoreHeldItemsInPyramidBag: los objetos de los tres a la Mochila de la Pirámide (10 huecos); si no caben,
+        // nada cambia y VAR_RESULT = 1.
+        const engine = await this.engineReady();
+        const bag = this.pyramid.bag().map(([i, q]) => [i, q] as [string, number]);
+        const size = config.frontier?.pyramid?.bagSize ?? 10;
+        const party = this.session.requirePlayer().data.party;
+        let fits = true;
+        for (const m of party.slice(0, 3)) {
+          if (!m.heldItemId) continue;
+          const slot = bag.find(([i]) => i === m.heldItemId);
+          if (slot && slot[1] < 99) slot[1]++;
+          else if (bag.length < size) bag.push([m.heldItemId, 1]);
+          else { fits = false; break; }
+        }
+        if (fits) {
+          const s = this.frontier.state();
+          this.session.player = this.session.requirePlayer().with({
+            party: party.map((m, i) => (i < 3 ? { ...m, heldItemId: null } : m)),
+            frontier: { ...s, extra: { ...(s.extra ?? {}), [`pyramidBag:${s.lvlMode}`]: bag } },
+          });
+        }
+        return engine.patch(run, { temps: { VAR_RESULT: fits ? 0 : 1 } });
+      }
+      case 'pyramid.choose_items':
+      case 'pyramid.toss_items': {
+        // BattlePyramidChooseMonHeldItems / ChooseItemsToTossFromPyramidBag: elegir de quién se tira el objeto (con la
+        // Mochila llena al salir): el elegido lo deja.
+        if (!silent && this.presenter.choosePartyMon) {
+          const i = await this.presenter.choosePartyMon();
+          const party = this.session.requirePlayer().data.party;
+          if (i >= 0 && party[i]) this.session.player = this.session.requirePlayer().with({ party: party.map((m, k) => (k === i ? { ...m, heldItemId: null } : m)) });
+          await this.ensureVisible();
+        }
+        return run;
+      }
+      case 'map.name_popup':
+        // ShowMapNamePopup: el cartel con el nombre del mapa (en la Pirámide, con el piso).
+        if (!silent) {
+          // En la Pirámide, sBattlePyramid_MapHeaderStrings: el piso (o la cima, el 7).
+          const top = String(this.session.requireMap().id) === 'BattleFrontier_BattlePyramidTop';
+          const inPyramid = top || String(this.session.requireMap().id) === 'BattleFrontier_BattlePyramidFloor';
+          await this.presenter.showMapName?.(this.session.requireMap().data.regionName ?? '', inPyramid ? (top ? 7 : this.frontier.state().battleNum) : undefined);
+        }
         return run;
       case 'frontier.choose_party': {
         // ChoosePartyForBattleFrontier: elegir los Pokémon de la instalación (los que pueden entrar, sin repetir
@@ -1904,6 +2017,127 @@ export class ScriptRunner {
     return mode === modes['doubles'] ? sizes.doubles : mode === modes['multis'] || mode === modes['linkMultis'] ? sizes.multis : sizes.singles;
   }
 
+  /**
+   * GenerateBattlePyramidFloorLayout + LoadBattlePyramidObjectEventTemplates: el piso de la Pirámide de este reto (los 16
+   * cuadros, sus entrenadores y bolas, la paleta del piso y el radio de luz); al llegar por el warp (1, 1), el jugador
+   * aparece en la entrada.
+   */
+  private async pyramidFloor(config: GameConfig, map: WorldMap): Promise<WorldMap> {
+    const frontier = config.frontier;
+    const pc = frontier?.pyramid;
+    if (!frontier || !pc || String(map.id) !== 'BattleFrontier_BattlePyramidFloor') return map;
+    await this.tower.frontierData();
+    const squares: PyramidSquare[] = [];
+    for (const name of pc.squares) {
+      const sq = await this.repository.getMap(name as MapId).catch(() => null);
+      if (sq) squares.push({ tiles: sq.data.tiles, metatileIds: sq.data.metatileIds ?? [], events: sq.data.events });
+    }
+    const built = this.pyramid.floor(frontier, squares);
+    if (!built) return map;
+    const base = map.data.metatileIds ?? [];
+    const overrides = built.layout.metatileIds.flatMap((m, i) => (m !== base[i] ? [{ x: i % map.data.width, y: Math.floor(i / map.data.width), metatile: m, impassable: (built.layout.tiles[i]?.collision ?? 0) !== 0 }] : []));
+    const floor = Math.min(6, this.frontier.state().battleNum);
+    const player = this.session.requirePlayer();
+    if (built.layout.start && player.position.x === 1 && player.position.y === 1) {
+      this.session.player = player.moveTo(player.mapId, TilePosition.of(built.layout.start.x, built.layout.start.y), player.facing);
+    }
+    return new WorldMap({
+      ...map.data,
+      tiles: built.layout.tiles as never,
+      metatileIds: built.layout.metatileIds,
+      tiledAsset: map.data.tiledAsset.replace(/\.tmj$/, `__floor${floor}.tmj`),
+      events: [...map.data.events.filter((e) => e.kind === 'sign' || e.kind === 'coord_trigger'), ...built.events],
+      tileOverrides: overrides,
+      lightRadius: this.pyramid.light(),
+    } as never);
+  }
+
+  /** La Mochila de la Pirámide: dentro de la Pirámide sustituye a la mochila (y al salir vuelve la de verdad). */
+  private async pyramidBag(config: GameConfig, map: WorldMap): Promise<void> {
+    const frontier = config.frontier;
+    if (!frontier?.pyramid) return;
+    const inside = /^BattleFrontier_BattlePyramid(Floor|Top)$/.test(String(map.id));
+    const player = this.session.requirePlayer();
+    const pocketOf = async (id: string) => (await this.repository.getItem(ItemId(id)).catch(() => null))?.pocket ?? 'items';
+    if (inside && !this.pyramid.bagSaved && this.frontier.state().challengeStatus !== (frontier.challengeStatus?.['lost'] ?? 4)) {
+      let inv = Inventory.empty();
+      for (const [id, qty] of this.pyramid.bag()) {
+        const added = inv.add(await pocketOf(id), ItemId(id), qty);
+        if (added.ok) inv = added.value;
+      }
+      const swapped = this.pyramid.swapInBag(player.data.inventory, () => inv.toJSON());
+      if (swapped) this.session.player = this.session.requirePlayer().withInventory(Inventory.fromJSON(swapped));
+    } else if (!inside && this.pyramid.bagSaved) {
+      const back = this.pyramid.swapOutBag(player.data.inventory, (inv) => Object.values(inv).flat().map((s) => [String(s.itemId), s.quantity] as const));
+      if (back) this.session.player = this.session.requirePlayer().withInventory(Inventory.fromJSON(back));
+    }
+  }
+
+  /**
+   * El menú START de la Pirámide: DESCANSAR (gText_BattlePyramidConfirmRest: guarda en pausa —PausePyramidChallenge— y
+   * vuelve al título) o RETIRARSE (gText_BattlePyramidConfirmRetire y BattlePyramid_Retire).
+   */
+  async pyramidMenu(action: 'rest' | 'retire'): Promise<void> {
+    const config = await this.gameConfig();
+    const frontier = config.frontier;
+    if (!frontier?.pyramid) return;
+    const labels = (await this.load()).labels;
+    const raw = labels[action === 'rest' ? 'gText_BattlePyramidConfirmRest' : 'gText_BattlePyramidConfirmRetire'];
+    const pages = formatScriptText(raw?.kind === 'text' ? raw.text : '', { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] });
+    const yes = await this.presenter.showMessage(pages, { ask: 'yesno' });
+    await this.presenter.closeMessage();
+    if (yes !== true) return;
+    if (action === 'retire') {
+      await this.run('BattlePyramid_Retire');
+      return;
+    }
+    const s = this.frontier.state();
+    this.session.player = this.session.requirePlayer().with({ frontier: { ...s, challengeStatus: frontier.challengeStatus?.['paused'] ?? 2, challengePaused: true } });
+    if (this.saveGame) await this.saveGame();
+    await this.presenter.softReset?.();
+  }
+
+  /** La salida de un piso de la Pirámide: pisarla lanza BattlePyramid_WarpToNextFloor. */
+  async pyramidExitStep(): Promise<boolean> {
+    const config = await this.gameConfig();
+    const pc = config.frontier?.pyramid;
+    const map = this.session.currentMap;
+    if (!pc || !map || String(map.id) !== 'BattleFrontier_BattlePyramidFloor') return false;
+    const p = this.session.requirePlayer().position;
+    if ((map.data.metatileIds?.[p.y * map.data.width + p.x] ?? -1) !== pc.exitMetatile) return false;
+    await this.run('BattlePyramid_WarpToNextFloor');
+    return true;
+  }
+
+  /**
+   * Un salvaje de la Pirámide al dar un paso por el piso: WildEncounterCheck con la tasa del piso (×16 sobre 2880) y el
+   * hueco de ChooseWildMonIndex_Land, que da el salvaje de la lista de la ronda.
+   */
+  async pyramidEncounter(): Promise<{ readonly encounter: never; readonly mon: PokemonData } | null> {
+    const config = await this.gameConfig();
+    const frontier = config.frontier;
+    const pc = frontier?.pyramid;
+    const map = this.session.currentMap;
+    if (!frontier || !pc || !map || String(map.id) !== 'BattleFrontier_BattlePyramidFloor') return null;
+    const floor = Math.min(pc.floorEncounters.length - 1, this.frontier.state().battleNum);
+    const table = pc.floorEncounters[floor];
+    if (!table || this.random.nextInt(2880) >= table.rate * 16) return null;
+    const slot = table.slots[this.pyramid.landSlot()] ?? 0;
+    const party = this.session.requirePlayer().data.party;
+    const partyLevel = Math.max(0, ...party.filter((m) => !m.isEgg).map((m) => m.level));
+    const w = this.pyramid.wildMon(frontier, slot, partyLevel);
+    if (!w) return null;
+    const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(w.mon.species)), this.repository.getAllMoves()]);
+    const ability = w.mon.abilityNum === 2 ? undefined : species.abilities[w.mon.abilityNum] ?? species.abilities[0];
+    const iv = w.ivs;
+    const mon = this.factory.create({
+      species, level: w.level, moves,
+      template: { speciesId: species.id, level: w.level, moves: w.mon.moves as MoveId[], ...(ability ? { abilityId: String(ability) } : {}), ...(iv !== null ? { ivs: { hp: iv, attack: iv, defense: iv, speed: iv, spAttack: iv, spDefense: iv } } : {}) },
+    }, this.random).toJSON();
+    const encounter = { method: 'land', slot: { speciesId: species.id, minLevel: w.level, maxLevel: w.level }, level: w.level } as never;
+    return { encounter, mon };
+  }
+
   /** Los datos de la pantalla del cuadro del Domo (Task_ShowTourneyTree, DisplayTrainerInfoOnCard, DisplayMatchInfoOnCard). */
   private async domeView(frontier: NonNullable<GameConfig['frontier']>, mode: DomeTreeView['mode'], env: DomeEnv, brainMons: readonly { readonly speciesId: string; readonly moves: readonly string[]; readonly nature: string; readonly evs: Readonly<Record<string, number>> }[]): Promise<DomeTreeView> {
     const dc = frontier.dome;
@@ -1989,6 +2223,9 @@ export class ScriptRunner {
     });
     return this.rareCache;
   }
+
+  /** Un special acaba de dejar un mensaje abierto (ShowFieldMessage). */
+  private specialOpenedMessage = false;
 
   /** Lo que el Domo necesita de movimientos, especies y tipos (cargado una vez). */
   private domeEnvCache: Promise<DomeEnv> | null = null;
@@ -2150,6 +2387,18 @@ export class ScriptRunner {
 
   /** El combate de instalación del objeto (la Colina): su presentación y su frase al perder, sin repetirse. */
   private async facilityBattle(localId: number): Promise<Extract<ScriptEffect, { kind: 'trainer_battle' }> | null> {
+    // Pirámide Batalla: el entrenador del Frente de ese puesto (trainerIds[localId − 1]), con sus frases de Easy Chat.
+    if (String(this.session.currentMap?.id ?? '') === 'BattleFrontier_BattlePyramidFloor') {
+      const tid = this.session.objects.get(localId)?.event.kind === 'trainer' ? (this.session.objects.get(localId)?.event as { trainerId?: string }).trainerId ?? '' : '';
+      if (!tid) return null;
+      const data = await this.tower.trainerData(tid);
+      this.tower.opponents = [tid];
+      this.tower.fixedParty = null;
+      const intro = data ? await this.tower.speech(data.speech.before) : '';
+      const defeat = data ? await this.tower.speech(data.speech.lose) : '';
+      const fmt = (t: string) => (t ? formatScriptText(t, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] }) : null);
+      return { kind: 'trainer_battle', trainer: tid, intro: fmt(intro), defeat: fmt(defeat), after: { kind: 'continue' }, facePlayer: true, facility: true, frontier: true, pyramidLocalId: localId } as never;
+    }
     const id = this.trainerHill?.trainerIdOf(localId);
     if (!id || !this.trainerHill) return null;
     const intro = await this.trainerHill.speech(id, 'before');
@@ -2907,10 +3156,23 @@ export class ScriptRunner {
           // FacilityTrainerBattle (BattleSetup_ConfigureFacilityTrainerBattle): el entrenador del objeto que habla; si
           // ya está vencido, el script sigue (su frase de después); si no, su presentación y el combate.
           const battle = run.triggeredBy !== null ? await this.facilityBattle(run.triggeredBy) : null;
-          if (!battle || this.session.requirePlayer().hasFlag(trainerFlag(battle.trainer))) return same;
+          const pyramidId = (battle as { pyramidLocalId?: number } | null)?.pyramidLocalId;
+          if (pyramidId !== undefined) {
+            // MarkPyramidTrainerAsBattled: ya vencido no vuelve a luchar.
+            const flags = Number(this.frontier.state().extra?.['pyramidTrainerFlags'] ?? 0);
+            if (flags & (1 << (pyramidId - 1))) return same;
+            this.pyramid.markTrainer(pyramidId);
+            const st = this.session.objects.get(pyramidId);
+            if (st && st.event.kind === 'trainer') (st as { event: MapObjectEvent }).event = { ...st.event, sightRange: 0 };
+          }
+          if (!battle || (pyramidId === undefined && this.session.requirePlayer().hasFlag(trainerFlag(battle.trainer)))) return same;
           return this.perform(battle, run, pendingMoves, messageOpen, opts);
         }
-        return { ...same, run: await this.fieldSpecial(effect.action, run, opts.silent ?? false, effect.resultVar) };
+        const after = await this.fieldSpecial(effect.action, run, opts.silent ?? false, effect.resultVar);
+        // Un special que deja un mensaje en pantalla (ShowFieldMessage: la pista de la Pirámide) lo cierra closemessage.
+        const opened = this.specialOpenedMessage;
+        this.specialOpenedMessage = false;
+        return { ...same, run: after, messageOpen: same.messageOpen || opened };
       }
       case 'contest_painting': {
         await Promise.all(pendingMoves);

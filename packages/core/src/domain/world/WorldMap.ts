@@ -153,6 +153,8 @@ export interface WorldMapData {
   readonly metatiles?: Readonly<Record<string, MetatileInfo>>;
   /** Oscuridad (0 = luz normal … 8 = a oscuras), como en las cuevas o el gimnasio de Dewford. */
   readonly flashLevel?: number;
+  /** El radio de luz en píxeles (la Pirámide Batalla: pyramidLightRadius, en vez de los niveles del Destello). */
+  readonly lightRadius?: number;
   /** Casillas cambiadas en tiempo de juego (solo en el mapa "efectivo" de la sesión). */
   readonly tileOverrides?: readonly MetatileChange[];
   /** Nombre de la zona (región del mapa: "PETALBURG CITY", "ROUTE 104"…). */

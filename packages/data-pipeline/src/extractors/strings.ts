@@ -98,6 +98,13 @@ export const stringsExtractor: Extractor = {
         });
       }
     }
+    // sBattlePyramid_MapHeaderStrings (map_name_popup.c): el cartel de cada piso de la Pirámide ("map_popup.pyramid.<n>").
+    {
+      const mp = ctx.source.read('src/map_name_popup.c');
+      const texts = new Map([...mp.matchAll(/static const u8 (sText_Pyramid\w*)\[\]\s*=\s*_\("([^"]*)"\)/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+      const body = /sBattlePyramid_MapHeaderStrings\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(mp)?.[1] ?? '';
+      [...body.matchAll(/(sText_\w+)/g)].forEach((m, i) => { strings[`map_popup.pyramid.${i}`] = texts.get(m[1] ?? '') ?? ''; });
+    }
     // gRoundsStringTable (battle_message.c): las rondas del Domo, como "dome.round.<n>".
     {
       const body = /gRoundsStringTable\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/battle_message.c'))?.[1] ?? '';

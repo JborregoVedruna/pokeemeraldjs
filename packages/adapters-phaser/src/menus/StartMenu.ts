@@ -11,35 +11,42 @@ import { MENU_DEPTH, type MenuContext } from './ui';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 
-type Entry = 'retire' | 'pokedex' | 'pokemon' | 'bag' | 'pokenav' | 'player' | 'save' | 'options' | 'exit';
+type Entry = 'retire' | 'pokedex' | 'pokemon' | 'bag' | 'pokenav' | 'player' | 'save' | 'options' | 'exit' | 'rest' | 'pyramid_retire';
 
 /**
  * Menú START (start_menu.c): POKéDEX y POKéNAV solo cuando se tienen, POKéMON con
  * equipo, MOCHILA, el nombre del jugador (su ficha), GUARDAR, OPCIONES y SALIR. El cursor
  * recuerda la última opción. Devuelve cuando se cierra (o cuando algo lo cierra solo).
  */
-export const runStartMenu = async (ctx: MenuContext, remembered: { index: number }): Promise<'retire' | void> => {
+export const runStartMenu = async (ctx: MenuContext, remembered: { index: number }): Promise<'retire' | 'rest' | 'pyramid_retire' | void> => {
   const config = await ctx.app.queries.gameConfig();
   for (;;) {
     const player = ctx.app.queries.player();
     if (!player) return;
     const has = (flag: string) => !!flag && player.flags.includes(flag);
     const entries: Entry[] = [];
+    // BuildBattlePyramidStartMenu: POKéMON, MOCHILA (la de la Pirámide), JUGADOR, DESCANSAR, RETIRARSE, OPCIONES, SALIR.
+    const pyramid = /^BattleFrontier_BattlePyramid(Floor|Top)$/.test(String(ctx.app.session?.currentMap?.id ?? ''));
+    if (pyramid) entries.push('pokemon', 'bag', 'player', 'rest', 'pyramid_retire', 'options', 'exit');
     // BuildSafariZoneStartMenu: RETIRARSE primero, sin POKéNAV ni GUARDAR.
     const safari = !!config.safari && has(config.safari.flag);
-    if (safari) entries.push('retire');
-    if (has(config.flags.pokedex)) entries.push('pokedex');
-    if (player.party.length > 0) entries.push('pokemon');
-    entries.push('bag');
-    if (!safari && has(config.flags.pokenav)) entries.push('pokenav');
-    entries.push('player');
-    if (!safari) entries.push('save');
-    entries.push('options', 'exit');
+    if (!pyramid) {
+      if (safari) entries.push('retire');
+      if (has(config.flags.pokedex)) entries.push('pokedex');
+      if (player.party.length > 0) entries.push('pokemon');
+      entries.push('bag');
+      if (!safari && has(config.flags.pokenav)) entries.push('pokenav');
+      entries.push('player');
+      if (!safari) entries.push('save');
+      entries.push('options', 'exit');
+    }
     const labels = entries.map((e) =>
       e === 'player'
         ? player.name
-        : e === 'retire'
+        : e === 'retire' || e === 'pyramid_retire'
           ? tr('gText_MenuRetire')
+          : e === 'rest'
+            ? tr('gText_MenuRest')
           : tr({ pokedex: 'gText_MenuPokedex', pokemon: 'gText_MenuPokemon', bag: 'gText_MenuBag', pokenav: 'gText_MenuPokenav', save: 'gText_MenuSave', options: 'gText_MenuOption', exit: 'gText_MenuExit' }[e]),
     );
     // AddStartMenuWindow: ventana 22,1 de 7 casillas y 2·n+2 de alto; filas de 16 px desde y=9 (InitMenuNormal).
@@ -58,6 +65,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     remembered.index = picked;
     const entry = entries[picked];
     if (entry === 'exit' || !entry) return;
+    if (entry === 'rest' || entry === 'pyramid_retire') return entry;
     if (entry === 'retire') {
       // StartMenuSafariZoneRetireCallback: se cierra el menú y luego la megafonía pregunta si salir.
       return 'retire';

@@ -150,6 +150,14 @@ export class PhaserRenderer implements IRendererPort {
     return openMenu(this.game, { kind: 'domeTree', view });
   }
 
+  async setLightRadius(radius: number): Promise<void> {
+    await this.overworld()?.setLightRadius(radius);
+  }
+
+  async showMapName(name: string, floor?: number): Promise<void> {
+    await this.overworld()?.showMapName(name, floor);
+  }
+
   /** DoDomeConfetti. */
   async playDomeConfetti(): Promise<void> {
     await this.overworld()?.playDomeConfetti();

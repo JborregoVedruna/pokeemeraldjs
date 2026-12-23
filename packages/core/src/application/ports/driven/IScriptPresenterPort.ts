@@ -421,6 +421,12 @@ export interface IScriptPresenterPort {
    * el cuadro con su cursor (fichas de participantes y de combates); en `static`, el cuadro sin cursor (A o B para salir).
    */
   showDomeTree?(view: DomeTreeView): Promise<void>;
+  /** ShowMapNamePopup: el cartel del nombre del mapa (en la Pirámide, `floor`: el piso 0–6 o 7 en la cima). */
+  showMapName?(name: string, floor?: number): Promise<void>;
+  /** El radio de luz de la Pirámide (pyramidLightRadius, en píxeles alrededor del jugador). */
+  setLightRadius?(radius: number): Promise<void>;
+  /** BattlePyramidStartMenu: el menú START con las opciones de la Pirámide. */
+  openStartMenu?(variant: 'pyramid'): Promise<void>;
   /** DoDomeConfetti: el confeti de campeón en la sala del Domo (no espera a que acabe). */
   playDomeConfetti?(): Promise<void>;
   /** La pantalla de alquiler de la Fábrica (DoBattleFactorySelectScreen): los tres elegidos de los seis, en orden. */

@@ -81,8 +81,19 @@ export class BattleTowerService {
   ) {}
 
   frontierData(): Promise<FrontierData | null> {
-    this.data ??= this.repository.getFrontier?.().catch(() => null) ?? Promise.resolve(null);
+    this.data ??= (this.repository.getFrontier?.().catch(() => null) ?? Promise.resolve(null)).then((d) => {
+      this.loaded = d;
+      return d;
+    });
     return this.data;
+  }
+
+  /** frontier.json ya cargado (null si aún no se ha pedido). */
+  private loaded: FrontierData | null = null;
+
+  /** Un roster ya cargado, sin esperar (los pisos de la Pirámide se arman al cargar el mapa, tras frontierData()). */
+  rosterSync(name: string): FrontierData['rosters'][string] | null {
+    return this.loaded?.rosters[name] ?? null;
   }
 
   private state(): FrontierState {

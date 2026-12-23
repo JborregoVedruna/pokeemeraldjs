@@ -148,7 +148,7 @@ export const scriptsExtractor: Extractor = {
         abnormalWeather?: { endScript?: string };
         trainerHill?: { battleScript?: string };
         specials?: { continueAt?: Record<string, string> };
-        frontier?: { partnerTexts?: Record<string, string[]> };
+        frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] } };
       } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
       const wo = config.field?.whiteout;
@@ -167,6 +167,9 @@ export const scriptsExtractor: Extractor = {
       for (const label of Object.values(config.specials?.continueAt ?? {})) roots.add(label);
       // Los textos de los candidatos a compañero de la Torre (los muestra ShowPartnerCandidateMessage).
       for (const labels of Object.values(config.frontier?.partnerTexts ?? {})) for (const label of labels) roots.add(label);
+      // Las pistas tras vencer a un entrenador de la Pirámide (ShowPostBattleHintText, sPostBattleTexts).
+      for (const label of (config.frontier?.pyramid?.hintTexts ?? []).flat(2)) roots.add(label);
+      for (const label of ['BattlePyramid_WarpToNextFloor', 'BattlePyramid_Retire', 'gText_BattlePyramidConfirmRest', 'gText_BattlePyramidConfirmRetire']) roots.add(label);
     }
 
     // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c).
