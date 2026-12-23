@@ -623,11 +623,11 @@ describe('Aplicación', () => {
       const view = await app.pokenav.view();
       expect(view?.map.position?.section.id).toBe('MAPSEC_ROUTE_101');
       expect(view?.contacts.map((c) => c.name).join(',')).toBe('MOM,CALVIN');
-      expect((await app.pokenav.call('mom')).join(' ')).toBe('Hola, Test.');
+      expect((await app.pokenav.call('mom')).pages.join(' ')).toBe('Hola, Test.');
       app.session.player = app.session.requirePlayer().setFlag('FLAG_BADGE05_GET').setFlag('FLAG_ENABLE_ROXANNE_MATCH_CALL');
-      expect((await app.pokenav.call('mom')).join(' ')).toBe('¡Cinco medallas!');
-      expect((await app.pokenav.call('roxanne')).join(' ')).toBe('Me estoy preparando.');
-      expect((await app.pokenav.call('trainer:TRAINER_CALVIN_1')).join(' ')).toBe('Soy CALVIN. Vi un ZIGZAGOON.');
+      expect((await app.pokenav.call('mom')).pages.join(' ')).toBe('¡Cinco medallas!');
+      expect((await app.pokenav.call('roxanne')).pages.join(' ')).toBe('Me estoy preparando.');
+      expect((await app.pokenav.call('trainer:TRAINER_CALVIN_1')).pages.join(' ')).toBe('Soy CALVIN. Vi un ZIGZAGOON.');
     } finally {
       route101 = ROUTE_101;
     }

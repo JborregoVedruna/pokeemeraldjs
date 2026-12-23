@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { MatchCallContactKind, MatchCallData, MatchCallSpecialContact, MatchCallTopicText, MatchCallTrainer, RegionMapData, RegionMapSection } from '@pokejs/core';
+import type { MatchCallContactKind, MatchCallData, MatchCallPage, MatchCallSpecialContact, MatchCallTopicText, MatchCallTrainer, RegionMapData, RegionMapSection } from '@pokejs/core';
 import { SOURCE_PATHS } from '../config';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
@@ -201,6 +201,28 @@ export const pokenavExtractor: Extractor = {
       if (token === 'gText_ExpandedPlaceholder_Brendan') return 'BRENDAN';
       return literal(token);
     };
+    // La página de datos de cada entrenador (gMatchCallFlavorTexts) y las de Máximo, Brendan y Aura (sCheckPageOverrides).
+    const flavor = new Map([...source.read('src/data/text/match_call_messages.h').matchAll(/\[(REMATCH_\w+)\]\s*=\s*MCFLAVOR\((\w+)\)/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const flavorTexts = (name: string): string[] => ['Strategy', 'Pokemon', 'Intro1', 'Intro2'].map((t) => `match_call.${name}_${t}`);
+    const pageOf = (row: string | undefined): MatchCallPage | null => {
+      const trainer = row ? rematches.get(row)?.trainer : undefined;
+      const name = row ? flavor.get(row) : undefined;
+      return trainer && name ? { trainer, texts: flavorTexts(name) } : null;
+    };
+    const overrides = new Map<string, MatchCallPage[]>();
+    for (const block of (/sCheckPageOverrides\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').split(/\n {4}\{\r?\n/).slice(1)) {
+      const header = /\.idx = (MC_HEADER_\w+)/.exec(block)?.[1] ?? '';
+      const facility = /\.facilityClass = FACILITY_CLASS_(\w+)/.exec(block)?.[1]?.toLowerCase() ?? '';
+      const flag = /\.flag = (\w+)/.exec(block)?.[1];
+      const macro = /MCFLAVOR\((\w+)\)/.exec(block)?.[1];
+      const list = overrides.get(header) ?? [];
+      const own = `match_call.${facility}_${list.length}`;
+      list.push({ sprite: `trainers/${facility}.png`, ...(flag && flag !== '0xFFFF' ? { flag } : {}), texts: macro ? flavorTexts(macro) : ['Strategy', 'Pokemon', 'Intro1', 'Intro2'].map((t) => `${own}_${t}`) });
+      overrides.set(header, list);
+    }
+    const headerIds = new Map([...(/sMatchCallHeaders\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').matchAll(/\[(MC_HEADER_\w+)\]\s*=\s*\{\s*\.\w+\s*=\s*&(s\w+)/g)].map((m) => [m[2] ?? '', m[1] ?? '']));
+    // ShouldDoNearbyMessage: el único contacto especial al que se le habla en persona.
+    const nearby = /headerId == (MC_HEADER_\w+)\)[\s\S]*?FlagGet\((FLAG_\w+)\) == TRUE[\s\S]*?!FlagGet\((FLAG_\w+)\)/.exec(source.read('src/pokenav_match_call_list.c').split('static bool32 ShouldDoNearbyMessage(void)').at(-1) ?? '');
     const headers = new Map<string, MatchCallSpecialContact>();
     for (const m of data.matchAll(/static const struct MatchCall\w+ (s\w+MatchCallHeader)\s*=\s*\{([\s\S]*?)\n\};/g)) {
       const [, id = '', body = ''] = m;
@@ -219,6 +241,12 @@ export const pokenavExtractor: Extractor = {
         desc: stringOf(field('desc')) ?? '',
         mapSec: mapSecOrNull(field('mapSec')),
         flag: flagOrNull(field('flag') ?? 'ALWAYS_AVAILABLE'),
+        ...(rematchTrainer ? { rematch: rematchTrainer } : {}),
+        ...((): Partial<MatchCallSpecialContact> => {
+          const page = pageOf(rematch);
+          const pages = page ? [page] : overrides.get(headerIds.get(id) ?? '');
+          return { ...(pages ? { pages } : {}), ...(nearby && nearby[1] === headerIds.get(id) ? { nearby: { has: nearby[2] ?? '', lacks: nearby[3] ?? '' } } : {}) };
+        })(),
         ...(gender ? { playerGender: gender === 'MALE' ? 'male' as const : 'female' as const } : {}),
         texts: rows.map((r) => ({
           text: text(r[1] ?? ''),
@@ -246,6 +274,7 @@ export const pokenavExtractor: Extractor = {
       });
     }
     const trainersBlock = /sMatchCallTrainers\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(matchCallC)?.[1] ?? '';
+    const rowOfTrainer = new Map([...rematches].map(([row, r]) => [r.trainer, row]));
     const rematchByTrainer = new Map([...rematches.values()].map((r) => [r.trainer, r.map]));
     const textId = (s: string): [string, number] | null => {
       const m = /TEXT_ID\((\w+),\s*(\d+)\)/.exec(s);
@@ -276,8 +305,12 @@ export const pokenavExtractor: Extractor = {
         ...(same && different ? { requestTexts: { same: { topic: same[0], index: same[1] }, different: { topic: different[0], index: different[1] } } } : {}),
         routeSpecies: map ? (routeSpecies.get(map) ?? []) : [],
         partySpecies: info?.species ?? [],
+        ...((page): { page?: MatchCallPage } => (page ? { page } : {}))(pageOf(rowOfTrainer.get(trainerId))),
       });
     }
+    // La lista va en el orden de gRematchTable.
+    const rowOrder = [...rematches.values()].map((r) => r.trainer);
+    trainers.sort((a, b) => rowOrder.indexOf(a.trainerId) - rowOrder.indexOf(b.trainerId));
 
     // Valoración de la POKéDEX del PROF. BIRCH (birch_pc.c).
     const birchC = source.read('src/birch_pc.c');

@@ -112,6 +112,13 @@ export const requestRematch = (player: PlayerState, config: RematchConfig, first
   return withState(player, { ...state, wants: { ...state.wants, [firstTrainer]: nextTier(player, entry.trainers) } });
 };
 
+/** CountBattledRematchTeams: cuántos de los equipos de esa fila se han vencido, en orden. */
+export const battledRematchTeams = (player: PlayerState, config: RematchConfig, firstTrainer: string): number => {
+  const trainers = config.entries[rematchRowOfFirst(config, firstTrainer)]?.trainers ?? [];
+  const missing = trainers.findIndex((t) => !fought(player, t));
+  return missing < 0 ? trainers.length : missing;
+};
+
 /** IsTrainerReadyForRematch: la fila de ese entrenador quiere revancha. */
 export const isReadyForRematch = (player: PlayerState, config: RematchConfig, trainer: string): boolean => {
   const entry = config.entries[rematchRowOf(config, trainer)];

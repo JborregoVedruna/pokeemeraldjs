@@ -127,6 +127,37 @@ export const stringsExtractor: Extractor = {
     }
     strings['pokenav.page.no_ribbon_winners'] = /gText_NoRibbonWinners\[\]\s*=\s*_\("([^"]*)"\)/.exec(ctx.source.read('src/pokenav_menu_handler_gfx.c'))?.[1] ?? '';
     for (const m of ctx.source.read('src/landmark.c').matchAll(/struct Landmark Landmark_(\w+) = \{COMPOUND_STRING\("([^"]*)"\)/g)) strings[`landmark.${m[1] ?? ''}`] = m[2] ?? '';
+    // MATCH CALL: la página de datos de cada contacto ("match_call.<nombre>_Strategy"…) y los textos de sus ventanas.
+    {
+      const data = ctx.source.read('src/pokenav_match_call_data.c').replace(/\r/g, '');
+      for (const m of `${ctx.source.read('src/data/text/match_call_messages.h')}\n${data}`.matchAll(/gText_MatchCall(\w+_(?:Strategy|Pokemon|Intro1|Intro2))\[\]\s*=\s*_\("([^"]*)"\)/g)) strings[`match_call.${m[1] ?? ''}`] = m[2] ?? '';
+      const count = new Map<string, number>();
+      for (const block of (/sCheckPageOverrides\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').split(/\n {4}\{\n/).slice(1)) {
+        const facility = /FACILITY_CLASS_(\w+)/.exec(block)?.[1]?.toLowerCase() ?? '';
+        const n = count.get(facility) ?? 0;
+        count.set(facility, n + 1);
+        for (const m of block.matchAll(/\[CHECK_PAGE_(\w+)\]\s*=\s*(?:COMPOUND_STRING\("([^"]*)"\)|gText_MatchCall(\w+))/g)) {
+          const field = { STRATEGY: 'Strategy', POKEMON: 'Pokemon', INTRO_1: 'Intro1', INTRO_2: 'Intro2' }[m[1] ?? ''] ?? '';
+          strings[`match_call.${facility}_${n}_${field}`] = m[2] ?? strings[`match_call.${m[3] ?? ''}`] ?? '';
+        }
+      }
+      const gfx = ctx.source.read('src/pokenav_match_call_gfx.c');
+      const literal = (source: string, name: string): string => new RegExp(String.raw`${name}\[\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\)`).exec(source)?.[1]?.replace(/\\n/g, '\n') ?? '';
+      const list = ctx.source.read('src/pokenav_list.c');
+      Object.assign(strings, {
+        'pokenav.number_registered': literal(gfx, 'gText_NumberRegistered'),
+        'pokenav.number_of_battles': literal(gfx, 'gText_NumberOfBattles'),
+        'pokenav.close_by': literal(gfx, 'gText_TrainerCloseBy'),
+        'pokenav.unknown': literal(gfx, 'gText_Unknown'),
+        'pokenav.cant_be_made': literal(ctx.source.read('src/pokenav_match_call_list.c'), 'gText_CallCantBeMadeHere'),
+        'pokenav.strategy': literal(list, 'gText_PokenavMatchCall_Strategy'),
+        'pokenav.trainer_pokemon': literal(list, 'gText_PokenavMatchCall_TrainerPokemon'),
+        'pokenav.self_introduction': literal(list, 'gText_PokenavMatchCall_SelfIntroduction'),
+        // sText_CallingDots, sin sus pausas.
+        'pokenav.calling_dots': (/sText_CallingDots\[\]\s*=\s*_\("([^"]*)"\)/.exec(gfx)?.[1] ?? '').replace(/\{[^}]*\}|\\p/g, ''),
+      });
+      for (const m of gfx.matchAll(/\[MATCH_CALL_OPTION_(\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)) strings[`pokenav.call_option.${(m[1] ?? '').toLowerCase()}`] = m[2] ?? '';
+    }
     // gRoundsStringTable (battle_message.c): las rondas del Domo, como "dome.round.<n>".
     {
       const body = /gRoundsStringTable\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/battle_message.c'))?.[1] ?? '';

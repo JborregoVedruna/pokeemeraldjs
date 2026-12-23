@@ -92,6 +92,17 @@
       "desc": "RAD NEIGHBOR",
       "mapSec": null,
       "flag": "FLAG_ENABLE_RIVAL_MATCH_CALL",
+      "pages": [
+        {
+          "sprite": "trainers/brendan.png",
+          "texts": [
+            "match_call.Brendan_Strategy",
+            "match_call.Brendan_Pokemon",
+            "match_call.Brendan_Intro1",
+            "match_call.Brendan_Intro2"
+          ]
+        }
+      ],
       "playerGender": "female",
       "texts": [
         {
@@ -193,6 +204,17 @@
       "desc": "RAD NEIGHBOR",
       "mapSec": null,
       "flag": "FLAG_ENABLE_RIVAL_MATCH_CALL",
+      "pages": [
+        {
+          "sprite": "trainers/may.png",
+          "texts": [
+            "match_call.May_Strategy",
+            "match_call.May_Pokemon",
+            "match_call.May_Intro1",
+            "match_call.May_Intro2"
+          ]
+        }
+      ],
       "playerGender": "male",
       "texts": [
         {
@@ -294,6 +316,18 @@
       "desc": "POKéMON LOVER",
       "mapSec": null,
       "flag": "FLAG_ENABLE_WALLY_MATCH_CALL",
+      "rematch": "TRAINER_WALLY_VR_2",
+      "pages": [
+        {
+          "trainer": "TRAINER_WALLY_VR_2",
+          "texts": [
+            "match_call.PkmnTrainer_Wally_Strategy",
+            "match_call.PkmnTrainer_Wally_Pokemon",
+            "match_call.PkmnTrainer_Wally_Intro1",
+            "match_call.PkmnTrainer_Wally_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Wally1",
@@ -364,6 +398,18 @@
       "desc": "RELIABLE ONE",
       "mapSec": "MAPSEC_PETALBURG_CITY",
       "flag": "FLAG_ENABLE_NORMAN_MATCH_CALL",
+      "rematch": "TRAINER_NORMAN_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_NORMAN_1",
+          "texts": [
+            "match_call.ReliableOne_Dad_Strategy",
+            "match_call.ReliableOne_Dad_Pokemon",
+            "match_call.ReliableOne_Dad_Intro1",
+            "match_call.ReliableOne_Dad_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Norman1",
@@ -456,6 +502,27 @@
       "desc": "HARD AS ROCK",
       "mapSec": null,
       "flag": "FLAG_REGISTERED_STEVEN_POKENAV",
+      "pages": [
+        {
+          "sprite": "trainers/steven.png",
+          "texts": [
+            "match_call.steven_0_Strategy",
+            "match_call.steven_0_Pokemon",
+            "match_call.steven_0_Intro1",
+            "match_call.steven_0_Intro2"
+          ]
+        },
+        {
+          "sprite": "trainers/steven.png",
+          "flag": "FLAG_DEFEATED_MOSSDEEP_GYM",
+          "texts": [
+            "match_call.steven_1_Strategy",
+            "match_call.steven_1_Pokemon",
+            "match_call.steven_1_Intro1",
+            "match_call.steven_1_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Steven1",
@@ -560,6 +627,18 @@
       "desc": "ROCKIN' WHIZ",
       "mapSec": "MAPSEC_RUSTBORO_CITY",
       "flag": "FLAG_ENABLE_ROXANNE_MATCH_CALL",
+      "rematch": "TRAINER_ROXANNE_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_ROXANNE_1",
+          "texts": [
+            "match_call.RockinWhiz_Roxanne_Strategy",
+            "match_call.RockinWhiz_Roxanne_Pokemon",
+            "match_call.RockinWhiz_Roxanne_Intro1",
+            "match_call.RockinWhiz_Roxanne_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Roxanne_Preparing",
@@ -594,6 +673,18 @@
       "desc": "THE BIG HIT",
       "mapSec": "MAPSEC_DEWFORD_TOWN",
       "flag": "FLAG_ENABLE_BRAWLY_MATCH_CALL",
+      "rematch": "TRAINER_BRAWLY_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_BRAWLY_1",
+          "texts": [
+            "match_call.TheBigHit_Brawly_Strategy",
+            "match_call.TheBigHit_Brawly_Pokemon",
+            "match_call.TheBigHit_Brawly_Intro1",
+            "match_call.TheBigHit_Brawly_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Brawly_Preparing",
@@ -628,6 +719,22 @@
       "desc": "SWELL SHOCK",
       "mapSec": "MAPSEC_MAUVILLE_CITY",
       "flag": "FLAG_ENABLE_WATTSON_MATCH_CALL",
+      "rematch": "TRAINER_WATTSON_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_WATTSON_1",
+          "texts": [
+            "match_call.SwellShock_Wattson_Strategy",
+            "match_call.SwellShock_Wattson_Pokemon",
+            "match_call.SwellShock_Wattson_Intro1",
+            "match_call.SwellShock_Wattson_Intro2"
+          ]
+        }
+      ],
+      "nearby": {
+        "has": "FLAG_BADGE05_GET",
+        "lacks": "FLAG_WATTSON_REMATCH_AVAILABLE"
+      },
       "texts": [
         {
           "text": "MatchCall_Text_Wattson_Preparing",
@@ -662,6 +769,18 @@
       "desc": "PASSION BURN",
       "mapSec": "MAPSEC_LAVARIDGE_TOWN",
       "flag": "FLAG_ENABLE_FLANNERY_MATCH_CALL",
+      "rematch": "TRAINER_FLANNERY_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_FLANNERY_1",
+          "texts": [
+            "match_call.PassionBurn_Flannery_Strategy",
+            "match_call.PassionBurn_Flannery_Pokemon",
+            "match_call.PassionBurn_Flannery_Intro1",
+            "match_call.PassionBurn_Flannery_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Flannery_Preparing",
@@ -696,6 +815,18 @@
       "desc": "SKY TAMER",
       "mapSec": "MAPSEC_FORTREE_CITY",
       "flag": "FLAG_ENABLE_WINONA_MATCH_CALL",
+      "rematch": "TRAINER_WINONA_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_WINONA_1",
+          "texts": [
+            "match_call.SkyTamer_Winona_Strategy",
+            "match_call.SkyTamer_Winona_Pokemon",
+            "match_call.SkyTamer_Winona_Intro1",
+            "match_call.SkyTamer_Winona_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Winona_Preparing",
@@ -730,6 +861,18 @@
       "desc": "MYSTIC DUO",
       "mapSec": "MAPSEC_MOSSDEEP_CITY",
       "flag": "FLAG_ENABLE_TATE_AND_LIZA_MATCH_CALL",
+      "rematch": "TRAINER_TATE_AND_LIZA_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_TATE_AND_LIZA_1",
+          "texts": [
+            "match_call.MysticDuo_TateAndLiza_Strategy",
+            "match_call.MysticDuo_TateAndLiza_Pokemon",
+            "match_call.MysticDuo_TateAndLiza_Intro1",
+            "match_call.MysticDuo_TateAndLiza_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_TateLiza_Preparing",
@@ -764,6 +907,18 @@
       "desc": "DANDY CHARM",
       "mapSec": "MAPSEC_SOOTOPOLIS_CITY",
       "flag": "FLAG_ENABLE_JUAN_MATCH_CALL",
+      "rematch": "TRAINER_JUAN_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_JUAN_1",
+          "texts": [
+            "match_call.DandyCharm_Juan_Strategy",
+            "match_call.DandyCharm_Juan_Pokemon",
+            "match_call.DandyCharm_Juan_Intro1",
+            "match_call.DandyCharm_Juan_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Juan_Preparing",
@@ -798,6 +953,18 @@
       "desc": "ELITE FOUR",
       "mapSec": "MAPSEC_EVER_GRANDE_CITY",
       "flag": "FLAG_REGISTERED_SIDNEY",
+      "rematch": "TRAINER_SIDNEY",
+      "pages": [
+        {
+          "trainer": "TRAINER_SIDNEY",
+          "texts": [
+            "match_call.EliteFour_Sidney_Strategy",
+            "match_call.EliteFour_Sidney_Pokemon",
+            "match_call.EliteFour_Sidney_Intro1",
+            "match_call.EliteFour_Sidney_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Sidney",
@@ -814,6 +981,18 @@
       "desc": "ELITE FOUR",
       "mapSec": "MAPSEC_EVER_GRANDE_CITY",
       "flag": "FLAG_REGISTERED_PHOEBE",
+      "rematch": "TRAINER_PHOEBE",
+      "pages": [
+        {
+          "trainer": "TRAINER_PHOEBE",
+          "texts": [
+            "match_call.EliteFour_Phoebe_Strategy",
+            "match_call.EliteFour_Phoebe_Pokemon",
+            "match_call.EliteFour_Phoebe_Intro1",
+            "match_call.EliteFour_Phoebe_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Phoebe",
@@ -830,6 +1009,18 @@
       "desc": "ELITE FOUR",
       "mapSec": "MAPSEC_EVER_GRANDE_CITY",
       "flag": "FLAG_REGISTERED_GLACIA",
+      "rematch": "TRAINER_GLACIA",
+      "pages": [
+        {
+          "trainer": "TRAINER_GLACIA",
+          "texts": [
+            "match_call.EliteFour_Glacia_Strategy",
+            "match_call.EliteFour_Glacia_Pokemon",
+            "match_call.EliteFour_Glacia_Intro1",
+            "match_call.EliteFour_Glacia_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Glacia",
@@ -846,6 +1037,18 @@
       "desc": "ELITE FOUR",
       "mapSec": "MAPSEC_EVER_GRANDE_CITY",
       "flag": "FLAG_REGISTERED_DRAKE",
+      "rematch": "TRAINER_DRAKE",
+      "pages": [
+        {
+          "trainer": "TRAINER_DRAKE",
+          "texts": [
+            "match_call.EliteFour_Drake_Strategy",
+            "match_call.EliteFour_Drake_Pokemon",
+            "match_call.EliteFour_Drake_Intro1",
+            "match_call.EliteFour_Drake_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Drake",
@@ -862,6 +1065,18 @@
       "desc": "CHAMPION",
       "mapSec": "MAPSEC_EVER_GRANDE_CITY",
       "flag": "FLAG_REGISTERED_WALLACE",
+      "rematch": "TRAINER_WALLACE",
+      "pages": [
+        {
+          "trainer": "TRAINER_WALLACE",
+          "texts": [
+            "match_call.Champion_Wallace_Strategy",
+            "match_call.Champion_Wallace_Pokemon",
+            "match_call.Champion_Wallace_Intro1",
+            "match_call.Champion_Wallace_Intro2"
+          ]
+        }
+      ],
       "texts": [
         {
           "text": "MatchCall_Text_Wallace",
@@ -921,7 +1136,16 @@
         "ROSELIA",
         "SHROOMISH",
         "ROSELIA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ROSE_1",
+        "texts": [
+          "match_call.AromaLady_Rose_Strategy",
+          "match_call.AromaLady_Rose_Pokemon",
+          "match_call.AromaLady_Rose_Intro1",
+          "match_call.AromaLady_Rose_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ANDRES_1",
@@ -965,7 +1189,16 @@
       "partySpecies": [
         "SANDSHREW",
         "SANDSHREW"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ANDRES_1",
+        "texts": [
+          "match_call.RuinManiac_Andres_Strategy",
+          "match_call.RuinManiac_Andres_Pokemon",
+          "match_call.RuinManiac_Andres_Intro1",
+          "match_call.RuinManiac_Andres_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_DUSTY_1",
@@ -1011,7 +1244,16 @@
       ],
       "partySpecies": [
         "SANDSLASH"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_DUSTY_1",
+        "texts": [
+          "match_call.RuinManiac_Dusty_Strategy",
+          "match_call.RuinManiac_Dusty_Pokemon",
+          "match_call.RuinManiac_Dusty_Intro1",
+          "match_call.RuinManiac_Dusty_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_LOLA_1",
@@ -1055,7 +1297,16 @@
       "partySpecies": [
         "AZURILL",
         "AZURILL"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_LOLA_1",
+        "texts": [
+          "match_call.Tuber_Lola_Strategy",
+          "match_call.Tuber_Lola_Pokemon",
+          "match_call.Tuber_Lola_Intro1",
+          "match_call.Tuber_Lola_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_RICKY_1",
@@ -1098,7 +1349,16 @@
       ],
       "partySpecies": [
         "ZIGZAGOON"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_RICKY_1",
+        "texts": [
+          "match_call.Tuber_Ricky_Strategy",
+          "match_call.Tuber_Ricky_Pokemon",
+          "match_call.Tuber_Ricky_Intro1",
+          "match_call.Tuber_Ricky_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_LILA_AND_ROY_1",
@@ -1142,7 +1402,16 @@
       "partySpecies": [
         "CHINCHOU",
         "CARVANHA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_LILA_AND_ROY_1",
+        "texts": [
+          "match_call.SisAndBro_LilaAndRoy_Strategy",
+          "match_call.SisAndBro_LilaAndRoy_Pokemon",
+          "match_call.SisAndBro_LilaAndRoy_Intro1",
+          "match_call.SisAndBro_LilaAndRoy_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_CRISTIN_1",
@@ -1192,7 +1461,16 @@
       "partySpecies": [
         "LOUDRED",
         "VIGOROTH"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_CRISTIN_1",
+        "texts": [
+          "match_call.Cooltrainer_Cristin_Strategy",
+          "match_call.Cooltrainer_Cristin_Pokemon",
+          "match_call.Cooltrainer_Cristin_Intro1",
+          "match_call.Cooltrainer_Cristin_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_BROOKE_1",
@@ -1240,7 +1518,16 @@
         "WINGULL",
         "NUMEL",
         "ROSELIA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_BROOKE_1",
+        "texts": [
+          "match_call.Cooltrainer_Brooke_Strategy",
+          "match_call.Cooltrainer_Brooke_Pokemon",
+          "match_call.Cooltrainer_Brooke_Intro1",
+          "match_call.Cooltrainer_Brooke_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_WILTON_1",
@@ -1288,7 +1575,16 @@
         "ELECTRIKE",
         "WAILMER",
         "MAKUHITA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_WILTON_1",
+        "texts": [
+          "match_call.Cooltrainer_Wilton_Strategy",
+          "match_call.Cooltrainer_Wilton_Pokemon",
+          "match_call.Cooltrainer_Wilton_Intro1",
+          "match_call.Cooltrainer_Wilton_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_VALERIE_1",
@@ -1330,7 +1626,16 @@
       ],
       "partySpecies": [
         "SABLEYE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_VALERIE_1",
+        "texts": [
+          "match_call.HexManiac_Valerie_Strategy",
+          "match_call.HexManiac_Valerie_Pokemon",
+          "match_call.HexManiac_Valerie_Intro1",
+          "match_call.HexManiac_Valerie_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_CINDY_1",
@@ -1376,7 +1681,16 @@
       ],
       "partySpecies": [
         "ZIGZAGOON"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_CINDY_1",
+        "texts": [
+          "match_call.Lady_Cindy_Strategy",
+          "match_call.Lady_Cindy_Pokemon",
+          "match_call.Lady_Cindy_Intro1",
+          "match_call.Lady_Cindy_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_THALIA_1",
@@ -1416,7 +1730,16 @@
       "partySpecies": [
         "WAILMER",
         "HORSEA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_THALIA_1",
+        "texts": [
+          "match_call.Beauty_Thalia_Strategy",
+          "match_call.Beauty_Thalia_Pokemon",
+          "match_call.Beauty_Thalia_Intro1",
+          "match_call.Beauty_Thalia_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JESSICA_1",
@@ -1466,7 +1789,16 @@
       "partySpecies": [
         "KECLEON",
         "SEVIPER"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JESSICA_1",
+        "texts": [
+          "match_call.Beauty_Jessica_Strategy",
+          "match_call.Beauty_Jessica_Pokemon",
+          "match_call.Beauty_Jessica_Intro1",
+          "match_call.Beauty_Jessica_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_WINSTON_1",
@@ -1512,7 +1844,16 @@
       ],
       "partySpecies": [
         "ZIGZAGOON"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_WINSTON_1",
+        "texts": [
+          "match_call.RichBoy_Winston_Strategy",
+          "match_call.RichBoy_Winston_Pokemon",
+          "match_call.RichBoy_Winston_Intro1",
+          "match_call.RichBoy_Winston_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_STEVE_1",
@@ -1559,7 +1900,16 @@
       ],
       "partySpecies": [
         "ARON"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_STEVE_1",
+        "texts": [
+          "match_call.PokeManiac_Steve_Strategy",
+          "match_call.PokeManiac_Steve_Pokemon",
+          "match_call.PokeManiac_Steve_Intro1",
+          "match_call.PokeManiac_Steve_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_TONY_1",
@@ -1602,7 +1952,16 @@
       ],
       "partySpecies": [
         "CARVANHA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_TONY_1",
+        "texts": [
+          "match_call.Swimmer_Tony_Strategy",
+          "match_call.Swimmer_Tony_Pokemon",
+          "match_call.Swimmer_Tony_Intro1",
+          "match_call.Swimmer_Tony_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_NOB_1",
@@ -1649,7 +2008,16 @@
       ],
       "partySpecies": [
         "MACHOP"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_NOB_1",
+        "texts": [
+          "match_call.BlackBelt_Nob_Strategy",
+          "match_call.BlackBelt_Nob_Pokemon",
+          "match_call.BlackBelt_Nob_Intro1",
+          "match_call.BlackBelt_Nob_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_KOJI_1",
@@ -1692,7 +2060,16 @@
       ],
       "partySpecies": [
         "MACHOKE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_KOJI_1",
+        "texts": [
+          "match_call.BlackBelt_Koji_Strategy",
+          "match_call.BlackBelt_Koji_Pokemon",
+          "match_call.BlackBelt_Koji_Intro1",
+          "match_call.BlackBelt_Koji_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_FERNANDO_1",
@@ -1742,7 +2119,16 @@
       "partySpecies": [
         "ELECTRIKE",
         "LOUDRED"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_FERNANDO_1",
+        "texts": [
+          "match_call.Guitarist_Fernando_Strategy",
+          "match_call.Guitarist_Fernando_Pokemon",
+          "match_call.Guitarist_Fernando_Intro1",
+          "match_call.Guitarist_Fernando_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_DALTON_1",
@@ -1791,7 +2177,16 @@
       "partySpecies": [
         "MAGNEMITE",
         "WHISMUR"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_DALTON_1",
+        "texts": [
+          "match_call.Guitarist_Dalton_Strategy",
+          "match_call.Guitarist_Dalton_Pokemon",
+          "match_call.Guitarist_Dalton_Intro1",
+          "match_call.Guitarist_Dalton_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_BERNIE_1",
@@ -1839,7 +2234,16 @@
       "partySpecies": [
         "SLUGMA",
         "WINGULL"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_BERNIE_1",
+        "texts": [
+          "match_call.Kindler_Bernie_Strategy",
+          "match_call.Kindler_Bernie_Pokemon",
+          "match_call.Kindler_Bernie_Intro1",
+          "match_call.Kindler_Bernie_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ETHAN_1",
@@ -1883,7 +2287,16 @@
       "partySpecies": [
         "ZIGZAGOON",
         "TAILLOW"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ETHAN_1",
+        "texts": [
+          "match_call.Camper_Ethan_Strategy",
+          "match_call.Camper_Ethan_Pokemon",
+          "match_call.Camper_Ethan_Intro1",
+          "match_call.Camper_Ethan_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JOHN_AND_JAY_1",
@@ -1926,7 +2339,16 @@
       "partySpecies": [
         "MEDICHAM",
         "HARIYAMA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JOHN_AND_JAY_1",
+        "texts": [
+          "match_call.OldCouple_JohnAndJay_Strategy",
+          "match_call.OldCouple_JohnAndJay_Pokemon",
+          "match_call.OldCouple_JohnAndJay_Intro1",
+          "match_call.OldCouple_JohnAndJay_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JEFFREY_1",
@@ -1976,7 +2398,16 @@
         "SURSKIT",
         "SURSKIT",
         "SURSKIT"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JEFFREY_1",
+        "texts": [
+          "match_call.BugManiac_Jeffrey_Strategy",
+          "match_call.BugManiac_Jeffrey_Pokemon",
+          "match_call.BugManiac_Jeffrey_Intro1",
+          "match_call.BugManiac_Jeffrey_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_CAMERON_1",
@@ -2025,7 +2456,16 @@
       ],
       "partySpecies": [
         "SOLROCK"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_CAMERON_1",
+        "texts": [
+          "match_call.Psychic_Cameron_Strategy",
+          "match_call.Psychic_Cameron_Pokemon",
+          "match_call.Psychic_Cameron_Intro1",
+          "match_call.Psychic_Cameron_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JACKI_1",
@@ -2075,7 +2515,16 @@
       "partySpecies": [
         "KADABRA",
         "LUNATONE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JACKI_1",
+        "texts": [
+          "match_call.Psychic_Jacki_Strategy",
+          "match_call.Psychic_Jacki_Pokemon",
+          "match_call.Psychic_Jacki_Intro1",
+          "match_call.Psychic_Jacki_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_WALTER_1",
@@ -2124,7 +2573,16 @@
       ],
       "partySpecies": [
         "MANECTRIC"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_WALTER_1",
+        "texts": [
+          "match_call.Gentleman_Walter_Strategy",
+          "match_call.Gentleman_Walter_Pokemon",
+          "match_call.Gentleman_Walter_Intro1",
+          "match_call.Gentleman_Walter_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_KAREN_1",
@@ -2170,7 +2628,16 @@
       ],
       "partySpecies": [
         "SHROOMISH"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_KAREN_1",
+        "texts": [
+          "match_call.SchoolKid_Karen_Strategy",
+          "match_call.SchoolKid_Karen_Pokemon",
+          "match_call.SchoolKid_Karen_Intro1",
+          "match_call.SchoolKid_Karen_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JERRY_1",
@@ -2216,7 +2683,16 @@
       ],
       "partySpecies": [
         "RALTS"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JERRY_1",
+        "texts": [
+          "match_call.SchoolKid_Jerry_Strategy",
+          "match_call.SchoolKid_Jerry_Pokemon",
+          "match_call.SchoolKid_Jerry_Intro1",
+          "match_call.SchoolKid_Jerry_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ANNA_AND_MEG_1",
@@ -2264,7 +2740,16 @@
       "partySpecies": [
         "ZIGZAGOON",
         "MAKUHITA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ANNA_AND_MEG_1",
+        "texts": [
+          "match_call.SrAndJr_AnnaAndMeg_Strategy",
+          "match_call.SrAndJr_AnnaAndMeg_Pokemon",
+          "match_call.SrAndJr_AnnaAndMeg_Intro1",
+          "match_call.SrAndJr_AnnaAndMeg_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ISABEL_1",
@@ -2314,7 +2799,16 @@
       "partySpecies": [
         "PLUSLE",
         "MINUN"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ISABEL_1",
+        "texts": [
+          "match_call.Pokefan_Isabel_Strategy",
+          "match_call.Pokefan_Isabel_Pokemon",
+          "match_call.Pokefan_Isabel_Intro1",
+          "match_call.Pokefan_Isabel_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_MIGUEL_1",
@@ -2359,7 +2853,16 @@
       ],
       "partySpecies": [
         "SKITTY"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_MIGUEL_1",
+        "texts": [
+          "match_call.Pokefan_Miguel_Strategy",
+          "match_call.Pokefan_Miguel_Pokemon",
+          "match_call.Pokefan_Miguel_Intro1",
+          "match_call.Pokefan_Miguel_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_TIMOTHY_1",
@@ -2406,7 +2909,16 @@
       ],
       "partySpecies": [
         "HARIYAMA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_TIMOTHY_1",
+        "texts": [
+          "match_call.Expert_Timothy_Strategy",
+          "match_call.Expert_Timothy_Pokemon",
+          "match_call.Expert_Timothy_Intro1",
+          "match_call.Expert_Timothy_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_SHELBY_1",
@@ -2446,7 +2958,16 @@
       "partySpecies": [
         "MEDITITE",
         "MAKUHITA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_SHELBY_1",
+        "texts": [
+          "match_call.Expert_Shelby_Strategy",
+          "match_call.Expert_Shelby_Pokemon",
+          "match_call.Expert_Shelby_Intro1",
+          "match_call.Expert_Shelby_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_CALVIN_1",
@@ -2494,7 +3015,16 @@
       ],
       "partySpecies": [
         "POOCHYENA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_CALVIN_1",
+        "texts": [
+          "match_call.Youngster_Calvin_Strategy",
+          "match_call.Youngster_Calvin_Pokemon",
+          "match_call.Youngster_Calvin_Intro1",
+          "match_call.Youngster_Calvin_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ELLIOT_1",
@@ -2539,7 +3069,16 @@
         "MAGIKARP",
         "TENTACOOL",
         "MAGIKARP"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ELLIOT_1",
+        "texts": [
+          "match_call.Fisherman_Elliot_Strategy",
+          "match_call.Fisherman_Elliot_Pokemon",
+          "match_call.Fisherman_Elliot_Intro1",
+          "match_call.Fisherman_Elliot_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ISAIAH_1",
@@ -2582,7 +3121,16 @@
       ],
       "partySpecies": [
         "STARYU"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ISAIAH_1",
+        "texts": [
+          "match_call.Triathlete_Isaiah_Strategy",
+          "match_call.Triathlete_Isaiah_Pokemon",
+          "match_call.Triathlete_Isaiah_Intro1",
+          "match_call.Triathlete_Isaiah_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_MARIA_1",
@@ -2629,7 +3177,16 @@
       ],
       "partySpecies": [
         "DODUO"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_MARIA_1",
+        "texts": [
+          "match_call.Triathlete_Maria_Strategy",
+          "match_call.Triathlete_Maria_Pokemon",
+          "match_call.Triathlete_Maria_Intro1",
+          "match_call.Triathlete_Maria_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ABIGAIL_1",
@@ -2678,7 +3235,16 @@
       ],
       "partySpecies": [
         "MAGNEMITE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ABIGAIL_1",
+        "texts": [
+          "match_call.Triathlete_Abigail_Strategy",
+          "match_call.Triathlete_Abigail_Pokemon",
+          "match_call.Triathlete_Abigail_Intro1",
+          "match_call.Triathlete_Abigail_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_DYLAN_1",
@@ -2725,7 +3291,16 @@
       ],
       "partySpecies": [
         "DODUO"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_DYLAN_1",
+        "texts": [
+          "match_call.Triathlete_Dylan_Strategy",
+          "match_call.Triathlete_Dylan_Pokemon",
+          "match_call.Triathlete_Dylan_Intro1",
+          "match_call.Triathlete_Dylan_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_KATELYN_1",
@@ -2768,7 +3343,16 @@
       ],
       "partySpecies": [
         "STARYU"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_KATELYN_1",
+        "texts": [
+          "match_call.Triathlete_Katelyn_Strategy",
+          "match_call.Triathlete_Katelyn_Pokemon",
+          "match_call.Triathlete_Katelyn_Intro1",
+          "match_call.Triathlete_Katelyn_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_BENJAMIN_1",
@@ -2817,7 +3401,16 @@
       ],
       "partySpecies": [
         "MAGNEMITE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_BENJAMIN_1",
+        "texts": [
+          "match_call.Triathlete_Benjamin_Strategy",
+          "match_call.Triathlete_Benjamin_Pokemon",
+          "match_call.Triathlete_Benjamin_Intro1",
+          "match_call.Triathlete_Benjamin_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_PABLO_1",
@@ -2861,7 +3454,16 @@
       "partySpecies": [
         "STARYU",
         "STARYU"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_PABLO_1",
+        "texts": [
+          "match_call.Triathlete_Pablo_Strategy",
+          "match_call.Triathlete_Pablo_Pokemon",
+          "match_call.Triathlete_Pablo_Intro1",
+          "match_call.Triathlete_Pablo_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_NICOLAS_1",
@@ -2904,7 +3506,16 @@
       "partySpecies": [
         "ALTARIA",
         "ALTARIA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_NICOLAS_1",
+        "texts": [
+          "match_call.DragonTamer_Nicolas_Strategy",
+          "match_call.DragonTamer_Nicolas_Pokemon",
+          "match_call.DragonTamer_Nicolas_Intro1",
+          "match_call.DragonTamer_Nicolas_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ROBERT_1",
@@ -2952,7 +3563,16 @@
       ],
       "partySpecies": [
         "SWABLU"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ROBERT_1",
+        "texts": [
+          "match_call.BirdKeeper_Robert_Strategy",
+          "match_call.BirdKeeper_Robert_Pokemon",
+          "match_call.BirdKeeper_Robert_Intro1",
+          "match_call.BirdKeeper_Robert_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_LAO_1",
@@ -2997,7 +3617,16 @@
         "KOFFING",
         "KOFFING",
         "KOFFING"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_LAO_1",
+        "texts": [
+          "match_call.NinjaBoy_Lao_Strategy",
+          "match_call.NinjaBoy_Lao_Pokemon",
+          "match_call.NinjaBoy_Lao_Intro1",
+          "match_call.NinjaBoy_Lao_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_CYNDY_1",
@@ -3045,7 +3674,16 @@
       "partySpecies": [
         "MEDITITE",
         "MAKUHITA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_CYNDY_1",
+        "texts": [
+          "match_call.BattleGirl_Cyndy_Strategy",
+          "match_call.BattleGirl_Cyndy_Pokemon",
+          "match_call.BattleGirl_Cyndy_Intro1",
+          "match_call.BattleGirl_Cyndy_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_MADELINE_1",
@@ -3088,7 +3726,16 @@
       ],
       "partySpecies": [
         "NUMEL"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_MADELINE_1",
+        "texts": [
+          "match_call.ParasolLady_Madeline_Strategy",
+          "match_call.ParasolLady_Madeline_Pokemon",
+          "match_call.ParasolLady_Madeline_Intro1",
+          "match_call.ParasolLady_Madeline_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JENNY_1",
@@ -3131,7 +3778,16 @@
       ],
       "partySpecies": [
         "WAILMER"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JENNY_1",
+        "texts": [
+          "match_call.Swimmer_Jenny_Strategy",
+          "match_call.Swimmer_Jenny_Pokemon",
+          "match_call.Swimmer_Jenny_Intro1",
+          "match_call.Swimmer_Jenny_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_DIANA_1",
@@ -3176,7 +3832,16 @@
         "SHROOMISH",
         "ODDISH",
         "SWABLU"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_DIANA_1",
+        "texts": [
+          "match_call.Picnicker_Diana_Strategy",
+          "match_call.Picnicker_Diana_Pokemon",
+          "match_call.Picnicker_Diana_Intro1",
+          "match_call.Picnicker_Diana_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_AMY_AND_LIV_1",
@@ -3222,7 +3887,16 @@
       "partySpecies": [
         "PLUSLE",
         "MINUN"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_AMY_AND_LIV_1",
+        "texts": [
+          "match_call.Twins_AmyAndLiv_Strategy",
+          "match_call.Twins_AmyAndLiv_Pokemon",
+          "match_call.Twins_AmyAndLiv_Intro1",
+          "match_call.Twins_AmyAndLiv_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ERNEST_1",
@@ -3266,7 +3940,16 @@
       "partySpecies": [
         "WINGULL",
         "MACHOKE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ERNEST_1",
+        "texts": [
+          "match_call.Sailor_Ernest_Strategy",
+          "match_call.Sailor_Ernest_Pokemon",
+          "match_call.Sailor_Ernest_Intro1",
+          "match_call.Sailor_Ernest_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_CORY_1",
@@ -3311,7 +3994,16 @@
         "WINGULL",
         "MACHOP",
         "TENTACOOL"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_CORY_1",
+        "texts": [
+          "match_call.Sailor_Cory_Strategy",
+          "match_call.Sailor_Cory_Pokemon",
+          "match_call.Sailor_Cory_Intro1",
+          "match_call.Sailor_Cory_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_EDWIN_1",
@@ -3361,7 +4053,16 @@
       "partySpecies": [
         "LOMBRE",
         "NUZLEAF"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_EDWIN_1",
+        "texts": [
+          "match_call.Collector_Edwin_Strategy",
+          "match_call.Collector_Edwin_Pokemon",
+          "match_call.Collector_Edwin_Intro1",
+          "match_call.Collector_Edwin_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_LYDIA_1",
@@ -3413,7 +4114,16 @@
         "ROSELIA",
         "SKITTY",
         "GOLDEEN"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_LYDIA_1",
+        "texts": [
+          "match_call.PkmnBreeder_Lydia_Strategy",
+          "match_call.PkmnBreeder_Lydia_Pokemon",
+          "match_call.PkmnBreeder_Lydia_Intro1",
+          "match_call.PkmnBreeder_Lydia_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_ISAAC_1",
@@ -3465,7 +4175,16 @@
         "POOCHYENA",
         "TAILLOW",
         "MAKUHITA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_ISAAC_1",
+        "texts": [
+          "match_call.PkmnBreeder_Isaac_Strategy",
+          "match_call.PkmnBreeder_Isaac_Pokemon",
+          "match_call.PkmnBreeder_Isaac_Intro1",
+          "match_call.PkmnBreeder_Isaac_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_GABRIELLE_1",
@@ -3511,7 +4230,16 @@
         "LOTAD",
         "SEEDOT",
         "TAILLOW"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_GABRIELLE_1",
+        "texts": [
+          "match_call.PkmnBreeder_Gabrielle_Strategy",
+          "match_call.PkmnBreeder_Gabrielle_Pokemon",
+          "match_call.PkmnBreeder_Gabrielle_Intro1",
+          "match_call.PkmnBreeder_Gabrielle_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_CATHERINE_1",
@@ -3560,7 +4288,16 @@
       "partySpecies": [
         "GLOOM",
         "ROSELIA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_CATHERINE_1",
+        "texts": [
+          "match_call.PkmnRanger_Catherine_Strategy",
+          "match_call.PkmnRanger_Catherine_Pokemon",
+          "match_call.PkmnRanger_Catherine_Intro1",
+          "match_call.PkmnRanger_Catherine_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JACKSON_1",
@@ -3608,7 +4345,16 @@
       ],
       "partySpecies": [
         "BRELOOM"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JACKSON_1",
+        "texts": [
+          "match_call.PkmnRanger_Jackson_Strategy",
+          "match_call.PkmnRanger_Jackson_Pokemon",
+          "match_call.PkmnRanger_Jackson_Intro1",
+          "match_call.PkmnRanger_Jackson_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_HALEY_1",
@@ -3655,7 +4401,16 @@
       "partySpecies": [
         "LOTAD",
         "SHROOMISH"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_HALEY_1",
+        "texts": [
+          "match_call.Lass_Haley_Strategy",
+          "match_call.Lass_Haley_Pokemon",
+          "match_call.Lass_Haley_Intro1",
+          "match_call.Lass_Haley_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_JAMES_1",
@@ -3703,7 +4458,16 @@
       "partySpecies": [
         "NINCADA",
         "NINCADA"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_JAMES_1",
+        "texts": [
+          "match_call.BugCatcher_James_Strategy",
+          "match_call.BugCatcher_James_Pokemon",
+          "match_call.BugCatcher_James_Intro1",
+          "match_call.BugCatcher_James_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_TRENT_1",
@@ -3747,7 +4511,16 @@
         "GEODUDE",
         "GEODUDE",
         "GEODUDE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_TRENT_1",
+        "texts": [
+          "match_call.Hiker_Trent_Strategy",
+          "match_call.Hiker_Trent_Pokemon",
+          "match_call.Hiker_Trent_Intro1",
+          "match_call.Hiker_Trent_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_SAWYER_1",
@@ -3786,7 +4559,16 @@
       "routeSpecies": [],
       "partySpecies": [
         "GEODUDE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_SAWYER_1",
+        "texts": [
+          "match_call.Hiker_Sawyer_Strategy",
+          "match_call.Hiker_Sawyer_Pokemon",
+          "match_call.Hiker_Sawyer_Intro1",
+          "match_call.Hiker_Sawyer_Intro2"
+        ]
+      }
     },
     {
       "trainerId": "TRAINER_KIRA_AND_DAN_1",
@@ -3826,7 +4608,16 @@
       "partySpecies": [
         "VOLBEAT",
         "ILLUMISE"
-      ]
+      ],
+      "page": {
+        "trainer": "TRAINER_KIRA_AND_DAN_1",
+        "texts": [
+          "match_call.YoungCouple_LoisAndHal_Strategy",
+          "match_call.YoungCouple_LoisAndHal_Pokemon",
+          "match_call.YoungCouple_LoisAndHal_Intro1",
+          "match_call.YoungCouple_LoisAndHal_Intro2"
+        ]
+      }
     }
   ],
   "topics": {

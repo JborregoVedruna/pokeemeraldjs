@@ -13,13 +13,14 @@ export const readSheet = (file: string): Sheet => {
   return { width: header.width, height: header.height, pixels: pixels.map((p) => (header.colorType === 0 ? 15 - (p & 0xf) : p & 0xf)) };
 };
 
-/** Un tilemap de `cols` casillas de ancho. */
-export const composeSheet = (tiles: Sheet, map: Buffer, cols: number, rows: number): Sheet => {
+/** Un tilemap de `cols` casillas de ancho; `tileBase`, la casilla donde se carga la hoja. */
+export const composeSheet = (tiles: Sheet, map: Buffer, cols: number, rows: number, tileBase = 0): Sheet => {
   const pixels = new Uint8Array(cols * rows * 64);
   const per = tiles.width / 8;
   for (let i = 0; i < cols * rows && i * 2 + 1 < map.length; i++) {
     const e = map.readUInt16LE(i * 2);
-    const t = e & 0x3ff;
+    const t = (e & 0x3ff) - tileBase;
+    if (t < 0) continue;
     for (let y = 0; y < 8; y++)
       for (let x = 0; x < 8; x++) {
         const sx = (t % per) * 8 + (e & 0x400 ? 7 - x : x);

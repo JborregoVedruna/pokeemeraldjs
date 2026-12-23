@@ -1,10 +1,11 @@
 import { text as tr } from '@pokejs/core';
-import type { ConditionStat, PlayerStateData, PokemonData, PokenavView } from '@pokejs/core';
+import type { ConditionStat, PlayerStateData, PokemonData } from '@pokejs/core';
 import { pickFromList } from './CursorList';
 import { MENU_IMAGES, runMenu, type MenuStart } from './pokenav/mainMenu';
+import { runMatchCallPage } from './pokenav/matchCallPage';
 import { runRegionMap } from './pokenav/regionMapPage';
 import { PokenavShell, SHELL_IMAGES, type PokenavData } from './pokenav/shell';
-import { FONT, MENU_DEPTH, SMALL, background, destroyAll, frame, lightText, monName, text, type MenuContext } from './ui';
+import { background, destroyAll, frame, lightText, monName, type MenuContext } from './ui';
 import { runUsePokeblock } from './UsePokeblockScreen';
 
 const DATA_KEY = 'pokenav:data';
@@ -40,9 +41,10 @@ export const runPokenav = async (ctx: MenuContext, options: { readonly tutorial?
         continue;
       }
       if (feature.to === 'match_call') {
-        const called = await matchCall(ctx, view);
+        const called = await runMatchCallPage(shell, view, tutorial === 'call');
         if (called && tutorial) tutorial = 'exit';
         start = { menu: 'main', cursor: 2 };
+        continue;
       } else if (feature.to === 'ribbons') {
         await ribbons(ctx);
         start = { menu: 'main', cursor: 3 };
@@ -85,47 +87,5 @@ const ribbons = async (ctx: MenuContext): Promise<void> => {
     if (typeof picked !== 'number' || picked < 0) return;
     const mon = mons[picked];
     for (const r of mon?.ribbons ?? []) await ctx.say(tr(`ribbon.${r}`));
-  }
-};
-
-/** MATCH CALL: la lista de contactos; devuelve si se llamó a alguien. */
-const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<boolean> => {
-  const { scene } = ctx;
-  let called = false;
-  let index = 0;
-  for (;;) {
-    const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, tr('pokenav.match_call')), frame(scene, 4, 22, 232, 104)];
-    const detail = text(scene, 12, 132, '', { ...SMALL, color: '#f8f8f8' }, MENU_DEPTH + 2);
-    o.push(detail);
-    if (view.contacts.length === 0) {
-      o.push(text(scene, 12, 30, tr('pokenav.no_contacts'), FONT, MENU_DEPTH + 2));
-      await ctx.input.next(['a', 'b']);
-      destroyAll(o);
-      return called;
-    }
-    const picked = await pickFromList(ctx, view.contacts.map((c) => c.name), {
-      x: 4, y: 22, width: 232, visibleRows: 6, rowHeight: 16, bare: true, initial: index,
-      onMove: (i) => {
-        const c = view.contacts[i];
-        detail.setText(c ? [c.desc, c.location].filter(Boolean).join('\n') : '');
-      },
-    });
-    if (typeof picked !== 'number' || picked < 0) {
-      destroyAll(o);
-      return called;
-    }
-    index = picked;
-    const contact = view.contacts[picked];
-    if (!contact) continue;
-    if (ctx.app.session.mode !== 'overworld') {
-      await ctx.say(tr('pokenav.cant_call'));
-      destroyAll(o);
-      continue;
-    }
-    called = true;
-    const pages = await ctx.app.pokenav.call(contact.id);
-    await ctx.say(tr('pokenav.calling', { name: contact.name }));
-    for (const page of pages.length > 0 ? pages : ['…']) await ctx.say(page);
-    destroyAll(o);
   }
 };

@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { hasText, text as tr } from '@pokejs/core';
-import { GbaText } from '../../gba/GbaText';
+import { GbaText, type TextColors } from '../../gba/GbaText';
 import { Layer } from '../frameScreen';
 import { everyFrame } from '../screenFx';
 import { MENU_DEPTH, type MenuContext } from '../ui';
@@ -16,6 +16,7 @@ export interface PokenavData {
   readonly help: TextFill & { readonly line: number };
   readonly message: TextFill;
   readonly info: TextFill;
+  readonly call: { readonly list: TextFill; readonly name: TextFill; readonly field: TextColors; readonly info: TextFill; readonly message: TextFill };
   /** Planos de las ciudades, por la casilla de la zona en la que está el cursor. */
   readonly cities: readonly { readonly section: string; readonly index: number; readonly image: string }[];
   /** FLAG_VISITED_* de cada ciudad. */
@@ -130,11 +131,11 @@ export class PokenavShell {
   }
 
   /** ShowLeftHeaderGfx: el letrero entra por la izquierda o, en el mapa, por la derecha. */
-  showMain(name: MainHeader, { right = false, zoomed = false } = {}): Promise<void> {
+  showMain(name: MainHeader, { right = false, zoomed = false, top }: { readonly right?: boolean; readonly zoomed?: boolean; readonly top?: number } = {}): Promise<void> {
     const parts = MAIN_HEADERS[name];
     this.main[0].setTexture(`pokenav:${parts[0]}`);
     this.setZoomed(name, zoomed);
-    return this.moveMain(right ? 256 : -96, right ? 160 : 32, right ? 16 : 48, name);
+    return this.moveMain(right ? 256 : -96, right ? 160 : 32, top ?? (right ? 16 : 48), name);
   }
   /** UpdateRegionMapRightHeaderTiles: "FULL VIEW" o "ZOOM VIEW". */
   setZoomed(name: MainHeader, zoomed: boolean): void {

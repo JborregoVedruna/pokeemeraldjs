@@ -96,6 +96,21 @@ export const pokenavScreensExtractor: Extractor = {
       save(`left_${name}`, encodeSheet(beside([strip(sheet, 0, 4, 2), strip(sheet, 8, 4, 2)]), leftPal.slice(leftTag(label) * 16, leftTag(label) * 16 + 16)));
     }
 
+    // ---- MATCH CALL (pokenav_match_call_gfx.c): el fondo, el cursor de las opciones y la bola de quien quiere revancha.
+    const callPal = loadPalette(file('match_call/ui.png'));
+    save('call_ui', encodeSheet(composeSheet(readSheet(file('match_call/ui.png')), readFileSync(file('match_call/ui.bin')), 32, 20, 0x80), callPal));
+    save('call_cursor', encodeSheet(readSheet(file('match_call/options_cursor.png')), loadPalette(file('match_call/options_cursor.png'))));
+    const ballPal = loadPalette(file('match_call/pokeball.pal'));
+    for (const i of [0, 1]) save(`call_ball_${i}`, encodeSheet(readSheet(file('match_call/pokeball.png')), ballPal.slice(i * 16, i * 16 + 16)));
+    // Las flechas de las listas: 8×16 la de la derecha, y 16×8 la de abajo y la de arriba.
+    const arrows = readSheet(file('list_arrows.png'));
+    const arrowPal = loadPalette(file('list_arrows.png'));
+    save('arrow_right', encodeSheet(strip(arrows, 0, 1, 2), arrowPal));
+    save('arrow_down', encodeSheet(strip(arrows, 2, 2, 1), arrowPal));
+    save('arrow_up', encodeSheet(strip(arrows, 4, 2, 1), arrowPal));
+    const listPal = loadPalette(file('match_call/list_window.pal'));
+    const messageBoxPal = loadPalette(file('match_call/call_window.pal'));
+
     // ---- El mapa: entero (512×512, da la vuelta) para poder ampliarlo, el cursor grande y los planos.
     const map = composeTilemap({ tiles: file('region_map/map.png'), map: file('region_map/map.bin'), palette: new PaletteRam().load(loadPalette(file('region_map/map.pal')), 7 * 16), mapWidth: 64, widthTiles: 64, heightTiles: 64, bpp8: true, affine: true });
     save('map', encodeRgba(map.width, map.height, map.rgba));
@@ -129,6 +144,14 @@ export const pokenavScreensExtractor: Extractor = {
       help: { fg: color(headerPal, 1), shadow: color(headerPal, 2), fill: color(headerPal, 4), line: color(headerPal, 5) },
       message: { fg: color(messagePal, 8), shadow: color(messagePal, 7), fill: color(messagePal, 6) },
       info: { fg: color(infoPal, 2), shadow: color(infoPal, 3), fill: color(infoPal, 1) },
+      call: {
+        list: { fg: color(listPal, 2), shadow: color(listPal, 3), fill: color(listPal, 1) },
+        // El nombre en la página de datos (sobre rojo) y los títulos de sus apartados.
+        name: { fg: color(listPal, 2), shadow: color(listPal, 5), fill: color(listPal, 4) },
+        field: { fg: color(listPal, 4), shadow: color(listPal, 5) },
+        info: { fg: color(callPal, 2), shadow: color(callPal, 3), fill: color(callPal, 1) },
+        message: { fg: color(messageBoxPal, 2), shadow: color(messageBoxPal, 3), fill: color(messageBoxPal, 1) },
+      },
       cities, cityFlags, hidden, landmarks, layout,
     });
     outputs.push(out);

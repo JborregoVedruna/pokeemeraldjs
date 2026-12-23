@@ -47,7 +47,7 @@ export class Buttons {
   }
   tick(): void {
     this.pressed = this.queued.shift() ?? null;
-    for (const b of ['up', 'down'] as const) this.heldFor.set(b, this.held(b) ? (this.heldFor.get(b) ?? 0) + 1 : 0);
+    for (const b of ['up', 'down', 'left', 'right'] as const) this.heldFor.set(b, this.held(b) ? (this.heldFor.get(b) ?? 0) + 1 : 0);
   }
   /** JOY_NEW */
   new(...buttons: PadButton[]): boolean {
@@ -58,7 +58,7 @@ export class Buttons {
     return this.pressed === button || (this.ctx.held?.(button) ?? false);
   }
   /** JOY_REPEAT: al pulsar y, tras 40 fotogramas, cada 5. */
-  repeat(button: 'up' | 'down'): boolean {
+  repeat(button: 'up' | 'down' | 'left' | 'right'): boolean {
     const n = this.heldFor.get(button) ?? 0;
     return this.new(button) || (n > 40 && (n - 41) % 5 === 0);
   }

@@ -15,6 +15,32 @@
     "shadow": 14013909,
     "fill": 16777215
   },
+  "call": {
+    "list": {
+      "fg": 16777215,
+      "shadow": 6976379,
+      "fill": 16172411
+    },
+    "name": {
+      "fg": 16777215,
+      "shadow": 4261896,
+      "fill": 16730640
+    },
+    "field": {
+      "fg": 16730640,
+      "shadow": 4261896
+    },
+    "info": {
+      "fg": 16777215,
+      "shadow": 6976379,
+      "fill": 16172411
+    },
+    "message": {
+      "fg": 1052680,
+      "shadow": 14606054,
+      "fill": 16187391
+    }
+  },
   "cities": [
     {
       "section": "MAPSEC_LITTLEROOT_TOWN",

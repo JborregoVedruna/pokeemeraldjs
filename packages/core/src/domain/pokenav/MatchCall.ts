@@ -13,6 +13,16 @@ export interface MatchCallTextRule {
   readonly sets: string | null;
 }
 
+/** La página de datos de un contacto (CHECK): su retrato y sus textos (estrategia, sus Pokémon y dos líneas suyas). */
+export interface MatchCallPage {
+  /** Entrenador del que sale el retrato, o el retrato. */
+  readonly trainer?: string;
+  readonly sprite?: string;
+  readonly texts: readonly string[];
+  /** Con varias, la última cuya flag está activa. */
+  readonly flag?: string;
+}
+
 /** Contacto especial (mamá, papá, el rival, líderes…: pokenav_match_call_data.c). */
 export interface MatchCallSpecialContact {
   readonly id: string;
@@ -25,6 +35,11 @@ export interface MatchCallSpecialContact {
   /** Solo para el rival: aparece si el jugador es de este género. */
   readonly playerGender?: 'male' | 'female';
   readonly texts: readonly MatchCallTextRule[];
+  /** Primer entrenador de su fila de revanchas. */
+  readonly rematch?: string;
+  readonly pages?: readonly MatchCallPage[];
+  /** En su zona, con esta flag y sin la otra, no hace falta llamarle: está al lado (Wattson, ShouldDoNearbyMessage). */
+  readonly nearby?: { readonly has: string; readonly lacks: string };
   /** Wally: dónde está según la historia (la primera cuya flag aún no se ha activado). */
   readonly locationOverrides?: readonly { readonly flag: string | null; readonly mapSec: string | null }[];
 }
@@ -48,6 +63,7 @@ export interface MatchCallTrainer {
   readonly requestTexts?: { readonly same: { readonly topic: string; readonly index: number }; readonly different: { readonly topic: string; readonly index: number } };
   readonly routeSpecies: readonly string[];
   readonly partySpecies: readonly string[];
+  readonly page?: MatchCallPage;
 }
 
 export interface MatchCallData {
@@ -65,6 +81,9 @@ export interface MatchCallEntry {
   readonly name: string;
   readonly desc: string;
   readonly mapSec: string | null;
+  /** Primer entrenador de su fila de revanchas (null: no tiene). */
+  readonly rematch: string | null;
+  readonly page: MatchCallPage | null;
 }
 
 /** Flag con la que se registra un entrenador normal (RegisterTrainerInMatchCall). */
@@ -86,10 +105,10 @@ const specialEnabled = (c: MatchCallSpecialContact, player: PlayerState): boolea
 export const matchCallEntries = (data: MatchCallData, player: PlayerState): MatchCallEntry[] => [
   ...data.special
     .filter((c) => specialEnabled(c, player))
-    .map((c) => ({ id: c.id, name: c.name, desc: c.desc, mapSec: c.kind === 'wally' ? wallyLocation(c, player) : c.mapSec })),
+    .map((c) => ({ id: c.id, name: c.name, desc: c.desc, mapSec: c.kind === 'wally' ? wallyLocation(c, player) : c.mapSec, rematch: c.rematch ?? null, page: (c.pages ?? []).filter((p) => !p.flag || player.hasFlag(p.flag)).at(-1) ?? null })),
   ...data.trainers
     .filter((t) => player.hasFlag(matchCallFlag(t.trainerId)))
-    .map((t) => ({ id: trainerEntryId(t), name: t.name, desc: t.trainerClass, mapSec: t.mapSec })),
+    .map((t) => ({ id: trainerEntryId(t), name: t.name, desc: t.trainerClass, mapSec: t.mapSec, rematch: t.trainerId, page: t.page ?? null })),
 ];
 
 export interface MatchCallMessage {
@@ -114,7 +133,7 @@ const npcMessage = (rules: readonly MatchCallTextRule[], player: PlayerState): M
  * línea de historia ya desbloqueada; desde REMATCH_CALL_START, que se están
  * preparando (antes de terminar el juego) o lo que corresponda después.
  */
-const leaderMessage = (rules: readonly MatchCallTextRule[], player: PlayerState, gameClearFlag: string): MatchCallTextRule | undefined => {
+const leaderMessage = (rules: readonly MatchCallTextRule[], player: PlayerState, gameClearFlag: string, rematch: { readonly ready: boolean; readonly battled: number }): MatchCallTextRule | undefined => {
   let i = 0;
   for (; i < rules.length; i++) {
     const rule = rules[i];
@@ -122,8 +141,9 @@ const leaderMessage = (rules: readonly MatchCallTextRule[], player: PlayerState,
     if (rule.requires && !player.hasFlag(rule.requires)) break;
   }
   if (!rules[i]?.rematchStart) return rules[Math.max(0, i - 1)];
-  // Sin revanchas aún: tras terminar el juego, "felicidades, sigo preparándome" (i + 1).
-  return gameClearFlag && player.hasFlag(gameClearFlag) ? (rules[i + 1] ?? rules[i]) : rules[i];
+  // Tras terminar el juego: "ya estoy listo" si quiere revancha, la última si ya se le venció en una o "felicidades".
+  if (!gameClearFlag || !player.hasFlag(gameClearFlag)) return rules[i];
+  return rules[i + (rematch.ready ? 2 : rematch.battled >= 2 ? 3 : 1)] ?? rules[i];
 };
 
 const pick = <T>(list: readonly T[], random: () => number): T | undefined => list[Math.floor(random() * list.length)];
@@ -143,6 +163,8 @@ export const matchCallMessage = (
   gameClearFlag = '',
   /** SelectMatchCallMessage: el entrenador pide revancha (en su misma ruta o desde otra). */
   request: 'same' | 'different' | null = null,
+  /** Un líder: si quiere revancha y contra cuántos de sus equipos se ha luchado. */
+  rematch: { readonly ready: boolean; readonly battled: number } = { ready: false, battled: 0 },
 ): MatchCallMessage[] => {
   const special = data.special.find((c) => c.id === entryId);
   if (special) {
@@ -156,7 +178,7 @@ export const matchCallMessage = (
         { text: ratings[index] ?? '', strVars: vars, sets: null },
       ];
     }
-    const rule = special.kind === 'leader' ? leaderMessage(special.texts, player, gameClearFlag) : npcMessage(special.texts, player);
+    const rule = special.kind === 'leader' ? leaderMessage(special.texts, player, gameClearFlag, rematch) : npcMessage(special.texts, player);
     return rule ? [{ text: rule.text, strVars: ['', '', ''], sets: rule.sets }] : [];
   }
   const trainer = data.trainers.find((t) => trainerEntryId(t) === entryId);
