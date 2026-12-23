@@ -1,5 +1,5 @@
 import { playBattleTransition } from '../battle/BattleTransitions';
-import type { BattleTransitionView, BardPerformance } from '@pokejs/core';
+import type { BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
 import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
@@ -72,6 +72,10 @@ export class PhaserRenderer implements IRendererPort {
   async battleTransition(view: BattleTransitionView): Promise<void> {
     const scene = this.game.scene.getScene(this.active);
     if (scene?.scene.isActive()) await playBattleTransition(scene, view);
+  }
+
+  async battleDemo(step: DemoBattleStep): Promise<void> {
+    await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleDemo(step);
   }
 
   async showBattle(state: BattleState, context: BattleViewContext): Promise<void> {

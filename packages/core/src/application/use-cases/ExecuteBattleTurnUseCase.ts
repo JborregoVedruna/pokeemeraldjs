@@ -9,7 +9,7 @@ import { markCaught, markSeen, opponentsSentOut } from '../../domain/pokedex/Pok
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { BattleAction, BattleOutcome, BattleState } from '../../domain/battle/BattleTypes';
 import type { DomainEvent } from '../../domain/events/DomainEvent';
-import type { ItemId } from '../../domain/items/Item';
+import { ItemId } from '../../domain/items/Item';
 import type { BattleEngine, BattleTransition } from '../../domain/services/BattleEngine';
 import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import * as Storage from '../../domain/storage/PokemonStorage';
@@ -350,8 +350,9 @@ export class ExecuteBattleTurnUseCase {
     const withFriendship = battleParty.map((p) => {
       const old = before.get(p.uid);
       let mon: PokemonData = p;
-      // B_RESTORE_HELD_BATTLE_ITEMS Gen 9: los objetos gastados en el combate vuelven, salvo las bayas.
-      if (old?.heldItemId && !p.heldItemId && !this.berries.has(String(old.heldItemId))) mon = { ...mon, heldItemId: old.heldItemId };
+      // TryRestoreHeldItems (B_RESTORE_HELD_BATTLE_ITEMS Gen 9 y B_TRAINERS_KNOCK_OFF_ITEMS): lo que llevaba al empezar
+      // vuelve, lo haya gastado, perdido o cambiado, salvo las bayas.
+      if (old?.heldItemId && p.heldItemId !== old.heldItemId && !this.berries.has(String(old.heldItemId))) mon = { ...mon, heldItemId: old.heldItemId };
       if (old && p.level > old.level) {
         leveled.push(p.uid);
         for (let l = old.level; l < p.level; l++) mon = adjustFriendship(mon, 'grow_level', { mapSection });
@@ -414,6 +415,12 @@ export class ExecuteBattleTurnUseCase {
           pokeblocksUsed: inSafari.pokeblocksUsed + Number(state.field?.['safariPkblThrows'] ?? 0),
         },
       });
+    }
+    // Lo robado a los salvajes, a la mochila (wildItemPending).
+    for (const id of String(state.field?.['stolenItems'] ?? '').split(',').filter(Boolean)) {
+      const item = await this.data.getItem(ItemId(id)).catch(() => null);
+      const bag = item ? this.session.requirePlayer().inventory.add(item.pocket, item.id, 1) : null;
+      if (bag?.ok) this.session.player = this.session.requirePlayer().with({ inventory: bag.value.toJSON() });
     }
     // UpdateRoamerHPStatus / SetRoamerInactive (BATTLE_TYPE_ROAMER).
     this.roamers?.afterBattle(state, outcome ?? null);

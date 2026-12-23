@@ -14,7 +14,14 @@ export interface BattleViewContext {
   readonly environment?: BattleEnvironment;
   /** El jugador (su dibujo de espaldas al empezar). */
   readonly playerGender?: 'male' | 'female';
+  /** Otro personaje en su sitio (combates que solo se miran). */
+  readonly playerBack?: string;
 }
+
+/** Lo que hace solo quien lucha en un combate que se mira: elegir el ataque, o retirar al suyo y capturar al salvaje. */
+export type DemoBattleStep =
+  | { readonly kind: 'attack'; readonly state: BattleState }
+  | { readonly kind: 'catch'; readonly state: BattleState; readonly ball: string; readonly name: string };
 
 export type RenderMode = 'boot' | 'overworld' | 'battle' | 'menu';
 
@@ -30,6 +37,7 @@ export interface IRendererPort extends IScriptPresenterPort {
   showMap(map: WorldMap, player: PlayerState): Promise<void>;
   /** La transición de entrada al combate, sobre el mapa; al acabar, la pantalla está en negro. */
   battleTransition?(view: BattleTransitionView): Promise<void>;
+  battleDemo?(step: DemoBattleStep): Promise<void>;
   showBattle(state: BattleState, context: BattleViewContext): Promise<void>;
   /** Estado autoritativo tras cada transición (menús: PP, equipo, objetos). */
   updateBattle(state: BattleState, context: BattleViewContext): Promise<void>;

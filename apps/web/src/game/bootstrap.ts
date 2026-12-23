@@ -59,6 +59,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     setMode: (m) => renderer?.setMode(m) ?? Promise.resolve(),
     showMap: (map, p) => renderer?.showMap(map, p) ?? Promise.resolve(),
     battleTransition: (v) => renderer?.battleTransition?.(v) ?? Promise.resolve(),
+    battleDemo: (d) => renderer?.battleDemo?.(d) ?? Promise.resolve(),
     showBattle: (s, c) => renderer?.showBattle(s, c) ?? Promise.resolve(),
     updateBattle: (s, c) => renderer?.updateBattle(s, c) ?? Promise.resolve(),
     play: (e) => renderer?.play(e) ?? Promise.resolve(),

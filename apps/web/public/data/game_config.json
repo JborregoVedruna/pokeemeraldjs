@@ -20858,17 +20858,29 @@
         ]
       }
     },
-    "narrations": {
+    "demoBattles": {
       "StartWallyTutorialBattle": {
-        "pages": [
-          "¡Un RALTS salvaje apareció!",
-          "WALLY: ¡Adelante, ZIGZAGOON!",
-          "ZIGZAGOON usó PLACAJE.",
-          "WALLY lanzó una POKé BALL…",
-          "¡Ya está! ¡WALLY atrapó a RALTS!"
+        "name": "WALLY",
+        "gender": "male",
+        "back": "wally",
+        "ally": {
+          "species": "zigzagoon",
+          "level": 7,
+          "moves": [
+            "tackle"
+          ]
+        },
+        "foe": {
+          "species": "ralts",
+          "level": 5,
+          "gender": "male"
+        },
+        "items": [
+          "potion"
         ],
-        "cry": "ralts",
-        "fanfare": "mus_caught"
+        "ball": "poke_ball",
+        "attacks": 2,
+        "transition": "slice"
       }
     }
   }

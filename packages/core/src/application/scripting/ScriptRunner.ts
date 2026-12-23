@@ -1,3 +1,4 @@
+import type { DemoBattleConfig } from '../../domain/config/GameConfig';
 import { closestHiddenItem, directionToHiddenItem } from '../../domain/world/HiddenItems';
 import { fluteOf, leadPokemon, scaresAway, type EncounterContext, type WildOrigin } from '../../domain/world/LeadPokemon';
 import { ContestService } from '../contest/ContestService';
@@ -387,6 +388,9 @@ export class ScriptRunner {
     const bikeMusic = mode && isOnBike(mode) ? this.config?.field.bikeMusic : undefined;
     return surfMusic || bikeMusic || this.locationMusic(map, player);
   }
+
+  /** Los combates que solo se miran (DemoBattleUseCase; lo pone createGameApplication). */
+  demoBattle: ((demo: DemoBattleConfig) => Promise<void>) | null = null;
 
   /** `fadeMs`: la de antes se apaga primero (Overworld_ChangeMusicTo…); sin él, cambia en el acto (PlayNewMapMusic). */
   playMapMusic(fadeMs = 0): void {
@@ -3466,15 +3470,12 @@ export class ScriptRunner {
         await this.presenter.setMetatiles(effect.tiles.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
         return same;
       }
-      case 'narration': {
+      case 'demo_battle': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
-        const cry = effect.cry ? this.audio.playCry(effect.cry) : Promise.resolve();
-        await this.presenter.showMessage(effect.pages, { ask: 'none' });
-        await cry;
-        if (effect.fanfare) await this.audio.playFanfare(effect.fanfare);
-        await this.presenter.closeMessage();
+        await this.demoBattle?.(effect.demo);
+        this.playMapMusic();
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'find_item': {

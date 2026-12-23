@@ -1277,7 +1277,7 @@ export const gameConfigExtractor: Extractor = {
           // WaitWeather: el motor ya espera a que termine el cambio de tiempo en doweather.
           'WaitWeather',
           'ResetTVShowState', 'IncrementDailyPickedBerries', 'IncrementDailyPlantedBerries',
-          // Tutorial de Wally: su equipo se presta y se devuelve (la captura se narra). LoadPlayerParty no se ignora:
+          // Tutorial de Wally: su equipo se presta y se devuelve (lo hace DemoBattleUseCase). LoadPlayerParty no se ignora:
           // en el Frente devuelve el equipo de antes del reto (la Fábrica alquila uno entero).
           'LoadWallyZigzagoon',
           // Base secreta: el aspecto del dueño (solo bases de otros, que llegan por mezcla de registros) y los
@@ -1461,13 +1461,8 @@ export const gameConfigExtractor: Extractor = {
             ],
           },
         },
-        narrations: {
-          // StartWallyTutorialBattle: un combate que solo se mira; aquí se cuenta.
-          StartWallyTutorialBattle: {
-            pages: ['¡Un RALTS salvaje apareció!', 'WALLY: ¡Adelante, ZIGZAGOON!', 'ZIGZAGOON usó PLACAJE.', 'WALLY lanzó una POKé BALL…', '¡Ya está! ¡WALLY atrapó a RALTS!'],
-            cry: 'ralts',
-            fanfare: 'mus_caught',
-          },
+        demoBattles: {
+          StartWallyTutorialBattle: wallyTutorial(source),
         },
       },
     };
@@ -1804,6 +1799,23 @@ const battleTransitionsConfig = (source: ExtractContext['source']): NonNullable<
       hill: { pair: pair(special?.[1], special?.[2], 'pokeballs_trail', 'big_pokeball') },
       pyramid_wild: { pair: pair(wildPyramid?.[1], wildPyramid?.[2], 'blur', 'grid_squares') },
     },
+  };
+};
+
+/** StartWallyTutorialBattle: LoadWallyZigzagoon (field_specials.c), su mochila (item_menu.c) y el RALTS (battle_setup.c). */
+const wallyTutorial = (source: ExtractContext['source']): GameConfig['specials']['demoBattles'][string] => {
+  const id = (c: string | undefined, prefix: string): string => (c ?? '').replace(prefix, '').toLowerCase();
+  const own = /void LoadWallyZigzagoon\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/field_specials.c'))?.[1] ?? '';
+  const mine = /(SPECIES_\w+),\s*(\d+)/.exec(own);
+  const setup = /void StartWallyTutorialBattle\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/battle_setup.c'))?.[1] ?? '';
+  const foe = /(SPECIES_\w+),\s*(\d+)/.exec(setup);
+  const bag = [...(/void DoWallyTutorialBagMenu\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/item_menu.c'))?.[1] ?? '').matchAll(/AddBagItem\((ITEM_\w+)/g)].map((m) => id(m[1], 'ITEM_'));
+  return {
+    name: 'WALLY', gender: 'male', back: 'wally',
+    ally: { species: id(mine?.[1], 'SPECIES_'), level: Number(mine?.[2] ?? 7), moves: [...own.matchAll(/monData = (MOVE_(?!NONE)\w+)/g)].map((m) => id(m[1], 'MOVE_')) },
+    foe: { species: id(foe?.[1], 'SPECIES_'), level: Number(foe?.[2] ?? 5), gender: 'male' },
+    items: bag.filter((i) => !i.endsWith('_ball')), ball: bag.find((i) => i.endsWith('_ball')) ?? 'poke_ball',
+    attacks: 2, transition: id(/B_TRANSITION_\w+/.exec(setup)?.[0], 'B_TRANSITION_'),
   };
 };
 

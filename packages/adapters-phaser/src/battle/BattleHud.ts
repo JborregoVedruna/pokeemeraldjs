@@ -285,8 +285,9 @@ export class BattleHud {
     this.maxHp = Math.max(1, maxHp);
     const from = this.hp;
     this.hp = to;
-    const steps = Math.abs(filled(to, this.maxHp, HP_WIDTH) - filled(from, this.maxHp, HP_WIDTH));
-    const duration = Math.max(200, Math.min(1200, steps * 1000 / 60 * 2));
+    // MoveBattleBar con B_FAST_HP_DRAIN: la barra entera en 24 fotogramas (con menos de 48 PS, un píxel por fotograma).
+    const perFrame = this.maxHp < HP_WIDTH ? this.maxHp / HP_WIDTH : Math.max(1, Math.floor(this.maxHp / (HP_WIDTH / 2)));
+    const duration = (Math.max(1, Math.ceil(Math.abs(to - from) / perFrame)) * 1000) / 60;
     return new Promise((resolve) => {
       this.scene.tweens.addCounter({
         from,
@@ -308,7 +309,8 @@ export class BattleHud {
       this.scene.tweens.addCounter({
         from: Math.max(0, fromRatio),
         to: Math.min(1, toRatio),
-        duration: 600,
+        // B_FAST_EXP_GROW (GetScaledExpFraction): la barra entera en 16 fotogramas.
+        duration: (Math.max(1, Math.round(Math.abs(toRatio - fromRatio) * 16)) * 1000) / 60,
         onUpdate: (t) => this.setExp(t.getValue() ?? toRatio),
         onComplete: () => resolve(),
       });

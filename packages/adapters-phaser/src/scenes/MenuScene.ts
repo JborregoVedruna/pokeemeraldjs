@@ -49,7 +49,8 @@ export type MenuRequest =
   | { readonly kind: 'martBuy'; readonly controller: MartBuyController }
   | { readonly kind: 'martSell'; readonly controller: MartSellController }
   | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
-  | { readonly kind: 'battleBag' }
+  /** `demo`: la abre un personaje que juega solo (Task_WallyTutorialBagMenu). */
+  | { readonly kind: 'battleBag'; readonly demo?: boolean }
   /** DisplayCaughtMonDexPage: la ficha de un recién capturado. */
   | { readonly kind: 'caughtDexPage'; readonly speciesId: string; readonly number: string; readonly shiny: boolean }
   /** La pantalla de nombre para un recién capturado; devuelve lo escrito. */
@@ -167,7 +168,7 @@ export class MenuScene extends Phaser.Scene {
     this.cameras.main.roundPixels = true;
     this.dialog = new DialogBox(this);
     const accept = (button: PadButton, source: InputSource): void => {
-      if (this.suspended) return;
+      if (this.suspended || (this.request.kind === 'battleBag' && this.request.demo)) return;
       if (this.dialog?.handle(button, source)) return;
       this.queue.push(button);
     };
@@ -282,7 +283,11 @@ export class MenuScene extends Phaser.Scene {
           break;
         }
         case 'battleBag':
-          result = await chooseBattleItem(ctx, battleBagCursor);
+          if (this.request.demo) {
+            // Cada 102 fotogramas: al bolsillo de las bolas, la bola y USAR.
+            (['right', 'a', 'a'] as const).forEach((b, i) => this.time.delayedCall(((i + 1) * 102 * 1000) / 60, () => this.queue.push(b)));
+            result = await chooseBattleItem(ctx, { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] });
+          } else result = await chooseBattleItem(ctx, battleBagCursor);
           break;
         case 'ladyBag':
           result = await chooseLadyItem(ctx, this.request.mode);

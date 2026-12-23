@@ -54,7 +54,7 @@ describe('cobertura de los special de los scripts', () => {
   const sp = config.specials;
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
-    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.recordBoards ?? {}, sp.flagSpecials ?? {}, sp.partyOrder ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.narrations,
+    sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.recordBoards ?? {}, sp.flagSpecials ?? {}, sp.partyOrder ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.demoBattles,
     sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];

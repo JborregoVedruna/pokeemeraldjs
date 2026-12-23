@@ -40,6 +40,7 @@ import {
   type SideId,
 } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
+import type { DemoBattleStep } from '@pokejs/core';
 import { introShade, playBattleIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
 import { everyFrame, wait as frames } from '../menus/screenFx';
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type TrainerBack } from '../battle/BattleHud';
@@ -157,6 +158,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** La ventana del juicio de la Arena Batalla, mientras dura. */
   private arenaWindow: ArenaJudgmentWindow | null = null;
   private bg: Phaser.GameObjects.Image | null = null;
+  /** Un combate que solo se mira (`battleDemo`). */
+  private demo = false;
   private curtain: Phaser.GameObjects.Rectangle | null = null;
   /** El jugador (y su compañero) de espaldas, hasta que lanzan la primera bola; en la Zona Safari, siempre. */
   private playerBacks: { readonly back: TrainerBack; readonly sprite: Phaser.GameObjects.Sprite }[] = [];
@@ -203,6 +206,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const onButton = (button: PadButton): void => {
       // Con el equipo o la mochila abiertos, los botones son suyos.
       if (this.registry.get(MENU_BLOCKING_KEY) === true) return;
+      // En un combate que se mira, los menús van solos.
+      if (this.demo && this.windows?.isChoosing) return;
       if (this.buttonHook) return this.buttonHook(button);
       if (button === 'start' && this.windows?.isChoosing && this.state?.format === 'double') return this.swapHpBarsWithText();
       if (this.lastBall?.handle(button)) return;
@@ -299,6 +304,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.state = state;
     this.context = context;
     this.hpNumbers = false;
+    this.demo = context.playerBack !== undefined;
     this.alreadySentOut.clear();
     this.dynamaxed.clear();
     this.teraTypes.clear();
@@ -398,7 +404,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private async createPlayerBacks(state: BattleState, context: BattleViewContext, ui: BattleInterfaceData | undefined): Promise<void> {
     for (const b of this.playerBacks) b.sprite.destroy();
     this.playerBacks = [];
-    const own = ui?.trainerBacks?.[ui.playerBacks?.[context.playerGender ?? 'male'] ?? ''];
+    const own = ui?.trainerBacks?.[context.playerBack ?? ui.playerBacks?.[context.playerGender ?? 'male'] ?? ''];
     if (!own) return;
     const partner = state.sides.player.trainerB;
     const partnerBack = partner ? Object.values(ui?.trainerBacks ?? {}).find((b) => partner.backSprite?.endsWith(b.image.replace('trainer_back_', '/') + '.png')) : undefined;
@@ -435,6 +441,60 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       });
     }
     await frames(this, backs.length > 1 ? 24 : 31);
+  }
+
+  /**
+   * battle_controller_wally.c: quien lucha elige solo, con 64 fotogramas entre pulsación y pulsación; al final retira al
+   * suyo, vuelve a escena, busca la bola en la mochila y captura al salvaje (BattleScript_ActionWallyThrow).
+   */
+  async battleDemo(step: DemoBattleStep): Promise<void> {
+    const windows = this.windows;
+    const ref: BattlerRef = { side: 'player', slot: 0 };
+    this.state = step.state;
+    const mon = this.activeOf(step.state, ref);
+    if (!windows || !mon) return;
+    const press = async (delay: number, button: PadButton): Promise<void> => {
+      await frames(this, delay);
+      windows.handle(button);
+    };
+    const menu = (): Promise<number> => windows.chooseAction(tr('gText_WhatWillWallyDo'), 0);
+    if (step.kind === 'attack') {
+      const action = menu();
+      await press(64, 'a');
+      await action;
+      const move = this.chooseMove(ref);
+      await press(80, 'a');
+      await move;
+      return;
+    }
+    await this.playEvent({ type: 'battle.pokemon_withdrawn', at: ref } as DomainEvent);
+    // El entrenador entra por la izquierda: 96 píxeles, dos por fotograma.
+    const ui = this.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
+    await this.createPlayerBacks(step.state, this.context ?? ({} as BattleViewContext), ui);
+    const back = this.playerBacks[0]?.sprite;
+    if (back) {
+      const { x } = back;
+      back.setX(x - 96);
+      await this.tween({ targets: back, x, duration: (48 * 1000) / 60 });
+    }
+    await this.say(tr('STRINGID_YOUTHROWABALLNOWRIGHT'));
+    const action = menu();
+    await press(64, 'right');
+    await press(64, 'a');
+    await action;
+    windows.setMessage('');
+    await openMenu(this.game, { kind: 'battleBag', demo: true });
+    const item = this.catalog?.items.get(step.ball as never)?.name ?? step.ball;
+    await this.say(tr('STRINGID_TRAINER1USEDITEM', { B_ATK_TRAINER_NAME_WITH_CLASS: step.name, B_LAST_ITEM: item }));
+    const foe: BattlerRef = { side: 'opponent', slot: 0 };
+    const name = this.nameOf(foe);
+    await throwToCatch(await this.ballFx(step.ball), {
+      shakes: 3, success: true, critical: false, blocked: false, mon: this.sprites.get(keyOf(foe)) ?? null, spot: this.baseSpot(foe), depth: DEPTH.ui - 1,
+    });
+    this.hud(foe)?.hide();
+    this.audio()?.playMusic('mus_caught', { loop: false });
+    await this.say(tr('STRINGID_GOTCHAPKMNCAUGHTWALLY', { B_DEF_NAME: name }));
+    await frames(this, 127);
   }
 
   /** TryShinyAnimation: las estrellas de los variocolor al salir. */

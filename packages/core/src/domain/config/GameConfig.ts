@@ -271,6 +271,22 @@ export interface PyramidWildMon {
   readonly moves: readonly string[];
 }
 
+/** Un combate que solo se mira: quién lucha, con qué, y contra quién. */
+export interface DemoBattleConfig {
+  readonly name: string;
+  readonly gender: 'male' | 'female';
+  /** Su dibujo de espaldas (TRAINER_PIC_*). */
+  readonly back: string;
+  readonly ally: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
+  readonly foe: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
+  /** Su mochila: objetos y la bola que lanza. */
+  readonly items: readonly string[];
+  readonly ball: string;
+  /** Turnos de ataque antes de lanzarla. */
+  readonly attacks: number;
+  readonly transition: string;
+}
+
 export interface GameConfig {
   /**
    * Extras de la ficha (P_SUMMARY_SCREEN_RENAME / P_SUMMARY_SCREEN_MOVE_RELEARNER de pokemon_summary_screen.c): A en la
@@ -1001,8 +1017,8 @@ export interface GameConfig {
      * se deshace píxel a píxel en orden aleatorio (el fósil que se hunde en la arena).
      */
     readonly fallingSprites?: Readonly<Record<string, { readonly graphic: string; readonly x: number; readonly fromY: number; readonly toY: number; readonly pixelsPerFrame: number; readonly disintegratePixels: number; readonly disintegratePerFrame: number }>>;
-    /** Escenas que se cuentan con mensajes (combates que solo se miran…). */
-    readonly narrations: Readonly<Record<string, { readonly pages: readonly string[]; readonly cry?: string; readonly fanfare?: string }>>;
+    /** Combates que solo se miran (BATTLE_TYPE_CATCH_TUTORIAL): otro personaje captura a un salvaje. */
+    readonly demoBattles: Readonly<Record<string, DemoBattleConfig>>;
   };
 }
 
@@ -1057,7 +1073,7 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
   field: { scripts: {}, fieldMoveTargets: {}, flashSound: '', strengthFlag: '', flashFlag: '', clearOnMapChange: { flags: [], prefixes: [] }, pushableGraphics: [], pushSound: '', surfMusic: '', darkFlashLevel: 0, flyDestinations: [], flyMapTypes: [] },
   regionalDexSize: 0,
   pokedex: { regionalName: '', regionalSize: 0, nationalSize: 0, nationalFlag: '' },
-  specials: { actions: {}, ignored: [], genderedStrings: {}, menus: {}, metatileTables: {}, metatileRemaps: {}, frontMetatile: {}, conditionals: {}, mapLocalIds: {}, respawnResets: {}, narrations: {} },
+  specials: { actions: {}, ignored: [], genderedStrings: {}, menus: {}, metatileTables: {}, metatileRemaps: {}, frontMetatile: {}, conditionals: {}, mapLocalIds: {}, respawnResets: {}, demoBattles: {} },
 };
 
 export const genderedValue = (text: GenderedText, gender: 'male' | 'female'): string => text[gender];

@@ -109,5 +109,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `26-hidden-items` | Ruta 110, mirando a un objeto escondido, con el Zahorí, las flautas y la baya Grana (FASE 26). | Ralts (Sincronía) nv. 20, Mightyena nv. 40 |
 | `26b-catch` | Ruta 117, en la hierba, con muchas Poké Balls y el equipo lleno (FASE 26). | Sceptile nv. 45, Swampert con MO |
 | `26c-elite-four` | Puerta de la sala de Sixto (el personaje entra solo): la transición con los retratos (FASE 26). | Alto Mando: swampert, golem, starmie |
+| `26d-wally-catch` | Petalburg, justo cuando Wally va a capturar a su Ralts: la escena y el combate que solo se mira (FASE 26). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

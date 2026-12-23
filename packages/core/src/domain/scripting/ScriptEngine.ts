@@ -1,3 +1,4 @@
+import type { DemoBattleConfig } from '../config/GameConfig';
 import { isPokeNewsActive } from '../tv/TvNews';
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
 import { isMiragePresent } from '../world/Mirage';
@@ -146,8 +147,8 @@ export type ScriptEffect =
   /** pokemart: tienda con esos objetos (ITEM_*), en orden. */
   /** `decor`: tienda de adornos (MART_TYPE_DECOR / _DECOR2, con los textos del dependiente de cada una). */
   | { readonly kind: 'shop'; readonly items: readonly string[]; readonly decor?: 1 | 2 }
-  /** Escena contada con mensajes, un grito y una fanfarria (specials.narrations de la configuración). */
-  | { readonly kind: 'narration'; readonly pages: readonly string[]; readonly cry: string | null; readonly fanfare: string | null }
+  /** Combate que solo se mira (specials.demoBattles de la configuración). */
+  | { readonly kind: 'demo_battle'; readonly demo: DemoBattleConfig }
   /** Valoración de la Pokédex del profesor (ShowPokedexRatingMessage) para tantos capturados. */
   | { readonly kind: 'pokedex_rating'; readonly caught: number }
   /** Sistema de frases (easy_chat.c): pantalla o perfil. */
@@ -1067,8 +1068,8 @@ export class ScriptEngine {
             if (descent) return finish({ kind: 'object_descend', target: target(descent.localId), pixelsPerFrame: descent.pixelsPerFrame });
             const falling = specials.fallingSprites?.[a0];
             if (falling) return finish({ kind: 'falling_sprite', sprite: falling });
-            const narration = specials.narrations[a0];
-            if (narration) return finish({ kind: 'narration', pages: narration.pages, cry: narration.cry ?? null, fanfare: narration.fanfare ?? null });
+            const demo = specials.demoBattles[a0];
+            if (demo) return finish({ kind: 'demo_battle', demo });
           }
           // Bicis (field_specials.c): qué bici se lleva (acrobática 1, carrera 2), cambiar la registrada
           // y el reto del Camino Bici.

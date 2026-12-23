@@ -1245,7 +1245,9 @@ export class MoveExecutor {
         // Ladrón / Antojo: se queda el objeto si no lleva ninguno.
         if (!target || user.heldItemId || !target.heldItemId || draft.num(targetRef, 'substitute') > 0 || this.abilityOf(draft, targetRef) === 'sticky_hold' || !this.canMoveItem(userRef, targetRef, target.heldItemId, draft)) return;
         const item = this.catalog.items.get(target.heldItemId);
-        draft.updatePokemon(userRef.side, user.uid, { heldItemId: target.heldItemId });
+        // B_STEAL_WILD_ITEMS (9.ª generación): lo robado a un salvaje va a la mochila al acabar el combate.
+        if (draft.kind === 'wild' && userRef.side === 'player') draft.setField('stolenItems', [draft.field['stolenItems'], target.heldItemId].filter(Boolean).join(','));
+        else draft.updatePokemon(userRef.side, user.uid, { heldItemId: target.heldItemId });
         draft.updatePokemon(targetRef.side, target.uid, { heldItemId: null });
         draft.message('STRINGID_PKMNSTOLEITEM', { atk: this.nameOf(draft, userRef), atkSide: userRef.side, buff2: this.nameOf(draft, targetRef), item: item?.name ?? '' });
         return;

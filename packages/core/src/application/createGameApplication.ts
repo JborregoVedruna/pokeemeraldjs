@@ -1,3 +1,4 @@
+import { DemoBattleUseCase } from './use-cases/DemoBattleUseCase';
 import { repelLevel, scaresAway } from '../domain/world/LeadPokemon';
 import { maxPp } from '../domain/pokemon/Move';
 import type { StorageLoc } from '../domain/storage/PokemonStorage';
@@ -125,6 +126,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
   const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, ports.clock);
   scripts.evolution = evolution;
+  const demoBattle = new DemoBattleUseCase(session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.renderer, ports.audio);
+  scripts.demoBattle = (demo) => demoBattle.execute(demo);
   // Los errantes (roamer.c): se mueven al cambiar de mapa y se actualizan al acabar su combate.
   const roamers = new RoamerService(session, ports.data, ports.random, services.pokemonFactory);
   scripts.roamers = roamers;

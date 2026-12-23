@@ -1026,6 +1026,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const move = this.catalog.moves.get(m.moveId);
       return move ? { ...m, pp: maxPp(move, m.ppUps ?? 0) } : m;
     });
+    // RestoreCaughtWildMonHeldItem: si se le había robado, lo recupera.
+    const stolen = String(draft.field['stolenItems'] ?? '').split(',')[0];
+    if (stolen) {
+      draft.updatePokemon('opponent', wild.uid, { heldItemId: stolen });
+      draft.setField('stolenItems', undefined);
+    }
     draft.updatePokemon('opponent', wild.uid, { caughtBall: ball.id, ...caughtInBall(wild, String(ball.id), fullPp) });
     draft.message('gotcha', { pokemon: species.name });
     // Generación 6+: también da experiencia al capturar (en la Zona Safari, no).
