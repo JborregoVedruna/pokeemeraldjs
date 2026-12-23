@@ -69,6 +69,12 @@ export class BattleWindows {
   private detail: { destroy(): void }[] = [];
   private readonly data: BattleInterfaceData | undefined;
 
+  /** Baja el cuadro vacío `y` píxeles (la entrada con un compañero del Frente). */
+  offsetBox(y: number): void {
+    this.box.setY(this.boxY + y);
+  }
+  private boxY = 0;
+
   constructor(private readonly scene: Phaser.Scene, private readonly depth: number) {
     this.data = scene.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
     this.box = scene.add.image(0, 0, 'battle:textbox_msg').setOrigin(0).setDepth(depth);

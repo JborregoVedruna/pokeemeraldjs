@@ -3,7 +3,9 @@ import type { Direction } from '../world/Direction';
 /** Paso de un movimiento scriptado (macros de data/scripts/movement.inc). */
 export type MovementStep =
   /** lockAnim (MOVEMENT_ACTION_LOCK_ANIM): se desliza sin animar el sprite (las estatuas del puzle giratorio). */
-  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true }
+  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true; readonly affine?: MovementAffine }
+  /** init_affine_anim / clear_affine_anim: el sprite empieza a poder girar o vuelve a estar recto. */
+  | { readonly kind: 'affine'; readonly on: boolean }
   | { readonly kind: 'walk_in_place'; readonly direction: Direction; readonly speed: MovementSpeed }
   /** lock_facing_direction / unlock_facing_direction: mientras está bloqueada, andar no cambia hacia dónde mira. */
   | { readonly kind: 'lock_facing'; readonly locked: boolean }
@@ -26,6 +28,12 @@ export type MovementStep =
   | { readonly kind: 'field_anim'; readonly anim: 'cut_tree' | 'rock_smash' }
   | { readonly kind: 'ignored'; readonly raw: string };
 
+/**
+ * La animación afín de Groudon y Kyogre mientras andan (sAffineAnimTable_KyogreGroudon): al despertar bajan ladeándose
+ * (`south_start` y luego `south`) y en Arrecípolis embisten inclinados (`attack`).
+ */
+export type MovementAffine = 'south_start' | 'south' | 'attack';
+
 export type MovementSpeed = 'slow' | 'normal' | 'fast' | 'faster' | 'fastest';
 
 const DIR = '(up|down|left|right)';
@@ -40,11 +48,10 @@ export const parseMovementStep = (raw: string): MovementStep => {
   // slide_* (InitMovementNormal a MOVE_SPEED_FASTEST, sin animación de andar).
   m = new RegExp(`^slide_${DIR}$`).exec(raw);
   if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fastest', lockAnim: true };
-  // walk_*_affine (MOVE_SPEED_FAST_1 con la animación afín del sprite, que el motor no dibuja): como andar sin pies.
-  m = new RegExp(`^walk_${DIR}_(?:start_)?affine$`).exec(raw);
-  if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fast', lockAnim: true };
-  // init_affine_anim / clear_affine_anim: solo preparan la animación afín.
-  if (raw === 'init_affine_anim' || raw === 'clear_affine_anim') return { kind: 'delay', frames: 0 };
+  // walk_down_*_affine (InitWalkSlow) y walk_left/right_affine (MOVE_SPEED_FAST_1), con la animación afín del sprite.
+  m = new RegExp(`^walk_${DIR}_(start_)?affine$`).exec(raw);
+  if (m) return { kind: 'walk', direction: m[1] as Direction, speed: m[1] === 'down' ? 'slow' : 'fast', affine: m[1] === 'down' ? (m[2] ? 'south_start' : 'south') : 'attack' };
+  if (raw === 'init_affine_anim' || raw === 'clear_affine_anim') return { kind: 'affine', on: raw === 'init_affine_anim' };
   m = /^walk(?:_(slow|fast|faster|fastest))?_diag_(north|south)(east|west)$/.exec(raw);
   if (m) return { kind: 'walk_diag', dx: m[3] === 'east' ? 1 : -1, dy: m[2] === 'south' ? 1 : -1, speed: (m[1] as MovementSpeed | undefined) ?? 'normal' };
   m = new RegExp(`^jump(_2|_in_place)?_${DIR}$`).exec(raw);

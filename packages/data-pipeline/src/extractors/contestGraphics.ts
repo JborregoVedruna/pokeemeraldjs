@@ -29,6 +29,20 @@ export const contestGraphicsExtractor: Extractor = {
     const ram = new PaletteRam().load(loadPalette(file('interface.png')), 0);
     save('interface.png', composeTilemap({ tiles: file('interface.png'), map: file('interface.bin'), palette: ram, mapWidth: 32, widthTiles: 32, heightTiles: 64, transparentZero: true }));
     save('audience.png', composeTilemap({ tiles: file('audience.png'), map: file('audience.bin'), palette: ram, mapWidth: 32, widthTiles: 32, heightTiles: 32, tileBase: 256 }));
+    // Silueta en blanco de unos colores de la paleta: lo que el original aclara con BlendPalette.
+    const glow = (tiles: string, map: string, targets: ReadonlyMap<number, readonly number[]>, options: { heightTiles: number; tileBase?: number }): RgbaImage => {
+      const lit = new PaletteRam();
+      for (const [pal, colors] of targets) for (const c of colors) lit.colors[pal * 16 + c] = [255, 255, 255];
+      const img = composeTilemap({ tiles, map, palette: lit, mapWidth: 32, widthTiles: 32, transparentZero: true, ...options });
+      for (let i = 0; i < img.rgba.length; i += 4) if (img.rgba[i] === 0) img.rgba[i + 3] = 0;
+      return img;
+    };
+    // El segundo dibujo del público (la otra mitad de audience.png, Task_AnimateAudience) y los colores que se aclaran o se
+    // apagan con los aplausos (Task_BlendAudienceBackground: el 1 y el 10 de la paleta 1).
+    save('audience2.png', composeTilemap({ tiles: file('audience.png'), map: file('audience.bin'), palette: ram, mapWidth: 32, widthTiles: 32, heightTiles: 32, tileBase: 256 - 128 }));
+    save('audience_glow.png', glow(file('audience.png'), file('audience.bin'), new Map([[1, [1, 10]]]), { heightTiles: 32, tileBase: 256 }));
+    // El ojo del juez en cada recuadro (Task_FlashJudgeAttentionEye: los colores 6 y 7 de las paletas 5 a 8).
+    save('judge_eye.png', glow(file('interface.png'), file('interface.bin'), new Map([5, 6, 7, 8].map((p) => [p, [6, 7]])), { heightTiles: 20 }));
     if (existsSync(file('curtain.bin'))) save('curtain.png', composeTilemap({ tiles: file('interface.png'), map: file('curtain.bin'), palette: ram, mapWidth: 32, widthTiles: 32, heightTiles: 32, transparentZero: true }));
     // Corazones de los recuadros (UpdateAppealHearts): las casillas 0x12 (rojo) y 0x14 (negro) de BG0 con la paleta
     // de cada participante (5 a 8): una fila por participante, rojo en la columna 0 y negro en la 1.
@@ -97,7 +111,23 @@ export const contestGraphicsExtractor: Extractor = {
       strip('results_place', [...Array.from({ length: 8 }, (_, i) => 0x5043 + i), ...Array.from({ length: 8 }, (_, i) => 0x5053 + i)], 8);
       // Estrellas (0x60B2 vacía, B3 gastada, B4 llena) y corazones (A2 vacío, A3 gastado rojo, A4 rojo, A5 gastado
       // negro, A6 negro) de cada fila.
-      strip('results_marks', [0x60b2, 0x60b3, 0x60b4, 0x60a2, 0x60a3, 0x60a4, 0x60a5, 0x60a6], 8);
+      const marks = [0x60b2, 0x60b3, 0x60b4, 0x60a2, 0x60a3, 0x60a4, 0x60a5, 0x60a6];
+      strip('results_marks', marks, 8);
+      // Task_FlashStarsAndHearts: las mismas con los colores 8, 11 y 14 de su paleta encendidos del todo.
+      const plain = rram.colors.slice(6 * 16, 7 * 16);
+      const five = (v: number): number => v * 8 + (v >> 2);
+      rram.load([[255, 255, 255]], 6 * 16 + 8).load([[five(30), five(22), five(11)]], 6 * 16 + 11).load([[five(30), five(29), five(29)]], 6 * 16 + 14);
+      strip('results_marks_lit', marks, 8);
+      rram.load(plain, 6 * 16);
+      // Task_StartHighlightWinnersBox: los recuadros con la paleta 9 y, aparte, su color 1, que late.
+      const boxes = readFileSync(results('interface.bin'));
+      for (let i = 0; i + 1 < boxes.length; i += 2) boxes.writeUInt16LE((boxes.readUInt16LE(i) & 0xfff) | 0x9000, i);
+      const boxFile = join(tmpdir(), 'pokejs-contest-winner-box.bin');
+      writeFileSync(boxFile, boxes);
+      save('results_winner_box.png', composeTilemap({ tiles: results('tiles.png'), map: boxFile, palette: rram, mapWidth: 32, widthTiles: 32, heightTiles: 20, transparentZero: true }));
+      save('results_winner_glow.png', glow(results('tiles.png'), boxFile, new Map([[9, [1]]]), { heightTiles: 20 }));
+      const confetti = join(root, 'graphics/misc/confetti.png');
+      if (existsSync(confetti)) save('confetti.png', spriteRgba(confetti));
       // El recuadro que entra deslizándose (DrawResultsTextWindow) usa la paleta sMiscBlank_Pal.
       if (existsSync(results('text_window.png'))) save('results_text_window.png', spriteRgba(results('text_window.png'), loadPalette(join(root, 'graphics/interface/blank.pal'))));
     }

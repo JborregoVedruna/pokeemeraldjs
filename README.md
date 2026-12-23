@@ -1144,10 +1144,7 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   (`OW_IGNORE_EGGS_ON_HEAL`).
 - **Sombras** bajo todos los objetos (`OW_OBJECT_VANILLA_SHADOWS` a FALSE; no en cuevas, hierba alta, charcos, agua ni
   arena profunda), sprite de hembra en la eclosión y el grito de la intro de RHH.
-- **Falta** (apuntado en la FASE 26 de CLAUDE.md): las opciones de combate activadas que el motor no hace (captura
-  crítica, última bola con R, afecto, huir de entrenadores, fondo según el campo, tormenta con Campo Eléctrico, ocultar
-  los recuadros en las animaciones, reiniciar flags tras perder, objetos X cruzados, MO al cambiar el capturado,
-  animaciones tras debilitarse o escapar) y tres de la IA.
+- **Falta**: nada de esta fase (las opciones de combate que faltaban se hicieron en la FASE 26).
 
 ## Calidad y publicación (FASE 26) — en curso
 
@@ -1189,6 +1186,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   la mochila, SELECT mueve un objeto y START ordena el bolsillo; todos los objetos del juego (antes faltaban muchos de los que
   se encuentran en el suelo) y los de expansion en uso: mentas, Cápsula y Parche Habilidad, Caramelos Exp., cebos, Miel, Poké
   Flauta… Partida `26k-bag`.
+- **Tanda 14 (FASE 26)**: la entrada de los combates con compañero del Frente, los colores del clima exactos (con un shader) y el clima ya
+  empezado al entrar en un mapa, Groudon y Kyogre ladeándose al andar, las mezclas de la escena de Rayquaza, y los concursos:
+  el salón con su público, su juez y sus participantes (antes salía vacío), el ojo del juez, el turno siguiente, el público que
+  salta y el confeti de los resultados.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha
@@ -1261,8 +1262,7 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   Aprendiz (preguntas, mochila MOSTRAR, su frase y su combate en la Torre), el Pase del Frente con su mapa y rendirse
   con HUIR en los combates de instalación. Arreglados de paso: el gráfico de los objetos `var_N` al crearlos y los
   sprites sobre la capa de arriba según la elevación (puentes, cima de la Pirámide).
-- **Falta** (apuntado en CLAUDE.md, FASE 26): la pantalla propia de la Mochila de la Pirámide y la ficha de entrenador
-  con los gráficos del original.
+- **Falta**: nada de esta fase.
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 
@@ -1369,9 +1369,7 @@ pruebas y documentación.
 - **Ruta 115 y Guarida Magma** (huecos de fases anteriores, hechos el 2026-12-21): la ruta al norte de Rustboro y las siete
   salas de la guarida, con la entrada que abre el Emblema Magma y la escena de Maxie y Groudon. Partidas `04e-route115`,
   `18e-jagged-pass-hideout` y `18f-magma-hideout-4f`.
-- **Falta** (apuntado en CLAUDE.md): la animación afín de Kyogre en el mapa y las mezclas del GBA de la escena de
-  Rayquaza (FASE 26); el
-  entrenador del e-Reader y los minijuegos del Casino de Mossdeep (FASE MULTIJUGADOR).
+- **Falta** (apuntado en CLAUDE.md): el entrenador del e-Reader y los minijuegos del Casino de Mossdeep (FASE MULTIJUGADOR).
 
 ## Concursos (FASE 20) — hecha
 
@@ -1404,8 +1402,7 @@ pruebas y documentación.
   Movimientos (izquierda/derecha o L/R).
 - Partidas `20-contest-lobby` y `20b-contest-reception`. Probado en el navegador: inscripción, las 5 rondas, resultados,
   premio, ganadores guardados y la ficha.
-- **Falta**: el público y los participantes en el mapa del salón, el ojo del juez que parpadea, los números de orden
-  de turno, la animación del público y el confeti de los resultados (FASE 26); los programas de TV Contest Live Updates,
+- **Falta**: los programas de TV Contest Live Updates,
   Spot the Cuties y 3 Cheers for Pokéblocks, que solo salen con otros jugadores (FASE MULTIJUGADOR). Sin probar en el navegador: cuadros, dama de concursos,
   entrevista y vista de concurso del Recordador (cubiertos por tests).
 

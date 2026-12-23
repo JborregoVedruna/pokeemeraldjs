@@ -308,6 +308,16 @@ export const battleInterfaceExtractor: Extractor = {
         drawMap(front, indexed(join(root, entryTiles)), readFileSync(join(root, entryMap)), 32, [0, 32], 32, (p, px) => (px ? pal[(p - 2) * 16 + px] ?? null : null));
         save(`env_entry_${id}.png`, front);
       }
+      // BattleIntroSlidePartner: los dos equipos entran de frente en dos bandas (sus mapas, con las casillas del Frente).
+      if (id === 'frontier') {
+        for (const side of ['opponent', 'player']) {
+          const map = join(root, `graphics/battle_frontier/multi_battle_intro_bg_${side}.bin`);
+          if (!existsSync(map)) continue;
+          const band = blank(512, 256);
+          drawMap(band, indexed(join(root, tilesFile)), readFileSync(map), 64, [0, 32], 64, (p, px) => (px ? pal[(p - 2) * 16 + px] ?? null : null));
+          save(`env_partner_${side}.png`, band);
+        }
+      }
       const slide = /\.battleIntroSlide\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
       environmentSlides[id] = Number(/BattleIntroSlide(\d)/.exec(slide)?.[1] ?? slideAlias.get(slide) ?? 3);
     }

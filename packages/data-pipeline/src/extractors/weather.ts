@@ -5,28 +5,6 @@ import { writeBinary, writeJson } from '../lib/io';
 import { crop, loadPalette, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
 import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
 
-/** Ajuste lineal por canal de una tabla de color del GBA (0–31): salida ≈ m · entrada + c (c en 0–1). */
-interface LinearFit {
-  readonly m: readonly [number, number, number];
-  readonly c: readonly [number, number, number];
-}
-
-const fit = (pairs: readonly (readonly [number, number])[]): { m: number; c: number } => {
-  let sx = 0;
-  let sy = 0;
-  let sxx = 0;
-  let sxy = 0;
-  for (const [x, y] of pairs) {
-    sx += x;
-    sy += y;
-    sxx += x * x;
-    sxy += x * y;
-  }
-  const n = pairs.length;
-  const m = (n * sxy - sx * sy) / (n * sxx - sx * sx);
-  return { m: Math.round(m * 1000) / 1000, c: Math.round(((sy - m * sx) / n / 31) * 1000) / 1000 };
-};
-
 /** Las baldosas de 8×8 de un PNG indexado en el orden del GBA (por filas). */
 const tilesOf = (file: string): { tiles: Uint8Array[]; palette: Rgb[] | null } => {
   const { header, pixels } = decodeIndexed(readFileSync(file));
@@ -101,30 +79,26 @@ export const weatherExtractor: Extractor = {
     const fw = ctx.source.read('src/field_weather.c');
     const body = /sDarkenedContrastColorMaps\[[^\]]*\]\[32\]\s*=\s*\{([\s\S]*?)\n\};/.exec(fw)?.[1] ?? '';
     const tables = [...body.matchAll(/\{([^}]*)\}/g)].map((m) => (m[1] ?? '').split(',').map((v) => Number(v.trim())));
-    const darken: LinearFit[] = [{ m: [1, 1, 1], c: [0, 0, 0] }];
-    for (const table of tables) {
-      const f = fit(table.map((v, i) => [i, v] as const));
-      darken.push({ m: [f.m, f.m, f.m], c: [f.c, f.c, f.c] });
-    }
     if (tables.length === 0) warnings.push('No se encontró sDarkenedContrastColorMaps');
-    // sDroughtWeatherColors: 4096 colores por los 4 bits altos de cada canal (DROUGHT_COLOR_INDEX).
-    const drought: LinearFit[] = [];
+    // Las tablas, como imagen para la GPU: una fila por índice (la 0 no cambia nada) y 32 columnas, con el valor en gris.
+    const darken: RgbaImage = { width: 32, height: tables.length + 1, rgba: new Uint8Array(32 * (tables.length + 1) * 4) };
+    [Array.from({ length: 32 }, (_, v) => v), ...tables].forEach((table, row) =>
+      table.forEach((v, x) => darken.rgba.set([v * 8 + (v >> 2), v * 8 + (v >> 2), v * 8 + (v >> 2), 255], (row * 32 + x) * 4)));
+    images['color_darken'] = save('color_darken', darken);
+    // sDroughtWeatherColors: 4096 colores por los 4 bits altos de cada canal (DROUGHT_COLOR_INDEX = b·256 + g·16 + r). Seis
+    // etapas de 16 filas; en cada fila, los 16 verdes seguidos de sus 16 rojos.
+    const drought: RgbaImage = { width: 256, height: 96, rgba: new Uint8Array(256 * 96 * 4) };
     for (let k = 0; k < 6; k++) {
       const file = dir(`drought/colors_${k}.bin`);
       if (!existsSync(file)) continue;
       const bin = readFileSync(file);
-      const channel = (ch: number): { m: number; c: number } => {
-        const pairs: [number, number][] = [];
-        for (let i = 0; i < 4096; i++) {
-          const input = ((i >> (ch * 4)) & 15) * 2;
-          const out = (bin.readUInt16LE(i * 2) >> (ch * 5)) & 31;
-          pairs.push([input, out]);
-        }
-        return fit(pairs);
-      };
-      const [r, g, b] = [channel(0), channel(1), channel(2)];
-      drought.push({ m: [r.m, g.m, b.m], c: [r.c, g.c, b.c] });
+      for (let n = 0; n < 4096; n++) {
+        const color = bin.readUInt16LE(n * 2);
+        const ch = [color & 31, (color >> 5) & 31, (color >> 10) & 31].map((v) => v * 8 + (v >> 2));
+        drought.rgba.set([...ch, 255], (k * 4096 + n) * 4);
+      }
     }
+    images['color_drought'] = save('color_drought', drought);
 
     // sCloudSpriteMapCoords: las nubes de WEATHER_SUNNY_CLOUDS, en casillas del mapa.
     const effect = ctx.source.read('src/field_weather_effect.c');
@@ -132,7 +106,7 @@ export const weatherExtractor: Extractor = {
     const cloudCoords = [...cloudBody.matchAll(/\{\s*(-?\d+)\s*,\s*(-?\d+)\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])]);
 
     const json = join(ctx.dataDir, 'weather.json');
-    writeJson(json, { images, darken, drought, cloudCoords });
+    writeJson(json, { images, cloudCoords });
     outputs.push(json);
     return { name: 'weather', outputs, count: Object.keys(images).length, warnings };
   },

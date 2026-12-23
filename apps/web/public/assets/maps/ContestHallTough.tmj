@@ -10,7 +10,7 @@
   "tilewidth": 16,
   "tileheight": 16,
   "nextlayerid": 4,
-  "nextobjectid": 1,
+  "nextobjectid": 16,
   "properties": [
     {
       "name": "mapId",
@@ -394,7 +394,428 @@
       "y": 0,
       "opacity": 1,
       "visible": true,
-      "objects": []
+      "objects": [
+        {
+          "id": 1,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "contest_judge"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_0"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 128,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_4"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_6"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_7"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_8"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_9"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "npc",
+          "type": "npc",
+          "x": 192,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 11
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_a"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 12
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_5"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 112,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 13
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "var_3"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "npc",
+          "type": "npc",
+          "x": 192,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 15
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "artist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        }
+      ]
     }
   ],
   "tilesets": [

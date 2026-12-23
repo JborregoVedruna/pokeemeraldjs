@@ -41,7 +41,7 @@ import {
 } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
 import type { DemoBattleStep } from '@pokejs/core';
-import { introShade, playBattleIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
+import { introShade, playBattleIntro, playPartnerIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
 import { everyFrame, wait as frames } from '../menus/screenFx';
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type TrainerBack } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
@@ -355,6 +355,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         actors.push({ target: sprite, x: sprite.x, from: -240 }, { target: tone.shade, x: sprite.x, from: -240 });
       }
     }
+    if (await this.enterWithPartner(state, context)) return;
     await this.createPlayerBacks(state, context, ui);
     for (const b of this.playerBacks) actors.push({ target: b.sprite, x: b.sprite.x, from: 240 });
     const env = this.environment;
@@ -372,6 +373,31 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
     this.bg?.setVisible(true);
     if (wild.length > 0) this.wildReveal = this.revealWild(wild);
+  }
+
+  /**
+   * Con un compañero del Frente, que solo tiene foto de frente (gPartnerTrainerId < TRAINER_PARTNER(PARTNER_NONE)): los dos,
+   * de frente (él a la izquierda, el jugador a la derecha), con BattleIntroSlidePartner. Devuelve si era el caso.
+   */
+  private async enterWithPartner(state: BattleState, context: BattleViewContext): Promise<boolean> {
+    const partner = state.sides.player.trainerB;
+    if (!partner?.sprite || partner.backSprite) return false;
+    const own = `trainers/${context.playerGender === 'female' ? 'may' : 'brendan'}.png`;
+    const pics = [partner.sprite, own];
+    await this.loadImages(pics.filter((p) => !this.textures.exists(this.trainerKey(p))).map((p) => [this.trainerKey(p), p]));
+    const bands = ['battle:env_partner_opponent', 'battle:env_partner_player'] as const;
+    await this.loadImages(bands.filter((k) => !this.textures.exists(k)).map((k) => [k, `battle/${k.slice('battle:'.length)}.png`]));
+    for (const b of this.playerBacks) b.sprite.destroy();
+    this.playerBacks = pics.map((p, i) => ({
+      back: { image: '', idle: 0, throw: [] }, sprite: this.add.sprite([32, 90][i] ?? 80, 80, this.trainerKey(p)).setFlipX(true).setDepth(2),
+    }));
+    this.curtain?.destroy();
+    this.curtain = null;
+    await playPartnerIntro(this, {
+      bands, foes: this.trainerSprites, allies: this.playerBacks.map((b) => b.sprite),
+      textBox: (y) => this.windows?.offsetBox(y), depth: { back: -8, cover: DEPTH.ui + 50 },
+    });
+    return true;
   }
 
   /** SpriteCB_WildMonShowHealthbox: entra el recuadro, recupera su color, grita y se anima; el texto va a la vez. */
@@ -435,7 +461,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
           if (t < d) break;
           t -= d;
         }
-        sprite.setFrame(frame).setX(Math.round(from + ((-40 - from) * (n + 1)) / 50));
+        // Los que entran de frente no tienen dibujos de lanzar.
+        if (back.image) sprite.setFrame(frame);
+        sprite.setX(Math.round(from + ((-40 - from) * (n + 1)) / 50));
         if (n < 49) return false;
         sprite.destroy();
         return true;

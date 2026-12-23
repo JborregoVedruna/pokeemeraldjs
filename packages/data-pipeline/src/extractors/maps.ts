@@ -28,6 +28,7 @@ function allMapScripts(dir: string): string {
 
 // ---- formatos JSON de pokeemerald (data/maps/*/map.json, layouts.json, wild_encounters.json) ----
 interface RawMap {
+  shared_events_map?: string;
   id: string; name: string; layout: string; music: string; weather: string; region_map_section?: string; show_map_name?: boolean; map_type?: string; battle_scene?: string; requires_flash?: boolean; allow_escaping?: boolean; allow_cycling?: boolean; allow_running?: boolean;
   connections: { map: string; offset: number; direction: string }[] | null;
   object_events: { local_id?: string; graphics_id: string; x: number; y: number; movement_type: string; trainer_type: string; trainer_sight_or_berry_tree_id: string; script: string; flag?: string; movement_range_x?: number; movement_range_y?: number }[];
@@ -148,7 +149,10 @@ export const mapsExtractor: Extractor = {
     const HILL_DIRS: Record<string, Direction> = { DIR_SOUTH: 'down', DIR_NORTH: 'up', DIR_WEST: 'left', DIR_EAST: 'right' };
 
     for (const name of INITIAL_SCOPE.maps) {
-      const raw = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
+      const own = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
+      // shared_events_map: los salones de cada categoría de concurso llevan los objetos y warps de ContestHall.
+      const shared = own.shared_events_map ? (JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${own.shared_events_map}/map.json`)) as RawMap) : own;
+      const raw: RawMap = { ...own, object_events: shared.object_events, warp_events: shared.warp_events, coord_events: shared.coord_events, bg_events: shared.bg_events };
       const rawLayout = layouts.find((l) => l.id === raw.layout);
       if (!rawLayout) throw new Error(`${name}: layout ${raw.layout} no encontrado`);
       // GenerateBattlePyramidFloorLayout: el piso de la Pirámide es de 4×4 cuadros de 8×8 (los BATTLE_PYRAMID_SQUARE*);

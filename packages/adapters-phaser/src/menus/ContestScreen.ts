@@ -29,7 +29,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const depth = MENU_DEPTH + 20;
   const { game, entry } = controller;
   await ctx.load(() => {
-    for (const f of ['interface', 'audience', 'curtain']) if (!scene.textures.exists(textureKey(`${DIR}/${f}.png`))) scene.load.image(textureKey(`${DIR}/${f}.png`), ctx.asset(`${DIR}/${f}.png`));
+    for (const f of ['interface', 'audience', 'audience2', 'audience_glow', 'judge_eye', 'curtain']) if (!scene.textures.exists(textureKey(`${DIR}/${f}.png`))) scene.load.image(textureKey(`${DIR}/${f}.png`), ctx.asset(`${DIR}/${f}.png`));
     const sheet = (name: string, w: number, h: number): void => {
       if (!scene.textures.exists(`contest:${name}`)) scene.load.spritesheet(`contest:${name}`, ctx.asset(`${DIR}/${name}.png`), { frameWidth: w, frameHeight: h });
     };
@@ -41,6 +41,9 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     sheet('symbols', 8, 8);
     sheet('applause_meter', 8, 16);
     sheet('applause', 64, 32);
+    sheet('nextturn', 64, 8);
+    sheet('nextturn_numbers', 8, 8);
+    sheet('nextturn_random', 8, 8);
   });
   const backKeys = entry.contestants.map((c) => {
     const species = ctx.catalog.species.get(c.species as never);
@@ -55,7 +58,25 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     return o;
   };
   add(scene.add.rectangle(0, 0, 240, 160, 0x000000).setOrigin(0).setScrollFactor(0).setDepth(depth - 1));
-  add(scene.add.image(0, 0, textureKey(`${DIR}/audience.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth));
+  const layer = (name: string, d: number): Phaser.GameObjects.Image => add(scene.add.image(0, 0, textureKey(`${DIR}/${name}.png`)).setOrigin(0).setScrollFactor(0).setDepth(d));
+  layer('audience', depth);
+  // Task_AnimateAudience: el público salta (dos dibujos, 9 veces, 7 fotogramas cada uno).
+  const cheering = layer('audience2', depth + 0.1).setVisible(false);
+  const animateAudience = (): Promise<void> => everyFrame(scene, (n) => {
+    if (n % 7 === 6) cheering.setVisible(!cheering.visible);
+    return n >= 9 * 14 - 1;
+  }).done.then(() => void cheering.setVisible(false));
+  // BlendAudienceBackground: el fondo se pone amarillo con los aplausos (3 pasos por nivel) o negro si no gusta (12).
+  const audienceGlow = layer('audience_glow', depth + 0.2).setAlpha(0);
+  const blendAudience = (excited: boolean, on: boolean, level: number): void => {
+    const target = excited ? level * 3 : 12;
+    audienceGlow.setTintFill(excited ? 0xf7de42 : 0x000000);
+    everyFrame(scene, (n) => {
+      const k = Math.min(target, n + 1);
+      audienceGlow.setAlpha((on ? k : target - k) / 16);
+      return k >= target;
+    });
+  };
   const ui = add(scene.add.image(0, 0, textureKey(`${DIR}/interface.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth + 2).setCrop(0, 0, 240, 160));
   // El juez (CreateJudgeSprite en 112,36) y su bocadillo (96,10).
   add(scene.add.image(112, 36, 'contest:judge', 0).setScrollFactor(0).setDepth(depth + 1));
@@ -98,6 +119,54 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const playerBox = add(scene.add.image(0, 0, textureKey(`${DIR}/interface.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth + 2).setCrop(BOX_X, 3 * BOX_H, 240 - BOX_X, BOX_H));
   const yellowBox = add(scene.add.image(0, 0, textureKey(`${DIR}/interface.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth + 2).setCrop(BOX_X, 0, 240 - BOX_X, BOX_H));
   const playerIndex = entry.contestants.findIndex((c) => c.isPlayer);
+  // StartFlashJudgeAttentionEye: el ojo del recuadro de quien tiene la atención del juez late (de 0 a 16 y vuelta).
+  const eyes = entry.contestants.map(() => ({ glow: layer('judge_eye', depth + 2.5).setTintFill(0xffff94).setAlpha(0), on: false, k: 0, step: 1 }));
+  const flashing = everyFrame(scene, () => {
+    for (const e of eyes) {
+      if (!e.on && e.k === 0) continue;
+      e.k += e.step;
+      if (e.k === 16 || e.k === 0) e.step = -e.step;
+      e.glow.setAlpha(e.k / 16);
+    }
+  });
+  objects.push({ destroy: () => flashing.stop() });
+  const updateEyes = (): void => eyes.forEach((e, i) => {
+    e.on = game.status[i]?.hasJudgesAttention === true;
+  });
+  // CreateNextTurnSprites: "NEXT" y el número (o "?") de quien ya tiene decidido su turno.
+  const nextTurns = entry.contestants.map(() => {
+    const box = add(scene.add.container(204, 0).setScrollFactor(0).setDepth(depth + 3.5).setVisible(false));
+    box.add(scene.add.image(-28, -4, 'contest:nextturn', 0).setOrigin(0));
+    const number = scene.add.image(20, -4, 'contest:nextturn_numbers', 0).setOrigin(0);
+    box.add(number);
+    return { box, number };
+  });
+  const showNextTurns = (show: boolean): void => nextTurns.forEach(({ box, number }, i) => {
+    const st = game.status[i];
+    const visible = show && !!st && st.turnOrderMod !== 0;
+    box.setVisible(visible).setY(SLIDER_Y[game.turnOrder[i] ?? i] ?? 36);
+    if (visible && st) number.setTexture(st.turnOrderMod === 1 ? 'contest:nextturn_numbers' : 'contest:nextturn_random', st.turnOrderMod === 1 ? st.nextTurnOrder : 0);
+  });
+  /** BlinkContestantBox: el recuadro de quien actúa crece y vuelve dos veces, medio transparente (7/16). */
+  const blinkBox = async (i: number): Promise<void> => {
+    const row = game.turnOrder[i] ?? i;
+    const source = i === playerIndex ? 3 : 0;
+    const texture = scene.textures.get(textureKey(`${DIR}/interface.png`));
+    const parts = [0, 1].map((k) => {
+      const frame = `box:${source}:${k}`;
+      if (!texture.has(frame)) texture.add(frame, 0, 152 + k * 64, source * BOX_H, k === 0 ? 64 : 40, BOX_H);
+      const image = scene.add.image(184 + k * 64, row * BOX_H + 32, texture.key, frame).setScrollFactor(0).setDepth(depth + 4.5).setAlpha(7 / 16);
+      return image.setDisplayOrigin(32, 32);
+    });
+    await everyFrame(scene, (n) => {
+      const k = Math.floor(n / 15);
+      const t = (n % 15) + 1;
+      const scale = 256 + 3 * (k % 2 === 0 ? t : 15 - t);
+      for (const p of parts) p.setScale(scale / 256);
+      return n >= 59;
+    }).done;
+    destroyAll(parts);
+  };
   const placeBoxes = (): void => {
     const order = game.turnOrder[playerIndex] ?? 3;
     playerBox.setY((order - 3) * BOX_H);
@@ -109,6 +178,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
       b.hearts.setY(y + 16);
       b.stars.setY(y + 16);
       b.symbol.setY(y + 16);
+      eyes[i]?.glow.setCrop(BOX_X, y, 240 - BOX_X, BOX_H);
       sliders[i]?.setY(SLIDER_Y[game.turnOrder[i] ?? i] ?? 36);
     });
   };
@@ -151,6 +221,17 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   // Los corazones deslizantes (CreateSliderHeartSprites en x 180, y según el turno): x2 = puntos/10*2 (0 a 56).
   const SLIDER_Y = [36, 76, 116, 156];
   const sliders = entry.contestants.map(() => add(scene.add.image(180, 0, 'contest:slider_heart', 0).setScrollFactor(0).setDepth(depth + 3).setVisible(false)));
+  /** sAffineAnim_SliderHeart_SpinAppear / _SpinDisappear: salen y se van girando, en 20 fotogramas. */
+  const spinSliders = async (appear: boolean): Promise<void> => {
+    if (!appear && !sliders.some((h) => h.visible)) return;
+    for (const h of sliders) h.setVisible(true);
+    await everyFrame(scene, (n) => {
+      const t = Math.min(20, n + 1);
+      for (const h of sliders) h.setScale((appear ? 56 + 10 * t : 256 - 10 * t) / 256).setAngle(((appear ? -1 : 1) * 20 * t * 360) / 256);
+      return t >= 20;
+    }).done;
+    for (const h of sliders) h.setVisible(appear).setScale(1).setAngle(0);
+  };
   const updateSliders = (): Promise<void> => Promise.all(sliders.map((h, i) => new Promise<void>((resolve) => {
     const target = 180 + Math.max(0, Math.min(56, Math.trunc((game.status[i]?.pointTotal ?? 0) / 10) * 2));
     everyFrame(scene, () => {
@@ -265,7 +346,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           break;
         case 'appealed':
           ctx.audio?.playSound('se_contest_mons_turn');
-          await slideIn(e.contestant);
+          await Promise.all([slideIn(e.contestant), blinkBox(e.contestant)]);
           await say(textPages('gText_MonAppealedWithMove', { STR_VAR_1: nick(e.contestant), STR_VAR_2: moveName(e.move) }));
           await animateMove(e.move);
           break;
@@ -281,6 +362,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
         }
         case 'judge':
           await judge(e.symbol);
+          showNextTurns(true);
           break;
         case 'hearts':
           drawHearts(e.contestant, e.from + e.delta);
@@ -304,6 +386,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           await say(textPages('gText_MonCantAppealNextTurn', { STR_VAR_1: nick(e.contestant) }));
           break;
         case 'combo':
+          updateEyes();
           await say(e.completed ? textPages('gText_AppealComboWentOverWell') : textPages('gText_JudgeLookedAtMonExpectantly', { STR_VAR_1: nick(e.contestant) }));
           break;
         case 'repeated':
@@ -313,13 +396,25 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
           const move = g.status[e.contestant]?.currMove ?? null;
           const vars = { STR_VAR_1: nick(e.contestant), STR_VAR_3: e.overrideMove ? moveName(move) : CATEGORY_CONDITION[g.moveInfo(move)?.category ?? 'cool'] ?? '' };
           const key = e.change < 0 ? 'gText_MonsXDidntGoOverWell' : e.applause <= 4 ? 'gText_MonsXWentOverGreat' : 'gText_MonsXGotTheCrowdGoing';
-          if (e.change < 0) ctx.audio?.playFanfare('mus_too_bad');
+          const excited = e.change >= 0;
+          if (!excited) {
+            blendAudience(false, true, e.applause);
+            ctx.audio?.playFanfare('mus_too_bad');
+          }
           await say(textPages(key, vars));
-          if (e.change >= 0) ctx.audio?.playSound('se_m_encore2');
+          let cheers: Promise<void> | null = null;
+          if (excited) {
+            blendAudience(true, true, e.applause);
+            cheers = animateAudience();
+            ctx.audio?.playSound('se_m_encore2');
+          }
           // ShowAndUpdateApplauseMeter: entra, espera 20 fotogramas y se actualiza.
           await slideMeter(true);
           await wait(scene, 20);
           drawMeter(Math.min(5, e.applause));
+          await wait(scene, 30);
+          await cheers;
+          blendAudience(excited, false, e.applause);
           break;
         }
         case 'crowd_frozen':
@@ -329,6 +424,8 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
       }
     }
     if (g.applauseLevel === 0) drawMeter(0);
+    updateEyes();
+    showNextTurns(true);
     await slideOut();
   };
 
@@ -338,7 +435,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     const moves = entry.contestants[player]?.moves ?? [];
     // BG0 y BG2 bajan 160 píxeles a la vez: los recuadros y los mensajes de la pantalla del concurso no se ven.
     ui.setCrop(0, 160, 240, 160).setY(-160);
-    const hidden = [msg, playerBox, yellowBox, ...sliders, ...boxes.flatMap((b) => [b.name, b.trainer, b.hearts, b.stars, b.symbol])];
+    const hidden = [msg, playerBox, yellowBox, ...eyes.map((e) => e.glow), ...sliders, ...boxes.flatMap((b) => [b.name, b.trainer, b.hearts, b.stars, b.symbol])];
     for (const o of hidden) o.setVisible(false);
     const list = moves.map((m, i) => add(new GbaText(scene, 10, 88 + i * 16, moveName(m), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4)));
     const cursor = add(new GbaText(scene, 2, 88, tr('gText_SelectorArrow3'), { colors: TEXT_COLORS.white }).setScrollFactor(0).setDepth(depth + 4));
@@ -405,13 +502,13 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
       // Task_HideApplauseMeterForAppealStart: el medidor sale antes de las actuaciones y los corazones deslizantes
       // desaparecen.
       await slideMeter(false);
-      sliders.forEach((h) => h.setVisible(false));
+      await spinSliders(false);
       for (let turn = 0; turn < CONTESTANT_COUNT; turn++) await play(game.doAppeal(turn), game);
+      showNextTurns(false);
       game.finishRound();
       // Task_UpdateHeartSliders: aparecen los corazones deslizantes y van a los puntos totales.
       await wait(scene, 20);
-      sliders.forEach((h) => h.setVisible(true));
-      await wait(scene, 20);
+      await spinSliders(true);
       await updateSliders();
       // Task_PrintRoundResultText: cómo le fue al Pokémon del jugador.
       await say(textPages(`contest.sRoundResultTexts_${game.status[player]?.attentionLevel ?? 0}`, { STR_VAR_1: nick(player) }));

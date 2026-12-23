@@ -1,25 +1,19 @@
 import Phaser from 'phaser';
+import { ColorMapLayer } from './ColorMapLayer';
 import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
 
-/** weather.json (extractor `weather`): los sprites y las tablas de color como ajuste lineal por canal. */
+/** weather.json (extractor `weather`): los sprites y las tablas de color (`color_darken`, `color_drought`). */
 interface WeatherData {
   readonly images: Readonly<Record<string, string>>;
-  /** sDarkenedContrastColorMaps: el índice n (0 = sin cambio). */
-  readonly darken: readonly LinearFit[];
-  /** sDroughtWeatherColors: las seis etapas de la sequía. */
-  readonly drought: readonly LinearFit[];
   /** sCloudSpriteMapCoords (casillas del mapa). */
   readonly cloudCoords: readonly (readonly [number, number])[];
-}
-
-interface LinearFit {
-  readonly m: readonly [number, number, number];
-  readonly c: readonly [number, number, number];
 }
 
 const DATA_KEY = 'weather:data';
 const TEX = (name: string): string => `weather:${name}`;
 const FRAME_MS = 1000 / 60;
+/** Lo que se adelanta el clima al entrar en un mapa: de sobra para que salgan todas las gotas y los copos. */
+const SETTLE_FRAMES = 590;
 
 /** gSineTable (256 entradas, amplitud 256). */
 const SINE = Array.from({ length: 320 }, (_, i) => Math.round(Math.sin((i * Math.PI) / 128) * 256));
@@ -147,8 +141,8 @@ class BlendedTiles {
  * El clima del mapa como el original (field_weather_effect.c): la lluvia con sus gotas y salpicaduras, la tormenta con
  * sus relámpagos (la paleta aclarada) y truenos, el aguacero, la nieve, las nieblas, la ceniza, la arena con sus
  * remolinos, las burbujas, las nubes, la sombra, la sequía (sus seis tablas de color) y el tiempo anormal que alterna
- * aguacero y sequía cada 600 fotogramas. Corre a 60 fotogramas por segundo; las tablas de color se aproximan con una
- * capa de multiplicar y otra de sumar, y la mezcla de los sprites (BLDALPHA) con dos capas.
+ * aguacero y sequía cada 600 fotogramas. Corre a 60 fotogramas por segundo; las tablas de color las pasa
+ * `ColorMapLayer` en la GPU y la mezcla de los sprites (BLDALPHA) con dos capas.
  */
 export class WeatherLayer {
   private data: WeatherData | null = null;
@@ -158,8 +152,9 @@ export class WeatherLayer {
   private accumulator = 0;
   private frame = 0;
   private visible = true;
-  private readonly mulTint: Phaser.GameObjects.Rectangle;
-  private readonly addTint: Phaser.GameObjects.Rectangle;
+  private readonly colors: ColorMapLayer;
+  /** Mientras el mapa entra desde negro (FadeInScreenWithWeather), el color se queda en el del clima ya empezado. */
+  private hold: { readonly index: number; frames: number } | null = null;
   /** El índice de color (colorMapIndex) y hacia el que va; negativo, una etapa de la sequía (-1 … -6). */
   private colorIndex = 0;
   private targetColorIndex = 0;
@@ -208,10 +203,10 @@ export class WeatherLayer {
     private readonly scene: Phaser.Scene,
     private readonly depth: number = DEPTH.overhead + 5,
     /** Los efectos de sonido del clima (los truenos). */
-    private readonly playSound: (id: string) => void = () => undefined,
+    private playSound: (id: string) => void = () => undefined,
   ) {
-    this.mulTint = scene.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0xffffff, 1).setOrigin(0).setScrollFactor(0).setDepth(depth).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
-    this.addTint = scene.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0x000000, 1).setOrigin(0).setScrollFactor(0).setDepth(depth + 0.01).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+    // Por encima del clima y del tinte de la hora (depth + 3): primero se tiñen las paletas y luego pasan por la tabla.
+    this.colors = new ColorMapLayer(scene, depth + 3.5, { darken: TEX('color_darken'), drought: TEX('color_drought') });
   }
 
   /** Carga weather.json y sus sprites (una vez). */
@@ -269,13 +264,18 @@ export class WeatherLayer {
     else this.playRain(this.kind === 'abnormal' ? this.abnormal.current : this.kind);
   }
 
-  set(weather: string): void {
+  /**
+   * Cambia el clima. `instant`: se entra en un mapa desde negro, así que el clima ya está empezado (las gotas cayendo, la
+   * niebla entera) y el color, en su sitio (WeatherCallbacks.initAll y FadeInScreenWithWeather).
+   */
+  set(weather: string, instant = false): void {
     if (weather === this.weather) return;
     this.weather = weather;
     const kind = KINDS[weather] ?? 'none';
     void this.load().then(() => {
       if (this.weather !== weather) return;
       this.start(kind);
+      if (instant && kind !== 'none') this.settle(kind);
     });
   }
 
@@ -300,6 +300,21 @@ export class WeatherLayer {
       return;
     }
     this.startEffect(kind, keepRain);
+  }
+
+  /** initAll: el clima corre en vacío hasta que está hecho; el color espera los 16 fotogramas del fundido. */
+  private settle(kind: Kind): void {
+    const { playSound } = this;
+    this.playSound = () => undefined;
+    const thunder = this.thunder;
+    for (let i = 0; i < SETTLE_FRAMES; i++) this.tick();
+    this.playSound = playSound;
+    this.thunder = thunder ? { state: 'init', timer: 0, longBolt: false, shortBolts: 0, seTimer: null } : null;
+    this.drought = { state: 0, timer: 0, stage: 0 };
+    if (kind === 'abnormal') this.abnormal.delay = 600;
+    this.colorIndex = kind === 'drought' ? 0 : this.targetColorIndex;
+    const index = kind === 'drought' ? -6 : this.targetColorIndex;
+    this.hold = index !== 0 ? { index, frames: 16 } : null;
   }
 
   private startEffect(kind: Kind, keepRain: boolean): void {
@@ -803,21 +818,9 @@ export class WeatherLayer {
     this.colorIndex += Math.sign(this.targetColorIndex - this.colorIndex);
   }
 
-  /** Dibuja la tabla de color de ahora: salida = m · entrada + c (multiplicar y luego sumar). */
+  /** La tabla de color de ahora. */
   private drawColor(): void {
-    const data = this.data;
-    const fit = !data ? null : this.colorIndex > 0 ? data.darken[this.colorIndex] : this.colorIndex < 0 ? data.drought[-this.colorIndex - 1] : null;
-    if (!fit) {
-      this.mulTint.setVisible(false);
-      this.addTint.setVisible(false);
-      return;
-    }
-    // m > 1 no cabe en una capa de multiplicar: el exceso se suma como si la entrada fuera media.
-    const mul = fit.m.map((m) => Math.min(1, m));
-    const add = fit.c.map((c, i) => Math.max(0, c + Math.max(0, (fit.m[i] ?? 1) - 1) * 0.5));
-    const hex = (v: readonly number[]): number => v.reduce((acc, x) => (acc << 8) | Math.max(0, Math.min(255, Math.round(x * 255))), 0);
-    this.mulTint.setFillStyle(hex(mul), 1).setVisible(this.visible && mul.some((m) => m < 1));
-    this.addTint.setFillStyle(hex(add), 1).setVisible(this.visible && add.some((a) => a > 0));
+    this.colors.setIndex(this.visible ? this.hold?.index ?? this.colorIndex : 0);
   }
 
   /** Tiempo anormal (Task_DoAbnormalWeather): cada 600 fotogramas, de aguacero a sequía y al revés. */
@@ -862,6 +865,7 @@ export class WeatherLayer {
     this.stepAbnormal();
     this.updateBlend();
     this.stepColor();
+    if (this.hold && --this.hold.frames <= 0) this.hold = null;
     if (this.drops.length > 0) this.stepRain(offset);
     this.stepThunder();
     const kind = this.kind === 'abnormal' ? this.abnormal.current : this.kind;
@@ -887,8 +891,7 @@ export class WeatherLayer {
   destroy(): void {
     this.clearRain();
     this.clearOthers();
-    this.mulTint.destroy();
-    this.addTint.destroy();
+    this.colors.destroy();
   }
 }
 

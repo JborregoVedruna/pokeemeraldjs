@@ -18,6 +18,7 @@ import {
   type MapEvent,
   type MapObjectEvent,
   type MetatileChange,
+  type MovementAffine,
   type MovementStep,
   type PlayerState,
   type PresenterTarget,
@@ -233,6 +234,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       if (!this.textures.exists(imageKey)) this.load.image(imageKey, imagePath);
     });
 
+    // Al pasar andando de un mapa a otro el clima cambia poco a poco; en lo demás se entra desde negro.
+    const walked = this.shownMap?.data.connections?.some((c) => String(c.mapId) === String(map.id)) ?? false;
     this.clearMap();
     this.shownMap = map;
     const tilemap = this.make.tilemap({ key: mapKey });
@@ -283,7 +286,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.applyFlash(map.data.flashLevel ?? 0, false);
     // La Pirámide: su radio de luz en píxeles (pyramidLightRadius).
     if (map.data.lightRadius !== undefined) void this.setLightRadius(map.data.lightRadius);
-    this.weather?.set(map.data.weather ?? 'none');
+    this.weather?.set(map.data.weather ?? 'none', !walked);
     this.weatherName = map.data.weather ?? 'none';
     void this.loadShadows();
     const region = map.data.regionName ?? null;
@@ -890,7 +893,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (front) {
       const key = `asset:${front}`;
       if (!this.textures.exists(key)) {
-        this.load.spritesheet(key, `${this.registry.get(REGISTRY_KEYS.assetsBaseUrl) ?? '/assets'}/${front}`, { frameWidth: 64, frameHeight: 64 });
+        this.load.spritesheet(key, front, { frameWidth: 64, frameHeight: 64 });
         await new Promise<void>((resolve) => {
           this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
           this.load.start();
@@ -2205,6 +2208,39 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return { x: Math.floor(actor.x / TILE_SIZE), y: Math.round(actor.y / TILE_SIZE) - 1 };
   }
 
+  /**
+   * Gira el sprite `units` (256 = una vuelta, en el sentido del GBA) alrededor de su centro. El origen de los sprites está en
+   * los pies: se mueve lo justo para que el centro se quede donde estaba.
+   */
+  private tiltActor(actor: Actor, units: number): void {
+    if (!(actor instanceof Phaser.GameObjects.Sprite)) return;
+    const angle = (-units * Math.PI * 2) / 256;
+    actor.setRotation(angle);
+    const [w, h] = [actor.width, actor.height];
+    actor.setDisplayOrigin(w / 2 + (Math.sin(angle) * h) / 2, h / 2 + (Math.cos(angle) * h) / 2);
+  }
+
+  /** sAffineAnimTable_KyogreGroudon: avanza solo mientras dura el paso (affineAnimPaused entre uno y otro). */
+  private spinActor(actor: Actor, kind: MovementAffine, frames: number): void {
+    const before = actor.getData('affine') as { kind: MovementAffine; frame: number; units: number } | null;
+    const state = before?.kind === kind ? before : { kind, frame: 0, units: before?.units ?? 0 };
+    actor.setData('affine', state);
+    let last = 0;
+    this.tweens.addCounter({
+      from: 0, to: frames, duration: frames * FRAME_MS,
+      onUpdate: (tween) => {
+        for (const now = Math.floor(tween.getValue() ?? 0); last < now; last++) {
+          const f = state.frame++;
+          if (kind === 'attack') state.units = 10;
+          // Al despertar, un poco más cada 4 fotogramas; luego se mece: 16 pasos a un lado y 16 al otro, uno cada 2.
+          else if (kind === 'south_start') state.units += f % 4 === 0 ? 1 : 0;
+          else if (f % 2 === 0) state.units += f % 64 < 32 ? -1 : 1;
+        }
+        if (actor.active && actor.getData('affine') === state) this.tiltActor(actor, state.units);
+      },
+    });
+  }
+
   private async playStep(actor: Actor, step: MovementStep): Promise<void> {
     const facing = (actor.getData('facing') as Direction | undefined) ?? 'down';
     // lock_facing_direction: anda mirando hacia donde miraba.
@@ -2216,8 +2252,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       case 'walk': {
         const from = this.tileOf(actor);
         const d = DELTA[step.direction];
+        if (step.affine) this.spinActor(actor, step.affine, FRAMES_PER_TILE[step.speed]);
         return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, locked ? facing : step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true || actor.getData('inanimate') === true);
       }
+      case 'affine':
+        actor.setData('affine', null);
+        this.tiltActor(actor, 0);
+        return;
       case 'walk_in_place':
         return this.walkInPlaceActor(actor, step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS);
       case 'walk_diag': {

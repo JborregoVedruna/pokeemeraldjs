@@ -6,6 +6,40 @@ import { BLACK, ScreenFade, everyFrame, wait } from './screenFx';
 import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
 
 const DIR = 'contest';
+/**
+ * Task_CreateConfetti: un papelito cada 5 fotogramas (hasta 40) que cae balanceándose y se va a la derecha.
+ */
+const dropConfetti = (ctx: MenuContext, depth: number): { destroy(): void } => {
+  const { scene } = ctx;
+  const random = (n: number): number => Math.floor(Math.random() * n);
+  interface Bit { readonly image: Phaser.GameObjects.Image; x: number; y: number; readonly spin: number; readonly width: number; readonly speed: number; phase: number; rest: number }
+  let bits: Bit[] = [];
+  const run = everyFrame(scene, (n) => {
+    if (n % 5 === 4 && bits.length < 40) {
+      const x = random(240) - 20;
+      bits.push({ image: scene.add.image(x, 44, 'contest:confetti', random(17)).setScrollFactor(0).setDepth(depth), x, y: 44, spin: random(512), width: random(24) + 16, speed: random(256) + 48, phase: 0, rest: 0 });
+    }
+    bits = bits.filter((b) => {
+      b.phase += b.spin;
+      const delta = b.rest + b.speed;
+      b.x += delta >> 8;
+      b.rest = delta & 0xff;
+      b.y++;
+      b.image.setPosition(b.x + Math.trunc(Math.sin(((b.phase >> 8) * Math.PI) / 128) * b.width), b.y);
+      if (b.x <= 248 && b.y <= 116) return true;
+      b.image.destroy();
+      return false;
+    });
+  });
+  return {
+    destroy: () => {
+      run.stop();
+      for (const b of bits) b.image.destroy();
+      bits = [];
+    },
+  };
+};
+
 /** NUM_BAR_SEGMENTS × BAR_SEGMENT_LENGTH. */
 const MAX_BAR_LENGTH = 88;
 /** El recuadro que entra deslizándose (TEXT_BOX_Y y la velocidad 1088/256 píxeles por fotograma). */
@@ -67,7 +101,7 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
   const winner = standings.place.indexOf(0);
   const front = ctx.catalog.species.get(entry.contestants[winner]?.species as never)?.sprites.front ?? null;
   await ctx.load(() => {
-    for (const f of ['results_bg', 'results_interface', 'results_winner_banner', header]) {
+    for (const f of ['results_bg', 'results_interface', 'results_winner_banner', 'results_winner_box', 'results_winner_glow', header]) {
       if (!scene.textures.exists(textureKey(`${DIR}/${f}.png`))) scene.load.image(textureKey(`${DIR}/${f}.png`), ctx.asset(`${DIR}/${f}.png`));
     }
     const sheet = (name: string, w: number, h: number): void => {
@@ -76,6 +110,8 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
     sheet('results_bar', 8, 8);
     sheet('results_place', 8, 8);
     sheet('results_marks', 8, 8);
+    sheet('results_marks_lit', 8, 8);
+    sheet('confetti', 8, 8);
     sheet('results_text_window', 8, 8);
     for (const k of icons) if (k && !scene.textures.exists(textureKey(k))) scene.load.spritesheet(textureKey(k), ctx.asset(k), { frameWidth: 32, frameHeight: 32 });
     if (front && !scene.textures.exists(textureKey(front))) scene.load.spritesheet(textureKey(front), ctx.asset(front), { frameWidth: 64, frameHeight: 64 });
@@ -88,7 +124,12 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
   const image = (key: string, d: number): Phaser.GameObjects.Image =>
     add(scene.add.image(0, 0, textureKey(`${DIR}/${key}.png`)).setOrigin(0).setScrollFactor(0).setDepth(d));
   add(scene.add.rectangle(0, 0, 240, 160, 0x000000).setOrigin(0).setScrollFactor(0).setDepth(depth - 1));
-  image('results_bg', depth);
+  // Task_SlideContestResultsBg: el fondo se desliza sin parar.
+  const bg = add(scene.add.tileSprite(0, 0, 240, 160, textureKey(`${DIR}/results_bg.png`)).setOrigin(0).setScrollFactor(0).setDepth(depth));
+  const sliding = everyFrame(scene, () => {
+    bg.setTilePosition((bg.tilePositionX + 2) % 256, (bg.tilePositionY + 1) % 256);
+  });
+  objects.push({ destroy: () => sliding.stop() });
   image('results_interface', depth + 1);
   if (scene.textures.exists(textureKey(`${DIR}/${header}.png`))) image(header, depth + 1);
   const data = resultData(game.round1, standings.round2, standings.total, standings.place);
@@ -111,6 +152,21 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
     hearts.push(Array.from({ length: 10 }, (_, j) => add(scene.add.image(152 + j * 8, rowY + 16, 'contest:results_marks', j < d.hearts ? (d.lost ? 7 : 5) : 3).setOrigin(0).setScrollFactor(0).setDepth(depth + 2))));
   });
   // La barra de cada fila (BG2: 11 casillas desde x = 7 en la fila i*3+6).
+  // Task_FlashStarsAndHearts: mientras se cuentan, las estrellas y los corazones brillan.
+  const lit = [...marks, ...hearts].flat().map((m) => [m, add(scene.add.image(m.x, m.y, 'contest:results_marks_lit', m.frame.name).setOrigin(0).setScrollFactor(0).setDepth(m.depth + 0.1).setAlpha(0))] as const);
+  let flashing: { stop(): void } | null = null;
+  const flash = (): void => {
+    let coeff = 0;
+    let step = 1;
+    flashing = everyFrame(scene, (n) => {
+      if (n % 2 === 0) return;
+      coeff += step;
+      if (coeff === 16) step = -1;
+      else if (coeff === 0) step = 1;
+      for (const [mark, glow] of lit) glow.setFrame(mark.frame.name).setAlpha(coeff / 16);
+    });
+  };
+  objects.push({ destroy: () => flashing?.stop() });
   const barLength = [0, 0, 0, 0];
   const barTiles = entry.contestants.map((_c, i) =>
     Array.from({ length: 11 }, (_, s) => add(scene.add.image((s + 7) * 8, (i * 3 + 6) * 8, 'contest:results_bar', 0).setOrigin(0).setScrollFactor(0).setDepth(depth + 2).setVisible(false))));
@@ -217,6 +273,7 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
     await wait(scene, 120);
     await textOut();
     await wait(scene, 21);
+    flash();
     await textIn('gText_PreliminaryResults');
     await grow(false);
     await textOut();
@@ -240,6 +297,19 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
       ctx.audio?.playSound('se_contest_place');
     }
     await wait(scene, 31);
+    // Task_HighlightWinnersBox: su recuadro, con otra paleta que late.
+    const boxY = (winner * 3 + 4) * 8;
+    image('results_winner_box', depth + 1.5).setCrop(0, boxY, 256, 24);
+    const glow = image('results_winner_glow', depth + 1.6).setCrop(0, boxY, 256, 24).setTintFill(0x6be7de).setAlpha(1 / 16);
+    let coeff = 1;
+    let step = 1;
+    const beating = everyFrame(scene, () => {
+      glow.setAlpha(coeff / 16);
+      coeff += step;
+      if (coeff === 16) step = -1;
+      else if (coeff === 0) step = 1;
+    });
+    objects.push({ destroy: () => beating.stop() });
     // El icono del ganador salta (BounceMonIconInBox) y sale el texto.
     const winnerIcon = iconSprites[winner];
     if (winnerIcon) {
@@ -264,6 +334,8 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
     drawMask(0);
     banner.setMask(mask.createGeometryMask());
     const mon = front ? add(scene.add.image(240 + 32, 80, textureKey(front), 0).setScrollFactor(0).setDepth(depth + 5)) : null;
+    const confetti = dropConfetti(ctx, depth + 4.5);
+    objects.push(confetti);
     for (let h = 2; h <= 32; h += 2) {
       drawMask(h);
       await wait(scene, 1);
@@ -303,6 +375,7 @@ export const runContestResults = async (ctx: MenuContext, controller: ContestCon
       await wait(scene, 1);
     }
     mask.destroy();
+    confetti.destroy();
     // Task_SetSeenWinnerMon: A para seguir.
     await ctx.input.next(['a']);
     await controller.markSeen();

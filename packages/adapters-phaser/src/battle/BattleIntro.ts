@@ -79,6 +79,71 @@ export const playBattleIntro = async (scene: Phaser.Scene, options: BattleIntroO
   for (const o of [top, bottom, entry, above, below]) o?.destroy();
 };
 
+export interface PartnerIntroOptions {
+  /** Las dos bandas (512×256): la de los rivales entra desde la derecha y la del jugador, desde la izquierda. */
+  readonly bands: readonly [string, string];
+  readonly foes: readonly { x: number; readonly active: boolean }[];
+  /** El jugador y su compañero, de frente: entran 48 px más abajo y suben al final. */
+  readonly allies: readonly { x: number; y: number; readonly active: boolean }[];
+  /** Mueve el cuadro de texto (gBattle_BG0_Y): empieza 48 px por debajo. */
+  readonly textBox: (offset: number) => void;
+  readonly depth: { readonly back: number; readonly cover: number };
+}
+
+/**
+ * BattleIntroSlidePartner: con un compañero del Frente (que solo tiene foto de frente), la pantalla se abre desde los bordes
+ * hacia el centro, los dos equipos entran mirando a cámara y al final la mitad de abajo sube a su sitio con el texto.
+ */
+export const playPartnerIntro = async (scene: Phaser.Scene, options: PartnerIntroOptions): Promise<void> => {
+  const { depth } = options;
+  const foes = options.foes.map((target) => ({ target, x: target.x }));
+  const allies = options.allies.map((target) => ({ target, x: target.x, y: target.y }));
+  const [foeBand, allyBand] = options.bands.map((key, i) => scene.add.tileSprite(0, 0, WIDTH, HEIGHT, key).setOrigin(0).setDepth(depth.back + 1 - i)) as [Phaser.GameObjects.TileSprite, Phaser.GameObjects.TileSprite];
+  // WIN0V, sin nada dentro: la franja negra, que se cierra hacia el centro.
+  const cover = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0).setOrigin(0).setDepth(depth.cover);
+  let top = 0;
+  let bottom = HEIGHT - 1;
+  let offset = WIDTH;
+  let rise = 48;
+  let phase = 0;
+  const place = (): void => {
+    foeBand.setTilePosition(offset, 0);
+    allyBand.setTilePosition(-offset, 48 - rise);
+    cover.setPosition(0, top).setSize(WIDTH, Math.max(0, bottom - top)).setVisible(bottom > top);
+    for (const f of foes) if (f.target.active) f.target.x = f.x - offset;
+    for (const a of allies) {
+      if (!a.target.active) continue;
+      a.target.x = a.x + offset;
+      a.target.y = a.y + rise;
+    }
+    options.textBox(rise);
+  };
+  place();
+  await everyFrame(scene, () => {
+    if (phase === 0) {
+      top++;
+      if (top !== 1) bottom--;
+      if (top === 32) phase = 1;
+    } else if (phase === 1) {
+      if (top !== 76) {
+        top += 4;
+        bottom -= 4;
+      }
+      offset -= 2;
+      if (offset <= 0) phase = 2;
+    } else {
+      rise -= 2;
+      if (top !== 80) {
+        top++;
+        bottom--;
+      }
+    }
+    place();
+    return rise <= 0;
+  }).done;
+  for (const o of [foeBand, allyBand, cover]) o.destroy();
+};
+
 /** El tono gris (RGB 8,8,8 al 10/16) de los salvajes mientras entran: una copia encima que se va al llegar. */
 export const introShade = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite): { readonly shade: Phaser.GameObjects.Sprite; fade(): Promise<void> } => {
   const shade = scene.add.sprite(sprite.x, sprite.y, sprite.texture.key, sprite.frame.name).setDepth(sprite.depth).setTintFill(0x424242).setAlpha(10 / 16);

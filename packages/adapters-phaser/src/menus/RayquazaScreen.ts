@@ -56,6 +56,8 @@ interface Layer {
   readonly objects: Phaser.GameObjects.Components.Transform[];
   readonly base: (Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image)[];
   readonly white: (Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image)[];
+  /** Copias negras de una capa que se mezcla (blendLayer). */
+  readonly dim: (Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image)[];
   x: number;
   y: number;
   visible: boolean;
@@ -103,7 +105,7 @@ class SceneRuntime {
   textLayer(name: string, priority: number, bands: readonly (readonly [y: number, h: number])[] = [[0, H]]): Layer {
     const { scene } = this.ctx;
     const key = textureKey(`${DIR}/${name}.png`);
-    const layer: Layer = { objects: [], base: [], white: [], x: 0, y: 0, visible: true };
+    const layer: Layer = { objects: [], base: [], white: [], dim: [], x: 0, y: 0, visible: true };
     for (const [y, h] of bands) {
       const base = scene.add.tileSprite(0, y, W, h, key).setOrigin(0).setScrollFactor(0).setDepth(this.depthOf(priority));
       const white = scene.add.tileSprite(0, y, W, h, key).setOrigin(0).setScrollFactor(0).setDepth(this.depthOf(priority) + 1).setTintFill(0xffffff).setAlpha(0);
@@ -123,7 +125,7 @@ class SceneRuntime {
     const white = scene.add.image(0, 0, key).setScrollFactor(0).setDepth(this.depthOf(priority) + 1).setTintFill(0xffffff).setAlpha(0);
     this.objects.push(base, white);
     this.whites.push(white);
-    return { objects: [], base: [base], white: [white], x: 0, y: 0, visible: true };
+    return { objects: [], base: [base], white: [white], dim: [], x: 0, y: 0, visible: true };
   }
 
   /** SetBgAffine(bg, srcX << 8, srcY << 8, dispX, dispY, scale, scale, 0). */
@@ -144,17 +146,36 @@ class SceneRuntime {
       const w = layer.white[i] as Phaser.GameObjects.TileSprite;
       w.tilePositionX = b.tilePositionX;
       w.tilePositionY = b.tilePositionY;
+      (layer.dim[i] as Phaser.GameObjects.TileSprite | undefined)?.setTilePosition(b.tilePositionX, b.tilePositionY);
     });
+  }
+
+  /**
+   * BLDALPHA: la capa se mezcla con lo de debajo, capa · eva/16 + debajo · evb/16. Donde la capa tiene dibujo, una copia negra
+   * oscurece lo de debajo (1 - evb/16) y la capa se suma encima con eva/16.
+   */
+  blendLayer(layer: Layer, eva: number, evb: number): void {
+    if (layer.dim.length === 0) {
+      for (const b of layer.base as Phaser.GameObjects.TileSprite[]) {
+        const dim = this.ctx.scene.add.tileSprite(b.x, b.y, b.width, b.height, b.texture.key).setOrigin(0).setScrollFactor(0).setDepth(b.depth - 0.5).setTintFill(0);
+        dim.setTilePosition(b.tilePositionX, b.tilePositionY);
+        layer.dim.push(dim);
+        this.objects.push(dim);
+      }
+      for (const b of layer.base) b.setBlendMode(Phaser.BlendModes.ADD);
+    }
+    for (const b of layer.base) b.setAlpha(Math.min(16, eva) / 16);
+    for (const d of layer.dim) d.setAlpha(1 - Math.min(16, evb) / 16);
   }
 
   setLayerVisible(layer: Layer, visible: boolean): void {
     layer.visible = visible;
-    for (const o of [...layer.base, ...layer.white]) o.setVisible(visible);
+    for (const o of [...layer.base, ...layer.white, ...layer.dim]) o.setVisible(visible);
   }
 
   /** Recorta las capas a las líneas [from, to) (las ventanas y el HBlank que revela la luz). */
   cropLayer(layer: Layer, from: number, to: number): void {
-    for (const o of [...layer.base, ...layer.white] as Phaser.GameObjects.TileSprite[]) {
+    for (const o of [...layer.base, ...layer.white, ...layer.dim] as Phaser.GameObjects.TileSprite[]) {
       const top = Math.max(0, from - o.y);
       o.setCrop(0, top, W, Math.max(0, to - o.y - top));
     }
@@ -575,8 +596,8 @@ const descends = async (rt: SceneRuntime): Promise<void> => {
   const bg1 = rt.textLayer('descends_bg1', 1);
   const light = rt.textLayer('descends_light', 0);
   for (const l of [bg3, bg1, light]) rt.scrollLayer(l);
-  // BLDALPHA: la luz (BG0) solo se ve en las líneas ya reveladas (HBlankCB_RayDescends: 8/16 sobre lo de debajo).
-  for (const o of light.base) o.setBlendMode(Phaser.BlendModes.ADD).setAlpha(8 / 16);
+  // BLDALPHA: la luz (BG0) solo se ve en las líneas ya reveladas (HBlankCB_RayDescends: 8/16 de luz y 13/16 de lo de debajo).
+  rt.blendLayer(light, 8, 13);
   rt.cropLayer(light, 24, 24);
   rt.fade = { y: 16, target: 16, delay: 0, counter: 0, active: false };
   let revealed = -1;
@@ -749,8 +770,7 @@ const chasesAway = async (rt: SceneRuntime): Promise<void> => {
   let hiDir = 1;
   let loDir = 1;
   const applyLight = (): void => {
-    for (const o of light.base) o.setBlendMode(Phaser.BlendModes.ADD).setAlpha((lo + 9) / 16);
-    bg1.base.forEach((o) => o.setAlpha(Math.min(1, (hi + 14) / 16)));
+    rt.blendLayer(light, lo + 9, hi + 14);
   };
   applyLight();
   rt.tasks.add(() => {
