@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 
 /**
- * Cobertura de los `special` de los scripts exportados (CLAUDE.md, FASE 15 tanda 5): cada `special` /
+ * Cobertura de los `special` de los scripts exportados (CLAUDE.md, sección 4; docs/historico.md, FASE 15 tanda 5): cada `special` /
  * `specialvar` tiene una acción del motor, está en una de las tablas de datos de GameConfig.specials (o en las
  * de RotatingNpc / TrendyPhrase), se ignora a propósito, o está aquí abajo como pendiente de su fase.
  * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
