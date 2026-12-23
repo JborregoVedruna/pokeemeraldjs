@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AnimMachine, newScreen, type AnimBattler, type AnimEngineMeta, type AnimLaunch, type AnimSetup, type AnimSounds } from '../../../packages/adapters-phaser/src/battle/anims/AnimMachine';
+import { breathe } from './harness';
 
 const DIR = join(fileURLToPath(import.meta.url), '../../public/assets/battle_anims');
 const picture = { tiles: new Uint8Array(2048).fill(0x11), palette: new Uint16Array(16).fill(0x1f) };
@@ -38,9 +39,10 @@ describe('animaciones de combate del original', () => {
     machine = new AnimMachine(readFileSync(join(DIR, 'engine.js'), 'utf8'), new Uint8Array(inflateSync(readFileSync(join(DIR, 'engine.bin')))), meta);
   });
 
-  it('las de todos los movimientos acaban, por los dos lados, en sus dos turnos y en dobles', () => {
+  it('las de todos los movimientos acaban, por los dos lados, en sus dos turnos y en dobles', async () => {
     const stuck: string[] = [];
     for (const id of Object.keys(meta.moves).filter((m) => !/^(none|unavailable|name|padding|default)/.test(m))) {
+      await breathe();
       for (const turn of [0, 1]) for (const [attacker, target] of [[0, 1], [1, 0]] as const) if (run({ kind: 'move', id, attacker, target, turn, damage: 50, power: 80, friendship: 200 }) >= LIMIT) stuck.push(`${id} ${attacker} ${turn}`);
       if (run({ kind: 'move', id, attacker: 2, target: 3 }, { double: true, battlers: double }) >= LIMIT) stuck.push(`${id} dobles`);
     }
@@ -49,10 +51,11 @@ describe('animaciones de combate del original', () => {
     expect(heard.size).toBeGreaterThan(130);
   }, 120_000);
 
-  it('y las generales y de estado', () => {
+  it('y las generales y de estado', async () => {
     const stuck: string[] = [];
     for (const kind of ['general', 'status'] as const)
       for (const id of Object.keys(meta[kind])) {
+        await breathe();
         if (TRAINER.has(id) || id.startsWith('unused')) continue;
         for (const who of [0, 1]) if (run({ kind, id, attacker: who, target: who }) >= LIMIT) stuck.push(`${kind} ${id} ${who}`);
       }

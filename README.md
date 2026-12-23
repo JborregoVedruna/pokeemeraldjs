@@ -351,12 +351,8 @@ pasarlo por el pipeline. Es decir, pokeemerald es el "editor" y pokejs el "repro
 
 Lo que falta para que sea un motor general:
 
-- **Sistemas de juego sin implementar.** Ahora mismo solo existe lo que pide la historia hasta la segunda
-  medalla. El resto de la historia y de los sistemas de Esmeralda están planificados por fases en `CLAUDE.md`:
-  tiendas, PC, bayas y PokéNav (FASE 10, hecha), movimientos de campo (FASE 11, hecha), Pokédex, ficha de entrenador,
-  frases y televisión (FASE 12), crianza y guardería (FASE 14), combates dobles, objetos equipados y revanchas
-  (FASE 15), bases secretas (FASE 17), Zona Safari (FASE 19), concursos (FASE 20), Frente Batalla (FASE 23) y las mecánicas de formas de expansion (FASE 24),
-  intercalados con los tramos de historia.
+- **El multijugador** (Club de Cable, Salón Unión, mezcla de registros, Regalo Misterioso…): la FASE MULTIJUGADOR de
+  `CLAUDE.md`. Todo lo demás de Esmeralda, historia y sistemas, está hecho (fases 1 a 26).
 - **Partes específicas de Esmeralda en el código.** El arranque, la presentación del profesor, la pantalla de
   inicial y el camión ya se pasan al motor desde `emerald/` (ver "Crear un juego con el motor"). Quedan `special` de
   los scripts con lógica propia (el tutorial de Wally, las puertas del gimnasio de Petalburg…) y el vocabulario del
@@ -1197,7 +1193,9 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 16 (FASE 26)**: los entrenadores piensan como en el original: puntúan cada movimiento contra cada objetivo según lo listos que sean
   (los novatos solo evitan lo que no sirve; los líderes y el Alto Mando comparan golpes, estados, subidas y clima), en dobles cuentan
   con su compañero, cambian de Pokémon y usan objetos cuando les conviene, y solo saben de los tuyos lo que les has enseñado.
-- **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
+- **Tanda 17 (FASE 26)**: rendimiento, revisión general y cierre: las animaciones de combate gastan menos de la mitad, los tests largos ya no pueden dar
+  por fallido el despliegue, y si el juego no puede cargar sus datos la página lo dice y deja reintentar.
+- **Falta**: nada de esta fase; lo que necesita a otro jugador es de la FASE MULTIJUGADOR.
 
 ## Audio (FASE 25) — hecha
 
@@ -1470,7 +1468,7 @@ pruebas y documentación.
   sabe), el ascensor de los grandes almacenes (`specials.dynamicWarpVars` para la planta, sacudida al moverse), la
   lotería (número del día en `VAR_LOTTERY_RND_L/H`, premio por cifras del ID que coinciden: `GameConfig.lottery`),
   `bufferstdstring` (los textos de `gStdStrings`), el último dígito del ID (las bayas de la Ruta 120) y el club de fans
-  (`GameConfig.fanClub`: quién es fan, cuántos hay, perderlos con el tiempo y de quién hablan los demás). **Falta**: las
+  (`GameConfig.fanClub`: quién es fan, cuántos hay, perderlos con el tiempo y de quién hablan los demás). Las
   entrevistas de TV (`InterviewBefore/After`, el reportero del club de fans de Slateport y el de Lilycove tras la Liga)
   y la dama de Lilycove: hechas después (ver abajo).
 - **Entrevistas de la tele** (`InterviewBefore/After`): el reportero del club de fans de Slateport (carta al club u

@@ -44,7 +44,7 @@ jobs:
         env:
           ASTRO_SITE: ${{ steps.pages.outputs.origin }}
           ASTRO_BASE: ${{ steps.pages.outputs.base_path }}
-          # Mientras el juego está a medias, GitHub Pages se despliega en modo desarrollo (?save=<nombre>…).
+          # Modo desarrollo: partidas de prueba con ?save=<nombre>. A 'false' para publicarlo sin ellas.
           PUBLIC_DEV_MODE: 'true'
 
       - name: Subir el resultado

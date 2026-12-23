@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import type { Direction, MapEvent, MapId, WorldMapData } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
-import { badTexts, data, startGame } from './harness';
+import { breathe, badTexts, data, startGame } from './harness';
 
 const mapNames = readdirSync(new URL('../public/data/maps/', import.meta.url)).map((f) => f.replace('.json', '')).sort();
 const mapData = async (name: string): Promise<WorldMapData> => (await data.getMap(name as MapId)).data;
@@ -23,6 +23,7 @@ describe('el mundo', () => {
   it('cada puerta lleva a una casilla que existe', async () => {
     const wrong: string[] = [];
     for (const name of mapNames) {
+      await breathe();
       const map = await mapData(name);
       for (const [i, warp] of map.warps.entries()) {
         if (/DYNAMIC|NONE/.test(String(warp.destinationMap)) || !warp.destinationMap) continue;
@@ -41,6 +42,7 @@ describe('el mundo', () => {
     let talked = 0;
     let game = await startGame(save);
     for (const name of mapNames) {
+      await breathe();
       const map = await mapData(name);
       for (const event of map.events as readonly MapEvent[]) {
         const from = beside(map, event.at);

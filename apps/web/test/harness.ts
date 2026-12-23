@@ -273,3 +273,6 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
 
 /** Textos que se han quedado sin rellenar: una clave sin traducir ("pc.algo", "Ruta_Text_Algo") o una variable del original. */
 export const badTexts = (said: readonly string[]): string[] => said.filter((t) => /^[a-z_]+(\.\w+)+$|_Text_/.test(t) || /\{(?:STR_VAR|DYNAMIC|B_\w+|PLAYER|RIVAL)|\bg?s?Text_\w+|undefined|\[object|NaN/.test(t));
+
+/** Deja respirar a Vitest en los recorridos largos: sin esto su proceso deja de contestar y da la tanda por fallida. */
+export const breathe = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));

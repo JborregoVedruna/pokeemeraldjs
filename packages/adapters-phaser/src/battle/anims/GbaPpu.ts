@@ -166,12 +166,16 @@ export class GbaPpu {
     return r | (g << 5) | (l << 10);
   }
   private static lighten(a: number, y: number): number {
-    const f = (c: number): number => c + (((31 - c) * y) >> 4);
-    return f(a & 31) | (f((a >> 5) & 31) << 5) | (f((a >> 10) & 31) << 10);
+    const r = a & 31;
+    const g = (a >> 5) & 31;
+    const b = (a >> 10) & 31;
+    return (r + (((31 - r) * y) >> 4)) | ((g + (((31 - g) * y) >> 4)) << 5) | ((b + (((31 - b) * y) >> 4)) << 10);
   }
   private static darken(a: number, y: number): number {
-    const f = (c: number): number => c - ((c * y) >> 4);
-    return f(a & 31) | (f((a >> 5) & 31) << 5) | (f((a >> 10) & 31) << 10);
+    const r = a & 31;
+    const g = (a >> 5) & 31;
+    const b = (a >> 10) & 31;
+    return (r - ((r * y) >> 4)) | ((g - ((g * y) >> 4)) << 5) | ((b - ((b * y) >> 4)) << 10);
   }
 
   private inWindow(reg: number, y: number): boolean {
@@ -203,25 +207,24 @@ export class GbaPpu {
     const sy = (y + vofs) & (tall ? 511 : 255);
     const row = (sy >> 3) & 31;
     const block = sy >= 256 ? (wide ? 2 : 1) : 0;
-    for (let x = 0; x < SCREEN_W; x++) {
-      if (mh > 1 && x % mh !== 0) {
-        out[x] = out[x - 1] as number;
-        continue;
-      }
-      const sx = (x + hofs) & (wide ? 511 : 255);
-      const map = screen + (block + (sx >= 256 ? 1 : 0)) * 0x800 + (row * 32 + ((sx >> 3) & 31)) * 2;
-      const entry = this.u16[map >> 1] ?? 0;
-      const px = entry & 0x400 ? 7 - (sx & 7) : sx & 7;
+    // Baldosa a baldosa: la entrada del mapa y su dibujo solo se leen una vez cada ocho píxeles.
+    const mask = wide ? 511 : 255;
+    for (let x = 0; x < SCREEN_W; ) {
+      const sx = (x + hofs) & mask;
+      const entry = this.u16[(screen + (block + (sx >= 256 ? 1 : 0)) * 0x800 + (row * 32 + ((sx >> 3) & 31)) * 2) >> 1] as number;
       const py = entry & 0x800 ? 7 - (sy & 7) : sy & 7;
-      let c: number;
-      if (full) c = this.u8[chars + (entry & 0x3ff) * 64 + py * 8 + px] ?? 0;
-      else {
-        const b = this.u8[chars + (entry & 0x3ff) * 32 + py * 4 + (px >> 1)] ?? 0;
-        c = px & 1 ? b >> 4 : b & 15;
-        if (c !== 0) c += (entry >> 12) * 16;
+      const flip = entry & 0x400 ? 7 : 0;
+      const start = sx & 7;
+      const end = Math.min(8, start + SCREEN_W - x);
+      const tile = chars + (entry & 0x3ff) * (full ? 64 : 32) + py * (full ? 8 : 4);
+      const palette = full ? 0 : (entry >> 12) * 16;
+      for (let i = start; i < end; i++, x++) {
+        const px = i ^ flip;
+        const c = full ? (this.u8[tile + px] as number) : ((this.u8[tile + (px >> 1)] as number) >> ((px & 1) << 2)) & 15;
+        out[x] = c === 0 ? -1 : c + palette;
       }
-      out[x] = c === 0 ? -1 : c;
     }
+    if (mh > 1) for (let x = 0; x < SCREEN_W; x++) out[x] = out[x - (x % mh)] as number;
   }
 
   /** Los sprites que tocan esta línea. */
