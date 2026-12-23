@@ -1588,7 +1588,8 @@
     "interviewEasyChat": {
       "interview": 5,
       "fanClub": 7,
-      "contest": 11
+      "contest": 11,
+      "tower": 12
     },
     "playersHouse": {
       "male": "LittlerootTown_BrendansHouse_1F",
@@ -4607,6 +4608,7 @@
       {
         "trainerId": "TRAINER_ANABEL",
         "gfx": "anabel",
+        "gfxNum": 70,
         "female": true,
         "battledBit": [
           1,
@@ -4630,6 +4632,7 @@
       {
         "trainerId": "TRAINER_TUCKER",
         "gfx": "tucker",
+        "gfxNum": 71,
         "female": false,
         "battledBit": [
           4,
@@ -4653,6 +4656,7 @@
       {
         "trainerId": "TRAINER_SPENSER",
         "gfx": "spenser",
+        "gfxNum": 73,
         "female": false,
         "battledBit": [
           16,
@@ -4676,6 +4680,7 @@
       {
         "trainerId": "TRAINER_GRETA",
         "gfx": "greta",
+        "gfxNum": 72,
         "female": true,
         "battledBit": [
           64,
@@ -4699,6 +4704,7 @@
       {
         "trainerId": "TRAINER_NOLAND",
         "gfx": "noland",
+        "gfxNum": 74,
         "female": false,
         "battledBit": [
           256,
@@ -4722,6 +4728,7 @@
       {
         "trainerId": "TRAINER_LUCY",
         "gfx": "lucy",
+        "gfxNum": 75,
         "female": true,
         "battledBit": [
           1024,
@@ -4745,6 +4752,7 @@
       {
         "trainerId": "TRAINER_BRANDON",
         "gfx": "brandon",
+        "gfxNum": 234,
         "female": false,
         "battledBit": [
           4096,
@@ -4917,6 +4925,365 @@
       "pikeDouble": 6,
       "pyramid": 7,
       "trainerHill": 8
+    },
+    "partnerTexts": {
+      "FACILITY_CLASS_LASS": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LassReject"
+      ],
+      "FACILITY_CLASS_YOUNGSTER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_YoungsterReject"
+      ],
+      "FACILITY_CLASS_HIKER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HikerReject"
+      ],
+      "FACILITY_CLASS_BEAUTY": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BeautyReject"
+      ],
+      "FACILITY_CLASS_FISHERMAN": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_FishermanReject"
+      ],
+      "FACILITY_CLASS_LADY": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_LadyReject"
+      ],
+      "FACILITY_CLASS_CYCLING_TRIATHLETE_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteFReject"
+      ],
+      "FACILITY_CLASS_BUG_CATCHER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugCatcherReject"
+      ],
+      "FACILITY_CLASS_SCHOOL_KID_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidMReject"
+      ],
+      "FACILITY_CLASS_RICH_BOY": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RichBoyReject"
+      ],
+      "FACILITY_CLASS_BLACK_BELT": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BlackBeltReject"
+      ],
+      "FACILITY_CLASS_TUBER_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberFReject"
+      ],
+      "FACILITY_CLASS_HEX_MANIAC": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_HexManiacReject"
+      ],
+      "FACILITY_CLASS_PKMN_BREEDER_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederMReject"
+      ],
+      "FACILITY_CLASS_RUNNING_TRIATHLETE_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteFReject"
+      ],
+      "FACILITY_CLASS_RUNNING_TRIATHLETE_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RunningTriathleteMReject"
+      ],
+      "FACILITY_CLASS_BATTLE_GIRL": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BattleGirlReject"
+      ],
+      "FACILITY_CLASS_CYCLING_TRIATHLETE_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CyclingTriathleteMReject"
+      ],
+      "FACILITY_CLASS_TUBER_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_TuberMReject"
+      ],
+      "FACILITY_CLASS_GUITARIST": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GuitaristReject"
+      ],
+      "FACILITY_CLASS_GENTLEMAN": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_GentlemanReject"
+      ],
+      "FACILITY_CLASS_POKEFAN_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanMReject"
+      ],
+      "FACILITY_CLASS_EXPERT_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertMReject"
+      ],
+      "FACILITY_CLASS_EXPERT_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ExpertFReject"
+      ],
+      "FACILITY_CLASS_DRAGON_TAMER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_DragonTamerReject"
+      ],
+      "FACILITY_CLASS_BIRD_KEEPER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BirdKeeperReject"
+      ],
+      "FACILITY_CLASS_NINJA_BOY": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_NinjaBoyReject"
+      ],
+      "FACILITY_CLASS_PARASOL_LADY": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_ParasolLadyReject"
+      ],
+      "FACILITY_CLASS_BUG_MANIAC": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacReject"
+      ],
+      "FACILITY_CLASS_SAILOR": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SailorReject"
+      ],
+      "FACILITY_CLASS_COLLECTOR": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CollectorReject"
+      ],
+      "FACILITY_CLASS_PKMN_RANGER_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerMReject"
+      ],
+      "FACILITY_CLASS_PKMN_RANGER_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnRangerFReject"
+      ],
+      "FACILITY_CLASS_AROMA_LADY": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_AromaLadyReject"
+      ],
+      "FACILITY_CLASS_RUIN_MANIAC": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_RuinManiacReject"
+      ],
+      "FACILITY_CLASS_COOLTRAINER_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerMReject"
+      ],
+      "FACILITY_CLASS_COOLTRAINER_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CoolTrainerFReject"
+      ],
+      "FACILITY_CLASS_POKEMANIAC": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokemaniacReject"
+      ],
+      "FACILITY_CLASS_KINDLER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_KindlerReject"
+      ],
+      "FACILITY_CLASS_CAMPER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_CamperReject"
+      ],
+      "FACILITY_CLASS_PICNICKER": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PicnickerReject"
+      ],
+      "FACILITY_CLASS_PSYCHIC_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicMReject"
+      ],
+      "FACILITY_CLASS_PSYCHIC_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PsychicFReject"
+      ],
+      "FACILITY_CLASS_SCHOOL_KID_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SchoolKidFReject"
+      ],
+      "FACILITY_CLASS_PKMN_BREEDER_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PkmnBreederFReject"
+      ],
+      "FACILITY_CLASS_POKEFAN_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_PokefanFReject"
+      ],
+      "FACILITY_CLASS_SWIMMER_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerFReject"
+      ],
+      "FACILITY_CLASS_SWIMMING_TRIATHLETE_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteMReject"
+      ],
+      "FACILITY_CLASS_SWIMMING_TRIATHLETE_F": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmingTriathleteFReject"
+      ],
+      "FACILITY_CLASS_SWIMMER_M": [
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMIntro",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMMon1",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMMon2Ask",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMAccept",
+        "BattleFrontier_BattleTowerMultiPartnerRoom_Text_SwimmerMReject"
+      ]
+    },
+    "partnerMsgIds": {
+      "intro": 0,
+      "mon1": 1,
+      "mon2Ask": 2,
+      "accept": 3,
+      "reject": 4
     },
     "towerData": {
       "winStreak": 1,

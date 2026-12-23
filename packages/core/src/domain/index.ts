@@ -40,3 +40,4 @@ export * from './breeding/Daycare';
 export * from './trainerhill/TrainerHill';
 export * from './tv/TvNews';
 export * from './frontier/Frontier';
+export * from './frontier/FrontierResults';

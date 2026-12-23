@@ -1158,7 +1158,7 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   `23-battle-frontier` (la recepción y el Pase del Frente funcionan).
 - **Tanda 2 (lo común):** el reto, el modo de nivel, el equipo elegido (con las reglas del Frente), las rachas y
   récords, los Puntos de Batalla y su ventana, los símbolos y cuándo sale cada Ás.
-- **Tanda 3 (Torre Batalla, en curso):** retos individuales y dobles: el rival de cada combate (del rango de su
+- **Tanda 3 (Torre Batalla):** retos individuales y dobles: el rival de cada combate (del rango de su
   desafío, sin repetir), su equipo al azar al nivel de la instalación con sus IV, EV, naturaleza y objeto, su frase al
   entrar y al perder, el ascensor, la sala de combate, curar, seguir / descansar / retirarse, rachas, récords y el
   final del reto en el vestíbulo (guardado como SaveGameFrontier: con el equipo entero y en el vestíbulo). Partida
@@ -1166,8 +1166,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   no se cumplían nunca (321 entradas, entre ellas la escena de Scott en el S.S. Tidal) y los alias de variables de
   vars.h (`VAR_TEMP_CHALLENGE_STATUS` = `VAR_TEMP_0`); `set_invisible` en un script silencioso; 18 entrenadores del
   Frente sin Pokémon (macros con parámetros).
-- **Falta** (apuntado en CLAUDE.md): de la tanda 3, los múltiples con compañero de la consola, la cinta, el Ás
-  (Anabel) y la entrevista del reportero; las tandas 4–10 (las otras seis instalaciones y las Carpas, y el resto).
+- **Tanda 3 terminada:** también los múltiples con compañero de la consola (sala de candidatos, combate dos contra dos),
+  el Ás Anabel (equipo de plata y oro, símbolos), la ventana de resultados de las siete instalaciones y la entrevista
+  del reportero con su programa de TV. Partida `23c-battle-tower-anabel`.
+- **Falta** (apuntado en CLAUDE.md): las tandas 4–10 (las otras seis instalaciones y las Carpas, y el resto).
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

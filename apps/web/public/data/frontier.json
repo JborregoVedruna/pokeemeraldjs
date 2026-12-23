@@ -5,6 +5,7 @@
         {
           "id": "FRONTIER_TRAINER_BRADY",
           "index": 0,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "BRADY",
           "gender": "male",
@@ -106,6 +107,7 @@
         {
           "id": "FRONTIER_TRAINER_CONNER",
           "index": 1,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "CONNER",
           "gender": "male",
@@ -207,6 +209,7 @@
         {
           "id": "FRONTIER_TRAINER_BRADLEY",
           "index": 2,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "BRADLEY",
           "gender": "male",
@@ -308,6 +311,7 @@
         {
           "id": "FRONTIER_TRAINER_CYBIL",
           "index": 3,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "CYBIL",
           "gender": "female",
@@ -409,6 +413,7 @@
         {
           "id": "FRONTIER_TRAINER_RODETTE",
           "index": 4,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "RODETTE",
           "gender": "female",
@@ -510,6 +515,7 @@
         {
           "id": "FRONTIER_TRAINER_PEGGY",
           "index": 5,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "PEGGY",
           "gender": "female",
@@ -611,6 +617,7 @@
         {
           "id": "FRONTIER_TRAINER_KEITH",
           "index": 6,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_M",
           "trainerClass": "SCHOOL KID",
           "name": "KEITH",
           "gender": "male",
@@ -694,6 +701,7 @@
         {
           "id": "FRONTIER_TRAINER_GRAYSON",
           "index": 7,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_M",
           "trainerClass": "SCHOOL KID",
           "name": "GRAYSON",
           "gender": "male",
@@ -777,6 +785,7 @@
         {
           "id": "FRONTIER_TRAINER_GLENN",
           "index": 8,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_M",
           "trainerClass": "SCHOOL KID",
           "name": "GLENN",
           "gender": "male",
@@ -860,6 +869,7 @@
         {
           "id": "FRONTIER_TRAINER_LILIANA",
           "index": 9,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "LILIANA",
           "gender": "female",
@@ -943,6 +953,7 @@
         {
           "id": "FRONTIER_TRAINER_ELISE",
           "index": 10,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "ELISE",
           "gender": "female",
@@ -1026,6 +1037,7 @@
         {
           "id": "FRONTIER_TRAINER_ZOEY",
           "index": 11,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "ZOEY",
           "gender": "female",
@@ -1109,6 +1121,7 @@
         {
           "id": "FRONTIER_TRAINER_MANUEL",
           "index": 12,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "MANUEL",
           "gender": "male",
@@ -1185,6 +1198,7 @@
         {
           "id": "FRONTIER_TRAINER_RUSS",
           "index": 13,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "RUSS",
           "gender": "male",
@@ -1261,6 +1275,7 @@
         {
           "id": "FRONTIER_TRAINER_DUSTIN",
           "index": 14,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "DUSTIN",
           "gender": "male",
@@ -1337,6 +1352,7 @@
         {
           "id": "FRONTIER_TRAINER_TINA",
           "index": 15,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "TINA",
           "gender": "female",
@@ -1413,6 +1429,7 @@
         {
           "id": "FRONTIER_TRAINER_GILLIAN1",
           "index": 16,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "GILLIAN",
           "gender": "female",
@@ -1489,6 +1506,7 @@
         {
           "id": "FRONTIER_TRAINER_ZOE",
           "index": 17,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "ZOE",
           "gender": "female",
@@ -1565,6 +1583,7 @@
         {
           "id": "FRONTIER_TRAINER_CHEN",
           "index": 18,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "CHEN",
           "gender": "male",
@@ -1655,6 +1674,7 @@
         {
           "id": "FRONTIER_TRAINER_AL",
           "index": 19,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "AL",
           "gender": "male",
@@ -1745,6 +1765,7 @@
         {
           "id": "FRONTIER_TRAINER_MITCH",
           "index": 20,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "MITCH",
           "gender": "male",
@@ -1835,6 +1856,7 @@
         {
           "id": "FRONTIER_TRAINER_ANNE",
           "index": 21,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "ANNE",
           "gender": "female",
@@ -1925,6 +1947,7 @@
         {
           "id": "FRONTIER_TRAINER_ALIZE",
           "index": 22,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "ALIZE",
           "gender": "female",
@@ -2015,6 +2038,7 @@
         {
           "id": "FRONTIER_TRAINER_LAUREN",
           "index": 23,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "LAUREN",
           "gender": "female",
@@ -2105,6 +2129,7 @@
         {
           "id": "FRONTIER_TRAINER_KIPP",
           "index": 24,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "KIPP",
           "gender": "male",
@@ -2176,6 +2201,7 @@
         {
           "id": "FRONTIER_TRAINER_JASON",
           "index": 25,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "JASON",
           "gender": "male",
@@ -2247,6 +2273,7 @@
         {
           "id": "FRONTIER_TRAINER_JOHN",
           "index": 26,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "JOHN",
           "gender": "male",
@@ -2318,6 +2345,7 @@
         {
           "id": "FRONTIER_TRAINER_ANN",
           "index": 27,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "ANN",
           "gender": "female",
@@ -2389,6 +2417,7 @@
         {
           "id": "FRONTIER_TRAINER_EILEEN",
           "index": 28,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "EILEEN",
           "gender": "female",
@@ -2460,6 +2489,7 @@
         {
           "id": "FRONTIER_TRAINER_CARLIE",
           "index": 29,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "CARLIE",
           "gender": "female",
@@ -2531,6 +2561,7 @@
         {
           "id": "FRONTIER_TRAINER_GORDON",
           "index": 30,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "GORDON",
           "gender": "male",
@@ -2620,6 +2651,7 @@
         {
           "id": "FRONTIER_TRAINER_AYDEN",
           "index": 31,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "AYDEN",
           "gender": "male",
@@ -2709,6 +2741,7 @@
         {
           "id": "FRONTIER_TRAINER_MARCO",
           "index": 32,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "MARCO",
           "gender": "male",
@@ -2798,6 +2831,7 @@
         {
           "id": "FRONTIER_TRAINER_CIERRA",
           "index": 33,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "CIERRA",
           "gender": "female",
@@ -2884,6 +2918,7 @@
         {
           "id": "FRONTIER_TRAINER_MARCY",
           "index": 34,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "MARCY",
           "gender": "female",
@@ -2970,6 +3005,7 @@
         {
           "id": "FRONTIER_TRAINER_KATHY",
           "index": 35,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "KATHY",
           "gender": "female",
@@ -3056,6 +3092,7 @@
         {
           "id": "FRONTIER_TRAINER_PEYTON",
           "index": 36,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "PEYTON",
           "gender": "male",
@@ -3131,6 +3168,7 @@
         {
           "id": "FRONTIER_TRAINER_JULIAN",
           "index": 37,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "JULIAN",
           "gender": "male",
@@ -3206,6 +3244,7 @@
         {
           "id": "FRONTIER_TRAINER_QUINN",
           "index": 38,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "QUINN",
           "gender": "male",
@@ -3281,6 +3320,7 @@
         {
           "id": "FRONTIER_TRAINER_HAYLEE",
           "index": 39,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "HAYLEE",
           "gender": "female",
@@ -3361,6 +3401,7 @@
         {
           "id": "FRONTIER_TRAINER_AMANDA",
           "index": 40,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "AMANDA",
           "gender": "female",
@@ -3441,6 +3482,7 @@
         {
           "id": "FRONTIER_TRAINER_STACY",
           "index": 41,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "STACY",
           "gender": "female",
@@ -3521,6 +3563,7 @@
         {
           "id": "FRONTIER_TRAINER_RAFAEL",
           "index": 42,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_M",
           "trainerClass": "POKéMON BREEDER",
           "name": "RAFAEL",
           "gender": "male",
@@ -3622,6 +3665,7 @@
         {
           "id": "FRONTIER_TRAINER_OLIVER",
           "index": 43,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_M",
           "trainerClass": "POKéMON BREEDER",
           "name": "OLIVER",
           "gender": "male",
@@ -3705,6 +3749,7 @@
         {
           "id": "FRONTIER_TRAINER_PAYTON",
           "index": 44,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_M",
           "trainerClass": "POKéMON BREEDER",
           "name": "PAYTON",
           "gender": "male",
@@ -3795,6 +3840,7 @@
         {
           "id": "FRONTIER_TRAINER_PAMELA",
           "index": 45,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_F",
           "trainerClass": "POKéMON BREEDER",
           "name": "PAMELA",
           "gender": "female",
@@ -3896,6 +3942,7 @@
         {
           "id": "FRONTIER_TRAINER_ELIZA",
           "index": 46,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_F",
           "trainerClass": "POKéMON BREEDER",
           "name": "ELIZA",
           "gender": "female",
@@ -3979,6 +4026,7 @@
         {
           "id": "FRONTIER_TRAINER_MARISA",
           "index": 47,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_F",
           "trainerClass": "POKéMON BREEDER",
           "name": "MARISA",
           "gender": "female",
@@ -4069,6 +4117,7 @@
         {
           "id": "FRONTIER_TRAINER_LEWIS",
           "index": 48,
+          "facilityClass": "FACILITY_CLASS_BUG_CATCHER",
           "trainerClass": "BUG CATCHER",
           "name": "LEWIS",
           "gender": "male",
@@ -4133,6 +4182,7 @@
         {
           "id": "FRONTIER_TRAINER_YOSHI",
           "index": 49,
+          "facilityClass": "FACILITY_CLASS_BUG_CATCHER",
           "trainerClass": "BUG CATCHER",
           "name": "YOSHI",
           "gender": "male",
@@ -4197,6 +4247,7 @@
         {
           "id": "FRONTIER_TRAINER_DESTIN",
           "index": 50,
+          "facilityClass": "FACILITY_CLASS_BUG_CATCHER",
           "trainerClass": "BUG CATCHER",
           "name": "DESTIN",
           "gender": "male",
@@ -4259,6 +4310,7 @@
         {
           "id": "FRONTIER_TRAINER_KEON",
           "index": 51,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "KEON",
           "gender": "male",
@@ -4346,6 +4398,7 @@
         {
           "id": "FRONTIER_TRAINER_STUART",
           "index": 52,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "STUART",
           "gender": "male",
@@ -4433,6 +4486,7 @@
         {
           "id": "FRONTIER_TRAINER_NESTOR",
           "index": 53,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "NESTOR",
           "gender": "male",
@@ -4520,6 +4574,7 @@
         {
           "id": "FRONTIER_TRAINER_DERRICK",
           "index": 54,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "DERRICK",
           "gender": "male",
@@ -4589,6 +4644,7 @@
         {
           "id": "FRONTIER_TRAINER_BRYSON",
           "index": 55,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "BRYSON",
           "gender": "male",
@@ -4658,6 +4714,7 @@
         {
           "id": "FRONTIER_TRAINER_CLAYTON",
           "index": 56,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "CLAYTON",
           "gender": "male",
@@ -4727,6 +4784,7 @@
         {
           "id": "FRONTIER_TRAINER_TRENTON",
           "index": 57,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "TRENTON",
           "gender": "male",
@@ -4785,6 +4843,7 @@
         {
           "id": "FRONTIER_TRAINER_JENSON",
           "index": 58,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "JENSON",
           "gender": "male",
@@ -4843,6 +4902,7 @@
         {
           "id": "FRONTIER_TRAINER_WESLEY",
           "index": 59,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "WESLEY",
           "gender": "male",
@@ -4901,6 +4961,7 @@
         {
           "id": "FRONTIER_TRAINER_ANTON",
           "index": 60,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "ANTON",
           "gender": "male",
@@ -4962,6 +5023,7 @@
         {
           "id": "FRONTIER_TRAINER_LAWSON",
           "index": 61,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "LAWSON",
           "gender": "male",
@@ -5023,6 +5085,7 @@
         {
           "id": "FRONTIER_TRAINER_SAMMY",
           "index": 62,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "SAMMY",
           "gender": "male",
@@ -5084,6 +5147,7 @@
         {
           "id": "FRONTIER_TRAINER_ARNIE",
           "index": 63,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "ARNIE",
           "gender": "male",
@@ -5185,6 +5249,7 @@
         {
           "id": "FRONTIER_TRAINER_ADRIAN",
           "index": 64,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "ADRIAN",
           "gender": "male",
@@ -5268,6 +5333,7 @@
         {
           "id": "FRONTIER_TRAINER_TRISTAN",
           "index": 65,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "TRISTAN",
           "gender": "male",
@@ -5358,6 +5424,7 @@
         {
           "id": "FRONTIER_TRAINER_JULIANA",
           "index": 66,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "JULIANA",
           "gender": "female",
@@ -5413,6 +5480,7 @@
         {
           "id": "FRONTIER_TRAINER_RYLEE",
           "index": 67,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "RYLEE",
           "gender": "female",
@@ -5468,6 +5536,7 @@
         {
           "id": "FRONTIER_TRAINER_CHELSEA",
           "index": 68,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "CHELSEA",
           "gender": "female",
@@ -5523,6 +5592,7 @@
         {
           "id": "FRONTIER_TRAINER_DANELA",
           "index": 69,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "DANELA",
           "gender": "female",
@@ -5624,6 +5694,7 @@
         {
           "id": "FRONTIER_TRAINER_LIZBETH",
           "index": 70,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "LIZBETH",
           "gender": "female",
@@ -5707,6 +5778,7 @@
         {
           "id": "FRONTIER_TRAINER_AMELIA",
           "index": 71,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "AMELIA",
           "gender": "female",
@@ -5797,6 +5869,7 @@
         {
           "id": "FRONTIER_TRAINER_JILLIAN",
           "index": 72,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "JILLIAN",
           "gender": "female",
@@ -5865,6 +5938,7 @@
         {
           "id": "FRONTIER_TRAINER_ABBIE",
           "index": 73,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "ABBIE",
           "gender": "female",
@@ -5933,6 +6007,7 @@
         {
           "id": "FRONTIER_TRAINER_BRIANA",
           "index": 74,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "BRIANA",
           "gender": "female",
@@ -6001,6 +6076,7 @@
         {
           "id": "FRONTIER_TRAINER_ANTONIO",
           "index": 75,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "ANTONIO",
           "gender": "male",
@@ -6071,6 +6147,7 @@
         {
           "id": "FRONTIER_TRAINER_JADEN",
           "index": 76,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "JADEN",
           "gender": "male",
@@ -6141,6 +6218,7 @@
         {
           "id": "FRONTIER_TRAINER_DAKOTA",
           "index": 77,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "DAKOTA",
           "gender": "male",
@@ -6211,6 +6289,7 @@
         {
           "id": "FRONTIER_TRAINER_BRAYDEN",
           "index": 78,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "BRAYDEN",
           "gender": "male",
@@ -6284,6 +6363,7 @@
         {
           "id": "FRONTIER_TRAINER_CORSON",
           "index": 79,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "CORSON",
           "gender": "male",
@@ -6357,6 +6437,7 @@
         {
           "id": "FRONTIER_TRAINER_TREVIN",
           "index": 80,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "TREVIN",
           "gender": "male",
@@ -6430,6 +6511,7 @@
         {
           "id": "FRONTIER_TRAINER_PATRICK",
           "index": 81,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "PATRICK",
           "gender": "male",
@@ -6501,6 +6583,7 @@
         {
           "id": "FRONTIER_TRAINER_KADEN",
           "index": 82,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "KADEN",
           "gender": "male",
@@ -6572,6 +6655,7 @@
         {
           "id": "FRONTIER_TRAINER_MAXWELL",
           "index": 83,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "MAXWELL",
           "gender": "male",
@@ -6643,6 +6727,7 @@
         {
           "id": "FRONTIER_TRAINER_DARYL",
           "index": 84,
+          "facilityClass": "FACILITY_CLASS_HIKER",
           "trainerClass": "HIKER",
           "name": "DARYL",
           "gender": "male",
@@ -6709,6 +6794,7 @@
         {
           "id": "FRONTIER_TRAINER_KENNETH",
           "index": 85,
+          "facilityClass": "FACILITY_CLASS_HIKER",
           "trainerClass": "HIKER",
           "name": "KENNETH",
           "gender": "male",
@@ -6775,6 +6861,7 @@
         {
           "id": "FRONTIER_TRAINER_RICH",
           "index": 86,
+          "facilityClass": "FACILITY_CLASS_HIKER",
           "trainerClass": "HIKER",
           "name": "RICH",
           "gender": "male",
@@ -6841,6 +6928,7 @@
         {
           "id": "FRONTIER_TRAINER_CADEN",
           "index": 87,
+          "facilityClass": "FACILITY_CLASS_KINDLER",
           "trainerClass": "KINDLER",
           "name": "CADEN",
           "gender": "male",
@@ -6901,6 +6989,7 @@
         {
           "id": "FRONTIER_TRAINER_MARLON",
           "index": 88,
+          "facilityClass": "FACILITY_CLASS_KINDLER",
           "trainerClass": "KINDLER",
           "name": "MARLON",
           "gender": "male",
@@ -6961,6 +7050,7 @@
         {
           "id": "FRONTIER_TRAINER_NASH",
           "index": 89,
+          "facilityClass": "FACILITY_CLASS_KINDLER",
           "trainerClass": "KINDLER",
           "name": "NASH",
           "gender": "male",
@@ -7021,6 +7111,7 @@
         {
           "id": "FRONTIER_TRAINER_ROBBY",
           "index": 90,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "ROBBY",
           "gender": "male",
@@ -7104,6 +7195,7 @@
         {
           "id": "FRONTIER_TRAINER_REECE",
           "index": 91,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "REECE",
           "gender": "male",
@@ -7187,6 +7279,7 @@
         {
           "id": "FRONTIER_TRAINER_KATHRYN",
           "index": 92,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "KATHRYN",
           "gender": "female",
@@ -7270,6 +7363,7 @@
         {
           "id": "FRONTIER_TRAINER_ELLEN",
           "index": 93,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "ELLEN",
           "gender": "female",
@@ -7353,6 +7447,7 @@
         {
           "id": "FRONTIER_TRAINER_RAMON",
           "index": 94,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "RAMON",
           "gender": "male",
@@ -7424,6 +7519,7 @@
         {
           "id": "FRONTIER_TRAINER_ARTHUR",
           "index": 95,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "ARTHUR",
           "gender": "male",
@@ -7495,6 +7591,7 @@
         {
           "id": "FRONTIER_TRAINER_ALONDRA",
           "index": 96,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "ALONDRA",
           "gender": "female",
@@ -7566,6 +7663,7 @@
         {
           "id": "FRONTIER_TRAINER_ADRIANA",
           "index": 97,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "ADRIANA",
           "gender": "female",
@@ -7637,6 +7735,7 @@
         {
           "id": "FRONTIER_TRAINER_MALIK",
           "index": 98,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "MALIK",
           "gender": "male",
@@ -7705,6 +7804,7 @@
         {
           "id": "FRONTIER_TRAINER_JILL",
           "index": 99,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "JILL",
           "gender": "female",
@@ -7773,6 +7873,7 @@
         {
           "id": "FRONTIER_TRAINER_ERIK",
           "index": 100,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "ERIK",
           "gender": "male",
@@ -7846,6 +7947,7 @@
         {
           "id": "FRONTIER_TRAINER_YAZMIN",
           "index": 101,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "YAZMIN",
           "gender": "female",
@@ -7919,6 +8021,7 @@
         {
           "id": "FRONTIER_TRAINER_JAMAL",
           "index": 102,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "JAMAL",
           "gender": "male",
@@ -7989,6 +8092,7 @@
         {
           "id": "FRONTIER_TRAINER_LESLIE",
           "index": 103,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "LESLIE",
           "gender": "female",
@@ -8059,6 +8163,7 @@
         {
           "id": "FRONTIER_TRAINER_DAVE",
           "index": 104,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "DAVE",
           "gender": "male",
@@ -8129,6 +8234,7 @@
         {
           "id": "FRONTIER_TRAINER_CARLO",
           "index": 105,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "CARLO",
           "gender": "male",
@@ -8199,6 +8305,7 @@
         {
           "id": "FRONTIER_TRAINER_EMILIA",
           "index": 106,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "EMILIA",
           "gender": "female",
@@ -8269,6 +8376,7 @@
         {
           "id": "FRONTIER_TRAINER_DALIA",
           "index": 107,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "DALIA",
           "gender": "female",
@@ -8339,6 +8447,7 @@
         {
           "id": "FRONTIER_TRAINER_HITOMI",
           "index": 108,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
           "trainerClass": "BLACK BELT",
           "name": "HITOMI",
           "gender": "male",
@@ -8418,6 +8527,7 @@
         {
           "id": "FRONTIER_TRAINER_RICARDO",
           "index": 109,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
           "trainerClass": "BLACK BELT",
           "name": "RICARDO",
           "gender": "male",
@@ -8497,6 +8607,7 @@
         {
           "id": "FRONTIER_TRAINER_SHIZUKA",
           "index": 110,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
           "trainerClass": "BLACK BELT",
           "name": "SHIZUKA",
           "gender": "male",
@@ -8576,6 +8687,7 @@
         {
           "id": "FRONTIER_TRAINER_JOANA",
           "index": 111,
+          "facilityClass": "FACILITY_CLASS_BATTLE_GIRL",
           "trainerClass": "BATTLE GIRL",
           "name": "JOANA",
           "gender": "female",
@@ -8655,6 +8767,7 @@
         {
           "id": "FRONTIER_TRAINER_KELLY",
           "index": 112,
+          "facilityClass": "FACILITY_CLASS_BATTLE_GIRL",
           "trainerClass": "BATTLE GIRL",
           "name": "KELLY",
           "gender": "female",
@@ -8734,6 +8847,7 @@
         {
           "id": "FRONTIER_TRAINER_RAYNA",
           "index": 113,
+          "facilityClass": "FACILITY_CLASS_BATTLE_GIRL",
           "trainerClass": "BATTLE GIRL",
           "name": "RAYNA",
           "gender": "female",
@@ -8813,6 +8927,7 @@
         {
           "id": "FRONTIER_TRAINER_EVAN",
           "index": 114,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "EVAN",
           "gender": "male",
@@ -8890,6 +9005,7 @@
         {
           "id": "FRONTIER_TRAINER_JORDAN",
           "index": 115,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "JORDAN",
           "gender": "male",
@@ -8966,6 +9082,7 @@
         {
           "id": "FRONTIER_TRAINER_JOEL",
           "index": 116,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "JOEL",
           "gender": "male",
@@ -9035,6 +9152,7 @@
         {
           "id": "FRONTIER_TRAINER_KRISTEN",
           "index": 117,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "KRISTEN",
           "gender": "female",
@@ -9112,6 +9230,7 @@
         {
           "id": "FRONTIER_TRAINER_SELPHY",
           "index": 118,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "SELPHY",
           "gender": "female",
@@ -9188,6 +9307,7 @@
         {
           "id": "FRONTIER_TRAINER_CHLOE",
           "index": 119,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "CHLOE",
           "gender": "female",
@@ -9257,6 +9377,7 @@
         {
           "id": "FRONTIER_TRAINER_NORTON",
           "index": 120,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_M",
           "trainerClass": "PSYCHIC",
           "name": "NORTON",
           "gender": "male",
@@ -9329,6 +9450,7 @@
         {
           "id": "FRONTIER_TRAINER_LUKAS",
           "index": 121,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_M",
           "trainerClass": "PSYCHIC",
           "name": "LUKAS",
           "gender": "male",
@@ -9401,6 +9523,7 @@
         {
           "id": "FRONTIER_TRAINER_ZACH",
           "index": 122,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_M",
           "trainerClass": "PSYCHIC",
           "name": "ZACH",
           "gender": "male",
@@ -9473,6 +9596,7 @@
         {
           "id": "FRONTIER_TRAINER_KAITLYN",
           "index": 123,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_F",
           "trainerClass": "PSYCHIC",
           "name": "KAITLYN",
           "gender": "female",
@@ -9545,6 +9669,7 @@
         {
           "id": "FRONTIER_TRAINER_BREANNA",
           "index": 124,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_F",
           "trainerClass": "PSYCHIC",
           "name": "BREANNA",
           "gender": "female",
@@ -9617,6 +9742,7 @@
         {
           "id": "FRONTIER_TRAINER_KENDRA",
           "index": 125,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_F",
           "trainerClass": "PSYCHIC",
           "name": "KENDRA",
           "gender": "female",
@@ -9689,6 +9815,7 @@
         {
           "id": "FRONTIER_TRAINER_MOLLY",
           "index": 126,
+          "facilityClass": "FACILITY_CLASS_HEX_MANIAC",
           "trainerClass": "HEX MANIAC",
           "name": "MOLLY",
           "gender": "female",
@@ -9755,6 +9882,7 @@
         {
           "id": "FRONTIER_TRAINER_JAZMIN",
           "index": 127,
+          "facilityClass": "FACILITY_CLASS_HEX_MANIAC",
           "trainerClass": "HEX MANIAC",
           "name": "JAZMIN",
           "gender": "female",
@@ -9821,6 +9949,7 @@
         {
           "id": "FRONTIER_TRAINER_KELSEY",
           "index": 128,
+          "facilityClass": "FACILITY_CLASS_HEX_MANIAC",
           "trainerClass": "HEX MANIAC",
           "name": "KELSEY",
           "gender": "female",
@@ -9887,6 +10016,7 @@
         {
           "id": "FRONTIER_TRAINER_JALEN",
           "index": 129,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "JALEN",
           "gender": "male",
@@ -9957,6 +10087,7 @@
         {
           "id": "FRONTIER_TRAINER_GRIFFEN",
           "index": 130,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "GRIFFEN",
           "gender": "male",
@@ -10027,6 +10158,7 @@
         {
           "id": "FRONTIER_TRAINER_XANDER",
           "index": 131,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "XANDER",
           "gender": "male",
@@ -10097,6 +10229,7 @@
         {
           "id": "FRONTIER_TRAINER_MARVIN",
           "index": 132,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "MARVIN",
           "gender": "male",
@@ -10174,6 +10307,7 @@
         {
           "id": "FRONTIER_TRAINER_BRENNAN",
           "index": 133,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "BRENNAN",
           "gender": "male",
@@ -10250,6 +10384,7 @@
         {
           "id": "FRONTIER_TRAINER_BALEY",
           "index": 134,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "BALEY",
           "gender": "male",
@@ -10308,6 +10443,7 @@
         {
           "id": "FRONTIER_TRAINER_ZACKARY",
           "index": 135,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "ZACKARY",
           "gender": "male",
@@ -10369,6 +10505,7 @@
         {
           "id": "FRONTIER_TRAINER_GABRIEL",
           "index": 136,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "GABRIEL",
           "gender": "male",
@@ -10438,6 +10575,7 @@
         {
           "id": "FRONTIER_TRAINER_EMILY",
           "index": 137,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "EMILY",
           "gender": "female",
@@ -10489,6 +10627,7 @@
         {
           "id": "FRONTIER_TRAINER_JORDYN",
           "index": 138,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "JORDYN",
           "gender": "female",
@@ -10559,6 +10698,7 @@
         {
           "id": "FRONTIER_TRAINER_SOFIA",
           "index": 139,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "SOFIA",
           "gender": "female",
@@ -10616,6 +10756,7 @@
         {
           "id": "FRONTIER_TRAINER_BRADEN",
           "index": 140,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "BRADEN",
           "gender": "male",
@@ -10688,6 +10829,7 @@
         {
           "id": "FRONTIER_TRAINER_KAYDEN",
           "index": 141,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "KAYDEN",
           "gender": "male",
@@ -10760,6 +10902,7 @@
         {
           "id": "FRONTIER_TRAINER_COOPER",
           "index": 142,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "COOPER",
           "gender": "male",
@@ -10829,6 +10972,7 @@
         {
           "id": "FRONTIER_TRAINER_JULIA",
           "index": 143,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "JULIA",
           "gender": "female",
@@ -10901,6 +11045,7 @@
         {
           "id": "FRONTIER_TRAINER_AMARA",
           "index": 144,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "AMARA",
           "gender": "female",
@@ -10973,6 +11118,7 @@
         {
           "id": "FRONTIER_TRAINER_LYNN",
           "index": 145,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "LYNN",
           "gender": "female",
@@ -11042,6 +11188,7 @@
         {
           "id": "FRONTIER_TRAINER_JOVAN",
           "index": 146,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_M",
           "trainerClass": "POKéMON RANGER",
           "name": "JOVAN",
           "gender": "male",
@@ -11114,6 +11261,7 @@
         {
           "id": "FRONTIER_TRAINER_DOMINIC",
           "index": 147,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_M",
           "trainerClass": "POKéMON RANGER",
           "name": "DOMINIC",
           "gender": "male",
@@ -11186,6 +11334,7 @@
         {
           "id": "FRONTIER_TRAINER_NIKOLAS",
           "index": 148,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_M",
           "trainerClass": "POKéMON RANGER",
           "name": "NIKOLAS",
           "gender": "male",
@@ -11258,6 +11407,7 @@
         {
           "id": "FRONTIER_TRAINER_VALERIA",
           "index": 149,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_F",
           "trainerClass": "POKéMON RANGER",
           "name": "VALERIA",
           "gender": "female",
@@ -11330,6 +11480,7 @@
         {
           "id": "FRONTIER_TRAINER_DELANEY",
           "index": 150,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_F",
           "trainerClass": "POKéMON RANGER",
           "name": "DELANEY",
           "gender": "female",
@@ -11402,6 +11553,7 @@
         {
           "id": "FRONTIER_TRAINER_MEGHAN",
           "index": 151,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_F",
           "trainerClass": "POKéMON RANGER",
           "name": "MEGHAN",
           "gender": "female",
@@ -11474,6 +11626,7 @@
         {
           "id": "FRONTIER_TRAINER_ROBERTO",
           "index": 152,
+          "facilityClass": "FACILITY_CLASS_DRAGON_TAMER",
           "trainerClass": "DRAGON TAMER",
           "name": "ROBERTO",
           "gender": "male",
@@ -11530,6 +11683,7 @@
         {
           "id": "FRONTIER_TRAINER_DAMIAN",
           "index": 153,
+          "facilityClass": "FACILITY_CLASS_DRAGON_TAMER",
           "trainerClass": "DRAGON TAMER",
           "name": "DAMIAN",
           "gender": "male",
@@ -11586,6 +11740,7 @@
         {
           "id": "FRONTIER_TRAINER_BRODY",
           "index": 154,
+          "facilityClass": "FACILITY_CLASS_DRAGON_TAMER",
           "trainerClass": "DRAGON TAMER",
           "name": "BRODY",
           "gender": "male",
@@ -11642,6 +11797,7 @@
         {
           "id": "FRONTIER_TRAINER_GRAHAM",
           "index": 155,
+          "facilityClass": "FACILITY_CLASS_DRAGON_TAMER",
           "trainerClass": "DRAGON TAMER",
           "name": "GRAHAM",
           "gender": "male",
@@ -11698,6 +11854,7 @@
         {
           "id": "FRONTIER_TRAINER_TYLOR",
           "index": 156,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "TYLOR",
           "gender": "male",
@@ -11759,6 +11916,7 @@
         {
           "id": "FRONTIER_TRAINER_JAREN",
           "index": 157,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "JAREN",
           "gender": "female",
@@ -11820,6 +11978,7 @@
         {
           "id": "FRONTIER_TRAINER_CORDELL",
           "index": 158,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_M",
           "trainerClass": "POKéMON BREEDER",
           "name": "CORDELL",
           "gender": "male",
@@ -11907,6 +12066,7 @@
         {
           "id": "FRONTIER_TRAINER_JAZLYN",
           "index": 159,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_F",
           "trainerClass": "POKéMON BREEDER",
           "name": "JAZLYN",
           "gender": "female",
@@ -11994,6 +12154,7 @@
         {
           "id": "FRONTIER_TRAINER_ZACHERY",
           "index": 160,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "ZACHERY",
           "gender": "male",
@@ -12034,6 +12195,7 @@
         {
           "id": "FRONTIER_TRAINER_JOHAN",
           "index": 161,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "JOHAN",
           "gender": "male",
@@ -12105,6 +12267,7 @@
         {
           "id": "FRONTIER_TRAINER_SHEA",
           "index": 162,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "SHEA",
           "gender": "female",
@@ -12145,6 +12308,7 @@
         {
           "id": "FRONTIER_TRAINER_KAILA",
           "index": 163,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "KAILA",
           "gender": "female",
@@ -12185,6 +12349,7 @@
         {
           "id": "FRONTIER_TRAINER_ISIAH",
           "index": 164,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_M",
           "trainerClass": "SCHOOL KID",
           "name": "ISIAH",
           "gender": "male",
@@ -12257,6 +12422,7 @@
         {
           "id": "FRONTIER_TRAINER_GARRETT",
           "index": 165,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_M",
           "trainerClass": "SCHOOL KID",
           "name": "GARRETT",
           "gender": "male",
@@ -12329,6 +12495,7 @@
         {
           "id": "FRONTIER_TRAINER_HAYLIE",
           "index": 166,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "HAYLIE",
           "gender": "female",
@@ -12401,6 +12568,7 @@
         {
           "id": "FRONTIER_TRAINER_MEGAN",
           "index": 167,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "MEGAN",
           "gender": "female",
@@ -12473,6 +12641,7 @@
         {
           "id": "FRONTIER_TRAINER_ISSAC",
           "index": 168,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "ISSAC",
           "gender": "male",
@@ -12542,6 +12711,7 @@
         {
           "id": "FRONTIER_TRAINER_QUINTON",
           "index": 169,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "QUINTON",
           "gender": "male",
@@ -12611,6 +12781,7 @@
         {
           "id": "FRONTIER_TRAINER_SALMA",
           "index": 170,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "SALMA",
           "gender": "female",
@@ -12680,6 +12851,7 @@
         {
           "id": "FRONTIER_TRAINER_ANSLEY",
           "index": 171,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "ANSLEY",
           "gender": "female",
@@ -12749,6 +12921,7 @@
         {
           "id": "FRONTIER_TRAINER_HOLDEN",
           "index": 172,
+          "facilityClass": "FACILITY_CLASS_BUG_CATCHER",
           "trainerClass": "BUG CATCHER",
           "name": "HOLDEN",
           "gender": "male",
@@ -12811,6 +12984,7 @@
         {
           "id": "FRONTIER_TRAINER_LUCA",
           "index": 173,
+          "facilityClass": "FACILITY_CLASS_BUG_CATCHER",
           "trainerClass": "BUG CATCHER",
           "name": "LUCA",
           "gender": "male",
@@ -12873,6 +13047,7 @@
         {
           "id": "FRONTIER_TRAINER_JAMISON",
           "index": 174,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "JAMISON",
           "gender": "male",
@@ -12944,6 +13119,7 @@
         {
           "id": "FRONTIER_TRAINER_GUNNAR",
           "index": 175,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "GUNNAR",
           "gender": "male",
@@ -13015,6 +13191,7 @@
         {
           "id": "FRONTIER_TRAINER_CRAIG",
           "index": 176,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "CRAIG",
           "gender": "male",
@@ -13087,6 +13264,7 @@
         {
           "id": "FRONTIER_TRAINER_PIERCE",
           "index": 177,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "PIERCE",
           "gender": "male",
@@ -13159,6 +13337,7 @@
         {
           "id": "FRONTIER_TRAINER_REGINA",
           "index": 178,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "REGINA",
           "gender": "female",
@@ -13231,6 +13410,7 @@
         {
           "id": "FRONTIER_TRAINER_ALISON",
           "index": 179,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "ALISON",
           "gender": "female",
@@ -13303,6 +13483,7 @@
         {
           "id": "FRONTIER_TRAINER_HANK",
           "index": 180,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "HANK",
           "gender": "male",
@@ -13365,6 +13546,7 @@
         {
           "id": "FRONTIER_TRAINER_EARL",
           "index": 181,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "EARL",
           "gender": "male",
@@ -13427,6 +13609,7 @@
         {
           "id": "FRONTIER_TRAINER_RAMIRO",
           "index": 182,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "RAMIRO",
           "gender": "male",
@@ -13481,6 +13664,7 @@
         {
           "id": "FRONTIER_TRAINER_HUNTER",
           "index": 183,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "HUNTER",
           "gender": "male",
@@ -13535,6 +13719,7 @@
         {
           "id": "FRONTIER_TRAINER_AIDEN",
           "index": 184,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "AIDEN",
           "gender": "male",
@@ -13596,6 +13781,7 @@
         {
           "id": "FRONTIER_TRAINER_XAVIER",
           "index": 185,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "XAVIER",
           "gender": "male",
@@ -13657,6 +13843,7 @@
         {
           "id": "FRONTIER_TRAINER_CLINTON",
           "index": 186,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "CLINTON",
           "gender": "male",
@@ -13744,6 +13931,7 @@
         {
           "id": "FRONTIER_TRAINER_JESSE",
           "index": 187,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "JESSE",
           "gender": "male",
@@ -13831,6 +14019,7 @@
         {
           "id": "FRONTIER_TRAINER_EDUARDO",
           "index": 188,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "EDUARDO",
           "gender": "male",
@@ -13885,6 +14074,7 @@
         {
           "id": "FRONTIER_TRAINER_HAL",
           "index": 189,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "HAL",
           "gender": "male",
@@ -13939,6 +14129,7 @@
         {
           "id": "FRONTIER_TRAINER_GAGE",
           "index": 190,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "GAGE",
           "gender": "male",
@@ -13998,6 +14189,7 @@
         {
           "id": "FRONTIER_TRAINER_ARNOLD",
           "index": 191,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "ARNOLD",
           "gender": "male",
@@ -14057,6 +14249,7 @@
         {
           "id": "FRONTIER_TRAINER_JARRETT",
           "index": 192,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "JARRETT",
           "gender": "male",
@@ -14119,6 +14312,7 @@
         {
           "id": "FRONTIER_TRAINER_GARETT",
           "index": 193,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "GARETT",
           "gender": "male",
@@ -14181,6 +14375,7 @@
         {
           "id": "FRONTIER_TRAINER_EMANUEL",
           "index": 194,
+          "facilityClass": "FACILITY_CLASS_HIKER",
           "trainerClass": "HIKER",
           "name": "EMANUEL",
           "gender": "male",
@@ -14240,6 +14435,7 @@
         {
           "id": "FRONTIER_TRAINER_GUSTAVO",
           "index": 195,
+          "facilityClass": "FACILITY_CLASS_HIKER",
           "trainerClass": "HIKER",
           "name": "GUSTAVO",
           "gender": "male",
@@ -14299,6 +14495,7 @@
         {
           "id": "FRONTIER_TRAINER_KAMERON",
           "index": 196,
+          "facilityClass": "FACILITY_CLASS_KINDLER",
           "trainerClass": "KINDLER",
           "name": "KAMERON",
           "gender": "male",
@@ -14357,6 +14554,7 @@
         {
           "id": "FRONTIER_TRAINER_ALFREDO",
           "index": 197,
+          "facilityClass": "FACILITY_CLASS_KINDLER",
           "trainerClass": "KINDLER",
           "name": "ALFREDO",
           "gender": "male",
@@ -14415,6 +14613,7 @@
         {
           "id": "FRONTIER_TRAINER_RUBEN",
           "index": 198,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "RUBEN",
           "gender": "male",
@@ -14502,6 +14701,7 @@
         {
           "id": "FRONTIER_TRAINER_LAMAR",
           "index": 199,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "LAMAR",
           "gender": "male",
@@ -14589,6 +14789,7 @@
         {
           "id": "FRONTIER_TRAINER_JAXON",
           "index": 200,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "JAXON",
           "gender": "male",
@@ -14661,6 +14862,7 @@
         {
           "id": "FRONTIER_TRAINER_LOGAN",
           "index": 201,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "LOGAN",
           "gender": "male",
@@ -14733,6 +14935,7 @@
         {
           "id": "FRONTIER_TRAINER_EMILEE",
           "index": 202,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "EMILEE",
           "gender": "female",
@@ -14805,6 +15008,7 @@
         {
           "id": "FRONTIER_TRAINER_JOSIE",
           "index": 203,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "JOSIE",
           "gender": "female",
@@ -14877,6 +15081,7 @@
         {
           "id": "FRONTIER_TRAINER_ARMANDO",
           "index": 204,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "ARMANDO",
           "gender": "male",
@@ -14949,6 +15154,7 @@
         {
           "id": "FRONTIER_TRAINER_SKYLER",
           "index": 205,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "SKYLER",
           "gender": "male",
@@ -15021,6 +15227,7 @@
         {
           "id": "FRONTIER_TRAINER_RUTH",
           "index": 206,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "RUTH",
           "gender": "female",
@@ -15093,6 +15300,7 @@
         {
           "id": "FRONTIER_TRAINER_MELODY",
           "index": 207,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "MELODY",
           "gender": "female",
@@ -15165,6 +15373,7 @@
         {
           "id": "FRONTIER_TRAINER_PEDRO",
           "index": 208,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "PEDRO",
           "gender": "male",
@@ -15239,6 +15448,7 @@
         {
           "id": "FRONTIER_TRAINER_ERICK",
           "index": 209,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "ERICK",
           "gender": "male",
@@ -15313,6 +15523,7 @@
         {
           "id": "FRONTIER_TRAINER_ELAINE",
           "index": 210,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "ELAINE",
           "gender": "female",
@@ -15385,6 +15596,7 @@
         {
           "id": "FRONTIER_TRAINER_JOYCE",
           "index": 211,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "JOYCE",
           "gender": "female",
@@ -15457,6 +15669,7 @@
         {
           "id": "FRONTIER_TRAINER_TODD",
           "index": 212,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "TODD",
           "gender": "male",
@@ -15536,6 +15749,7 @@
         {
           "id": "FRONTIER_TRAINER_GAVIN",
           "index": 213,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "GAVIN",
           "gender": "male",
@@ -15615,6 +15829,7 @@
         {
           "id": "FRONTIER_TRAINER_MALORY",
           "index": 214,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "MALORY",
           "gender": "female",
@@ -15694,6 +15909,7 @@
         {
           "id": "FRONTIER_TRAINER_ESTHER",
           "index": 215,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "ESTHER",
           "gender": "female",
@@ -15773,6 +15989,7 @@
         {
           "id": "FRONTIER_TRAINER_OSCAR",
           "index": 216,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_M",
           "trainerClass": "POKéMON BREEDER",
           "name": "OSCAR",
           "gender": "male",
@@ -15842,6 +16059,7 @@
         {
           "id": "FRONTIER_TRAINER_WILSON",
           "index": 217,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_M",
           "trainerClass": "POKéMON BREEDER",
           "name": "WILSON",
           "gender": "male",
@@ -15911,6 +16129,7 @@
         {
           "id": "FRONTIER_TRAINER_CLARE",
           "index": 218,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_F",
           "trainerClass": "POKéMON BREEDER",
           "name": "CLARE",
           "gender": "female",
@@ -15980,6 +16199,7 @@
         {
           "id": "FRONTIER_TRAINER_TESS",
           "index": 219,
+          "facilityClass": "FACILITY_CLASS_PKMN_BREEDER_F",
           "trainerClass": "POKéMON BREEDER",
           "name": "TESS",
           "gender": "female",
@@ -16049,6 +16269,7 @@
         {
           "id": "FRONTIER_TRAINER_LEON",
           "index": 220,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "LEON",
           "gender": "male",
@@ -16184,6 +16405,7 @@
         {
           "id": "FRONTIER_TRAINER_ALONZO",
           "index": 221,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "ALONZO",
           "gender": "male",
@@ -16319,6 +16541,7 @@
         {
           "id": "FRONTIER_TRAINER_VINCE",
           "index": 222,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "VINCE",
           "gender": "male",
@@ -16458,6 +16681,7 @@
         {
           "id": "FRONTIER_TRAINER_BRYON",
           "index": 223,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "BRYON",
           "gender": "male",
@@ -16579,6 +16803,7 @@
         {
           "id": "FRONTIER_TRAINER_AVA",
           "index": 224,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "AVA",
           "gender": "female",
@@ -16714,6 +16939,7 @@
         {
           "id": "FRONTIER_TRAINER_MIRIAM",
           "index": 225,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "MIRIAM",
           "gender": "female",
@@ -16849,6 +17075,7 @@
         {
           "id": "FRONTIER_TRAINER_CARRIE",
           "index": 226,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "CARRIE",
           "gender": "female",
@@ -16988,6 +17215,7 @@
         {
           "id": "FRONTIER_TRAINER_GILLIAN2",
           "index": 227,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "GILLIAN",
           "gender": "female",
@@ -17109,6 +17337,7 @@
         {
           "id": "FRONTIER_TRAINER_TYLER",
           "index": 228,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_M",
           "trainerClass": "POKéMON RANGER",
           "name": "TYLER",
           "gender": "male",
@@ -17244,6 +17473,7 @@
         {
           "id": "FRONTIER_TRAINER_CHAZ",
           "index": 229,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_M",
           "trainerClass": "POKéMON RANGER",
           "name": "CHAZ",
           "gender": "male",
@@ -17379,6 +17609,7 @@
         {
           "id": "FRONTIER_TRAINER_NELSON",
           "index": 230,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_M",
           "trainerClass": "POKéMON RANGER",
           "name": "NELSON",
           "gender": "male",
@@ -17500,6 +17731,7 @@
         {
           "id": "FRONTIER_TRAINER_SHANIA",
           "index": 231,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_F",
           "trainerClass": "POKéMON RANGER",
           "name": "SHANIA",
           "gender": "female",
@@ -17635,6 +17867,7 @@
         {
           "id": "FRONTIER_TRAINER_STELLA",
           "index": 232,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_F",
           "trainerClass": "POKéMON RANGER",
           "name": "STELLA",
           "gender": "female",
@@ -17770,6 +18003,7 @@
         {
           "id": "FRONTIER_TRAINER_DORINE",
           "index": 233,
+          "facilityClass": "FACILITY_CLASS_PKMN_RANGER_F",
           "trainerClass": "POKéMON RANGER",
           "name": "DORINE",
           "gender": "female",
@@ -17891,6 +18125,7 @@
         {
           "id": "FRONTIER_TRAINER_MADDOX",
           "index": 234,
+          "facilityClass": "FACILITY_CLASS_DRAGON_TAMER",
           "trainerClass": "DRAGON TAMER",
           "name": "MADDOX",
           "gender": "male",
@@ -18026,6 +18261,7 @@
         {
           "id": "FRONTIER_TRAINER_DAVIN",
           "index": 235,
+          "facilityClass": "FACILITY_CLASS_DRAGON_TAMER",
           "trainerClass": "DRAGON TAMER",
           "name": "DAVIN",
           "gender": "male",
@@ -18161,6 +18397,7 @@
         {
           "id": "FRONTIER_TRAINER_TREVON",
           "index": 236,
+          "facilityClass": "FACILITY_CLASS_DRAGON_TAMER",
           "trainerClass": "DRAGON TAMER",
           "name": "TREVON",
           "gender": "male",
@@ -18296,6 +18533,7 @@
         {
           "id": "FRONTIER_TRAINER_MATEO",
           "index": 237,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
           "trainerClass": "BLACK BELT",
           "name": "MATEO",
           "gender": "male",
@@ -18391,6 +18629,7 @@
         {
           "id": "FRONTIER_TRAINER_BRET",
           "index": 238,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
           "trainerClass": "BLACK BELT",
           "name": "BRET",
           "gender": "male",
@@ -18490,6 +18729,7 @@
         {
           "id": "FRONTIER_TRAINER_RAUL",
           "index": 239,
+          "facilityClass": "FACILITY_CLASS_BLACK_BELT",
           "trainerClass": "BLACK BELT",
           "name": "RAUL",
           "gender": "male",
@@ -18585,6 +18825,7 @@
         {
           "id": "FRONTIER_TRAINER_KAY",
           "index": 240,
+          "facilityClass": "FACILITY_CLASS_BATTLE_GIRL",
           "trainerClass": "BATTLE GIRL",
           "name": "KAY",
           "gender": "female",
@@ -18680,6 +18921,7 @@
         {
           "id": "FRONTIER_TRAINER_ELENA",
           "index": 241,
+          "facilityClass": "FACILITY_CLASS_BATTLE_GIRL",
           "trainerClass": "BATTLE GIRL",
           "name": "ELENA",
           "gender": "female",
@@ -18779,6 +19021,7 @@
         {
           "id": "FRONTIER_TRAINER_ALANA",
           "index": 242,
+          "facilityClass": "FACILITY_CLASS_BATTLE_GIRL",
           "trainerClass": "BATTLE GIRL",
           "name": "ALANA",
           "gender": "female",
@@ -18874,6 +19117,7 @@
         {
           "id": "FRONTIER_TRAINER_ALEXAS",
           "index": 243,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "ALEXAS",
           "gender": "male",
@@ -19013,6 +19257,7 @@
         {
           "id": "FRONTIER_TRAINER_WESTON",
           "index": 244,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "WESTON",
           "gender": "male",
@@ -19152,6 +19397,7 @@
         {
           "id": "FRONTIER_TRAINER_JASPER",
           "index": 245,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "JASPER",
           "gender": "male",
@@ -19291,6 +19537,7 @@
         {
           "id": "FRONTIER_TRAINER_NADIA",
           "index": 246,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "NADIA",
           "gender": "female",
@@ -19430,6 +19677,7 @@
         {
           "id": "FRONTIER_TRAINER_MIRANDA",
           "index": 247,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "MIRANDA",
           "gender": "female",
@@ -19569,6 +19817,7 @@
         {
           "id": "FRONTIER_TRAINER_EMMA",
           "index": 248,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "EMMA",
           "gender": "female",
@@ -19708,6 +19957,7 @@
         {
           "id": "FRONTIER_TRAINER_ROLANDO",
           "index": 249,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_M",
           "trainerClass": "PSYCHIC",
           "name": "ROLANDO",
           "gender": "male",
@@ -19839,6 +20089,7 @@
         {
           "id": "FRONTIER_TRAINER_STANLY",
           "index": 250,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_M",
           "trainerClass": "PSYCHIC",
           "name": "STANLY",
           "gender": "male",
@@ -19970,6 +20221,7 @@
         {
           "id": "FRONTIER_TRAINER_DARIO",
           "index": 251,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_M",
           "trainerClass": "PSYCHIC",
           "name": "DARIO",
           "gender": "male",
@@ -20101,6 +20353,7 @@
         {
           "id": "FRONTIER_TRAINER_KARLEE",
           "index": 252,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_F",
           "trainerClass": "PSYCHIC",
           "name": "KARLEE",
           "gender": "female",
@@ -20232,6 +20485,7 @@
         {
           "id": "FRONTIER_TRAINER_JAYLIN",
           "index": 253,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_F",
           "trainerClass": "PSYCHIC",
           "name": "JAYLIN",
           "gender": "female",
@@ -20363,6 +20617,7 @@
         {
           "id": "FRONTIER_TRAINER_INGRID",
           "index": 254,
+          "facilityClass": "FACILITY_CLASS_PSYCHIC_F",
           "trainerClass": "PSYCHIC",
           "name": "INGRID",
           "gender": "female",
@@ -20494,6 +20749,7 @@
         {
           "id": "FRONTIER_TRAINER_DELILAH",
           "index": 255,
+          "facilityClass": "FACILITY_CLASS_HEX_MANIAC",
           "trainerClass": "HEX MANIAC",
           "name": "DELILAH",
           "gender": "female",
@@ -20563,6 +20819,7 @@
         {
           "id": "FRONTIER_TRAINER_CARLY",
           "index": 256,
+          "facilityClass": "FACILITY_CLASS_HEX_MANIAC",
           "trainerClass": "HEX MANIAC",
           "name": "CARLY",
           "gender": "female",
@@ -20655,6 +20912,7 @@
         {
           "id": "FRONTIER_TRAINER_LEXIE",
           "index": 257,
+          "facilityClass": "FACILITY_CLASS_HEX_MANIAC",
           "trainerClass": "HEX MANIAC",
           "name": "LEXIE",
           "gender": "female",
@@ -20753,6 +21011,7 @@
         {
           "id": "FRONTIER_TRAINER_MILLER",
           "index": 258,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "MILLER",
           "gender": "male",
@@ -20879,6 +21138,7 @@
         {
           "id": "FRONTIER_TRAINER_MARV",
           "index": 259,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "MARV",
           "gender": "male",
@@ -21005,6 +21265,7 @@
         {
           "id": "FRONTIER_TRAINER_LAYTON",
           "index": 260,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "LAYTON",
           "gender": "male",
@@ -21133,6 +21394,7 @@
         {
           "id": "FRONTIER_TRAINER_BROOKS",
           "index": 261,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "BROOKS",
           "gender": "male",
@@ -21268,6 +21530,7 @@
         {
           "id": "FRONTIER_TRAINER_GREGORY",
           "index": 262,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "GREGORY",
           "gender": "male",
@@ -21407,6 +21670,7 @@
         {
           "id": "FRONTIER_TRAINER_REESE",
           "index": 263,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "REESE",
           "gender": "male",
@@ -21536,6 +21800,7 @@
         {
           "id": "FRONTIER_TRAINER_MASON",
           "index": 264,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "MASON",
           "gender": "male",
@@ -21671,6 +21936,7 @@
         {
           "id": "FRONTIER_TRAINER_TOBY",
           "index": 265,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "TOBY",
           "gender": "male",
@@ -21806,6 +22072,7 @@
         {
           "id": "FRONTIER_TRAINER_DOROTHY",
           "index": 266,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "DOROTHY",
           "gender": "female",
@@ -21941,6 +22208,7 @@
         {
           "id": "FRONTIER_TRAINER_PIPER",
           "index": 267,
+          "facilityClass": "FACILITY_CLASS_RUNNING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "PIPER",
           "gender": "female",
@@ -22076,6 +22344,7 @@
         {
           "id": "FRONTIER_TRAINER_FINN",
           "index": 268,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "FINN",
           "gender": "male",
@@ -22195,6 +22464,7 @@
         {
           "id": "FRONTIER_TRAINER_SAMIR",
           "index": 269,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "SAMIR",
           "gender": "male",
@@ -22314,6 +22584,7 @@
         {
           "id": "FRONTIER_TRAINER_FIONA",
           "index": 270,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "FIONA",
           "gender": "female",
@@ -22433,6 +22704,7 @@
         {
           "id": "FRONTIER_TRAINER_GLORIA",
           "index": 271,
+          "facilityClass": "FACILITY_CLASS_SWIMMING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "GLORIA",
           "gender": "female",
@@ -22552,6 +22824,7 @@
         {
           "id": "FRONTIER_TRAINER_NICO",
           "index": 272,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "NICO",
           "gender": "male",
@@ -22687,6 +22960,7 @@
         {
           "id": "FRONTIER_TRAINER_JEREMY",
           "index": 273,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_M",
           "trainerClass": "TRIATHLETE",
           "name": "JEREMY",
           "gender": "male",
@@ -22822,6 +23096,7 @@
         {
           "id": "FRONTIER_TRAINER_CAITLIN",
           "index": 274,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "CAITLIN",
           "gender": "female",
@@ -22957,6 +23232,7 @@
         {
           "id": "FRONTIER_TRAINER_REENA",
           "index": 275,
+          "facilityClass": "FACILITY_CLASS_CYCLING_TRIATHLETE_F",
           "trainerClass": "TRIATHLETE",
           "name": "REENA",
           "gender": "female",
@@ -23092,6 +23368,7 @@
         {
           "id": "FRONTIER_TRAINER_AVERY",
           "index": 276,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "AVERY",
           "gender": "male",
@@ -23159,6 +23436,7 @@
         {
           "id": "FRONTIER_TRAINER_LIAM",
           "index": 277,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "LIAM",
           "gender": "male",
@@ -23226,6 +23504,7 @@
         {
           "id": "FRONTIER_TRAINER_THEO",
           "index": 278,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "THEO",
           "gender": "male",
@@ -23299,6 +23578,7 @@
         {
           "id": "FRONTIER_TRAINER_BAILEY",
           "index": 279,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "BAILEY",
           "gender": "male",
@@ -23372,6 +23652,7 @@
         {
           "id": "FRONTIER_TRAINER_HUGO",
           "index": 280,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "HUGO",
           "gender": "male",
@@ -23481,6 +23762,7 @@
         {
           "id": "FRONTIER_TRAINER_BRYCE",
           "index": 281,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "BRYCE",
           "gender": "male",
@@ -23590,6 +23872,7 @@
         {
           "id": "FRONTIER_TRAINER_GIDEON",
           "index": 282,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "GIDEON",
           "gender": "male",
@@ -23665,6 +23948,7 @@
         {
           "id": "FRONTIER_TRAINER_TRISTON",
           "index": 283,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "TRISTON",
           "gender": "male",
@@ -23740,6 +24024,7 @@
         {
           "id": "FRONTIER_TRAINER_CHARLES",
           "index": 284,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "CHARLES",
           "gender": "male",
@@ -23838,6 +24123,7 @@
         {
           "id": "FRONTIER_TRAINER_RAYMOND",
           "index": 285,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "RAYMOND",
           "gender": "male",
@@ -23912,6 +24198,7 @@
         {
           "id": "FRONTIER_TRAINER_DIRK",
           "index": 286,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "DIRK",
           "gender": "male",
@@ -24012,6 +24299,7 @@
         {
           "id": "FRONTIER_TRAINER_HAROLD",
           "index": 287,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "HAROLD",
           "gender": "male",
@@ -24112,6 +24400,7 @@
         {
           "id": "FRONTIER_TRAINER_OMAR",
           "index": 288,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "OMAR",
           "gender": "male",
@@ -24231,6 +24520,7 @@
         {
           "id": "FRONTIER_TRAINER_PETER",
           "index": 289,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "PETER",
           "gender": "male",
@@ -24350,6 +24640,7 @@
         {
           "id": "FRONTIER_TRAINER_DEV",
           "index": 290,
+          "facilityClass": "FACILITY_CLASS_HIKER",
           "trainerClass": "HIKER",
           "name": "DEV",
           "gender": "male",
@@ -24467,6 +24758,7 @@
         {
           "id": "FRONTIER_TRAINER_COREY",
           "index": 291,
+          "facilityClass": "FACILITY_CLASS_HIKER",
           "trainerClass": "HIKER",
           "name": "COREY",
           "gender": "male",
@@ -24584,6 +24876,7 @@
         {
           "id": "FRONTIER_TRAINER_ANDRE",
           "index": 292,
+          "facilityClass": "FACILITY_CLASS_KINDLER",
           "trainerClass": "KINDLER",
           "name": "ANDRE",
           "gender": "male",
@@ -24685,6 +24978,7 @@
         {
           "id": "FRONTIER_TRAINER_FERRIS",
           "index": 293,
+          "facilityClass": "FACILITY_CLASS_KINDLER",
           "trainerClass": "KINDLER",
           "name": "FERRIS",
           "gender": "male",
@@ -24786,6 +25080,7 @@
         {
           "id": "FRONTIER_TRAINER_ALIVIA",
           "index": 294,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "ALIVIA",
           "gender": "female",
@@ -24860,6 +25155,7 @@
         {
           "id": "FRONTIER_TRAINER_PAIGE",
           "index": 295,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "PAIGE",
           "gender": "female",
@@ -24934,6 +25230,7 @@
         {
           "id": "FRONTIER_TRAINER_ANYA",
           "index": 296,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "ANYA",
           "gender": "female",
@@ -24993,6 +25290,7 @@
         {
           "id": "FRONTIER_TRAINER_DAWN",
           "index": 297,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "DAWN",
           "gender": "female",
@@ -25071,6 +25369,7 @@
         {
           "id": "FRONTIER_TRAINER_ABBY",
           "index": 298,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "ABBY",
           "gender": "female",
@@ -25205,6 +25504,7 @@
         {
           "id": "FRONTIER_TRAINER_GRETEL",
           "index": 299,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "GRETEL",
           "gender": "female",
@@ -43836,6 +44136,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_JOLIE",
           "index": 0,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "JOLIE",
           "gender": "female",
@@ -43886,6 +44187,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_MALACHI",
           "index": 1,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "MALACHI",
           "gender": "male",
@@ -43936,6 +44238,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_KELSIE",
           "index": 2,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "KELSIE",
           "gender": "female",
@@ -43986,6 +44289,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_DAVON",
           "index": 3,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "DAVON",
           "gender": "male",
@@ -44037,6 +44341,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_GLENDA",
           "index": 4,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "GLENDA",
           "gender": "female",
@@ -44089,6 +44394,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_HELENA",
           "index": 5,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "HELENA",
           "gender": "female",
@@ -44139,6 +44445,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_RODOLFO",
           "index": 6,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "RODOLFO",
           "gender": "male",
@@ -44191,6 +44498,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_DAVION",
           "index": 7,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "DAVION",
           "gender": "male",
@@ -44244,6 +44552,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_KENDALL",
           "index": 8,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "KENDALL",
           "gender": "male",
@@ -44297,6 +44606,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_COLTEN",
           "index": 9,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "COLTEN",
           "gender": "male",
@@ -44348,6 +44658,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_IRVIN",
           "index": 10,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "IRVIN",
           "gender": "male",
@@ -44400,6 +44711,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_SHAUN",
           "index": 11,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "SHAUN",
           "gender": "male",
@@ -44452,6 +44764,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_KYLER",
           "index": 12,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "KYLER",
           "gender": "male",
@@ -44503,6 +44816,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_MAGGIE",
           "index": 13,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "MAGGIE",
           "gender": "female",
@@ -44553,6 +44867,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_STEPHON",
           "index": 14,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "STEPHON",
           "gender": "male",
@@ -44603,6 +44918,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_REBECCA",
           "index": 15,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "REBECCA",
           "gender": "female",
@@ -44653,6 +44969,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_REGGIE",
           "index": 16,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "REGGIE",
           "gender": "male",
@@ -44704,6 +45021,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_JANAE",
           "index": 17,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "JANAE",
           "gender": "female",
@@ -44755,6 +45073,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_CAIDEN",
           "index": 18,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "CAIDEN",
           "gender": "male",
@@ -44807,6 +45126,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_KIRSTEN",
           "index": 19,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "KIRSTEN",
           "gender": "female",
@@ -44859,6 +45179,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_KURTIS",
           "index": 20,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "KURTIS",
           "gender": "male",
@@ -44909,6 +45230,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_STEFAN",
           "index": 21,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "STEFAN",
           "gender": "male",
@@ -44959,6 +45281,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_AVERY",
           "index": 22,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "AVERY",
           "gender": "male",
@@ -45009,6 +45332,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_DWANE",
           "index": 23,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "DWANE",
           "gender": "male",
@@ -45059,6 +45383,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_MCKENNA",
           "index": 24,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "MCKENNA",
           "gender": "female",
@@ -45109,6 +45434,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_CAMRYN",
           "index": 25,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "CAMRYN",
           "gender": "female",
@@ -45160,6 +45486,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_NATASHA",
           "index": 26,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "NATASHA",
           "gender": "female",
@@ -45210,6 +45537,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_AUSTYN",
           "index": 27,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "AUSTYN",
           "gender": "male",
@@ -45261,6 +45589,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_DONOVAN",
           "index": 28,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "DONOVAN",
           "gender": "male",
@@ -45314,6 +45643,7 @@
         {
           "id": "SLATEPORT_TENT_TRAINER_TAMIA",
           "index": 29,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "TAMIA",
           "gender": "female",
@@ -46818,6 +47148,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_BRENNA",
           "index": 0,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "BRENNA",
           "gender": "female",
@@ -46862,6 +47193,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_DILAN",
           "index": 1,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "DILAN",
           "gender": "male",
@@ -46906,6 +47238,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_ELIANA",
           "index": 2,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "ELIANA",
           "gender": "female",
@@ -46950,6 +47283,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_MARKUS",
           "index": 3,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "MARKUS",
           "gender": "male",
@@ -46994,6 +47328,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_CAITLYN",
           "index": 4,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "CAITLYN",
           "gender": "female",
@@ -47039,6 +47374,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_DESIREE",
           "index": 5,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "DESIREE",
           "gender": "female",
@@ -47083,6 +47419,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_RONALD",
           "index": 6,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "RONALD",
           "gender": "male",
@@ -47127,6 +47464,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_ASHTEN",
           "index": 7,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "ASHTEN",
           "gender": "male",
@@ -47171,6 +47509,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_GERARD",
           "index": 8,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "GERARD",
           "gender": "male",
@@ -47215,6 +47554,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_BRADLY",
           "index": 9,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "BRADLY",
           "gender": "male",
@@ -47259,6 +47599,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_DENNIS",
           "index": 10,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "DENNIS",
           "gender": "male",
@@ -47303,6 +47644,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_PRESTIN",
           "index": 11,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "PRESTIN",
           "gender": "male",
@@ -47349,6 +47691,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_ERNESTO",
           "index": 12,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "ERNESTO",
           "gender": "male",
@@ -47393,6 +47736,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_NALA",
           "index": 13,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "NALA",
           "gender": "female",
@@ -47439,6 +47783,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_DARNELL",
           "index": 14,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "DARNELL",
           "gender": "male",
@@ -47484,6 +47829,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_ASHLYN",
           "index": 15,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "ASHLYN",
           "gender": "female",
@@ -47530,6 +47876,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_ADDISON",
           "index": 16,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "ADDISON",
           "gender": "male",
@@ -47574,6 +47921,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_JUSTINE",
           "index": 17,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "JUSTINE",
           "gender": "female",
@@ -47618,6 +47966,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_TYSON",
           "index": 18,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "TYSON",
           "gender": "male",
@@ -47664,6 +48013,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_LAILA",
           "index": 19,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "LAILA",
           "gender": "female",
@@ -47709,6 +48059,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_WAREN",
           "index": 20,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "WAREN",
           "gender": "male",
@@ -47753,6 +48104,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_TOBIAS",
           "index": 21,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "TOBIAS",
           "gender": "male",
@@ -47797,6 +48149,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_JOSIAH",
           "index": 22,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "JOSIAH",
           "gender": "male",
@@ -47841,6 +48194,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_DION",
           "index": 23,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "DION",
           "gender": "male",
@@ -47886,6 +48240,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_KENZIE",
           "index": 24,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "KENZIE",
           "gender": "female",
@@ -47931,6 +48286,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_LILLIAN",
           "index": 25,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "LILLIAN",
           "gender": "female",
@@ -47975,6 +48331,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_LESLEY",
           "index": 26,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "LESLEY",
           "gender": "female",
@@ -48019,6 +48376,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_MARQUIS",
           "index": 27,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "MARQUIS",
           "gender": "male",
@@ -48064,6 +48422,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_FREDDY",
           "index": 28,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "FREDDY",
           "gender": "male",
@@ -48108,6 +48467,7 @@
         {
           "id": "VERDANTURF_TENT_TRAINER_CECILIA",
           "index": 29,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "CECILIA",
           "gender": "female",
@@ -49101,6 +49461,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_AMBER",
           "index": 0,
+          "facilityClass": "FACILITY_CLASS_AROMA_LADY",
           "trainerClass": "AROMA LADY",
           "name": "AMBER",
           "gender": "female",
@@ -49146,6 +49507,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_JAVIER",
           "index": 1,
+          "facilityClass": "FACILITY_CLASS_RUIN_MANIAC",
           "trainerClass": "RUIN MANIAC",
           "name": "JAVIER",
           "gender": "male",
@@ -49191,6 +49553,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_NATALIA",
           "index": 2,
+          "facilityClass": "FACILITY_CLASS_TUBER_F",
           "trainerClass": "TUBER",
           "name": "NATALIE",
           "gender": "female",
@@ -49235,6 +49598,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_TREVE",
           "index": 3,
+          "facilityClass": "FACILITY_CLASS_TUBER_M",
           "trainerClass": "TUBER",
           "name": "TREVE",
           "gender": "male",
@@ -49279,6 +49643,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_ARIANNA",
           "index": 4,
+          "facilityClass": "FACILITY_CLASS_LADY",
           "trainerClass": "LADY",
           "name": "ARIANNA",
           "gender": "female",
@@ -49323,6 +49688,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_JADYN",
           "index": 5,
+          "facilityClass": "FACILITY_CLASS_BEAUTY",
           "trainerClass": "BEAUTY",
           "name": "JADYN",
           "gender": "female",
@@ -49368,6 +49734,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_GERARDO",
           "index": 6,
+          "facilityClass": "FACILITY_CLASS_RICH_BOY",
           "trainerClass": "RICH BOY",
           "name": "GERARDO",
           "gender": "male",
@@ -49412,6 +49779,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_JONN",
           "index": 7,
+          "facilityClass": "FACILITY_CLASS_POKEMANIAC",
           "trainerClass": "POKéMANIAC",
           "name": "JONN",
           "gender": "male",
@@ -49456,6 +49824,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_ESTEBAN",
           "index": 8,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_M",
           "trainerClass": "SWIMMER♂",
           "name": "ESTEBAN",
           "gender": "male",
@@ -49500,6 +49869,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_JAMESON",
           "index": 9,
+          "facilityClass": "FACILITY_CLASS_CAMPER",
           "trainerClass": "CAMPER",
           "name": "JAMESON",
           "gender": "male",
@@ -49544,6 +49914,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_ALANZO",
           "index": 10,
+          "facilityClass": "FACILITY_CLASS_BUG_MANIAC",
           "trainerClass": "BUG MANIAC",
           "name": "ALANZO",
           "gender": "male",
@@ -49590,6 +49961,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_HOWARD",
           "index": 11,
+          "facilityClass": "FACILITY_CLASS_GENTLEMAN",
           "trainerClass": "GENTLEMAN",
           "name": "HOWARD",
           "gender": "male",
@@ -49634,6 +50006,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_CONRAD",
           "index": 12,
+          "facilityClass": "FACILITY_CLASS_GUITARIST",
           "trainerClass": "GUITARIST",
           "name": "CONRAD",
           "gender": "male",
@@ -49678,6 +50051,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_MAKENNA",
           "index": 13,
+          "facilityClass": "FACILITY_CLASS_SCHOOL_KID_F",
           "trainerClass": "SCHOOL KID",
           "name": "MAKENNA",
           "gender": "female",
@@ -49722,6 +50096,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_BRAYAN",
           "index": 14,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_M",
           "trainerClass": "COOLTRAINER",
           "name": "BRAYAN",
           "gender": "male",
@@ -49768,6 +50143,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_MARIANA",
           "index": 15,
+          "facilityClass": "FACILITY_CLASS_COOLTRAINER_F",
           "trainerClass": "COOLTRAINER",
           "name": "MARIANA",
           "gender": "female",
@@ -49814,6 +50190,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_SHELDON",
           "index": 16,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_M",
           "trainerClass": "POKéFAN",
           "name": "SHELDON",
           "gender": "male",
@@ -49858,6 +50235,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_GIANNA",
           "index": 17,
+          "facilityClass": "FACILITY_CLASS_POKEFAN_F",
           "trainerClass": "POKéFAN",
           "name": "GIANNA",
           "gender": "female",
@@ -49902,6 +50280,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_YAHIR",
           "index": 18,
+          "facilityClass": "FACILITY_CLASS_EXPERT_M",
           "trainerClass": "EXPERT",
           "name": "YAHIR",
           "gender": "male",
@@ -49947,6 +50326,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_BRITNEY",
           "index": 19,
+          "facilityClass": "FACILITY_CLASS_EXPERT_F",
           "trainerClass": "EXPERT",
           "name": "BRITNEY",
           "gender": "female",
@@ -49992,6 +50372,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_HECTER",
           "index": 20,
+          "facilityClass": "FACILITY_CLASS_YOUNGSTER",
           "trainerClass": "YOUNGSTER",
           "name": "HECTER",
           "gender": "male",
@@ -50037,6 +50418,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_TANNOR",
           "index": 21,
+          "facilityClass": "FACILITY_CLASS_FISHERMAN",
           "trainerClass": "FISHERMAN",
           "name": "TANNOR",
           "gender": "male",
@@ -50081,6 +50463,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_BENJI",
           "index": 22,
+          "facilityClass": "FACILITY_CLASS_BIRD_KEEPER",
           "trainerClass": "BIRD KEEPER",
           "name": "BENJI",
           "gender": "male",
@@ -50125,6 +50508,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_RORY",
           "index": 23,
+          "facilityClass": "FACILITY_CLASS_NINJA_BOY",
           "trainerClass": "NINJA BOY",
           "name": "RORY",
           "gender": "male",
@@ -50170,6 +50554,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_ELEANOR",
           "index": 24,
+          "facilityClass": "FACILITY_CLASS_PARASOL_LADY",
           "trainerClass": "PARASOL LADY",
           "name": "ELEANOR",
           "gender": "female",
@@ -50216,6 +50601,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_EVELYN",
           "index": 25,
+          "facilityClass": "FACILITY_CLASS_SWIMMER_F",
           "trainerClass": "SWIMMER♀",
           "name": "EVELYN",
           "gender": "female",
@@ -50260,6 +50646,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_ARIELLE",
           "index": 26,
+          "facilityClass": "FACILITY_CLASS_PICNICKER",
           "trainerClass": "PICNICKER",
           "name": "ARIELLE",
           "gender": "female",
@@ -50304,6 +50691,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_CONNAR",
           "index": 27,
+          "facilityClass": "FACILITY_CLASS_SAILOR",
           "trainerClass": "SAILOR",
           "name": "CONNAR",
           "gender": "male",
@@ -50349,6 +50737,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_MAURICE",
           "index": 28,
+          "facilityClass": "FACILITY_CLASS_COLLECTOR",
           "trainerClass": "COLLECTOR",
           "name": "MAURICE",
           "gender": "male",
@@ -50393,6 +50782,7 @@
         {
           "id": "FALLARBOR_TENT_TRAINER_KIANNA",
           "index": 29,
+          "facilityClass": "FACILITY_CLASS_LASS",
           "trainerClass": "LASS",
           "name": "KIANNA",
           "gender": "female",
@@ -51383,5 +51773,889 @@
         }
       }
     }
-  }
+  },
+  "brainMons": [
+    [
+      [
+        {
+          "speciesId": "alakazam",
+          "heldItemId": "bright_powder",
+          "fixedIv": 24,
+          "nature": "modest",
+          "evs": {
+            "hp": 106,
+            "attack": 0,
+            "defense": 152,
+            "speed": 152,
+            "spAttack": 100,
+            "spDefense": 0
+          },
+          "moves": [
+            "thunder_punch",
+            "fire_punch",
+            "ice_punch",
+            "disable"
+          ]
+        },
+        {
+          "speciesId": "entei",
+          "heldItemId": "lum_berry",
+          "fixedIv": 24,
+          "nature": "lonely",
+          "evs": {
+            "hp": 100,
+            "attack": 152,
+            "defense": 152,
+            "speed": 0,
+            "spAttack": 100,
+            "spDefense": 6
+          },
+          "moves": [
+            "fire_blast",
+            "calm_mind",
+            "return",
+            "roar"
+          ]
+        },
+        {
+          "speciesId": "snorlax",
+          "heldItemId": "quick_claw",
+          "fixedIv": 24,
+          "nature": "adamant",
+          "evs": {
+            "hp": 152,
+            "attack": 152,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 106,
+            "spDefense": 100
+          },
+          "moves": [
+            "body_slam",
+            "belly_drum",
+            "yawn",
+            "shadow_ball"
+          ]
+        }
+      ],
+      [
+        {
+          "speciesId": "raikou",
+          "heldItemId": "lum_berry",
+          "fixedIv": 31,
+          "nature": "modest",
+          "evs": {
+            "hp": 158,
+            "attack": 0,
+            "defense": 252,
+            "speed": 100,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "thunderbolt",
+            "calm_mind",
+            "reflect",
+            "rest"
+          ]
+        },
+        {
+          "speciesId": "latios",
+          "heldItemId": "bright_powder",
+          "fixedIv": 31,
+          "nature": "modest",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 252,
+            "speed": 6,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "psychic",
+            "calm_mind",
+            "recover",
+            "dragon_claw"
+          ]
+        },
+        {
+          "speciesId": "snorlax",
+          "heldItemId": "chesto_berry",
+          "fixedIv": 31,
+          "nature": "adamant",
+          "evs": {
+            "hp": 252,
+            "attack": 252,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 0
+          },
+          "moves": [
+            "curse",
+            "return",
+            "rest",
+            "shadow_ball"
+          ]
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "speciesId": "swampert",
+          "heldItemId": "focus_band",
+          "fixedIv": 20,
+          "nature": "brave",
+          "evs": {
+            "hp": 152,
+            "attack": 152,
+            "defense": 106,
+            "speed": 0,
+            "spAttack": 100,
+            "spDefense": 0
+          },
+          "moves": [
+            "surf",
+            "earthquake",
+            "ice_beam",
+            "counter"
+          ]
+        },
+        {
+          "speciesId": "salamence",
+          "heldItemId": "lum_berry",
+          "fixedIv": 20,
+          "nature": "adamant",
+          "evs": {
+            "hp": 152,
+            "attack": 152,
+            "defense": 106,
+            "speed": 100,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "earthquake",
+            "brick_break",
+            "dragon_claw",
+            "aerial_ace"
+          ]
+        },
+        {
+          "speciesId": "charizard",
+          "heldItemId": "white_herb",
+          "fixedIv": 20,
+          "nature": "quiet",
+          "evs": {
+            "hp": 100,
+            "attack": 152,
+            "defense": 106,
+            "speed": 152,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "overheat",
+            "rock_slide",
+            "aerial_ace",
+            "earthquake"
+          ]
+        }
+      ],
+      [
+        {
+          "speciesId": "swampert",
+          "heldItemId": "leftovers",
+          "fixedIv": 31,
+          "nature": "brave",
+          "evs": {
+            "hp": 252,
+            "attack": 252,
+            "defense": 6,
+            "speed": 0,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "surf",
+            "earthquake",
+            "ice_beam",
+            "mirror_coat"
+          ]
+        },
+        {
+          "speciesId": "metagross",
+          "heldItemId": "quick_claw",
+          "fixedIv": 31,
+          "nature": "brave",
+          "evs": {
+            "hp": 252,
+            "attack": 252,
+            "defense": 6,
+            "speed": 0,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "psychic",
+            "meteor_mash",
+            "earthquake",
+            "protect"
+          ]
+        },
+        {
+          "speciesId": "latias",
+          "heldItemId": "chesto_berry",
+          "fixedIv": 31,
+          "nature": "modest",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 252,
+            "speed": 6,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "thunderbolt",
+            "psychic",
+            "calm_mind",
+            "rest"
+          ]
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "speciesId": "crobat",
+          "heldItemId": "bright_powder",
+          "fixedIv": 16,
+          "nature": "adamant",
+          "evs": {
+            "hp": 152,
+            "attack": 0,
+            "defense": 0,
+            "speed": 152,
+            "spAttack": 100,
+            "spDefense": 106
+          },
+          "moves": [
+            "confuse_ray",
+            "double_team",
+            "toxic",
+            "fly"
+          ]
+        },
+        {
+          "speciesId": "slaking",
+          "heldItemId": "scope_lens",
+          "fixedIv": 16,
+          "nature": "hardy",
+          "evs": {
+            "hp": 152,
+            "attack": 152,
+            "defense": 0,
+            "speed": 106,
+            "spAttack": 100,
+            "spDefense": 0
+          },
+          "moves": [
+            "earthquake",
+            "swagger",
+            "shadow_ball",
+            "brick_break"
+          ]
+        },
+        {
+          "speciesId": "lapras",
+          "heldItemId": "quick_claw",
+          "fixedIv": 16,
+          "nature": "quiet",
+          "evs": {
+            "hp": 0,
+            "attack": 0,
+            "defense": 252,
+            "speed": 0,
+            "spAttack": 106,
+            "spDefense": 152
+          },
+          "moves": [
+            "ice_beam",
+            "horn_drill",
+            "confuse_ray",
+            "protect"
+          ]
+        }
+      ],
+      [
+        {
+          "speciesId": "arcanine",
+          "heldItemId": "white_herb",
+          "fixedIv": 31,
+          "nature": "hasty",
+          "evs": {
+            "hp": 6,
+            "attack": 252,
+            "defense": 252,
+            "speed": 0,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "overheat",
+            "extreme_speed",
+            "roar",
+            "protect"
+          ]
+        },
+        {
+          "speciesId": "slaking",
+          "heldItemId": "scope_lens",
+          "fixedIv": 31,
+          "nature": "hardy",
+          "evs": {
+            "hp": 6,
+            "attack": 252,
+            "defense": 0,
+            "speed": 252,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "hyper_beam",
+            "earthquake",
+            "shadow_ball",
+            "yawn"
+          ]
+        },
+        {
+          "speciesId": "suicune",
+          "heldItemId": "kings_rock",
+          "fixedIv": 31,
+          "nature": "hasty",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 252,
+            "speed": 6,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "blizzard",
+            "surf",
+            "bite",
+            "calm_mind"
+          ]
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "speciesId": "heracross",
+          "heldItemId": "salac_berry",
+          "fixedIv": 20,
+          "nature": "jolly",
+          "evs": {
+            "hp": 106,
+            "attack": 152,
+            "defense": 0,
+            "speed": 152,
+            "spAttack": 0,
+            "spDefense": 100
+          },
+          "moves": [
+            "megahorn",
+            "rock_tomb",
+            "endure",
+            "reversal"
+          ]
+        },
+        {
+          "speciesId": "umbreon",
+          "heldItemId": "leftovers",
+          "fixedIv": 20,
+          "nature": "calm",
+          "evs": {
+            "hp": 152,
+            "attack": 0,
+            "defense": 100,
+            "speed": 0,
+            "spAttack": 152,
+            "spDefense": 106
+          },
+          "moves": [
+            "body_slam",
+            "confuse_ray",
+            "psychic",
+            "feint_attack"
+          ]
+        },
+        {
+          "speciesId": "shedinja",
+          "heldItemId": "bright_powder",
+          "fixedIv": 20,
+          "nature": "adamant",
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 6,
+            "speed": 252,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "shadow_ball",
+            "return",
+            "confuse_ray",
+            "aerial_ace"
+          ]
+        }
+      ],
+      [
+        {
+          "speciesId": "umbreon",
+          "heldItemId": "chesto_berry",
+          "fixedIv": 31,
+          "nature": "calm",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 252,
+            "spDefense": 6
+          },
+          "moves": [
+            "double_edge",
+            "confuse_ray",
+            "rest",
+            "psychic"
+          ]
+        },
+        {
+          "speciesId": "gengar",
+          "heldItemId": "leftovers",
+          "fixedIv": 31,
+          "nature": "modest",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 252,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 0
+          },
+          "moves": [
+            "psychic",
+            "hypnosis",
+            "dream_eater",
+            "destiny_bond"
+          ]
+        },
+        {
+          "speciesId": "breloom",
+          "heldItemId": "lum_berry",
+          "fixedIv": 31,
+          "nature": "jolly",
+          "evs": {
+            "hp": 6,
+            "attack": 252,
+            "defense": 0,
+            "speed": 252,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "spore",
+            "focus_punch",
+            "giga_drain",
+            "headbutt"
+          ]
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "speciesId": "metang",
+          "heldItemId": "sitrus_berry",
+          "fixedIv": 31,
+          "nature": "brave",
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 252,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 0
+          },
+          "moves": [
+            "light_screen",
+            "psychic",
+            "reflect",
+            "metal_claw"
+          ]
+        },
+        {
+          "speciesId": "skarmory",
+          "heldItemId": "sitrus_berry",
+          "fixedIv": 31,
+          "nature": "impish",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 252
+          },
+          "moves": [
+            "toxic",
+            "aerial_ace",
+            "protect",
+            "steel_wing"
+          ]
+        },
+        {
+          "speciesId": "aggron",
+          "heldItemId": "sitrus_berry",
+          "fixedIv": 31,
+          "nature": "adamant",
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 252,
+            "spDefense": 6
+          },
+          "moves": [
+            "thunderbolt",
+            "protect",
+            "solar_beam",
+            "dragon_claw"
+          ]
+        }
+      ],
+      [
+        {
+          "speciesId": "metang",
+          "heldItemId": "sitrus_berry",
+          "fixedIv": 31,
+          "nature": "brave",
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 252,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 0
+          },
+          "moves": [
+            "light_screen",
+            "psychic",
+            "reflect",
+            "metal_claw"
+          ]
+        },
+        {
+          "speciesId": "skarmory",
+          "heldItemId": "sitrus_berry",
+          "fixedIv": 31,
+          "nature": "impish",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 252
+          },
+          "moves": [
+            "toxic",
+            "aerial_ace",
+            "protect",
+            "steel_wing"
+          ]
+        },
+        {
+          "speciesId": "aggron",
+          "heldItemId": "sitrus_berry",
+          "fixedIv": 31,
+          "nature": "adamant",
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 252,
+            "spDefense": 6
+          },
+          "moves": [
+            "thunderbolt",
+            "protect",
+            "solar_beam",
+            "dragon_claw"
+          ]
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "speciesId": "seviper",
+          "heldItemId": "quick_claw",
+          "fixedIv": 16,
+          "nature": "brave",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 252,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 0
+          },
+          "moves": [
+            "swagger",
+            "crunch",
+            "poison_fang",
+            "giga_drain"
+          ]
+        },
+        {
+          "speciesId": "shuckle",
+          "heldItemId": "chesto_berry",
+          "fixedIv": 16,
+          "nature": "bold",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 106,
+            "spDefense": 252
+          },
+          "moves": [
+            "toxic",
+            "sandstorm",
+            "protect",
+            "rest"
+          ]
+        },
+        {
+          "speciesId": "milotic",
+          "heldItemId": "leftovers",
+          "fixedIv": 16,
+          "nature": "modest",
+          "evs": {
+            "hp": 152,
+            "attack": 0,
+            "defense": 100,
+            "speed": 0,
+            "spAttack": 152,
+            "spDefense": 106
+          },
+          "moves": [
+            "ice_beam",
+            "mirror_coat",
+            "surf",
+            "recover"
+          ]
+        }
+      ],
+      [
+        {
+          "speciesId": "seviper",
+          "heldItemId": "focus_band",
+          "fixedIv": 31,
+          "nature": "bold",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 252,
+            "spDefense": 6
+          },
+          "moves": [
+            "swagger",
+            "crunch",
+            "sludge_bomb",
+            "giga_drain"
+          ]
+        },
+        {
+          "speciesId": "steelix",
+          "heldItemId": "bright_powder",
+          "fixedIv": 31,
+          "nature": "brave",
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 252
+          },
+          "moves": [
+            "earthquake",
+            "rock_slide",
+            "explosion",
+            "screech"
+          ]
+        },
+        {
+          "speciesId": "gyarados",
+          "heldItemId": "chesto_berry",
+          "fixedIv": 31,
+          "nature": "adamant",
+          "evs": {
+            "hp": 252,
+            "attack": 6,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 0,
+            "spDefense": 252
+          },
+          "moves": [
+            "dragon_dance",
+            "return",
+            "roar",
+            "rest"
+          ]
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "speciesId": "regirock",
+          "heldItemId": "quick_claw",
+          "fixedIv": 16,
+          "nature": "adamant",
+          "evs": {
+            "hp": 152,
+            "attack": 152,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 106,
+            "spDefense": 100
+          },
+          "moves": [
+            "explosion",
+            "superpower",
+            "earthquake",
+            "ancient_power"
+          ]
+        },
+        {
+          "speciesId": "registeel",
+          "heldItemId": "leftovers",
+          "fixedIv": 16,
+          "nature": "adamant",
+          "evs": {
+            "hp": 152,
+            "attack": 152,
+            "defense": 0,
+            "speed": 0,
+            "spAttack": 6,
+            "spDefense": 200
+          },
+          "moves": [
+            "earthquake",
+            "metal_claw",
+            "toxic",
+            "iron_defense"
+          ]
+        },
+        {
+          "speciesId": "regice",
+          "heldItemId": "chesto_berry",
+          "fixedIv": 16,
+          "nature": "modest",
+          "evs": {
+            "hp": 106,
+            "attack": 0,
+            "defense": 152,
+            "speed": 0,
+            "spAttack": 100,
+            "spDefense": 152
+          },
+          "moves": [
+            "ice_beam",
+            "amnesia",
+            "thunder",
+            "rest"
+          ]
+        }
+      ],
+      [
+        {
+          "speciesId": "articuno",
+          "heldItemId": "scope_lens",
+          "fixedIv": 31,
+          "nature": "mild",
+          "evs": {
+            "hp": 6,
+            "attack": 0,
+            "defense": 252,
+            "speed": 252,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "blizzard",
+            "water_pulse",
+            "aerial_ace",
+            "reflect"
+          ]
+        },
+        {
+          "speciesId": "zapdos",
+          "heldItemId": "lum_berry",
+          "fixedIv": 31,
+          "nature": "mild",
+          "evs": {
+            "hp": 6,
+            "attack": 0,
+            "defense": 252,
+            "speed": 252,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "thunder",
+            "detect",
+            "drill_peck",
+            "light_screen"
+          ]
+        },
+        {
+          "speciesId": "moltres",
+          "heldItemId": "bright_powder",
+          "fixedIv": 31,
+          "nature": "mild",
+          "evs": {
+            "hp": 6,
+            "attack": 0,
+            "defense": 252,
+            "speed": 252,
+            "spAttack": 0,
+            "spDefense": 0
+          },
+          "moves": [
+            "fire_blast",
+            "hyper_beam",
+            "aerial_ace",
+            "safeguard"
+          ]
+        }
+      ]
+    ]
+  ]
 }

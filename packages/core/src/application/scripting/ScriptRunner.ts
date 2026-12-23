@@ -47,15 +47,16 @@ import { matchCallFlag, matchCallMessage } from '../../domain/pokenav/MatchCall'
 import type { BattleOutcome } from '../../domain/battle/BattleTypes';
 import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
-import { isSurfable } from '../../domain/world/TileBehavior';
+import { Collision, isSurfable } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import type { RoamerService } from '../world/RoamerService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
-import { BattleTowerService } from '../frontier/BattleTowerService';
+import { BattleTowerService, TOWER_PARTNER } from '../frontier/BattleTowerService';
 import { streakKey } from '../../domain/frontier/Frontier';
+import { resultsLines, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
 import { MAX_STACK } from '../../domain/items/Inventory';
 import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
@@ -779,6 +780,32 @@ export class ScriptRunner {
         if (!frontier) return run;
         const engine = await this.engineReady();
         const out = await this.frontier.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0);
+        if (run.temps['VAR_0x8004'] === frontier.functions?.['resultsWindow']) {
+          // ShowFacilityResultsWindow: la ventana de resultados de la instalación VAR_0x8005 en el modo VAR_0x8006.
+          if (!silent) {
+            const mode = (run.temps['VAR_0x8006'] ?? 0) >= Object.keys(frontier.modes ?? {}).length ? 0 : run.temps['VAR_0x8006'] ?? 0;
+            const player = this.session.requirePlayer();
+            const lines = resultsLines(frontier, this.frontier.state(), run.temps['VAR_0x8005'] ?? 0, mode)
+              .map((l) => ({ text: text(l.key, { PLAYER: player.data.name, ...(l.vars ?? {}) }), y: l.y, ...(l.x !== undefined ? { x: l.x, align: 'left' as const } : {}) }));
+            await this.presenter.showTextWindow(RESULTS_WINDOW, lines);
+          }
+          return run;
+        }
+        if (run.temps['VAR_0x8004'] === frontier.functions?.['bufferTrainerName']) {
+          // BufferFrontierTrainerName: el nombre del rival en STR_VAR_1 (VAR_0x8005 = 0) o STR_VAR_2 (1).
+          const data = await this.tower.trainerData(this.tower.opponents[0] ?? '');
+          const name = data?.name ?? (this.tower.opponents[0] === frontier.frontierBrainTrainer ? (await this.trainerById(this.tower.opponents[0] ?? ''))?.name ?? '' : '');
+          return engine.patch(run, { strVars: { [(run.temps['VAR_0x8005'] ?? 0) === 1 ? 1 : 0]: name } });
+        }
+        if (run.temps['VAR_0x8004'] === frontier.functions?.['setBrainObject']) {
+          // SetFacilityBrainObjectEvent: el Ás es el rival (TRAINER_FRONTIER_BRAIN) y su gráfico va en VAR_OBJ_GFX_ID_0.
+          const { facility } = this.frontier.brainContext(frontier);
+          const brain = frontier.brains?.[facility];
+          if (brain && frontier.frontierBrainTrainer) {
+            this.tower.opponents = [frontier.frontierBrainTrainer];
+            this.session.player = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_0', brain.gfxNum ?? 0);
+          }
+        }
         // FRONTIER_DATA_BATTLE_OUTCOME se lee una vez (gBattleOutcome = 0).
         if (run.temps['VAR_0x8004'] === frontier.functions?.['getData'] && run.temps['VAR_0x8005'] === frontier.battleOutcomeData) this.session.lastBattleOutcome = null;
         if (out.softReset && !silent) {
@@ -792,7 +819,7 @@ export class ScriptRunner {
         const frontier = config.frontier;
         if (!frontier) return run;
         const engine = await this.engineReady();
-        const out = await this.tower.call(frontier, run.temps);
+        const out = await this.tower.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0);
         if (out.dynamicWarpHere) {
           // SetDynamicWarp(0, mapa de ahora, WARP_ID_NONE): volver aquí (al vestíbulo) al acabar.
           const player = this.session.requirePlayer();
@@ -1742,6 +1769,12 @@ export class ScriptRunner {
   /** Un entrenador por su id: los de la Colina Entrenador se hacen al vuelo; los demás, de trainers.json. */
   private async trainerById(id: string): Promise<Trainer | null> {
     const config = await this.gameConfig();
+    // El Ás de la instalación (CreateFrontierBrainPokemon).
+    if (config.frontier && id === config.frontier.frontierBrainTrainer) {
+      const { facility, symbols, streak } = this.frontier.brainContext(config.frontier);
+      const built = await this.tower.brainTrainer(config.frontier, facility, symbols, streak);
+      if (built) return built;
+    }
     // Los rivales del Frente (frontier.json), con su equipo al azar del tamaño del modo.
     if (config.frontier && this.tower.opponents.includes(id)) {
       const built = await this.tower.trainer(config.frontier, id, this.towerPartySize(config.frontier));
@@ -1773,12 +1806,20 @@ export class ScriptRunner {
     if (!frontier || !id) return null;
     void facility;
     const data = await this.tower.trainerData(id);
-    const defeat = data ? await this.tower.speech(data.speech.lose) : '';
+    // Contra el Ás, su frase de gFrontierBrainInfo (y los PB de más al ganar, IsTrainerFrontierBrain).
+    const brain = id === frontier.frontierBrainTrainer;
+    this.frontier.lastWasBrain = brain;
+    const defeat = brain ? (await this.trainerById(id))?.defeatText ?? '' : data ? await this.tower.speech(data.speech.lose) : '';
     const mode = this.session.requirePlayer().getVar(frontier.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
+    const fmt = (text: string) => (text ? formatScriptText(text, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] }) : null);
+    // Múltiples (FRONTIER_MODE_MULTIS): los dos rivales y el compañero de la consola.
+    const idB = mode === frontier.modes?.['multis'] ? this.tower.opponents[1] : undefined;
+    const dataB = idB ? await this.tower.trainerData(idB) : null;
     return {
-      kind: 'trainer_battle', trainer: id, intro: null, defeat: defeat ? formatScriptText(defeat, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] }) : null,
+      kind: 'trainer_battle', trainer: id, intro: null, defeat: fmt(defeat),
       after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true,
       ...(mode === frontier.modes?.['doubles'] ? { double: true } : {}),
+      ...(idB ? { trainerB: idB, defeatB: fmt(dataB ? await this.tower.speech(dataB.speech.lose) : ''), partner: TOWER_PARTNER, double: true } : {}),
     };
   }
 
@@ -1874,7 +1915,8 @@ export class ScriptRunner {
         messageOpen = outcome.messageOpen;
         run = outcome.run;
         // Un warp en medio del script: las VAR_TEMP_* son las del mapa nuevo (las limpió y puso su carga), no las viejas.
-        if (this.session.currentMap?.id !== mapBefore) run = { ...run, temps: { ...run.temps, ...this.session.scriptTemps, ...Object.fromEntries(Object.keys(run.temps).filter((k) => /^VAR_TEMP_/.test(k) && !(k in this.session.scriptTemps)).map((k) => [k, 0])) } };
+        // (También un warp al mismo mapa: warpsilent de la sala de compañeros de la Torre lo vuelve a cargar.)
+        if (effect.kind === 'warp' || this.session.currentMap?.id !== mapBefore) run = { ...run, temps: { ...run.temps, ...this.session.scriptTemps, ...Object.fromEntries(Object.keys(run.temps).filter((k) => /^VAR_TEMP_/.test(k) && !(k in this.session.scriptTemps)).map((k) => [k, 0])) } };
         if (outcome.suspend) {
           this.session.suspendedScript = run;
           return;
@@ -2203,8 +2245,11 @@ export class ScriptRunner {
         if (messageOpen || effect.intro) await this.presenter.closeMessage();
         await this.ensureVisible();
         // Combate con pareja: el segundo rival y el compañero (battle_partners).
-        const second = effect.trainerB ? await this.repository.getTrainer(TrainerId(effect.trainerB)).catch(() => null) : null;
-        const partner = effect.partner ? await this.repository.getBattlePartner?.(TrainerId(effect.partner)).catch(() => null) ?? null : null;
+        const second = effect.trainerB ? await this.trainerById(effect.trainerB) : null;
+        // El compañero de los múltiples de la Torre (FillPartnerParty) o uno de battle_partners.
+        const partner = effect.partner === TOWER_PARTNER && config.frontier
+          ? await this.tower.partnerTrainer(config.frontier)
+          : effect.partner ? await this.repository.getBattlePartner?.(TrainerId(effect.partner)).catch(() => null) ?? null : null;
         if (effect.partner && !partner) {
           this.events.publish({ type: 'script.unsupported', op: 'multi_2_vs_2', detail: `${effect.partner} no está en battle_partners.json` });
           return same;
@@ -2491,6 +2536,30 @@ export class ScriptRunner {
           await Promise.all(pendingMoves);
           await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
           return { run, pendingMoves: [], messageOpen: true };
+        }
+        const frontierConfig = (await this.gameConfig()).frontier;
+        if (effect.action === 'tower.call' && frontierConfig && run.temps['VAR_0x8004'] === frontierConfig.towerFunctions?.['partnerMsg']) {
+          // ShowPartnerCandidateMessage (ShowFieldMessage): el texto del candidato en el cuadro, que queda abierto (el
+          // script espera con waitmessage / waitbuttonpress o pregunta).
+          const msg = run.triggeredBy !== null ? await this.tower.partnerMessage(frontierConfig, run.temps['VAR_0x8005'] ?? 0, run.triggeredBy) : null;
+          if (!msg || opts.silent) return same;
+          const engine = await this.engineReady();
+          const strVars = [...run.strVars];
+          const ids = frontierConfig.partnerMsgIds ?? {};
+          const mon = run.temps['VAR_0x8005'] === ids['mon1'] || run.temps['VAR_0x8005'] === ids['mon2Ask'];
+          for (const [i, v] of Object.entries(msg.strVars)) strVars[Number(i)] = v;
+          if (mon) {
+            const move = await this.repository.getMove(String(msg.strVars[0] ?? '') as MoveId).catch(() => null);
+            strVars[0] = move?.name ?? '';
+            strVars[1] = this.speciesName(String(msg.strVars[1] ?? ''));
+          }
+          const patched = engine.patch(run, { strVars });
+          const raw = (await this.load()).labels[msg.label];
+          const player = this.session.requirePlayer();
+          const pages = formatScriptText(raw?.kind === 'text' ? raw.text : '', { playerName: player.data.name, rivalName: '', strVars });
+          await Promise.all(pendingMoves);
+          await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
+          return { run: patched, pendingMoves: [], messageOpen: true };
         }
         if (effect.action === 'frontier.facility_battle') {
           const battle = await this.frontierBattle(effect.arg ?? 0);
@@ -3967,8 +4036,13 @@ export class ScriptRunner {
     this.session.lastWarpFrom = from;
     const map = await this.repository.getMap(id);
     let player = this.session.requirePlayer();
-    if (x !== null && y !== null) player = player.moveTo(map.id, TilePosition.of(x, y), player.facing);
-    else player = this.overworld.arriveAtWarp(player.moveTo(map.id, player.position, player.facing), map, warpId ?? 0);
+    if (x !== null && y !== null) {
+      // FieldCB_DefaultWarpExit: al caer sobre una puerta, también se sale una casilla hacia abajo (Task_ExitDoor).
+      const at = TilePosition.of(x, y);
+      const front = at.step('down');
+      const door = map.contains(at) && map.tileAt(at).behavior === 'door' && map.contains(front) && map.tileAt(front).collision === Collision.Passable;
+      player = door ? player.moveTo(map.id, front, 'down') : player.moveTo(map.id, at, player.facing);
+    } else player = this.overworld.arriveAtWarp(player.moveTo(map.id, player.position, player.facing), map, warpId ?? 0);
     this.session.player = player;
     const sounds = teleport ? this.config?.field.teleportWarp : undefined;
     if (teleport) this.session.keepObjectsFor = map.id;
@@ -3977,6 +4051,9 @@ export class ScriptRunner {
     const effective = await this.prepareMap(map);
     if (sounds) this.audio.playSound(sounds.exitSound);
     await this.presenter.showMap(effective, this.session.requirePlayer());
+    // El jugador se vuelve a crear al llegar (InitPlayerAvatar): visible aunque un script lo ocultara antes del warp
+    // (set_invisible al entrar en el ascensor de la Torre).
+    await this.presenter.moveObject('player', [{ kind: 'visibility', visible: true }]);
     // ON_WARP_INTO_MAP_TABLE del mapa nuevo antes de verlo (p. ej. girar al jugador hacia el profesor).
     // El mapa ya está dibujado (aún en negro), así que los giros y movimientos se le pasan a la escena.
     const scripts = (await this.load()).mapScripts[map.id];

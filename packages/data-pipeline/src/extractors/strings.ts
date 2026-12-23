@@ -82,6 +82,12 @@ export const stringsExtractor: Extractor = {
         }
       });
     }
+    // PrintHyphens (frontier_util.c): la línea de 36 guiones de las ventanas de resultados del Frente.
+    {
+      const fu = ctx.source.read('src/frontier_util.c');
+      const n = Number(/static void PrintHyphens[\s\S]*?u8 text\[(\d+)\]/.exec(fu)?.[1] ?? 37) - 1;
+      strings['frontier.results_hyphens'] = '-'.repeat(n);
+    }
     // Los créditos (src/data/credits.h): cada sCreditsText_* como "credits.sCreditsText_*".
     for (const m of ctx.source.read('src/data/credits.h').matchAll(/static const u8 (sCreditsText_\w+)\[\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\);/g)) {
       strings[`credits.${m[1] ?? ''}`] = (m[2] ?? '').replace(/\\n/g, '\n');

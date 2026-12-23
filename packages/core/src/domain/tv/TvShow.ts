@@ -153,6 +153,38 @@ const bravoTrainerShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext
   return pages.filter((p) => p.label);
 };
 
+/**
+ * El programa de la Torre (DoTVShowBravoTrainerBattleTower): la entrada; si llegó al final del desafío, el nivel y los
+ * combates, y ganó o perdió el último; si no, contra quién perdió; lo satisfecho que quedó, su palabra y la despedida.
+ */
+const bravoTowerShow = (show: TvShow, _player: PlayerState, ctx: TvShowContext): TvShowPage[] => {
+  const group = ctx.groups['sTVBravoTrainerBattleTowerTextGroup'] ?? [];
+  const d = show.data;
+  const player = String(d['playerName'] ?? '');
+  const opponent = String(d['opponentName'] ?? '');
+  const species = ctx.speciesName(String(d['species'] ?? ''));
+  const defeated = ctx.speciesName(String(d['defeatedSpecies'] ?? ''));
+  const fights = Number(d['numFights'] ?? 0);
+  const satisfied = Number(d['response'] ?? 0) === 0;
+  const word = ctx.word?.(showWords(show)[0] ?? EMPTY_WORD) ?? '';
+  const pages: TvShowPage[] = [];
+  const page = (i: number, vars: string[]): void => void pages.push({ label: group[i] ?? '', strVars: vars });
+  // BRAVOTOWER_STATE_*: 0 entrada, 1 récord, 2 perdió, 3 ganó, 4 perdió el último, 5/6 satisfecho o no, 11 respuesta,
+  // 12/13 su palabra, 14 despedida.
+  page(0, [player, species, '']);
+  if (fights >= 7) {
+    page(1, [String(d['levelText'] ?? ''), String(fights), '']);
+    page(Number(d['won'] ?? 0) === 1 ? 3 : 4, [opponent, defeated, '']);
+  } else {
+    page(2, [opponent, String(fights + 1), '']);
+  }
+  page(satisfied ? 5 : 6, [opponent, '', '']);
+  page(11, [word, '', '']);
+  page(satisfied ? 12 : 13, [word, player, opponent]);
+  page(14, [player, species, '']);
+  return pages.filter((p) => p.label);
+};
+
 /** Huecos que caben en la tele (TV_SHOWS_COUNT - 1: el último es el de mezcla de registros). */
 export const TV_SHOW_SLOTS = 24;
 
@@ -204,6 +236,7 @@ export const TV_SHOW_SCRIPTS: Record<string, (show: TvShow, player: PlayerState,
   pkmn_fan_club_opinions: fanClubOpinionsShow,
   lilycove_contest_lady: contestLadyShow,
   bravo_trainer_pokemon_profile: bravoTrainerShow,
+  bravo_trainer_battle_tower_profile: bravoTowerShow,
   mass_outbreak: massOutbreakShow,
 };
 

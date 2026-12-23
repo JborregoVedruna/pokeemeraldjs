@@ -97,6 +97,12 @@ export const charactersExtractor: Extractor = {
       const frontier = JSON.parse(readFileSync(frontierFile, 'utf8')) as { rosters: Record<string, { trainers: { graphicsId?: string }[] }> };
       for (const roster of Object.values(frontier.rosters)) for (const t of roster.trainers) if (t.graphicsId) wanted.add(t.graphicsId);
     }
+    // Los Ases del Frente (gFrontierBrainInfo.objEventGfx): salen con SET_BRAIN_OBJECT en VAR_OBJ_GFX_ID_0.
+    const configFile = join(ctx.dataDir, 'game_config.json');
+    if (existsSync(configFile)) {
+      const config = JSON.parse(readFileSync(configFile, 'utf8')) as { frontier?: { brains?: { gfx?: string }[] } };
+      for (const b of config.frontier?.brains ?? []) if (b.gfx) wanted.add(b.gfx);
+    }
     const scriptsFile = join(ctx.dataDir, 'scripts.json');
     if (existsSync(scriptsFile)) {
       const constants = (JSON.parse(readFileSync(scriptsFile, 'utf8')) as { constants: Record<string, number> }).constants;

@@ -1,5 +1,11 @@
 {
   "sprites": {
+    "anabel": {
+      "sheet": "characters/anabel.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "aqua_member_f": {
       "sheet": "characters/aqua_member_f.png",
       "frameWidth": 16,
@@ -246,6 +252,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "greta": {
+      "sheet": "characters/greta.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "groudon_asleep": {
       "sheet": "characters/groudon_asleep.png",
       "frameWidth": 32,
@@ -350,6 +362,12 @@
     },
     "liza": {
       "sheet": "characters/liza.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "lucy": {
+      "sheet": "characters/lucy.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -478,6 +496,12 @@
       "sheet": "characters/ninja_boy.png",
       "frameWidth": 16,
       "frameHeight": 16,
+      "shadow": "m"
+    },
+    "noland": {
+      "sheet": "characters/noland.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
       "shadow": "m"
     },
     "norman": {
@@ -672,6 +696,12 @@
       "frameHeight": 16,
       "shadow": "m"
     },
+    "spenser": {
+      "sheet": "characters/spenser.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "ss_tidal": {
       "sheet": "characters/ss_tidal.png",
       "frameWidth": 96,
@@ -736,6 +766,12 @@
       "sheet": "characters/tuber_m_swimming.png",
       "frameWidth": 16,
       "frameHeight": 16,
+      "shadow": "m"
+    },
+    "tucker": {
+      "sheet": "characters/tucker.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
       "shadow": "m"
     },
     "twin": {

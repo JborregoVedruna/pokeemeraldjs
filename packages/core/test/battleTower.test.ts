@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BattleTowerService, EMPTY_FRONTIER, fixedIvFor, frontierEnemyLevel, GameSession, pickFrontierMons, randomScaledTrainer,
+  BattleTowerService, brainSymbol, EMPTY_FRONTIER, fixedIvFor, resultsLines, tvShowPages, frontierEnemyLevel, GameSession, pickFrontierMons, randomScaledTrainer,
   type FrontierData, type FrontierMonData, type GameConfig, type IDataRepositoryPort,
 } from '../src';
 import { makePlayer, makePokemon } from './helpers';
@@ -129,5 +129,78 @@ describe('Torre Batalla: CallBattleTowerFunc', () => {
     expect(session.requirePlayer().data.frontier?.challengeStatus).toBe(2);
     expect(session.requirePlayer().data.frontier?.challengePaused).toBe(true);
     expect((await call(tower, 12)).temps?.['VAR_RESULT']).toBe(6);
+  });
+});
+
+describe('Torre Batalla: múltiples, Ás, resultados y el programa de la tele', () => {
+  const multiConfig: FrontierConfig = {
+    ...config,
+    towerFunctions: { ...config.towerFunctions, loadPartners: 10, partnerMsg: 11, setPartnerGfx: 14 },
+    partnerMsgIds: { intro: 0, mon1: 1, mon2Ask: 2, accept: 3, reject: 4 },
+    partnerTexts: { FACILITY_CLASS_A: ['A0', 'A1', 'A2', 'A3', 'A4'] },
+    brains: [{ trainerId: 'TRAINER_ANABEL', gfx: 'anabel', gfxNum: 70, female: true, battledBit: [1, 2], streakAppearances: [35, 70, 35, 1], lost: ['lost0', 'lost1'], won: [] }],
+  };
+  const classed: FrontierData = {
+    ...DATA,
+    rosters: { frontier: { ...DATA.rosters['frontier']!, trainers: DATA.rosters['frontier']!.trainers.map((t, i) => ({ ...t, facilityClass: i % 10 === 0 ? 'FACILITY_CLASS_A' : `FACILITY_CLASS_${i % 10}` })) } },
+    brainMons: [[
+      [{ speciesId: 'alakazam', fixedIv: 24, nature: 'modest', evs: {}, moves: ['psychic'] }],
+      [{ speciesId: 'raikou', fixedIv: 31, nature: 'modest', evs: {}, moves: ['thunderbolt'] }],
+    ]],
+  };
+  const multiSetup = () => {
+    const session = new GameSession();
+    session.player = makePlayer({ x: 1, y: 1 }, 'down', [makePokemon('squirtle', 100)]).setVar('VAR_FRONTIER_BATTLE_MODE', 2);
+    let n = 0;
+    const repoB = { getFrontier: async () => classed, getTrainer: async () => ({ id: 'TRAINER_ANABEL', name: 'ANABEL', trainerClass: 'SALON MAIDEN', party: [] }), getStrings: async () => ({ lost0: 'Okay, I understand…' }) } as unknown as IDataRepositoryPort;
+    return { session, tower: new BattleTowerService(session, repoB, { nextInt: (m: number) => n++ % m } as never) };
+  };
+
+  it('seis candidatos de clases distintas con dos Pokémon; al aceptar uno, catorce rivales sin él', async () => {
+    const { session, tower } = multiSetup();
+    await tower.call(multiConfig, { VAR_0x8004: 10 });
+    const candidates = session.requirePlayer().data.frontier?.extra?.['towerCandidates'] as { id: string; mons: string[] }[];
+    expect(candidates).toHaveLength(6);
+    const classes = candidates.map((c) => classed.rosters['frontier']!.trainers.find((t) => t.id === c.id)?.facilityClass);
+    expect(new Set(classes).size).toBe(6);
+    expect(session.requirePlayer().getVar('VAR_OBJ_GFX_ID_0')).toBeGreaterThan(0);
+    const a = candidates.findIndex((c) => classed.rosters['frontier']!.trainers.find((t) => t.id === c.id)?.facilityClass === 'FACILITY_CLASS_A');
+    if (a >= 0) {
+      expect((await tower.partnerMessage(multiConfig, 0, a + 2))?.label).toBe('A0');
+      await tower.partnerMessage(multiConfig, 3, a + 2);
+      const ids = session.requirePlayer().data.frontier?.trainerIds ?? [];
+      expect(ids).toHaveLength(14);
+      expect(ids).not.toContain(candidates[a]?.id);
+      expect((await tower.partnerTrainer(multiConfig))?.party).toHaveLength(candidates[a]?.mons.length ?? 0);
+    }
+  });
+
+  it('el Ás saca el equipo de su símbolo con sus IV fijos y su frase al perder', async () => {
+    const { tower } = multiSetup();
+    const silver = await tower.brainTrainer(multiConfig, 0, 0, 34);
+    expect(silver?.party.map((m) => m.speciesId)).toEqual(['alakazam']);
+    expect(silver?.party[0]?.ivs?.hp).toBe(24);
+    expect(silver?.defeatText).toBe('Okay, I understand…');
+    expect((await tower.brainTrainer(multiConfig, 0, 1, 69))?.party[0]?.speciesId).toBe('raikou');
+    // Con los dos símbolos, en la racha de plata vuelve el equipo de plata.
+    expect(brainSymbol(multiConfig, 0, 34, 2)).toBe(0);
+    expect(brainSymbol(multiConfig, 0, 69, 2)).toBe(1);
+  });
+
+  it('la ventana de resultados de la Torre: título, niveles, racha (actual o anterior) y récord', () => {
+    const state = { ...EMPTY_FRONTIER, streaks: { 'tower:0:0': 12 }, records: { 'tower:0:0': 20 }, extra: { 'active:tower:0:0': true } };
+    const lines = resultsLines(config, state, 0, 0);
+    expect(lines[0]?.key).toBe('gText_SingleBattleRoomResults');
+    expect(lines.find((l) => l.key === 'gText_Current')?.y).toBe(49);
+    expect(lines.filter((l) => l.key === 'gText_WinStreak').map((l) => l.vars?.['STR_VAR_1'])).toEqual(['  12', '  20', '   0', '   0']);
+    expect(lines.some((l) => l.key === 'gText_Prev' && l.y === 97)).toBe(true);
+  });
+
+  it('el programa de la Torre: con siete o más combates, el récord y si ganó el último', () => {
+    const show = { kind: 'bravo_trainer_battle_tower_profile', active: true, data: { playerName: 'LEO', opponentName: 'ANABEL', species: 'swampert', defeatedSpecies: 'alakazam', numFights: 35, won: 1, levelText: 'OPEN LEVEL', response: 0, words: '5' } };
+    const group = Array.from({ length: 15 }, (_, i) => `T${i}`);
+    const pages = tvShowPages(show, makePlayer({ x: 0, y: 0 }, 'down', []), { groups: { sTVBravoTrainerBattleTowerTextGroup: group }, speciesName: (s) => s.toUpperCase(), word: () => 'COOL' });
+    expect(pages.map((p) => p.label)).toEqual(['T0', 'T1', 'T3', 'T5', 'T11', 'T12', 'T14']);
+    expect(pages[1]?.strVars).toEqual(['OPEN LEVEL', '35', '']);
   });
 });

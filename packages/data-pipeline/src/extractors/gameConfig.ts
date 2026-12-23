@@ -174,6 +174,7 @@ export const gameConfigExtractor: Extractor = {
         for (const m of (f[2] ?? '').matchAll(/\[FRONTIER_MODE_(\w+)\]\s*=\s*\{([^}]*)\}/g)) out[modes[camel(m[1] ?? '')] ?? 0] = (m[2] ?? '').split(',').map((x) => Number(x.trim()));
         return out;
       });
+      const gfxIds = objectEventGfxIds(source.read('include/constants/event_objects.h'));
       const brainsBody = /gFrontierBrainInfo\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};/.exec(code)?.[1] ?? '';
       const brains = [...brainsBody.matchAll(/\[FRONTIER_FACILITY_\w+\]\s*=\s*\{([\s\S]*?)\n    \}/g)].map((m, f) => {
         const b = m[1] ?? '';
@@ -181,6 +182,8 @@ export const gameConfigExtractor: Extractor = {
         return {
           trainerId: /\.trainerId\s*=\s*(TRAINER_\w+)/.exec(b)?.[1] ?? '',
           gfx: (/\.objEventGfx\s*=\s*OBJ_EVENT_GFX_(\w+)/.exec(b)?.[1] ?? '').toLowerCase(),
+          // El número de su gráfico (SetFrontierBrainObjEventGfx pone VAR_OBJ_GFX_ID_0).
+          gfxNum: Math.max(0, gfxIds.indexOf(`OBJ_EVENT_GFX_${/\.objEventGfx\s*=\s*OBJ_EVENT_GFX_(\w+)/.exec(b)?.[1] ?? ''}`)),
           female: /\.isFemale\s*=\s*TRUE/.test(b),
           battledBit: nums('battledBit'),
           streakAppearances: nums('streakAppearances'),
@@ -228,6 +231,10 @@ export const gameConfigExtractor: Extractor = {
         multiPartnerFlag: 'FLAG_CHOSEN_MULTI_BATTLE_NPC_PARTNER',
         reporter: { var: 'VAR_BRAVO_TRAINER_BATTLE_TOWER_ON', localId: 'LOCALID_TOWER_LOBBY_REPORTER', flag: 'FLAG_HIDE_BATTLE_TOWER_REPORTER', cancelFlag: 'FLAG_CANCEL_BATTLE_ROOM_CHALLENGE' },
         facilityIds: Object.fromEntries([...bf.matchAll(/#define\s+FACILITY_BATTLE_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        // ShowPartnerCandidateMessage: los cinco textos (presentación, dos Pokémon, aceptar, rechazar) de cada clase.
+        partnerTexts: Object.fromEntries([...(/sPartnerTrainerTextTables\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/battle_tower.c'))?.[1] ?? '').matchAll(/\{\s*(FACILITY_CLASS_\w+)\s*,\s*sPartnerTexts(\w+)\s*\}/g)]
+          .map((m) => [m[1] ?? '', ['Intro', 'Mon1', 'Mon2Ask', 'Accept', 'Reject'].map((s) => `BattleFrontier_BattleTowerMultiPartnerRoom_Text_${m[2] ?? ''}${s}`)])),
+        partnerMsgIds: Object.fromEntries([...source.read('include/constants/battle_tower.h').matchAll(/#define\s+PARTNER_MSGID_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
         towerData: Object.fromEntries([...source.read('include/constants/battle_tower.h').matchAll(/#define\s+TOWER_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
       };
     };
@@ -424,6 +431,7 @@ export const gameConfigExtractor: Extractor = {
           interview: Number(/#define\s+EASY_CHAT_TYPE_INTERVIEW\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 5),
           fanClub: Number(/#define\s+EASY_CHAT_TYPE_FAN_CLUB\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 7),
           contest: Number(/#define\s+EASY_CHAT_TYPE_CONTEST_INTERVIEW\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 11),
+          tower: Number(/#define\s+EASY_CHAT_TYPE_BATTLE_TOWER_INTERVIEW\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 12),
         },
         playersHouse: { male: 'LittlerootTown_BrendansHouse_1F', female: 'LittlerootTown_MaysHouse_1F' },
         latiFlag: 'FLAG_SYS_TV_LATIAS_LATIOS',

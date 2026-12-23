@@ -50,6 +50,8 @@ const constant = (prefix: string, text: string): string =>
  * También exporta heal_locations.json (dónde se reaparece tras perder).
  * Va antes que species/moves: declara las especies y movimientos de los equipos.
  */
+const stripCComments = (text: string): string => text.replace(/\r/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
 export const trainersExtractor: Extractor = {
   name: 'trainers',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -73,6 +75,9 @@ export const trainersExtractor: Extractor = {
       const ids = (m[1] ?? '').split(',').map((a) => a.trim()).filter((a) => a.startsWith('TRAINER_'));
       if (ids[0] && wanted.has(ids[0])) for (const id of ids) wanted.add(id);
     }
+
+    // Los Ases del Frente (gFrontierBrainInfo): su ficha (nombre, clase, retrato, música); su equipo va en frontier.json.
+    for (const m of ctx.source.read('src/frontier_util.c').matchAll(/\.trainerId\s*=\s*(TRAINER_\w+)/g)) if (m[1]) wanted.add(m[1]);
 
     // 2) Clases: nombre visible y dinero base (gTrainerClasses en battle_main.c).
     const classes = new Map<string, { name: string; money: number }>();
@@ -381,6 +386,8 @@ const frontierData = (
       return {
         id: t.key,
         index,
+        // FACILITY_CLASS_*: la de los textos de compañero de la Torre (sPartnerTrainerTextTables).
+        facilityClass: t.facilityClass,
         trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
         name: t.name,
         gender: info?.female ? 'female' : 'male',
@@ -394,7 +401,26 @@ const frontierData = (
     });
     out[name] = { trainers, mons };
   }
-  return { rosters: out };
+  // sFrontierBrainsMons (frontier_util.c): por instalación, los tres Pokémon del Ás con el símbolo de plata y con el de
+  // oro, con sus IV fijos, EV (PS, Ataque, Defensa, Velocidad, At. Esp., Def. Esp.), naturaleza, objeto y movimientos.
+  const code = stripCComments(ctx.source.read('src/frontier_util.c'));
+  const body = /sFrontierBrainsMons\[\]\[2\]\[FRONTIER_PARTY_SIZE\]\s*=\s*\{([\s\S]*?)\n\};/.exec(code)?.[1] ?? '';
+  const brainMons = [...body.matchAll(/\[FRONTIER_FACILITY_\w+\]\s*=\s*\{([\s\S]*?)\n    \}/g)].map((f) => {
+    const mons = [...(f[1] ?? '').matchAll(/\.species\s*=\s*(SPECIES_\w+)[\s\S]*?\.heldItem\s*=\s*(ITEM_\w+)[\s\S]*?\.fixedIV\s*=\s*(\w+)[\s\S]*?\.nature\s*=\s*(NATURE_\w+)[\s\S]*?\.evs\s*=\s*\{([^}]*)\}[\s\S]*?\.moves\s*=\s*\{([^}]*)\}/g)].map((m) => {
+      const [hp = 0, attack = 0, defense = 0, speed = 0, spAttack = 0, spDefense = 0] = (m[5] ?? '').split(',').map((x) => Number(x.trim()));
+      const iv = m[3] === 'MAX_PER_STAT_IVS' ? 31 : Number(m[3]);
+      return {
+        speciesId: lower(m[1] ?? '', 'SPECIES_'),
+        ...(m[2] !== 'ITEM_NONE' ? { heldItemId: lower(m[2] ?? '', 'ITEM_') } : {}),
+        fixedIv: iv,
+        nature: lower(m[4] ?? '', 'NATURE_'),
+        evs: { hp, attack, defense, speed, spAttack, spDefense },
+        moves: [...(m[6] ?? '').matchAll(/MOVE_\w+/g)].map((x) => lower(x[0], 'MOVE_')).filter((x) => x !== 'none'),
+      };
+    });
+    return [mons.slice(0, 3), mons.slice(3, 6)];
+  });
+  return { rosters: out, brainMons };
 };
 
 // ------------------------------------------------------------ trainers.party

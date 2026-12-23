@@ -277,7 +277,7 @@ export class TvService {
    */
   private async interviewBefore(player: PlayerState, config: GameConfig, temps: Readonly<Record<string, number>>): Promise<TvOutcome> {
     const kind = config.tv.showKinds?.[String(temps['VAR_0x8005'] ?? 0)] ?? '';
-    const words: Record<string, number> = { fan_club_letter: 6, recent_happenings: 6, pkmn_fan_club_opinions: 2, fan_club_special: 1, bravo_trainer_pokemon_profile: 2 };
+    const words: Record<string, number> = { fan_club_letter: 6, recent_happenings: 6, pkmn_fan_club_opinions: 2, fan_club_special: 1, bravo_trainer_pokemon_profile: 2, bravo_trainer_battle_tower_profile: 1 };
     if (!kind || words[kind] === undefined) return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
     if (this.shows(player).some((s) => s.kind === kind && s.active)) return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: false };
     this.session.player = player.with({ tv: { ...player.data.tv, shows: this.shows(player).filter((s) => s.kind !== kind) } });
@@ -306,6 +306,22 @@ export class TvService {
       const c = this.session.contestInterview;
       if (!c) return;
       Object.assign(data, { species: c.species, nickname: c.nickname, category: c.category, rank: c.rank, move: c.move ?? '', place: c.place });
+    }
+    if (kind === 'bravo_trainer_battle_tower_profile') {
+      // InterviewAfter_BravoTrainerBattleTowerProfile: el rival, las especies del combate, la racha en individuales,
+      // si ganó el reto, el nivel y la respuesta (VAR_0x8004: 0 satisfecho).
+      const f = player.data.frontier;
+      const interview = (f?.extra?.['towerInterview'] ?? {}) as Record<string, string | number>;
+      const lvl = Number(interview['lvlMode'] ?? f?.lvlMode ?? 0);
+      Object.assign(data, {
+        opponentName: String(interview['opponentName'] ?? ''),
+        species: String(interview['playerSpecies'] ?? ''),
+        defeatedSpecies: String(interview['opponentSpecies'] ?? ''),
+        numFights: Number(f?.streaks[`tower:0:${lvl}`] ?? 0),
+        won: Number(interview['outcome'] ?? 0) === 1 ? 1 : 0,
+        levelText: text(lvl === 0 ? 'gText_Lv50' : 'gText_OpenLevel'),
+        response: temps['VAR_0x8004'] ?? 0,
+      });
     }
     if (kind === 'pkmn_fan_club_opinions') {
       data['nickname'] = lead?.nickname ?? '';

@@ -1079,6 +1079,39 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_ANABEL",
+    "trainerClass": "SALON MAIDEN",
+    "name": "ANABEL",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "beldum",
+        "level": 5,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/salon_maiden_anabel.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_ANDREA",
     "trainerClass": "LASS",
     "name": "ANDREA",
@@ -3319,6 +3352,39 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_intense",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_BRANDON",
+    "trainerClass": "PYRAMID KING",
+    "name": "BRANDON",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "beldum",
+        "level": 5,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/pyramid_king_brandon.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -14251,6 +14317,39 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_GRETA",
+    "trainerClass": "ARENA TYCOON",
+    "name": "GRETA",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "beldum",
+        "level": 5,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/arena_tycoon_greta.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_1",
     "trainerClass": "TEAM AQUA",
     "name": "GRUNT",
@@ -25078,6 +25177,39 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_LUCY",
+    "trainerClass": "PIKE QUEEN",
+    "name": "LUCY",
+    "gender": "female",
+    "party": [
+      {
+        "speciesId": "beldum",
+        "level": 5,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/pike_queen_lucy.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_LUIS",
     "trainerClass": "SWIMMER♂",
     "name": "LUIS",
@@ -28950,6 +29082,39 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_NOLAND",
+    "trainerClass": "FACTORY HEAD",
+    "name": "NOLAND",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "beldum",
+        "level": 5,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/factory_head_noland.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
     "battleMusic": "mus_vs_trainer"
   },
   {
@@ -33901,6 +34066,39 @@
     "battleMusic": "mus_vs_trainer"
   },
   {
+    "id": "TRAINER_SPENSER",
+    "trainerClass": "PALACE MAVEN",
+    "name": "SPENSER",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "beldum",
+        "level": 5,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/palace_maven_spenser.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
     "id": "TRAINER_STAN",
     "trainerClass": "SWIMMER♂",
     "name": "STAN",
@@ -36730,6 +36928,39 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_hiker",
+    "battleMusic": "mus_vs_trainer"
+  },
+  {
+    "id": "TRAINER_TUCKER",
+    "trainerClass": "DOME ACE",
+    "name": "TUCKER",
+    "gender": "male",
+    "party": [
+      {
+        "speciesId": "beldum",
+        "level": 5,
+        "ivs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "spAttack": 0,
+          "spDefense": 0,
+          "speed": 0
+        }
+      }
+    ],
+    "items": [],
+    "aiFlags": [
+      "check_bad_move",
+      "try_to_faint",
+      "check_viability"
+    ],
+    "doubleBattle": false,
+    "baseReward": 5,
+    "sprite": "trainers/dome_ace_tucker.png",
+    "introText": null,
+    "defeatText": null,
+    "encounterMusic": "mus_encounter_male",
     "battleMusic": "mus_vs_trainer"
   },
   {

@@ -206,6 +206,13 @@ export class FrontierService {
     }
   }
 
+  /** La instalación, sus símbolos y la racha de ahora (para el equipo del Ás). */
+  brainContext(config: FrontierConfig): { readonly facility: number; readonly symbols: number; readonly streak: number } {
+    const facility = this.facility(config);
+    const player = this.session.requirePlayer();
+    return { facility, symbols: symbolCount(config, facility, (f) => player.hasFlag(f)), streak: currentStreak(this.state(), config, facility, this.mode(config)) };
+  }
+
   /** LoadPlayerParty: el equipo entero de antes del reto vuelve (lo que cambió en los elegidos se pierde). */
   restoreParty(): void {
     const state = this.state();

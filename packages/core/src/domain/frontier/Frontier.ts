@@ -79,6 +79,21 @@ export const brainStatus = (config: FrontierConfig, facility: number, mode: numb
 };
 
 /**
+ * GetFronterBrainSymbol: el equipo del Ás (0 plata, 1 oro): el de los símbolos que tenga y, con los dos, el de plata
+ * en su racha de plata y el de oro en la de oro y cada tantas después.
+ */
+export const brainSymbol = (config: FrontierConfig, facility: number, streak: number, symbols: number): number => {
+  const brain = config.brains?.[facility];
+  if (symbols < 2 || !brain) return Math.min(1, symbols);
+  const [silver = 0, gold = 0, every = 1, modifier = 0] = brain.streakAppearances;
+  const s = streak + modifier;
+  if (s === silver) return 0;
+  if (s === gold) return 1;
+  if (s > gold && every > 0 && (s - gold) % every === 0) return 1;
+  return 2;
+};
+
+/**
  * GiveBattlePoints: los PB del desafío (la racha entre los combates por desafío, o las salas del Pike; el Domo cuenta
  * torneos), +10 si era el Ás; hasta el máximo.
  */
@@ -143,6 +158,7 @@ export interface FrontierMonData {
 export interface FrontierTrainerData {
   readonly id: string;
   readonly index: number;
+  readonly facilityClass?: string;
   readonly trainerClass: string;
   readonly name: string;
   readonly gender: 'male' | 'female';
@@ -159,8 +175,20 @@ export interface FrontierRosterData {
   readonly mons: Readonly<Record<string, FrontierMonData>>;
 }
 
+/** Un Pokémon de un Ás (sFrontierBrainsMons). */
+export interface FrontierBrainMonData {
+  readonly speciesId: string;
+  readonly heldItemId?: string;
+  readonly fixedIv: number;
+  readonly nature: string;
+  readonly evs: Readonly<Record<string, number>>;
+  readonly moves: readonly string[];
+}
+
 export interface FrontierData {
   readonly rosters: Readonly<Record<string, FrontierRosterData>>;
+  /** Por instalación, [plata, oro]: los tres Pokémon del Ás. */
+  readonly brainMons?: readonly (readonly (readonly FrontierBrainMonData[])[])[];
 }
 
 /**

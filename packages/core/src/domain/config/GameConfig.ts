@@ -464,6 +464,7 @@ export interface GameConfig {
     readonly brains?: readonly {
       readonly trainerId: string;
       readonly gfx: string;
+      readonly gfxNum?: number;
       readonly female: boolean;
       readonly battledBit: readonly number[];
       readonly streakAppearances: readonly number[];
@@ -487,6 +488,9 @@ export interface GameConfig {
     readonly reporter?: { readonly var: string; readonly localId: string; readonly flag: string; readonly cancelFlag: string };
     /** FACILITY_BATTLE_*: el argumento de dofacilitytrainerbattle. */
     readonly facilityIds?: Readonly<Record<string, number>>;
+    /** sPartnerTrainerTextTables: por clase de instalación, las etiquetas de sus cinco textos de candidato. */
+    readonly partnerTexts?: Readonly<Record<string, readonly string[]>>;
+    readonly partnerMsgIds?: Readonly<Record<string, number>>;
   };
   /** Pokémon errantes (roamer.c). */
   readonly roamers?: import('../world/Roamer').RoamersConfig;
@@ -543,7 +547,7 @@ export interface GameConfig {
     /** TVSHOW_* por número (lo que llega en VAR_0x8005 a InterviewBefore / InterviewAfter). */
     readonly showKinds?: Readonly<Record<string, string>>;
     /** Pantallas de frases que escriben en la entrevista: EASY_CHAT_TYPE_INTERVIEW (4 palabras) y _FAN_CLUB (una). */
-    readonly interviewEasyChat?: { readonly interview: number; readonly fanClub: number; readonly contest?: number };
+    readonly interviewEasyChat?: { readonly interview: number; readonly fanClub: number; readonly contest?: number; readonly tower?: number };
     readonly playersHouse: GenderedText;
     readonly latiFlag: string;
     readonly movieFlag: string;

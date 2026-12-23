@@ -114,9 +114,9 @@ export class EasyChatFlow {
     // fans, de palabra en palabra (VAR_0x8006 dice cuál).
     const tvTypes = config.tv.interviewEasyChat;
     const draft = this.session.interviewDraft;
-    const tvInterview = !!tvTypes && !!draft && (type === tvTypes.interview || type === tvTypes.fanClub || type === tvTypes.contest);
+    const tvInterview = !!tvTypes && !!draft && (type === tvTypes.interview || type === tvTypes.fanClub || type === tvTypes.contest || type === tvTypes.tower);
     // Una palabra cada vez (VAR_0x8006 dice cuál): el club de fans y la entrevista del concurso.
-    const oneWord = type === tvTypes?.fanClub || type === tvTypes?.contest;
+    const oneWord = type === tvTypes?.fanClub || type === tvTypes?.contest || type === tvTypes?.tower;
     const known = type === types.profile || type === types.trendyPhrase || type === types.questionnaire || bard || interview || tvInterview;
     if (!screen || !known) return { temps: { VAR_RESULT: 0 }, strVars: {}, messageOpen: false };
     let player = this.session.requirePlayer();

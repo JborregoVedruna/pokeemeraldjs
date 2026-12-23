@@ -2,8 +2,8 @@ import type { GameConfig } from '../../domain/config/GameConfig';
 import type { EasyChatData } from '../../domain/easychat/EasyChat';
 import { wordText } from '../../domain/easychat/EasyChat';
 import {
-  EMPTY_FRONTIER, fixedIvFor, frontierEnemyLevel, pickFrontierMons, randomScaledTrainer, streakKey,
-  type FrontierData, type FrontierState, type FrontierTrainerData,
+  brainSymbol, EMPTY_FRONTIER, fixedIvFor, frontierEnemyLevel, pickFrontierMons, randomScaledTrainer, streakKey,
+  type FrontierData, type FrontierMonData, type FrontierState, type FrontierTrainerData,
 } from '../../domain/frontier/Frontier';
 import type { Nature } from '../../domain/pokemon/Nature';
 import type { MoveId } from '../../domain/pokemon/Move';
@@ -15,6 +15,15 @@ import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 
 type FrontierConfig = NonNullable<GameConfig['frontier']>;
+
+/** El compañero de los múltiples: el candidato y sus dos Pokémon (trainerIds[17], [18] y [19] del original). */
+export interface TowerPartner {
+  readonly id: string;
+  readonly mons: readonly string[];
+}
+
+/** Marca del compañero de la Torre en un combate (`partner` del efecto trainer_battle). */
+export const TOWER_PARTNER = 'tower:partner';
 
 /** La IA de los combates de instalación (AI_FLAG_CHECK_BAD_MOVE | CHECK_VIABILITY | TRY_TO_FAINT). */
 const FACILITY_AI: readonly TrainerAiFlag[] = ['check_bad_move', 'check_viability', 'try_to_faint'];
@@ -66,7 +75,11 @@ export class BattleTowerService {
   }
 
   /** CallBattleTowerFunc. */
-  async call(config: FrontierConfig, temps: Readonly<Record<string, number>>): Promise<TowerCallResult> {
+  /** La especie del primer Pokémon del rival del último combate (para la entrevista). */
+  private lastOpponentSpecies = '';
+  private lastBrainName = '';
+
+  async call(config: FrontierConfig, temps: Readonly<Record<string, number>>, battleOutcome = 0): Promise<TowerCallResult> {
     const f = config.towerFunctions ?? {};
     const d = config.towerData ?? {};
     const fn = temps['VAR_0x8004'] ?? 0;
@@ -117,6 +130,16 @@ export class BattleTowerService {
         const trainer = await this.trainerData(this.opponents[arg ? 1 : 0] ?? '');
         return { strVars: { 3: trainer ? await this.speech(trainer.speech.before) : '' } };
       }
+      case f['loadPartners']:
+        await this.loadPartners(config);
+        return {};
+      case f['setPartnerGfx']: {
+        // SetMultiPartnerGfx: el gráfico del compañero en VAR_OBJ_GFX_ID_E.
+        const partner = this.partner();
+        const data = partner ? await this.trainerData(partner.id) : null;
+        if (data) this.session.player = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_E', data.graphicsNum);
+        return {};
+      }
       case f['loadLinkOpponents']:
         // LoadLinkMultiOpponentsData: sin cable, listo enseguida (VAR_RESULT = 6); el múltiple por cable es de la
         // FASE MULTIJUGADOR.
@@ -128,8 +151,14 @@ export class BattleTowerService {
       case f['setInterviewData']: {
         // SetTowerInterviewData: en individuales, el rival y el resultado para la entrevista del reportero.
         if (mode !== (config.modes?.['singles'] ?? 0)) return {};
+        // GetBattlerMon(0/1): el del jugador y el del rival al acabar (aquí, el primero de cada uno).
         const trainer = await this.trainerData(this.opponents[0] ?? '');
-        this.save({ ...state, extra: { ...extra, towerInterview: { opponentName: trainer?.name ?? '' } } });
+        // Contra el Ás, su nombre (GetFrontierTrainerName con TRAINER_FRONTIER_BRAIN).
+        const name = trainer?.name ?? (this.opponents[0] === config.frontierBrainTrainer ? this.lastBrainName : '');
+        const playerSpecies = String(this.session.requirePlayer().data.party[0]?.speciesId ?? '');
+        this.save({ ...state, extra: { ...extra, towerInterview: {
+          opponentName: name, playerSpecies, opponentSpecies: this.lastOpponentSpecies, outcome: battleOutcome, lvlMode: state.lvlMode,
+        } } });
         return {};
       }
       default:
@@ -148,6 +177,19 @@ export class BattleTowerService {
     const mode = this.mode(config);
     const streak = state.streaks[streakKey(config, 0, mode, state.lvlMode)] ?? 0;
     const challengeNum = Math.floor(streak / (config.stagesPerChallenge ?? 7));
+    if (mode === config.modes?.['multis']) {
+      // Múltiples: los dos rivales de este combate, elegidos al aceptar al compañero (trainerIds[n*2], [n*2+1]).
+      const a = state.trainerIds[state.battleNum * 2];
+      const b = state.trainerIds[state.battleNum * 2 + 1];
+      this.opponents = [a ?? '', b ?? ''];
+      const ta = a ? await this.trainerData(a) : null;
+      const tb = b ? await this.trainerData(b) : null;
+      let player = this.session.requirePlayer();
+      if (ta) player = player.setVar('VAR_OBJ_GFX_ID_0', ta.graphicsNum);
+      if (tb) player = player.setVar('VAR_OBJ_GFX_ID_1', tb.graphicsNum);
+      this.session.player = player;
+      return;
+    }
     let trainer: FrontierTrainerData | undefined;
     for (let guard = 0; guard < 1000; guard++) {
       const index = randomScaledTrainer(config, challengeNum, state.battleNum, (n) => this.random.nextInt(Math.max(1, n)));
@@ -160,6 +202,161 @@ export class BattleTowerService {
     if (state.battleNum + 1 < (config.stagesPerChallenge ?? 7)) trainerIds[state.battleNum] = trainer.id;
     this.save({ ...state, trainerIds });
     this.session.player = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_0', trainer.graphicsNum);
+  }
+
+  private partner(): TowerPartner | null {
+    return ((this.state().extra ?? {})['towerPartner'] as TowerPartner | undefined) ?? null;
+  }
+
+  private candidates(): TowerPartner[] {
+    return ((this.state().extra ?? {})['towerCandidates'] as TowerPartner[] | undefined) ?? [];
+  }
+
+  private roll = (n: number): number => this.random.nextInt(Math.max(1, n));
+
+  /** GetRandomFrontierMonFromSet: uno de su lista (los de nivel alto, solo en el modo abierto). */
+  private randomMonFromSet(config: FrontierConfig, t: FrontierTrainerData, mons: Readonly<Record<string, { readonly index: number }>>): string {
+    const level50 = this.state().lvlMode === 0;
+    for (let guard = 0; guard < 1000; guard++) {
+      const key = t.monSet[this.roll(t.monSet.length)] ?? '';
+      if (!(level50 && (mons[key]?.index ?? 0) > (config.highTierIndex ?? 849))) return key;
+    }
+    return t.monSet[0] ?? '';
+  }
+
+  /**
+   * LoadMultiPartnerCandidatesData: seis candidatos del rango del desafío, de clases distintas, con dos Pokémon cada
+   * uno que no repitan especie entre ellos ni con los dos del jugador (y el segundo sin el objeto del primero); su
+   * aspecto en VAR_OBJ_GFX_ID_0..5. Los candidatos de la mezcla de registros y los Aprendices llegan con la FASE
+   * MULTIJUGADOR.
+   */
+  private async loadPartners(config: FrontierConfig): Promise<void> {
+    const roster = (await this.frontierData())?.rosters['frontier'];
+    if (!roster) return;
+    const state = this.state();
+    const mode = this.mode(config);
+    const streak = state.streaks[streakKey(config, 0, mode, state.lvlMode)] ?? 0;
+    const challengeNum = Math.floor(streak / (config.stagesPerChallenge ?? 7));
+    const party = this.session.requirePlayer().data.party;
+    const own = [party[0]?.speciesId, party[1]?.speciesId].map(String);
+    const chosen: FrontierTrainerData[] = [];
+    for (let guard = 0; chosen.length < 6 && guard < 10_000; guard++) {
+      const t = roster.trainers[randomScaledTrainer(config, challengeNum, 0, this.roll)];
+      if (!t || chosen.some((c) => c.id === t.id || c.facilityClass === t.facilityClass)) continue;
+      chosen.push(t);
+    }
+    const used: string[] = [];
+    const candidates: TowerPartner[] = chosen.map((t) => {
+      const mons: string[] = [];
+      for (let j = 0; j < 2; j++) {
+        for (let guard = 0; guard < 1000; guard++) {
+          const key = this.randomMonFromSet(config, t, roster.mons);
+          const mon = roster.mons[key];
+          if (!mon) continue;
+          if (j === 1 && roster.mons[mons[0] ?? '']?.heldItemId === mon.heldItemId) continue;
+          if (used.includes(mon.speciesId) || own.includes(mon.speciesId)) continue;
+          mons.push(key);
+          used.push(mon.speciesId);
+          break;
+        }
+      }
+      return { id: t.id, mons };
+    });
+    this.save({ ...state, extra: { ...(state.extra ?? {}), towerCandidates: candidates } });
+    let player = this.session.requirePlayer();
+    chosen.forEach((t, i) => (player = player.setVar(`VAR_OBJ_GFX_ID_${i}`, t.graphicsNum)));
+    this.session.player = player;
+  }
+
+  /**
+   * ShowPartnerCandidateMessage: el texto del candidato con el que se habla (objeto 2…7) para el mensaje `msgId`, con
+   * su nombre o un Pokémon y su primer movimiento en STR_VAR_1/2. Al aceptarlo, es el compañero y se eligen los
+   * catorce rivales del reto.
+   */
+  async partnerMessage(config: FrontierConfig, msgId: number, lastTalked: number): Promise<{ readonly label: string; readonly strVars: Readonly<Record<number, string>> } | null> {
+    const ids = config.partnerMsgIds ?? {};
+    const candidate = this.candidates()[lastTalked - 2];
+    const roster = (await this.frontierData())?.rosters['frontier'];
+    const t = candidate ? roster?.trainers.find((x) => x.id === candidate.id) : undefined;
+    if (!candidate || !roster || !t) return null;
+    const label = (config.partnerTexts?.[t.facilityClass ?? ''] ?? [])[msgId];
+    if (!label) return null;
+    const monText = (key: string | undefined): Record<number, string> => {
+      const mon = key ? roster.mons[key] : undefined;
+      return { 0: mon?.moves[0] ?? '', 1: mon?.speciesId ?? '' };
+    };
+    if (msgId === ids['intro']) return { label, strVars: { 0: t.name } };
+    if (msgId === ids['mon1']) return { label, strVars: monText(candidate.mons[0]) };
+    if (msgId === ids['mon2Ask']) return { label, strVars: monText(candidate.mons[1]) };
+    if (msgId === ids['accept']) {
+      const state = this.state();
+      const mode = this.mode(config);
+      const streak = state.streaks[streakKey(config, 0, mode, state.lvlMode)] ?? 0;
+      const challengeNum = Math.floor(streak / (config.stagesPerChallenge ?? 7));
+      const stages = config.stagesPerChallenge ?? 7;
+      const opponents: string[] = [];
+      for (let k = 0; k < stages * 2; k++) {
+        for (let guard = 0; guard < 10_000; guard++) {
+          const o = roster.trainers[randomScaledTrainer(config, challengeNum, Math.floor(k / 2), this.roll)];
+          if (!o || o.id === t.id || opponents.includes(o.id)) continue;
+          opponents.push(o.id);
+          break;
+        }
+      }
+      this.save({ ...state, trainerIds: opponents, extra: { ...(state.extra ?? {}), towerPartner: candidate } });
+    }
+    return { label, strVars: {} };
+  }
+
+  /** FillPartnerParty: el compañero con sus dos Pokémon al nivel de la instalación y sus IV fijos. */
+  async partnerTrainer(config: FrontierConfig): Promise<Trainer | null> {
+    const partner = this.partner();
+    if (!partner) return null;
+    const base = await this.trainer(config, partner.id, 0);
+    const roster = (await this.frontierData())?.rosters['frontier'];
+    const t = roster?.trainers.find((x) => x.id === partner.id);
+    if (!base || !roster || !t) return null;
+    const level = frontierEnemyLevel(config, this.state().lvlMode, this.session.requirePlayer().data.party);
+    const iv = fixedIvFor(config, t.index);
+    const ivs = { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv };
+    const party = partner.mons.map((k) => roster.mons[k]).filter((m): m is FrontierMonData => !!m).map((m) => ({
+      speciesId: m.speciesId as SpeciesId, level, ...(m.heldItemId ? { heldItemId: m.heldItemId as never } : {}),
+      nature: m.nature as Nature, ivs, evs: m.evs, moves: m.moves as MoveId[],
+    }));
+    return { ...base, party };
+  }
+
+  /**
+   * El Ás de la instalación (CreateFrontierBrainPokemon): su ficha de trainers.json y los tres Pokémon de su símbolo
+   * al nivel de la instalación, con sus IV fijos; su frase al perder (gFrontierBrainInfo.lostTexts).
+   */
+  async brainTrainer(config: FrontierConfig, facility: number, symbols: number, streak: number): Promise<Trainer | null> {
+    const brain = config.brains?.[facility];
+    const data = await this.frontierData();
+    if (!brain || !data) return null;
+    const base = await this.repository.getTrainer(TrainerId(brain.trainerId)).catch(() => null);
+    if (!base) return null;
+    const symbol = brainSymbol(config, facility, streak, symbols);
+    const mons = data.brainMons?.[facility]?.[Math.min(1, symbol)] ?? [];
+    const level = frontierEnemyLevel(config, this.state().lvlMode, this.session.requirePlayer().data.party);
+    const strings = await this.repository.getStrings?.().catch(() => ({} as Readonly<Record<string, string>>)) ?? {};
+    const lost = strings[brain.lost[Math.min(1, symbol)] ?? ''] ?? null;
+    this.lastBrainName = base.name;
+    this.lastOpponentSpecies = mons[0]?.speciesId ?? '';
+    return {
+      ...base,
+      party: mons.map((m) => {
+        const iv = m.fixedIv;
+        return {
+          speciesId: m.speciesId as SpeciesId, level, ...(m.heldItemId ? { heldItemId: m.heldItemId as never } : {}),
+          nature: m.nature as Nature, ivs: { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv }, evs: m.evs, moves: m.moves as MoveId[],
+        };
+      }),
+      aiFlags: FACILITY_AI,
+      baseReward: 0,
+      doubleBattle: false,
+      defeatText: lost,
+    };
   }
 
   /** AwardBattleTowerRibbons: con más de 55 seguidas, la cinta del nivel a los elegidos que no la tengan. */
@@ -209,6 +406,7 @@ export class BattleTowerService {
     const level = frontierEnemyLevel(config, this.state().lvlMode, this.session.requirePlayer().data.party);
     const iv = fixedIvFor(config, t.index);
     const mons = pickFrontierMons(config, t.monSet, roster.mons, count, level, (n) => this.random.nextInt(Math.max(1, n)));
+    if (id === this.opponents[0]) this.lastOpponentSpecies = mons[0]?.speciesId ?? '';
     const ivs = { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv };
     return {
       id: TrainerId(t.id),

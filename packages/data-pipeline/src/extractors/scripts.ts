@@ -137,6 +137,7 @@ export const scriptsExtractor: Extractor = {
         abnormalWeather?: { endScript?: string };
         trainerHill?: { battleScript?: string };
         specials?: { continueAt?: Record<string, string> };
+        frontier?: { partnerTexts?: Record<string, string[]> };
       } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
       const wo = config.field?.whiteout;
@@ -153,6 +154,8 @@ export const scriptsExtractor: Extractor = {
       if (config.trainerHill?.battleScript) roots.add(config.trainerHill.battleScript);
       for (const p of config.field?.lapPuzzles ?? []) roots.add(p.script);
       for (const label of Object.values(config.specials?.continueAt ?? {})) roots.add(label);
+      // Los textos de los candidatos a compañero de la Torre (los muestra ShowPartnerCandidateMessage).
+      for (const labels of Object.values(config.frontier?.partnerTexts ?? {})) for (const label of labels) roots.add(label);
     }
 
     // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c).
