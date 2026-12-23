@@ -260,6 +260,7 @@ export class MoveExecutor {
       if (turnsLeft > 0) {
         draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'sleep', turnsLeft } });
         draft.message('fast_asleep', name);
+        draft.anim(ref, 'sleep');
         return;
       }
       draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
@@ -271,6 +272,7 @@ export class MoveExecutor {
         draft.message('thawed', name);
       } else {
         draft.message('frozen_solid', name);
+        draft.anim(ref, 'freeze');
         return;
       }
     }
@@ -308,6 +310,7 @@ export class MoveExecutor {
       if (turnsLeft > 0) {
         draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'sleep', turnsLeft } });
         draft.message('fast_asleep', name);
+        draft.anim(ref, 'sleep');
         if (!move || (move.effect.kind !== 'snore' && move.effect.kind !== 'sleep_talk')) return false;
       } else {
         draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
@@ -324,6 +327,7 @@ export class MoveExecutor {
         draft.message('thawed', name);
       } else if (this.random.nextInt(5) !== 0) {
         draft.message('frozen_solid', name);
+        draft.anim(ref, 'freeze');
         return false;
       } else {
         draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
@@ -366,6 +370,7 @@ export class MoveExecutor {
       } else {
         draft.setVol(ref, 'confusion', left);
         draft.message('STRINGID_PKMNISCONFUSED', this.scr(draft, ref));
+        draft.anim(ref, 'confusion');
         if (this.random.nextInt(3) === 0) {
           draft.message('STRINGID_ITHURTCONFUSION', {});
           // Disfraz y Cara de Hielo también aguantan el golpe de la confusión (y caen).
@@ -377,6 +382,7 @@ export class MoveExecutor {
     }
     if (status.kind === 'paralysis' && this.random.nextInt(4) === 0) {
       draft.message('fully_paralyzed', name);
+      draft.anim(ref, 'paralysis');
       this.endLocks(draft, ref);
       return false;
     }
@@ -387,6 +393,7 @@ export class MoveExecutor {
       if (!target) draft.setVol(ref, 'infatuatedWith', undefined);
       else {
         draft.message('STRINGID_PKMNINLOVE', { ...this.scr(draft, target), atk: this.nameOf(draft, ref), atkSide: ref.side });
+        draft.anim(ref, 'infatuation', { from: target });
         if (this.random.nextInt(2) === 0) {
           draft.message('STRINGID_PKMNIMMOBILIZEDBYLOVE', { atk: this.nameOf(draft, ref), atkSide: ref.side });
           return false;
@@ -426,9 +433,39 @@ export class MoveExecutor {
     if (draft.vol(ref, 'semi')) this.setSemi(draft, ref, undefined);
   }
 
-  private setSemi(draft: BattleDraft, ref: BattlerRef, state: string | undefined): void {
+  /** `afterMove`: se ve al acabar la animación del movimiento con el que ataca. */
+  private setSemi(draft: BattleDraft, ref: BattlerRef, state: string | undefined, afterMove = false): void {
     draft.setVol(ref, 'semi', state);
-    draft.emit({ type: 'battle.semi_invulnerable', battleId: draft.id, at: ref, hidden: state !== undefined });
+    const event = { type: 'battle.semi_invulnerable', battleId: draft.id, at: ref, hidden: state !== undefined } as const;
+    if (afterMove) draft.afterAnimation(event);
+    else draft.emit(event);
+  }
+
+  /** Prepara la animación de un movimiento contra un objetivo; el turno, el que lleva gBattleScripting.animTurn. */
+  private armAnimation(draft: BattleDraft, user: BattlerRef, target: BattlerRef, move: Move, turn: number, damageOnly: boolean): void {
+    const mon = draft.pokemon(user);
+    draft.armAnimation({
+      type: 'battle.move_animation', battleId: draft.id, user, target, moveId: move.id, turn: this.animationTurn(draft, user, target, move, turn), damage: 0, power: move.power ?? 0,
+      moveType: this.moveType(draft, user, move), category: move.category, weather: draft.weather.weather, friendship: mon?.friendship ?? 0,
+    }, damageOnly);
+  }
+
+  private animationTurn(draft: BattleDraft, user: BattlerRef, target: BattlerRef, move: Move, turn: number): number {
+    const mon = draft.pokemon(user);
+    switch (move.effect.kind) {
+      // Maldición: la de los Fantasma y la otra.
+      case 'curse': return mon && this.typesOf(mon, draft, user).includes('ghost') ? 0 : 1;
+      case 'spit_up': case 'swallow': return Math.max(1, draft.num(user, 'stockpile'));
+      // Fuerza Expansiva a los dos rivales.
+      case 'terrain_boost': return move.effect.params?.['hitsBothFoes'] === true && this.terrain(draft) === 'psychic' && this.grounded(draft, user) && this.foesOf(draft, user).length > 1 ? 1 : turn;
+      default:
+    }
+    // Demolición, Psicocolmillo…: rompiendo las pantallas del otro lado.
+    if (move.secondaryEffects.some((e) => e.kind === 'break_screen')) {
+      const c = draft.conditions[target.side];
+      return target.side !== user.side && (c.reflectTurns > 0 || c.lightScreenTurns > 0 || (c.auroraVeilTurns ?? 0) > 0) ? 1 : 0;
+    }
+    return turn;
   }
 
   // --------------------------------------------------------------- ejecución
@@ -516,8 +553,12 @@ export class MoveExecutor {
       if (thief) {
         draft.setVol(thief, 'snatch', undefined);
         draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: [] });
+        draft.anim(thief, 'snatch', { from: userRef });
         draft.message('STRINGID_PKMNSNATCHEDMOVE', { atk: this.nameOf(draft, thief), atkSide: thief.side, scr: this.nameOf(draft, userRef), scrSide: userRef.side });
-        this.executeStatus(draft, thief, SELF_TARGETS.has(move.target) ? thief : this.foesOf(draft, thief)[0] ?? thief, move, false);
+        const stolen = SELF_TARGETS.has(move.target) ? thief : this.foesOf(draft, thief)[0] ?? thief;
+        this.armAnimation(draft, thief, stolen, move, 0, false);
+        this.executeStatus(draft, thief, stolen, move, false);
+        draft.endAnimation();
         return;
       }
     }
@@ -527,6 +568,8 @@ export class MoveExecutor {
       const instant = move.effect.kind === 'solar_beam' && move.effect.params?.['weather'] === 'sun' && (draft.weather.weather === 'sun' || draft.weather.weather === 'harsh_sun');
       const textId = String(move.effect.params?.['stringId'] ?? 'STRINGID_PKMNCHARGINGPOWER');
       draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: [] });
+      // BattleScript_TwoTurnMoveCharging: la animación del primer turno y su texto.
+      this.armAnimation(draft, userRef, this.foesOf(draft, userRef)[0] ?? userRef, move, 0, false);
       draft.message(textId, { ...this.scr(draft, userRef), atk: this.nameOf(draft, userRef), atkSide: userRef.side });
       const state = move.effect.params?.['state'];
       // Hierba Única: se salta la carga.
@@ -539,13 +582,15 @@ export class MoveExecutor {
         return;
       }
       if (herb) {
+        draft.anim(userRef, 'held_item');
         draft.message('STRINGID_POWERHERB', { atk: this.nameOf(draft, userRef), atkSide: userRef.side, item: this.items.info(user)?.item.name ?? '' });
         this.items.consume(draft, userRef);
       }
     } else if (draft.vol(userRef, 'charging') === move.id) {
       draft.setVol(userRef, 'charging', undefined);
-      if (draft.vol(userRef, 'semi')) this.setSemi(draft, userRef, undefined);
+      if (draft.vol(userRef, 'semi')) this.setSemi(draft, userRef, undefined, true);
     }
+    const attackTurn = isTwoTurnMove(move) || move.effect.kind === 'geomancy' ? 1 : 0;
 
     // Venganza (Bide): dos turnos aguantando y al tercero devuelve el doble.
     if (move.effect.kind === 'bide') return this.bide(draft, userRef, move, continuing);
@@ -596,9 +641,12 @@ export class MoveExecutor {
     // Movimientos que llaman a otro (Metrónomo, Sonámbulo, Espejo, Copión).
     const calledMove = this.callsMove(draft, userRef, move);
     if (calledMove !== undefined) {
+      this.armAnimation(draft, userRef, targets[0] ?? userRef, move, 0, false);
       if (!calledMove) draft.message('STRINGID_BUTITFAILED', {});
+      else draft.playAnimation();
+      if (!calledMove) return;
       // Un movimiento Z de estado que llama a otro de daño (Metrónomo Z…): sale el Z de su tipo.
-      else if (move.special?.kind === 'z' && calledMove.category !== 'status') {
+      if (move.special?.kind === 'z' && calledMove.category !== 'status') {
         const z = [...this.catalog.moves.values()].find((m) => m.special?.kind === 'z' && m.special.byType && m.type === calledMove.type);
         this.execute(draft, userRef, -1, this.foesOf(draft, userRef)[0] ?? userRef, z ? { ...z, power: zMovePower(calledMove), category: calledMove.category } : calledMove);
       }
@@ -648,8 +696,11 @@ export class MoveExecutor {
       return;
     }
 
+    draft.animated = false;
     if (selfTarget) {
+      this.armAnimation(draft, userRef, userRef, move, attackTurn, false);
       this.executeStatus(draft, userRef, userRef, move, repeated);
+      draft.endAnimation();
       this.afterMove(draft, userRef, move);
       return;
     }
@@ -670,6 +721,8 @@ export class MoveExecutor {
           this.breakProtection(draft, targetRef);
           draft.message('STRINGID_FELLFORFEINT', this.pair(draft, userRef, targetRef));
         } else {
+          draft.endAnimation();
+          draft.anim(targetRef, 'protected');
           draft.message('protected', this.who(draft, targetRef));
           if (move.flags.makesContact) this.protectContact(draft, userRef, targetRef, protection);
           if (move.effect.kind === 'recoil_if_miss') this.crash(draft, userRef);
@@ -682,7 +735,9 @@ export class MoveExecutor {
       if (move.category === 'status' && has(move, 'magicCoatAffected') && targetRef.side !== userRef.side && this.abilityOf(draft, targetRef) === 'magic_bounce') {
         this.abilities.popup(draft, targetRef);
         draft.message('STRINGID_PKMNMOVEBOUNCEDABILITY', { def: this.nameOf(draft, userRef), defSide: userRef.side, move: move.name });
+        this.armAnimation(draft, targetRef, userRef, move, 0, false);
         this.executeStatus(draft, targetRef, userRef, move, false);
+        draft.endAnimation();
         continue;
       }
       // Campo Psíquico: los de prioridad no tocan a los que pisan el suelo del otro lado.
@@ -693,7 +748,9 @@ export class MoveExecutor {
       // Capa Mágica: los de estado que se pueden reflejar vuelven al que los usó.
       if (move.category === 'status' && has(move, 'magicCoatAffected') && draft.num(targetRef, 'magicCoat') > 0 && targetRef.side !== userRef.side) {
         draft.message('STRINGID_PKMNMOVEBOUNCED', { atk: this.nameOf(draft, targetRef), atkSide: targetRef.side, move: move.name });
+        this.armAnimation(draft, targetRef, userRef, move, 0, false);
         this.executeStatus(draft, targetRef, userRef, move, false);
+        draft.endAnimation();
         continue;
       }
       // Polinización: al aliado lo cura en vez de golpearlo.
@@ -719,6 +776,8 @@ export class MoveExecutor {
         continue;
       }
       if (move.category !== 'status' || this.isFixedDamage(move)) {
+        // Una sola animación aunque dé a varios.
+        if (!draft.animated) this.armAnimation(draft, userRef, targetRef, move, attackTurn, true);
         dealtTotal += this.executeDamaging(draft, userRef, targetRef, move, targets.length);
       } else {
         // Sustituto: los de estado contra un rival que lo tiene fallan (salvo los de sonido y los que lo ignoran).
@@ -726,11 +785,13 @@ export class MoveExecutor {
           draft.message('STRINGID_BUTITFAILED', {});
           continue;
         }
+        if (!draft.animated) this.armAnimation(draft, userRef, targetRef, move, attackTurn, false);
         this.executeStatus(draft, userRef, targetRef, move, repeated);
         this.mentalHerb(draft, targetRef);
       }
       if ((draft.pokemon(userRef)?.currentHp ?? 0) === 0) break;
     }
+    draft.endAnimation();
     // Explosión / Autodestrucción: el usuario se debilita (aunque falle).
     if (has(move, 'explosion')) this.dealDamage(draft, userRef, draft.pokemon(userRef)?.currentHp ?? 0, 1, false);
     // Ida y Vuelta / Voltiocambio / Viraje: si ha golpeado y sigue en pie, vuelve.
@@ -934,6 +995,7 @@ export class MoveExecutor {
       // Triple Patada / Triple Axel: cada golpe más fuerte y con su propia precisión.
       if (i > 0 && (baseMove.effect.kind === 'triple_kick' || baseMove.effect.kind === 'population_bomb') && !this.hits(draft, userRef, targetRef, baseMove)) break;
       const power = basePowerOf(draft, this.powerContext(draft), userRef, targetRef, baseMove, i);
+      if (i > 0 && draft.animated) this.armAnimation(draft, userRef, targetRef, { ...baseMove, power }, i, true);
       // Presente que cura: una cuarta parte de los PS del objetivo.
       if (power === 0 && baseMove.effect.kind === 'present') {
         const t = draft.pokemon(targetRef)!;
@@ -1042,6 +1104,7 @@ export class MoveExecutor {
       if (result.immune) return this.immune(draft, targetRef), null;
       // La gema se gasta antes del golpe ("La gema potenció el ataque de X") y la baya que lo reduce, al recibirlo.
       if (result.gemUsed) {
+        draft.anim(userRef, 'held_item');
         draft.message('STRINGID_GEMACTIVATES', { ...this.scr(draft, userRef), item: this.items.info(user)?.item.name ?? '' });
         this.items.consume(draft, userRef);
       }
@@ -1099,6 +1162,7 @@ export class MoveExecutor {
       const chance = [0, 0, 0, 10, 15, 20][this.affection(draft, targetRef)] ?? 0;
       if (chance > 0 && this.random.nextInt(100) < chance) {
         amount = target.currentHp - 1;
+        draft.anim(targetRef, 'affection');
         draft.message('STRINGID_TARGETTOUGHEDITOUT', this.pair(draft, userRef, targetRef));
       }
     }
@@ -1249,6 +1313,7 @@ export class MoveExecutor {
         if (draft.kind === 'wild' && userRef.side === 'player') draft.setField('stolenItems', [draft.field['stolenItems'], target.heldItemId].filter(Boolean).join(','));
         else draft.updatePokemon(userRef.side, user.uid, { heldItemId: target.heldItemId });
         draft.updatePokemon(targetRef.side, target.uid, { heldItemId: null });
+        draft.anim(userRef, 'item_steal', { from: targetRef });
         draft.message('STRINGID_PKMNSTOLEITEM', { atk: this.nameOf(draft, userRef), atkSide: userRef.side, buff2: this.nameOf(draft, targetRef), item: item?.name ?? '' });
         return;
       }
@@ -1256,6 +1321,7 @@ export class MoveExecutor {
         if (!target || !target.heldItemId || this.abilityOf(draft, targetRef) === 'sticky_hold' || !this.canMoveItem(userRef, targetRef, target.heldItemId, draft)) return;
         const item = this.catalog.items.get(target.heldItemId);
         draft.updatePokemon(targetRef.side, target.uid, { heldItemId: null });
+        draft.anim(targetRef, 'item_knockoff', { item: String(target.heldItemId) });
         draft.message('STRINGID_PKMNKNOCKEDOFF', { ...this.pair(draft, userRef, targetRef), item: item?.name ?? '' });
         return;
       }
@@ -3261,6 +3327,7 @@ export class MoveExecutor {
       this.items.whiteHerb(draft, ref, () => this.scr(draft, ref));
       this.abilities.afterStatDrop(draft, ref, by);
       if (this.items.info(draft.pokemon(ref))?.effect === 'eject_pack' && this.canSwitchOut(draft, ref)) {
+        draft.anim(ref, 'held_item');
         draft.message('STRINGID_EJECTBUTTONACTIVATE', { ...this.scr(draft, ref), item: this.items.info(draft.pokemon(ref))?.item.name ?? '' });
         this.items.consume(draft, ref);
         this.requestSwitchOut(draft, ref, false, false);
@@ -3300,12 +3367,14 @@ export class MoveExecutor {
     }
     if (target.currentHp === 0 || targetRef.side === userRef.side) return;
     if (hold.effect === 'red_card' && (draft.pokemon(userRef)?.currentHp ?? 0) > 0) {
+      draft.anim(targetRef, 'held_item');
       draft.message('STRINGID_REDCARDACTIVATE', { ...this.scr(draft, targetRef), atk: this.nameOf(draft, userRef), atkSide: userRef.side });
       this.items.consume(draft, targetRef);
       if (!this.abilities.resistsForceOut(draft, userRef)) this.forceOut(draft, targetRef, userRef, STRUGGLE);
       return;
     }
     if (hold.effect === 'eject_button' && this.canSwitchOut(draft, targetRef)) {
+      draft.anim(targetRef, 'held_item');
       draft.message('STRINGID_EJECTBUTTONACTIVATE', { ...this.scr(draft, targetRef), item: hold.item.name });
       this.items.consume(draft, targetRef);
       this.requestSwitchOut(draft, targetRef, false, false);

@@ -59,6 +59,10 @@ export interface IAudioPort {
   preload?(ids: readonly string[]): Promise<void>;
   /** Para un efecto (m4aSongNumStop) o, sin decir cuál, los de los dos reproductores normales (no la lluvia ni el aviso de PS). */
   stopSound?(soundId?: string): void;
+  /** Si suena algún efecto en los dos reproductores normales (IsSEPlaying). */
+  soundsPlaying?(): boolean;
+  /** Mueve de lado los efectos que suenan (SE12PanpotControl), de -64 a 63. */
+  panSounds?(pan: number): void;
   /** Estéreo o mono (opción SONIDO). */
   setStereo?(on: boolean): void;
   /** Fanfarria (mus_obtain_item…): pausa la música, suena una vez y la reanuda. Resuelve al terminar. */

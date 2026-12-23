@@ -96,7 +96,13 @@ export interface Species {
   readonly growthRate: GrowthRate;
   readonly heightDm: number;
   /** Posición en combate (frontPicYOffset, backPicYOffset, enemyMonElevation). */
-  readonly battlePic?: { readonly frontY: number; readonly backY: number; readonly elevation: number };
+  readonly battlePic?: {
+    readonly frontY: number; readonly backY: number; readonly elevation: number;
+    /** Ancho y alto de lo dibujado, de frente y de espaldas. */
+    readonly frontSize?: readonly [number, number]; readonly backSize?: readonly [number, number];
+    /** Sombra del rival: desplazamiento y tamaño (0-3); null si no tiene. */
+    readonly shadow?: readonly [number, number, number] | null;
+  };
   readonly weightHg: number;
   /** Número en la Pokédex regional (ausente si no está en ella). */
   readonly regionalDex?: number;

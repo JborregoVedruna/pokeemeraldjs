@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { CONTESTANT_COUNT, text as tr, textPages, type AppealEvent, type ContestController, type ContestGame } from '@pokejs/core';
-import { BATTLE_ANIMS_KEY, loadMoveAnimation, playMoveAnimation, type BattleAnimData } from '../battle/MoveAnimation';
+import { pictureOf, playAnimation, type AnimBattler } from '../battle/anims/AnimPlayer';
 import { measureText, wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BLACK, ScreenFade, everyFrame, wait, waitOrPress } from './screenFx';
@@ -33,7 +33,6 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     const sheet = (name: string, w: number, h: number): void => {
       if (!scene.textures.exists(`contest:${name}`)) scene.load.spritesheet(`contest:${name}`, ctx.asset(`${DIR}/${name}.png`), { frameWidth: w, frameHeight: h });
     };
-    if (!scene.cache.json.exists(BATTLE_ANIMS_KEY)) scene.load.json(BATTLE_ANIMS_KEY, ctx.asset('../data/battle_anims.json'));
     sheet('judge', 64, 64);
     sheet('judge_symbols', 16, 16);
     sheet('hearts', 8, 8);
@@ -278,21 +277,25 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const nick = (i: number): string => entry.contestants[i]?.nickname ?? '';
   const moveName = (move: string | null): string => (move ? ctx.catalog.moves.get(move as never)?.name ?? move : '');
 
-  // El Pokémon que actúa entra por la izquierda (SpriteCB_MonSlideIn) de espaldas.
+  // El Pokémon que actúa, de espaldas y mirando a la izquierda (CreateContestantSprite): entra por la derecha a 2 píxeles
+  // por fotograma y espera 31 (SpriteCB_MonSlideIn).
   let mon: Phaser.GameObjects.Sprite | null = null;
+  let acting = 0;
+  const picOf = (i: number): { readonly backY: number; readonly size: readonly [number, number] } => {
+    const pic = ctx.catalog.species.get(entry.contestants[i]?.species as never)?.battlePic;
+    return { backY: pic?.backY ?? 0, size: pic?.backSize ?? [64, 64] };
+  };
   const slideIn = async (i: number): Promise<void> => {
     const key = backKeys[i];
+    acting = i;
     if (!key) return;
-    mon = scene.add.sprite(-32, 96, textureKey(key), 0).setScrollFactor(0).setDepth(depth + 1);
-    await new Promise<void>((resolve) => everyFrame(scene, () => {
-      mon!.x += 6;
-      if (mon!.x >= 72) {
-        mon!.x = 72;
-        resolve();
-        return true;
-      }
-      return false;
-    }));
+    const sprite = scene.add.sprite(112 + 120, Math.min(104, 80 + picOf(i).backY), textureKey(key), 0).setFlipX(true).setScrollFactor(0).setDepth(depth + 0.8);
+    mon = sprite;
+    await everyFrame(scene, () => {
+      sprite.x -= 2;
+      return sprite.x <= 112;
+    }).done;
+    await wait(scene, 31);
   };
   const slideOut = async (): Promise<void> => {
     const m = mon;
@@ -308,25 +311,31 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
     }));
     mon = null;
   };
-  /** La animación del movimiento al actuar (la misma aproximación que en combate: battle/MoveAnimation.ts). */
+  const contestant = (i: number, id: number): AnimBattler | null => {
+    const key = backKeys[i];
+    const c = entry.contestants[i];
+    const picture = key ? pictureOf(scene, textureKey(key)) : null;
+    return picture && c ? { id, species: String(c.species), picture, size: picOf(i).size, offsetY: picOf(i).backY, elevation: 0, personality: 0, hp: 1, maxHp: 1, visible: true } : null;
+  };
+  /** La animación del movimiento al actuar, con el concurso de fondo (DoMoveAnim; SetMoveSpecificAnimData). */
   const animateMove = async (moveId: string): Promise<void> => {
-    const data = scene.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
-    const anim = data?.moves[moveId];
-    if (!data || !anim) return;
-    await loadMoveAnimation(scene, data, moveId);
+    const sprite = mon;
+    const battler = contestant(acting, 2);
+    if (!battler || !sprite) return;
     const move = ctx.catalog.moves.get(moveId as never);
-    await playMoveAnimation(anim, {
-      scene,
-      user: mon,
-      target: null,
-      userSide: 'player',
-      contact: !!move?.flags.makesContact || move?.category === 'physical',
-      self: true,
-      playSound: (id) => ctx.audio?.playSound(id),
-      tween: (config) => new Promise<void>((resolve) => scene.tweens.add({ ...config, onComplete: () => resolve() })),
-      wait: (ms) => new Promise<void>((resolve) => scene.time.delayedCall(ms, () => resolve())),
-      depth: depth + 2,
-    });
+    // Transformación e Imitación: el participante al que se dirige.
+    const target = ['transform', 'role_play'].includes(moveId) ? contestant((acting + 1) % CONTESTANT_COUNT, 0) : null;
+    const types: readonly string[] = ctx.catalog.species.get(entry.contestants[acting]?.species as never)?.types ?? [];
+    // Rayo Solar, Viento Cortante, Cabezazo y Ataque Aéreo hacen sus dos turnos seguidos.
+    const turns = ['solar_beam', 'razor_wind', 'skull_bash', 'sky_attack'].includes(moveId) ? [0, 1] : [moveId === 'curse' && !types.includes('ghost') ? 1 : 0];
+    for (const turn of turns) {
+      if (turn > 0 && turns.length > 1) await wait(scene, 31);
+      await playAnimation(scene, {
+        setup: { environment: 'plain', double: false, contest: true, battlers: [battler], contestTarget: target ?? undefined, seed: Math.floor(Math.random() * 0x7fffffff), hour: new Date().getHours() },
+        launch: { kind: 'move', id: moveId, attacker: 2, target: 3, turn, friendship: moveId === 'return' ? 255 : 0, ...(move ? { type: move.type, category: move.category } : {}) },
+        audio: ctx.audio ?? null, depth: depth + 0.9, hide: [sprite],
+      });
+    }
   };
   const judge = async (symbol: string): Promise<void> => {
     bubble.setFrame(JUDGE_FRAME[symbol] ?? 0).setVisible(true);

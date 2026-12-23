@@ -127,12 +127,9 @@ export const audioExtractor: Extractor = {
       };
       for (const id of [intro.title.music, intro.birch.music, ...Object.values(intro.truck.sounds), ...Object.values(intro.movie?.music ?? {}), ...Object.values(intro.movie?.sounds ?? {}), ...Object.values(intro.expansionIntro?.sounds ?? {})]) if (id) wanted.add(id);
     }
-    // Efectos de sonido de las animaciones de los movimientos (battle_anims.json).
-    const animsFile = join(ctx.dataDir, 'battle_anims.json');
-    if (existsSync(animsFile)) {
-      const anims = JSON.parse(readFileSync(animsFile, 'utf8')) as { moves: Record<string, { sounds: string[] }> };
-      for (const m of Object.values(anims.moves)) for (const id of m.sounds) wanted.add(id);
-    }
+    // Efectos de sonido de las animaciones de los movimientos.
+    const animsFile = join(ctx.assetsDir, 'battle_anims/engine.json');
+    if (existsSync(animsFile)) for (const id of (JSON.parse(readFileSync(animsFile, 'utf8')) as { sounds: string[] }).sounds) wanted.add(id);
     const trainersFile = join(ctx.dataDir, 'trainers.json');
     if (existsSync(trainersFile)) {
       const trainers = JSON.parse(readFileSync(trainersFile, 'utf8')) as { encounterMusic: string | null; battleMusic: string; victoryMusic?: string }[];

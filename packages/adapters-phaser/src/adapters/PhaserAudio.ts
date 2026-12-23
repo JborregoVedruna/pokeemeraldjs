@@ -217,6 +217,15 @@ export class PhaserAudio implements IAudioPort {
     }
   }
 
+  soundsPlaying(): boolean {
+    for (const [slot, player] of this.sfx) if (slot !== 3 && !player.isFinished) return true;
+    return false;
+  }
+
+  panSounds(pan: number): void {
+    for (const [slot, player] of this.sfx) if (slot !== 3 && !player.isFinished) player.setPan(pan);
+  }
+
   setStereo(on: boolean): void {
     if (this.synth) this.synth.stereo = on;
   }

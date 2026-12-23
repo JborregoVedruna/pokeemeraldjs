@@ -1190,6 +1190,10 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
   empezado al entrar en un mapa, Groudon y Kyogre ladeándose al andar, las mezclas de la escena de Rayquaza, y los concursos:
   el salón con su público, su juez y sus participantes (antes salía vacío), el ojo del juez, el turno siguiente, el público que
   salta y el confeti de los resultados.
+- **Tanda 15 (FASE 26)**: las animaciones de combate del original, las de verdad: el pipeline compila sus scripts y su código en C a
+  JavaScript (`packages/data-pipeline/src/cc`) y el juego los ejecuta en una pequeña máquina con la memoria y el chip de vídeo del
+  GBA (`packages/adapters-phaser/src/battle/anims`). Valen para los movimientos, los estados, los objetos, el clima, los cambios de
+  características, la Megaevolución y los concursos. Los rivales tienen su sombra y el clima avisa cada turno de que sigue.
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

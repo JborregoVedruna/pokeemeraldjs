@@ -106,7 +106,7 @@ export class SongPlayer {
     destination: AudioNode,
     loop: boolean,
     /** Paneo de toda la canción (m4aMPlayPanpotControl), de -64 a 63. */
-    private readonly panX = 0,
+    private panX = 0,
   ) {
     const ctx = synth.context;
     this.output = ctx.createGain();
@@ -147,6 +147,9 @@ export class SongPlayer {
       return { program: 0, volume: 100, pan: 64, bend: 0, bendRange: 2, mod: 0, lfoSpeed: 22, lfo, lfoDepth, detune, bus, pcm };
     });
   }
+
+  /** m4aMPlayPanpotControl: el lado de las notas que vienen. */
+  setPan(pan: number): void { this.panX = pan; }
 
   get isFinished(): boolean {
     return this.finished;

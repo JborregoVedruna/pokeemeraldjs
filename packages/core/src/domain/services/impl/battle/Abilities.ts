@@ -146,6 +146,7 @@ export class Abilities {
     draft.weather = { weather, turnsLeft: this.exec.items.info(draft.pokemon(ref))?.effect === rocks[weather] ? 8 : 5 };
     draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
     draft.message(text, this.exec.scr(draft, ref));
+    if (weather === 'rain' || weather === 'sun' || weather === 'sandstorm' || weather === 'hail' || weather === 'snow') draft.anim(ref, weather);
     applyWeatherForms(draft, this.catalog);
   }
 
@@ -155,6 +156,7 @@ export class Abilities {
     this.popup(draft, ref);
     draft.weather = { weather, turnsLeft: null };
     draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
+    draft.anim(ref, weather === 'heavy_rain' ? 'rain' : weather === 'harsh_sun' ? 'sun' : 'strong_winds');
     applyWeatherForms(draft, this.catalog);
   }
 

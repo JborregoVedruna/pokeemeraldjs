@@ -1,12 +1,23 @@
 import type { ActiveBattler, BattleId, BattleOutcome, BattlePhase, BattlerRef, BattleSide, BattleState, SideConditions, SideId } from '../../../battle/BattleTypes';
 import type { WeatherState } from '../../../battle/Weather';
-import type { DomainEvent } from '../../../events/DomainEvent';
+import type { BattleAnim, DomainEvent } from '../../../events/DomainEvent';
 import type { PokemonData, PokemonUid } from '../../../pokemon/PokemonInstance';
 import { NEUTRAL_STAGES } from '../../../pokemon/Stats';
 import type { VolatileStatus } from '../../../pokemon/StatusCondition';
 import { canBattle } from '../../../pokemon/PokemonInstance';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+
+export type MoveAnimationEvent = Extract<DomainEvent, { type: 'battle.move_animation' }>;
+
+/** Textos de un movimiento que no llega a hacer nada: no se anima. */
+const MOVE_FAILED: ReadonlySet<string> = new Set([
+  'STRINGID_BUTITFAILED', 'but_it_failed', 'doesnt_affect', 'no_target', 'hp_full', 'protected', 'item_no_effect', 'move_not_implemented', 'STRINGID_ITDOESNTAFFECT', 'STRINGID_PKMNPROTECTEDBYMIST', 'STRINGID_PKMNUSEDSAFEGUARD',
+  'STRINGID_PKMNHASSUBSTITUTE', 'STRINGID_TOOWEAKFORSUBSTITUTE', 'STRINGID_PKMNALREADYCONFUSED', 'STRINGID_PKMNIGNOREDX', 'STRINGID_PKMNSXMADEITINEFFECTIVE', 'STRINGID_PKMNSXPREVENTSYLOSS', 'STRINGID_PKMNPREVENTSUSAGE',
+  'STRINGID_PKMNAVOIDEDATTACK', 'STRINGID_PKMNANCHORSITSELFWITH', 'STRINGID_PSYCHICTERRAINPREVENTS', 'STRINGID_PKMNPREVENTEDFROMHEALING', 'STRINGID_HEALBLOCKPREVENTSUSAGE', 'STRINGID_PKMNSTATUSNORMAL',
+]);
+/** Textos que solo salen si el golpe ha llegado. */
+const HIT_TEXTS: ReadonlySet<string> = new Set(['STRINGID_SUBSTITUTEDAMAGED', 'STRINGID_PKMNENDUREDHIT', 'STRINGID_PKMNDISGUISEWASBUSTED']);
 
 export const opponentOf = (side: SideId): SideId => (side === 'player' ? 'opponent' : 'player');
 export const refKey = (ref: BattlerRef): string => `${ref.side}:${ref.slot}`;
@@ -92,12 +103,65 @@ export class BattleDraft {
     return this.base.sides[id];
   }
 
+  /** La animación del movimiento en marcha, a la espera de saber si hace algo. */
+  private animation: { readonly event: MoveAnimationEvent; readonly damageOnly: boolean } | null = null;
+  /** Si el movimiento en marcha ya se ha animado. */
+  animated = false;
+  /** Lo que se ve al acabar la animación (el que vuelve de Vuelo o Excavar). */
+  private after: DomainEvent[] = [];
+
+  /**
+   * Deja preparada la animación de un movimiento: sale justo antes de lo primero que haga (daño, un cambio de
+   * características, su texto…) y no sale si falla. `damageOnly`: solo si llega a golpear.
+   */
+  armAnimation(event: MoveAnimationEvent, damageOnly: boolean): void {
+    this.animation = { event, damageOnly };
+  }
+
+  /** Lo que se tiene que ver después de la animación, si la hay. */
+  afterAnimation(event: DomainEvent): void {
+    this.after.push(event);
+  }
+
+  /** Saca ya la animación preparada (los movimientos que llaman a otro). */
+  playAnimation(): void {
+    if (this.animation) this.events.push(this.animation.event);
+    this.animation = null;
+  }
+
+  /** El movimiento ha acabado: lo que quede pendiente ya no se anima. */
+  endAnimation(): void {
+    this.animation = null;
+    this.events.push(...this.after.splice(0));
+  }
+
   emit(event: DomainEvent): void {
+    if (event.type !== 'battle.ability_popup' && event.type !== 'battle.move_used') this.releaseAnimation(event);
     this.events.push(event);
+  }
+
+  private releaseAnimation(next: DomainEvent): void {
+    const armed = this.animation;
+    if (armed) {
+      const failed = next.type === 'battle.move_missed' || (next.type === 'battle.message' && MOVE_FAILED.has(next.key)) || (next.type === 'battle.stat_changed' && next.delta === 0);
+      const hit = next.type === 'battle.damage_dealt' || next.type === 'battle.healed' || next.type === 'battle.form_changed' || (next.type === 'battle.message' && HIT_TEXTS.has(next.key));
+      if (failed) this.animation = null;
+      else if (hit || !armed.damageOnly) {
+        this.animation = null;
+        this.animated = true;
+        this.events.push(next.type === 'battle.damage_dealt' ? { ...armed.event, damage: next.amount } : armed.event);
+      } else return;
+    }
+    if (this.after.length > 0) this.events.push(...this.after.splice(0));
   }
 
   message(key: string, params: Record<string, string | number> = {}): void {
     this.emit({ type: 'battle.message', battleId: this.id, key, params });
+  }
+
+  /** Una animación general sobre un combatiente. */
+  anim(at: BattlerRef, anim: BattleAnim, extra: { readonly from?: BattlerRef; readonly move?: string; readonly item?: string } = {}): void {
+    this.emit({ type: 'battle.general_anim', battleId: this.id, at, anim, ...extra });
   }
 
   battler(ref: BattlerRef): ActiveBattler | null {

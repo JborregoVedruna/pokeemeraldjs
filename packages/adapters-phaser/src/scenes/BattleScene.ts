@@ -1,5 +1,6 @@
 import { BALL_PARTICLES_KEY, fadeCaughtBall, recallMon, releaseMon, throwToCatch, throwToSendOut, type BallFxHost, type BallParticleStyle } from '../battle/BallFx';
-import { BATTLE_ANIMS_KEY, loadMoveAnimation, playMoveAnimation, type BattleAnimData } from '../battle/MoveAnimation';
+import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunch, type PlayResult } from '../battle/anims/AnimPlayer';
+import { GENERAL_ANIMS, HIDES_HEALTHBOXES, statChangeArg } from '../battle/anims/generalAnims';
 import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
 import {
@@ -38,6 +39,7 @@ import {
   type IGameCommandBus,
   type PokemonData,
   type SideId,
+  type BattleAnim, type MajorStatusKind, type Weather,
 } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
 import type { DemoBattleStep } from '@pokejs/core';
@@ -126,8 +128,23 @@ interface PartySummary {
 /** SOUND_PAN_ATTACKER / _TARGET desde el lado del jugador: -64 a la izquierda, 63 a la derecha. */
 const panOf = (side: 'player' | 'opponent'): number => (side === 'player' ? -64 : 63);
 
-/** Los efectos de las animaciones que se repiten hasta que se paran. */
-const LOOPED_SOUNDS = ['se_m_blizzard', 'se_m_gust'] as const;
+/** Número de cada combatiente en el original: 0 y 2, los del jugador; 1 y 3, los del rival. */
+const idOf = (ref: BattlerRef): number => ref.slot * 2 + (ref.side === 'opponent' ? 1 : 0);
+
+/** La animación con la que se coge cada estado (statusanimation). */
+const STATUS_ANIM: Readonly<Record<Exclude<MajorStatusKind, 'none'>, BattleAnim>> = { sleep: 'sleep', poison: 'poison', toxic: 'poison', burn: 'burn', freeze: 'freeze', paralysis: 'paralysis', frostbite: 'frostbite' };
+/** Las animaciones de cada cambio de forma (B_ANIM_*). */
+const FORM_ANIMS: Readonly<Record<FormChangeAnim, readonly string[]>> = {
+  mega: ['mega_evolution'], primal: ['primal_reversion'], ultra_burst: ['ultra_burst'], dynamax: ['dynamax_growth'], tera: ['tera_charge', 'tera_activate'],
+};
+/** Los movimientos que enseñan otra copia de un Pokémon (CreateAdditionalMonSpriteForMoveAnim, HandleSpeciesGfxDataChange). */
+const MOVES_WITH_COPIES: ReadonlySet<string> = new Set(['transform', 'role_play', 'snatch', 'mimic', 'memento', 'dragon_darts']);
+/** Objetivo de cada movimiento y clima, con los nombres del original. */
+const MOVE_TARGETS: Readonly<Record<string, string>> = {
+  selected: 'selected', user: 'user', random_opponent: 'random', all_opponents: 'both', all_others: 'foes_and_ally', ally: 'ally', user_or_ally: 'user_or_ally', user_and_ally: 'user_and_ally', field: 'field', opponents_field: 'opponents_field', depends: 'depends',
+};
+const WEATHER_FLAG: Partial<Record<Weather, string>> = { rain: 'rain_normal', heavy_rain: 'rain_primal', sun: 'sun_normal', harsh_sun: 'sun_primal', sandstorm: 'sandstorm', hail: 'hail', snow: 'snow', fog: 'fog', strong_winds: 'strong_winds' };
+const SHADOWS_KEY = 'battle:enemy_shadows';
 
 /** GetHPBarLevel: el color de la barra, de 48 píxeles. */
 const hpBarLevel = (mon: PokemonData): 'full' | 'green' | 'yellow' | 'red' | 'empty' => {
@@ -185,6 +202,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Los teracristalizados y su teratipo; cada uno lleva encima una capa de su color (BlendPalette al 50 %). */
   private readonly teraTypes = new Map<string, string>();
   private readonly teraOverlays = new Map<string, Phaser.GameObjects.Sprite>();
+  /** La sombra de cada rival. */
+  private readonly shadows = new Map<number, Phaser.GameObjects.Image>();
   /** START en dobles: los PS del jugador en números en vez de barra (SwapHpBarsWithHpText). */
   private hpNumbers = false;
 
@@ -235,10 +254,6 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       this.load.json(BATTLE_UI_KEY, '../data/battle_interface.json');
       pending++;
     }
-    if (!this.cache.json.exists(BATTLE_ANIMS_KEY)) {
-      this.load.json(BATTLE_ANIMS_KEY, '../data/battle_anims.json');
-      pending++;
-    }
     // Arena Batalla: los símbolos del juicio (16×16).
     if (!this.textures.exists(ARENA_SYMBOLS_KEY)) {
       this.load.spritesheet(ARENA_SYMBOLS_KEY, 'battle/arena_judgment_symbols.png', { frameWidth: 16, frameHeight: 16 });
@@ -249,6 +264,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.load.image(`battle:${name}`, `battle/${name}.png`);
         pending++;
       }
+    if (!this.textures.exists(SHADOWS_KEY)) {
+      this.load.spritesheet(SHADOWS_KEY, 'battle/enemy_shadows.png', { frameWidth: 64, frameHeight: 8 });
+      pending++;
+    }
     if (!this.textures.exists('summary:category_icons')) {
       this.load.spritesheet('summary:category_icons', 'summary/category_icons.png', { frameWidth: 16, frameHeight: 16 });
       pending++;
@@ -271,7 +290,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       });
     this.bg = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(-10).setVisible(false);
     this.windows = new BattleWindows(this, DEPTH.ui);
-    this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => this.updateTeraOverlays());
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => {
+      this.updateTeraOverlays();
+      this.updateShadows();
+    });
+    // Que esté lista para el primer golpe.
+    void animMachine(this);
   }
 
   /** Recuadros de PS: uno por lado en individuales, dos por lado en dobles. */
@@ -765,11 +789,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       }
       case 'battle.move_used': {
         const move = this.catalog?.moves.get(event.moveId);
-        await this.say(tr('battle.used_move', { Pokemon: this.who(event.user), move: move?.name ?? event.moveId }));
+        return this.say(tr('battle.used_move', { Pokemon: this.who(event.user), move: move?.name ?? event.moveId }));
+      }
+      case 'battle.move_animation':
         // ESCENA DE COMBATE: con las animaciones desactivadas no se anima el movimiento (solo el texto y el daño).
         if (!getOptions().battleScene) return;
-        return this.animateMove(event.user, event.targets[0] ?? null, String(event.moveId));
-      }
+        return this.animateMove(event);
       case 'battle.move_missed':
         return this.say(tr('battle.attack_missed', { Pokemon: this.who(event.user) }));
       case 'battle.damage_dealt':
@@ -786,9 +811,14 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.lowHealth(event.target);
         return event.announce ? this.say(tr('battle.hp_restored', { Pokemon: this.who(event.target) })) : undefined;
       case 'battle.stat_changed':
+        if (event.delta !== 0 && getOptions().battleScene) {
+          const stats = (await animMachine(this))?.stats;
+          if (stats) await this.playAnim({ kind: 'general', id: 'stats_change', arg: statChangeArg(stats, event.stat, event.delta) }, event.target, event.target);
+        }
         if (event.item) return this.say(itemStatRoseText(event.item, this.nameOf(event.target), event.target.side, event.stat, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
         return this.say(statChangeText(this.who(event.target), event.stat, event.delta));
       case 'battle.status_applied':
+        if (event.status !== 'none') await this.generalAnim({ at: event.target, anim: STATUS_ANIM[event.status] });
         this.hud(event.target)?.setStatus(event.status);
         return this.say(statusAppliedText(this.who(event.target), event.status));
       case 'battle.status_cured':
@@ -799,7 +829,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'battle.form_changed':
         return this.changeForm(event.at, event.pokemon, event.silent === true, event.anim, event.teraType);
       case 'battle.general_anim':
-        return this.generalAnim(event.at, event.anim);
+        return this.generalAnim(event);
       case 'battle.ally_switched':
         return this.swapAllies(event.side);
       case 'battle.ability_popup':
@@ -816,6 +846,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         const sprite = this.sprites.get(keyOf(event.at));
         const mon = this.onField.get(keyOf(event.at));
         if (!sprite || !mon) return;
+        // El que aparece ya lo enseña el movimiento; el que se rompe, B_ANIM_SUBSTITUTE_FADE.
+        if (!event.active && sprite.visible && getOptions().battleScene) await this.playAnim({ kind: 'general', id: 'substitute_fade' }, event.at, event.at);
         const texture = event.active ? `battle:substitute_${event.at.side === 'opponent' ? 'front' : 'back'}` : this.spriteKey(mon, event.at.side);
         if (this.textures.exists(texture)) sprite.setTexture(texture, 0);
         return;
@@ -1480,39 +1512,116 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (anim === 'dynamax') this.dynamaxed.add(`${ref.side}:${mon.uid}`);
     else this.dynamaxed.delete(`${ref.side}:${mon.uid}`);
     if (anim) await this.formChangeAnim(ref, mon, anim);
+    // B_ANIM_FORM_CHANGE (Predicción, Cambio Táctico…).
+    else if (!silent && getOptions().battleScene) await this.playAnim({ kind: 'general', id: 'form_change' }, ref, ref, { form: { ref, mon } });
     if (this.textures.exists(key)) this.sprites.get(keyOf(ref))?.setTexture(key, 0);
-    if (anim) {
-      // SoundTask_PlayNormalCry y el fundido de vuelta desde el blanco.
-      void this.audio()?.playCry(String(mon.speciesId));
-      this.cameras.main.flash((16 * 1000) / 60, 255, 255, 255);
-    }
     this.showHud(ref, this.onField.get(keyOf(ref)) ?? mon);
     // gText_PkmnTransformed (Transformación trae su propio texto).
     if (!silent) await this.say(tr('battle.transformed', { Pokemon: this.who(ref) }));
   }
 
-  /** B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION y _ULTRA_BURST: sus sprites y sonidos hasta que la pantalla se pone blanca. */
+  /** B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION, _ULTRA_BURST, el crecimiento Dinamax y la Teracristalización. */
   private async formChangeAnim(ref: BattlerRef, mon: PokemonData, anim: FormChangeAnim): Promise<void> {
-    this.settle();
-    return this.generalAnim(ref, anim === 'primal' ? `primal_${this.indicatorOf(ref, mon) ?? 'alpha'}` : anim);
-  }
-
-  private async generalAnim(ref: BattlerRef, id: string): Promise<void> {
-    this.settle();
     if (!getOptions().battleScene) return;
-    const data = this.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
-    const general = data?.general?.[id];
-    if (!data || !general) return;
-    await loadMoveAnimation(this, data, general);
-    const sprite = this.sprites.get(keyOf(ref)) ?? null;
-    await playMoveAnimation(general, {
-      scene: this, user: sprite, target: sprite, userSide: ref.side, contact: false, self: true,
-      playSound: (sound, pan) => this.audio()?.playSound(sound, { pan }), tween: (config) => this.tween(config), wait: (ms) => this.wait(ms), depth: 5,
-    });
+    const item = anim === 'primal' ? (this.indicatorOf(ref, mon) === 'omega' ? 'red_orb' : 'blue_orb') : null;
+    for (const id of FORM_ANIMS[anim]) await this.playAnim({ kind: 'general', id, item }, ref, ref, { form: { ref, mon } });
   }
 
-  private stopLoops(): void {
-    for (const id of LOOPED_SOUNDS) this.audio()?.stopSound?.(id);
+  private async generalAnim(event: { readonly at: BattlerRef; readonly anim: BattleAnim; readonly from?: BattlerRef; readonly move?: string; readonly item?: string }): Promise<void> {
+    if (!getOptions().battleScene) return;
+    const { at, from } = event;
+    for (const [kind, id] of GENERAL_ANIMS[event.anim]) {
+      // Lo que cada una mira de fuera: Drenadoras, quién se cura y a costa de quién; Atadura, el movimiento.
+      const arg = event.anim === 'leech_seed' && from ? idOf(from) | (idOf(at) << 8) : event.move ? (await animMachine(this))?.moveNumber(event.move) ?? 0 : 0;
+      await this.playAnim({ kind, id, arg, item: event.item ?? null, ...(from ? { effect: idOf(from) } : {}) }, at, at);
+    }
+  }
+
+  /** Ejecuta una animación del original con los Pokémon que hay en el campo (battle/anims). */
+  private async playAnim(launch: Omit<AnimLaunch, 'attacker' | 'target'>, user: BattlerRef, target: BattlerRef, extra: { readonly form?: { readonly ref: BattlerRef; readonly mon: PokemonData } } = {}): Promise<PlayResult | null> {
+    this.settle();
+    const terrain = /^battle:env_terrain_(\w+)$/.exec(this.bg?.texture.key ?? '')?.[1];
+    const battlers = [...this.sprites].flatMap(([key, sprite]) => {
+      const mon = this.onField.get(key);
+      const [side, slot] = key.split(':');
+      const b = mon && sprite.active ? this.animBattler({ side: side as SideId, slot: Number(slot) }, mon, sprite) : null;
+      // El que cambia de forma: su aspecto de antes es otra «especie» que el de después.
+      return b ? [extra.form && b.id === idOf(extra.form.ref) ? { ...b, species: `${b.species}#before` } : b] : [];
+    });
+    if (launch.kind === 'move' && MOVES_WITH_COPIES.has(launch.id)) await this.loadOtherSides(battlers);
+    const form = extra.form ? this.animBattler(extra.form.ref, extra.form.mon, null) : null;
+    // B_HIDE_HEALTHBOX_IN_ANIMS: los recuadros de PS se quitan mientras dura (con los movimientos, menos Transformación).
+    const conceal = launch.kind === 'move' ? launch.id !== 'transform' : launch.kind === 'general' && HIDES_HEALTHBOXES.has(launch.id);
+    if (conceal) for (const hud of this.huds.values()) hud.conceal(true);
+    const result = await playAnimation(this, {
+      setup: {
+        environment: this.environment, terrain, double: this.state?.format === 'double', battlers, seed: Math.floor(Math.random() * 0x7fffffff), hour: new Date().getHours(),
+        ...(form ? { forms: [form] } : {}),
+      },
+      launch: { ...launch, attacker: idOf(user), target: idOf(target) },
+      audio: this.audio(), depth: 5, hide: [],
+    });
+    if (conceal) for (const hud of this.huds.values()) hud.conceal(false);
+    if (!result) return null;
+    for (const ref of [user, target]) this.sprites.get(keyOf(ref))?.setVisible(result.battler(idOf(ref)).visible);
+    return result;
+  }
+
+  /** Un combatiente para la máquina de animaciones: su dibujo tal como se ve y dónde está. */
+  private animBattler(ref: BattlerRef, mon: PokemonData, sprite: Phaser.GameObjects.Sprite | null): AnimBattler | null {
+    const picture = pictureOf(this, sprite?.texture.key ?? this.spriteKey(mon, ref.side), sprite?.frame.name ?? 0);
+    if (!picture) return null;
+    const pic = this.catalog?.species.get(this.looksLike(mon) as never)?.battlePic;
+    const spot = this.spotOf(ref, mon);
+    const player = ref.side === 'player';
+    const other = this.spriteKey(mon, player ? 'opponent' : 'player');
+    return {
+      id: idOf(ref), species: this.looksLike(mon), picture, other: this.textures.exists(other) ? pictureOf(this, other) ?? undefined : undefined,
+      size: (player ? pic?.backSize : pic?.frontSize) ?? [64, 64], offsetY: (player ? pic?.backY : pic?.frontY) ?? 0, elevation: player ? 0 : pic?.elevation ?? 0,
+      personality: 0, hp: mon.currentHp, maxHp: mon.stats.hp, visible: sprite?.visible ?? true, substitute: sprite?.texture.key.startsWith('battle:substitute') ?? false,
+      dx: sprite ? Math.round(sprite.x - spot.x) : 0, dy: sprite ? Math.round(sprite.y - spot.y) : 0,
+    };
+  }
+
+  /** Imitación, Transformación… enseñan al Pokémon por el otro lado: su dibujo. */
+  private async loadOtherSides(battlers: AnimBattler[]): Promise<void> {
+    const wanted: [string, string][] = [];
+    for (const [key, mon] of this.onField) {
+      const side: SideId = key.startsWith('player') ? 'opponent' : 'player';
+      const path = this.spritePath(mon, side);
+      if (path && !this.textures.exists(this.spriteKey(mon, side))) wanted.push([this.spriteKey(mon, side), path]);
+    }
+    if (wanted.length > 0) await this.loadImages(wanted, 64);
+    for (let i = 0; i < battlers.length; i++) {
+      const b = battlers[i] as AnimBattler;
+      const ref: BattlerRef = { side: b.id % 2 === 0 ? 'player' : 'opponent', slot: b.id >> 1 };
+      const mon = this.onField.get(keyOf(ref));
+      const other = mon ? pictureOf(this, this.spriteKey(mon, ref.side === 'player' ? 'opponent' : 'player')) : null;
+      if (other) battlers[i] = { ...b, other };
+    }
+  }
+
+  /**
+   * B_ENEMY_MON_SHADOW_STYLE: la sombra de los rivales (SpriteCB_EnemyShadow), en su sitio según la especie; no la tienen
+   * los que no se ven, los que están tras un sustituto ni las especies que flotan muy alto.
+   */
+  private updateShadows(): void {
+    for (const slot of [0, 1]) {
+      const key = keyOf({ side: 'opponent', slot });
+      const sprite = this.sprites.get(key);
+      const mon = this.onField.get(key);
+      const shadow = mon ? this.catalog?.species.get(this.looksLike(mon) as never)?.battlePic?.shadow : null;
+      const old = this.shadows.get(slot);
+      if (!sprite?.active || !sprite.visible || !shadow || sprite.texture.key.startsWith('battle:substitute') || sprite.scaleX !== 1 || sprite.alpha < 1) {
+        old?.setVisible(false);
+        continue;
+      }
+      const [x, y, size] = shadow;
+      const image = old?.active ? old : this.add.image(0, 0, SHADOWS_KEY).setDepth(0.5);
+      this.shadows.set(slot, image);
+      const home = this.spotOf({ side: 'opponent', slot }, mon as PokemonData);
+      image.setFrame(size).setPosition(sprite.x + x, home.y + y + 16).setVisible(true);
+    }
   }
 
   /** ApplyBattlerVisualsForTeraAnim: la capa del teratipo sigue al sprite de cada teracristalizado. */
@@ -1803,16 +1912,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
    * SE_M_TAIL_WHIP dos veces (cada 19) mientras el salvaje da dos saltitos (AnimTask_SwayMon 1, 8, 1536, 2).
    */
   private async throwPokeblock(): Promise<void> {
-    const data = this.cache.json.get(BATTLE_ANIMS_KEY) as (BattleAnimData & { general?: BattleAnimData['moves'] }) | undefined;
-    const tag = data?.tags['ANIM_TAG_POKEBLOCK'];
-    const key = 'battle_anim:ANIM_TAG_POKEBLOCK';
-    if (tag && !this.textures.exists(key)) {
-      this.load.spritesheet(key, tag.file, { frameWidth: tag.w, frameHeight: tag.h });
-      await new Promise<void>((resolve) => {
-        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
-        this.load.start();
-      });
-    }
+    const key = 'battle_anims:pokeblock';
+    if (!this.textures.exists(key)) await this.loadImages([[key, 'battle_anims/pokeblock.png']]);
     const frame = 1000 / 60;
     await this.wait(22 * frame);
     this.audio()?.playSound('se_m_jump_kick');
@@ -1869,40 +1970,13 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await sway;
   }
 
-  /** La animación del movimiento (battle/MoveAnimation.ts) con sus sprites y sonidos del original. */
-  private async animateMove(user: BattlerRef, target: BattlerRef | null, moveId: string): Promise<void> {
-    this.settle();
-    const data = this.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
-    const anim = data?.moves[moveId];
-    if (!data || !anim) return this.lunge(user);
-    await loadMoveAnimation(this, data, moveId);
-    const move = this.catalog?.moves.get(moveId as never);
-    const self = !target || (target.side === user.side && target.slot === user.slot) || move?.category === 'status' && target.side === user.side;
-    // B_HIDE_HEALTHBOX_IN_ANIMS: los recuadros de PS se quitan mientras dura.
-    for (const hud of this.huds.values()) hud.conceal(true);
-    await playMoveAnimation(anim, {
-      scene: this,
-      user: this.sprites.get(keyOf(user)) ?? null,
-      target: target ? this.sprites.get(keyOf(target)) ?? null : null,
-      userSide: user.side,
-      contact: !!move?.flags.makesContact || move?.category === 'physical',
-      self,
-      playSound: (id, pan) => this.audio()?.playSound(id, { pan }),
-      tween: (config) => this.tween(config),
-      wait: (ms) => this.wait(ms),
-      depth: 5,
-    });
-    for (const hud of this.huds.values()) hud.conceal(false);
-    // Al acabar la animación se cortan los efectos que se repiten (Ventisca, Tornado).
-    this.time.delayedCall(1500, () => this.stopLoops());
-  }
-
-  private async lunge(ref: BattlerRef): Promise<void> {
-    this.settle();
-    const sprite = this.sprites.get(keyOf(ref));
-    if (!sprite) return;
-    const dx = ref.side === 'player' ? 10 : -10;
-    await this.tween({ targets: sprite, x: sprite.x + dx, duration: 90, yoyo: true });
+  /** La animación de un golpe: la del original, con su turno, su daño y su potencia. */
+  private async animateMove(e: Extract<DomainEvent, { type: 'battle.move_animation' }>): Promise<void> {
+    const move = this.catalog?.moves.get(e.moveId);
+    await this.playAnim({
+      kind: 'move', id: String(e.moveId), turn: e.turn, damage: e.damage, power: e.power, friendship: e.friendship, type: e.moveType, category: e.category,
+      moveTarget: MOVE_TARGETS[move?.target ?? ''] ?? 'selected', weather: WEATHER_FLAG[e.weather] ?? null, item: this.onField.get(keyOf(e.user))?.heldItemId ?? null,
+    }, e.user, e.target);
   }
 
   private async blink(ref: BattlerRef): Promise<void> {

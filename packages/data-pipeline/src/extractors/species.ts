@@ -29,6 +29,21 @@ interface RawSpecies {
 }
 
 /** gSpeciesInfo -> species.json (+ sprites indexados por especie). */
+/** MON_COORDS_SIZE(ancho, alto); con P_GBA_STYLE_SPECIES_GFX desactivado, el último de los dos. */
+const picSize = (expr: string): readonly [number, number] => {
+  const all = [...expr.matchAll(/MON_COORDS_SIZE\(\s*(\d+)\s*,\s*(\d+)\s*\)/g)];
+  const last = all[all.length - 1];
+  return [Number(last?.[1] ?? 64), Number(last?.[2] ?? 64)];
+};
+
+/** SHADOW(x, y, tamaño) o NO_SHADOW. */
+const shadowOf = (body: string): readonly [number, number, number] | null => {
+  if (/\bNO_SHADOW\b/.test(body)) return null;
+  const m = /\bSHADOW\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*SHADOW_SIZE_(\w+)\s*\)/.exec(body);
+  const size = ['S', 'M', 'L', 'XL_BATTLE_ONLY'].indexOf(m?.[3] ?? 'S');
+  return [Number(m?.[1] ?? 0), Number(m?.[2] ?? 0), Math.max(0, size)];
+};
+
 export const speciesExtractor: Extractor = {
   name: 'species',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -213,7 +228,11 @@ export const speciesExtractor: Extractor = {
         evolutions,
         sprites: spritesWithOverworld,
         // Posición en combate: desplazamientos de las imágenes y altura del rival (si flota).
-        battlePic: { frontY: num('frontPicYOffset'), backY: num('backPicYOffset'), elevation: num('enemyMonElevation') },
+        // El tamaño de cada dibujo (de 8 en 8, para las animaciones) y la sombra del rival (B_ENEMY_MON_SHADOW_STYLE).
+        battlePic: {
+          frontY: num('frontPicYOffset'), backY: num('backPicYOffset'), elevation: num('enemyMonElevation'),
+          frontSize: picSize(get('frontPicSize', '')), backSize: picSize(get('backPicSize', '')), shadow: shadowOf(body),
+        },
         ...(eggGroups.length > 0 ? { eggGroups } : {}),
         ...(eggMoves.length > 0 ? { eggMoves: eggMoves.map((m) => MoveId(constToId(m, 'MOVE_'))) } : {}),
         ...formInfo(),

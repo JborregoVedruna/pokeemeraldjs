@@ -16,6 +16,11 @@ import type { EncounterMethod, MapId } from '../world/WorldMap';
  * cambios hacia fuera (Phaser los anima; la UI de Astro los refleja).
  * Todos son datos planos serializables.
  */
+/** Animaciones generales del combate (las que no son de un movimiento). */
+export type BattleAnim =
+  | 'z_move' | 'sleep' | 'freeze' | 'paralysis' | 'poison' | 'burn' | 'frostbite' | 'confusion' | 'infatuation' | 'nightmare' | 'curse' | 'leech_seed' | 'trapped' | 'ingrain' | 'aqua_ring' | 'wish'
+  | 'simple_heal' | 'held_item' | 'held_berry' | 'item_steal' | 'item_knockoff' | 'snatch' | 'focus_punch' | 'shell_trap' | 'beak_blast' | 'salt_cure' | 'syrup_bomb' | 'protected' | 'hung_on' | 'affection' | 'smoke_ball'
+  | 'rain' | 'sun' | 'sandstorm' | 'hail' | 'snow' | 'strong_winds';
 /** Animación de un cambio de forma en combate. */
 export type FormChangeAnim = 'mega' | 'primal' | 'ultra_burst' | 'dynamax' | 'tera';
 
@@ -59,6 +64,14 @@ export type BattleEvent =
   | { readonly type: 'battle.pokemon_sent_out'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData }
   | { readonly type: 'battle.pokemon_withdrawn'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemonUid: PokemonUid }
   | { readonly type: 'battle.move_used'; readonly battleId: BattleId; readonly user: BattlerRef; readonly moveId: MoveId; readonly targets: readonly BattlerRef[] }
+  /**
+   * La animación del movimiento (attackanimation), una por golpe y solo si acierta. `turn`, gAnimMoveTurn: qué golpe es, o
+   * el turno de los que tardan dos.
+   */
+  | {
+    readonly type: 'battle.move_animation'; readonly battleId: BattleId; readonly user: BattlerRef; readonly target: BattlerRef; readonly moveId: MoveId; readonly turn: number;
+    readonly damage: number; readonly power: number; readonly moveType: string; readonly category: 'physical' | 'special' | 'status'; readonly weather: Weather; readonly friendship: number;
+  }
   | { readonly type: 'battle.move_missed'; readonly battleId: BattleId; readonly user: BattlerRef; readonly target: BattlerRef }
   /** Arena Batalla: el juicio (por categoría, para el jugador: 2 gana, 1 empata, 0 pierde) y el marcador. */
   | { readonly type: 'battle.arena_judgment'; readonly battleId: BattleId; readonly categories: readonly number[]; readonly playerScore: number; readonly opponentScore: number; readonly playerMon: string; readonly opponentMon: string }
@@ -70,8 +83,11 @@ export type BattleEvent =
   | { readonly type: 'battle.weather_changed'; readonly battleId: BattleId; readonly weather: Weather; /** Sin su texto (el motor pone otro). */ readonly silent?: boolean }
   /** Cambio de forma en combate (Predicción de Castform…): `pokemon` ya con la forma nueva. */
   | { readonly type: 'battle.form_changed'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData; /** Sin el texto "¡X se transformó!" (Transformación lleva el suyo). */ readonly silent?: boolean; /** Animación propia (B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION, _ULTRA_BURST…). */ readonly anim?: FormChangeAnim; /** Teracristalización: su teratipo. */ readonly teraType?: string }
-  /** Una animación general sobre un combatiente (B_ANIM_ZMOVE_ACTIVATE…). */
-  | { readonly type: 'battle.general_anim'; readonly battleId: BattleId; readonly at: BattlerRef; readonly anim: string }
+  /**
+   * Una animación general sobre un combatiente (B_ANIM_ZMOVE_ACTIVATE, un estado que le hace daño, el objeto que usa…). `from`:
+   * el otro que participa (a quien le quitan el objeto, el de las Drenadoras); `move`: el movimiento que la causa (Atadura).
+   */
+  | { readonly type: 'battle.general_anim'; readonly battleId: BattleId; readonly at: BattlerRef; readonly anim: BattleAnim; readonly from?: BattlerRef; readonly move?: string; readonly item?: string }
   /** Recuadro de la habilidad (B_ABILITY_POP_UP): "<pokemon>'s" y el nombre de la habilidad. */
   | { readonly type: 'battle.ability_popup'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: string; readonly ability: string }
   /** Cambio Banda: los dos del lado se cambian de sitio. */

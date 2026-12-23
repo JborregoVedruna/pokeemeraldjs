@@ -25,6 +25,8 @@ import { activeGimmick, activeGimmickOf, maxMoveFor, teraTypeOf, withDynamaxHp, 
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
 import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
 import { arenaCategory, arenaMindDelta, arenaSkillDelta } from './ArenaStyle';
+import type { Weather } from '../../../battle/Weather';
+import type { BattleAnim } from '../../../events/DomainEvent';
 import { applyBeginBattleForms, applyWeatherForms, revertAllForms, revertForm } from './FormRules';
 import { canBattle } from '../../../pokemon/PokemonInstance';
 
@@ -89,6 +91,18 @@ const doubled = (evs: EffortValues): EffortValues => ({
 const AFFECTION_CURE_TEXT: Readonly<Record<string, string>> = {
   poison: 'STRINGID_ATTACKEREXPELLEDTHEPOISON', toxic: 'STRINGID_ATTACKEREXPELLEDTHEPOISON', sleep: 'STRINGID_ATTACKERSHOOKITSELFAWAKE',
   paralysis: 'STRINGID_ATTACKERBROKETHROUGHPARALYSIS', burn: 'STRINGID_ATTACKERHEALEDITSBURN', freeze: 'STRINGID_ATTACKERMELTEDTHEICE', frostbite: 'STRINGID_ATTACKERHEALEDITSFROSTBITE',
+};
+
+/** Lo que se dice y se ve cada turno mientras dura un clima (gBattleWeatherInfo). */
+const WEATHER_CONTINUES: Partial<Record<Weather, { readonly text: string; readonly anim: BattleAnim }>> = {
+  rain: { text: 'STRINGID_RAINCONTINUES', anim: 'rain' },
+  heavy_rain: { text: 'STRINGID_RAINCONTINUES', anim: 'rain' },
+  sun: { text: 'STRINGID_SUNLIGHTSTRONG', anim: 'sun' },
+  harsh_sun: { text: 'STRINGID_SUNLIGHTSTRONG', anim: 'sun' },
+  sandstorm: { text: 'STRINGID_SANDSTORMRAGES', anim: 'sandstorm' },
+  hail: { text: 'STRINGID_HAILCONTINUES', anim: 'hail' },
+  snow: { text: 'STRINGID_SNOWCONTINUES', anim: 'snow' },
+  strong_winds: { text: 'STRINGID_MYSTERIOUSAIRCURRENTBLOWSON', anim: 'strong_winds' },
 };
 
 /** Turnos de un campo que no se acaba (el que trae el clima del mapa). */
@@ -376,13 +390,20 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (action.kind !== 'fight' || !alive(action)) continue;
       const moveId = draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId;
       const move = moveId ? this.catalog.moves.get(moveId) : undefined;
-      if (move?.effect.kind === 'focus_punch' && forcedMoveSlot(draft.toState(), action.actor) === null) draft.message('STRINGID_PKMNTIGHTENINGFOCUS', this.moves.scr(draft, action.actor));
+      if (move?.effect.kind === 'focus_punch' && forcedMoveSlot(draft.toState(), action.actor) === null) {
+        draft.anim(action.actor, 'focus_punch');
+        draft.message('STRINGID_PKMNTIGHTENINGFOCUS', this.moves.scr(draft, action.actor));
+      }
       // Pico Cañón se calienta y Trampa Coraza se prepara antes de que nadie actúe.
       if (move?.effect.kind === 'beak_blast') {
         draft.setVol(action.actor, 'beakBlast', 1);
+        draft.anim(action.actor, 'beak_blast');
         draft.message('STRINGID_HEATUPBEAK', this.moves.scr(draft, action.actor));
       }
-      if (move?.effect.kind === 'shell_trap') draft.message('STRINGID_PREPARESHELLTRAP', this.moves.scr(draft, action.actor));
+      if (move?.effect.kind === 'shell_trap') {
+        draft.anim(action.actor, 'shell_trap');
+        draft.message('STRINGID_PREPARESHELLTRAP', this.moves.scr(draft, action.actor));
+      }
     }
     return next;
   }
@@ -870,7 +891,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
           if (draft.num(action.actor, 'quickDraw') > 0) {
             draft.setVol(action.actor, 'quickDraw', undefined);
             this.moves.abilities.popup(draft, action.actor);
-          } else draft.message('STRINGID_CANACTFASTERTHANKSTO', { ...this.moves.scr(draft, action.actor), buff1: item });
+          } else {
+            draft.anim(action.actor, draft.num(action.actor, 'custap') > 0 ? 'held_berry' : 'held_item');
+            draft.message('STRINGID_CANACTFASTERTHANKSTO', { ...this.moves.scr(draft, action.actor), buff1: item });
+          }
           if (draft.num(action.actor, 'custap') > 0) {
             draft.setVol(action.actor, 'custap', undefined);
             this.moves.items.consume(draft, action.actor);
@@ -961,6 +985,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         const smoke = this.moves.items.info(draft.pokemon(action.actor));
         if (smoke?.effect === 'can_always_run') {
           draft.emit({ type: 'battle.escape_attempted', battleId: draft.id, success: true });
+          draft.anim(action.actor, 'smoke_ball');
           draft.message('STRINGID_PKMNFLEDUSINGITS', { ...this.moves.scr(draft, action.actor), item: smoke.item.name });
           this.finish(draft, { kind: 'fled' });
           return;
@@ -1188,6 +1213,21 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const alive = (): BattlerRef[] => draft.activeRefs().filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0);
     const m = this.moves;
     const atk = (ref: BattlerRef) => ({ atk: m.nameOf(draft, ref), atkSide: ref.side });
+    // EndOrContinueWeather: lo primero, si el clima se acaba o sigue (con su texto y su animación).
+    if (draft.weather.weather !== 'none') {
+      const left = draft.weather.turnsLeft === null ? null : draft.weather.turnsLeft - 1;
+      if (left !== null && left <= 0) {
+        draft.weather = { weather: 'none', turnsLeft: null };
+        draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: 'none' });
+        applyWeatherForms(draft, this.catalog);
+      } else {
+        const going = WEATHER_CONTINUES[draft.weather.weather];
+        draft.weather = { ...draft.weather, turnsLeft: left };
+        const first = draft.activeRefs()[0];
+        if (going) draft.message(going.text, {});
+        if (going?.anim && first) draft.anim(first, going.anim);
+      }
+    }
     const weather = m.abilities.weather(draft);
     // Clima (Funda, Gafas Protectoras y las habilidades de arena/nieve lo evitan)
     for (const ref of alive()) {
@@ -1237,6 +1277,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
           for (const k of [wish, `${wish}:hp`, `${wish}:name`]) draft.setField(k, undefined);
           const mon = draft.pokemon(ref);
           if (mon && mon.currentHp > 0 && mon.currentHp < mon.stats.hp) {
+            draft.anim(ref, 'wish');
             draft.message('STRINGID_PKMNWISHCAMETRUE', { buff1: name });
             m.heal(draft, ref, hp);
             draft.message('STRINGID_PKMNREGAINEDHEALTH', { def: m.nameOf(draft, ref), defSide: ref.side });
@@ -1252,8 +1293,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       for (const ref of alive()) {
         const mon = draft.pokemon(ref)!;
         if (!m.grounded(draft, ref) || mon.currentHp === mon.stats.hp || draft.num(ref, 'healBlock') > 0) continue;
-        m.heal(draft, ref, m.fraction(draft, ref, mon.stats.hp / 16));
+        draft.anim(ref, 'simple_heal');
         draft.message('STRINGID_GRASSYTERRAINHEALS', atk(ref));
+        m.heal(draft, ref, m.fraction(draft, ref, mon.stats.hp / 16));
       }
     }
     // Objetos (Restos, Lodo Negro, orbes…) y bayas pendientes.
@@ -1280,8 +1322,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       for (const [key, text] of [['aquaRing', 'STRINGID_AQUARINGHEAL'], ['ingrain', 'STRINGID_PKMNABSORBEDNUTRIENTS']] as const) {
         const mon = draft.pokemon(ref)!;
         if (draft.num(ref, key) > 0 && mon.currentHp > 0 && mon.currentHp < max) {
-          m.heal(draft, ref, m.fraction(draft, ref, (max / 16) * bigRoot(ref)));
+          draft.anim(ref, key === 'ingrain' ? 'ingrain' : 'aqua_ring');
           draft.message(text, atk(ref));
+          m.heal(draft, ref, m.fraction(draft, ref, (max / 16) * bigRoot(ref)));
         }
       }
       // Drenadoras: 1/8 para el que está en el sitio de quien la plantó.
@@ -1289,6 +1332,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (typeof seeder === 'string') {
         const to = draft.refOf(seeder);
         if (to && (draft.pokemon(to)?.currentHp ?? 0) > 0) {
+          draft.anim(ref, 'leech_seed', { from: to });
           const dealt = m.indirect(draft, ref, Math.max(1, Math.floor(max / 8)));
           draft.message('STRINGID_PKMNSAPPEDBYLEECHSEED', m.scr(draft, ref));
           m.heal(draft, to, Math.floor(dealt * bigRoot(to)));
@@ -1299,35 +1343,42 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (current.currentHp === 0) continue;
       const status = current.status;
       if (status.kind === 'burn' || status.kind === 'frostbite') {
-        hurt(1 / 16);
         draft.message(status.kind === 'burn' ? 'hurt_by_burn' : 'hurt_by_frostbite', m.who(draft, ref));
+        draft.anim(ref, status.kind);
+        hurt(1 / 16);
       } else if ((status.kind === 'poison' || status.kind === 'toxic') && m.abilityOf(draft, ref) === 'poison_heal') {
         // Antídoto: el veneno le cura 1/8.
         if (current.currentHp < max) {
           m.abilities.popup(draft, ref);
+          draft.anim(ref, 'poison');
+          draft.anim(ref, 'simple_heal');
           m.heal(draft, ref, m.fraction(draft, ref, max / 8));
           draft.message('STRINGID_POISONHEALHPUP', atk(ref));
         }
       } else if (status.kind === 'poison') {
-        hurt(1 / 8);
         draft.message('hurt_by_poison', m.who(draft, ref));
+        draft.anim(ref, 'poison');
+        hurt(1 / 8);
       } else if (status.kind === 'toxic') {
         const counter = Math.min(15, status.counter + 1);
         draft.updatePokemon(ref.side, current.uid, { status: { kind: 'toxic', counter } });
-        m.indirect(draft, ref, Math.max(1, Math.floor((max * counter) / 16)));
         draft.message('hurt_by_poison', m.who(draft, ref));
+        draft.anim(ref, 'poison');
+        m.indirect(draft, ref, Math.max(1, Math.floor((max * counter) / 16)));
       }
       if ((draft.pokemon(ref)?.currentHp ?? 0) === 0) continue;
       // Pesadilla (mientras duerme) y Maldición: 1/4.
       if (draft.num(ref, 'nightmare') > 0) {
         if (draft.pokemon(ref)!.status.kind === 'sleep') {
-          hurt(1 / 4);
           draft.message('STRINGID_PKMNLOCKEDINNIGHTMARE', atk(ref));
+          draft.anim(ref, 'nightmare');
+          hurt(1 / 4);
         } else draft.setVol(ref, 'nightmare', undefined);
       }
       if ((draft.pokemon(ref)?.currentHp ?? 0) > 0 && draft.num(ref, 'cursed') > 0) {
-        hurt(1 / 4);
         draft.message('STRINGID_PKMNAFFLICTEDBYCURSE', atk(ref));
+        draft.anim(ref, 'curse');
+        hurt(1 / 4);
       }
       // Atadura y compañía: 1/8 (1/6 con Banda Atadura) mientras dure; luego se suelta.
       const wrap = draft.num(ref, 'wrapTurns');
@@ -1340,8 +1391,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
           draft.setVol(ref, 'wrapTurns', wrap - 1);
           const by = draft.vol(ref, 'wrapBy');
           const band = typeof by === 'string' && m.items.info(draft.pokemon(draft.refOf(by) ?? ref))?.effect === 'binding_band';
-          hurt(band ? 1 / 6 : 1 / 8);
+          const move = [...this.catalog.moves.values()].find((x) => x.name === name)?.id;
+          draft.anim(ref, 'trapped', move ? { move } : {});
           draft.message('STRINGID_PKMNHURTBY', { ...atk(ref), buff1: name });
+          hurt(band ? 1 / 6 : 1 / 8);
         }
       }
     }
@@ -1357,6 +1410,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (draft.num(ref, 'saltCure') > 0 && (draft.pokemon(ref)?.currentHp ?? 0) > 0) {
         const mon = draft.pokemon(ref)!;
         const types = m.typesOf(mon, draft, ref);
+        draft.anim(ref, 'salt_cure');
         m.indirect(draft, ref, Math.max(1, Math.floor(mon.stats.hp / (types.includes('water') || types.includes('steel') ? 4 : 8))));
         draft.message('STRINGID_TARGETISHURTBYSALTCURE', { ...atk(ref), buff1: this.catalog.moves.get('salt_cure')?.name ?? 'Salt Cure' });
       }
@@ -1448,15 +1502,6 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
     this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
     m.abilities.onFieldChange(draft);
-    // Duración del clima
-    if (draft.weather.turnsLeft !== null) {
-      const left = draft.weather.turnsLeft - 1;
-      if (left <= 0) {
-        draft.weather = { weather: 'none', turnsLeft: null };
-        draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: 'none' });
-        applyWeatherForms(draft, this.catalog);
-      } else draft.weather = { ...draft.weather, turnsLeft: left };
-    }
     // Lo que dura un turno (retroceso, Protección, Aguante, Refuerzo, los golpes recibidos…).
     const PER_TURN = [
       'hitThisTurn', 'physicalTaken', 'specialTaken', 'enduring', 'helpingHand', 'roosting', 'switchingOut', 'rolledPower',
@@ -1600,6 +1645,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (wish > 0 && entering) {
       draft.setField(`healingWish:${refKey(ref)}`, undefined);
       draft.message(wish === 3 ? 'STRINGID_ZMOVEHPTRAP' : 'STRINGID_HEALINGWISHCAMETRUE', this.moves.scr(draft, ref));
+      draft.anim(ref, 'wish');
       this.moves.heal(draft, ref, entering.stats.hp);
       // El efecto Z solo cura los PS.
       if (wish !== 3) draft.updatePokemon(ref.side, entering.uid, {

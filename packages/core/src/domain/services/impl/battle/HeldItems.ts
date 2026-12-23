@@ -183,10 +183,12 @@ export class HeldItems {
     if (!mon || amount < mon.currentHp) return amount;
     const hold = this.info(mon);
     if (hold?.effect === 'focus_band' && this.random.nextInt(100) < (hold.param || 10)) {
+      draft.anim(ref, 'hung_on');
       draft.message('STRINGID_PKMNHUNGONWITHX', { ...name(), item: hold.item.name });
       return mon.currentHp - 1;
     }
     if (hold?.effect === 'focus_sash' && mon.currentHp === mon.stats.hp) {
+      draft.anim(ref, 'hung_on');
       draft.message('STRINGID_PKMNHUNGONWITHX', { ...name(), item: hold.item.name });
       this.consume(draft, ref);
       return mon.currentHp - 1;
@@ -222,6 +224,7 @@ export class HeldItems {
       case 'restore_hp':
         // Baya Aranja (10 PS), Zumo de Baya (20): a la mitad de los PS.
         if (!half) return false;
+        this.anim(draft, ref, item, true);
         heal(param || 10);
         draft.message('STRINGID_PKMNSITEMRESTOREDHEALTH', params);
         this.consume(draft, ref);
@@ -229,6 +232,7 @@ export class HeldItems {
       case 'restore_pct_hp':
         // Baya Zidra: un 25 % de los PS máximos a la mitad.
         if (!half) return false;
+        this.anim(draft, ref, item, true);
         heal(Math.floor((max * (param || 25)) / 100));
         draft.message('STRINGID_PKMNSITEMRESTOREDHEALTH', params);
         this.consume(draft, ref);
@@ -236,6 +240,7 @@ export class HeldItems {
       case 'confuse_flavor': {
         // B_CONFUSE_BERRIES_HEAL Gen 8+: a una cuarta parte, cura un tercio; confunde si no le gusta el sabor.
         if (!quarter) return false;
+        this.anim(draft, ref, item, true);
         heal(Math.floor(max / (param || 3)));
         draft.message('STRINGID_PKMNSITEMRESTOREDHEALTH', params);
         this.consume(draft, ref);
@@ -264,6 +269,7 @@ export class HeldItems {
         // Baya Lagro: a una cuarta parte, el siguiente movimiento con más precisión.
         if (!force && mon.currentHp > Math.floor(max / (param || 4))) return false;
         draft.setVol(ref, 'micle', 1);
+        this.anim(draft, ref, item);
         draft.message('STRINGID_MICLEBERRYACTIVATES', params);
         this.consume(draft, ref);
         return true;
@@ -281,6 +287,7 @@ export class HeldItems {
         // Baya Zonlan: a una cuarta parte, prepara críticos (+2, como Foco Energía).
         if ((!force && mon.currentHp > Math.floor(max / (param || 4))) || draft.hasVolatile(ref, 'focus_energy')) return false;
         draft.addVolatile(ref, 'focus_energy');
+        this.anim(draft, ref, item);
         draft.message('STRINGID_PKMNUSEDXTOGETPUMPED', params);
         this.consume(draft, ref);
         return true;
@@ -303,6 +310,7 @@ export class HeldItems {
         const move = this.catalog.moves.get(slot.moveId);
         const maxPp = move ? Math.floor(move.pp * (5 + (slot.ppUps ?? 0)) / 5) : param || 10;
         draft.updatePokemon(ref.side, mon.uid, { moves: mon.moves.map((m, i) => (i === index ? { ...m, pp: Math.min(maxPp, param || 10) } : m)) });
+        this.anim(draft, ref, item);
         draft.message('STRINGID_PKMNSITEMRESTOREDPP', { ...params, buff1: move?.name ?? String(slot.moveId) });
         this.consume(draft, ref);
         return true;
@@ -310,6 +318,12 @@ export class HeldItems {
       default:
         return this.checkStatusBerry(draft, ref, params);
     }
+  }
+
+  /** El objeto que se usa (B_ANIM_HELD_ITEM_EFFECT o _BERRY) y, si cura, el brillo de curarse. */
+  private anim(draft: BattleDraft, ref: BattlerRef, item: Item, heals = false): void {
+    draft.anim(ref, this.isBerry(item) ? 'held_berry' : 'held_item');
+    if (heals) draft.anim(ref, 'simple_heal');
   }
 
   /** Bayas que curan un estado (y Baya Ziuela, todos). */
@@ -322,6 +336,7 @@ export class HeldItems {
       if (!draft.hasVolatile(ref, 'confusion')) return false;
       draft.removeVolatile(ref, 'confusion');
       draft.setVol(ref, 'confusion', undefined);
+      this.anim(draft, ref, hold.item);
       draft.message('STRINGID_PKMNSITEMSNAPPEDOUT', params);
       this.consume(draft, ref);
       return true;
@@ -335,6 +350,7 @@ export class HeldItems {
       draft.removeVolatile(ref, 'confusion');
       draft.setVol(ref, 'confusion', undefined);
     }
+    this.anim(draft, ref, hold.item);
     draft.message(cure?.text ?? 'STRINGID_PKMNSITEMNORMALIZEDSTATUS', params);
     this.consume(draft, ref);
     return true;
@@ -348,6 +364,7 @@ export class HeldItems {
     const lowered = Object.entries(b.stages).filter(([, v]) => v < 0);
     if (lowered.length === 0) return;
     draft.updateBattler(ref, { stages: Object.fromEntries(Object.entries(b.stages).map(([k, v]) => [k, Math.max(0, v)])) as never });
+    this.anim(draft, ref, hold.item);
     draft.message('STRINGID_PKMNSITEMRESTOREDSTATUS', { ...who(), item: hold.item.name });
     this.consume(draft, ref);
   }
@@ -373,12 +390,14 @@ export class HeldItems {
     switch (hold.effect) {
       case 'leftovers':
         if (mon.currentHp >= max) return;
+        this.anim(draft, ref, hold.item, true);
         ops.heal(Math.max(1, Math.floor(max / 16)));
         draft.message('STRINGID_PKMNSITEMRESTOREDHPALITTLE', params);
         return;
       case 'black_sludge':
         if (ops.types.includes('poison')) {
           if (mon.currentHp >= max) return;
+          this.anim(draft, ref, hold.item, true);
           ops.heal(Math.max(1, Math.floor(max / 16)));
           draft.message('STRINGID_PKMNSITEMRESTOREDHPALITTLE', params);
         } else {
@@ -411,6 +430,7 @@ export class HeldItems {
     if (!mon || !hold || mon.currentHp === 0 || dealt <= 0) return;
     const params = { ...ops.who(), item: hold.item.name };
     if (hold.effect === 'shell_bell' && mon.currentHp < mon.stats.hp) {
+      this.anim(draft, ref, hold.item, true);
       ops.heal(Math.max(1, Math.floor(dealt / (hold.param || 8))));
       draft.message('STRINGID_PKMNSITEMRESTOREDHPALITTLE', params);
     }
@@ -464,6 +484,7 @@ export class HeldItems {
         return;
       case 'enigma_berry':
         if (effectiveness <= 1 || mon.currentHp === 0) return;
+        this.anim(draft, targetRef, hold.item, true);
         ops.heal(Math.floor(mon.stats.hp / 4));
         draft.message('STRINGID_PKMNSITEMRESTOREDHEALTH', params);
         this.consume(draft, targetRef);

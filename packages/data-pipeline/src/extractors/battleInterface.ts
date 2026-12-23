@@ -217,6 +217,8 @@ export const battleInterfaceExtractor: Extractor = {
     };
     save('healthbox_player.png', sprite(ui('healthbox_singles_player.png')));
     save('healthbox_opponent.png', sprite(ui('healthbox_singles_opponent.png')));
+    // Sombras de los rivales (gEnemyMonShadowsSized_Gfx): cuatro tamaños de 64×8, con la paleta de los recuadros.
+    save('enemy_shadows.png', sprite(ui('enemy_mon_shadows_sized.png')));
     // Zona Safari (gHealthboxSafariGfx): "Safari Balls" y las que quedan en vez de los PS.
     save('healthbox_safari.png', sprite(ui('healthbox_safari.png')));
     // Dobles (gHealthboxDoublesPlayerGfx / OpponentGfx): dos sprites de 64×32 seguidos, sin PS en números ni EXP.
