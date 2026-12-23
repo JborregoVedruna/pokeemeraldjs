@@ -66,5 +66,28 @@
     "groudon",
     "kyogre",
     "rayquaza"
-  ]
+  ],
+  "teraColors": {
+    "none": 16777215,
+    "normal": 16777215,
+    "fighting": 14041715,
+    "flying": 16766521,
+    "poison": 14045902,
+    "ground": 13548948,
+    "rock": 9733186,
+    "bug": 9750065,
+    "ghost": 6509188,
+    "steel": 10263717,
+    "mystery": 16777215,
+    "fire": 16754010,
+    "water": 5412062,
+    "grass": 6538842,
+    "electric": 16242233,
+    "psychic": 16741243,
+    "ice": 7591630,
+    "dragon": 5412062,
+    "dark": 3221826,
+    "fairy": 16743341,
+    "stellar": 5412062
+  }
 }

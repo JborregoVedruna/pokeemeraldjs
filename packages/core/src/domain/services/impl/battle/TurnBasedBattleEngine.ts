@@ -9,6 +9,7 @@ import { calculateStats } from '../../../mechanics/StatCalculator';
 import { applyStatStage } from '../../../mechanics/StatStages';
 import type { Item } from '../../../items/Item';
 import { maxPp, type Move, type MoveId, type MoveSlot } from '../../../pokemon/Move';
+import type { PokemonType } from '../../../pokemon/PokemonType';
 import { MAX_MOVES, type PokemonData, type PokemonUid } from '../../../pokemon/PokemonInstance';
 import type { BattleEngine, BattleSetup, BattleTransition } from '../../BattleEngine';
 import type { DamageCalculator } from '../../DamageCalculator';
@@ -17,7 +18,7 @@ import { BattleAi } from './BattleAi';
 import { STRUGGLE, STRUGGLE_SLOT, type BattleCatalog } from './BattleCatalog';
 import { BattleDraft, freshBattler, opponentOf, refKey } from './BattleDraft';
 import { MoveExecutor } from './MoveExecutor';
-import { usableGimmickIn } from './Gimmicks';
+import { activeGimmick, activeGimmickOf, maxMoveFor, teraTypeOf, withDynamaxHp, usableGimmickIn, zEffectOf, zMoveFor } from './Gimmicks';
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
 import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
 import { arenaCategory, arenaMindDelta, arenaSkillDelta } from './ArenaStyle';
@@ -279,7 +280,50 @@ export class TurnBasedBattleEngine implements BattleEngine {
   private withGimmick(draft: BattleDraft, action: BattleAction): BattleAction {
     if (draft.kind !== 'trainer' || action.kind !== 'fight') return action;
     const kind = usableGimmickIn(draft, action.actor, this.catalog);
-    return kind ? { ...action, gimmick: kind } : action;
+    if (!kind) return action;
+    if (kind === 'z_move' && !this.shouldUseZMove(draft, action)) return action;
+    if (kind === 'tera' && !this.shouldTerastallize(draft, action)) return action;
+    return { ...action, gimmick: kind };
+  }
+
+  /**
+   * ShouldTeraFromCalcs, simplificado: si el movimiento elegido gana daño, o si el teratipo recibe mejor los del rival sin
+   * perder nada; con más de uno preparado, a veces se lo guarda (AI_CONSERVE_TERA_CHANCE_PER_MON, 10 % por cada otro).
+   */
+  private shouldTerastallize(draft: BattleDraft, action: Extract<BattleAction, { kind: 'fight' }>): boolean {
+    const mon = draft.pokemon(action.actor);
+    const target = draft.pokemon(action.target);
+    const move = this.catalog.moves.get(mon?.moves[action.moveSlot]?.moveId ?? '');
+    if (!mon || !target || !move) return false;
+    const others = draft.parties[action.actor.side].filter((p) => p.currentHp > 0 && p.uid !== mon.uid && p.teraType !== undefined).length;
+    if (this.random.nextInt(100) < others * 10) return false;
+    const tera = teraTypeOf(mon, this.catalog);
+    const types = this.moves.typesOf(mon, draft, action.actor);
+    const worst = (defender: readonly PokemonType[]): number => Math.max(0, ...target.moves.map((m) => this.catalog.moves.get(m.moveId)).filter((m) => !!m && m.category !== 'status').map((m) => this.catalog.typeChart.effectiveness(m!.type, defender)));
+    const offense = move.category !== 'status' && (move.type === tera || tera === 'stellar');
+    const before = worst(types);
+    const after = tera === 'stellar' ? before : worst([tera]);
+    return after < before || (offense && after <= before);
+  }
+
+  /** ShouldUseZMove (battle_ai_util.c), simplificado: con daño, si el normal no debilita ya; con estado, si su efecto Z sirve. */
+  private shouldUseZMove(draft: BattleDraft, action: Extract<BattleAction, { kind: 'fight' }>): boolean {
+    const mon = draft.pokemon(action.actor);
+    const move = this.catalog.moves.get(mon?.moves[action.moveSlot]?.moveId ?? '');
+    const z = mon && move ? zMoveFor(mon, move, this.catalog) : null;
+    if (!mon || !move || !z) return false;
+    const stages = draft.battler(action.actor)!.stages;
+    if (move.category === 'status') {
+      const effect = zEffectOf(move, this.moves.typesOf(mon, draft, action.actor).includes('ghost'));
+      if (effect === 'reset_stats') return Object.values(stages).filter((v) => v < 0).length > 1;
+      if (effect === 'recover_hp') return mon.currentHp <= mon.stats.hp / 2;
+      return effect === 'boost_crits' || effect === 'all_stats_up_1' || /_up_/.test(effect);
+    }
+    const target = draft.pokemon(action.target);
+    // No se gasta en romper un Disfraz o una Cara de Hielo.
+    if (!target || this.moves.forms.negatesDamage(draft, action.target, move)) return false;
+    if (z.category === 'status') return true;
+    return !this.ai.wouldFaint(draft, action.actor, action.target, move);
   }
 
   /**
@@ -329,7 +373,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const key = (action: BattleAction) => {
       const mon = draft.pokemon(action.actor);
       const slot = action.kind === 'fight' ? mon?.moves[action.moveSlot] : undefined;
-      const move = slot ? this.catalog.moves.get(slot.moveId) : undefined;
+      const base = slot ? this.catalog.moves.get(slot.moveId) : undefined;
+      const move = base && mon && base.category !== 'status' && activeGimmick(draft, action.actor) === 'z_move' ? zMoveFor(mon, base, this.catalog) ?? base : base && mon && activeGimmick(draft, action.actor) === 'dynamax' ? maxMoveFor(mon, base, this.catalog) : base;
       const ability = this.moves.abilityOf(draft, action.actor);
       const last = !!mon && (this.moves.items.movesLast(mon) || ability === 'stall' || (ability === 'mycelium_might' && move?.category === 'status'));
       return {
@@ -675,6 +720,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
         : err(domainError('battle.illegal_action', `Acción no permitida en la Zona Safari: ${action.kind}`));
     }
     if (action.kind.startsWith('safari_')) return err(domainError('battle.illegal_action', 'Solo en la Zona Safari'));
+    // Con un movimiento Z o Dinamax elegidos, los bloqueos (Anulación, objetos de elección…) no cuentan igual.
+    if (action.kind === 'fight' && (action.gimmick === 'z_move' || action.gimmick === 'dynamax') && forcedMoveSlot(state, action.actor) === null) {
+      const mon = state.sides.player.party.find((p) => p.uid === state.sides.player.active[action.actor.slot]?.pokemonUid);
+      const move = this.catalog.moves.get(mon?.moves[action.moveSlot]?.moveId ?? '');
+      const usable = !!mon && !!move && moveBlockReason(state, action.actor, action.moveSlot, this.catalog, null, action.gimmick) === null && (action.gimmick === 'dynamax' || zMoveFor(mon, move, this.catalog) !== null);
+      return usable ? ok(undefined) : err(domainError('battle.illegal_action', 'Ese movimiento no se puede usar así'));
+    }
     const legal = this.legalActions(state, action.actor);
     const allowed = legal.some((l) => {
       if (l.kind !== action.kind) return false;
@@ -707,6 +759,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (action.kind === 'fight') {
         const slot = draft.pokemon(action.actor)?.moves[action.moveSlot];
         fightMove = slot ? this.catalog.moves.get(slot.moveId) : undefined;
+        // GetBattleMovePriority: un movimiento Z de daño tiene la prioridad del Z (0).
+        if (fightMove && action.gimmick === 'z_move' && fightMove.category !== 'status') fightMove = zMoveFor(draft.pokemon(action.actor)!, fightMove, this.catalog) ?? fightMove;
+        if (fightMove && (action.gimmick === 'dynamax' || activeGimmick(draft, action.actor) === 'dynamax')) fightMove = maxMoveFor(draft.pokemon(action.actor)!, fightMove, this.catalog);
         priority = fightMove ? this.moves.abilities.priorityOf(draft, action.actor, fightMove) : 0;
         if (fightMove) this.moves.abilities.markPrankster(draft, action.actor, fightMove);
       }
@@ -1097,6 +1152,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         }
       }
     }
+    this.moves.fieldEffects.endOfTurn(draft);
     this.checkFaints(draft);
     if (draft.phase === 'finished') return;
     // Campo de Hierba: 1/16 a los que pisan el suelo.
@@ -1104,7 +1160,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       for (const ref of alive()) {
         const mon = draft.pokemon(ref)!;
         if (!m.grounded(draft, ref) || mon.currentHp === mon.stats.hp || draft.num(ref, 'healBlock') > 0) continue;
-        m.heal(draft, ref, Math.max(1, Math.floor(mon.stats.hp / 16)));
+        m.heal(draft, ref, m.fraction(draft, ref, mon.stats.hp / 16));
         draft.message('STRINGID_GRASSYTERRAINHEALS', atk(ref));
       }
     }
@@ -1112,7 +1168,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     for (const ref of alive()) {
       const mon = draft.pokemon(ref)!;
       m.items.endOfTurn(draft, ref, {
-        heal: (n) => m.heal(draft, ref, n),
+        heal: (n) => m.heal(draft, ref, m.fraction(draft, ref, n)),
         hurt: (n) => m.indirect(draft, ref, n),
         status: (kind) => m.tryStatus(draft, ref, kind, STATUS_SOURCE, false),
         types: m.typesOf(mon, draft, ref),
@@ -1132,7 +1188,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       for (const [key, text] of [['aquaRing', 'STRINGID_AQUARINGHEAL'], ['ingrain', 'STRINGID_PKMNABSORBEDNUTRIENTS']] as const) {
         const mon = draft.pokemon(ref)!;
         if (draft.num(ref, key) > 0 && mon.currentHp > 0 && mon.currentHp < max) {
-          m.heal(draft, ref, Math.max(1, Math.floor((max / 16) * bigRoot(ref))));
+          m.heal(draft, ref, m.fraction(draft, ref, (max / 16) * bigRoot(ref)));
           draft.message(text, atk(ref));
         }
       }
@@ -1157,7 +1213,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         // Antídoto: el veneno le cura 1/8.
         if (current.currentHp < max) {
           m.abilities.popup(draft, ref);
-          m.heal(draft, ref, Math.max(1, Math.floor(max / 8)));
+          m.heal(draft, ref, m.fraction(draft, ref, max / 8));
           draft.message('STRINGID_POISONHEALHPUP', atk(ref));
         }
       } else if (status.kind === 'poison') {
@@ -1325,6 +1381,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         turnsOnField: after.turnsOnField + 1,
       });
     }
+    this.moves.gimmicks.endOfTurn(draft);
     // HandleEndTurnFormChange: Modo Daruma, Agrupamiento, Escudo Limitado, Banco y Mutapetito.
     for (const ref of draft.activeRefs()) this.moves.forms.endOfTurn(draft, ref);
     draft.emit({ type: 'battle.turn_ended', battleId: draft.id, turn: draft.turn });
@@ -1350,6 +1407,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         draft.setVol(ally, 'ability', fainted);
         draft.message('STRINGID_RECEIVERABILITYTAKEOVER', { ...this.moves.scr(draft, ally), scrAbility: this.moves.abilities.name(fainted) });
       }
+      this.moves.gimmicks.undoDynamax(draft, ref.side, mon.uid);
       revertForm(draft, this.catalog, ref.side, mon.uid, 'faint');
       if (ref.side === 'opponent') this.awardExperience(draft, mon);
     }
@@ -1428,6 +1486,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       // Tóxico vuelve a contar desde 1 al cambiar.
       const prevMon = draft.pokemonByUid(ref.side, previous.pokemonUid);
       if (prevMon?.status.kind === 'toxic') draft.updatePokemon(ref.side, prevMon.uid, { status: { kind: 'toxic', counter: 0 } });
+      this.moves.gimmicks.undoDynamax(draft, ref.side, previous.pokemonUid);
       revertForm(draft, this.catalog, ref.side, previous.pokemonUid, 'battle_switch_out');
       // Transformación y Mimético solo duran en el campo; Cura Natural y Regeneración al retirarse.
       this.moves.abilities.onExit(draft, ref);
@@ -1448,13 +1507,14 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const entering = draft.pokemon(ref);
     if (wish > 0 && entering) {
       draft.setField(`healingWish:${refKey(ref)}`, undefined);
-      draft.message('STRINGID_HEALINGWISHCAMETRUE', this.moves.scr(draft, ref));
+      draft.message(wish === 3 ? 'STRINGID_ZMOVEHPTRAP' : 'STRINGID_HEALINGWISHCAMETRUE', this.moves.scr(draft, ref));
       this.moves.heal(draft, ref, entering.stats.hp);
-      draft.updatePokemon(ref.side, entering.uid, {
+      // El efecto Z solo cura los PS.
+      if (wish !== 3) draft.updatePokemon(ref.side, entering.uid, {
         status: { kind: 'none' },
         ...(wish === 2 ? { moves: entering.moves.map((m) => ({ ...m, pp: maxPp(this.catalog.moves.get(m.moveId) ?? { pp: m.pp }, m.ppUps) })) } : {}),
       });
-      draft.message('STRINGID_HEALINGWISHHEALED', this.moves.scr(draft, ref));
+      if (wish !== 3) draft.message('STRINGID_HEALINGWISHHEALED', this.moves.scr(draft, ref));
     }
     this.moves.entryHazards(draft, ref);
     // ABILITYEFFECT_SWITCH_IN_FORM_CHANGE (Agrupamiento, Escudo Limitado) y Teracambio.
@@ -1466,7 +1526,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
   }
 
   private finish(draft: BattleDraft, outcome: NonNullable<BattleState['outcome']>): void {
-    for (const side of ['player', 'opponent'] as const) for (const p of draft.parties[side]) this.moves.restoreOriginal(draft, side, p.uid);
+    for (const side of ['player', 'opponent'] as const) for (const p of draft.parties[side]) {
+      this.moves.gimmicks.undoDynamax(draft, side, p.uid);
+      this.moves.restoreOriginal(draft, side, p.uid);
+    }
     revertAllForms(draft, this.catalog);
     draft.phase = 'finished';
     draft.outcome = outcome;
@@ -1513,7 +1576,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const newLevel = levelForExp(species.growthRate, mon.experience);
     if (newLevel <= mon.level) return;
 
-    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, mon.nature, species.id === 'shedinja');
+    const plain = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, mon.nature, species.id === 'shedinja');
+    const stats = activeGimmickOf(draft, 'player', uid) === 'dynamax' ? withDynamaxHp({ ...mon, stats: plain }).stats : plain;
     const hpGain = stats.hp - mon.stats.hp;
     let moves: MoveSlot[] = [...mon.moves];
     for (let level = mon.level + 1; level <= newLevel; level++) {

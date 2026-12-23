@@ -39,6 +39,9 @@ export interface DamageContext {
   };
   /** El defensor puede evolucionar todavía (Mineral Evolutivo). */
   readonly defenderCanEvolve?: boolean;
+  /** Teracristalización: multiplicador por tipo en vez del normal y potencia mínima (60) de los movimientos de su teratipo. */
+  readonly stabMultiplier?: number;
+  readonly minimumPower?: number;
   /** Habilidades del entorno: aliados (Batería, Fuerza Aura, Compañerismo, Acero Templado…) y las "de ruina". */
   readonly abilityContext?: {
     readonly attackerAlly?: string;

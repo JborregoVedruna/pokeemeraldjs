@@ -58,7 +58,8 @@ const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, s
   // Arena Batalla: el Pokémon del jugador y el entrenador rival (los textos del árbitro).
   vars['B_PLAYER_MON1_NAME'] = String(params['playerMon'] ?? '');
   vars['B_TRAINER1_NAME'] = String(params['trainer1'] ?? '');
-  vars['B_BUFF1'] = String(params['buff1'] ?? '');
+  // El nombre de un tipo (PREPARE_TYPE_BUFFER) lo pone el idioma.
+  vars['B_BUFF1'] = params['buffType'] !== undefined ? tr(`type.${params['buffType']}`) : String(params['buff1'] ?? '');
   vars['B_BUFF2'] = String(params['buff2'] ?? '');
   vars['B_CURRENT_MOVE'] = String(params['move'] ?? '');
   // Entrenador del atacante ("Youngster Calvin"), para STRINGID_TRAINER1USEDITEM y similares.

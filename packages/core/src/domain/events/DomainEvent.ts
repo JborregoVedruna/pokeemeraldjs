@@ -69,7 +69,9 @@ export type BattleEvent =
   | { readonly type: 'battle.status_cured'; readonly battleId: BattleId; readonly target: BattlerRef; readonly status: MajorStatusKind }
   | { readonly type: 'battle.weather_changed'; readonly battleId: BattleId; readonly weather: Weather; /** Sin su texto (el motor pone otro). */ readonly silent?: boolean }
   /** Cambio de forma en combate (Predicción de Castform…): `pokemon` ya con la forma nueva. */
-  | { readonly type: 'battle.form_changed'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData; /** Sin el texto "¡X se transformó!" (Transformación lleva el suyo). */ readonly silent?: boolean; /** Animación propia (B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION, _ULTRA_BURST…). */ readonly anim?: FormChangeAnim }
+  | { readonly type: 'battle.form_changed'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData; /** Sin el texto "¡X se transformó!" (Transformación lleva el suyo). */ readonly silent?: boolean; /** Animación propia (B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION, _ULTRA_BURST…). */ readonly anim?: FormChangeAnim; /** Teracristalización: su teratipo. */ readonly teraType?: string }
+  /** Una animación general sobre un combatiente (B_ANIM_ZMOVE_ACTIVATE…). */
+  | { readonly type: 'battle.general_anim'; readonly battleId: BattleId; readonly at: BattlerRef; readonly anim: string }
   /** Recuadro de la habilidad (B_ABILITY_POP_UP): "<pokemon>'s" y el nombre de la habilidad. */
   | { readonly type: 'battle.ability_popup'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: string; readonly ability: string }
   /** Cambio Banda: los dos del lado se cambian de sitio. */

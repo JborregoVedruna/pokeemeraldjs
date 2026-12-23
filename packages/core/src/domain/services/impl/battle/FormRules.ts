@@ -40,6 +40,8 @@ export const revertForm = (
   let into = species ? revertedForm(species, moment) : null;
   // TryBattleFormChange: al acabar o al debilitarse sin forma indicada, la especie con la que empezó (changedSpecies).
   const saved = draft.field[`changedSpecies:${side}:${uid}`];
+  // Teracristalizado, quien cambia al final del turno (Morpeko) no vuelve al retirarse.
+  if (moment === 'battle_switch_out' && draft.field[`gimmick:${side}:${uid}`] === 'tera' && species?.formChanges?.some((c) => c.method === 'battle_turn_end')) return;
   // CanBattlerFormChange(FORM_CHANGE_FAINT): la forma primigenia solo se pierde al acabar el combate.
   if (moment === 'faint' && species?.formKind === 'primal') return;
   if (!into && (moment === 'end_battle' || moment === 'faint') && typeof saved === 'string' && saved !== species?.id) into = saved as never;

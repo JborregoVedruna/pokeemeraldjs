@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Move, MoveCategory, MoveEffect, MoveTarget, PokemonType } from '@pokejs/core';
 import { designatedEntries, macroArgs, parseFields, stringLiterals, unwrapParens } from '../lib/c/structs';
@@ -23,6 +24,9 @@ const TARGETS: Readonly<Record<string, MoveTarget>> = {
   TARGET_DEPENDS: 'depends',
 };
 
+/** Movimientos que ninguna especie aprende en este juego pero que el motor conoce (Teraexplosión, solo por MT en la Gen 9). */
+const EXTRA_MOVES = new Set(['MOVE_TERA_BLAST']);
+
 /** gMovesInfo (src/data/moves_info.h) -> moves.json, solo los movimientos que usan las especies exportadas. */
 export const movesExtractor: Extractor = {
   name: 'moves',
@@ -33,8 +37,10 @@ export const movesExtractor: Extractor = {
     const moves: Move[] = [];
     const flag = (fields: Map<string, string>, name: string): boolean => fields.has(name) && source.number(fields.get(name) ?? '0') !== 0;
 
+    const species = JSON.parse(readFileSync(join(ctx.dataDir, 'species.json'), 'utf8')) as { id: string }[];
+    const special = specialMoves(source, new Set(species.map((s) => s.id)));
     for (const entry of designatedEntries(text, 'MOVE_[A-Z0-9_]+')) {
-      if (!state.requiredMoves.has(entry.key)) continue;
+      if (!state.requiredMoves.has(entry.key) && !special.has(entry.key) && !EXTRA_MOVES.has(entry.key)) continue;
       const f = parseFields(entry.body);
       const get = (name: string, fallback: string): string => source.resolve(f.get(name) ?? fallback);
       const num = (name: string): number => (f.has(name) ? source.number(f.get(name) ?? '0') : 0);
@@ -81,6 +87,9 @@ export const movesExtractor: Extractor = {
               },
             }
           : {}),
+        // Movimientos Z: el efecto extra de los de estado (Z_EFFECT_*) o la potencia propia (.zMove).
+        ...zOf(f, (e) => source.number(e)),
+        ...(special.has(entry.key) ? { special: special.get(entry.key)! } : {}),
         // Golpes seguidos: fijos (strikeCount) o de 2 a 5 (multiHit).
         ...(num('strikeCount') > 1 ? { strikeCount: num('strikeCount') } : {}),
         ...(flag(f, 'multiHit') ? { multiHit: true } : {}),
@@ -103,6 +112,46 @@ export const movesExtractor: Extractor = {
     writeJson(out, moves);
     return { name: 'moves', outputs: [out], count: moves.length, warnings };
   },
+};
+
+/** `.zMove = { .effect = Z_EFFECT_ATK_UP_1 }` o `{ .powerOverride = 160 }`. */
+const zOf = (f: Map<string, string>, evaluate: (e: string) => number): Partial<Move> => {
+  const raw = f.get('zMove');
+  if (!raw) return {};
+  const z = parseFields(raw.trim().replace(/^\{|\}$/g, ''));
+  const effect = z.get('effect');
+  const power = z.get('powerOverride');
+  return { z: { ...(effect ? { effect: constToId(effect, 'Z_EFFECT_') } : {}), ...(power ? { power: evaluate(power) } : {}) } };
+};
+
+/**
+ * Los movimientos Z y Dinamax, que ninguna especie aprende: el de cada tipo (gTypesInfo), los exclusivos
+ * (sSignatureZMoves: especie, cristal y movimiento de base) y los de Gigamax (sGMaxMoveTable: especie y tipo).
+ */
+const specialMoves = (source: ExtractContext['source'], exported: ReadonlySet<string>): Map<string, NonNullable<Move['special']>> => {
+  const out = new Map<string, NonNullable<Move['special']>>();
+  const add = (key: string, value: NonNullable<Move['special']>): void => {
+    const old = out.get(key);
+    out.set(key, {
+      ...old, ...value,
+      ...(old?.signature || value.signature ? { signature: [...(old?.signature ?? []), ...(value.signature ?? [])] } : {}),
+      ...(old?.gmax || value.gmax ? { gmax: [...(old?.gmax ?? []), ...(value.gmax ?? [])] } : {}),
+    });
+  };
+  // Las formas con alias (SPECIES_MIMIKYU = SPECIES_MIMIKYU_DISGUISED) se exportan con el nombre corto.
+  const aliases = new Map([...source.read('include/constants/species.h').matchAll(/(SPECIES_\w+)\s*=\s*(SPECIES_\w+),/g)].filter((m) => (m[2] ?? '').startsWith(m[1] ?? '')).map((m) => [m[2] ?? '', m[1] ?? '']));
+  const speciesId = (key: string): string => constToId(exported.has(constToId(key, 'SPECIES_')) ? key : aliases.get(key) ?? key, 'SPECIES_');
+  const types = source.read('src/data/types_info.h');
+  for (const m of types.matchAll(/\.zMove\s*=\s*(MOVE_\w+)/g)) add(m[1] ?? '', { kind: 'z', byType: true });
+  for (const m of types.matchAll(/\.maxMove\s*=\s*(MOVE_\w+)/g)) add(m[1] ?? '', { kind: 'max', byType: true });
+  add('MOVE_MAX_GUARD', { kind: 'max' });
+  for (const m of source.read('src/battle_z_move.c').matchAll(/\{SPECIES_(\w+),\s*ITEM_(\w+),\s*(MOVE_\w+),\s*(MOVE_\w+)\}/g)) {
+    add(m[4] ?? '', { kind: 'z', signature: [{ species: speciesId(`SPECIES_${m[1]}`), item: (m[2] ?? '').toLowerCase(), move: constToId(m[3] ?? '', 'MOVE_') }] });
+  }
+  for (const m of source.read('src/battle_dynamax.c').matchAll(/\{SPECIES_(\w+),\s*TYPE_(\w+),\s*(MOVE_\w+)\}/g)) {
+    add(m[3] ?? '', { kind: 'max', gmax: [{ species: speciesId(`SPECIES_${m[1]}`), type: (m[2] ?? '').toLowerCase() }] });
+  }
+  return out;
 };
 
 /** Campos de gMovesInfo que no son marcas (se exportan aparte o no hacen falta). */

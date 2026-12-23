@@ -121,7 +121,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     if ((move.type === 'fairy' && auras.includes('fairy_aura')) || (move.type === 'dark' && auras.includes('dark_aura'))) mods.push(auras.includes('aura_break') ? 0.75 : 5448 / 4096);
     let abilityPower = move.power;
     for (const m of mods) abilityPower = applyModifier(uq(m), abilityPower);
-    const power = Math.max(1, applyModifier(powerMod, abilityPower));
+    const power = Math.max(1, ctx.minimumPower ?? 1, applyModifier(powerMod, abilityPower));
 
     // --- Stat de ataque ---
     // Ignorante: el atacante no mira las subidas de Defensa del objetivo; el defensor, las de Ataque del atacante.
@@ -191,7 +191,8 @@ export class DefaultDamageCalculator implements DamageCalculator {
     const roll = ctx.fixedRoll ?? 100 - random.nextInt(16);
     dmg = Math.floor((dmg * roll) / 100);
 
-    if (stab) dmg = applyModifier(attacker.abilityId === 'adaptability' ? uq(2) : uq(1.5), dmg);
+    if (ctx.stabMultiplier !== undefined) dmg = applyModifier(uq(ctx.stabMultiplier), dmg);
+    else if (stab) dmg = applyModifier(attacker.abilityId === 'adaptability' ? uq(2) : uq(1.5), dmg);
     dmg = applyModifier(uq(effectiveness), dmg);
     if (physical && attacker.pokemon.status.kind === 'burn' && attacker.abilityId !== 'guts' && move.effect.kind !== 'facade') dmg = applyModifier(uq(0.5), dmg);
     if (!physical && attacker.pokemon.status.kind === 'frostbite') dmg = applyModifier(uq(0.5), dmg);

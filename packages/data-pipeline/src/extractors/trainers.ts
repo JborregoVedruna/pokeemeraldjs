@@ -515,6 +515,7 @@ const parseMon = (lines: readonly string[], ctx: ExtractContext, warnings: strin
   const template: {
     speciesId: SpeciesId; level: number; nickname?: string; heldItemId?: never; nature?: Nature;
     ivs?: Record<string, number>; evs?: Record<string, number>; moves?: MoveId[]; abilityId?: string;
+    dynamaxLevel?: number; gigantamaxFactor?: boolean; teraType?: string;
   } = { speciesId: constant('', speciesName).toLowerCase() as SpeciesId, level: 5 };
   if (nick?.[1]) template.nickname = nick[1].trim();
   if (itemPart) template.heldItemId = constant('', itemPart).toLowerCase() as never;
@@ -534,7 +535,10 @@ const parseMon = (lines: readonly string[], ctx: ExtractContext, warnings: strin
     else if (key === 'evs') template.evs = parseStats(value);
     else if (key === 'ability') template.abilityId = constant('', value).toLowerCase();
     else if (/nature$/i.test(line)) template.nature = line.replace(/\s*nature$/i, '').trim().toLowerCase() as Nature;
-    else if (key && !['shiny', 'ball', 'happiness', 'tera type', 'dynamax level', 'gigantamax'].includes(key)) {
+    else if (key === 'tera type') template.teraType = value.toLowerCase();
+    else if (key === 'dynamax level') template.dynamaxLevel = Number(value) || 0;
+    else if (key === 'gigantamax') template.gigantamaxFactor = /^yes$/i.test(value);
+    else if (key && !['shiny', 'ball', 'happiness'].includes(key)) {
       warnings.push(`${trainer}: campo desconocido "${line}"`);
     }
   }

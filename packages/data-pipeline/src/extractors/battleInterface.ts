@@ -176,6 +176,11 @@ export const battleInterfaceExtractor: Extractor = {
     for (const id of ['alpha', 'omega', 'dynamax']) save(`indicator_${id}.png`, cut(`${id}_indicator.png`, miscPal, 0, 16));
     for (const type of TERA_TYPES) save(`indicator_tera_${type}.png`, cut(`${type}_indicator.png`, teraPal, 0, 16));
 
+    const teraColors: Record<string, number> = {};
+    for (const m of readFileSync(join(root, 'src/data/types_info.h'), 'utf8').matchAll(/\[TYPE_(\w+)\]\s*=\s*\{([\s\S]*?)\n {4}\},/g)) {
+      const value = /\.teraTypeRGBValue\s*=\s*(RGB_WHITE|RGB\((\d+),\s*(\d+),\s*(\d+)\))/.exec(m[2] ?? '');
+      if (value) teraColors[(m[1] ?? '').toLowerCase()] = rgbInt(value[1] === 'RGB_WHITE' ? rgb555(0x7fff) : rgb555(Number(value[2]) | (Number(value[3]) << 5) | (Number(value[4]) << 10)));
+    }
     // Recuadros: paleta de ball_status_bar (TAG_HEALTHBOX_PAL); la imagen ya está en su forma (-mwidth 8).
     const hbPal = loadPalette(ui('ball_status_bar.png'));
     const sprite = (file: string): RgbaImage => {
@@ -211,16 +216,19 @@ export const battleInterfaceExtractor: Extractor = {
       save(name, out);
     }
     const color = (px: number): Rgb | null => (px & 0xf ? hbPal[px & 0xf] ?? null : null);
+    // La barra de PS es otro sprite, con la paleta de ball_display (TAG_HEALTHBAR_PAL).
+    const barPal = loadPalette(ui('ball_display.png'));
+    const barColor = (px: number): Rgb | null => (px & 0xf ? barPal[px & 0xf] ?? null : null);
     const hp = indexed(ui('hpbar.png'));
     const anim = indexed(ui('hpbar_anim.png'));
     const exp = indexed(ui('expbar.png'));
-    save('hp_label.png', tileStrip(hp, 1, 2, color));
-    save('hp_black.png', tileStrip(hp, 0, 1, color));
-    save('hp_empty.png', tileStrip(hp, 3, 1, color));
-    save('hp_green.png', tileStrip(hp, 11, 1, color));
-    save('hp_yellow.png', tileStrip(anim, 8, 1, color));
-    save('hp_red.png', tileStrip(anim, 17, 1, color));
-    if (existsSync(ui('misc_frameend.png'))) save('hp_frame_end.png', tileStrip(indexed(ui('misc_frameend.png')), 0, 1, color));
+    save('hp_label.png', tileStrip(hp, 1, 2, barColor));
+    save('hp_black.png', tileStrip(hp, 0, 1, barColor));
+    save('hp_empty.png', tileStrip(hp, 3, 1, barColor));
+    save('hp_green.png', tileStrip(hp, 11, 1, barColor));
+    save('hp_yellow.png', tileStrip(anim, 8, 1, barColor));
+    save('hp_red.png', tileStrip(anim, 17, 1, barColor));
+    if (existsSync(ui('misc_frameend.png'))) save('hp_frame_end.png', tileStrip(indexed(ui('misc_frameend.png')), 0, 1, barColor));
     save('exp_empty.png', tileStrip(exp, 0, 1, color));
     save('exp_full.png', tileStrip(exp, 8, 1, color));
     // Estados: tres casillas por fila; el índice 12 (12 + combatiente) toma el color del estado (sStatusIconColors).
@@ -294,6 +302,8 @@ export const battleInterfaceExtractor: Extractor = {
       // sBattlerTextColor (7 sobre 1) y sAbilityTextColor (9 sobre 1).
       abilityPopUp: { name: { fg: c(popupPal[7]), shadow: c(popupPal[1]) }, ability: { fg: c(popupPal[9]), shadow: c(popupPal[1]) } },
       environments,
+      // GetTeraTypeRGB (gTypesInfo[].teraTypeRGBValue): el color con el que se tiñe un Pokémon teracristalizado.
+      teraColors,
     });
     outputs.push(out);
     return { name: 'battleInterface', outputs, count: outputs.length, warnings };

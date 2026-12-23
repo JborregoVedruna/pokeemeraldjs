@@ -214,6 +214,7 @@ export const speciesExtractor: Extractor = {
         ...(eggGroups.length > 0 ? { eggGroups } : {}),
         ...(eggMoves.length > 0 ? { eggMoves: eggMoves.map((m) => MoveId(constToId(m, 'MOVE_'))) } : {}),
         ...formInfo(),
+        ...(fields.has('forceTeraType') ? { forceTeraType: constToId(fields.get('forceTeraType') ?? '', 'TYPE_') } : {}),
       });
       state.exportedSpecies.add(id);
       const cry = resolve(get('cryId', ''));

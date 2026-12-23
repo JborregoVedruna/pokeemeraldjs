@@ -1,5 +1,20 @@
 {
   "tags": {
+    "ANIM_TAG_FOCUS_ENERGY": {
+      "file": "battle_anims/focus_energy.png",
+      "w": 16,
+      "h": 32
+    },
+    "ANIM_TAG_ROUND_SHADOW": {
+      "file": "battle_anims/round_shadow.png",
+      "w": 64,
+      "h": 64
+    },
+    "ANIM_TAG_SPARK_2": {
+      "file": "battle_anims/spark_2.png",
+      "w": 16,
+      "h": 16
+    },
     "ANIM_TAG_IMPACT": {
       "file": "battle_anims/impact.png",
       "w": 32,
@@ -19,11 +34,6 @@
       "file": "battle_anims/poison_bubble.png",
       "w": 16,
       "h": 16
-    },
-    "ANIM_TAG_ROUND_SHADOW": {
-      "file": "battle_anims/round_shadow.png",
-      "w": 64,
-      "h": 64
     },
     "ANIM_TAG_WHITE_STREAK": {
       "file": "battle_anims/white_streak.png",
@@ -52,6 +62,11 @@
     },
     "ANIM_TAG_SLASH": {
       "file": "battle_anims/slash.png",
+      "w": 32,
+      "h": 32
+    },
+    "ANIM_TAG_HANDS_AND_FEET": {
+      "file": "battle_anims/hands_and_feet.png",
       "w": 32,
       "h": 32
     },
@@ -99,11 +114,6 @@
       "file": "battle_anims/rapid_spin.png",
       "w": 32,
       "h": 16
-    },
-    "ANIM_TAG_HANDS_AND_FEET": {
-      "file": "battle_anims/hands_and_feet.png",
-      "w": 32,
-      "h": 32
     },
     "ANIM_TAG_SLAM_HIT_2": {
       "file": "battle_anims/slam_hit_2.png",
@@ -175,11 +185,6 @@
       "w": 32,
       "h": 32
     },
-    "ANIM_TAG_SPARK_2": {
-      "file": "battle_anims/spark_2.png",
-      "w": 16,
-      "h": 16
-    },
     "ANIM_TAG_RAINBOW_RINGS": {
       "file": "battle_anims/rainbow_rings.png",
       "w": 8,
@@ -235,11 +240,6 @@
       "w": 16,
       "h": 16
     },
-    "ANIM_TAG_FOCUS_ENERGY": {
-      "file": "battle_anims/focus_energy.png",
-      "w": 16,
-      "h": 32
-    },
     "ANIM_TAG_PURPLE_RING": {
       "file": "battle_anims/purple_ring.png",
       "w": 16,
@@ -284,6 +284,11 @@
       "file": "battle_anims/bird.png",
       "w": 64,
       "h": 64
+    },
+    "ANIM_TAG_HOLLOW_ORB": {
+      "file": "battle_anims/hollow_orb.png",
+      "w": 16,
+      "h": 16
     },
     "ANIM_TAG_BLUE_LIGHT_WALL": {
       "file": "battle_anims/blue_light_wall.png",
@@ -375,6 +380,11 @@
       "w": 32,
       "h": 32
     },
+    "ANIM_TAG_CORKSCREW": {
+      "file": "battle_anims/corkscrew.png",
+      "w": 64,
+      "h": 64
+    },
     "ANIM_TAG_SPORE": {
       "file": "battle_anims/spore.png",
       "w": 16,
@@ -409,6 +419,11 @@
       "file": "battle_anims/sparkle_4.png",
       "w": 32,
       "h": 32
+    },
+    "ANIM_TAG_PURPLE_DRAKE": {
+      "file": "battle_anims/purple_drake.png",
+      "w": 64,
+      "h": 64
     },
     "ANIM_TAG_DIRT_MOUND": {
       "file": "battle_anims/dirt_mound.png",
@@ -500,6 +515,16 @@
       "w": 32,
       "h": 32
     },
+    "ANIM_TAG_LEER": {
+      "file": "battle_anims/leer.png",
+      "w": 32,
+      "h": 32
+    },
+    "ANIM_TAG_WATER_ORB": {
+      "file": "battle_anims/water_orb.png",
+      "w": 16,
+      "h": 16
+    },
     "ANIM_TAG_CROSS_IMPACT": {
       "file": "battle_anims/cross_impact.png",
       "w": 32,
@@ -565,6 +590,16 @@
       "w": 32,
       "h": 32
     },
+    "ANIM_TAG_COIN": {
+      "file": "battle_anims/coin.png",
+      "w": 16,
+      "h": 16
+    },
+    "ANIM_TAG_BLACK_BALL_2": {
+      "file": "battle_anims/black_ball_2.png",
+      "w": 16,
+      "h": 16
+    },
     "ANIM_TAG_GREEN_POISON_BUBBLE": {
       "file": "battle_anims/green_poison_bubble.png",
       "w": 16,
@@ -577,6 +612,11 @@
     },
     "ANIM_TAG_WOOD_HAMMER_HAMMER": {
       "file": "battle_anims/wood_hammer_hammer.png",
+      "w": 64,
+      "h": 64
+    },
+    "ANIM_TAG_HAVOC_SPEAR": {
+      "file": "battle_anims/havoc_spear.png",
       "w": 64,
       "h": 64
     },
@@ -607,11 +647,6 @@
     },
     "ANIM_TAG_COLORED_ORBS": {
       "file": "battle_anims/colored_orbs.png",
-      "w": 16,
-      "h": 16
-    },
-    "ANIM_TAG_WATER_ORB": {
-      "file": "battle_anims/water_orb.png",
       "w": 16,
       "h": 16
     },
@@ -695,11 +730,6 @@
       "w": 32,
       "h": 16
     },
-    "ANIM_TAG_LEER": {
-      "file": "battle_anims/leer.png",
-      "w": 32,
-      "h": 32
-    },
     "ANIM_TAG_LICK": {
       "file": "battle_anims/lick.png",
       "w": 16,
@@ -750,14 +780,19 @@
       "w": 64,
       "h": 64
     },
-    "ANIM_TAG_COIN": {
-      "file": "battle_anims/coin.png",
-      "w": 16,
-      "h": 16
-    },
     "ANIM_TAG_PURPLE_CHAIN": {
       "file": "battle_anims/purple_chain.png",
       "w": 64,
+      "h": 32
+    },
+    "ANIM_TAG_REALLY_BIG_ROCK": {
+      "file": "battle_anims/really_big_rock.png",
+      "w": 64,
+      "h": 64
+    },
+    "ANIM_TAG_PUNISHMENT_BLADES": {
+      "file": "battle_anims/punishment_blades.png",
+      "w": 32,
       "h": 32
     },
     "ANIM_TAG_THOUGHT_BUBBLE": {
@@ -815,6 +850,11 @@
       "w": 32,
       "h": 32
     },
+    "ANIM_TAG_ASSURANCE_HAND": {
+      "file": "battle_anims/assurance_hand.png",
+      "w": 32,
+      "h": 32
+    },
     "ANIM_TAG_OBSTRUCT_CROSS": {
       "file": "battle_anims/obstruct_cross.png",
       "w": 32,
@@ -860,11 +900,6 @@
       "w": 64,
       "h": 64
     },
-    "ANIM_TAG_PUNISHMENT_BLADES": {
-      "file": "battle_anims/punishment_blades.png",
-      "w": 32,
-      "h": 32
-    },
     "ANIM_TAG_LARGE_SPIKE": {
       "file": "battle_anims/large_spike.png",
       "w": 32,
@@ -894,11 +929,6 @@
       "file": "battle_anims/flat_rock.png",
       "w": 16,
       "h": 16
-    },
-    "ANIM_TAG_ASSURANCE_HAND": {
-      "file": "battle_anims/assurance_hand.png",
-      "w": 32,
-      "h": 32
     },
     "ANIM_TAG_QUICK_GUARD_HAND": {
       "file": "battle_anims/quick_guard_hand.png",
@@ -935,15 +965,15 @@
       "w": 64,
       "h": 64
     },
-    "ANIM_TAG_REALLY_BIG_ROCK": {
-      "file": "battle_anims/really_big_rock.png",
-      "w": 64,
-      "h": 64
-    },
     "ANIM_TAG_SALT_PARTICLE": {
       "file": "battle_anims/salt_particle.png",
       "w": 16,
       "h": 16
+    },
+    "ANIM_TAG_STRING": {
+      "file": "battle_anims/string.png",
+      "w": 64,
+      "h": 32
     },
     "ANIM_TAG_SHELL_RIGHT": {
       "file": "battle_anims/shell_right.png",
@@ -970,6 +1000,11 @@
       "w": 8,
       "h": 8
     },
+    "ANIM_TAG_SPIRIT_ARROW": {
+      "file": "battle_anims/spirit_arrow.png",
+      "w": 32,
+      "h": 32
+    },
     "ANIM_TAG_SMELLINGSALT_EFFECT": {
       "file": "battle_anims/smellingsalt_effect.png",
       "w": 32,
@@ -982,11 +1017,6 @@
     },
     "ANIM_TAG_BREAKING_EGG": {
       "file": "battle_anims/breaking_egg.png",
-      "w": 32,
-      "h": 32
-    },
-    "ANIM_TAG_SPIRIT_ARROW": {
-      "file": "battle_anims/spirit_arrow.png",
       "w": 32,
       "h": 32
     },
@@ -1055,8 +1085,8 @@
       "w": 64,
       "h": 64
     },
-    "ANIM_TAG_BLACK_BALL_2": {
-      "file": "battle_anims/black_ball_2.png",
+    "ANIM_TAG_PINKVIO_ORB": {
+      "file": "battle_anims/pinkvio_orb.png",
       "w": 16,
       "h": 16
     },
@@ -1094,11 +1124,6 @@
       "file": "battle_anims/toxic_spikes.png",
       "w": 16,
       "h": 16
-    },
-    "ANIM_TAG_STRING": {
-      "file": "battle_anims/string.png",
-      "w": 64,
-      "h": 32
     },
     "ANIM_TAG_TRI_ATTACK_TRIANGLE": {
       "file": "battle_anims/tri_attack_triangle.png",
@@ -1184,9 +1209,38 @@
       "file": "battle_anims/ultra_burst_symbol.png",
       "w": 32,
       "h": 32
+    },
+    "ANIM_TAG_Z_MOVE_SYMBOL": {
+      "file": "battle_anims/z_move_symbol.png",
+      "w": 64,
+      "h": 64
     }
   },
   "moves": {
+    "10000000_volt_thunderbolt": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPARK_2",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_fly",
+        "se_m_thunderbolt2",
+        "se_m_thunder_wave"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "absorb": {
       "sprites": [
         {
@@ -1243,6 +1297,12 @@
       "sounds": [
         "se_m_acid_armor"
       ],
+      "lunge": false,
+      "shake": false
+    },
+    "acid_downpour": {
+      "sprites": [],
+      "sounds": [],
       "lunge": false,
       "shake": false
     },
@@ -1370,6 +1430,30 @@
       ],
       "lunge": false,
       "shake": false
+    },
+    "all_out_pummeling": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_HANDS_AND_FEET",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_take_down",
+        "se_m_jump_kick",
+        "se_m_vital_throw2",
+        "se_m_swagger"
+      ],
+      "lunge": false,
+      "shake": true
     },
     "ally_switch": {
       "sprites": [],
@@ -2030,6 +2114,30 @@
       "lunge": false,
       "shake": false
     },
+    "black_hole_eclipse": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SHADOW_BALL",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_mega_kick",
+        "se_m_nightmare",
+        "se_m_flamethrower"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "blaze_kick": {
       "sprites": [
         {
@@ -2109,6 +2217,30 @@
         "se_m_detect"
       ],
       "lunge": true,
+      "shake": false
+    },
+    "bloom_doom": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_FLOWER",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_GUST",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_shiny",
+        "se_m_attract",
+        "se_m_petal_dance",
+        "se_m_explosion"
+      ],
+      "lunge": false,
       "shake": false
     },
     "blue_flare": {
@@ -2331,6 +2463,24 @@
       ],
       "lunge": false,
       "shake": true
+    },
+    "breakneck_blitz": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_HOLLOW_ORB",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_earthquake",
+        "se_m_swagger"
+      ],
+      "lunge": false,
+      "shake": false
     },
     "brick_break": {
       "sprites": [
@@ -2566,6 +2716,24 @@
       "lunge": false,
       "shake": false
     },
+    "catastropika": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_fly"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "ceaseless_edge": {
       "sprites": [
         {
@@ -2760,6 +2928,30 @@
       "lunge": false,
       "shake": false
     },
+    "clangorous_soulblaze": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPARKLE_2",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_HORSESHOE_SIDE_FIST",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_vital_throw2",
+        "se_shiny",
+        "se_m_fly"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "clear_smog": {
       "sprites": [
         {
@@ -2888,6 +3080,28 @@
       "lunge": false,
       "shake": false
     },
+    "continental_crush": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_MUD_SAND",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_fly"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "conversion": {
       "sprites": [
         {
@@ -2949,6 +3163,23 @@
         "se_m_mega_kick",
         "se_m_solar_beam",
         "se_m_self_destruct"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "corkscrew_crash": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_CORKSCREW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPIKES",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_escalator"
       ],
       "lunge": false,
       "shake": false
@@ -3274,6 +3505,29 @@
       ],
       "sounds": [
         "se_m_detect"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "devastating_drake": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_PURPLE_DRAKE",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_charge",
+        "se_m_vital_throw"
       ],
       "lunge": false,
       "shake": false
@@ -4227,6 +4481,30 @@
       "lunge": false,
       "shake": false
     },
+    "extreme_evoboost": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_LEER",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_WATER_ORB",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_detect",
+        "se_m_reversal",
+        "se_m_reflect",
+        "se_shiny"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "extreme_speed": {
       "sprites": [
         {
@@ -5150,6 +5428,283 @@
       "lunge": false,
       "shake": false
     },
+    "g_max_befuddle": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_cannonade": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_centiferno": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_chi_strike": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_cuddle": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_MAGENTA_HEART",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_charm",
+        "se_m_dizzy_punch"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_depletion": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_drum_solo": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_finale": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_fireball": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_foam_burst": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_gold_rush": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_COIN",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_razor_wind2",
+        "se_m_pay_day"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_gravitas": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_hydrosnipe": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_malodor": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_WATER_ORB",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_WATER_IMPACT",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_POISON_BUBBLE",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_hydro_pump",
+        "se_m_bubble3",
+        "se_m_toxic"
+      ],
+      "lunge": false,
+      "shake": true
+    },
+    "g_max_meltdown": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_one_blow": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_rapid_flow": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_replenish": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_take_down",
+        "se_m_mega_kick2"
+      ],
+      "lunge": true,
+      "shake": false
+    },
+    "g_max_resonance": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_sandblast": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_smite": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_snooze": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_steelsurge": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_stonesurge": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_stun_shock": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_BLACK_BALL_2",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_SPARK_2",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_thunder_wave",
+        "se_m_thunderbolt2"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_sweetness": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_tartness": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_terror": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_vine_lash": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_volcalith": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_volt_crash": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_charge",
+        "se_m_thunderbolt",
+        "se_m_self_destruct",
+        "se_m_thunderbolt2"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_wildfire": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "g_max_wind_rage": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_AIR_WAVE_2",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_jump_kick",
+        "se_m_razor_wind"
+      ],
+      "lunge": false,
+      "shake": true
+    },
     "gastro_acid": {
       "sprites": [
         {
@@ -5194,6 +5749,14 @@
       ],
       "sounds": [
         "se_roulette_ball2"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "genesis_supernova": {
+      "sprites": [],
+      "sounds": [
+        "se_m_dragon_rage"
       ],
       "lunge": false,
       "shake": false
@@ -5257,6 +5820,30 @@
         "se_m_comet_punch"
       ],
       "lunge": true,
+      "shake": false
+    },
+    "gigavolt_havoc": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_HAVOC_SPEAR",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPARK_2",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SHOCK_3",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_thunderbolt2",
+        "se_m_tri_attack2",
+        "se_m_hyper_beam",
+        "se_m_thunder_wave"
+      ],
+      "lunge": false,
       "shake": false
     },
     "glacial_lance": {
@@ -5454,6 +6041,30 @@
         }
       ],
       "sounds": [
+        "se_m_double_team"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "guardian_of_alola": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_THIN_RING",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_MUD_SAND",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_HORSESHOE_SIDE_FIST",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_shiny",
+        "se_m_take_down",
+        "se_m_dig",
         "se_m_double_team"
       ],
       "lunge": false,
@@ -5979,6 +6590,30 @@
       "lunge": false,
       "shake": true
     },
+    "hydro_vortex": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPLASH",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SWEAT_BEAD",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_surf",
+        "se_m_headbutt",
+        "se_m_dive",
+        "se_m_crabhammer"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "hyper_beam": {
       "sprites": [],
       "sounds": [
@@ -6340,6 +6975,12 @@
       ],
       "lunge": false,
       "shake": true
+    },
+    "inferno_overdrive": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
     },
     "infestation": {
       "sprites": [
@@ -6792,6 +7433,30 @@
       "lunge": false,
       "shake": false
     },
+    "lets_snuggle_forever": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_MAGENTA_HEART",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_MUSIC_NOTES",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPARKLE_4",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_charm",
+        "se_m_faint_attack",
+        "se_m_tail_whip",
+        "se_m_detect"
+      ],
+      "lunge": false,
+      "shake": true
+    },
     "lick": {
       "sprites": [
         {
@@ -6857,6 +7522,30 @@
         }
       ],
       "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "light_that_burns_the_sky": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_SPARK_2",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_charge",
+        "se_m_swagger",
+        "se_m_solar_beam"
+      ],
       "lunge": false,
       "shake": false
     },
@@ -7176,6 +7865,30 @@
       "lunge": false,
       "shake": false
     },
+    "malicious_moonsault": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FIRE_PLUME",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SMALL_EMBER",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_flame_wheel2",
+        "se_m_sacred_fire2",
+        "se_m_fly",
+        "se_m_swagger"
+      ],
+      "lunge": true,
+      "shake": false
+    },
     "malignant_chain": {
       "sprites": [
         {
@@ -7210,6 +7923,258 @@
       ],
       "lunge": true,
       "shake": false
+    },
+    "max_airstream": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "max_darkness": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_PURPLE_RING",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_psybeam"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_flare": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FIRE_PLUME",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_sacred_fire",
+        "se_m_flame_wheel2"
+      ],
+      "lunge": false,
+      "shake": true
+    },
+    "max_flutterby": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_THIN_RING",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_JAGGED_MUSIC_NOTE",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_uproar"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_geyser": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_WATER_ORB",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_WATER_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_surf",
+        "se_m_hydro_pump"
+      ],
+      "lunge": false,
+      "shake": true
+    },
+    "max_guard": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_PROTECT",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "max_hailstorm": {
+      "sprites": [],
+      "sounds": [
+        "se_m_icy_wind"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_knuckle": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_HANDS_AND_FEET",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_comet_punch",
+        "se_m_vital_throw2",
+        "se_m_mega_kick2"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_lightning": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "max_mindstorm": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_psybeam2",
+        "se_m_leer"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_ooze": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "max_overgrowth": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_scratch",
+        "se_m_double_slap"
+      ],
+      "lunge": false,
+      "shake": true
+    },
+    "max_phantasm": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_SHADOW_BALL",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_mist",
+        "se_m_sand_attack"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_quake": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_MUD_SAND",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_earthquake",
+        "se_m_dig"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_rockfall": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_ROCKS",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_REALLY_BIG_ROCK",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_mega_kick",
+        "se_m_rock_throw",
+        "se_m_swagger",
+        "se_m_explosion"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "max_starfall": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_MOON",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SMALL_BUBBLES",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_barrier",
+        "se_m_string_shot",
+        "se_m_supersonic"
+      ],
+      "lunge": false,
+      "shake": true
+    },
+    "max_steelspike": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_harden",
+        "se_m_take_down",
+        "se_m_mega_kick2"
+      ],
+      "lunge": true,
+      "shake": false
+    },
+    "max_strike": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "max_wyrmwind": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_PUNISHMENT_BLADES",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_gust2",
+        "se_m_razor_wind"
+      ],
+      "lunge": false,
+      "shake": true
     },
     "me_first": {
       "sprites": [
@@ -7330,6 +8295,30 @@
         "se_m_psybeam2"
       ],
       "lunge": false,
+      "shake": false
+    },
+    "menacing_moonraze_maelstrom": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_SPARKLE_2",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SHADOW_BALL",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_nightmare",
+        "se_m_fly",
+        "se_m_brick_break"
+      ],
+      "lunge": true,
       "shake": false
     },
     "metal_burst": {
@@ -7903,6 +8892,30 @@
       "lunge": false,
       "shake": false
     },
+    "never_ending_nightmare": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_THIN_RING",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_ASSURANCE_HAND",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_string_shot2",
+        "se_m_whirlpool",
+        "se_m_explosion"
+      ],
+      "lunge": false,
+      "shake": true
+    },
     "night_daze": {
       "sprites": [
         {
@@ -8037,6 +9050,30 @@
       ],
       "sounds": [
         "se_m_leer"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "oceanic_operetta": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_SPOTLIGHT",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_grasswhistle",
+        "se_m_crabhammer",
+        "se_m_mega_kick"
       ],
       "lunge": false,
       "shake": false
@@ -8944,6 +9981,12 @@
       "lunge": false,
       "shake": false
     },
+    "pulverizing_pancake": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
     "punishment": {
       "sprites": [
         {
@@ -9836,6 +10879,28 @@
       "lunge": false,
       "shake": false
     },
+    "savage_spin_out": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_STRING",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_SPIDER_WEB",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_charge",
+        "se_m_jump_kick"
+      ],
+      "lunge": false,
+      "shake": true
+    },
     "scald": {
       "sprites": [
         {
@@ -9931,6 +10996,30 @@
       ],
       "lunge": false,
       "shake": true
+    },
+    "searing_sunraze_smash": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_SPARKLE_2",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SHADOW_BALL",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_nightmare",
+        "se_m_jump_kick",
+        "se_m_brick_break"
+      ],
+      "lunge": true,
+      "shake": false
     },
     "secret_power": {
       "sprites": [],
@@ -10104,6 +11193,24 @@
         "se_m_double_slap"
       ],
       "lunge": true,
+      "shake": true
+    },
+    "shattered_psyche": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_CIRCLE_OF_LIGHT",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_THIN_RING",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_supersonic",
+        "se_m_psybeam"
+      ],
+      "lunge": false,
       "shake": true
     },
     "shed_tail": {
@@ -10299,6 +11406,24 @@
       ],
       "sounds": [
         "se_m_sing"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "sinister_arrow_raid": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPIRIT_ARROW",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_fly",
+        "se_m_whirlpool"
       ],
       "lunge": false,
       "shake": false
@@ -10712,6 +11837,30 @@
       "lunge": false,
       "shake": true
     },
+    "soul_stealing_7_star_strike": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FIRE_PLUME",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_flame_wheel2",
+        "se_m_fly",
+        "se_m_dragon_rage",
+        "se_m_jump_kick"
+      ],
+      "lunge": false,
+      "shake": true
+    },
     "spacial_rend": {
       "sprites": [
         {
@@ -10955,6 +12104,12 @@
       "lunge": false,
       "shake": false
     },
+    "splintered_stormshards": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
     "spore": {
       "sprites": [],
       "sounds": [
@@ -11070,6 +12225,23 @@
       "sprites": [],
       "sounds": [
         "se_m_mega_kick"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "stoked_sparksurfer": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_SPARK_2",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_fly"
       ],
       "lunge": false,
       "shake": false
@@ -11272,6 +12444,12 @@
       "lunge": false,
       "shake": false
     },
+    "subzero_slammer": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
     "sucker_punch": {
       "sprites": [
         {
@@ -11374,6 +12552,29 @@
         "se_m_supersonic"
       ],
       "lunge": false,
+      "shake": false
+    },
+    "supersonic_skystrike": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_ROUND_SHADOW",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_MUD_SAND",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_dragon_rage",
+        "se_m_fly",
+        "se_m_morning_sun"
+      ],
+      "lunge": true,
       "shake": false
     },
     "surf": {
@@ -11712,6 +12913,30 @@
       "lunge": false,
       "shake": false
     },
+    "tectonic_rage": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_DIRT_MOUND",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_MUD_SAND",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_IMPACT",
+          "on": "target"
+        }
+      ],
+      "sounds": [
+        "se_m_dig",
+        "se_m_explosion",
+        "se_fall",
+        "se_m_rock_throw"
+      ],
+      "lunge": false,
+      "shake": false
+    },
     "teeter_dance": {
       "sprites": [
         {
@@ -11732,6 +12957,30 @@
       ],
       "lunge": false,
       "shake": false
+    },
+    "tera_blast": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_PINKVIO_ORB",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_EXPLOSION",
+          "on": "target"
+        },
+        {
+          "tag": "ANIM_TAG_HANDS_AND_FEET",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_reversal",
+        "se_m_hyper_beam2",
+        "se_m_self_destruct",
+        "se_m_comet_punch"
+      ],
+      "lunge": false,
+      "shake": true
     },
     "tera_starstorm": {
       "sprites": [
@@ -12318,6 +13567,27 @@
       "sounds": [
         "se_m_razor_wind2",
         "se_m_horn_attack"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "twinkle_tackle": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_SPARKLE_2",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_THIN_RING",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_YELLOW_STAR",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_morning_sun"
       ],
       "lunge": false,
       "shake": false
@@ -13099,6 +14369,35 @@
         "se_m_charge",
         "se_orb"
       ],
+      "lunge": false,
+      "shake": false
+    },
+    "z_move": {
+      "sprites": [
+        {
+          "tag": "ANIM_TAG_FOCUS_ENERGY",
+          "on": "attacker"
+        },
+        {
+          "tag": "ANIM_TAG_Z_MOVE_SYMBOL",
+          "on": "attacker"
+        }
+      ],
+      "sounds": [
+        "se_m_solar_beam"
+      ],
+      "lunge": false,
+      "shake": false
+    },
+    "dynamax": {
+      "sprites": [],
+      "sounds": [],
+      "lunge": false,
+      "shake": false
+    },
+    "tera": {
+      "sprites": [],
+      "sounds": [],
       "lunge": false,
       "shake": false
     }

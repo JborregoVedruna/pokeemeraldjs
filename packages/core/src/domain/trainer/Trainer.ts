@@ -20,6 +20,10 @@ export interface TrainerPokemonTemplate {
   readonly evs?: Partial<EffortValues>;
   /** Si se omite, se usan los 4 últimos movimientos aprendidos por nivel. */
   readonly moves?: readonly MoveId[];
+  /** Dinamax y Teracristalización (Dynamax Level, Gigantamax y Tera Type de trainers.party): si los tiene, la IA los usa. */
+  readonly dynamaxLevel?: number;
+  readonly gigantamaxFactor?: boolean;
+  readonly teraType?: string;
 }
 
 /** AI_FLAG_* simplificados. */

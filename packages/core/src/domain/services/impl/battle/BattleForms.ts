@@ -4,6 +4,8 @@ import type { Move } from '../../../pokemon/Move';
 import { formChangeTarget, hasFormChangeMethod, withForm, type FormChangeContext } from '../../../pokemon/FormChanges';
 import type { BattleCatalog } from './BattleCatalog';
 import type { BattleDraft } from './BattleDraft';
+import type { PokemonData } from '../../../pokemon/PokemonInstance';
+import { activeGimmick, withDynamaxHp } from './Gimmicks';
 import type { MoveExecutor } from './MoveExecutor';
 
 /**
@@ -50,7 +52,7 @@ export class BattleForms {
       const target = this.catalog.species.get(into);
       if (!target) continue;
       if (draft.field[`changedSpecies:${ref.side}:${mon.uid}`] === undefined) draft.setField(`changedSpecies:${ref.side}:${mon.uid}`, String(species.id));
-      const changed = draft.updatePokemon(ref.side, mon.uid, withForm(mon, species, target));
+      const changed = draft.updatePokemon(ref.side, mon.uid, this.keepDynamaxHp(draft, ref, mon, withForm(mon, species, target)));
       // La habilidad de la forma nueva (no la guardada en `ability` del combatiente).
       draft.setVol(ref, 'ability', undefined);
       // RecalcBattlerStats: estadísticas y tipos de la forma nueva (Truco Fuerza, Cambiavelocidad o Anegar dejan de contar).
@@ -62,11 +64,18 @@ export class BattleForms {
     return false;
   }
 
+  /** RecalcBattlerStats con Dinamax activo: la forma nueva también tiene los PS aumentados. */
+  private keepDynamaxHp(draft: BattleDraft, ref: BattlerRef, before: PokemonData, after: PokemonData): PokemonData {
+    if (activeGimmick(draft, ref) !== 'dynamax' || draft.fieldNum(`dynamaxTurns:${ref.side}:${before.uid}`) <= 0 || this.catalog.species.get(after.speciesId)?.formKind === 'gigantamax') return after;
+    const max = withDynamaxHp({ ...after, currentHp: after.stats.hp }).stats.hp;
+    return { ...after, currentHp: Math.min(max, before.currentHp + Math.max(0, max - before.stats.hp)), stats: { ...after.stats, hp: max } };
+  }
+
   /** HandleEndTurnFormChange: Mutapetito, y Modo Daruma, Banco, Escudo Limitado y Agrupamiento por sus PS. */
   endOfTurn(draft: BattleDraft, ref: BattlerRef): void {
     const ability = this.exec.abilityOf(draft, ref);
     // Teracristalizado no cambia al final del turno (CanBattlerFormChange).
-    if (draft.vol(ref, 'tera') !== undefined) return;
+    if (activeGimmick(draft, ref) === 'tera') return;
     const scr = this.exec.scr(draft, ref);
     if (ability === 'power_construct') {
       if (!this.wouldChange(draft, ref, ['battle_turn_end', 'battle_hp_percent_turn_end'])) return;

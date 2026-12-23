@@ -84,6 +84,9 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
   let power = move.power;
   const kind = move.effect.kind;
   switch (kind) {
+    case 'tera_blast':
+      if (draft.field[`gimmick:${userRef.side}:${user.uid}`] === 'tera' && move.type === 'stellar') power = 100;
+      break;
     case 'facade':
       if (['burn', 'poison', 'toxic', 'paralysis', 'frostbite'].includes(user.status.kind)) power *= 2;
       break;

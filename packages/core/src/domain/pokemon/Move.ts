@@ -79,6 +79,18 @@ export interface Move {
    * ballisticMove, windMove, slicingMove, ignoresKingsRock, skyBattleBanned…
    */
   readonly traits?: readonly string[];
+  /** Al usarlo con un cristal Z: efecto extra (Z_EFFECT_* en minúsculas) o potencia propia. */
+  readonly z?: { readonly effect?: string; readonly power?: number };
+  /**
+   * Movimiento Z o Dinamax (nadie lo aprende): el de su tipo (`byType`), los exclusivos de una especie con su cristal y su
+   * movimiento, o los de Gigamax de una especie.
+   */
+  readonly special?: {
+    readonly kind: 'z' | 'max';
+    readonly byType?: boolean;
+    readonly signature?: readonly { readonly species: string; readonly item: string; readonly move: string }[];
+    readonly gmax?: readonly { readonly species: string; readonly type: string }[];
+  };
 }
 
 /** Ranura de movimiento dentro de un Pokémon concreto. */

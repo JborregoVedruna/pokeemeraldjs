@@ -255445,7 +255445,8 @@
         "method": "end_battle",
         "into": "ogerpon"
       }
-    ]
+    ],
+    "forceTeraType": "grass"
   },
   {
     "id": "ogerpon_wellspring",
@@ -255635,7 +255636,8 @@
         "method": "end_battle",
         "into": "ogerpon_wellspring"
       }
-    ]
+    ],
+    "forceTeraType": "water"
   },
   {
     "id": "ogerpon_hearthflame",
@@ -255825,7 +255827,8 @@
         "method": "end_battle",
         "into": "ogerpon_hearthflame"
       }
-    ]
+    ],
+    "forceTeraType": "fire"
   },
   {
     "id": "ogerpon_cornerstone",
@@ -256015,7 +256018,8 @@
         "method": "end_battle",
         "into": "ogerpon_cornerstone"
       }
-    ]
+    ],
+    "forceTeraType": "rock"
   },
   {
     "id": "ogerpon_teal_tera",
@@ -256204,7 +256208,8 @@
         "method": "end_battle",
         "into": "ogerpon"
       }
-    ]
+    ],
+    "forceTeraType": "grass"
   },
   {
     "id": "ogerpon_wellspring_tera",
@@ -256394,7 +256399,8 @@
         "method": "end_battle",
         "into": "ogerpon_wellspring"
       }
-    ]
+    ],
+    "forceTeraType": "water"
   },
   {
     "id": "ogerpon_hearthflame_tera",
@@ -256584,7 +256590,8 @@
         "method": "end_battle",
         "into": "ogerpon_hearthflame"
       }
-    ]
+    ],
+    "forceTeraType": "fire"
   },
   {
     "id": "ogerpon_cornerstone_tera",
@@ -256774,7 +256781,8 @@
         "method": "end_battle",
         "into": "ogerpon_cornerstone"
       }
-    ]
+    ],
+    "forceTeraType": "rock"
   },
   {
     "id": "archaludon",
@@ -257813,7 +257821,8 @@
         "method": "end_battle",
         "into": "terapagos"
       }
-    ]
+    ],
+    "forceTeraType": "stellar"
   },
   {
     "id": "terapagos_terastal",
@@ -257968,7 +257977,8 @@
         "method": "end_battle",
         "into": "terapagos"
       }
-    ]
+    ],
+    "forceTeraType": "stellar"
   },
   {
     "id": "terapagos_stellar",
@@ -258123,7 +258133,8 @@
         "method": "end_battle",
         "into": "terapagos"
       }
-    ]
+    ],
+    "forceTeraType": "stellar"
   },
   {
     "id": "pecharunt",

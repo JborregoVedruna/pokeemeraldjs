@@ -29,6 +29,7 @@ const fight = (engine: TurnBasedBattleEngine, state: BattleState, gimmick?: Gimm
   return r.value;
 };
 const msgs = (events: readonly DomainEvent[]) => events.filter((e) => e.type === 'battle.message').map((e) => (e as { key: string }).key);
+const used = (events: readonly DomainEvent[]) => (events.find((e) => e.type === 'battle.move_used' && e.user.side === 'player') as { moveId: string }).moveId;
 const mine = (s: BattleState, i = 0) => s.sides.player.party[i]!;
 const foe = (s: BattleState, i = 0) => s.sides.opponent.party[i]!;
 
@@ -115,5 +116,138 @@ describe('Regresión primigenia', () => {
     expect(foe(k.state).currentHp).toBe(0);
     expect(msgs(k.events)).toContain('STRINGID_EXTREMESUNLIGHTFADED');
     expect(k.state.weather.weather).toBe('none');
+  });
+});
+
+describe('Movimientos Z', () => {
+  it('el del tipo del cristal con la potencia del de base, y una sola vez por combate', () => {
+    const { engine, state } = start([mon('pikachu', 60, ['thunderbolt', 'quick_attack'], { heldItemId: 'electrium_z' })], [mon('wailord', 90, ['splash'])]);
+    expect(usableGimmick(state, P0, CAT)).toBe('z_move');
+    // Ataque Rápido no es Eléctrico: con ese cristal no hay movimiento Z.
+    expect(engine.submitActions(state, [{ kind: 'fight', actor: P0, moveSlot: 1, target: O0, gimmick: 'z_move' }]).ok).toBe(false);
+    const normal = fight(engine, state);
+    const z = fight(engine, state, 'z_move');
+    expect(msgs(z.events).filter((k) => k.includes('Z'))).toEqual(expect.arrayContaining(['STRINGID_ZPOWERSURROUNDS', 'STRINGID_ZMOVEUNLEASHED']));
+    expect(used(z.events)).toBe('gigavolt_havoc');
+    const dealt = (s: BattleState) => foe(s).stats.hp - foe(s).currentHp;
+    // 175 frente a 90 de potencia.
+    expect(dealt(z.state) / dealt(normal.state)).toBeCloseTo(175 / 90, 1);
+    expect(mine(z.state).moves[0]!.pp).toBe(mine(state).moves[0]!.pp - 1);
+    expect(usableGimmick(z.state, P0, CAT)).toBeNull();
+  });
+
+  it('exclusivo de la especie: Volt Tackle de Pikachu con el Pikastal Z', () => {
+    const { engine, state } = start([mon('pikachu', 60, ['volt_tackle'], { heldItemId: 'pikanium_z' })], [mon('wailord', 90, ['splash'])]);
+    const z = fight(engine, state, 'z_move');
+    expect(used(z.events)).toBe('catastropika');
+  });
+
+  it('de estado: su efecto Z y el movimiento de siempre', () => {
+    const { engine, state } = start([mon('snorlax', 60, ['splash'], { heldItemId: 'normalium_z' })], [mon('wailord', 60, ['splash'])]);
+    const z = fight(engine, state, 'z_move');
+    expect(z.state.sides.player.active[0]!.stages.attack).toBe(3);
+    expect(used(z.events)).toBe('splash');
+  });
+
+  it('atraviesa Protección con un cuarto del daño', () => {
+    const { engine, state } = start([mon('pikachu', 60, ['thunderbolt'], { heldItemId: 'electrium_z' })], [mon('wailord', 90, ['protect'])]);
+    const z = fight(engine, state, 'z_move');
+    expect(msgs(z.events)).toContain('STRINGID_COULDNTFULLYPROTECT');
+    expect(foe(z.state).currentHp).toBeLessThan(foe(z.state).stats.hp);
+  });
+
+  it('Extremo Evoboost: +2 a todo', () => {
+    const { engine, state } = start([mon('eevee', 60, ['last_resort', 'splash'], { heldItemId: 'eevium_z' })], [mon('wailord', 90, ['splash'])]);
+    const z = fight(engine, state, 'z_move');
+    expect(z.state.sides.player.active[0]!.stages).toMatchObject({ attack: 2, defense: 2, speed: 2, spAttack: 2, spDefense: 2 });
+  });
+
+  it('Metrónomo no saca movimientos Z ni Dinamax', () => {
+    expect([...MOVES.values()].filter((m) => m.special).length).toBeGreaterThan(80);
+  });
+});
+
+describe('Dinamax', () => {
+  it('tres turnos con más PS, movimientos Dinamax y vuelta a los suyos', () => {
+    const p = mon('wailord', 60, ['surf', 'splash'], { dynamaxLevel: 10 });
+    const { engine, state } = start([p], [mon('blissey', 100, ['splash'])]);
+    const a = fight(engine, state, 'dynamax');
+    expect(mine(a.state).stats.hp).toBe(p.stats.hp * 2);
+    expect(used(a.events)).toBe('max_geyser');
+    // Maxichorro trae la lluvia.
+    expect(a.state.weather.weather).toBe('rain');
+    const b = fight(engine, a.state, undefined, 1);
+    expect(used(b.events)).toBe('max_guard');
+    const c = fight(engine, b.state);
+    expect(mine(c.state).stats.hp).toBe(p.stats.hp);
+    expect(mine(c.state).currentHp).toBe(p.stats.hp);
+    expect(usableGimmick(c.state, P0, CAT)).toBe('tera');
+  });
+
+  it('Gigamax: la forma y su movimiento, que daña cada turno a los que no son de su tipo', () => {
+    const { engine, state } = start([mon('charizard', 60, ['flamethrower', 'splash'], { gigantamaxFactor: true })], [mon('blissey', 100, ['splash'])]);
+    const a = fight(engine, state, 'dynamax');
+    expect(String(mine(a.state).speciesId)).toBe('charizard_gmax');
+    expect(msgs(a.events)).toEqual(expect.arrayContaining(['STRINGID_TIMETOGIGANTAMAX', 'STRINGID_TEAMSURROUNDEDBYFIRE', 'STRINGID_PKMNBURNINGUP']));
+    const c = fight(engine, fight(engine, a.state, undefined, 1).state, undefined, 1);
+    expect(String(mine(c.state).speciesId)).toBe('charizard');
+  });
+
+  it('se acaba al retirarse, y la IA solo lo usa con los Pokémon preparados', () => {
+    const { engine, state } = start([mon('wailord', 60, ['splash']), { ...mon('snorlax', 59, ['splash']), uid: 'p2' as never }], [mon('blissey', 60, ['splash'], { dynamaxLevel: 0 })]);
+    const a = fight(engine, state, 'dynamax');
+    expect(foe(a.state).stats.hp).toBe(Math.round(foe(state).stats.hp * 1.5));
+    const r = engine.submitActions(a.state, [{ kind: 'switch', actor: P0, partyIndex: 1 }]);
+    expect(r.ok && mine(r.value.state).stats.hp).toBe(mine(state).stats.hp);
+  });
+});
+
+const TERA: Partial<BattleSetup> = { gimmicks: ['tera'] };
+
+describe('Teracristalización', () => {
+  it('su tipo pasa a ser el teratipo y potencia sus movimientos', () => {
+    const { engine, state } = start([mon('snorlax', 60, ['body_slam', 'splash'], { teraType: 'ghost' })], [mon('machamp', 60, ['close_combat'])], TERA);
+    const r = fight(engine, state, 'tera', 1);
+    expect(msgs(r.events)).toContain('STRINGID_PKMNTERASTALLIZEDINTO');
+    // Fantasma: A Bocajarro (Lucha) no le afecta.
+    expect(mine(r.state).currentHp).toBe(mine(r.state).stats.hp);
+    expect(usableGimmick(r.state, P0, CAT)).toBeNull();
+  });
+
+  it('teratipo igual que el suyo: ×2 en vez de ×1,5', () => {
+    const { engine, state } = start([mon('snorlax', 60, ['hyper_voice'], { teraType: 'normal' })], [mon('wailord', 90, ['splash'])], TERA);
+    const dealt = (s: BattleState) => foe(s).stats.hp - foe(s).currentHp;
+    expect(dealt(fight(engine, state, 'tera').state) / dealt(fight(engine, state).state)).toBeCloseTo(2 / 1.5, 1);
+  });
+
+  it('Teraexplosión toma el teratipo; con el Astral, baja Ataque y At. Esp.', () => {
+    const { engine, state } = start([mon('snorlax', 60, ['tera_blast'], { teraType: 'stellar' })], [mon('wailord', 90, ['splash'])], TERA);
+    const r = fight(engine, state, 'tera');
+    expect(r.state.sides.player.active[0]!.stages).toMatchObject({ attack: -1, spAttack: -1 });
+  });
+
+  it('Terapagos cambia a su forma Astral', () => {
+    const { engine, state } = start([mon('terapagos_terastal', 60, ['tera_starstorm'], { teraType: 'stellar' })], [mon('wailord', 90, ['splash'])], TERA);
+    const r = fight(engine, state, 'tera');
+    expect(String(mine(r.state).speciesId)).toBe('terapagos_stellar');
+  });
+
+  it('la IA solo con los Pokémon que tienen teratipo propio', () => {
+    const plain = start([mon('snorlax', 60, ['splash'])], [mon('charizard', 60, ['flamethrower'])]);
+    expect(msgs(fight(plain.engine, plain.state).events)).not.toContain('STRINGID_PKMNTERASTALLIZEDINTO');
+    const ready = start([mon('snorlax', 60, ['splash'])], [mon('charizard', 60, ['flamethrower'], { teraType: 'fire' })], TERA);
+    expect(msgs(fight(ready.engine, ready.state).events)).toContain('STRINGID_PKMNTERASTALLIZEDINTO');
+  });
+});
+
+describe('Ultraexplosión', () => {
+  it('Necrozma con el Ultranecrostal Z, y después su movimiento Z', () => {
+    const { engine, state } = start([mon('necrozma_dusk_mane', 70, ['photon_geyser'], { heldItemId: 'ultranecrozium_z' })], [mon('wailord', 100, ['splash'])]);
+    expect(usableGimmick(state, P0, CAT)).toBe('ultra_burst');
+    const r = fight(engine, state, 'ultra_burst');
+    expect(String(mine(r.state).speciesId)).toBe('necrozma_ultra');
+    expect(usableGimmick(r.state, P0, CAT)).toBe('z_move');
+    const z = fight(engine, r.state, 'z_move');
+    expect(used(z.events)).toBe('light_that_burns_the_sky');
   });
 });

@@ -11,6 +11,8 @@ export interface BattleInterfaceData {
   readonly pp: readonly TextColors[];
   readonly healthbox: TextColors & { fill: number };
   readonly environments: readonly string[];
+  /** Color de cada teratipo. */
+  readonly teraColors?: Readonly<Record<string, number>>;
   /** Recuadro de habilidad: colores del nombre y de la habilidad. */
   readonly abilityPopUp?: { readonly name: TextColors; readonly ability: TextColors };
 }

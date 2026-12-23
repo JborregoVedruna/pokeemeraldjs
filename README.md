@@ -1157,8 +1157,12 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 2 (Megaevolución y regresión primigenia):** el botón en el menú de movimientos (START), la piedra y el Mega
   Aro, el orden del turno recalculado, los textos, la IA, el indicador junto al nivel y la vuelta al acabar; Groudon y
   Kyogre primigenios y los climas primigenios (también el de Mega-Rayquaza). Partida `24-mega`.
-- **Falta** (apuntado en CLAUDE.md): movimientos Z, Dinamax, Teracristalización, Ultraexplosión,
-  fusiones y los cambios de forma fuera del combate (tandas 3–6).
+- **Movimientos Z** (Pulsera Z y su cristal): el menú enseña el movimiento Z y su potencia o su efecto; los de estado hacen
+  antes su efecto Z. También los de firma y la Ultraexplosión de Necrozma.
+- **Dinamax y Gigamax**: tres turnos con más PS y los movimientos Dinamax con sus efectos de campo. **Teracristalización**:
+  el teratipo, su bonificación, Teraexplosión, el Teratipo Astral y las formas de Terapagos y Ogerpon. Con la configuración
+  de expansion, el jugador no tiene ninguna de las dos en Esmeralda (sus flags valen 0); sí el motor (`GameConfig.gimmicks`).
+- **Falta** (apuntado en CLAUDE.md): las fusiones y los cambios de forma fuera del combate.
 
 ## Frente Batalla (FASE 23) — hecha
 

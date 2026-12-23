@@ -30,6 +30,9 @@ const GENERAL_ANIMS: readonly (readonly [string, string])[] = [
   ['primal_alpha', 'General_PrimalReversion_Alpha'],
   ['primal_omega', 'General_PrimalReversion_Omega'],
   ['ultra_burst', 'gBattleAnimGeneral_UltraBurst'],
+  ['z_move', 'gBattleAnimGeneral_ZMoveActivate'],
+  ['dynamax', 'gBattleAnimGeneral_DynamaxGrowth'],
+  ['tera', 'gBattleAnimGeneral_TeraActivate'],
 ];
 const MAX_SPRITES = 3;
 const MAX_SOUNDS = 4;

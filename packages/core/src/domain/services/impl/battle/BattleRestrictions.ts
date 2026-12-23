@@ -1,4 +1,5 @@
-import type { BattlerRef, BattleState } from '../../../battle/BattleTypes';
+import type { BattlerRef, BattleState, GimmickKind } from '../../../battle/BattleTypes';
+import { activeGimmick } from './Gimmicks';
 import type { PokemonType } from '../../../pokemon/PokemonType';
 import type { BattleCatalog } from './BattleCatalog';
 import { STRUGGLE_SLOT } from './BattleCatalog';
@@ -41,7 +42,7 @@ export const forcedMoveSlot = (state: BattleState, actor: BattlerRef): number | 
  * ¿Por qué no se puede elegir ese movimiento? Texto STRINGID_* (con {B_CURRENT_MOVE} y el Pokémon) o null si se
  * puede. `choiceLocked`: el movimiento al que le obliga su objeto de elección (lo sabe HeldItems).
  */
-export const moveBlockReason = (state: BattleState, actor: BattlerRef, slot: number, catalog: BattleCatalog, choiceLocked: string | null = null): string | null => {
+export const moveBlockReason = (state: BattleState, actor: BattlerRef, slot: number, catalog: BattleCatalog, choiceLocked: string | null = null, gimmick: GimmickKind | null = null): string | null => {
   const draft = new BattleDraft(state);
   const mon = draft.pokemon(actor);
   const b = draft.battler(actor);
@@ -49,6 +50,9 @@ export const moveBlockReason = (state: BattleState, actor: BattlerRef, slot: num
   if (!mon || !b || !moveSlot) return null;
   if (moveSlot.pp === 0) return 'STRINGID_NOPPLEFT';
   const move = catalog.moves.get(moveSlot.moveId);
+  // Un movimiento Z solo mira los PP; con Dinamax, además, Mofa (y Mandato, forcedMoveSlot).
+  if (gimmick === 'z_move') return null;
+  if (gimmick === 'dynamax' || activeGimmick(draft, actor) === 'dynamax') return draft.num(actor, 'taunt') > 0 && move?.category === 'status' ? 'STRINGID_PKMNCANTUSEMOVETAUNT' : null;
   if (draft.vol(actor, 'disableMove') === moveSlot.moveId) return 'STRINGID_PKMNMOVEISDISABLED';
   if (draft.num(actor, 'taunt') > 0 && move?.category === 'status') return 'STRINGID_PKMNCANTUSEMOVETAUNT';
   if (draft.num(actor, 'torment') > 0 && b.lastMoveId === moveSlot.moveId) return 'STRINGID_PKMNCANTUSEMOVETORMENT';

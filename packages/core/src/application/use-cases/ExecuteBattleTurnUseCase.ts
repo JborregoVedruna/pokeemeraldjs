@@ -256,6 +256,11 @@ export class ExecuteBattleTurnUseCase {
 
   /** Vuelca el equipo resultante (PS, PP, EXP, capturas) al estado del jugador. */
   private async finish(state: BattleState): Promise<void> {
+    // ActivateTera: el Teraorbe pierde la carga (B_FLAG_TERA_ORB_CHARGED) hasta que se cure al equipo.
+    const tera = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).gimmicks?.tera;
+    if (tera?.spend && tera.flag && Number(state.field?.['gimmickUsed:player:0:tera'] ?? 0) > 0 && !(tera.noCostFlag && this.session.requirePlayer().hasFlag(tera.noCostFlag))) {
+      this.session.player = this.session.requirePlayer().clearFlag(tera.flag);
+    }
     const player = this.session.requirePlayer();
     const outcome = state.outcome;
     // Amistad: +por cada nivel subido, -1 si se debilitó (AdjustFriendship en el combate).

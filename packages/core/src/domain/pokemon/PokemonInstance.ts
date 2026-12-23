@@ -50,6 +50,11 @@ export interface PokemonData {
   readonly condition?: { readonly cool: number; readonly beauty: number; readonly cute: number; readonly smart: number; readonly tough: number; readonly sheen: number };
   /** Es un huevo (MON_DATA_IS_EGG). Mientras lo es, `friendship` cuenta los ciclos que le faltan para eclosionar. */
   readonly isEgg?: boolean;
+  /** Nivel Dinamax (0-10) y si puede gigamaxizar (MON_DATA_DYNAMAX_LEVEL, _GIGANTAMAX_FACTOR). En un entrenador, tenerlo dice a la IA que lo use. */
+  readonly dynamaxLevel?: number;
+  readonly gigantamaxFactor?: boolean;
+  /** Teratipo (MON_DATA_TERA_TYPE); sin él, el de su especie (teraTypeOf). En un entrenador, tenerlo dice a la IA que lo use. */
+  readonly teraType?: string;
 }
 
 /** Puede combatir: no es un huevo y le quedan PS. */

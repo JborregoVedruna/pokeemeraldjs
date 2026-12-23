@@ -1,4 +1,5 @@
 import type { BattleAction, BattlerRef } from '../../../battle/BattleTypes';
+import type { Move } from '../../../pokemon/Move';
 import type { PokemonUid } from '../../../pokemon/PokemonInstance';
 import type { DamageCalculator } from '../../DamageCalculator';
 import type { RandomSource } from '../../RandomSource';
@@ -77,6 +78,24 @@ export class BattleAi {
       if (pick) return pick;
     }
     return best?.action ?? fights[0]!;
+  }
+
+  /** ¿Lo debilitaría ya ese movimiento (tirada media)? */
+  wouldFaint(draft: BattleDraft, actor: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
+    const user = draft.pokemon(actor);
+    const target = draft.pokemon(targetRef);
+    if (!user || !target) return false;
+    const typesOf = (id: string) => this.catalog.species.get(id)?.types ?? ['normal' as const];
+    const result = this.damage.calculate(
+      {
+        attacker: { pokemon: user, types: typesOf(user.speciesId), stages: draft.battler(actor)!.stages, abilityId: user.abilityId },
+        defender: { pokemon: target, types: typesOf(target.speciesId), stages: draft.battler(targetRef)!.stages, abilityId: target.abilityId },
+        move, weather: draft.weather.weather, typeChart: this.catalog.typeChart, isDoubleBattle: draft.isDouble, targetsCount: 1,
+        screens: { reflect: false, lightScreen: false }, forceCritical: false, fixedRoll: 92,
+      },
+      this.random,
+    );
+    return result.damage >= target.currentHp;
   }
 
   /** ShouldUseItem (battle_ai_switch_items.c), simplificado: curar a 1/4, curar estados, objetos X el primer turno. */

@@ -81,6 +81,9 @@ export class DefaultPokemonFactory implements PokemonFactory {
       friendship: species.baseFriendship,
       originalTrainer: input.originalTrainer ?? null,
       caughtBall: null,
+      ...(template?.dynamaxLevel !== undefined ? { dynamaxLevel: template.dynamaxLevel } : {}),
+      ...(template?.gigantamaxFactor ? { gigantamaxFactor: true } : {}),
+      ...(template?.teraType ? { teraType: template.teraType } : {}),
     });
   }
 }

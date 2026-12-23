@@ -45,6 +45,8 @@ export interface SideConditions {
   /** Velo Aurora y Red Viscosa (expansion). */
   readonly auroraVeilTurns?: number;
   readonly stickyWeb?: boolean;
+  /** Puntas de acero de G-Maxiacero (HAZARDS_STEELSURGE). */
+  readonly steelsurge?: boolean;
 }
 
 export interface BattleSide {
@@ -65,7 +67,7 @@ export interface BattleSide {
 /** Mecánicas que se activan al elegir el movimiento (enum Gimmick): Megaevolución, movimiento Z, Ultraexplosión, Dinamax y Teracristalización. */
 export type GimmickKind = 'mega' | 'z_move' | 'ultra_burst' | 'dynamax' | 'tera';
 /** En el orden en que se miran (AssignUsableGimmicks: la primera que se puede). */
-export const GIMMICK_KINDS: readonly GimmickKind[] = ['mega', 'z_move', 'ultra_burst', 'dynamax', 'tera'];
+export const GIMMICK_KINDS: readonly GimmickKind[] = ['mega', 'ultra_burst', 'z_move', 'dynamax', 'tera'];
 
 /** Acción elegida para un combatiente en la fase de selección. */
 export type BattleAction =

@@ -118,6 +118,8 @@ export interface Species {
   readonly baseSpecies?: SpeciesId;
   /** Solo en las formas alternativas: de qué tipo de forma se trata. */
   readonly formKind?: SpeciesFormKind;
+  /** Teratipo obligado (Ogerpon, Terapagos). */
+  readonly forceTeraType?: string;
   /** Solo en la especie base: sus formas alternativas, en el orden del original. */
   readonly forms?: readonly SpeciesId[];
   /** Cómo cambia de forma (Mega, Gigamax, clima, objetos…), si puede. */

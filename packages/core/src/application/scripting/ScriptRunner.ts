@@ -3963,7 +3963,11 @@ export class ScriptRunner {
 
   /** Cura al equipo por completo (PS, estado y PP). */
   private async healParty(): Promise<void> {
-    const player = this.session.requirePlayer();
+    // HealPlayerParty: curarse vuelve a cargar el Teraorbe, si se lleva.
+    const tera = (await this.gameConfig()).gimmicks?.tera;
+    const base = this.session.requirePlayer();
+    const charge = tera?.spend && tera.flag && Object.values(base.data.inventory).some((pocket) => pocket.some((s) => String(s.itemId) === tera.item));
+    const player = charge ? base.setFlag(tera.flag!) : base;
     const moves = await this.repository.getAllMoves();
     const heal = (p: PokemonData): PokemonData => ({
       ...p,

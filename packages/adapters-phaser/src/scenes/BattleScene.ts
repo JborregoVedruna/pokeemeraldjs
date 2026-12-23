@@ -13,6 +13,15 @@ import {
   moveBlockReason,
   maxPp,
   usableGimmick,
+  activeGimmickOf,
+  BattleDraft,
+  maxMoveFor,
+  zEffectOf,
+  zMoveFor,
+  zMovePower,
+  type BattleStat,
+  type GimmickKind,
+  type Move,
   type BattleAction,
   type BattleCatalog,
   type BattlerRef,
@@ -32,9 +41,12 @@ import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment'
 import { MENU_BLOCKING_KEY, choosePokeblock, openMenu } from './MenuScene';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { bindKeys } from '../input/KeyMap';
-import { battleMessage, itemStatRoseText, prefixedName, statChangeText, statusAppliedText, TYPE_LABEL, WEATHER_TEXT } from '../battle/battleTexts';
+import { battleMessage, itemStatRoseText, prefixedName, statChangeText, statName, statusAppliedText, TYPE_LABEL, WEATHER_TEXT } from '../battle/battleTexts';
 import { DEPTH, REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import type { EventPlayable } from './EventPlayable';
+
+/** Estadística de cada Z_EFFECT_<X>_UP. */
+const Z_STAT: Readonly<Record<string, BattleStat>> = { atk: 'attack', def: 'defense', spd: 'speed', spatk: 'spAttack', spdef: 'spDefense', acc: 'accuracy', evsn: 'evasion' };
 
 const OPPONENT: BattlerRef = { side: 'opponent', slot: 0 };
 /** Parte de arriba del cuadro de texto. */
@@ -130,6 +142,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Mientras se elige objetivo: los botones van aquí. */
   private buttonHook: ((button: PadButton) => void) | null = null;
   private menuToken = 0;
+  /** Los que tienen Dinamax ahora (indicador junto al nivel). */
+  private readonly dynamaxed = new Set<string>();
+  /** Los teracristalizados y su teratipo; cada uno lleva encima una capa de su color (BlendPalette al 50 %). */
+  private readonly teraTypes = new Map<string, string>();
+  private readonly teraOverlays = new Map<string, Phaser.GameObjects.Sprite>();
   /** START en dobles: los PS del jugador en números en vez de barra (SwapHpBarsWithHpText). */
   private hpNumbers = false;
 
@@ -200,6 +217,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       });
     this.bg = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(-10).setVisible(false);
     this.windows = new BattleWindows(this, DEPTH.ui);
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => this.updateTeraOverlays());
   }
 
   /** Recuadros de PS: uno por lado en individuales, dos por lado en dobles. */
@@ -234,6 +252,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.context = context;
     this.hpNumbers = false;
     this.alreadySentOut.clear();
+    this.dynamaxed.clear();
+    this.teraTypes.clear();
     this.onField.clear();
     for (const s of this.sprites.values()) s.destroy();
     this.sprites.clear();
@@ -517,7 +537,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'battle.weather_changed':
         return event.silent ? undefined : this.say(WEATHER_TEXT[event.weather]);
       case 'battle.form_changed':
-        return this.changeForm(event.at, event.pokemon, event.silent === true, event.anim);
+        return this.changeForm(event.at, event.pokemon, event.silent === true, event.anim, event.teraType);
+      case 'battle.general_anim':
+        return this.generalAnim(event.at, event.anim);
       case 'battle.ally_switched':
         return this.swapAllies(event.side);
       case 'battle.ability_popup':
@@ -728,7 +750,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (!state || !mon || !this.windows) return null;
     const defaultTarget = this.defaultTarget(state);
     const locked = this.choiceLock(state, ref, mon);
-    const blocked = (i: number): string | null => (this.catalog ? moveBlockReason(state, ref, i, this.catalog, locked) : null);
+    // La mecánica encendida cambia lo que se puede elegir (un movimiento Z se salta Mofa, Tormento…).
+    let using = (): GimmickKind | null => null;
+    const blocked = (i: number): string | null => (this.catalog ? moveBlockReason(state, ref, i, this.catalog, locked, using()) : null);
     if (mon.moves.every((_m, i) => blocked(i) !== null)) {
       await this.say(tr('battle.no_moves_left', { pokemon: this.nameOfMon(mon) }));
       return { kind: 'fight', actor: ref, moveSlot: -1, target: defaultTarget };
@@ -748,22 +772,50 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const usable = this.catalog ? usableGimmick(state, ref, this.catalog) : null;
     const gimmick = usable && !chosen.some((a) => a.kind === 'fight' && a.gimmick === usable) ? usable : null;
     let selected = false;
+    using = () => (selected ? gimmick : null);
     const hud = this.huds.get(keyOf(ref));
     const trigger = gimmick && hud ? new GimmickTrigger(this, gimmick, hud.center, state.format === 'double' ? 4 : 10, DEPTH.ui - 6) : null;
+    // Movimientos Z: el botón solo sale en los que tienen el suyo (TryChangeZTrigger) y START enseña cuál es.
+    const zMoves = gimmick === 'z_move' && this.catalog ? mon.moves.map((slot) => {
+      const move = this.catalog!.moves.get(slot.moveId);
+      return move && slot.pp > 0 ? zMoveFor(mon, move, this.catalog!) : null;
+    }) : [];
+    const cursorNow = Math.min(this.moveCursor.get(ref.slot) ?? 0, mon.moves.length - 1);
+    if (gimmick === 'z_move') trigger?.setShown(!!zMoves[cursorNow]);
+    // Con Dinamax (activo o elegido), los nombres son los de los movimientos Dinamax.
+    const dynamaxed = activeGimmickOf(new BattleDraft(state), 'player', mon.uid) === 'dynamax';
+    const maxViews = (): MoveSlotView[] => views.map((view, i) => {
+      const base = this.catalog?.moves.get(mon.moves[i]!.moveId);
+      const move = base && this.catalog ? maxMoveFor(mon, base, this.catalog) : undefined;
+      return move ? { ...view, name: move.name, type: TYPE_LABEL[move.type] } : view;
+    });
+    const shownViews = (): MoveSlotView[] => (dynamaxed || (gimmick === 'dynamax' && selected) ? maxViews() : views);
     const hooks: MoveMenuHooks | null = gimmick ? {
-      onStart: () => {
+      onStart: (index) => {
+        if (gimmick === 'z_move' && !zMoves[index]) return null;
         selected = !selected;
         trigger?.setOn(selected);
-        return views;
+        return shownViews();
       },
-      onCursor: () => {},
-      special: () => null,
-      onCancel: () => false,
+      onCursor: (index) => {
+        if (gimmick === 'z_move') trigger?.setShown(!!zMoves[index]);
+      },
+      special: (index) => {
+        const z = zMoves[index];
+        const base = this.catalog?.moves.get(mon.moves[index]?.moveId ?? '');
+        return gimmick === 'z_move' && selected && z && base ? this.zMoveView(mon, base, z) : null;
+      },
+      onCancel: () => {
+        if (gimmick !== 'z_move' || !selected) return false;
+        selected = false;
+        trigger?.setOn(false);
+        return true;
+      },
     } : null;
     try {
       for (;;) {
         const current = Math.min(this.moveCursor.get(ref.slot) ?? 0, views.length - 1);
-        const index = await this.windows.chooseMove(views, current, hooks);
+        const index = await this.windows.chooseMove(shownViews(), current, hooks);
         if (index < 0) return null;
         this.moveCursor.set(ref.slot, index);
         // Sin PP, anulado, con Mofa, con Tormento o bloqueado por un objeto de elección.
@@ -774,13 +826,28 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
           await this.say(battleMessage(reason, { atk: this.nameOfMon(mon), atkSide: 'player', move: moveName, item }, state.kind));
           continue;
         }
-        const target = state.format === 'double' ? await this.chooseTarget(ref, mon.moves[index]?.moveId ?? '', views, index) : defaultTarget;
+        const usedMove = (gimmick === 'z_move' && selected ? zMoves[index]?.id : undefined) ?? mon.moves[index]?.moveId ?? '';
+      const target = state.format === 'double' ? await this.chooseTarget(ref, dynamaxed || (gimmick === 'dynamax' && selected) ? maxMoveFor(mon, this.catalog!.moves.get(usedMove)!, this.catalog!).id : usedMove, views, index) : defaultTarget;
         if (!target) continue;
         return { kind: 'fight', actor: ref, moveSlot: index, target, ...(gimmick && selected ? { gimmick } : {}) };
       }
     } finally {
       trigger?.destroy();
     }
+  }
+
+  /** MoveSelectionDisplayZMove: el nombre del movimiento Z (o "Z-" y el suyo si es de estado) y su potencia o su efecto. */
+  private zMoveView(mon: PokemonData, base: Move, z: Move): { name: string; line: string; type: string } {
+    const type = TYPE_LABEL[z.type];
+    if (base.category === 'status') {
+      const effect = zEffectOf(base, !!this.catalog?.species.get(mon.speciesId)?.types.includes('ghost'));
+      const boost = /^(atk|def|spd|spatk|spdef|acc|evsn)_up_(\d)$/.exec(effect);
+      const stat = boost ? Z_STAT[boost[1] ?? ''] : undefined;
+      const line = stat ? `${'+'.repeat(Number(boost![2]))} ${statName(stat)}` : effect === 'none' ? '' : tr(`battle.z_effect.${effect}`);
+      return { name: tr('battle.z_status_move', { move: base.name }), line, type: TYPE_LABEL[base.type] };
+    }
+    if (z.category === 'status') return { name: z.name, line: tr('battle.z_effect.all_stats_up_2'), type };
+    return { name: z.name, line: tr('battle.z_power', { power: String(z.special?.byType ? zMovePower(base) : z.power) }), type };
   }
 
   /** Objetivo por defecto: el rival izquierdo (B_POSITION_OPPONENT_LEFT) o, si no está, el derecho. */
@@ -1052,7 +1119,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   /** Cambio de forma en combate (Predicción…): carga la hoja de la forma nueva y la pone. */
-  private async changeForm(ref: BattlerRef, mon: PokemonData, silent = false, anim?: FormChangeAnim): Promise<void> {
+  private async changeForm(ref: BattlerRef, mon: PokemonData, silent = false, anim?: FormChangeAnim, teraType?: string): Promise<void> {
+    if (teraType) this.teraTypes.set(`${ref.side}:${mon.uid}`, teraType);
     // Transformación (silent): cambia de aspecto pero conserva su nombre.
     const previous = this.onField.get(keyOf(ref));
     this.onField.set(keyOf(ref), silent && previous ? { ...mon, nickname: this.nameOfMon(previous) } : mon);
@@ -1065,6 +1133,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.load.start();
       });
     }
+    if (anim === 'dynamax') this.dynamaxed.add(`${ref.side}:${mon.uid}`);
+    else this.dynamaxed.delete(`${ref.side}:${mon.uid}`);
     if (anim) await this.formChangeAnim(ref, mon, anim);
     if (this.textures.exists(key)) this.sprites.get(keyOf(ref))?.setTexture(key, 0);
     if (anim) {
@@ -1079,9 +1149,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** B_ANIM_MEGA_EVOLUTION, _PRIMAL_REVERSION y _ULTRA_BURST: sus sprites y sonidos hasta que la pantalla se pone blanca. */
   private async formChangeAnim(ref: BattlerRef, mon: PokemonData, anim: FormChangeAnim): Promise<void> {
+    return this.generalAnim(ref, anim === 'primal' ? `primal_${this.indicatorOf(ref, mon) ?? 'alpha'}` : anim);
+  }
+
+  private async generalAnim(ref: BattlerRef, id: string): Promise<void> {
     if (!getOptions().battleScene) return;
     const data = this.cache.json.get(BATTLE_ANIMS_KEY) as BattleAnimData | undefined;
-    const id = anim === 'primal' ? `primal_${this.indicatorOf(mon) ?? 'alpha'}` : anim;
     const general = data?.general?.[id];
     if (!data || !general) return;
     await loadMoveAnimation(this, data, general);
@@ -1092,8 +1165,32 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
   }
 
+  /** ApplyBattlerVisualsForTeraAnim: la capa del teratipo sigue al sprite de cada teracristalizado. */
+  private updateTeraOverlays(): void {
+    const colors = (this.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined)?.teraColors ?? {};
+    for (const [key, overlay] of this.teraOverlays) {
+      const mon = this.onField.get(key);
+      if (!this.sprites.get(key)?.active || !mon || !this.teraTypes.has(`${key.split(':')[0]}:${mon.uid}`)) {
+        overlay.destroy();
+        this.teraOverlays.delete(key);
+      }
+    }
+    for (const [key, sprite] of this.sprites) {
+      const mon = this.onField.get(key);
+      const type = mon ? this.teraTypes.get(`${key.split(':')[0]}:${mon.uid}`) : undefined;
+      if (!type || !sprite.active) continue;
+      let overlay = this.teraOverlays.get(key);
+      if (!overlay) this.teraOverlays.set(key, (overlay = this.add.sprite(0, 0, sprite.texture.key, 0)));
+      overlay.setTexture(sprite.texture.key, sprite.frame.name).setPosition(sprite.x, sprite.y).setScale(sprite.scaleX, sprite.scaleY)
+        .setDepth(sprite.depth + 0.1).setVisible(sprite.visible && !sprite.texture.key.startsWith('battle:substitute')).setAlpha(sprite.alpha * 0.5).setTintFill(colors[type] ?? 0xffffff);
+    }
+  }
+
   /** GetIndicatorSpriteSrc: el símbolo que acompaña al nivel según la forma. */
-  private indicatorOf(mon: PokemonData): string | null {
+  private indicatorOf(ref: BattlerRef, mon: PokemonData): string | null {
+    const id = `${ref.side}:${mon.uid}`;
+    if (this.dynamaxed.has(id)) return 'dynamax';
+    if (this.teraTypes.has(id)) return `tera_${this.teraTypes.get(id)}`;
     const species = this.catalog?.species.get(mon.speciesId);
     if (species?.formKind === 'primal') return species.types.includes('ground') ? 'omega' : 'alpha';
     return species?.formKind === 'mega' ? 'mega' : null;
@@ -1239,7 +1336,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       maxHp: mon.stats.hp,
       status: mon.status.kind,
       ...(ref.side === 'player' ? { expRatio: this.expRatio(mon) } : {}),
-      indicator: this.indicatorOf(mon),
+      indicator: this.indicatorOf(ref, mon),
     });
     if (ref.side === 'player') hud?.showHpNumbers(this.hpNumbers);
   }
