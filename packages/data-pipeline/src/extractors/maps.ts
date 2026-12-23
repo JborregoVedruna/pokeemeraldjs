@@ -374,12 +374,6 @@ export const mapsExtractor: Extractor = {
         for (const s of t.slots) {
           const constant = `SPECIES_${s.speciesId.toUpperCase()}`;
           state.requiredSpecies.add(constant);
-          // Áreas de la Pokédex: la zona del mapa de la región donde sale.
-          if (raw.region_map_section) {
-            const areas = state.speciesAreas.get(constant) ?? new Set<string>();
-            areas.add(raw.region_map_section);
-            state.speciesAreas.set(constant, areas);
-          }
         }
       }
 

@@ -107,8 +107,6 @@ export interface Species {
   readonly mythical?: boolean;
   /** No puede entrar en el Frente Batalla (isFrontierBanned). */
   readonly frontierBanned?: boolean;
-  /** Zonas del mapa de la región (MAPSEC_*) donde aparece en estado salvaje. */
-  readonly areas?: readonly string[];
   readonly levelUpMoves: readonly LevelUpMove[];
   /** Movimientos que puede aprender con MT/MO (solo los de las máquinas exportadas). */
   readonly teachableMoves?: readonly MoveId[];

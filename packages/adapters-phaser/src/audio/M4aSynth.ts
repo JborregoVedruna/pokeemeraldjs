@@ -439,6 +439,21 @@ export class M4aSynth {
     return input;
   }
 
+  private readonly cries = new Set<AudioBufferSourceNode>();
+
+  stopCries(): void {
+    for (const source of this.cries) source.stop();
+  }
+
+  /** Las muestras de un grito, sin nada aplicado. */
+  async cryWave(species: string): Promise<{ readonly samples: Float32Array; readonly sampleRate: number } | null> {
+    const bank = await this.loadBank();
+    const path = `cries/${bank.cryAliases?.[species] ?? species}.wav`;
+    if (!(await this.decode(path))) return null;
+    const buffer = this.ready.get(path);
+    return buffer ? { samples: buffer.getChannelData(0), sampleRate: buffer.sampleRate } : null;
+  }
+
   /** Un grito (PlayCryInternal): volumen (0-127), paneo (-64 izquierda … 63 derecha) y modo. Resuelve al acabar. */
   async playCry(species: string, destination: AudioNode, options: CryOptions = {}): Promise<void> {
     const bank = await this.loadBank();
@@ -475,8 +490,12 @@ export class M4aSynth {
         source.connect(gain);
         source.start(at);
         source.stop(off + tail + 0.02);
+        this.cries.add(source);
         return new Promise<void>((resolve) => {
-          source.onended = () => resolve();
+          source.onended = () => {
+            this.cries.delete(source);
+            resolve();
+          };
           // Sin audio activo no avanza: se cuenta su duración.
           if (ctx.state !== 'running') setTimeout(resolve, Math.min(buffer.duration, mode.length * FRAME + tail) * 1000);
         });

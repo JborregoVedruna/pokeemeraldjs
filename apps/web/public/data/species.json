@@ -6109,9 +6109,6 @@
     "regionalDex": 164,
     "category": "Mouse",
     "description": "",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -10003,10 +10000,6 @@
     "regionalDex": 118,
     "category": "Mouse",
     "description": "When it curls up in a ball, it can make any\nattack bounce off harmlessly. Its hide has\nturned tough and solid as a result of\nliving in the desert.",
-    "areas": [
-      "MAPSEC_MIRAGE_TOWER",
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -12325,9 +12318,6 @@
     "regionalDex": 161,
     "category": "Fox",
     "description": "It can freely control fire, making fiery\norbs fly like will-o'-the-wisps. Just\nbefore evolution, its six tails grow hot \nas if on fire.",
-    "areas": [
-      "MAPSEC_MT_PYRE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -12993,9 +12983,6 @@
     "regionalDex": 144,
     "category": "Balloon",
     "description": "Nothing can avoid falling asleep hearing a\nJigglypuff's song. The sound waves of its\nsinging voice match the brain waves of\nsomeone in a deep sleep.",
-    "areas": [
-      "MAPSEC_ROUTE_115"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13381,15 +13368,6 @@
     "regionalDex": 66,
     "category": "Bat",
     "description": "While living in pitch-black caverns, their\neyes gradually grew shut and deprived\nthem of vision. They use ultrasonic waves\nto detect obstacles.",
-    "areas": [
-      "MAPSEC_ALTERING_CAVE",
-      "MAPSEC_CAVE_OF_ORIGIN",
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13562,14 +13540,6 @@
     "regionalDex": 67,
     "category": "Bat",
     "description": "Its fangs easily puncture even thick\nanimal hide. It loves to feast on the blood\nof people and Pokémon. It flits about in\ndarkness and strikes from behind.",
-    "areas": [
-      "MAPSEC_CAVE_OF_ORIGIN",
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SKY_PILLAR",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13740,15 +13710,6 @@
     "regionalDex": 92,
     "category": "Weed",
     "description": "This Pokémon grows by absorbing moonlight.\nDuring the daytime, it buries itself in the\nground, leaving only its leaves exposed to\navoid detection by its enemies.",
-    "areas": [
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -13915,11 +13876,6 @@
     "regionalDex": 93,
     "category": "Weed",
     "description": "A horribly noxious honey drools from its\nmouth. One whiff of the honey can result\nin memory loss. Some fans are said to\nenjoy this overwhelming stink, however.",
-    "areas": [
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -16532,9 +16488,6 @@
     "regionalDex": 166,
     "category": "Duck",
     "description": "When its headache intensifies, it starts\nusing strange powers. However, it has no\nrecollection of its powers, so it always\nlooks befuddled and bewildered.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -16716,9 +16669,6 @@
     "regionalDex": 167,
     "category": "Duck",
     "description": "A Golduck is an adept swimmer.\nIt sometimes joins competitive swimmers\nin training. It uses psychic powers when\nits forehead shimmers with light.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -18378,10 +18328,6 @@
     "regionalDex": 41,
     "category": "Psi",
     "description": "A Pokémon that sleeps 18 hours a day.\nObservation revealed that it uses\nTeleport to change its location once\nevery hour.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -19040,10 +18986,6 @@
     "regionalDex": 76,
     "category": "Superpower",
     "description": "It continually undertakes strenuous\ntraining to master all forms of martial\narts. Its strength lets it easily hoist\na sumo wrestler onto its shoulders.",
-    "areas": [
-      "MAPSEC_FIERY_PATH",
-      "MAPSEC_JAGGED_PASS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -20364,42 +20306,6 @@
     "regionalDex": 69,
     "category": "Jellyfish",
     "description": "Its body is almost entirely composed of\nwater. It ensnares its foe with its two\nlong tentacles, then stabs with the poison\nstingers at their tips.",
-    "areas": [
-      "MAPSEC_ABANDONED_SHIP",
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_EVER_GRANDE_CITY",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_115",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SLATEPORT_CITY",
-      "MAPSEC_SOOTOPOLIS_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -20572,9 +20478,6 @@
     "regionalDex": 70,
     "category": "Jellyfish",
     "description": "It lives in complex rock formations on\nthe ocean floor and traps prey using its\n80 tentacles. Its red orbs glow when it\ngrows excited or agitated.",
-    "areas": [
-      "MAPSEC_ABANDONED_SHIP"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -20731,14 +20634,6 @@
     "regionalDex": 59,
     "category": "Rock",
     "description": "It climbs mountain paths using only the\npower of its arms. Because they look just\nlike boulders lining paths, hikers may step\non them without noticing.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_MAGMA_HIDEOUT",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_SAFARI_ZONE",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -21092,10 +20987,6 @@
     "regionalDex": 60,
     "category": "Rock",
     "description": "They descend from mountains by tumbling\ndown steep slopes. They are so brutal,\nthey smash aside obstructing trees and\nmassive boulders with thunderous tackles.",
-    "areas": [
-      "MAPSEC_MAGMA_HIDEOUT",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -23344,9 +23235,6 @@
     "regionalDex": 85,
     "category": "Magnet",
     "description": "The units at its sides are extremely\npowerful magnets. They generate enough\nmagnetism to draw in iron objects from\nover 300 feet away.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -23506,9 +23394,6 @@
     "regionalDex": 86,
     "category": "Magnet",
     "description": "It is actually three Magnemite linked\nby magnetism. It generates powerful radio\nwaves that raise temperatures by 3.6\ndegrees F within a 3,300-foot radius.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -24030,9 +23915,6 @@
     "regionalDex": 96,
     "category": "Twin Bird",
     "description": "Even while eating or sleeping, one of the\nheads remains always vigilant for any sign\nof danger. When threatened, it flees at\nover 60 miles per hour.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -24201,9 +24083,6 @@
     "regionalDex": 97,
     "category": "Triple Bird",
     "description": "A peculiar Pokémon species with three\nheads. It vigorously races across grassy\nplains even in arid seasons with little\nrainfall.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -24699,9 +24578,6 @@
     "regionalDex": 112,
     "category": "Sludge",
     "description": "Born from polluted sludge in the sea,\nGrimer's favorite food is anything filthy.\nThey feed on wastewater pumped out from\nfactories.",
-    "areas": [
-      "MAPSEC_FIERY_PATH"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -27668,9 +27544,6 @@
     "regionalDex": 88,
     "category": "Ball",
     "description": "It bears an uncanny and unexplained\nresemblance to a Poké Ball. Because it\nexplodes at the slightest shock, even\nveteran Trainers treat it with caution.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -27996,9 +27869,6 @@
     "regionalDex": 89,
     "category": "Ball",
     "description": "They appear in great numbers at electric\npower plants. Because they feed on\nelectricity, they cause massive and\nchaotic blackouts in nearby cities.",
-    "areas": [
-      "MAPSEC_NEW_MAUVILLE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -30067,9 +29937,6 @@
     "regionalDex": 114,
     "category": "Poison Gas",
     "description": "Getting up close to a Koffing will give\nyou a chance to observe, through its thin\nskin, the toxic gases swirling inside. It\nblows up at the slightest stimulation.",
-    "areas": [
-      "MAPSEC_FIERY_PATH"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -30607,9 +30474,6 @@
     "regionalDex": 178,
     "category": "Spikes",
     "description": "Once it starts running, it doesn't stop.\nIts tiny brain makes it so stupid that it\ncan't remember why it started running in\nthe first place.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -31778,11 +31642,6 @@
     "regionalDex": 196,
     "category": "Dragon",
     "description": "By cleverly flicking the fins on its back\nside to side, it moves in any direction\nwhile facing forward. It spits ink to\nescape if it senses danger.",
-    "areas": [
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -32109,17 +31968,6 @@
     "regionalDex": 52,
     "category": "Goldfish",
     "description": "In the springtime, schools of Goldeen\ncan be seen swimming up falls and rivers.\nIt metes out staggering damage with its\nsingle horn.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_SAFARI_ZONE",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -32285,9 +32133,6 @@
     "regionalDex": 53,
     "category": "Goldfish",
     "description": "It punches holes in boulders on stream-\nbeds. This is a clever innovation that\nprevents its eggs from being attacked or\nwashed away by the current.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -32434,9 +32279,6 @@
     "regionalDex": 149,
     "category": "Star Shape",
     "description": "It gathers with others in the night and\nmakes its red core glow on and off with\nthe twinkling stars. It can regenerate\nlimbs if they are severed from its body.",
-    "areas": [
-      "MAPSEC_LILYCOVE_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -34068,9 +33910,6 @@
     "regionalDex": 176,
     "category": "Stag Beetle",
     "description": "Their pincers are strong enough to\nshatter thick logs. Because they dislike\ncold, Pinsir burrow and sleep under\nthe ground on chilly nights.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -35015,52 +34854,6 @@
     "regionalDex": 54,
     "category": "Fish",
     "description": "Its swimming muscles are weak, so it is\neasily washed away by currents. In places\nwhere water pools, you can see many\nMagikarp deposited there by the flow.",
-    "areas": [
-      "MAPSEC_ABANDONED_SHIP",
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_EVER_GRANDE_CITY",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_115",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SAFARI_ZONE",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SLATEPORT_CITY",
-      "MAPSEC_SOOTOPOLIS_CITY",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -35151,9 +34944,6 @@
     "regionalDex": 55,
     "category": "Atrocious",
     "description": "It is an extremely vicious and violent\nPokémon. When humans begin to fight,\nit will appear and burn everything to the\nground with intensely hot flames.",
-    "areas": [
-      "MAPSEC_SOOTOPOLIS_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -35936,9 +35726,6 @@
     "weightHg": 40,
     "category": "Transform",
     "description": "A Ditto rearranges its cell structure to\ntransform itself. However, if it tries to\nchange based on its memory, it will get\ndetails wrong.",
-    "areas": [
-      "MAPSEC_DESERT_UNDERPASS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -43677,9 +43464,6 @@
     "weightHg": 212,
     "category": "Owl",
     "description": "It has an internal organ that senses\nthe earth's rotation. Using this special\norgan, a Hoothoot begins hooting at\nprecisely the same time every day.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -44005,9 +43789,6 @@
     "weightHg": 108,
     "category": "Five Star",
     "description": "Ledyba communicate using a fluid that\nthey secrete from where the legs join the\nbody. They are said to convey feelings to\nothers by altering the fluid's scent.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -44351,9 +44132,6 @@
     "weightHg": 85,
     "category": "String Spit",
     "description": "The web it spins can be considered its\nsecond nervous system. It is said that a\nSpinarak determines its prey by the tiny\nvibrations it feels through the web.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -44860,10 +44638,6 @@
     "regionalDex": 193,
     "category": "Angler",
     "description": "When it senses danger, it discharges\npositive and negative electricity from its\ntwo antennae. It lives in depths beyond\nsunlight's reach.",
-    "areas": [
-      "MAPSEC_UNDERWATER_124",
-      "MAPSEC_UNDERWATER_126"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -46145,9 +45919,6 @@
     "regionalDex": 170,
     "category": "Tiny Bird",
     "description": "It runs up short trees that grow on the\nsavanna to peck at new shoots.\nA Natu's eyes look as if they are\nalways observing something.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -46311,9 +46082,6 @@
     "regionalDex": 171,
     "category": "Mystic",
     "description": "It has the enigmatic power of foreseeing\nthe future. Some people in different lands\nhave long believed that Xatu are\nemissaries from another world.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -46469,9 +46237,6 @@
     "weightHg": 78,
     "category": "Wool",
     "description": "Its fluffy wool rubs together and builds\na static charge. The more energy is\ncharged, the more brightly the lightbulb\nat the tip of its tail glows.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -47344,17 +47109,6 @@
     "regionalDex": 57,
     "category": "Aqua Mouse",
     "description": "Its body is covered with water-repellent\nfur. Because of the fur, it can swim\nthrough water at high speed without being\nslowed by the water's resistance.",
-    "areas": [
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_112",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -48561,9 +48315,6 @@
     "weightHg": 115,
     "category": "Long Tail",
     "description": "Its tail ends with a dexterous, handlike\nappendage. However, because it uses the\ntail so much, Aipom's real hands have\nbecome rather clumsy.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -48753,9 +48504,6 @@
     "weightHg": 18,
     "category": "Seed",
     "description": "Sunkern try to minimize movement to\nconserve the nutrients they have stored\nin their bodies for evolution. They will\nnot eat, subsisting only on morning dew.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -49248,9 +48996,6 @@
     "weightHg": 85,
     "category": "Water Fish",
     "description": "Wooper usually live in water but come\nout onto land seeking food occasionally.\nOn land, they coat their bodies with a\ngooey, toxic film.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -49586,9 +49331,6 @@
     "weightHg": 750,
     "category": "Water Fish",
     "description": "A Quagsire hunts by leaving its mouth wide\nopen in water and waiting for its prey to\nblunder in. Because it doesn't move, it\ndoes not get very hungry.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -52803,9 +52545,6 @@
     "regionalDex": 169,
     "category": "Patient",
     "description": "Usually docile, a Wobbuffet strikes back\nferociously if its black tail is attacked.\nIt makes its lair in caves where it waits\nfor nightfall.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -52928,9 +52667,6 @@
     "regionalDex": 172,
     "category": "Long Neck",
     "description": "A Girafarig is an herbivore--it eats\ngrass and tree shoots. While it is eating,\nits tail makes chewing and swallowing\nmotions as if it were also eating.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -53125,9 +52861,6 @@
     "weightHg": 72,
     "category": "Bagworm",
     "description": "A Pineco hangs from a tree branch and\nwaits for prey. While eating, if it is\ndisturbed by someone shaking its tree, it\nfalls on the ground and suddenly explodes.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -53667,9 +53400,6 @@
     "weightHg": 648,
     "category": "Fly Scorpion",
     "description": "It glides without making a single sound.\nIt grasps the face of its foe using its\nhind and large front claws, then stabs\nwith its poison barb.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -54301,9 +54031,6 @@
     "weightHg": 78,
     "category": "Fairy",
     "description": "By baring its fangs and making a scary\nface, it sends smaller Pokémon scurrying\nin terror. The Snubbull does seem a\nlittle sad at making its foes flee.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -55387,9 +55114,6 @@
     "weightHg": 205,
     "category": "Mold",
     "description": "A Shuckle hides under rocks, keeping its\nbody concealed inside its shell while\neating stored berries. The berries mix with\nits body fluids to become a juice.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -55555,9 +55279,6 @@
     "regionalDex": 177,
     "category": "Single Horn",
     "description": "They gather in forests seeking the sweet\nsap of trees. It is completely clad in a\nsteel-hard shell. It is proud of its horn,\nwhich it uses to fling foes.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -56332,9 +56053,6 @@
     "weightHg": 88,
     "category": "Little Bear",
     "description": "It licks its palms that are sweetened by\nbeing soaked in honey. A Teddiursa makes\nits own honey by blending fruits and pollen\ncollected by Beedrill.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -56707,10 +56425,6 @@
     "regionalDex": 109,
     "category": "Lava",
     "description": "It is a species of Pokémon that lives in\nvolcanic areas. If its body cools, its skin\nhardens and immobilizes it. To avoid that,\nit sleeps near magma.",
-    "areas": [
-      "MAPSEC_FIERY_PATH",
-      "MAPSEC_ROUTE_113"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -57375,10 +57089,6 @@
     "regionalDex": 191,
     "category": "Coral",
     "description": "Corsola live in warm southern seas.\nIf the sea becomes polluted, the beautiful\ncoral stalks become discolored and crumble\naway in tatters.",
-    "areas": [
-      "MAPSEC_EVER_GRANDE_CITY",
-      "MAPSEC_ROUTE_128"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -57700,9 +57410,6 @@
     "weightHg": 120,
     "category": "Jet",
     "description": "A Remoraid uses its abdominal muscles\nto forcefully expel swallowed water, then\nshoot down flying prey. When evolution\napproaches, it travels down rivers.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -57871,9 +57578,6 @@
     "weightHg": 285,
     "category": "Jet",
     "description": "It ensnares its foe with its suction-\ncupped tentacles before delivering the\nfinishing blow. If the foe turns out to be\ntoo strong, it spews ink to escape.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -58336,9 +58040,6 @@
     "regionalDex": 121,
     "category": "Armor Bird",
     "description": "A Pokémon that has a body and wings of\nsteel. People in the past used feathers\nfallen from Skarmory to make swords and\nknives.",
-    "areas": [
-      "MAPSEC_ROUTE_113"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -58696,9 +58397,6 @@
     "weightHg": 108,
     "category": "Dark",
     "description": "Houndour communicate with each other\nusing a variety of cries to corner their\nprey. This Pokémon's remarkable teamwork\nis simply unparalleled.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -59397,9 +59095,6 @@
     "regionalDex": 174,
     "category": "Long Nose",
     "description": "Phanpy's big ears serve as broad fans.\nWhen it becomes hot, it flaps the ears\nbusily to cool down. Even the young are\nvery strong.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -59885,9 +59580,6 @@
     "weightHg": 712,
     "category": "Big Horn",
     "description": "Stantler's magnificent antlers were\nonce traded at high prices as works of art.\nAs a result, this Pokémon was hunted\nclose to extinction.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -60060,9 +59752,6 @@
     "weightHg": 580,
     "category": "Painter",
     "description": "A Smeargle marks its territory using a\nfluid that leaks out from the tip of its\ntail. About 5,000 different marks left by\nthis Pokémon have been found.",
-    "areas": [
-      "MAPSEC_ARTISAN_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -60984,9 +60673,6 @@
     "weightHg": 755,
     "category": "Milk Cow",
     "description": "It gives over five gallons of milk daily.\nIts sweet milk is enjoyed by children and\ngrown-ups alike. People who can't drink\nmilk turn it into yogurt and eat it instead.",
-    "areas": [
-      "MAPSEC_SAFARI_ZONE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -65301,19 +64987,6 @@
     "regionalDex": 10,
     "category": "Bite",
     "description": "It savagely threatens foes with bared\nfangs. It chases after fleeing targets\ntenaciously. It turns tail and runs,\nhowever, if the foe strikes back.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS",
-      "MAPSEC_ROUTE_101",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_116",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -65484,11 +65157,6 @@
     "regionalDex": 11,
     "category": "Bite",
     "description": "In the wild, Mightyena live in a pack.\nThey never defy their leader's orders.\nThey defeat foes with perfectly\ncoordinated teamwork.",
-    "areas": [
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -65662,13 +65330,6 @@
     "regionalDex": 12,
     "category": "Tiny Raccoon",
     "description": "Rubbing its nose against the ground, it\nalways wanders about back and forth in\nsearch of something. It is distinguished\nby the zigzag footprints it leaves.",
-    "areas": [
-      "MAPSEC_ROUTE_101",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -65996,10 +65657,6 @@
     "regionalDex": 13,
     "category": "Rushing",
     "description": "It is exceedingly fast if it only has to run\nin a straight line. When it spots pond-\ndwelling prey underwater, it quickly leaps\nin and catches it with its sharp claws.",
-    "areas": [
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -66351,12 +66008,6 @@
     "regionalDex": 15,
     "category": "Worm",
     "description": "It sticks to tree branches and eats\nleaves. The thread it spits from its mouth,\nwhich becomes gooey when it touches\nair, slows the movement of its foes.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS",
-      "MAPSEC_ROUTE_101",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_104"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -66465,9 +66116,6 @@
     "regionalDex": 16,
     "category": "Cocoon",
     "description": "It prepares for evolution using the\nenergy it stored while it was a Wurmple.\nIt keeps watch over the surroundings with\nits two eyes.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -66718,9 +66366,6 @@
     "regionalDex": 18,
     "category": "Cocoon",
     "description": "To avoid detection by its enemies, it hides\nmotionlessly beneath large leaves and in\nthe gaps of branches. It also attaches\ndead leaves to its body for camouflage.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -66977,10 +66622,6 @@
     "regionalDex": 20,
     "category": "Water Weed",
     "description": "This Pokémon lives in ponds with clean\nwater. It is known to ferry small Pokémon\nacross ponds by carrying them on the\nbroad leaf on its head.",
-    "areas": [
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -67146,9 +66787,6 @@
     "regionalDex": 21,
     "category": "Jolly",
     "description": "In the evening, it takes great delight in\npopping out of rivers and startling people.\nIt feeds on aquatic moss that grows on\nrocks in the riverbed.",
-    "areas": [
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -67496,11 +67134,6 @@
     "regionalDex": 23,
     "category": "Acorn",
     "description": "It hangs off branches and absorbs\nnutrients. When it finishes eating, its\nbody becomes so heavy that it drops to\nthe ground with a thump.",
-    "areas": [
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_117",
-      "MAPSEC_ROUTE_120"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -67668,9 +67301,6 @@
     "regionalDex": 24,
     "category": "Wily",
     "description": "A forest-dwelling Pokémon that is skilled\nat climbing trees. Its long and pointed\nnose is its weak point. It loses power if\nthe nose is gripped.",
-    "areas": [
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -68055,12 +67685,6 @@
     "regionalDex": 26,
     "category": "Tiny Swallow",
     "description": "Although it is small, it is very courageous.\nIt will take on a larger Skarmory on an\nequal footing. However, its will weakens if\nit becomes hungry.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_115",
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -68220,9 +67844,6 @@
     "regionalDex": 27,
     "category": "Swallow",
     "description": "A Swellow dives upon prey from far above.\nIt never misses its targets. It takes to\nthe skies in search of lands with a warm\nclimate.",
-    "areas": [
-      "MAPSEC_ROUTE_115"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -68384,40 +68005,6 @@
     "regionalDex": 28,
     "category": "Seagull",
     "description": "It makes its nest on a sheer cliff at the\nedge of the sea. It has trouble keeping\nits wings flapping in flight. Instead, it\nsoars on updrafts.",
-    "areas": [
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_EVER_GRANDE_CITY",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_MT_PYRE",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_115",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SLATEPORT_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -68577,39 +68164,6 @@
     "regionalDex": 29,
     "category": "Water Bird",
     "description": "It skims the tops of waves as it flies.\nWhen it spots prey, it uses its large beak\nto scoop up the victim with water.\nIt protects its eggs in its beak.",
-    "areas": [
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_EVER_GRANDE_CITY",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_104",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_115",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SLATEPORT_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -68778,9 +68332,6 @@
     "regionalDex": 30,
     "category": "Feeling",
     "description": "A Ralts has the power to sense the\nemotions of people and Pokémon with the\nhorns on its head. It takes cover if it\nsenses any hostility.",
-    "areas": [
-      "MAPSEC_ROUTE_102"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -69844,9 +69395,6 @@
     "regionalDex": 36,
     "category": "Mushroom",
     "description": "It loves to eat damp, composted soil in\nforests. If you enter a forest after a\nlong rain, you can see many Shroomish\nfeasting on composted soil.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -70180,9 +69728,6 @@
     "regionalDex": 38,
     "category": "Slacker",
     "description": "It sleeps virtually all day and night long.\nIt doesn't change its nest its entire life,\nbut it sometimes travels great distances\nby swimming in rivers.",
-    "areas": [
-      "MAPSEC_PETALBURG_WOODS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -70663,9 +70208,6 @@
     "regionalDex": 44,
     "category": "Trainee",
     "description": "It makes its nest at the roots of a mighty\ntree. Using its whiskerlike antennae, it\nprobes its surroundings in the\npitch-black darkness of soil.",
-    "areas": [
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -71157,12 +70699,6 @@
     "regionalDex": 47,
     "category": "Whisper",
     "description": "Its cries equal a jet plane in volume.\nIt inhales through its ear canals. Because\nof this system, it can cry continually\nwithout having to catch its breath.",
-    "areas": [
-      "MAPSEC_DESERT_UNDERPASS",
-      "MAPSEC_ROUTE_116",
-      "MAPSEC_RUSTURF_TUNNEL",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -71321,10 +70857,6 @@
     "regionalDex": 48,
     "category": "Big Voice",
     "description": "It positions the round speakers on its\nhead to assail foes with ultrasonic waves\nat massive volume. It builds power by\nstomping the ground.",
-    "areas": [
-      "MAPSEC_DESERT_UNDERPASS",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -71669,10 +71201,6 @@
     "regionalDex": 50,
     "category": "Guts",
     "description": "It loves to toughen up its body above all\nelse. If you hear quaking rumbles in a cave,\nit is the sound of Makuhita undertaking\nstrenuous training.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -71860,9 +71388,6 @@
     "regionalDex": 51,
     "category": "Arm Thrust",
     "description": "It has the habit of challenging others\nwithout hesitation to tests of strength.\nIt's been known to stand on train tracks\nand stop trains using forearm thrusts.",
-    "areas": [
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -72182,9 +71707,6 @@
     "regionalDex": 62,
     "category": "Compass",
     "description": "Its body emits a powerful magnetism.\nIt feeds on prey that is pulled in by the\nforce. Its magnetism is stronger in cold\nseasons.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -72371,9 +71893,6 @@
     "regionalDex": 64,
     "category": "Kitten",
     "description": "A Skitty's adorably cute behavior makes it\nhighly popular. In battle, it makes its tail\npuff out. It threatens foes with a sharp\ngrowl.",
-    "areas": [
-      "MAPSEC_ROUTE_116"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -72725,12 +72244,6 @@
     "regionalDex": 71,
     "category": "Darkness",
     "description": "It digs branching holes in caves using its\nsharp claws in search of food--raw gems.\nA Sableye lurks in darkness and is seen\nonly rarely.",
-    "areas": [
-      "MAPSEC_CAVE_OF_ORIGIN",
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_SKY_PILLAR",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73146,9 +72659,6 @@
     "regionalDex": 72,
     "category": "Deceiver",
     "description": "Its giant jaws are actually steel horns\nthat transformed. It fools foes into\ncomplacency with its adorable gestures,\nthen chomps them with its huge jaws.",
-    "areas": [
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73542,10 +73052,6 @@
     "regionalDex": 73,
     "category": "Iron Armor",
     "description": "A Pokémon that is clad in steel armor.\nA new suit of armor is made when it evolves.\nThe old, discarded armor is salvaged as\nmetal for making iron products.",
-    "areas": [
-      "MAPSEC_GRANITE_CAVE",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -73732,9 +73238,6 @@
     "regionalDex": 74,
     "category": "Iron Armor",
     "description": "When two Lairon meet in the wild, they\nfight for territory by bashing into each\nother with their steel bodies. The sound\nof their collision carries for miles.",
-    "areas": [
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -74873,10 +74376,6 @@
     "regionalDex": 81,
     "category": "Lightning",
     "description": "It generates electricity using friction\nfrom the atmosphere. In seasons with\nespecially arid air, its entire body blazes\nwith violent showers of sparks.",
-    "areas": [
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_118"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75041,9 +74540,6 @@
     "regionalDex": 82,
     "category": "Discharge",
     "description": "Because lightning falls in their vicinities,\nManectric were thought to have been born\nfrom lightning. In battle, they create\nthunderclouds.",
-    "areas": [
-      "MAPSEC_ROUTE_118"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75384,9 +74880,6 @@
     "regionalDex": 83,
     "category": "Cheering",
     "description": "It has the trait of cheering on its fellow\nPokémon. By shorting out the electricity\nit releases from its paws, it creates\npom-poms for cheering.",
-    "areas": [
-      "MAPSEC_ROUTE_110"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75567,9 +75060,6 @@
     "regionalDex": 84,
     "category": "Cheering",
     "description": "At a meeting of Pokémon academics, it was\nannounced that simultaneous exposure to\nelectricity from a Plusle and Minun will\npromote circulation and boost vitality.",
-    "areas": [
-      "MAPSEC_ROUTE_110"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75750,9 +75240,6 @@
     "regionalDex": 90,
     "category": "Firefly",
     "description": "With their taillights lit, Volbeat fly in\na swarm, drawing geometric designs in the\nnight sky. They move their nests if their\npond water becomes dirty.",
-    "areas": [
-      "MAPSEC_ROUTE_117"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -75916,9 +75403,6 @@
     "regionalDex": 91,
     "category": "Firefly",
     "description": "A nocturnal Pokémon that becomes active\nupon nightfall. It leads a Volbeat swarm\nto draw patterns in the night sky. Over 200\ndifferent patterns have been confirmed.",
-    "areas": [
-      "MAPSEC_ROUTE_117"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -76281,9 +75765,6 @@
     "regionalDex": 101,
     "category": "Stomach",
     "description": "This Pokémon's stomach fluid can even\ndigest scrap iron. In one gulp, it can\nswallow something that is as large as\nitself.",
-    "areas": [
-      "MAPSEC_ROUTE_110"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -76641,10 +76122,6 @@
     "regionalDex": 103,
     "category": "Savage",
     "description": "Carvanha attack ships in swarms, making\nthem sink. Although it is said to be a very\nvicious Pokémon, it timidly flees as soon\nas it finds itself alone.",
-    "areas": [
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -76807,23 +76284,6 @@
     "regionalDex": 104,
     "category": "Brutal",
     "description": "The vicious and sly gangster of the sea.\nIts skin is specially textured to minimize\ndrag in water. Its speed tops out at over\n75 miles per hour.",
-    "areas": [
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -77184,38 +76644,6 @@
     "regionalDex": 105,
     "category": "Ball Whale",
     "description": "While this Pokémon usually lives in the sea,\nit can survive on land, although not too\nlong. It loses vitality if its body becomes\ndried out.",
-    "areas": [
-      "MAPSEC_DEWFORD_TOWN",
-      "MAPSEC_EVER_GRANDE_CITY",
-      "MAPSEC_LILYCOVE_CITY",
-      "MAPSEC_MOSSDEEP_CITY",
-      "MAPSEC_PACIFIDLOG_TOWN",
-      "MAPSEC_ROUTE_103",
-      "MAPSEC_ROUTE_105",
-      "MAPSEC_ROUTE_106",
-      "MAPSEC_ROUTE_107",
-      "MAPSEC_ROUTE_108",
-      "MAPSEC_ROUTE_109",
-      "MAPSEC_ROUTE_110",
-      "MAPSEC_ROUTE_115",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_122",
-      "MAPSEC_ROUTE_123",
-      "MAPSEC_ROUTE_124",
-      "MAPSEC_ROUTE_125",
-      "MAPSEC_ROUTE_126",
-      "MAPSEC_ROUTE_127",
-      "MAPSEC_ROUTE_128",
-      "MAPSEC_ROUTE_129",
-      "MAPSEC_ROUTE_130",
-      "MAPSEC_ROUTE_131",
-      "MAPSEC_ROUTE_132",
-      "MAPSEC_ROUTE_133",
-      "MAPSEC_ROUTE_134",
-      "MAPSEC_SEAFLOOR_CAVERN",
-      "MAPSEC_SHOAL_CAVE",
-      "MAPSEC_SLATEPORT_CITY"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -77395,9 +76823,6 @@
     "regionalDex": 106,
     "category": "Float Whale",
     "description": "It breathes through nostrils that it\nraises above the sea. By inhaling to its\nmaximum capacity, a Wailord can dive close\nto 10,000 feet beneath the waves.",
-    "areas": [
-      "MAPSEC_ROUTE_129"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -77564,11 +76989,6 @@
     "regionalDex": 107,
     "category": "Numb",
     "description": "A Numel stores boiling magma in the hump\non its back. It is a hardy Pokémon that can\ntransport a 220-pound load. It has served\nhumans at work since long ago.",
-    "areas": [
-      "MAPSEC_FIERY_PATH",
-      "MAPSEC_JAGGED_PASS",
-      "MAPSEC_ROUTE_112"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78111,10 +77531,6 @@
     "regionalDex": 111,
     "category": "Coal",
     "description": "It battles using energy it gets from\nburning coal. When loosing smoke from its\nnostrils, it lets off a sound that is\nsimilar to a locomotive's horn.",
-    "areas": [
-      "MAPSEC_FIERY_PATH",
-      "MAPSEC_MAGMA_HIDEOUT"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78289,9 +77705,6 @@
     "regionalDex": 116,
     "category": "Bounce",
     "description": "A Pokémon that manipulates psychic power\nat will. It doesn't stop bouncing even when\nit is asleep. It loves eating mushrooms\nthat grow underground.",
-    "areas": [
-      "MAPSEC_JAGGED_PASS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78612,9 +78025,6 @@
     "regionalDex": 120,
     "category": "Spot Panda",
     "description": "It is distinguished by a pattern of\nspots that is always different. Its\nunsteady, tottering walk has the\neffect of fouling its foe's aim.",
-    "areas": [
-      "MAPSEC_ROUTE_113"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -78783,10 +78193,6 @@
     "regionalDex": 122,
     "category": "Ant Pit",
     "description": "Its big jaws crunch through boulders.\nBecause its head is so big, it has a hard\ntime getting back upright if it tips over\nonto its back.",
-    "areas": [
-      "MAPSEC_MIRAGE_TOWER",
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -79326,9 +78732,6 @@
     "regionalDex": 125,
     "category": "Cactus",
     "description": "Cacnea live in deserts with virtually no\nrainfall. It battles by swinging its thick,\nspiked arms. Once a year, a yellow flower\nblooms.",
-    "areas": [
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -79688,10 +79091,6 @@
     "regionalDex": 127,
     "category": "Cotton Bird",
     "description": "A Pokémon that has wings like cottony\nclouds. After enduring winter, in which\nlittle food is available, Swablu flocks\nmove closer to towns in the spring.",
-    "areas": [
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_115"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -79852,9 +79251,6 @@
     "regionalDex": 128,
     "category": "Humming",
     "description": "It hums in a beautiful soprano voice.\nIt flies among white clouds in the blue\nsky. It launches intensely hot fireballs\nfrom its mouth.",
-    "areas": [
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -80444,9 +79840,6 @@
     "regionalDex": 130,
     "category": "Fang Snake",
     "description": "Seviper and Zangoose are eternal rivals.\nIt counters a Zangoose's dazzling agility\nwith its swordlike tail, which also oozes\na horrible poison.",
-    "areas": [
-      "MAPSEC_ROUTE_114"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -80787,9 +80180,6 @@
     "regionalDex": 132,
     "category": "Meteorite",
     "description": "Solar energy is the source of this \nPokémon's power. On sunny days, groups of\nSolrock line up facing the sun and absorb\nits light.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -80949,13 +80339,6 @@
     "regionalDex": 133,
     "category": "Whiskers",
     "description": "Its body is covered with a slimy film.\nThe film acts as a barrier to prevent germs\nin muddy water from entering the\nBarboach's body.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_ROUTE_111",
-      "MAPSEC_ROUTE_114",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -81109,10 +80492,6 @@
     "regionalDex": 134,
     "category": "Whiskers",
     "description": "Mysteriously, it can foretell earthquakes.\nIn the daytime, it sleeps in mud at the\nbottom of a pond. When it awakens, it\ncontinually feeds throughout the night.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS",
-      "MAPSEC_VICTORY_ROAD"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -81265,11 +80644,6 @@
     "regionalDex": 135,
     "category": "Ruffian",
     "description": "Once it grips prey with its large pincers,\nit will never let go, no matter what.\nIt is a hardy Pokémon that can thrive\nin any environment.",
-    "areas": [
-      "MAPSEC_PETALBURG_CITY",
-      "MAPSEC_ROUTE_102",
-      "MAPSEC_ROUTE_117"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -81615,9 +80989,6 @@
     "regionalDex": 137,
     "category": "Clay Doll",
     "description": "A Baltoy moves by spinning on its single\nfoot. It has been depicted in murals \nadorning the walls of a once-bustling city\nin an ancient age.",
-    "areas": [
-      "MAPSEC_ROUTE_111"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -81788,9 +81159,6 @@
     "regionalDex": 138,
     "category": "Clay Doll",
     "description": "A Claydol sleeps while hovering in midair.\nIts arms are separate from its body.\nThey are kept floating by the Pokémon's\nmanipulation of psychic power.",
-    "areas": [
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -83764,13 +83132,6 @@
     "regionalDex": 151,
     "category": "Color Swap",
     "description": "A Pokémon that has the ability to alter its\nbody colors to match its surroundings.\nA Kecleon reverts to its original colors if\nit is startled.",
-    "areas": [
-      "MAPSEC_ROUTE_118",
-      "MAPSEC_ROUTE_119",
-      "MAPSEC_ROUTE_120",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -83967,11 +83328,6 @@
     "regionalDex": 152,
     "category": "Puppet",
     "description": "This Pokémon roams about deep in the\nnight seeking such negative emotions as\ngrudges and envy. It retreats to its nest\nwhen the sun begins to rise.",
-    "areas": [
-      "MAPSEC_MT_PYRE",
-      "MAPSEC_ROUTE_121",
-      "MAPSEC_ROUTE_123"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -84140,9 +83496,6 @@
     "regionalDex": 153,
     "category": "Marionette",
     "description": "An abandoned plush doll became this\nPokémon. They are said to live in garbage\ndumps and wander about in search of the\nchildren that threw them away.",
-    "areas": [
-      "MAPSEC_SKY_PILLAR"
-    ],
     "levelUpMoves": [
       {
         "level": 0,
@@ -84476,9 +83829,6 @@
     "regionalDex": 154,
     "category": "Requiem",
     "description": "A glare from its single scarlet eye makes\neven burly grown-ups freeze in utter fear.\nIt is a nocturnal Pokémon that roams\nabout under the cloak of darkness.",
-    "areas": [
-      "MAPSEC_MT_PYRE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -84838,9 +84188,6 @@
     "regionalDex": 157,
     "category": "Fruit",
     "description": "It flies by flapping its broad leaves.\nThe bunch of fruit that grows around its\nneck is deliciously sweet. In the spring,\nit scatters pollen from its neck.",
-    "areas": [
-      "MAPSEC_ROUTE_119"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -85014,9 +84361,6 @@
     "regionalDex": 159,
     "category": "Wind Chime",
     "description": "They fly about very actively when the hot\nseason arrives. They communicate among\nthemselves using seven different and\ndistinguishing cries.",
-    "areas": [
-      "MAPSEC_MT_PYRE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -85378,9 +84722,6 @@
     "regionalDex": 160,
     "category": "Disaster",
     "description": "It sharply senses even subtle changes in\nthe sky and the land to predict natural\ndisasters. It is a long-lived Pokémon that\nhas a life-span of 100 years.",
-    "areas": [
-      "MAPSEC_ROUTE_120"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -85966,9 +85307,6 @@
     "regionalDex": 168,
     "category": "Bright",
     "description": "A Wynaut loves to eat sweet fruits.\nIt cleverly picks fruits using its earlike\narms. They gather in fruit gardens, drawn\nby the fragrance.",
-    "areas": [
-      "MAPSEC_ROUTE_130"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -86077,9 +85415,6 @@
     "regionalDex": 181,
     "category": "Snow Hat",
     "description": "They tend to move about in groups of\naround five Snorunt. In snowy regions,\nit is said that when they are seen late at\nnight, snowfall will arrive by morning.",
-    "areas": [
-      "MAPSEC_SHOAL_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -86619,9 +85954,6 @@
     "regionalDex": 184,
     "category": "Clap",
     "description": "It is completely covered with plushy fur.\nAs a result, it never feels the cold even\nwhen it is rolling about on ice floes or\ndiving in the sea.",
-    "areas": [
-      "MAPSEC_SHOAL_CAVE"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -87135,10 +86467,6 @@
     "regionalDex": 187,
     "category": "Bivalve",
     "description": "A Clamperl slams its shell closed on prey\nto prevent escape. The pearl it creates\nupon evolution is said to be infused with\na mysterious energy.",
-    "areas": [
-      "MAPSEC_UNDERWATER_124",
-      "MAPSEC_UNDERWATER_126"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -87620,10 +86948,6 @@
     "regionalDex": 190,
     "category": "Longevity",
     "description": "A Pokémon that was once believed to have\nbeen extinct. The species has not changed\nits form for 100 million years. It walks on\nthe seafloor using its pectoral fins.",
-    "areas": [
-      "MAPSEC_UNDERWATER_124",
-      "MAPSEC_UNDERWATER_126"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -87791,10 +87115,6 @@
     "regionalDex": 195,
     "category": "Rendezvous",
     "description": "Luvdisc make the branches of Corsola\ntheir nests. There is a custom from long\nago of giving a Luvdisc as a gift to\nexpress one's feelings of love.",
-    "areas": [
-      "MAPSEC_EVER_GRANDE_CITY",
-      "MAPSEC_ROUTE_128"
-    ],
     "levelUpMoves": [
       {
         "level": 1,
@@ -87959,9 +87279,6 @@
     "regionalDex": 199,
     "category": "Rock Head",
     "description": "Although it is small, this Pokémon is very\npowerful because its body is a bundle of\nmuscles. It launches head-butts with its\nironlike skull.",
-    "areas": [
-      "MAPSEC_METEOR_FALLS"
-    ],
     "levelUpMoves": [
       {
         "level": 1,

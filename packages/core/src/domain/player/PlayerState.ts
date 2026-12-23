@@ -1,3 +1,4 @@
+import type { PokedexView } from '../pokedex/PokedexList';
 import type { ContestWinner } from '../contest/ContestWinner';
 import type { Pokeblock, PokeblockFeeder } from '../pokeblock/Pokeblock';
 import type { RotatingNpcState } from '../npc/RotatingNpc';
@@ -120,7 +121,12 @@ export interface PlayerStateData {
   readonly flags: readonly string[];
   /** VAR_* con su valor. */
   readonly vars: Readonly<Record<string, number>>;
-  readonly pokedex: { readonly seen: readonly SpeciesId[]; readonly caught: readonly SpeciesId[] };
+  readonly pokedex: {
+    readonly seen: readonly SpeciesId[];
+    readonly caught: readonly SpeciesId[];
+    /** El modo y el orden con que se cerró la Pokédex (gSaveBlock2Ptr->pokedex.mode y .order). */
+    readonly view?: PokedexView;
+  };
   readonly badges: readonly string[];
   readonly repelStepsLeft: number;
   readonly playTimeMs: number;

@@ -29,6 +29,11 @@ export interface CryOptions {
   readonly mode?: CryMode;
 }
 
+export interface CryWave {
+  readonly samples: Float32Array;
+  readonly sampleRate: number;
+}
+
 /** Driven port de audio. Los ids de música son los MUS_* de pokeemerald en minúsculas. */
 export interface IAudioPort {
   /** `fadeMs`: la que suena se apaga en ese tiempo y la nueva empieza después. */
@@ -64,5 +69,11 @@ export interface IAudioPort {
    * mientras suena, salvo con volumen propio (PlayCry_NormalNoDucking) o en el modo `doubles`.
    */
   playCry(speciesId: string, options?: CryOptions): Promise<void>;
+  /** Corta los gritos que suenan (StopCry); su promesa se resuelve. */
+  stopCry?(): void;
+  /** Las muestras del grito (de -1 a 1), para dibujar su onda. */
+  cryWave?(speciesId: string): Promise<CryWave | null>;
+  /** Volumen de la música mientras dure una pantalla (m4aMPlayVolumeControl): 1 el normal. */
+  setMusicLevel?(level: number): void;
   setVolume(channel: 'music' | 'sfx', volume: number): void;
 }

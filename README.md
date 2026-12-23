@@ -650,8 +650,8 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
 
 - **Pokédex** (`domain/pokedex/Pokedex.ts`): vistos al aparecer en combate y capturados al atrapar o recibir;
   cuentas regional y nacional, valoración del profesor (`ShowPokedexRatingMessage`) y los `special` de los scripts
-  (`ScriptGetPokedexInfo`, `HasAllHoennMons`, `EnableNationalPokedex`). En la web, la pestaña Pokédex (aparece al tener
-  la Pokédex) muestra fichas con categoría, descripción y áreas donde aparece. El orden regional sale de
+  (`ScriptGetPokedexInfo`, `HasAllHoennMons`, `EnableNationalPokedex`). La pantalla está en
+  `adapters-phaser/src/menus/pokedex/` y la lista y la búsqueda en `domain/pokedex/PokedexList.ts`. El orden regional sale de
   `HOENN_DEX_IF`/`FOREACH` del original; las familias evolutivas se exportan completas.
 - **Ficha de entrenador y resumen**: estrellas (`config.trainerCard.starFlags` + Pokédex regional), estadísticas de
   partida (`GAME_STAT_*`: pasos, combates, capturas…) y el resumen de cada Pokémon (pestaña Ficha y clic en el equipo).
@@ -722,7 +722,7 @@ Los tests están en `packages/*/test` y se ejecutan todos con `npm test` (Vitest
   - **Equipo**: el primero en grande y los demás en filas; DATOS (tres páginas), movimientos de campo y CAMBIAR.
   - **Mochila**: bolsillos con izquierda/derecha; USAR (eligiendo Pokémon, MT con APTO/NO APTO y olvidar un
     movimiento), REGISTRAR para SELECT y TIRAR (comando `item.toss`).
-  - **Pokédex** (lista, ficha con grito y área), **ficha de entrenador** (anverso y reverso), **guardar** (en una de
+  - **Pokédex** (lista, fichas con área, grito y tamaño, y búsqueda), **ficha de entrenador** (anverso y reverso), **guardar** (en una de
     tres ranuras), **opciones** (velocidad del texto, música, efectos, avance rápido, teclas y exportar/importar partida, ver
     abajo), **POKéNAV**
     (mapa y MATCH CALL) y el **sistema de frases**.
@@ -1173,6 +1173,8 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 8 (FASE 26)**: la pose del jugador y la franja con el Pokémon al usar un movimiento de campo, Vuelo, Teletransporte,
   Excavar y la Cuerda Huida con sus animaciones, y las caídas por agujeros y las arenas de Lavacalda (partidas
   `26g-field-moves` y `26h-lavaridge`).
+- **Tanda 9 (FASE 26)**: la Pokédex entera: la lista con la rueda de sprites y su menú START, las fichas con huella, ÁREA, GRITO
+  (con su onda) y TAMAÑO, y con SELECT la búsqueda y los órdenes de la lista (partida `26i-pokedex`).
 - **Falta**: lo apuntado en la FASE 26 de CLAUDE.md.
 
 ## Audio (FASE 25) — hecha

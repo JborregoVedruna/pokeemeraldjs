@@ -1,0 +1,103 @@
+import type { DexData } from './shared';
+
+/** Cuentas de las pantallas de la Pokédex que no dibujan nada (así se pueden probar sin Phaser). */
+
+// ---------------------------------------------------------------- ÁREA
+
+export const AREA_WIDTH = 32;
+const AREA_HEIGHT = 20;
+const FULL = 0xffff;
+const EDGE = { right: 1, left: 2, bottom: 4, top: 8 } as const;
+const CORNER = { topLeft: 16, bottomLeft: 32, topRight: 64, bottomRight: 128 } as const;
+/** GLOW_TILE_FULL: la casilla llena de area_glow.png. */
+const TILE_FULL = 16;
+
+/**
+ * BuildAreaGlowTilemap: las casillas de las zonas, llenas, y alrededor de cada una los bordes y esquinas que tocan. Devuelve
+ * la casilla de area_glow.png de cada posición (0: nada).
+ */
+export const glowTiles = (data: Pick<DexData, 'layout' | 'glow'>, sections: ReadonlySet<string>): number[] => {
+  const map = new Array<number>(AREA_WIDTH * AREA_HEIGHT).fill(0);
+  // GetRegionMapSecIdAt: la rejilla del mapa empieza en la casilla (1, 2).
+  data.layout.forEach((row, y) => row.forEach((id, x) => {
+    if (sections.has(id)) map[(y + 2) * AREA_WIDTH + x + 1] = FULL;
+  }));
+  const around = [[-1, 0, EDGE.left], [1, 0, EDGE.right], [0, -1, EDGE.top], [0, 1, EDGE.bottom], [-1, -1, CORNER.topLeft], [1, -1, CORNER.topRight], [-1, 1, CORNER.bottomLeft], [1, 1, CORNER.bottomRight]] as const;
+  for (let y = 0; y < AREA_HEIGHT; y++)
+    for (let x = 0; x < AREA_WIDTH; x++) {
+      if (map[y * AREA_WIDTH + x] !== FULL) continue;
+      for (const [dx, dy, bit] of around) {
+        const [tx, ty] = [x + dx, y + dy];
+        const at = ty * AREA_WIDTH + tx;
+        if (tx < 0 || ty < 0 || tx >= AREA_WIDTH || ty >= AREA_HEIGHT || map[at] === FULL) continue;
+        map[at] = (map[at] ?? 0) | bit;
+      }
+    }
+  return map.map((bits) => {
+    if (bits === FULL) return TILE_FULL;
+    // Una esquina sobra si ya hay un borde a su lado.
+    if (bits & EDGE.left) bits &= ~(CORNER.topLeft | CORNER.bottomLeft);
+    if (bits & EDGE.right) bits &= ~(CORNER.topRight | CORNER.bottomRight);
+    if (bits & EDGE.top) bits &= ~(CORNER.topLeft | CORNER.topRight);
+    if (bits & EDGE.bottom) bits &= ~(CORNER.bottomLeft | CORNER.bottomRight);
+    return data.glow[bits] ?? 0;
+  });
+};
+
+// ---------------------------------------------------------------- GRITO
+
+export const WAVE_HEIGHT = 56;
+const NEEDLE_MIN = 32;
+const NEEDLE_STEP = 5;
+const signed = (v: number): number => ((v & 0xff) << 24) >> 24;
+
+/** Altura de la onda para una amplitud de 8 bits (DrawWaveformSegment): 28 en silencio. */
+export const waveY = (amplitude: number): number => Math.min(WAVE_HEIGHT - 1, Math.floor(((amplitude + 127) & 0xff) / 4.5));
+
+/** La aguja del medidor (SpriteCB_CryMeterNeedle): de 32 (reposo, a la izquierda) a -32. */
+export class CryNeedle {
+  rotation = NEEDLE_MIN;
+  private target = NEEDLE_MIN;
+  private step = 0;
+
+  private aim(offset: number): void {
+    const to = (NEEDLE_MIN - signed(offset)) & 0xff;
+    this.target = to > NEEDLE_MIN && to < 0xe0 ? -NEEDLE_MIN : signed(to);
+    this.step = NEEDLE_STEP;
+  }
+  /** `state`: 0 en silencio y de 1 a 8 mientras suena; `wave`, las 16 muestras del momento. */
+  update(state: number, wave: ArrayLike<number>): void {
+    if (state === 0) {
+      this.target = NEEDLE_MIN;
+      if (this.rotation > 0) {
+        if (this.step !== 1) this.step = Math.max(1, this.step - 1);
+      } else this.step = NEEDLE_STEP;
+    } else if (state === 2) this.aim((Math.max(0, ...Array.from(wave, signed)) * 208) / 256);
+    else if (state === 6) this.aim((((wave[10] ?? 0) & 0xff) * 208) / 256);
+    const side = Math.sign(this.target - this.rotation);
+    if (side === 0) return;
+    this.rotation += side * this.step;
+    if ((this.target - this.rotation) * side < 0) {
+      this.rotation = this.target;
+      this.target = 0;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- BÚSQUEDA
+
+export const TOP_ITEMS = ['search', 'shift', 'cancel'] as const;
+export type TopItem = (typeof TOP_ITEMS)[number];
+const SEARCH_ITEMS = ['name', 'color', 'type1', 'type2', 'order', 'mode', 'ok'] as const;
+export type SearchItem = (typeof SEARCH_ITEMS)[number];
+
+type Direction = 'left' | 'right' | 'up' | 'down';
+
+/** sSearchMovementMap_*: a dónde va el cursor; al cambiar la lista solo cuentan el orden, el modo y OK. */
+export const searchMove = (item: SearchItem, direction: Direction, top: TopItem, national: boolean): SearchItem | null => {
+  if (direction === 'left') return item === 'type2' ? 'type1' : null;
+  if (direction === 'right') return item === 'type1' ? 'type2' : null;
+  const column: SearchItem[] = [...(top === 'search' ? (['name', 'color', 'type1'] as const) : []), 'order', ...(national ? (['mode'] as const) : []), 'ok'];
+  return column[column.indexOf(item === 'type2' ? 'type1' : item) + (direction === 'up' ? -1 : 1)] ?? null;
+};
+

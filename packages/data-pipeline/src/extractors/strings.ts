@@ -107,6 +107,18 @@ export const stringsExtractor: Extractor = {
       const body = /sBattlePyramid_MapHeaderStrings\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(mp)?.[1] ?? '';
       [...body.matchAll(/(sText_\w+)/g)].forEach((m, i) => { strings[`map_popup.pyramid.${i}`] = texts.get(m[1] ?? '') ?? ''; });
     }
+    // Las opciones de la búsqueda de la Pokédex (pokedex.c), como "pokedex.<tabla>.<n>" y "pokedex.<tabla>.<n>.info".
+    {
+      const dex = ctx.source.read('src/pokedex.c').replace(/\r/g, '');
+      for (const [table, name] of [['sDexModeOptions', 'mode'], ['sDexOrderOptions', 'order'], ['sDexSearchNameOptions', 'letters'], ['sDexSearchColorOptions', 'color']] as const) {
+        const body = new RegExp(String.raw`${table}\[\]\s*=\s*\{([\s\S]*?)\n\};`).exec(dex)?.[1] ?? '';
+        const rows = [...body.matchAll(/^\s*(?:\[[^\]]*\]\s*=\s*)?\{(\S.*)\},?\s*$/gm)].map((m) => [...(m[1] ?? '').matchAll(/COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)|(sText_\w+)/g)].map((x) => (x[1] ?? strings[`pokedex.${x[2] ?? ''}`] ?? '').replace(/\\n/g, '\n')));
+        rows.forEach(([info = '', title = ''], i) => {
+          strings[`pokedex.${name}.${i}`] = title;
+          if (info) strings[`pokedex.${name}.${i}.info`] = info;
+        });
+      }
+    }
     // gRoundsStringTable (battle_message.c): las rondas del Domo, como "dome.round.<n>".
     {
       const body = /gRoundsStringTable\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/battle_message.c'))?.[1] ?? '';

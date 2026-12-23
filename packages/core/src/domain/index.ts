@@ -14,6 +14,7 @@ export * as Storage from './storage/PokemonStorage';
 export * from './pokenav/MatchCall';
 export * from './berries/BerryTree';
 export * from './pokedex/Pokedex';
+export * from './pokedex/PokedexList';
 export * from './config/GameConfig';
 export * from './easychat/EasyChat';
 export * from './easychat/TrendyPhrase';

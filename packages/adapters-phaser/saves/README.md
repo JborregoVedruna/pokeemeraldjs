@@ -114,5 +114,6 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `26f-trade` | Casa de Ciudad Férrica, junto a quien cambia un Seedot por un Ralts: la escena de intercambio (FASE 26). | Shroomish, Ralts variocolor |
 | `26g-field-moves` | Ruta 117 con Vuelo, Teletransporte, Excavar, Corte, Fuerza y Cuerda Huida (FASE 26). | Swellow, Abra, Sandshrew, Swampert |
 | `26h-lavaridge` | Gimnasio de Lavacalda, debajo de una arena que se traga al jugador (FASE 26). | Los mismos |
+| `26i-pokedex` | Pokédex nacional con cientos de vistos y capturados (FASE 26): lista, fichas, ÁREA, GRITO, TAMAÑO y búsqueda. | Los mismos |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

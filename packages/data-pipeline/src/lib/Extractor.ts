@@ -10,8 +10,6 @@ export interface PipelineState {
   readonly requiredLabels: Set<string>;
   /** Ids de especie finalmente exportados. */
   readonly exportedSpecies: Set<string>;
-  /** Zonas del mapa de la región (MAPSEC_*) donde aparece cada especie salvaje (SPECIES_*). */
-  readonly speciesAreas: Map<string, Set<string>>;
   /** Nombre de cada especie (SPECIES_* de su forma base), para el sistema de frases. */
   readonly speciesNames: Map<string, string>;
   /** Grito de cada especie exportada (id -> nombre del CRY_* en minúsculas): las formas comparten el de su base. */
@@ -26,7 +24,6 @@ export const createState = (): PipelineState => ({
   requiredAbilities: new Set(),
   requiredLabels: new Set(),
   exportedSpecies: new Set(),
-  speciesAreas: new Map(),
   speciesNames: new Map(),
   speciesCries: new Map(),
   pokedex: null,

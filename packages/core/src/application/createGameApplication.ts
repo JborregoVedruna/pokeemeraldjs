@@ -401,6 +401,10 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     ports.events.publish({ type: 'menu.opened', menu: c.menu });
     return ok(undefined);
   });
+  bus.register('pokedex.set_view', async (c) => {
+    if (session.player) session.player = session.player.with({ pokedex: { ...session.player.data.pokedex, view: c.view } });
+    return ok(undefined);
+  });
   bus.register('safari.retire', async () => {
     const config = await ports.data.getGameConfig().catch(() => null);
     const script = config?.safari?.scripts.retire;

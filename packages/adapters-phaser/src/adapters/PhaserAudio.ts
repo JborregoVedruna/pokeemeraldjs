@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { AudioBank, CryOptions, IAudioPort, SongData, SoundEffect } from '@pokejs/core';
+import type { AudioBank, CryOptions, CryWave, IAudioPort, SongData, SoundEffect } from '@pokejs/core';
 import { M4aSynth, type AudioAssets, type SongPlayer } from '../audio/M4aSynth';
 
 /** Efectos del motor -> efectos (se_*) o fanfarrias (mus_*) del juego. */
@@ -246,8 +246,23 @@ export class PhaserAudio implements IAudioPort {
     try {
       await this.synth.playCry(speciesId, this.synth.pcmInput(this.sfxBus), options);
     } finally {
-      if (gain && --this.ducking === 0) gain.value = 1;
+      if (gain && --this.ducking === 0) gain.value = this.musicLevel;
     }
+  }
+
+  stopCry(): void {
+    this.synth?.stopCries();
+  }
+
+  async cryWave(speciesId: string): Promise<CryWave | null> {
+    return (await this.synth?.cryWave(speciesId)) ?? null;
+  }
+
+  private musicLevel = 1;
+
+  setMusicLevel(level: number): void {
+    this.musicLevel = level;
+    if (this.duck && this.ducking === 0) this.duck.gain.value = level;
   }
 
   setVolume(channel: 'music' | 'sfx', volume: number): void {

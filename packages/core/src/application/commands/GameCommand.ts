@@ -2,6 +2,7 @@ import type { BattleAction } from '../../domain/battle/BattleTypes';
 import type { GameMenu } from '../../domain/events/DomainEvent';
 import type { ItemId } from '../../domain/items/Item';
 import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
+import type { PokedexView } from '../../domain/pokedex/PokedexList';
 import type { Direction } from '../../domain/world/Direction';
 import type { NewGameInput } from '../use-cases/NewGameUseCase';
 
@@ -16,6 +17,8 @@ export type GameCommand =
   | { readonly type: 'world.tick' }
   | { readonly type: 'ui.cancel' }
   | { readonly type: 'ui.open_menu'; readonly menu: GameMenu }
+  /** Cómo se deja la Pokédex al cerrarla (el modo y el orden de la lista). */
+  | { readonly type: 'pokedex.set_view'; readonly view: PokedexView }
   /** RETIRARSE del menú START en la Zona Safari (SafariZoneRetirePrompt). */
   | { readonly type: 'safari.retire' }
   /** El menú START de la Pirámide: DESCANSAR (guardar y salir) o RETIRARSE. */
