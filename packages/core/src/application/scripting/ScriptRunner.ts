@@ -54,7 +54,8 @@ import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import type { RoamerService } from '../world/RoamerService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
-import { BattleTowerService, TOWER_PARTNER } from '../frontier/BattleTowerService';
+import { BattleTowerService, TOWER_PARTNER, type TowerCallResult } from '../frontier/BattleTowerService';
+import { FacilityService, type FacilityCallResult } from '../frontier/FacilityService';
 import { streakKey } from '../../domain/frontier/Frontier';
 import { resultsLines, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
 import { MAX_STACK } from '../../domain/items/Inventory';
@@ -126,6 +127,7 @@ export class ScriptRunner {
     this.tv = new TvService(session, repository, presenter, random);
     this.frontier = new FrontierService(session, repository);
     this.tower = new BattleTowerService(session, repository, random);
+    this.facilities = new FacilityService(session, random, this.tower);
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
@@ -293,6 +295,8 @@ export class ScriptRunner {
 
   /** La pantalla quedó en negro por un fadescreen y aún no ha vuelto. */
   private screenFaded = false;
+  /** El script que acaba de hacer un warp (su waitstate lo termina). */
+  private warpedRun: ScriptRun | null = null;
   /** La animación de la máquina del Centro Pokémon en curso (hasta que se quitan las bolas). */
   private pendingHealMachine: Promise<void> | null = null;
   /** Guarda la partida en su ranura (lo pone createGameApplication; lo usa el Salón de la Fama). */
@@ -304,6 +308,7 @@ export class ScriptRunner {
   /** Lo común del Frente Batalla. */
   readonly frontier: FrontierService;
   readonly tower: BattleTowerService;
+  readonly facilities: FacilityService;
   /** El brote masivo en curso (para el encuentro). */
   outbreak(): import('../../domain/tv/TvNews').ActiveOutbreak | null {
     return this.tv.outbreak();
@@ -359,6 +364,8 @@ export class ScriptRunner {
     const map = config.trainerHill && this.trainerHill ? await this.trainerHill.applyFloor(config.trainerHill, loaded) : loaded;
     this.session.currentMap = map;
     this.session.rememberOutdoor();
+    // Al cargar un mapa, el jugador se crea visible (un ON_WARP puede ocultarlo después).
+    this.session.playerInvisible = false;
     // Flags temporales (Fuerza, FLAG_TEMP_*…) que se borran al cambiar de mapa.
     const cleared = player.data.flags.filter((f) => clearedOnMapChange(config, f));
     let arrived = cleared.length > 0 ? player.with({ flags: player.data.flags.filter((f) => !cleared.includes(f)) }) : player;
@@ -814,12 +821,29 @@ export class ScriptRunner {
         }
         return engine.patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) });
       }
+      case 'palace.call':
+      case 'tent.verdanturf':
+      case 'tent.fallarbor':
+      case 'tent.slateport':
       case 'tower.call': {
-        // CallBattleTowerFunc (battle_tower.c): la función de VAR_0x8004 (BattleTowerService).
+        // CallBattleTowerFunc / CallBattlePalaceFunction / Call<Carpa>TentFunction: la función de VAR_0x8004.
         const frontier = config.frontier;
         if (!frontier) return run;
         const engine = await this.engineReady();
-        const out = await this.tower.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0);
+        const itemNumber = (item: string): number => this.data?.constants?.[`ITEM_${item.toUpperCase()}`] ?? 1;
+        const out: FacilityCallResult & TowerCallResult = action === 'tower.call'
+          ? await this.tower.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0)
+          : action === 'palace.call'
+            ? await this.facilities.palace(frontier, run.temps, itemNumber)
+            : await this.facilities.tent(frontier, action.replace(/^tent\./, ''), run.temps, itemNumber);
+        if (out.givePrize) {
+          // GiveXxxPrize: a la mochila si cabe (VAR_RESULT = TRUE y su nombre en STR_VAR_1).
+          const before = this.session.requirePlayer().inventory.quantityOf(out.givePrize as ItemId);
+          const item = await this.addItem(out.givePrize, 1);
+          const got = !!item && this.session.requirePlayer().inventory.quantityOf(out.givePrize as ItemId) > before;
+          if (got) this.facilities.clearPrize(frontier, action);
+          return engine.patch(run, { temps: { VAR_RESULT: got ? 1 : 0 }, strVars: { 0: item?.name ?? '' } });
+        }
         if (out.dynamicWarpHere) {
           // SetDynamicWarp(0, mapa de ahora, WARP_ID_NONE): volver aquí (al vestíbulo) al acabar.
           const player = this.session.requirePlayer();
@@ -1663,6 +1687,8 @@ export class ScriptRunner {
 
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
+    // El mapa se ha vuelto a dibujar: el jugador que estaba oculto sigue oculto (su objeto conserva invisible).
+    if (this.session.playerInvisible) await this.presenter.moveObject('player', [{ kind: 'visibility', visible: false }]);
     // CB2_EndSafariBattle: sin Safari Balls, o se acaba en el combate (vuelta a la entrada) o tras capturar.
     const safari = (await this.gameConfig()).safari;
     const safariState = this.session.requirePlayer().data.safari;
@@ -1702,7 +1728,13 @@ export class ScriptRunner {
         if (pending.secondTrainerId) this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.secondTrainerId));
       }
       const run = this.session.suspendedScript;
-      if (run) this.session.suspendedScript = (await this.engineReady()).afterTrainerBattle(run, pending.after);
+      if (run) {
+        const engine = await this.engineReady();
+        // Combates del Frente: al volver, VAR_RESULT = gBattleOutcome (como al acabar cualquier combate en el original).
+        this.session.suspendedScript = pending.frontier
+          ? engine.patch(run, { temps: { VAR_RESULT: BATTLE_OUTCOME[outcome?.kind ?? ''] ?? 0 } })
+          : engine.afterTrainerBattle(run, pending.after);
+      }
     }
     this.playMapMusic();
     // ON_RESUME del mapa al volver al campo (CB2_ReturnToField).
@@ -1804,7 +1836,6 @@ export class ScriptRunner {
     const frontier = (await this.gameConfig()).frontier;
     const id = this.tower.opponents[0];
     if (!frontier || !id) return null;
-    void facility;
     const data = await this.tower.trainerData(id);
     // Contra el Ás, su frase de gFrontierBrainInfo (y los PB de más al ganar, IsTrainerFrontierBrain).
     const brain = id === frontier.frontierBrainTrainer;
@@ -1815,9 +1846,11 @@ export class ScriptRunner {
     // Múltiples (FRONTIER_MODE_MULTIS): los dos rivales y el compañero de la consola.
     const idB = mode === frontier.modes?.['multis'] ? this.tower.opponents[1] : undefined;
     const dataB = idB ? await this.tower.trainerData(idB) : null;
+    const palace = facility === frontier.facilityIds?.['palace'];
     return {
       kind: 'trainer_battle', trainer: id, intro: null, defeat: fmt(defeat),
       after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true,
+      ...(palace ? { palace: true } : {}),
       ...(mode === frontier.modes?.['doubles'] ? { double: true } : {}),
       ...(idB ? { trainerB: idB, defeatB: fmt(dataB ? await this.tower.speech(dataB.speech.lose) : ''), partner: TOWER_PARTNER, double: true } : {}),
     };
@@ -1996,6 +2029,7 @@ export class ScriptRunner {
         // hideobjectat / showobjectat LOCALID_PLAYER: solo se deja de dibujar (el jugador que cae con la Torre
         // Espejismo lo hace su copia).
         if (target === 'player') {
+          this.session.playerInvisible = !effect.visible;
           if (!opts.silent) await this.presenter.moveObject('player', [{ kind: 'visibility', visible: effect.visible }]);
           return same;
         }
@@ -2079,6 +2113,7 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
         await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true, effect.white === true);
+        this.warpedRun = run;
         return { run, pendingMoves: [], messageOpen: false };
       }
       case 'choose_party_mon': {
@@ -2260,6 +2295,7 @@ export class ScriptRunner {
           ...(effect.rematch ? { rematchOf: effect.trainer } : {}),
           ...(effect.facility ? { facility: true } : {}),
           ...(effect.frontier ? { frontier: true } : {}),
+          ...(effect.palace && config.frontier?.palaceNatures ? { palace: config.frontier.palaceNatures } : {}),
         };
         this.session.suspendedScript = run;
         const started = await this.startTrainerBattle(
@@ -2860,6 +2896,14 @@ export class ScriptRunner {
         return { run: resumed, pendingMoves: [], messageOpen: false, suspend: true };
       }
       case 'wait_state':
+        // Tras un warp, waitstate detiene el script y nadie lo reanuda (ScriptContext_Stop: el mapa nuevo empieza con
+        // su propio contexto); lo que siga en la etiqueta no se ejecuta (WarpToLobbyWon de las Carpas cae en
+        // PauseChallenge).
+        if (this.warpedRun && this.warpedRun.stack.length > 0 && this.warpedRun.stack[0]?.label === run.stack[0]?.label) {
+          this.warpedRun = null;
+          return { ...same, run: { ...run, stack: [], done: true } };
+        }
+        this.warpedRun = null;
         // El cambio de mapa de las bases secretas espera aquí (EnterSecretBase solo crea su tarea); el efecto de los
         // orbes, a que termine de crecer.
         if (!opts.silent) await this.secretBases.flushPending();
@@ -3922,6 +3966,10 @@ export class ScriptRunner {
 
   /** Actualiza el estado (posición y orientación) con el resultado de los pasos; el presentador anima en paralelo. */
   private applySteps(target: PresenterTarget, steps: readonly MovementStep[]): void {
+    if (target === 'player') {
+      const last = [...steps].reverse().find((s) => s.kind === 'visibility');
+      if (last && last.kind === 'visibility') this.session.playerInvisible = !last.visible;
+    }
     let { x, y } = this.positionOf(target);
     let facing = this.facingOf(target);
     let locked = false;
@@ -4053,6 +4101,7 @@ export class ScriptRunner {
     await this.presenter.showMap(effective, this.session.requirePlayer());
     // El jugador se vuelve a crear al llegar (InitPlayerAvatar): visible aunque un script lo ocultara antes del warp
     // (set_invisible al entrar en el ascensor de la Torre).
+    this.session.playerInvisible = false;
     await this.presenter.moveObject('player', [{ kind: 'visibility', visible: true }]);
     // ON_WARP_INTO_MAP_TABLE del mapa nuevo antes de verlo (p. ej. girar al jugador hacia el profesor).
     // El mapa ya está dibujado (aún en negro), así que los giros y movimientos se le pasan a la escena.

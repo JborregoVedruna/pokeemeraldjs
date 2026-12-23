@@ -491,6 +491,21 @@ export interface GameConfig {
     /** sPartnerTrainerTextTables: por clase de instalación, las etiquetas de sus cinco textos de candidato. */
     readonly partnerTexts?: Readonly<Record<string, readonly string[]>>;
     readonly partnerMsgIds?: Readonly<Record<string, number>>;
+    /** El Palacio Batalla (battle_palace.c): funciones, datos y premios. */
+    readonly palace?: {
+      readonly functions: Readonly<Record<string, number>>;
+      readonly data: Readonly<Record<string, number>>;
+      readonly earlyPrizes: readonly string[];
+      readonly latePrizes: readonly string[];
+      readonly latePrizeAfter: number;
+    };
+    /** Las funciones de cada Carpa (battle_tent.c) y sus premios. */
+    readonly tentFunctions?: Readonly<Record<string, { readonly functions: Readonly<Record<string, number>>; readonly rewards: readonly string[] }>>;
+    /** Las Carpas: su modo de nivel, combates por reto, nivel mínimo y la lista de cada instalación. */
+    readonly tents?: { readonly lvlMode: number; readonly stages: number; readonly minLevel: number; readonly rosters: Readonly<Record<string, string>> };
+    /** El Palacio Batalla: por naturaleza, las probabilidades acumuladas (ataque, defensa; con menos de la mitad de PS,
+     * ataque, defensa), su frase al bajar de la mitad y a quién ataca en dobles (0 el más fuerte, 1 el más débil, 2 al azar). */
+    readonly palaceNatures?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>>;
   };
   /** Pokémon errantes (roamer.c). */
   readonly roamers?: import('../world/Roamer').RoamersConfig;

@@ -209,9 +209,21 @@ export const randomScaledTrainer = (config: FrontierConfig, challengeNum: number
 export const fixedIvFor = (config: FrontierConfig, trainerIndex: number): number =>
   (config.fixedIvs ?? []).find((t) => trainerIndex <= t.upTo)?.iv ?? 31;
 
-/** GetFrontierEnemyMonLevel: 50, o en el modo abierto el más alto del equipo (al menos 60). */
-export const frontierEnemyLevel = (config: FrontierConfig, lvlMode: number, party: readonly PokemonData[]): number =>
-  lvlMode === 0 ? config.maxLevel50 ?? 50 : Math.max(config.minLevelOpen ?? 60, ...party.filter((m) => !m.isEgg).map((m) => m.level));
+/**
+ * GetFrontierEnemyMonLevel: 50, o en el modo abierto el más alto del equipo (al menos 60); en las Carpas
+ * (SetTentPtrsGetLevel), el más alto del equipo (al menos 30).
+ */
+export const frontierEnemyLevel = (config: FrontierConfig, lvlMode: number, party: readonly PokemonData[]): number => {
+  const highest = Math.max(0, ...party.filter((m) => !m.isEgg).map((m) => m.level));
+  if (config.tents && lvlMode === config.tents.lvlMode) return Math.max(config.tents.minLevel, highest);
+  return lvlMode === 0 ? config.maxLevel50 ?? 50 : Math.max(config.minLevelOpen ?? 60, highest);
+};
+
+/** La lista de entrenadores de la instalación de ahora: la del Frente o, en las Carpas, la de su Carpa. */
+export const rosterFor = (config: FrontierConfig, facility: number, lvlMode: number): string => {
+  const name = config.facilities?.[facility] ?? '';
+  return config.tents && lvlMode === config.tents.lvlMode ? config.tents.rosters[name] ?? 'frontier' : 'frontier';
+};
 
 /**
  * FillTrainerParty: Pokémon al azar de su lista hasta tener `count`, sin especies ni objetos repetidos; los de nivel

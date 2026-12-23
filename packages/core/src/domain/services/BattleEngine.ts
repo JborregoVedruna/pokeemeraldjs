@@ -29,6 +29,8 @@ export interface BattleSetup {
   readonly roamer?: boolean;
   /** Combate de instalación (BATTLE_TYPE_TRAINER_HILL / FRONTIER): sin experiencia (BattleTypeAllowsExp). */
   readonly facility?: boolean;
+  /** Palacio Batalla (BATTLE_TYPE_PALACE): las naturalezas y sus estilos (gNaturesInfo). */
+  readonly palace?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>>;
   /** Por defecto true. */
   readonly canEscape?: boolean;
   /** ESTILO DE COMBATE CAMBIO: preguntar si cambiar cuando el rival entrenador va a sacar a otro (individuales). */

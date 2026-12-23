@@ -235,6 +235,59 @@ export const gameConfigExtractor: Extractor = {
         partnerTexts: Object.fromEntries([...(/sPartnerTrainerTextTables\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/battle_tower.c'))?.[1] ?? '').matchAll(/\{\s*(FACILITY_CLASS_\w+)\s*,\s*sPartnerTexts(\w+)\s*\}/g)]
           .map((m) => [m[1] ?? '', ['Intro', 'Mon1', 'Mon2Ask', 'Accept', 'Reject'].map((s) => `BattleFrontier_BattleTowerMultiPartnerRoom_Text_${m[2] ?? ''}${s}`)])),
         partnerMsgIds: Object.fromEntries([...source.read('include/constants/battle_tower.h').matchAll(/#define\s+PARTNER_MSGID_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        // gNaturesInfo (pokemon.c): con qué probabilidad elige cada naturaleza un movimiento de ataque, defensa o apoyo
+        // (con más y con menos de la mitad de PS: PALACE_STYLE acumulado), su frase al bajar de la mitad
+        // (gBattlePalaceFlavorTextTable) y a quién ataca en dobles (PALACE_TARGET_*).
+        palaceNatures: (() => {
+          const code2 = source.read('src/pokemon.c');
+          const flavorIds = Object.fromEntries([...(/gBattlePalaceFlavorTextTable\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/battle_message.c'))?.[1] ?? '').matchAll(/\[(B_MSG_\w+)\]\s*=\s*(STRINGID_\w+)/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+          const targets = Object.fromEntries([...source.read('include/pokemon.h').matchAll(/#define\s+(PALACE_TARGET_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+          return Object.fromEntries([...code2.matchAll(/\[NATURE_(\w+)\]\s*=\s*\{([\s\S]*?)\n    \}/g)].map((m) => {
+            const b = m[2] ?? '';
+            const p = (/PALACE_STYLE\((\d+),\s*(\d+),\s*(\d+),\s*(\d+)\)/.exec(b) ?? []).slice(1).map(Number);
+            const [atk = 0, def = 0, atkLow = 0, defLow = 0] = p;
+            return [(m[1] ?? '').toLowerCase(), {
+              percents: [atk, atk + def, atkLow, atkLow + defLow],
+              flavor: flavorIds[/\.battlePalaceFlavorText\s*=\s*(B_MSG_\w+)/.exec(b)?.[1] ?? ''] ?? '',
+              target: targets[/\.battlePalaceSmokescreen\s*=\s*(PALACE_TARGET_\w+)/.exec(b)?.[1] ?? ''] ?? 0,
+            }];
+          }));
+        })(),
+        // Las Carpas (battle_tent.h y SetTentPtrsGetLevel): el modo de nivel FRONTIER_LVL_TENT, tres combates por reto,
+        // el nivel mínimo y la lista de entrenadores de cada una (la Carpa usa las reglas de su instalación).
+        tents: {
+          lvlMode: [...(/enum\s+FrontierLevelMode\s*\{([^}]*)\}/.exec(source.read('include/constants/global.h'))?.[1] ?? '').matchAll(/FRONTIER_LVL_\w+/g)].map((m) => m[0]).indexOf('FRONTIER_LVL_TENT'),
+          stages: def(source.read('include/constants/battle_tent.h'), 'TENT_STAGES_PER_CHALLENGE', 3),
+          minLevel: def(source.read('include/constants/battle_tent.h'), 'TENT_MIN_LEVEL', 30),
+          rosters: { palace: 'verdanturf', arena: 'fallarbor', factory: 'slateport' },
+        },
+        // battle_palace.c y battle_tent.c: sus funciones, datos y premios (los de después de 41 seguidas en el Palacio).
+        palace: (() => {
+          const pc = source.read('src/battle_palace.c');
+          const items = (name: string, c: string): string[] => [...(new RegExp(String.raw`${name}\[\]\s*=\s*\{([^}]*)\}`).exec(c)?.[1] ?? '').matchAll(/ITEM_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase());
+          const h = source.read('include/constants/battle_palace.h');
+          return {
+            functions: Object.fromEntries([...h.matchAll(/#define\s+BATTLE_PALACE_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            data: Object.fromEntries([...h.matchAll(/#define\s+PALACE_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+            earlyPrizes: items('sBattlePalaceEarlyPrizes', pc),
+            latePrizes: items('sBattlePalaceLatePrizes', pc),
+            latePrizeAfter: Number(/palaceWinStreaks\[battleMode\]\[lvlMode\]\s*>\s*(\d+)\)\s*\n\s*gSaveBlock2Ptr->frontier\.palacePrize/.exec(pc)?.[1] ?? 41),
+          };
+        })(),
+        tentFunctions: (() => {
+          const th = source.read('include/constants/battle_tent.h');
+          const tc = source.read('src/battle_tent.c');
+          const out: Record<string, { functions: Record<string, number>; rewards: string[] }> = {};
+          for (const tent of ['VERDANTURF', 'FALLARBOR', 'SLATEPORT']) {
+            const name = tent.toLowerCase();
+            const reward = new RegExp(String.raw`s${tent[0]}${tent.slice(1).toLowerCase()}TentRewards\[\]\s*=\s*\{([^}]*)\}`).exec(tc)?.[1] ?? '';
+            out[name] = {
+              functions: Object.fromEntries([...th.matchAll(new RegExp(String.raw`#define\s+${tent}_TENT_FUNC_(\w+)\s+(\d+)`, 'g'))].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+              rewards: [...reward.matchAll(/ITEM_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase()),
+            };
+          }
+          return out;
+        })(),
         towerData: Object.fromEntries([...source.read('include/constants/battle_tower.h').matchAll(/#define\s+TOWER_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
       };
     };

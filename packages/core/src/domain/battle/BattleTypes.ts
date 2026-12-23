@@ -64,7 +64,7 @@ export interface BattleSide {
 
 /** Acción elegida para un combatiente en la fase de selección. */
 export type BattleAction =
-  | { readonly kind: 'fight'; readonly actor: BattlerRef; readonly moveSlot: number; readonly target: BattlerRef }
+  | { readonly kind: 'fight'; readonly actor: BattlerRef; readonly moveSlot: number; readonly target: BattlerRef; /** Palacio Batalla: no llega a usarlo (palaceUnableToUseMove). */ readonly loaf?: boolean }
   | { readonly kind: 'switch'; readonly actor: BattlerRef; readonly partyIndex: number }
   | { readonly kind: 'item'; readonly actor: BattlerRef; readonly itemId: ItemId; readonly targetPartyIndex: number | null; /** Éter: el movimiento. */ readonly moveIndex?: number }
   | { readonly kind: 'run'; readonly actor: BattlerRef }
@@ -118,6 +118,8 @@ export interface BattleState {
   /** Datos del campo que duran entre turnos (Deseo, Premonición, Día de Pago, Copión…): clave -> valor. */
   readonly field?: Readonly<Record<string, number | string>>;
   /** Turno a medias mientras el jugador elige quién entra (fase awaiting_switch): las acciones que faltan. */
+  /** Reglas de instalación del Frente: el Palacio (los movimientos los elige la naturaleza). */
+  readonly rules?: { readonly palace?: Readonly<Record<string, { readonly percents: readonly number[]; readonly flavor: string; readonly target: number }>> };
   readonly pending?: {
     readonly actor: BattlerRef;
     readonly batonPass: boolean;

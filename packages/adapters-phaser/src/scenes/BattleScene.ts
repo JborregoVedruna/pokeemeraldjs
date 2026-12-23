@@ -704,6 +704,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       await this.say(tr('battle.no_moves_left', { pokemon: this.nameOfMon(mon) }));
       return { kind: 'fight', actor: ref, moveSlot: -1, target: defaultTarget };
     }
+    // Palacio Batalla: no hay menú de movimientos; el Pokémon elige solo (PlayerChooseMoveInBattlePalace, tras 8
+    // fotogramas) y el motor decide cuál según su naturaleza.
+    if (state.rules?.palace) {
+      await new Promise<void>((resolve) => this.time.delayedCall((8 * 1000) / 60, () => resolve()));
+      return { kind: 'fight', actor: ref, moveSlot: Math.max(0, mon.moves.findIndex((_m, i) => blocked(i) === null)), target: defaultTarget };
+    }
     const views: MoveSlotView[] = mon.moves.map((slot) => {
       const move = this.catalog?.moves.get(slot.moveId);
       const max = move ? maxPp(move, slot.ppUps ?? 0) : slot.pp;

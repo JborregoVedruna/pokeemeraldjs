@@ -221,6 +221,11 @@ export class BattleDraft {
     }
   }
 
+  /** Las reglas de instalación del combate (el Palacio…). */
+  get rules(): BattleState['rules'] {
+    return this.base.rules;
+  }
+
   toState(): BattleState {
     const side = (id: SideId): BattleSide => ({ ...this.base.sides[id], party: this.parties[id], active: this.active[id], conditions: this.conditions[id] });
     const { pending: _old, ...base } = this.base;

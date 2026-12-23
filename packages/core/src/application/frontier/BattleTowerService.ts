@@ -2,7 +2,7 @@ import type { GameConfig } from '../../domain/config/GameConfig';
 import type { EasyChatData } from '../../domain/easychat/EasyChat';
 import { wordText } from '../../domain/easychat/EasyChat';
 import {
-  brainSymbol, EMPTY_FRONTIER, fixedIvFor, frontierEnemyLevel, pickFrontierMons, randomScaledTrainer, streakKey,
+  brainSymbol, EMPTY_FRONTIER, fixedIvFor, rosterFor, frontierEnemyLevel, pickFrontierMons, randomScaledTrainer, streakKey,
   type FrontierData, type FrontierMonData, type FrontierState, type FrontierTrainerData,
 } from '../../domain/frontier/Frontier';
 import type { Nature } from '../../domain/pokemon/Nature';
@@ -64,6 +64,10 @@ export class BattleTowerService {
 
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
+  }
+
+  private facility(config: FrontierConfig): number {
+    return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
   private mode(config: FrontierConfig): number {
@@ -171,11 +175,28 @@ export class BattleTowerService {
    * VAR_OBJ_GFX_ID_0 (SetBattleFacilityTrainerGfxId).
    */
   private async setNextOpponent(config: FrontierConfig): Promise<void> {
-    const roster = (await this.frontierData())?.rosters['frontier'];
-    if (!roster) return;
     const state = this.state();
+    const facility = this.facility(config);
+    const tent = !!config.tents && state.lvlMode === config.tents.lvlMode;
+    const roster = (await this.frontierData())?.rosters[rosterFor(config, facility, state.lvlMode)];
+    if (!roster) return;
     const mode = this.mode(config);
-    const streak = state.streaks[streakKey(config, 0, mode, state.lvlMode)] ?? 0;
+    if (tent && config.tents) {
+      // SetNextBattleTentOpponent: uno al azar de los de la Carpa que no haya salido ya.
+      let pick: FrontierTrainerData | undefined;
+      for (let guard = 0; guard < 1000; guard++) {
+        pick = roster.trainers[this.random.nextInt(Math.max(1, roster.trainers.length))];
+        if (pick && !state.trainerIds.slice(0, state.battleNum).includes(pick.id)) break;
+      }
+      if (!pick) return;
+      this.opponents = [pick.id];
+      const ids = [...state.trainerIds];
+      if (state.battleNum + 1 < config.tents.stages) ids[state.battleNum] = pick.id;
+      this.save({ ...state, trainerIds: ids });
+      this.session.player = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_0', pick.graphicsNum);
+      return;
+    }
+    const streak = state.streaks[streakKey(config, facility, mode, state.lvlMode)] ?? 0;
     const challengeNum = Math.floor(streak / (config.stagesPerChallenge ?? 7));
     if (mode === config.modes?.['multis']) {
       // Múltiples: los dos rivales de este combate, elegidos al aceptar al compañero (trainerIds[n*2], [n*2+1]).
@@ -403,9 +424,11 @@ export class BattleTowerService {
     const roster = Object.values(data?.rosters ?? {}).find((r) => r.trainers.some((t) => t.id === id));
     const t = roster?.trainers.find((x) => x.id === id);
     if (!roster || !t) return null;
-    const level = frontierEnemyLevel(config, this.state().lvlMode, this.session.requirePlayer().data.party);
-    const iv = fixedIvFor(config, t.index);
-    const mons = pickFrontierMons(config, t.monSet, roster.mons, count, level, (n) => this.random.nextInt(Math.max(1, n)));
+    const lvlMode = this.state().lvlMode;
+    const level = frontierEnemyLevel(config, lvlMode, this.session.requirePlayer().data.party);
+    const tent = !!config.tents && lvlMode === config.tents.lvlMode;
+    const iv = tent ? 0 : fixedIvFor(config, t.index);
+    const mons = pickFrontierMons(tent ? { ...config, highTierIndex: Number.MAX_SAFE_INTEGER } : config, t.monSet, roster.mons, count, level, (n) => this.random.nextInt(Math.max(1, n)));
     if (id === this.opponents[0]) this.lastOpponentSpecies = mons[0]?.speciesId ?? '';
     const ivs = { hp: iv, attack: iv, defense: iv, spAttack: iv, spDefense: iv, speed: iv };
     return {

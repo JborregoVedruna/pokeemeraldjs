@@ -5285,6 +5285,355 @@
       "accept": 3,
       "reject": 4
     },
+    "palaceNatures": {
+      "hardy": {
+        "percents": [
+          61,
+          68,
+          61,
+          68
+        ],
+        "flavor": "STRINGID_PKMNEAGERFORMORE",
+        "target": 0
+      },
+      "lonely": {
+        "percents": [
+          20,
+          45,
+          84,
+          92
+        ],
+        "flavor": "STRINGID_GLINTAPPEARSINEYE",
+        "target": 0
+      },
+      "brave": {
+        "percents": [
+          70,
+          85,
+          32,
+          92
+        ],
+        "flavor": "STRINGID_PKMNGETTINGINTOPOSITION",
+        "target": 1
+      },
+      "adamant": {
+        "percents": [
+          38,
+          69,
+          70,
+          85
+        ],
+        "flavor": "STRINGID_GLINTAPPEARSINEYE",
+        "target": 0
+      },
+      "naughty": {
+        "percents": [
+          20,
+          90,
+          70,
+          92
+        ],
+        "flavor": "STRINGID_GLINTAPPEARSINEYE",
+        "target": 1
+      },
+      "bold": {
+        "percents": [
+          30,
+          50,
+          32,
+          90
+        ],
+        "flavor": "STRINGID_PKMNGETTINGINTOPOSITION",
+        "target": 1
+      },
+      "docile": {
+        "percents": [
+          56,
+          78,
+          56,
+          78
+        ],
+        "flavor": "STRINGID_PKMNEAGERFORMORE",
+        "target": 2
+      },
+      "relaxed": {
+        "percents": [
+          25,
+          40,
+          75,
+          90
+        ],
+        "flavor": "STRINGID_GLINTAPPEARSINEYE",
+        "target": 0
+      },
+      "impish": {
+        "percents": [
+          69,
+          75,
+          28,
+          83
+        ],
+        "flavor": "STRINGID_PKMNGETTINGINTOPOSITION",
+        "target": 0
+      },
+      "lax": {
+        "percents": [
+          35,
+          45,
+          29,
+          35
+        ],
+        "flavor": "STRINGID_PKMNBEGANGROWLINGDEEPLY",
+        "target": 0
+      },
+      "timid": {
+        "percents": [
+          62,
+          72,
+          30,
+          50
+        ],
+        "flavor": "STRINGID_PKMNBEGANGROWLINGDEEPLY",
+        "target": 1
+      },
+      "hasty": {
+        "percents": [
+          58,
+          95,
+          88,
+          94
+        ],
+        "flavor": "STRINGID_GLINTAPPEARSINEYE",
+        "target": 1
+      },
+      "serious": {
+        "percents": [
+          34,
+          45,
+          29,
+          40
+        ],
+        "flavor": "STRINGID_PKMNEAGERFORMORE",
+        "target": 1
+      },
+      "jolly": {
+        "percents": [
+          35,
+          40,
+          35,
+          95
+        ],
+        "flavor": "STRINGID_PKMNGETTINGINTOPOSITION",
+        "target": 0
+      },
+      "naive": {
+        "percents": [
+          56,
+          78,
+          56,
+          78
+        ],
+        "flavor": "STRINGID_PKMNEAGERFORMORE",
+        "target": 2
+      },
+      "modest": {
+        "percents": [
+          35,
+          80,
+          34,
+          94
+        ],
+        "flavor": "STRINGID_PKMNGETTINGINTOPOSITION",
+        "target": 1
+      },
+      "mild": {
+        "percents": [
+          44,
+          94,
+          34,
+          40
+        ],
+        "flavor": "STRINGID_PKMNBEGANGROWLINGDEEPLY",
+        "target": 0
+      },
+      "quiet": {
+        "percents": [
+          56,
+          78,
+          56,
+          78
+        ],
+        "flavor": "STRINGID_PKMNEAGERFORMORE",
+        "target": 1
+      },
+      "bashful": {
+        "percents": [
+          30,
+          88,
+          30,
+          88
+        ],
+        "flavor": "STRINGID_PKMNEAGERFORMORE",
+        "target": 1
+      },
+      "rash": {
+        "percents": [
+          30,
+          43,
+          27,
+          33
+        ],
+        "flavor": "STRINGID_PKMNBEGANGROWLINGDEEPLY",
+        "target": 0
+      },
+      "calm": {
+        "percents": [
+          40,
+          90,
+          25,
+          87
+        ],
+        "flavor": "STRINGID_PKMNGETTINGINTOPOSITION",
+        "target": 0
+      },
+      "gentle": {
+        "percents": [
+          18,
+          88,
+          90,
+          95
+        ],
+        "flavor": "STRINGID_GLINTAPPEARSINEYE",
+        "target": 0
+      },
+      "sassy": {
+        "percents": [
+          88,
+          94,
+          22,
+          42
+        ],
+        "flavor": "STRINGID_PKMNBEGANGROWLINGDEEPLY",
+        "target": 1
+      },
+      "careful": {
+        "percents": [
+          42,
+          92,
+          42,
+          47
+        ],
+        "flavor": "STRINGID_PKMNBEGANGROWLINGDEEPLY",
+        "target": 1
+      },
+      "quirky": {
+        "percents": [
+          56,
+          78,
+          56,
+          78
+        ],
+        "flavor": "STRINGID_PKMNEAGERFORMORE",
+        "target": 0
+      }
+    },
+    "tents": {
+      "lvlMode": 2,
+      "stages": 3,
+      "minLevel": 30,
+      "rosters": {
+        "palace": "verdanturf",
+        "arena": "fallarbor",
+        "factory": "slateport"
+      }
+    },
+    "palace": {
+      "functions": {
+        "init": 0,
+        "getData": 1,
+        "setData": 2,
+        "getCommentId": 3,
+        "setOpponent": 4,
+        "getOpponentIntro": 5,
+        "incrementStreak": 6,
+        "save": 7,
+        "setPrize": 8,
+        "givePrize": 9
+      },
+      "data": {
+        "prize": 0,
+        "winStreak": 1,
+        "winStreakActive": 2
+      },
+      "earlyPrizes": [
+        "hp_up",
+        "protein",
+        "iron",
+        "calcium",
+        "carbos",
+        "zinc"
+      ],
+      "latePrizes": [
+        "bright_powder",
+        "white_herb",
+        "quick_claw",
+        "leftovers",
+        "mental_herb",
+        "kings_rock",
+        "focus_band",
+        "scope_lens",
+        "choice_band"
+      ],
+      "latePrizeAfter": 41
+    },
+    "tentFunctions": {
+      "verdanturf": {
+        "functions": {
+          "init": 0,
+          "getPrize": 1,
+          "setPrize": 2,
+          "setOpponentGfx": 3,
+          "getOpponentIntro": 4,
+          "save": 5,
+          "setRandomPrize": 6,
+          "givePrize": 7
+        },
+        "rewards": [
+          "nest_ball"
+        ]
+      },
+      "fallarbor": {
+        "functions": {
+          "init": 0,
+          "getPrize": 1,
+          "setPrize": 2,
+          "save": 3,
+          "setRandomPrize": 4,
+          "givePrize": 5,
+          "getOpponentName": 6
+        },
+        "rewards": [
+          "hyper_potion"
+        ]
+      },
+      "slateport": {
+        "functions": {
+          "init": 0,
+          "getPrize": 1,
+          "setPrize": 2,
+          "save": 3,
+          "setRandomPrize": 4,
+          "givePrize": 5,
+          "selectRentMons": 6,
+          "swapRentMons": 7,
+          "generateOpponentMons": 8,
+          "generateRentalMons": 9
+        },
+        "rewards": [
+          "full_heal"
+        ]
+      }
+    },
     "towerData": {
       "winStreak": 1,
       "winStreakActive": 2,
@@ -6757,6 +7106,10 @@
       "CallBattleTowerFunc": "tower.call",
       "BufferBattleTowerElevatorFloors": "tower.elevator_floors",
       "TryHideBattleTowerReporter": "tower.hide_reporter",
+      "CallBattlePalaceFunction": "palace.call",
+      "CallVerdanturfTentFunction": "tent.verdanturf",
+      "CallFallarborTentFunction": "tent.fallarbor",
+      "CallSlateportTentFunction": "tent.slateport",
       "OffsetCameraForBattle": "camera.offset_for_battle",
       "ObjectEventInteractionGetBerryTreeData": "berry.data",
       "ObjectEventInteractionGetBerryName": "berry.name",

@@ -68,6 +68,17 @@ export const scriptsExtractor: Extractor = {
     }
 
     // Macros que se expanden aquí (las demás las entiende el motor como comandos).
+    // Para las condiciones de las macros: constantes, enum y variables con su número.
+    macroResolver = (name) => {
+      const e = comparisonEnums.get(name);
+      if (e !== undefined) return e;
+      if (!defines.has(name)) return undefined;
+      try {
+        return evalExpr(name, defines);
+      } catch {
+        return undefined;
+      }
+    };
     const macros = parseMacros(source.read('asm/macros/event.inc'), EXPANDED_MACROS);
     // Las de la Colina Entrenador (asm/macros/trainer_hill.inc): setvar VAR_0x8004 + special CallTrainerHillFunction.
     // Y las del Frente Batalla y las Carpas (asm/macros/battle_frontier/*.inc, battle_tent.inc): setvar VAR_0x8004 +
@@ -420,6 +431,34 @@ const parseMacros = (text: string, names: readonly string[]): Map<string, Macro>
 };
 
 /** Expande una línea de macro: sustituye \arg y resuelve .if/.else/.endif según el argumento. */
+/**
+ * Las condiciones de las macros (`.if \\val >= VARS_START`, `.elseif`): se resuelven los nombres con `resolve`
+ * (constantes, enum y variables con su número) y se evalúa la expresión numérica; sin poder resolverla, se mira si
+ * el valor no es 0 (lo de antes).
+ */
+let macroResolver: ((name: string) => number | undefined) | null = null;
+const macroCondition = (expr: string): boolean => {
+  const v = expr.trim();
+  // Una sola palabra (`.if \flagId`): basta con que haya algo (las flags y constantes no se evalúan).
+  if (macroResolver && /[<>=!&|+\-*/%()]/.test(v)) {
+    let unresolved = false;
+    const numeric = v.replace(/\b[A-Za-z_]\w*\b/g, (name) => {
+      if (/^0x[0-9a-fA-F]+$/.test(name)) return name;
+      const n = macroResolver?.(name);
+      if (n === undefined) unresolved = true;
+      return String(n ?? 0);
+    });
+    if (!unresolved && /^[\d\sxa-fA-F<>=!&|()+\-*/%]+$/.test(numeric)) {
+      try {
+        return Boolean(new Function(`return (${numeric});`)());
+      } catch {
+        // Sigue con lo de antes.
+      }
+    }
+  }
+  return v !== '' && v !== '0' && v !== 'FALSE';
+};
+
 const expandMacro = (macro: Macro, argsText: string): string[] => {
   const given = splitArgs(argsText);
   const values = new Map<string, string>();
@@ -430,24 +469,39 @@ const expandMacro = (macro: Macro, argsText: string): string[] => {
   });
   const sub = (line: string) => line.replace(/\\(\w+)/g, (_, n: string) => values.get(n) ?? '');
   const out: string[] = [];
-  const stack: boolean[] = [];
+  // Por cada .if abierto: si su rama está activa y si ya se tomó una (para .elseif / .else).
+  const stack: { active: boolean; taken: boolean }[] = [];
   for (const raw of macro.body) {
     const line = sub(raw);
     const ifm = /^\.if\s+(.*)$/.exec(line);
     if (ifm) {
-      const v = (ifm[1] ?? '').trim();
-      stack.push(v !== '' && v !== '0' && v !== 'FALSE');
+      const ok = macroCondition(ifm[1] ?? '');
+      stack.push({ active: ok, taken: ok });
+      continue;
+    }
+    const elseif = /^\.elseif\s+(.*)$/.exec(line);
+    if (elseif) {
+      const top = stack[stack.length - 1];
+      if (top) {
+        const ok = !top.taken && macroCondition(elseif[1] ?? '');
+        top.active = ok;
+        top.taken = top.taken || ok;
+      }
       continue;
     }
     if (line === '.else') {
-      stack.push(!stack.pop());
+      const top = stack[stack.length - 1];
+      if (top) {
+        top.active = !top.taken;
+        top.taken = true;
+      }
       continue;
     }
     if (line === '.endif') {
       stack.pop();
       continue;
     }
-    if (stack.every(Boolean)) out.push(line);
+    if (stack.every((f) => f.active)) out.push(line);
   }
   return out;
 };
@@ -520,6 +574,12 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
       steps.push(m[1] ?? '');
     }
     return { kind: 'movement', steps };
+  }
+  // Un movimiento sin step_end sigue en la etiqueta de abajo (el ensamblador no corta): sus pasos y los de la siguiente
+  // (BattleFrontier_BattlePalaceBattleRoom_Movement_PlayerEnterRoom sigue en Movement_FaceRight).
+  if (ops.length > 0 && ops.every((m) => MOVEMENT_OP.test(m[1] ?? '')) && label.next && labels.has(label.next)) {
+    const following = toLabel(labels.get(label.next)!, defines, labels, macros);
+    if (following.kind === 'movement') return { kind: 'movement', steps: [...ops.map((m) => m[1] ?? ''), ...following.steps] };
   }
   const commands: ScriptCommand[] = ops
     .filter((m) => !(m[1] ?? '').startsWith('.'))

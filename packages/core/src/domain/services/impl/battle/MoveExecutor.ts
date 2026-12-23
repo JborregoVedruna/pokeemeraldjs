@@ -194,6 +194,36 @@ export class MoveExecutor {
     return draft.num(ref, 'magnetRise') === 0;
   }
 
+  /**
+   * Palacio Batalla, no puede usar el movimiento (BattleScript_MoveUsedLoafingAround + BattlePalace_TryEscapeStatus):
+   * dormido, baja el sueño (y si despierta, lo dice); congelado, puede descongelarse; y "parece incapaz de usar su poder".
+   */
+  palaceLoaf(draft: BattleDraft, ref: BattlerRef): void {
+    const mon = draft.pokemon(ref);
+    if (!mon || mon.currentHp === 0) return;
+    const name = this.who(draft, ref);
+    if (mon.status.kind === 'sleep') {
+      const turnsLeft = mon.status.turnsLeft - (this.abilityOf(draft, ref) === 'early_bird' ? 2 : 1);
+      if (turnsLeft > 0) {
+        draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'sleep', turnsLeft } });
+        draft.message('fast_asleep', name);
+        return;
+      }
+      draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
+      draft.message('woke_up', name);
+    } else if (mon.status.kind === 'freeze') {
+      if (this.random.nextInt(5) === 0) {
+        draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
+        draft.emit({ type: 'battle.status_cured', battleId: draft.id, target: ref, status: 'freeze' });
+        draft.message('thawed', name);
+      } else {
+        draft.message('frozen_solid', name);
+        return;
+      }
+    }
+    draft.message('STRINGID_PKMNINCAPABLEOFPOWER', { atk: this.nameOf(draft, ref), atkSide: ref.side });
+  }
+
   // ---------------------------------------------------------- antes de actuar
 
   /** AtkCanceller: devuelve false si el usuario no llega a actuar. */

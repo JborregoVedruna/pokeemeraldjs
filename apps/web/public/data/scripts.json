@@ -12318,7 +12318,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -12840,7 +12840,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -13153,7 +13153,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -13479,18 +13479,11 @@
       ]
     },
     "FallarborTown_BattleTentCorridor_Movement_PlayerEnterDoor": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "FallarborTown_BattleTentCorridor_Movement_AttendantEnterDoor"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "walk_up",
+        "set_invisible"
       ]
     },
     "FallarborTown_BattleTentCorridor_Movement_AttendantEnterDoor": {
@@ -14082,10 +14075,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_TENT"
+            2
           ]
         },
         {
@@ -14202,13 +14195,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -14242,7 +14228,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -14269,7 +14255,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -14521,7 +14507,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -14783,7 +14769,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -14953,10 +14939,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -15079,10 +15065,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -15195,7 +15181,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -15259,7 +15245,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -15293,10 +15279,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -15627,7 +15613,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -16227,7 +16213,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -16294,7 +16280,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -16501,18 +16487,11 @@
       ]
     },
     "VerdanturfTown_BattleTentCorridor_Movement_PlayerEnterDoor": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "VerdanturfTown_BattleTentCorridor_Movement_AttendantEnterDoor"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "walk_up",
+        "set_invisible"
       ]
     },
     "VerdanturfTown_BattleTentCorridor_Movement_AttendantEnterDoor": {
@@ -17263,10 +17242,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_TENT"
+            2
           ]
         },
         {
@@ -17383,13 +17362,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -17423,7 +17395,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -17450,7 +17422,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -17694,7 +17666,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -17956,7 +17928,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -18122,10 +18094,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -18248,10 +18220,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -18371,7 +18343,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -18439,7 +18411,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -18473,10 +18445,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -18706,7 +18678,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -18859,7 +18831,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -20375,10 +20347,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_TENT"
+            2
           ]
         },
         {
@@ -20454,13 +20426,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -20494,7 +20459,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -20521,7 +20486,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -20748,7 +20713,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -20894,7 +20859,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -21050,10 +21015,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -21149,10 +21114,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -21265,7 +21230,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -21336,7 +21301,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -21370,10 +21335,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -21646,10 +21611,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -21701,10 +21666,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_OPEN"
+            1
           ]
         },
         {
@@ -21878,10 +21843,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_50"
+            0
           ]
         },
         {
@@ -21933,10 +21898,10 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
-            "FRONTIER_LVL_OPEN"
+            1
           ]
         },
         {
@@ -34552,7 +34517,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -34594,7 +34559,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -34618,13 +34583,6 @@
           "args": [
             "VAR_0x8005",
             3
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -35936,7 +35894,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -36607,7 +36565,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -36631,13 +36589,6 @@
           "args": [
             "VAR_0x8005",
             3
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -36953,7 +36904,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -36977,13 +36928,6 @@
           "args": [
             "VAR_0x8005",
             3
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -37064,7 +37008,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -39134,13 +39078,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -39208,7 +39145,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -40829,13 +40766,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -41636,13 +41566,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -41710,7 +41633,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -42135,13 +42058,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -42209,7 +42125,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -42557,20 +42473,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             7
           ]
@@ -42780,18 +42682,24 @@
       ]
     },
     "Apprentice_Movement_LeaveNorth": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_fast_right",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "Apprentice_Movement_Leave"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_fast_right",
+        "walk_fast_down",
+        "walk_fast_down",
+        "walk_fast_right",
+        "walk_fast_right",
+        "walk_fast_right",
+        "walk_fast_right",
+        "walk_fast_right",
+        "walk_fast_right",
+        "walk_fast_right",
+        "walk_fast_right",
+        "walk_fast_right",
+        "set_invisible",
+        "slide_down",
+        "slide_down",
+        "slide_down"
       ]
     },
     "Apprentice_EventScript_SetHideFlags": {
@@ -42923,20 +42831,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             9
           ]
@@ -43057,20 +42951,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             2
           ]
@@ -43097,20 +42977,6 @@
         },
         {
           "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
           "args": [
             "VAR_0x8006",
             3
@@ -43138,20 +43004,6 @@
         },
         {
           "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
           "args": [
             "VAR_0x8006",
             4
@@ -43279,20 +43131,6 @@
           "args": [
             "VAR_0x8005",
             0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
           ]
         },
         {
@@ -43463,20 +43301,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             2
           ]
@@ -43618,20 +43442,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             5
           ]
@@ -43765,20 +43575,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             5
           ]
@@ -43805,20 +43601,6 @@
         },
         {
           "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
           "args": [
             "VAR_0x8006",
             2
@@ -44044,20 +43826,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             2
           ]
@@ -44192,20 +43960,6 @@
         {
           "op": "setvar",
           "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
             "VAR_0x8006",
             0
           ]
@@ -44232,20 +43986,6 @@
         },
         {
           "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
           "args": [
             "VAR_0x8006",
             1
@@ -44414,20 +44154,6 @@
           "args": [
             "VAR_0x8005",
             0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
           ]
         },
         {
@@ -44616,20 +44342,6 @@
         },
         {
           "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
           "args": [
             "VAR_0x8006",
             6
@@ -44826,20 +44538,6 @@
         },
         {
           "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            2
-          ]
-        },
-        {
-          "op": "copyvar",
           "args": [
             "VAR_0x8006",
             8
@@ -46019,13 +45717,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -46093,7 +45784,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -46885,7 +46576,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -47024,7 +46715,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -47600,18 +47291,14 @@
       ]
     },
     "BattleFrontier_BattleTowerCorridor_Movement_PlayerWalkToDoor": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleTowerCorridor_Movement_AttendantWalkToDoor"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_up",
+        "set_invisible"
       ]
     },
     "BattleFrontier_BattleTowerCorridor_Movement_AttendantWalkToDoor": {
@@ -47656,37 +47343,30 @@
       ]
     },
     "BattleFrontier_BattleTowerCorridor_Movement_PlayerWalkToFarDoor": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleTowerCorridor_Movement_AttendantWalkToFarDoor"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_up",
+        "set_invisible"
       ]
     },
     "BattleFrontier_BattleTowerCorridor_Movement_AttendantWalkToFarDoor": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleTowerCorridor_Movement_PlayerWalkToDoor"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_up",
+        "set_invisible"
       ]
     },
     "BattleFrontier_BattleTowerCorridor_OnLoad": {
@@ -47879,7 +47559,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -48669,7 +48349,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -48693,13 +48373,6 @@
           "args": [
             "VAR_0x8005",
             3
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -49400,13 +49073,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -49743,13 +49409,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -49923,13 +49582,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -50024,7 +49676,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -50093,13 +49745,6 @@
           "args": [
             "VAR_0x8006",
             0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8007",
-            65535
           ]
         },
         {
@@ -50242,7 +49887,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -50588,13 +50233,6 @@
           "args": [
             "VAR_0x8005",
             7
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -51124,7 +50762,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -51204,13 +50842,6 @@
           "args": [
             "VAR_0x8006",
             0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8007",
-            65535
           ]
         },
         {
@@ -51478,13 +51109,6 @@
           "args": [
             "VAR_0x8005",
             6
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            255
           ]
         },
         {
@@ -52748,13 +52372,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -52815,7 +52432,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -52842,7 +52459,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -52986,7 +52603,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -53274,7 +52891,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -54317,7 +53934,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -54732,7 +54349,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -54834,13 +54451,6 @@
           "args": [
             "VAR_0x8006",
             0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8007",
-            65535
           ]
         },
         {
@@ -55987,13 +55597,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -56550,7 +56153,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -56638,7 +56241,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             99
@@ -57135,7 +56738,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -58411,13 +58014,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -58481,7 +58077,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -58956,13 +58552,6 @@
           "args": [
             "VAR_0x8005",
             7
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -60287,18 +59876,10 @@
       ]
     },
     "BattleFrontier_BattlePikeRoomNormal_Movement_MonMoveAside": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_left",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattlePikeRoomNormal_Movement_MonFaceRight"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_left",
+        "face_right"
       ]
     },
     "BattleFrontier_BattlePikeRoomNormal_Text_ThatsEnough": {
@@ -61243,7 +60824,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -61516,13 +61097,6 @@
           "args": [
             "VAR_0x8005",
             5
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            255
           ]
         },
         {
@@ -61938,13 +61512,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -61978,7 +61545,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -62005,7 +61572,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -62045,7 +61612,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -62230,18 +61797,12 @@
       ]
     },
     "BattleFrontier_BattlePikeLobby_Movement_PlayerWalkToCorridor": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattlePikeLobby_Movement_AttendantWalkToCorridor"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "walk_up",
+        "walk_up",
+        "set_invisible"
       ]
     },
     "BattleFrontier_BattlePikeLobby_Movement_AttendantWalkToCorridor": {
@@ -62274,7 +61835,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -62567,7 +62128,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -62594,7 +62155,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -63032,7 +62593,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -63059,7 +62620,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -63086,7 +62647,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -63188,7 +62749,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -63300,7 +62861,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             99
@@ -64090,13 +63651,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -64157,7 +63711,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -64184,7 +63738,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -64556,7 +64110,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -65486,7 +65040,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -65600,7 +65154,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -65861,18 +65415,11 @@
       ]
     },
     "BattleFrontier_BattlePalaceCorridor_Movement_PlayerEnterBattleRoom": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattlePalaceCorridor_Movement_AttendantEnterBattleRoom"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "walk_up",
+        "set_invisible"
       ]
     },
     "BattleFrontier_BattlePalaceCorridor_Movement_AttendantEnterBattleRoom": {
@@ -66325,7 +65872,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -66840,7 +66387,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -67134,7 +66681,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -67760,13 +67307,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -68233,13 +67773,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -68349,34 +67882,14 @@
       ]
     },
     "BattleFrontier_BattlePalaceBattleRoom_Movement_PlayerEnterRoom": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "set_visible",
-          "args": []
-        },
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattlePalaceBattleRoom_Movement_FaceRight"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "set_visible",
+        "walk_up",
+        "walk_up",
+        "walk_up",
+        "walk_up",
+        "face_right"
       ]
     },
     "BattleFrontier_BattlePalaceBattleRoom_OnTransition": {
@@ -69642,7 +69155,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -70224,7 +69737,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -71598,7 +71111,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -71625,7 +71138,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -71652,7 +71165,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -71863,7 +71376,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -72288,7 +71801,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -72720,7 +72233,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -72804,7 +72317,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -72831,7 +72344,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -72858,7 +72371,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -72885,7 +72398,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -73138,7 +72651,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -73244,13 +72757,6 @@
           "args": [
             "VAR_0x8005",
             3
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -73399,7 +72905,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -73496,13 +73002,6 @@
           "args": [
             "VAR_0x8005",
             7
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -73707,13 +73206,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallBattleFactoryFunction"
@@ -73860,7 +73352,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -74096,13 +73588,6 @@
           "args": [
             "VAR_0x8005",
             7
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -74448,7 +73933,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -74851,7 +74336,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -75135,13 +74620,6 @@
           "args": [
             "VAR_0x8005",
             8
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -76866,13 +76344,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -76906,7 +76377,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -76933,7 +76404,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -77375,7 +76846,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -78507,7 +77978,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -78656,7 +78127,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -80961,13 +80432,6 @@
           ]
         },
         {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -81008,13 +80472,6 @@
           "args": [
             "VAR_0x8005",
             0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            1
           ]
         },
         {
@@ -81332,7 +80789,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -81470,7 +80927,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -81843,13 +81300,6 @@
           "args": [
             "VAR_0x8005",
             7
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
           ]
         },
         {
@@ -82410,13 +81860,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -82651,38 +82094,15 @@
       "text": "Ladies and gentlemen!\\nBoys, girls, and POKéMON!\\pFinally!\\nFinally, the legend has returned!\\pYes, the name of that legend!\\nOur very own DOME ACE!\\lIt's none other than TUCKER!"
     },
     "BattleFrontier_BattleDomeBattleRoom_Movement_PlayerEnter": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "set_visible",
-          "args": []
-        },
-        {
-          "op": "delay_16",
-          "args": []
-        },
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "walk_up",
-          "args": []
-        },
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleDomeBattleRoom_Movement_PlayerStepForward"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "set_visible",
+        "delay_16",
+        "walk_up",
+        "walk_up",
+        "walk_up",
+        "walk_right",
+        "walk_right"
       ]
     },
     "BattleFrontier_BattleDomeBattleRoom_EventScript_PlayerEnterForTucker": {
@@ -83909,13 +83329,6 @@
           ]
         },
         {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            255
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -84341,13 +83754,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -84381,7 +83787,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -84408,7 +83814,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -84435,7 +83841,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -84828,7 +84234,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -85108,7 +84514,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -85538,7 +84944,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -85602,7 +85008,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -85629,7 +85035,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -85656,7 +85062,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             0
@@ -86025,7 +85431,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             1
@@ -86476,7 +85882,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             3
@@ -86874,7 +86280,7 @@
           ]
         },
         {
-          "op": "copyvar",
+          "op": "setvar",
           "args": [
             "VAR_0x8006",
             4
@@ -87235,37 +86641,12 @@
       "text": "REFEREE: TRAINER {PLAYER}!\\nStep forward, please!"
     },
     "BattleFrontier_BattleArenaBattleRoom_Movement_OpponentEnter": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_left",
-          "args": []
-        },
-        {
-          "op": "walk_left",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForwardLong"
-          ]
-        }
-      ]
-    },
-    "BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForwardLong": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_left",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForward"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_left",
+        "walk_left",
+        "walk_left",
+        "walk_left"
       ]
     },
     "BattleFrontier_BattleArenaBattleRoom_Movement_WalkInPlaceRight": {
@@ -87893,13 +87274,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -88098,6 +87472,13 @@
     "BattleFrontier_BattleArenaBattleRoom_Text_GretaYoureToughAfterAll": {
       "kind": "text",
       "text": "GRETA: Ow, wait a second!\\nYou are tough after all!\\pI like you!\\nLet's see your FRONTIER PASS."
+    },
+    "BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForwardLong": {
+      "kind": "movement",
+      "steps": [
+        "walk_left",
+        "walk_left"
+      ]
     },
     "BattleFrontier_BattleArenaBattleRoom_EventScript_StartArenaBattle": {
       "kind": "script",
@@ -88361,13 +87742,6 @@
           ]
         },
         {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8006",
-            65535
-          ]
-        },
-        {
           "op": "special",
           "args": [
             "CallFrontierUtilFunc"
@@ -88452,18 +87826,10 @@
       "text": "REFEREE: The ARENA TYCOON!\\nMake way for GRETA!"
     },
     "BattleFrontier_BattleArenaBattleRoom_Movement_PlayerStepForwardLong": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleArenaBattleRoom_Movement_PlayerStepForward"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_right",
+        "walk_right"
       ]
     },
     "BattleFrontier_BattleArenaBattleRoom_Text_PreparedForTycoon": {
@@ -88475,22 +87841,12 @@
       "text": "My dear challenger!\\pYour skill level is truly astounding!\\pWe now would like you to face our\\nleader, the ARENA TYCOON!"
     },
     "BattleFrontier_BattleArenaBattleRoom_Movement_PlayerEnter": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "walk_right",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "BattleFrontier_BattleArenaBattleRoom_Movement_PlayerStepForwardLong"
-          ]
-        }
+      "kind": "movement",
+      "steps": [
+        "walk_right",
+        "walk_right",
+        "walk_right",
+        "walk_right"
       ]
     },
     "BattleFrontier_BattleArenaBattleRoom_OnResume": {
@@ -167530,13 +166886,6 @@
           "args": [
             "VAR_0x8005",
             7
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            255
           ]
         },
         {

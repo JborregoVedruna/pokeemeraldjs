@@ -14,8 +14,7 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   // El Frente Batalla, por tandas.
   'FASE 23': [
     // 4) el Palacio y la Carpa de Verdanturf; 5) la Arena y la Carpa de Fallarbor; 6) la Fábrica y la Carpa de Slateport.
-    'CallBattlePalaceFunction', 'CallVerdanturfTentFunction', 'CallBattleArenaFunction', 'CallFallarborTentFunction',
-    'CallBattleFactoryFunction', 'CallSlateportTentFunction',
+    'CallBattleArenaFunction', 'CallBattleFactoryFunction',
     // 7) el Domo Batalla.
     'CallBattleDomeFunction', 'DoDomeConfetti',
     // 8) la Pirámide Batalla.

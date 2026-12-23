@@ -1169,7 +1169,11 @@ por defecto y faltaban (todas llegan por `GameConfig` o por los datos del pipeli
 - **Tanda 3 terminada:** también los múltiples con compañero de la consola (sala de candidatos, combate dos contra dos),
   el Ás Anabel (equipo de plata y oro, símbolos), la ventana de resultados de las siete instalaciones y la entrevista
   del reportero con su programa de TV. Partida `23c-battle-tower-anabel`.
-- **Falta** (apuntado en CLAUDE.md): las tandas 4–10 (las otras seis instalaciones y las Carpas, y el resto).
+- **Tanda 4 (Palacio Batalla y Carpa de Verdanturf, en curso):** el estilo del Palacio en combate (los Pokémon eligen
+  según su naturaleza), sus funciones y premios, las Carpas (su lista, nivel e IV) y guardar y retomar. Partidas
+  `23d-battle-palace` y `23e-verdanturf-tent`. Arreglado de paso: las condiciones de las macros del Frente, los
+  movimientos que siguen en la etiqueta siguiente, el resultado del combate en VAR_RESULT y `waitstate` tras un warp.
+- **Falta** (apuntado en CLAUDE.md): terminar de probar la tanda 4 (final del reto, Spenser) y las tandas 5–10.
 
 ## Historia V: Liga y post-game (FASE 22) — hecha
 

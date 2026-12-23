@@ -18,6 +18,7 @@ import { STRUGGLE, STRUGGLE_SLOT, type BattleCatalog } from './BattleCatalog';
 import { BattleDraft, freshBattler, opponentOf, refKey } from './BattleDraft';
 import { MoveExecutor } from './MoveExecutor';
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
+import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
 import { applyWeatherForms, revertAllForms, revertForm } from './FormRules';
 import { canBattle } from '../../../pokemon/PokemonInstance';
 
@@ -121,6 +122,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       participants: {},
       outcome: null,
       ...(setup.playerTrainerId !== undefined ? { playerTrainerId: setup.playerTrainerId } : {}),
+      ...(setup.palace ? { rules: { palace: setup.palace } } : {}),
     };
     const draft = new BattleDraft(state);
     if (setup.shiftStyle) draft.setField('shiftStyle', 1);
@@ -240,7 +242,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const partnerActions = partnered
       ? draft.activeRefs('player').filter((r) => r.slot === 1 && (draft.pokemon(r)?.currentHp ?? 0) > 0).map((ref) => this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))
       : [];
-    const ordered = this.order(draft, [...playerActions, ...partnerActions, ...opponentActions]);
+    // Palacio Batalla: cada uno usa lo que le pide su naturaleza (ChooseMoveAndTargetInBattlePalace).
+    const palace = state.rules?.palace;
+    const styled = (list: readonly BattleAction[]): BattleAction[] => (palace ? list.map((a) => (a.kind === 'fight' ? this.palaceSelect(draft, state, a, palace) : a)) : [...list]);
+    const ordered = this.order(draft, [...styled(playerActions), ...styled(partnerActions), ...styled(opponentActions)]);
     // Lo que va a hacer cada uno (Golpe Bajo, Persecución) y el aviso de Puño Certero antes de nada.
     for (const action of ordered) {
       if (action.kind !== 'fight') continue;
@@ -313,8 +318,71 @@ export class TurnBasedBattleEngine implements BattleEngine {
       this.endOfTurn(draft);
       this.checkFaints(draft);
     }
+    if (draft.phase !== 'finished' && draft.rules?.palace) this.palaceFlavor(draft, draft.rules.palace);
     if (draft.phase !== 'finished') this.advance(draft);
     return ok({ state: draft.toState(), events: draft.events });
+  }
+
+  /** El Pokémon con la mitad de PS o menos y despierto pasa a su segundo estilo (palaceFlags). */
+  private palaceLow(draft: BattleDraft, ref: BattlerRef): boolean {
+    const mon = draft.pokemon(ref);
+    return !!mon && mon.currentHp > 0 && mon.currentHp <= Math.floor(mon.stats.hp / 2) && mon.status.kind !== 'sleep';
+  }
+
+  /** BattleScript_PalacePrintFlavorTextRet: al acabar el turno, la frase de la naturaleza del que acaba de bajar de la mitad. */
+  private palaceFlavor(draft: BattleDraft, natures: NonNullable<NonNullable<BattleState['rules']>['palace']>): void {
+    for (const side of ['player', 'opponent'] as const) {
+      for (const ref of draft.activeRefs(side)) {
+        const mon = draft.pokemon(ref);
+        if (!mon || draft.fieldNum(`palaceLow:${mon.uid}`) > 0 || !this.palaceLow(draft, ref)) continue;
+        draft.setField(`palaceLow:${mon.uid}`, 1);
+        const flavor = natures[String(mon.nature)]?.flavor;
+        if (flavor) draft.message(flavor, this.moves.scr(draft, ref));
+      }
+    }
+  }
+
+  /**
+   * ChooseMoveAndTargetInBattlePalace: el grupo (ataque, defensa o apoyo) lo decide la naturaleza; la IA elige entre los
+   * de ese grupo; sin ninguno, uno al azar con un 50 % de no poder usarlo. En dobles, el objetivo según la naturaleza.
+   */
+  private palaceSelect(draft: BattleDraft, state: BattleState, action: Extract<BattleAction, { kind: 'fight' }>, natures: NonNullable<NonNullable<BattleState['rules']>['palace']>): BattleAction {
+    const ref = action.actor;
+    const mon = draft.pokemon(ref);
+    if (!mon || forcedMoveSlot(state, ref) !== null) return action;
+    const style = natures[String(mon.nature)];
+    if (!style) return action;
+    const roll = (n: number): number => this.random.nextInt(Math.max(1, n));
+    const legal = this.legalActions(state, ref).filter((a): a is Extract<BattleAction, { kind: 'fight' }> => a.kind === 'fight');
+    const moveOf = (f: Extract<BattleAction, { kind: 'fight' }>) => {
+      const id = mon.moves[f.moveSlot]?.moveId;
+      return id ? this.catalog.moves.get(id) : undefined;
+    };
+    const ppOf = (f: Extract<BattleAction, { kind: 'fight' }>) => mon.moves[f.moveSlot]?.pp ?? 0;
+    const low = draft.fieldNum(`palaceLow:${mon.uid}`) > 0;
+    const group = palaceGroupFor(style.percents, low, roll(100));
+    const candidates = palaceCandidates(legal, moveOf, ppOf, group);
+    let chosen: Extract<BattleAction, { kind: 'fight' }> | null = null;
+    let loaf = false;
+    if (candidates.length > 0) {
+      const ai = this.ai.chooseAction(draft, ref, candidates);
+      chosen = ai.kind === 'fight' ? ai : candidates[0] ?? null;
+    } else {
+      const fallback = palaceFallback(legal, moveOf, roll);
+      chosen = fallback.action;
+      loaf = fallback.loaf;
+    }
+    if (!chosen) return { ...action, loaf: true };
+    if (loaf) return { ...chosen, loaf: true };
+    // GetBattlePalaceTarget (solo para los de un objetivo elegido).
+    const move = moveOf(chosen);
+    if (move?.target === 'selected' && draft.isDouble) {
+      const foeSide = ref.side === 'player' ? 'opponent' : 'player';
+      const foes = draft.activeRefs(foeSide).map((r) => ({ ref: r, hp: draft.pokemon(r)?.currentHp ?? 0 })).filter((f) => f.hp > 0);
+      const target = palaceTarget(foes, style.target, roll);
+      if (target) return { ...chosen, target };
+    }
+    return chosen;
   }
 
   /** Cambio a mitad de turno (Ida y Vuelta, Relevo…): sale el elegido y, con Relevo, hereda lo que toca. */
@@ -565,6 +633,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
             draft.setVol(action.actor, 'custap', undefined);
             this.moves.items.consume(draft, action.actor);
           }
+        }
+        if (action.loaf) {
+          this.moves.palaceLoaf(draft, action.actor);
+          return;
         }
         this.moves.execute(draft, action.actor, action.moveSlot, action.target);
         return;
@@ -1174,6 +1246,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
   }
 
   private sendOut(draft: BattleDraft, ref: BattlerRef, uid: PokemonUid): void {
+    // Palacio: el que entra con la mitad de PS o menos (y despierto) usa ya su segundo estilo.
+    const palaceMon = draft.pokemonByUid(ref.side, uid);
+    if (draft.rules?.palace && palaceMon && palaceMon.currentHp > 0 && palaceMon.currentHp <= Math.floor(palaceMon.stats.hp / 2) && palaceMon.status.kind !== 'sleep') draft.setField(`palaceLow:${uid}`, 1);
     const previous = draft.battler(ref);
     if (previous && previous.pokemonUid !== uid) {
       draft.emit({ type: 'battle.pokemon_withdrawn', battleId: draft.id, at: ref, pokemonUid: previous.pokemonUid });
