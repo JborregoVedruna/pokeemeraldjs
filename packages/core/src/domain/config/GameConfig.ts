@@ -338,6 +338,8 @@ export interface GameConfig {
     /** El Pase del Frente (en el menú START sustituye a la ficha de entrenador). */
     readonly frontierPass?: string;
     readonly pokenav: string;
+    /** El MATCH CALL ya está en el POKéNAV (FLAG_ADDED_MATCH_CALL_TO_POKENAV). */
+    readonly matchCall?: string;
     /** Tener la Pokédex (se ve en el menú). */
     readonly pokedex: string;
     /** Reloj puesto en hora (StartWallClock). */

@@ -1,0 +1,137 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { composeTilemap, loadPalette, PaletteRam } from '../lib/gbaGraphics';
+import { composeSheet, encodeSheet, readSheet, type Sheet } from '../lib/indexedLayers';
+import { writeBinary, writeJson } from '../lib/io';
+import { encodeRgba, type Rgb } from '../lib/png';
+import { rgbInt } from '../lib/tiles';
+
+const DIR = 'graphics/pokenav';
+
+/** Un trozo de una hoja leída por casillas seguidas (memoria de sprites en 1D). */
+const strip = (sheet: Sheet, first: number, cols: number, rows: number): Sheet => {
+  const per = sheet.width / 8;
+  const pixels = new Uint8Array(cols * rows * 64);
+  for (let i = 0; i < cols * rows; i++)
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        const t = first + i;
+        pixels[(Math.floor(i / cols) * 8 + y) * cols * 8 + (i % cols) * 8 + x] = sheet.pixels[(Math.floor(t / per) * 8 + y) * sheet.width + (t % per) * 8 + x] ?? 0;
+      }
+  return { width: cols * 8, height: rows * 8, pixels };
+};
+
+/** Varias hojas del mismo alto, una al lado de otra. */
+const beside = (parts: readonly Sheet[]): Sheet => {
+  const width = parts.reduce((w, p) => w + p.width, 0);
+  const height = parts[0]?.height ?? 0;
+  const pixels = new Uint8Array(width * height);
+  let left = 0;
+  for (const p of parts) {
+    for (let y = 0; y < height; y++) pixels.set(p.pixels.subarray(y * p.width, (y + 1) * p.width), y * width + left);
+    left += p.width;
+  }
+  return { width, height, pixels };
+};
+
+/**
+ * Las pantallas del POKéNAV (pokenav_main_menu.c, pokenav_menu_handler_gfx.c, pokenav_region_map.c): la cabecera y la
+ * barra de ayuda, el fondo y las opciones del menú, los letreros de cada pantalla y el mapa con su zoom y los planos de las
+ * ciudades. `pokenav_screens.json`: colores, planos de cada ciudad y monumentos de cada ruta.
+ */
+export const pokenavScreensExtractor: Extractor = {
+  name: 'pokenavScreens',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const { root } = ctx.source;
+    const file = (n: string): string => join(root, DIR, n);
+    if (!existsSync(file('header.png'))) return { name: 'pokenavScreens', outputs: [], count: 0, warnings: ['Sin gráficos del POKéNAV'] };
+    const outputs: string[] = [];
+    const warnings: string[] = [];
+    const save = (name: string, data: Buffer | Uint8Array): void => {
+      const out = join(ctx.assetsDir, 'pokenav', `${name}.png`);
+      writeBinary(out, data);
+      outputs.push(out);
+    };
+    const color = (pal: readonly Rgb[], i: number): number => rgbInt(pal[i] ?? [0, 0, 0]);
+
+    // La cabecera (BG0): la barra de arriba y, en las filas 21 a 23, la de ayuda, que sube 32 píxeles al abrir algo.
+    const headerPal = loadPalette(file('header.png'));
+    save('header', encodeSheet(composeSheet(readSheet(file('header.png')), readFileSync(file('header.bin')), 32, 24), headerPal));
+    const messagePal = loadPalette(file('message.png'));
+    save('message', encodeSheet(composeSheet(readSheet(file('message.png')), readFileSync(file('message.bin')), 32, 20), messagePal));
+    save('device', encodeSheet(composeSheet(readSheet(file('device_outline.png')), readFileSync(file('device_outline_map.bin')), 32, 20), loadPalette(file('device_outline.png'))));
+    // El fondo de puntos: azul en el menú principal y morado (colores 7 y 8) en CONDICIÓN.
+    const dotsPal = loadPalette(file('bg_dots.png'));
+    const dots = composeSheet(readSheet(file('bg_dots.png')), readFileSync(file('bg_dots.bin')), 32, 20);
+    save('dots_blue', encodeSheet(dots, dotsPal));
+    save('dots_purple', encodeSheet(dots, dotsPal.map((c, i) => (i === 1 || i === 2 ? dotsPal[i + 6] ?? c : c))));
+    save('nav_icon', encodeSheet(readSheet(file('nav_icon.png')), loadPalette(file('nav_icon.png'))));
+    save('blue_light', encodeSheet(readSheet(file('blue_light.png')), loadPalette(file('blue_light.png'))));
+
+    // Las opciones: cuatro trozos de 32×16 (el elegido crece por trozos al entrar), cada una con su paleta.
+    const gfx = ctx.source.read('src/pokenav_menu_handler_gfx.c').replace(/\r/g, '');
+    const tags = [...gfx.matchAll(/#define (PALTAG_OPTIONS_(?:DEFAULT|BLUE|PINK|BEIGE|RED)) (\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])] as const);
+    const firstTag = Math.min(...tags.map(([, n]) => n));
+    const optionsPal = loadPalette(file('options/options.pal'));
+    const options: Record<string, string> = { hoenn_map: 'RegionMap', condition: 'Condition', match_call: 'MatchCall', ribbons: 'Ribbons', switch_off: 'SwitchOff', party: 'Party', search: 'Search', cool: 'Cool', beauty: 'Beauty', cute: 'Cute', smart: 'Smart', tough: 'Tough', cancel: 'Cancel' };
+    for (const [name, label] of Object.entries(options)) {
+      const tag = new RegExp(`sOptionsLabelGfx_${label}\\[\\]\\s*=\\s*\\{\\w+, (\\w+)`).exec(gfx)?.[1];
+      const pal = (tags.find(([t]) => t === tag)?.[1] ?? firstTag) - firstTag;
+      const sheet = readSheet(file(`options/${name}.png`));
+      save(`option_${name}`, encodeSheet(beside([0, 1, 2, 3].map((i) => strip(sheet, i * 8, 4, 2))), optionsPal.slice(pal * 16, pal * 16 + 16)));
+    }
+
+    // Los letreros de la izquierda: dos trozos de 64×32 o, los de un apartado, de 32×16.
+    const main = ctx.source.read('src/pokenav_main_menu.c').replace(/\r/g, '');
+    const leftPal = loadPalette(file('left_headers/palette.pal'));
+    const leftTag = (name: string): number => Number(new RegExp(`gPokenavLeftHeader${name}_Gfx,(?:\\s*\\.size = \\w+,)?\\s*\\.tag = (\\d+)`).exec(main.slice(main.indexOf('sMenuLeftHeaderSpriteSheets[]')))?.[1] ?? 0);
+    for (const [name, label] of [['main_menu', 'MainMenu'], ['condition', 'Condition'], ['ribbons', 'Ribbons'], ['match_call', 'MatchCall'], ['hoenn_map', 'HoennMap']] as const) {
+      const sheet = readSheet(file(`left_headers/${name}.png`));
+      const pal = leftPal.slice(leftTag(label) * 16, leftTag(label) * 16 + 16);
+      for (let part = 0; part * 32 < sheet.height; part++) save(`left_${name}_${part}`, encodeSheet(strip(sheet, part * 32, 8, 4), pal));
+    }
+    for (const [name, label] of [['party', 'Party'], ['search', 'Search'], ['cool', 'Cool'], ['beauty', 'Beauty'], ['cute', 'Cute'], ['smart', 'Smart'], ['tough', 'Tough']] as const) {
+      const sheet = readSheet(file(`left_headers/${name}.png`));
+      save(`left_${name}`, encodeSheet(beside([strip(sheet, 0, 4, 2), strip(sheet, 8, 4, 2)]), leftPal.slice(leftTag(label) * 16, leftTag(label) * 16 + 16)));
+    }
+
+    // ---- El mapa: entero (512×512, da la vuelta) para poder ampliarlo, el cursor grande y los planos.
+    const map = composeTilemap({ tiles: file('region_map/map.png'), map: file('region_map/map.bin'), palette: new PaletteRam().load(loadPalette(file('region_map/map.pal')), 7 * 16), mapWidth: 64, widthTiles: 64, heightTiles: 64, bpp8: true, affine: true });
+    save('map', encodeRgba(map.width, map.height, map.rgba));
+    save('map_cursor', encodeSheet(readSheet(file('region_map/cursor_large.png')), loadPalette(file('region_map/cursor.pal'))));
+    const zoomTiles = readSheet(file('region_map/zoom_tiles.png'));
+    const zoomPal = loadPalette(file('region_map/zoom_tiles.png'));
+    const cities = [...ctx.source.read('src/data/region_map/city_map_entries.h').matchAll(/\.mapSecId\s*=\s*(\w+),\s*\.index\s*=\s*(\d+),\s*\.tilemap\s*=\s*gPokenavCityMap_(\w+)/g)].map((m) => ({ section: m[1] ?? '', index: Number(m[2]), image: `city_${(m[3] ?? '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase()}` }));
+    for (const { image } of cities) save(image, encodeSheet(composeSheet(zoomTiles, readFileSync(file(`region_map/city_maps/${image.slice(5)}.bin`)), 10, 10), zoomPal));
+    // La leyenda de los planos: 64 casillas seguidas, de las que se ven 12 que van pasando.
+    save('city_legend', encodeSheet(strip(readSheet(file('region_map/city_zoom_text.png')), 0, 64, 1), zoomPal));
+    const infoPal = loadPalette(file('region_map/info_window.pal'));
+
+    // ---- Qué es cada zona (GetMapsecType) y los monumentos de cada casilla (landmark.c).
+    const regionMap = ctx.source.read('src/region_map.c').replace(/\r/g, '');
+    const types = /static u8 GetMapsecType\(mapsec_u16_t \w+\)\n\{[\s\S]*?\n\}/.exec(regionMap)?.[0] ?? '';
+    const cityFlags = Object.fromEntries([...types.matchAll(/case (MAPSEC_\w+):\n\s*return FlagGet\((FLAG_VISITED_\w+)\) \? MAPSECTYPE_CITY_CANFLY/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const hidden = Object.fromEntries([...types.matchAll(/case (MAPSEC_\w+):\n\s*return FlagGet\((FLAG_\w+)\) \? MAPSECTYPE_\w+ : MAPSECTYPE_NONE/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const landmarkSource = ctx.source.read('src/landmark.c').replace(/\r/g, '');
+    const flagOf = new Map([...landmarkSource.matchAll(/struct Landmark Landmark_(\w+) = \{COMPOUND_STRING\("[^"]*"\), (-1|FLAG_\w+)\}/g)].map((m) => [m[1] ?? '', m[2] === '-1' ? null : m[2] ?? null]));
+    const lists = new Map([...landmarkSource.matchAll(/const (Landmarks_\w+)\[\]\s*=\s*\{([\s\S]*?)\};/g)].map((m) => [m[1] ?? '', [...(m[2] ?? '').matchAll(/&Landmark_(\w+)/g)].map((l) => l[1] ?? '')]));
+    const landmarks = [...(/sLandmarkLists\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(landmarkSource)?.[1] ?? '').matchAll(/\{(MAPSEC_\w+),\s*(\d+),\s*(Landmarks_\w+)\}/g)].map((m) => ({
+      section: m[1] ?? '', index: Number(m[2]), names: (lists.get(m[3] ?? '') ?? []).map((n) => ({ text: `landmark.${n}`, flag: flagOf.get(n) ?? null })),
+    }));
+    // sRegionMap_MapSectionLayout: la zona de cada casilla.
+    const layout = [...(/\{\s*\n([\s\S]*)\};/.exec(ctx.source.read('src/data/region_map/region_map_layout.h'))?.[1] ?? '').matchAll(/\{([^}]*)\}/g)].map((m) => (m[1] ?? '').split(',').map((c) => c.trim()).filter(Boolean));
+    if (cities.length < 20 || Object.keys(cityFlags).length < 16 || landmarks.length < 30) warnings.push(`Mapa: ${cities.length} planos, ${Object.keys(cityFlags).length} ciudades y ${landmarks.length} monumentos`);
+
+    const out = join(ctx.dataDir, 'pokenav_screens.json');
+    writeJson(out, {
+      // Texto de la barra de ayuda (WHITE, DARK_GRAY; fondo RED y línea LIGHT_RED), de la descripción (BLUE, LIGHT_GREEN) y de la ventana del mapa.
+      help: { fg: color(headerPal, 1), shadow: color(headerPal, 2), fill: color(headerPal, 4), line: color(headerPal, 5) },
+      message: { fg: color(messagePal, 8), shadow: color(messagePal, 7), fill: color(messagePal, 6) },
+      info: { fg: color(infoPal, 2), shadow: color(infoPal, 3), fill: color(infoPal, 1) },
+      cities, cityFlags, hidden, landmarks, layout,
+    });
+    outputs.push(out);
+    return { name: 'pokenavScreens', outputs, count: outputs.length, warnings };
+  },
+};

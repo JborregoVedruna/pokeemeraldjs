@@ -1,0 +1,87 @@
+import type Phaser from 'phaser';
+import type { PadButton } from '../input/VirtualPad';
+import { GbaText, type GbaTextStyle } from '../gba/GbaText';
+import { everyFrame } from './screenFx';
+import { destroyAll, type MenuContext } from './ui';
+
+/** Piezas de las pantallas que se dibujan fotograma a fotograma (la Pokédex, el POKéNAV…). */
+
+/** gSineTable: seno de 256 pasos por vuelta, de -256 a 256. */
+export const sine = (angle: number): number => Math.round(Math.sin((angle * Math.PI) / 128) * 256);
+
+/** Los objetos de una pantalla, que se destruyen juntos. */
+export class Layer {
+  private readonly objects: { destroy(): void }[] = [];
+  /** `prefix`: el de sus texturas ("pokedex", "pokenav"…); `textDepth`: la capa de sus textos. */
+  constructor(readonly scene: Phaser.Scene, private readonly prefix: string, private readonly textDepth: number) {}
+
+  keep<T extends { destroy(): void }>(o: T): T {
+    this.objects.push(o);
+    return o;
+  }
+  /** Una de sus imágenes, por su centro (los sprites) o por su esquina (los fondos: `origin` 0). */
+  image(name: string, x: number, y: number, depth: number, origin = 0.5): Phaser.GameObjects.Image {
+    return this.keep(this.scene.add.image(x, y, `${this.prefix}:${name}`).setOrigin(origin).setDepth(depth).setScrollFactor(0));
+  }
+  text(value: string, x: number, y: number, style: GbaTextStyle, depth: number = this.textDepth): GbaText {
+    return this.keep(new GbaText(this.scene, x, y, value, style).setDepth(depth).setScrollFactor(0));
+  }
+  destroy(): void {
+    destroyAll(this.objects);
+    this.objects.length = 0;
+  }
+}
+
+/** Los botones de una pantalla que se dibuja fotograma a fotograma: hay que llamar a `tick` en cada uno. */
+export class Buttons {
+  private readonly queued: PadButton[] = [];
+  private pressed: PadButton | null = null;
+  private readonly heldFor = new Map<PadButton, number>();
+  private stopped = false;
+
+  constructor(private readonly ctx: MenuContext) {
+    void this.listen();
+  }
+  private async listen(): Promise<void> {
+    while (!this.stopped) this.queued.push(await this.ctx.input.next());
+  }
+  tick(): void {
+    this.pressed = this.queued.shift() ?? null;
+    for (const b of ['up', 'down'] as const) this.heldFor.set(b, this.held(b) ? (this.heldFor.get(b) ?? 0) + 1 : 0);
+  }
+  /** JOY_NEW */
+  new(...buttons: PadButton[]): boolean {
+    return this.pressed !== null && buttons.includes(this.pressed);
+  }
+  /** JOY_HELD */
+  held(button: PadButton): boolean {
+    return this.pressed === button || (this.ctx.held?.(button) ?? false);
+  }
+  /** JOY_REPEAT: al pulsar y, tras 40 fotogramas, cada 5. */
+  repeat(button: 'up' | 'down'): boolean {
+    const n = this.heldFor.get(button) ?? 0;
+    return this.new(button) || (n > 40 && (n - 41) % 5 === 0);
+  }
+  /** Olvida lo pulsado mientras no se atendía. */
+  flush(): void {
+    this.queued.length = 0;
+    this.pressed = null;
+  }
+  stop(): void {
+    this.stopped = true;
+    this.ctx.input.cancel();
+  }
+}
+
+/** Una pantalla fotograma a fotograma hasta que `step` devuelva algo. */
+export const runFrames = async <T>(ctx: MenuContext, step: (buttons: Buttons, frame: number) => T | undefined): Promise<T> => {
+  const buttons = new Buttons(ctx);
+  let result: T | undefined;
+  await everyFrame(ctx.scene, (f) => {
+    buttons.tick();
+    result = step(buttons, f);
+    return result !== undefined;
+  }).done;
+  buttons.stop();
+  return result as T;
+};

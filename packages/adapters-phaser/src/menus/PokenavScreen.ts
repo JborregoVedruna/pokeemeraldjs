@@ -1,59 +1,72 @@
 import { text as tr } from '@pokejs/core';
-import type { ConditionStat, PokemonData, PokenavView } from '@pokejs/core';
+import type { ConditionStat, PlayerStateData, PokemonData, PokenavView } from '@pokejs/core';
 import { pickFromList } from './CursorList';
-import { FONT, MENU_DEPTH, SMALL, background, destroyAll, frame, lightText, monName, text, textureKey, type MenuContext } from './ui';
+import { MENU_IMAGES, runMenu, type MenuStart } from './pokenav/mainMenu';
+import { runRegionMap } from './pokenav/regionMapPage';
+import { PokenavShell, SHELL_IMAGES, type PokenavData } from './pokenav/shell';
+import { FONT, MENU_DEPTH, SMALL, background, destroyAll, frame, lightText, monName, text, type MenuContext } from './ui';
 import { runUsePokeblock } from './UsePokeblockScreen';
 
+const DATA_KEY = 'pokenav:data';
+
 /**
- * POKéNAV (pokenav.c): MAPA DE HOENN con la posición del jugador y MATCH CALL con los
- * contactos registrados (A llama), CONDICIÓN (el gráfico de condición del equipo o buscar por condición) y CINTAS.
+ * El POKéNAV (pokenav.c): el menú y sus pantallas, cada una con la cabecera arriba, que se quita al entrar en ellas.
+ * `tutorial`: lo abre el guion del Sr. Peñas, y no deja salir hasta que se le llama.
  */
-export const runPokenav = async (ctx: MenuContext): Promise<void> => {
+export const runPokenav = async (ctx: MenuContext, options: { readonly tutorial?: boolean } = {}): Promise<void> => {
   const { scene } = ctx;
-  const view = await ctx.app.pokenav.view();
-  if (!view) return;
-  ctx.audio?.playSound('se_pokenav_on');
-  let index = 0;
-  for (;;) {
-    const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, tr('gText_MenuOptionPokenav'))];
-    const picked = await pickFromList(ctx, [tr('pokenav.hoenn_map'), tr('pokenav.condition'), tr('pokenav.match_call'), tr('pokenav.ribbons'), tr('pokenav.switch_off')], { x: 60, y: 30, width: 120, rowHeight: 18, initial: index });
-    destroyAll(o);
-    if (typeof picked !== 'number' || picked < 0 || picked === 4) {
-      ctx.audio?.playSound('se_pokenav_off');
-      return;
+  await ctx.load(() => {
+    if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/pokenav_screens.json'));
+    if (!scene.textures.exists('pokenav:nav_icon')) scene.load.spritesheet('pokenav:nav_icon', ctx.asset('pokenav/nav_icon.png'), { frameWidth: 32, frameHeight: 32 });
+    for (const n of [...SHELL_IMAGES, ...MENU_IMAGES]) if (!scene.textures.exists(`pokenav:${n}`)) scene.load.image(`pokenav:${n}`, ctx.asset(`pokenav/${n}.png`));
+  });
+  const shell = new PokenavShell(ctx, scene.cache.json.get(DATA_KEY) as PokenavData);
+  let tutorial: 'call' | 'exit' | null = options.tutorial ? 'call' : null;
+  let start: MenuStart = { menu: 'main', cursor: 0 };
+  let first = true;
+  try {
+    for (;;) {
+      const view = await ctx.app.pokenav.view();
+      const player = ctx.app.queries.player();
+      if (!view || !player) return;
+      const state = { matchCall: view.matchCall, ribbons: view.ribbons, anyRibbon: view.ribbonMons.length > 0, rematchNearby: view.rematchNearby, mapZoomed: !!player.regionMapZoomed, tutorial };
+      const feature = await runMenu(shell, state, start, first);
+      first = false;
+      if (feature.to === 'exit') return;
+      if (feature.to === 'map') {
+        const zoomed = await runRegionMap(shell, state.mapZoomed);
+        await ctx.app.commands.dispatch({ type: 'pokenav.set_zoom', zoomed });
+        start = { menu: 'main', cursor: 0 };
+        continue;
+      }
+      if (feature.to === 'match_call') {
+        const called = await matchCall(ctx, view);
+        if (called && tutorial) tutorial = 'exit';
+        start = { menu: 'main', cursor: 2 };
+      } else if (feature.to === 'ribbons') {
+        await ribbons(ctx);
+        start = { menu: 'main', cursor: 3 };
+      } else if (feature.to === 'search') {
+        await searchCondition(ctx, player, feature.stat);
+        start = { menu: 'search', cursor: CONDITIONS.indexOf(feature.stat) };
+      } else {
+        await runUsePokeblock(ctx, { party: () => player.party, blockName: '', view: player.party });
+        start = { menu: 'condition', cursor: 0 };
+      }
+      await shell.slideHeader('down');
     }
-    index = picked;
-    if (picked === 0) await showMap(ctx, view);
-    else if (picked === 1) await conditionMenu(ctx);
-    else if (picked === 2) await matchCall(ctx, view);
-    else await ribbons(ctx);
+  } finally {
+    shell.destroy();
   }
 };
 
-/** CONDICIÓN: EQUIPO (el gráfico de condición de cada uno) o BUSCAR (por una condición, en el equipo y las cajas). */
-const conditionMenu = async (ctx: MenuContext): Promise<void> => {
-  for (;;) {
-    const o: { destroy(): void }[] = [background(ctx.scene, 0xd85890, 0xe070a0), lightText(ctx.scene, 8, 6, tr('pokenav.condition'))];
-    const picked = await pickFromList(ctx, [tr('pokenav.party'), tr('pokenav.search'), tr('gText_Cancel2')], { x: 60, y: 40, width: 120, rowHeight: 18 });
-    destroyAll(o);
-    if (typeof picked !== 'number' || picked < 0 || picked === 2) return;
-    const player = ctx.app.queries.player();
-    if (!player) return;
-    if (picked === 0) {
-      await runUsePokeblock(ctx, { party: () => player.party, blockName: '', view: player.party });
-      continue;
-    }
-    // Buscar: la condición y la lista de los Pokémon (equipo y cajas) de mayor a menor.
-    const stats: ConditionStat[] = ['cool', 'beauty', 'cute', 'smart', 'tough'];
-    const o2: { destroy(): void }[] = [background(ctx.scene, 0xd85890, 0xe070a0), lightText(ctx.scene, 8, 6, tr('pokenav.search'))];
-    const which = await pickFromList(ctx, [...stats.map((s) => tr(`contest.category.${s}.name`)), tr('gText_Cancel2')], { x: 60, y: 26, width: 120, rowHeight: 18 });
-    destroyAll(o2);
-    if (typeof which !== 'number' || which < 0 || which >= stats.length) continue;
-    const stat = stats[which]!;
-    const mons = [...player.party, ...player.boxes.flat().filter((m): m is PokemonData => !!m)].filter((m) => !m.isEgg);
-    mons.sort((a, b) => (b.condition?.[stat] ?? 0) - (a.condition?.[stat] ?? 0));
-    await runUsePokeblock(ctx, { party: () => mons.slice(0, 6), blockName: '', view: mons.slice(0, 6) });
-  }
+const CONDITIONS: readonly ConditionStat[] = ['cool', 'beauty', 'cute', 'smart', 'tough'];
+
+/** BUSCAR: los Pokémon (equipo y cajas) de mayor a menor en esa condición. */
+const searchCondition = async (ctx: MenuContext, player: PlayerStateData, stat: ConditionStat): Promise<void> => {
+  const mons = [...player.party, ...player.boxes.flat().filter((m): m is PokemonData => !!m)].filter((m) => !m.isEgg);
+  mons.sort((a, b) => (b.condition?.[stat] ?? 0) - (a.condition?.[stat] ?? 0));
+  await runUsePokeblock(ctx, { party: () => mons.slice(0, 6), blockName: '', view: mons.slice(0, 6) });
 };
 
 /** CINTAS: los Pokémon con cintas (equipo y cajas) y, con A, las suyas con su descripción. */
@@ -75,34 +88,10 @@ const ribbons = async (ctx: MenuContext): Promise<void> => {
   }
 };
 
-const showMap = async (ctx: MenuContext, view: PokenavView): Promise<void> => {
+/** MATCH CALL: la lista de contactos; devuelve si se llamó a alguien. */
+const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<boolean> => {
   const { scene } = ctx;
-  const { data, position, gender } = view.map;
-  const key = textureKey(data.image);
-  const iconPath = data.playerIcons[gender];
-  await ctx.load(() => {
-    if (!scene.textures.exists(key)) scene.load.image(key, ctx.asset(data.image));
-    if (iconPath && !scene.textures.exists(textureKey(iconPath))) scene.load.image(textureKey(iconPath), ctx.asset(iconPath));
-  });
-  const o: { destroy(): void }[] = [background(scene, 0x000000, 0x101010)];
-  if (scene.textures.exists(key)) o.push(scene.add.image(0, 0, key).setOrigin(0).setDepth(MENU_DEPTH).setScrollFactor(0).setDisplaySize(240, 160));
-  if (position) {
-    const x = (data.origin.x + position.cellX) * data.cellSize;
-    const y = (data.origin.y + position.cellY) * data.cellSize;
-    if (iconPath && scene.textures.exists(textureKey(iconPath))) {
-      const icon = scene.add.image(x, y, textureKey(iconPath)).setOrigin(0.25).setDepth(MENU_DEPTH + 2).setScrollFactor(0);
-      scene.tweens.add({ targets: icon, alpha: 0.3, duration: 400, yoyo: true, repeat: -1 });
-      o.push(icon);
-    }
-    o.push(frame(scene, 2, 140, 140, 18, MENU_DEPTH + 3), text(scene, 8, 144, position.section.name, SMALL, MENU_DEPTH + 4));
-  }
-  await ctx.input.next(['a', 'b']);
-  ctx.sound('cancel');
-  destroyAll(o);
-};
-
-const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<void> => {
-  const { scene } = ctx;
+  let called = false;
   let index = 0;
   for (;;) {
     const o: { destroy(): void }[] = [background(scene, 0xd85890, 0xe070a0), lightText(scene, 8, 6, tr('pokenav.match_call')), frame(scene, 4, 22, 232, 104)];
@@ -112,7 +101,7 @@ const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<void> => 
       o.push(text(scene, 12, 30, tr('pokenav.no_contacts'), FONT, MENU_DEPTH + 2));
       await ctx.input.next(['a', 'b']);
       destroyAll(o);
-      return;
+      return called;
     }
     const picked = await pickFromList(ctx, view.contacts.map((c) => c.name), {
       x: 4, y: 22, width: 232, visibleRows: 6, rowHeight: 16, bare: true, initial: index,
@@ -123,7 +112,7 @@ const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<void> => 
     });
     if (typeof picked !== 'number' || picked < 0) {
       destroyAll(o);
-      return;
+      return called;
     }
     index = picked;
     const contact = view.contacts[picked];
@@ -133,6 +122,7 @@ const matchCall = async (ctx: MenuContext, view: PokenavView): Promise<void> => 
       destroyAll(o);
       continue;
     }
+    called = true;
     const pages = await ctx.app.pokenav.call(contact.id);
     await ctx.say(tr('pokenav.calling', { name: contact.name }));
     for (const page of pages.length > 0 ? pages : ['…']) await ctx.say(page);

@@ -43,6 +43,7 @@ import { runTrainerHillRecords, type TrainerHillRecordsView } from '../menus/Tra
 /** Qué pantalla abre el menú y qué devuelve. */
 export type MenuRequest =
   | { readonly kind: 'start' }
+  /** El POKéNAV abierto por un guion (OpenPokenavForTutorial). */
   | { readonly kind: 'pokenav' }
   | { readonly kind: 'easychat'; readonly request: EasyChatRequest }
   | { readonly kind: 'title' }
@@ -253,7 +254,7 @@ export class MenuScene extends Phaser.Scene {
           result = await runStartMenu(ctx, startCursor);
           break;
         case 'pokenav':
-          await runPokenav(ctx);
+          await runPokenav(ctx, { tutorial: true });
           break;
         case 'easychat':
           result = await runEasyChat(ctx, this.request.request);

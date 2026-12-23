@@ -2,7 +2,8 @@ import type Phaser from 'phaser';
 import { text as tr, type CryWave } from '@pokejs/core';
 import { CryNeedle, WAVE_HEIGHT, waveY } from './dexLogic';
 import type { NextPage, PageHost } from './infoPages';
-import { DEPTH, Layer, frontKey, look, runFrames, sine } from './shared';
+import { Layer, runFrames, sine } from '../frameScreen';
+import { DEPTH, frontKey, look } from './shared';
 
 export const CRY_IMAGES = [...['hoenn', 'national', 'results'].flatMap((l) => [`cry_on_${l}`, `cry_off_${l}`]), 'cry_background', 'cry_meter', 'cry_needle'];
 
@@ -54,7 +55,7 @@ class Waveform {
 export const cryPage = async ({ dex, entry, species, fade }: PageHost): Promise<NextPage> => {
   const { ctx, data } = dex;
   const { scene, audio } = ctx;
-  const layer = new Layer(scene);
+  const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const id = String(species.id);
   let wave: CryWave | null = null;
   void audio?.cryWave?.(id).then((w) => (wave = w));

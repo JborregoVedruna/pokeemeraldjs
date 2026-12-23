@@ -127,6 +127,8 @@ export interface PlayerStateData {
     /** El modo y el orden con que se cerró la Pokédex (gSaveBlock2Ptr->pokedex.mode y .order). */
     readonly view?: PokedexView;
   };
+  /** El mapa del POKéNAV se quedó ampliado. */
+  readonly regionMapZoomed?: boolean;
   readonly badges: readonly string[];
   readonly repelStepsLeft: number;
   readonly playTimeMs: number;

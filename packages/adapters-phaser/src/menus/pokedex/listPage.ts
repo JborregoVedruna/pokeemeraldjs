@@ -3,7 +3,8 @@ import { text as tr, type PokedexEntry, type PokedexListing, type Species } from
 import { GbaText } from '../../gba/GbaText';
 import { everyFrame } from '../screenFx';
 import type { DexFade } from './shared';
-import { DEPTH, Layer, ROTATION_BOTTOM, ROTATION_TOP, entryAt, frontKey, loadFronts, look, runFrames, sine, type DexView } from './shared';
+import { Layer, runFrames, sine } from '../frameScreen';
+import { DEPTH, ROTATION_BOTTOM, ROTATION_TOP, entryAt, frontKey, loadFronts, look, type DexView } from './shared';
 
 export const LIST_IMAGES = [
   ...['hoenn', 'national', 'results'].flatMap((l) => [`list_back_${l}`, `list_front_${l}`, `start_menu_${l}`]),
@@ -32,7 +33,7 @@ interface WheelMon {
 export const runListPage = async (dex: DexView, listing: PokedexListing, fade: DexFade): Promise<ListExit> => {
   const { ctx, data } = dex;
   const { scene } = ctx;
-  const layer = new Layer(scene);
+  const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const se = (id: string): void => ctx.audio?.playSound(id);
   const last = Math.max(0, listing.count - 1);
   dex.selected = Math.min(dex.selected, last);

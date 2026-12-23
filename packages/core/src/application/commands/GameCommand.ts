@@ -19,6 +19,8 @@ export type GameCommand =
   | { readonly type: 'ui.open_menu'; readonly menu: GameMenu }
   /** Cómo se deja la Pokédex al cerrarla (el modo y el orden de la lista). */
   | { readonly type: 'pokedex.set_view'; readonly view: PokedexView }
+  /** Si el mapa del POKéNAV se deja ampliado (gSaveBlock2Ptr->regionMapZoom). */
+  | { readonly type: 'pokenav.set_zoom'; readonly zoomed: boolean }
   /** RETIRARSE del menú START en la Zona Safari (SafariZoneRetirePrompt). */
   | { readonly type: 'safari.retire' }
   /** El menú START de la Pirámide: DESCANSAR (guardar y salir) o RETIRARSE. */

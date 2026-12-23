@@ -613,6 +613,7 @@ export const gameConfigExtractor: Extractor = {
         // StartMenuPlayerNameCallback: con él, el nombre del jugador abre el Pase del Frente en vez de la ficha.
         frontierPass: 'FLAG_SYS_FRONTIER_PASS',
         pokenav: 'FLAG_SYS_POKENAV_GET',
+        matchCall: 'FLAG_ADDED_MATCH_CALL_TO_POKENAV',
         pokedex: 'FLAG_SYS_POKEDEX_GET',
         clockSet: 'FLAG_SYS_CLOCK_SET',
         gameClear: 'FLAG_SYS_GAME_CLEAR',

@@ -3,7 +3,8 @@ import { POKEDEX_ORDERS, pokedexListing, searchPokedex, text as tr, type Pokedex
 import { fontToFit } from '../../gba/GbaFonts';
 import type { GbaText } from '../../gba/GbaText';
 import { TOP_ITEMS, searchMove, type SearchItem, type TopItem } from './dexLogic';
-import { DEPTH, Layer, ROTATION_TOP, optional, runFrames, sine, type DexFade, type DexView } from './shared';
+import { Layer, runFrames, sine } from '../frameScreen';
+import { DEPTH, ROTATION_TOP, optional, type DexFade, type DexView } from './shared';
 
 export const SEARCH_IMAGES = [...['hoenn', 'national'].flatMap((d) => ['', '_0', '_1', '_3'].map((s) => `search_${d}${s}`)), 'search_box'];
 
@@ -38,7 +39,7 @@ export interface SearchResult {
 export const runSearchPage = async (dex: DexView, current: { mode: PokedexMode; order: PokedexOrder }, fade: DexFade, onShift: () => void): Promise<SearchResult> => {
   const { ctx, data, national } = dex;
   const { scene } = ctx;
-  const layer = new Layer(scene);
+  const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const se = (id: string): void => ctx.audio?.playSound(id);
   const base = `search_${national ? 'national' : 'hoenn'}`;
   const style = { colors: data.searchText } as const;

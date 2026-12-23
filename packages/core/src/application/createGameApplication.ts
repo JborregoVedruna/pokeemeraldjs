@@ -405,6 +405,10 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (session.player) session.player = session.player.with({ pokedex: { ...session.player.data.pokedex, view: c.view } });
     return ok(undefined);
   });
+  bus.register('pokenav.set_zoom', async (c) => {
+    if (session.player) session.player = session.player.with({ regionMapZoomed: c.zoomed });
+    return ok(undefined);
+  });
   bus.register('safari.retire', async () => {
     const config = await ports.data.getGameConfig().catch(() => null);
     const script = config?.safari?.scripts.retire;

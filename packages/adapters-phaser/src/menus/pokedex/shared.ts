@@ -1,9 +1,8 @@
 import type Phaser from 'phaser';
 import { hasText, text as tr, type PlayerStateData, type PokedexEntry, type PokedexListing, type PokedexMode, type PokedexOrder, type PokedexOrderTables, type PokedexSummary, type Species } from '@pokejs/core';
-import type { PadButton } from '../../input/VirtualPad';
-import { GbaText, type GbaTextStyle, type TextColors } from '../../gba/GbaText';
+import type { TextColors } from '../../gba/GbaText';
 import { everyFrame } from '../screenFx';
-import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from '../ui';
+import { MENU_DEPTH, textureKey, type MenuContext } from '../ui';
 
 /** Lo que exporta el pipeline (pokedex_screen.json). */
 export interface DexData {
@@ -54,9 +53,6 @@ export const look = (dex: Pick<DexView, 'results' | 'national'>): string => (dex
 /** Texto del juego que puede estar vacío en el original. */
 export const optional = (key: string): string => (hasText(key) ? tr(key) : '');
 
-/** gSineTable: seno de 256 pasos por vuelta, de -256 a 256. */
-export const sine = (angle: number): number => Math.round(Math.sin((angle * Math.PI) / 128) * 256);
-
 const DATA_KEY = 'pokedex:data';
 
 /** Imágenes de la Pokédex ya cargadas, sus datos y las huellas. */
@@ -82,28 +78,6 @@ export const loadFronts = (ctx: MenuContext, species: readonly Species[], shiny 
 export const frontPath = (s: Species, shiny = false): string => (shiny && s.sprites.frontShiny) || s.sprites.front;
 export const frontKey = (s: Species, shiny = false): string => textureKey(frontPath(s, shiny));
 
-/** Los objetos de una pantalla de la Pokédex, que se destruyen juntos. */
-export class Layer {
-  private readonly objects: { destroy(): void }[] = [];
-  constructor(readonly scene: Phaser.Scene) {}
-
-  keep<T extends { destroy(): void }>(o: T): T {
-    this.objects.push(o);
-    return o;
-  }
-  /** Una imagen de la Pokédex, por su centro (los sprites) o por su esquina (los fondos: `origin` 0). */
-  image(name: string, x: number, y: number, depth: number, origin = 0.5): Phaser.GameObjects.Image {
-    return this.keep(this.scene.add.image(x, y, `pokedex:${name}`).setOrigin(origin).setDepth(depth).setScrollFactor(0));
-  }
-  text(value: string, x: number, y: number, style: GbaTextStyle, depth: number = DEPTH.text): GbaText {
-    return this.keep(new GbaText(this.scene, x, y, value, style).setDepth(depth).setScrollFactor(0));
-  }
-  destroy(): void {
-    destroyAll(this.objects);
-    this.objects.length = 0;
-  }
-}
-
 /** Fundido a negro de una pantalla de la Pokédex: lo que esté en `DEPTH.kept` no se apaga. */
 export class DexFade {
   private readonly rect: Phaser.GameObjects.Rectangle;
@@ -128,59 +102,5 @@ export class DexFade {
     this.rect.destroy();
   }
 }
-
-/** Los botones de una pantalla que se dibuja fotograma a fotograma: hay que llamar a `tick` en cada uno. */
-export class Buttons {
-  private readonly queued: PadButton[] = [];
-  private pressed: PadButton | null = null;
-  private readonly heldFor = new Map<PadButton, number>();
-  private stopped = false;
-
-  constructor(private readonly ctx: MenuContext) {
-    void this.listen();
-  }
-  private async listen(): Promise<void> {
-    while (!this.stopped) this.queued.push(await this.ctx.input.next());
-  }
-  tick(): void {
-    this.pressed = this.queued.shift() ?? null;
-    for (const b of ['up', 'down'] as const) this.heldFor.set(b, this.held(b) ? (this.heldFor.get(b) ?? 0) + 1 : 0);
-  }
-  /** JOY_NEW */
-  new(...buttons: PadButton[]): boolean {
-    return this.pressed !== null && buttons.includes(this.pressed);
-  }
-  /** JOY_HELD */
-  held(button: PadButton): boolean {
-    return this.pressed === button || (this.ctx.held?.(button) ?? false);
-  }
-  /** JOY_REPEAT: al pulsar y, tras 40 fotogramas, cada 5. */
-  repeat(button: 'up' | 'down'): boolean {
-    const n = this.heldFor.get(button) ?? 0;
-    return this.new(button) || (n > 40 && (n - 41) % 5 === 0);
-  }
-  /** Olvida lo pulsado mientras no se atendía. */
-  flush(): void {
-    this.queued.length = 0;
-    this.pressed = null;
-  }
-  stop(): void {
-    this.stopped = true;
-    this.ctx.input.cancel();
-  }
-}
-
-/** Una pantalla fotograma a fotograma hasta que `step` devuelva algo. */
-export const runFrames = async <T>(ctx: MenuContext, step: (buttons: Buttons, frame: number) => T | undefined): Promise<T> => {
-  const buttons = new Buttons(ctx);
-  let result: T | undefined;
-  await everyFrame(ctx.scene, (f) => {
-    buttons.tick();
-    result = step(buttons, f);
-    return result !== undefined;
-  }).done;
-  buttons.stop();
-  return result as T;
-};
 
 export const entryAt = (listing: PokedexListing, index: number): PokedexEntry | undefined => listing.entries[index];

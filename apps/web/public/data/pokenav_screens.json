@@ -1,0 +1,1142 @@
+{
+  "help": {
+    "fg": 16777215,
+    "shadow": 0,
+    "fill": 2154132,
+    "line": 7007924
+  },
+  "message": {
+    "fg": 0,
+    "shadow": 12963277,
+    "fill": 16774869
+  },
+  "info": {
+    "fg": 0,
+    "shadow": 14013909,
+    "fill": 16777215
+  },
+  "cities": [
+    {
+      "section": "MAPSEC_LITTLEROOT_TOWN",
+      "index": 0,
+      "image": "city_littleroot_0"
+    },
+    {
+      "section": "MAPSEC_OLDALE_TOWN",
+      "index": 0,
+      "image": "city_oldale_0"
+    },
+    {
+      "section": "MAPSEC_DEWFORD_TOWN",
+      "index": 0,
+      "image": "city_dewford_0"
+    },
+    {
+      "section": "MAPSEC_LAVARIDGE_TOWN",
+      "index": 0,
+      "image": "city_lavaridge_0"
+    },
+    {
+      "section": "MAPSEC_FALLARBOR_TOWN",
+      "index": 0,
+      "image": "city_fallarbor_0"
+    },
+    {
+      "section": "MAPSEC_VERDANTURF_TOWN",
+      "index": 0,
+      "image": "city_verdanturf_0"
+    },
+    {
+      "section": "MAPSEC_PACIFIDLOG_TOWN",
+      "index": 0,
+      "image": "city_pacifidlog_0"
+    },
+    {
+      "section": "MAPSEC_PETALBURG_CITY",
+      "index": 0,
+      "image": "city_petalburg_0"
+    },
+    {
+      "section": "MAPSEC_SLATEPORT_CITY",
+      "index": 0,
+      "image": "city_slateport_0"
+    },
+    {
+      "section": "MAPSEC_SLATEPORT_CITY",
+      "index": 1,
+      "image": "city_slateport_1"
+    },
+    {
+      "section": "MAPSEC_MAUVILLE_CITY",
+      "index": 0,
+      "image": "city_mauville_0"
+    },
+    {
+      "section": "MAPSEC_MAUVILLE_CITY",
+      "index": 1,
+      "image": "city_mauville_1"
+    },
+    {
+      "section": "MAPSEC_RUSTBORO_CITY",
+      "index": 0,
+      "image": "city_rustboro_0"
+    },
+    {
+      "section": "MAPSEC_RUSTBORO_CITY",
+      "index": 1,
+      "image": "city_rustboro_1"
+    },
+    {
+      "section": "MAPSEC_FORTREE_CITY",
+      "index": 0,
+      "image": "city_fortree_0"
+    },
+    {
+      "section": "MAPSEC_LILYCOVE_CITY",
+      "index": 0,
+      "image": "city_lilycove_0"
+    },
+    {
+      "section": "MAPSEC_LILYCOVE_CITY",
+      "index": 1,
+      "image": "city_lilycove_1"
+    },
+    {
+      "section": "MAPSEC_MOSSDEEP_CITY",
+      "index": 0,
+      "image": "city_mossdeep_0"
+    },
+    {
+      "section": "MAPSEC_MOSSDEEP_CITY",
+      "index": 1,
+      "image": "city_mossdeep_1"
+    },
+    {
+      "section": "MAPSEC_SOOTOPOLIS_CITY",
+      "index": 0,
+      "image": "city_sootopolis_0"
+    },
+    {
+      "section": "MAPSEC_EVER_GRANDE_CITY",
+      "index": 0,
+      "image": "city_ever_grande_0"
+    },
+    {
+      "section": "MAPSEC_EVER_GRANDE_CITY",
+      "index": 1,
+      "image": "city_ever_grande_1"
+    }
+  ],
+  "cityFlags": {
+    "MAPSEC_LITTLEROOT_TOWN": "FLAG_VISITED_LITTLEROOT_TOWN",
+    "MAPSEC_OLDALE_TOWN": "FLAG_VISITED_OLDALE_TOWN",
+    "MAPSEC_DEWFORD_TOWN": "FLAG_VISITED_DEWFORD_TOWN",
+    "MAPSEC_LAVARIDGE_TOWN": "FLAG_VISITED_LAVARIDGE_TOWN",
+    "MAPSEC_FALLARBOR_TOWN": "FLAG_VISITED_FALLARBOR_TOWN",
+    "MAPSEC_VERDANTURF_TOWN": "FLAG_VISITED_VERDANTURF_TOWN",
+    "MAPSEC_PACIFIDLOG_TOWN": "FLAG_VISITED_PACIFIDLOG_TOWN",
+    "MAPSEC_PETALBURG_CITY": "FLAG_VISITED_PETALBURG_CITY",
+    "MAPSEC_SLATEPORT_CITY": "FLAG_VISITED_SLATEPORT_CITY",
+    "MAPSEC_MAUVILLE_CITY": "FLAG_VISITED_MAUVILLE_CITY",
+    "MAPSEC_RUSTBORO_CITY": "FLAG_VISITED_RUSTBORO_CITY",
+    "MAPSEC_FORTREE_CITY": "FLAG_VISITED_FORTREE_CITY",
+    "MAPSEC_LILYCOVE_CITY": "FLAG_VISITED_LILYCOVE_CITY",
+    "MAPSEC_MOSSDEEP_CITY": "FLAG_VISITED_MOSSDEEP_CITY",
+    "MAPSEC_SOOTOPOLIS_CITY": "FLAG_VISITED_SOOTOPOLIS_CITY",
+    "MAPSEC_EVER_GRANDE_CITY": "FLAG_VISITED_EVER_GRANDE_CITY"
+  },
+  "hidden": {
+    "MAPSEC_BATTLE_FRONTIER": "FLAG_LANDMARK_BATTLE_FRONTIER",
+    "MAPSEC_SOUTHERN_ISLAND": "FLAG_LANDMARK_SOUTHERN_ISLAND"
+  },
+  "landmarks": [
+    {
+      "section": "MAPSEC_ROUTE_103",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.AlteringCave",
+          "flag": "FLAG_LANDMARK_ALTERING_CAVE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_104",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.FlowerShop",
+          "flag": "FLAG_LANDMARK_FLOWER_SHOP"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_104",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.PetalburgWoods",
+          "flag": null
+        },
+        {
+          "text": "landmark.MrBrineysCottage",
+          "flag": "FLAG_LANDMARK_MR_BRINEY_HOUSE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_105",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.IslandCave",
+          "flag": "FLAG_LANDMARK_ISLAND_CAVE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_106",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.GraniteCave",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_108",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.AbandonedShip",
+          "flag": "FLAG_LANDMARK_ABANDONED_SHIP"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_109",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.SeashoreHouse",
+          "flag": "FLAG_LANDMARK_SEASHORE_HOUSE"
+        },
+        {
+          "text": "landmark.SlateportBeach",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_110",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.CyclingRoad",
+          "flag": null
+        },
+        {
+          "text": "landmark.NewMauville",
+          "flag": "FLAG_LANDMARK_NEW_MAUVILLE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_110",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.CyclingRoad",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_110",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.CyclingRoad",
+          "flag": null
+        },
+        {
+          "text": "landmark.TrickHouse",
+          "flag": "FLAG_LANDMARK_TRICK_HOUSE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_111",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.OldLadysRestShop",
+          "flag": "FLAG_LANDMARK_OLD_LADY_REST_SHOP"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_111",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.Desert",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_111",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.MirageTower",
+          "flag": "FLAG_LANDMARK_MIRAGE_TOWER"
+        },
+        {
+          "text": "landmark.Desert",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_111",
+      "index": 3,
+      "names": [
+        {
+          "text": "landmark.DesertRuins",
+          "flag": "FLAG_LANDMARK_DESERT_RUINS"
+        },
+        {
+          "text": "landmark.Desert",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_111",
+      "index": 4,
+      "names": [
+        {
+          "text": "landmark.TrainerHill",
+          "flag": "FLAG_LANDMARK_TRAINER_HILL"
+        },
+        {
+          "text": "landmark.WinstrateFamily",
+          "flag": "FLAG_LANDMARK_WINSTRATE_FAMILY"
+        },
+        {
+          "text": "landmark.Desert",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_112",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.FieryPath",
+          "flag": "FLAG_LANDMARK_FIERY_PATH"
+        },
+        {
+          "text": "landmark.JaggedPass",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_112",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.CableCar",
+          "flag": null
+        },
+        {
+          "text": "landmark.FieryPath",
+          "flag": "FLAG_LANDMARK_FIERY_PATH"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_113",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.GlassWorkshop",
+          "flag": "FLAG_LANDMARK_GLASS_WORKSHOP"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_114",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.DesertUnderpass",
+          "flag": "FLAG_LANDMARK_DESERT_UNDERPASS"
+        },
+        {
+          "text": "landmark.FossilManiacsHouse",
+          "flag": "FLAG_LANDMARK_FOSSIL_MANIACS_HOUSE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_114",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.LanettesHouse",
+          "flag": "FLAG_LANDMARK_LANETTES_HOUSE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_114",
+      "index": 3,
+      "names": [
+        {
+          "text": "landmark.MeteorFalls",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_115",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.MeteorFalls",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_115",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.MeteorFalls",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_116",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.TunnelersRestHouse",
+          "flag": "FLAG_LANDMARK_TUNNELERS_REST_HOUSE"
+        },
+        {
+          "text": "landmark.RusturfTunnel",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_116",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.RusturfTunnel",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_117",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.PokemonDayCare",
+          "flag": "FLAG_LANDMARK_POKEMON_DAYCARE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_119",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.WeatherInstitute",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_120",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.ScorchedSlab",
+          "flag": "FLAG_LANDMARK_SCORCHED_SLAB"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_120",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.AncientTomb",
+          "flag": "FLAG_LANDMARK_ANCIENT_TOMB"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_121",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.SafariZoneEntrance",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_122",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.MtPyre",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_122",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.MtPyre",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_123",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.BerryMastersHouse",
+          "flag": "FLAG_LANDMARK_BERRY_MASTERS_HOUSE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_123",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.BerryMastersHouse",
+          "flag": "FLAG_LANDMARK_BERRY_MASTERS_HOUSE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_122",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.MtPyre",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_124",
+      "index": 7,
+      "names": [
+        {
+          "text": "landmark.HuntersHouse",
+          "flag": "FLAG_LANDMARK_HUNTERS_HOUSE"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_125",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.ShoalCave",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_128",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.SeafloorCavern",
+          "flag": "FLAG_LANDMARK_SEAFLOOR_CAVERN"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_131",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.SkyPillar",
+          "flag": "FLAG_LANDMARK_SKY_PILLAR"
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_132",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_132",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_133",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_133",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_133",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_134",
+      "index": 0,
+      "names": [
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_134",
+      "index": 1,
+      "names": [
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_ROUTE_134",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.SealedChamber",
+          "flag": "FLAG_LANDMARK_SEALED_CHAMBER"
+        },
+        {
+          "text": "landmark.OceanCurrent",
+          "flag": null
+        }
+      ]
+    },
+    {
+      "section": "MAPSEC_MT_CHIMNEY",
+      "index": 2,
+      "names": [
+        {
+          "text": "landmark.CableCar",
+          "flag": null
+        },
+        {
+          "text": "landmark.JaggedPass",
+          "flag": null
+        }
+      ]
+    }
+  ],
+  "layout": [
+    [
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_114",
+      "MAPSEC_ROUTE_114",
+      "MAPSEC_FALLARBOR_TOWN",
+      "MAPSEC_ROUTE_113",
+      "MAPSEC_ROUTE_113",
+      "MAPSEC_ROUTE_113",
+      "MAPSEC_ROUTE_113",
+      "MAPSEC_ROUTE_111",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_119",
+      "MAPSEC_FORTREE_CITY",
+      "MAPSEC_ROUTE_120",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_114",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_MT_CHIMNEY",
+      "MAPSEC_MT_CHIMNEY",
+      "MAPSEC_ROUTE_111",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_119",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_120",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_115",
+      "MAPSEC_ROUTE_114",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_MT_CHIMNEY",
+      "MAPSEC_MT_CHIMNEY",
+      "MAPSEC_ROUTE_111",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_119",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_120",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_SAFARI_ZONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_115",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_LAVARIDGE_TOWN",
+      "MAPSEC_ROUTE_112",
+      "MAPSEC_ROUTE_112",
+      "MAPSEC_ROUTE_111",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_119",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_120",
+      "MAPSEC_ROUTE_121",
+      "MAPSEC_ROUTE_121",
+      "MAPSEC_ROUTE_121",
+      "MAPSEC_ROUTE_121",
+      "MAPSEC_LILYCOVE_CITY",
+      "MAPSEC_LILYCOVE_CITY",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_125",
+      "MAPSEC_ROUTE_125",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_115",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_111",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_119",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_122",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_125",
+      "MAPSEC_ROUTE_125",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_RUSTBORO_CITY",
+      "MAPSEC_ROUTE_116",
+      "MAPSEC_ROUTE_116",
+      "MAPSEC_ROUTE_116",
+      "MAPSEC_ROUTE_116",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_111",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_119",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_122",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_MOSSDEEP_CITY",
+      "MAPSEC_MOSSDEEP_CITY",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_RUSTBORO_CITY",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_VERDANTURF_TOWN",
+      "MAPSEC_ROUTE_117",
+      "MAPSEC_ROUTE_117",
+      "MAPSEC_ROUTE_117",
+      "MAPSEC_MAUVILLE_CITY",
+      "MAPSEC_MAUVILLE_CITY",
+      "MAPSEC_ROUTE_118",
+      "MAPSEC_ROUTE_118",
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_104",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_110",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_SOOTOPOLIS_CITY",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_104",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_103",
+      "MAPSEC_ROUTE_103",
+      "MAPSEC_ROUTE_103",
+      "MAPSEC_ROUTE_103",
+      "MAPSEC_ROUTE_110",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_NONE",
+      "MAPSEC_EVER_GRANDE_CITY"
+    ],
+    [
+      "MAPSEC_ROUTE_104",
+      "MAPSEC_PETALBURG_CITY",
+      "MAPSEC_ROUTE_102",
+      "MAPSEC_ROUTE_102",
+      "MAPSEC_OLDALE_TOWN",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_110",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_128",
+      "MAPSEC_ROUTE_128",
+      "MAPSEC_ROUTE_128",
+      "MAPSEC_ROUTE_128",
+      "MAPSEC_EVER_GRANDE_CITY"
+    ],
+    [
+      "MAPSEC_ROUTE_105",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_101",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_SLATEPORT_CITY",
+      "MAPSEC_ROUTE_134",
+      "MAPSEC_ROUTE_134",
+      "MAPSEC_ROUTE_134",
+      "MAPSEC_ROUTE_133",
+      "MAPSEC_ROUTE_133",
+      "MAPSEC_ROUTE_133",
+      "MAPSEC_ROUTE_132",
+      "MAPSEC_ROUTE_132",
+      "MAPSEC_PACIFIDLOG_TOWN",
+      "MAPSEC_ROUTE_131",
+      "MAPSEC_ROUTE_131",
+      "MAPSEC_ROUTE_131",
+      "MAPSEC_ROUTE_130",
+      "MAPSEC_ROUTE_130",
+      "MAPSEC_ROUTE_130",
+      "MAPSEC_ROUTE_129",
+      "MAPSEC_ROUTE_129",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_105",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_LITTLEROOT_TOWN",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_SLATEPORT_CITY",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_105",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_109",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_BATTLE_FRONTIER",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_ROUTE_106",
+      "MAPSEC_ROUTE_106",
+      "MAPSEC_ROUTE_106",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_ROUTE_109",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ],
+    [
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_DEWFORD_TOWN",
+      "MAPSEC_ROUTE_107",
+      "MAPSEC_ROUTE_107",
+      "MAPSEC_ROUTE_107",
+      "MAPSEC_ROUTE_108",
+      "MAPSEC_ROUTE_108",
+      "MAPSEC_ROUTE_109",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_SOUTHERN_ISLAND",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE",
+      "MAPSEC_NONE"
+    ]
+  ]
+}

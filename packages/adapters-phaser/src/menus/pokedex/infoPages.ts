@@ -5,7 +5,8 @@ import { everyFrame } from '../screenFx';
 import type { MenuContext } from '../ui';
 import { AREA_IMAGES, areaPage } from './areaPage';
 import { CRY_IMAGES, cryPage } from './cryPage';
-import { DEPTH, Layer, entryAt, frontKey, loadFronts, look, runFrames, type DexData, type DexFade, type DexScreen, type DexView } from './shared';
+import { Layer, runFrames } from '../frameScreen';
+import { DEPTH, entryAt, frontKey, loadFronts, look, type DexData, type DexFade, type DexScreen, type DexView } from './shared';
 
 const LOOKS = ['hoenn', 'national', 'results'];
 export const INFO_IMAGES = [
@@ -102,7 +103,7 @@ export const runInfoPages = async (dex: DexView, listing: PokedexListing, fade: 
 const infoPage = async (host: PageHost, listing: PokedexListing, bar: Phaser.GameObjects.Image, fresh: boolean, kept: Phaser.GameObjects.Image | null): Promise<NextPage | 'scroll' | 'exit'> => {
   const { dex, entry, species, fade } = host;
   const { ctx } = dex;
-  const layer = new Layer(ctx.scene);
+  const layer = new Layer(ctx.scene, 'pokedex', DEPTH.text);
   const se = (id: string): void => ctx.audio?.playSound(id);
   layer.image(`info${entry.owned ? '' : '_unowned'}_${look(dex)}`, 0, 0, DEPTH.back, 0);
   printMonInfo(layer, dex.data, species, entry.number, dex.national ? 4 : 3, entry.owned);
@@ -151,7 +152,7 @@ const infoPage = async (host: PageHost, listing: PokedexListing, bar: Phaser.Gam
 const sizePage = async ({ dex, species, fade }: PageHost): Promise<NextPage> => {
   const { ctx, data, player } = dex;
   const { scene } = ctx;
-  const layer = new Layer(scene);
+  const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const trainer = `trainers/${player.gender === 'female' ? 'may' : 'brendan'}.png`;
   await ctx.load(() => {
     if (!scene.textures.exists(trainer)) scene.load.image(trainer, ctx.asset(trainer));
@@ -182,7 +183,7 @@ const sizePage = async ({ dex, species, fade }: PageHost): Promise<NextPage> => 
  */
 export const runCaughtPage = async (ctx: MenuContext, data: DexData, species: Species, number: number, national: boolean, shiny: boolean, fade: DexFade): Promise<void> => {
   const { scene } = ctx;
-  const layer = new Layer(scene);
+  const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const name = national ? 'national' : 'hoenn';
   await loadFronts(ctx, [species]);
   if (shiny) await loadFronts(ctx, [species], true);

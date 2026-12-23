@@ -4,6 +4,7 @@ import { pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { regionMapPosition } from '../../domain/world/RegionMap';
 import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
+import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
@@ -19,6 +20,13 @@ export interface PokenavContact extends MatchCallEntry {
 export interface PokenavView {
   readonly map: RegionMapView;
   readonly contacts: readonly PokenavContact[];
+  /** Qué opciones tiene el menú (FLAG_ADDED_MATCH_CALL_TO_POKENAV, FLAG_SYS_RIBBON_GET). */
+  readonly matchCall: boolean;
+  readonly ribbons: boolean;
+  /** Los que tienen cintas, del equipo y de las cajas. */
+  readonly ribbonMons: readonly PokemonData[];
+  /** Un registrado de esta zona quiere revancha. */
+  readonly rematchNearby: boolean;
 }
 
 /**
@@ -60,7 +68,18 @@ export class PokenavService {
       ...c,
       location: c.mapSec ? (map.data.sections[map.data.aliases[c.mapSec] ?? c.mapSec]?.name ?? null) : null,
     }));
-    return { map, contacts };
+    const player = this.session.requirePlayer();
+    const { flags, rematch } = await this.config();
+    const here = this.session.currentMap?.data.regionMapSection ?? null;
+    return {
+      map,
+      contacts,
+      matchCall: !flags.matchCall || player.hasFlag(flags.matchCall),
+      ribbons: !flags.ribbonGet || player.hasFlag(flags.ribbonGet),
+      ribbonMons: [...player.data.party, ...player.data.boxes.flat()].filter((m): m is PokemonData => !!m && !m.isEgg && (m.ribbons ?? []).length > 0),
+      // AreAnyTrainerRematchesNearby
+      rematchNearby: !!here && contacts.some((c) => c.mapSec === here && c.id.startsWith('trainer:') && !!rematch && wantsRematch(player, c.id.slice('trainer:'.length))),
+    };
   }
 
   /** Llama a un contacto: devuelve las páginas del mensaje ya formateadas. */

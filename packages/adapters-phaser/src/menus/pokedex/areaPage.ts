@@ -2,7 +2,8 @@ import type Phaser from 'phaser';
 import { textureKey } from '../ui';
 import { AREA_WIDTH, glowTiles } from './dexLogic';
 import type { NextPage, PageHost } from './infoPages';
-import { DEPTH, Layer, runFrames, sine, type DexView } from './shared';
+import { Layer, runFrames, sine } from '../frameScreen';
+import { DEPTH, type DexView } from './shared';
 
 export const AREA_IMAGES = ['area_map', 'area_marker'];
 
@@ -33,7 +34,7 @@ const findAreas = async (dex: DexView, speciesId: string): Promise<{ routes: Set
 export const areaPage = async ({ dex, entry, species, fade }: PageHost): Promise<NextPage> => {
   const { ctx, data } = dex;
   const { scene } = ctx;
-  const layer = new Layer(scene);
+  const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const { routes, spots } = await findAreas(dex, String(species.id));
   const region = await ctx.app.pokenav.regionMap();
   const icon = region.data.playerIcons[region.gender];

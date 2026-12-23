@@ -119,6 +119,14 @@ export const stringsExtractor: Extractor = {
         });
       }
     }
+    // POKéNAV: la barra de ayuda ("pokenav.help.<pantalla>"), la descripción de cada opción ("pokenav.page.<opción>") y los
+    // monumentos del mapa ("landmark.<nombre>").
+    for (const [file, table, prefix, key] of [['src/pokenav_main_menu.c', 'sHelpBarTexts', 'HELPBAR_', 'help'], ['src/pokenav_menu_handler_gfx.c', 'sPageDescriptions', 'POKENAV_MENUITEM_', 'page']] as const) {
+      const body = new RegExp(String.raw`${table}\[[^\]]*\]\s*=\s*\{([\s\S]*?)\n\};`).exec(ctx.source.read(file).replace(/\r/g, ''))?.[1] ?? '';
+      for (const m of body.matchAll(new RegExp(String.raw`\[${prefix}(\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)`, 'g'))) strings[`pokenav.${key}.${(m[1] ?? '').toLowerCase()}`] = m[2] ?? '';
+    }
+    strings['pokenav.page.no_ribbon_winners'] = /gText_NoRibbonWinners\[\]\s*=\s*_\("([^"]*)"\)/.exec(ctx.source.read('src/pokenav_menu_handler_gfx.c'))?.[1] ?? '';
+    for (const m of ctx.source.read('src/landmark.c').matchAll(/struct Landmark Landmark_(\w+) = \{COMPOUND_STRING\("([^"]*)"\)/g)) strings[`landmark.${m[1] ?? ''}`] = m[2] ?? '';
     // gRoundsStringTable (battle_message.c): las rondas del Domo, como "dome.round.<n>".
     {
       const body = /gRoundsStringTable\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(ctx.source.read('src/battle_message.c'))?.[1] ?? '';
