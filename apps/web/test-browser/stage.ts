@@ -1,0 +1,190 @@
+import { EMPTY_GAME_CONFIG, GbaText, VirtualPad, getOptions, runGame, setOptions, type FeatureConfig, type GameDefinition, type PadButton, type RunningGame } from '@pokejs/pokeengine';
+import { loadEmeraldGame } from '@pokejs/pokeemerald';
+import { loadFireRedGame } from '@pokejs/pokefirered';
+
+/** El juego entero en el navegador, con su pantalla de verdad y el tiempo en manos de la prueba. */
+export interface Stage extends RunningGame {
+  /** Los errores que se han escrito en la consola. */
+  readonly errors: string[];
+  /** Avanza esos fotogramas, tan deprisa como se pueda. */
+  run(frames: number): Promise<void>;
+  /** Avanza hasta que se cumpla; falla si no pasa en esos fotogramas. */
+  until(what: string, test: () => unknown, frames?: number): Promise<void>;
+  /** Pulsa botones del mando, uno tras otro. */
+  press(...buttons: PadButton[]): Promise<void>;
+  /** Todo lo escrito en la pantalla. */
+  texts(): string[];
+  /** Juega al azar (con semilla) esos fotogramas, con los botones que se digan. */
+  explore(frames: number, seed?: number, buttons?: readonly PadButton[]): Promise<void>;
+  /** Cierra menús, textos y combates hasta volver al mapa. */
+  backToMap(): Promise<void>;
+  /** Espera a que lo pedido acabe, sin parar el juego. */
+  finish<T>(what: string, promise: Promise<T>, frames?: number): Promise<T>;
+  destroy(): void;
+}
+
+const saves = import.meta.glob('../../../packages/pokeemerald/saves/*.json', { import: 'default' });
+export const saveNames = Object.keys(saves).map((f) => f.split('/').pop()!.replace('.json', '')).sort();
+/** Una partida de prueba por su nombre. */
+export const readSave = async (name: string): Promise<{ player: Record<string, unknown> }> => {
+  const load = saves[`../../../packages/pokeemerald/saves/${name}.json`];
+  if (!load) throw new Error(`No existe la partida ${name}`);
+  return structuredClone(await load()) as { player: Record<string, unknown> };
+};
+
+export interface StageOptions {
+  readonly save?: string;
+  /** Lo que se cambia de la partida (equipo, flags…). */
+  readonly player?: (player: Record<string, unknown>) => Record<string, unknown>;
+  readonly at?: readonly [mapId: string, x: number, y: number, facing?: string];
+  readonly features?: FeatureConfig;
+  readonly firered?: boolean;
+  readonly game?: GameDefinition;
+}
+void EMPTY_GAME_CONFIG;
+
+/** El tiempo del juego, en milisegundos: también el del sonido, para que una fanfarria no dure de verdad. */
+let clock = 100_000;
+// Phaser mide las transiciones con la hora del dispositivo: mientras hay juego, es la suya.
+const realNow = Date.now.bind(Date);
+const started = realNow();
+let playing = 0;
+Date.now = () => (playing > 0 ? started + Math.floor(clock) : realNow());
+const realPerformance = performance.now.bind(performance);
+performance.now = () => (playing > 0 ? clock : realPerformance());
+/** Lo que se repite cada cierto tiempo (el sintetizador): va con el reloj del juego. */
+const intervals = new Map<number, { readonly fn: () => void; readonly every: number; next: number }>();
+let intervalId = 1_000_000;
+const realSetInterval = window.setInterval.bind(window);
+const realClearInterval = window.clearInterval.bind(window);
+window.setInterval = ((fn: () => void, every = 0) => {
+  if (playing === 0) return realSetInterval(fn, every);
+  intervals.set(++intervalId, { fn, every, next: clock + every });
+  return intervalId;
+}) as typeof window.setInterval;
+window.clearInterval = ((id: number) => (intervals.delete(id) ? undefined : realClearInterval(id))) as typeof window.clearInterval;
+const runIntervals = (): void => {
+  for (const timer of [...intervals.values()]) if (clock >= timer.next) { timer.next = clock + timer.every; timer.fn(); }
+};
+Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { configurable: true, get: () => clock / 1000 });
+// Sin nadie que elija un fichero, es como si se cancelara.
+HTMLInputElement.prototype.click = function click(this: HTMLInputElement) { setTimeout(() => this.dispatchEvent(new Event('cancel'))); };
+
+// Los ficheros de pruebas van a la vez y en la misma página: cada uno, con sus propias partidas guardadas.
+const own = Math.random().toString(36).slice(2);
+const openDatabase = indexedDB.open.bind(indexedDB);
+indexedDB.open = (name, version) => openDatabase(`${name}-${own}`, version);
+/** Lo que se está leyendo con `fetch` ahora mismo. */
+let fetching = 0;
+const realFetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  fetching++;
+  try { return await realFetch(...args); } finally { fetching--; }
+};
+
+const nextTask = (): Promise<void> => new Promise((resolve) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); resolve(); }; c.port2.postMessage(0); });
+
+/** Pone en marcha el juego. Sin partida, se queda en el título. */
+export const startStage = async (options: StageOptions = {}): Promise<Stage> => {
+  const errors: string[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => { errors.push(args.map((a) => (a instanceof Error ? a.stack ?? a.message : String(a))).join(' ')); original(...args); };
+  let save: unknown;
+  if (options.save) {
+    const read = await readSave(options.save);
+    const [mapId, x, y, facing] = options.at ?? [];
+    const player = { ...read.player, ...(mapId ? { location: { mapId, position: { x, y }, facing: facing ?? 'down' } } : {}) };
+    save = { ...read, player: options.player ? options.player(player) : player };
+  }
+  const parent = document.createElement('div');
+  parent.style.cssText = 'width:480px;height:320px';
+  document.body.append(parent);
+  setOptions({ ...getOptions(), textSpeed: 'fast' } as never);
+  const pad = new VirtualPad();
+  let stage: RunningGame | null = null;
+  let time = 0;
+  let drawn = 0;
+  const running = runGame({
+    parent, pad, baseUrl: options.firered ? '/firered/' : '/', game: options.game ?? (options.firered ? loadFireRedGame : loadEmeraldGame),
+    ...(options.features ? { features: options.features } : {}), ...(save !== undefined ? { save } : {}),
+    onReset: () => undefined,
+    onReady: (ready) => { stage = ready; ready.phaser.loop.stop(); time = performance.now(); playing++; },
+  });
+  running.catch((e: unknown) => errors.push(String(e)));
+  while (!stage && errors.length === 0) await new Promise((r) => setTimeout(r, 10));
+  if (!stage) throw new Error(errors.join('\n'));
+  const { app, phaser } = stage as RunningGame;
+  const run = async (count: number): Promise<void> => {
+    for (let i = 0; i < count; i++) {
+      time += 1000 / 60;
+      clock += 1000 / 60;
+      runIntervals();
+      // Se dibuja uno de cada veinte: lo que tarda es dibujar.
+      if (++drawn % 20 === 0) phaser.step(time, 1000 / 60);
+      else phaser.headlessStep(time, 1000 / 60);
+      await nextTask();
+      // Lo que se carga por la red va con su propio reloj: el juego espera.
+      for (let n = 0; n < 40 && (fetching > 0 || phaser.scene.getScenes(true).some((x) => x.load.isLoading())); n++) await new Promise((r) => setTimeout(r, 2));
+    }
+  };
+  const until = async (what: string, test: () => unknown, limit = 6000): Promise<void> => {
+    for (let i = 0; i < limit; i++) {
+      if (test()) return;
+      await run(1);
+    }
+    throw new Error(`No ha pasado: ${what}. En pantalla: ${texts().join(' / ')}. Errores: ${errors.join('\n')}`);
+  };
+  const texts = (): string[] => phaser.scene.getScenes(true).flatMap((scene) => {
+    const read = (list: readonly unknown[]): string[] => list.flatMap((o) => (o instanceof GbaText ? (o.visible ? [o.text] : []) : (o as { list?: unknown[] }).list ? read((o as { list: unknown[] }).list) : []));
+    return read(scene.children.list);
+  }).filter(Boolean);
+  const press = async (...buttons: PadButton[]): Promise<void> => {
+    for (const b of buttons) { pad.press(b); await run(3); pad.release(b); await run(6); }
+  };
+  const explore = async (count: number, seed = 1, buttons: readonly PadButton[] = ['a', 'a', 'a', 'b', 'up', 'down', 'left', 'right', 'start', 'select', 'l', 'r']): Promise<void> => {
+    let state = seed;
+    const next = (max: number): number => {
+      state = (Math.imul(state, 1103515245) + 24691) >>> 0;
+      return (state >>> 16) % max;
+    };
+    for (let used = 0; used < count;) {
+      const button = buttons[next(buttons.length)]!;
+      const hold = 2 + next(6);
+      const wait = 4 + next(14);
+      pad.press(button);
+      await run(hold);
+      pad.release(button);
+      await run(wait);
+      used += hold + wait;
+    }
+  };
+  const backToMap = async (): Promise<void> => {
+    const free = (): boolean => app.session.mode === 'overworld' && !phaser.scene.isActive('MenuScene') && !phaser.scene.isActive('EvolutionScene') && !(app.commands as { busy?: boolean }).busy;
+    let last = '';
+    let same = 0;
+    for (let i = 0; i < 6000; i++) {
+      if (free()) {
+        await run(30);
+        if (free()) return;
+      }
+      const seen = texts().join('|');
+      same = seen === last ? same + 1 : 0;
+      last = seen;
+      // En un combate se ataca; en lo demás, B cierra. Si no cambia nada, A, START (el teclado de nombres), otra opción o esperar.
+      if (app.session.mode === 'battle') await press(same % 9 === 8 ? 'b' : same % 9 === 7 ? 'down' : 'a');
+      else await press(same < 4 ? 'b' : (['a', 'start', 'a', 'down', 'b'] as const)[(same - 4) % 5]!);
+      if (seen === '' || same > 6) await run(60);
+    }
+    throw new Error(`No se puede volver al mapa. En pantalla: ${texts().join(' / ')}`);
+  };
+  const finish = async <T>(what: string, promise: Promise<T>, limit?: number): Promise<T> => {
+    let done = false;
+    let value!: T;
+    promise.then((v) => { value = v; done = true; }, (e: unknown) => { errors.push(String(e)); done = true; });
+    await until(what, () => done, limit);
+    return value;
+  };
+  const out: Stage = { app, phaser, pad, errors, run, until, press, texts, explore, backToMap, finish, destroy: () => { playing--; console.error = original; phaser.destroy(true); parent.remove(); } };
+  if (save !== undefined) await until('empieza la partida', () => app.session.currentMap && phaser.scene.isActive('OverworldScene'));
+  return out;
+};

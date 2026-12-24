@@ -46,40 +46,49 @@ const TYPES = /** @type {Record<string, string>} */ ({
   '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.js': 'text/javascript', '.bin': 'application/octet-stream', '.svg': 'image/svg+xml',
 });
 
+/** @typedef {{ path: string, dir: string, devOnly?: boolean }} Game */
+
+/**
+ * Sirve los ficheros de cada juego en un servidor de Vite.
+ * @param {import('vite').ViteDevServer} server
+ * @param {Game[]} games
+ */
+export const serveGames = (server, games) => {
+  for (const { dir } of games) checkGame(dir);
+  // Las rutas más largas, antes: la raíz las cogería todas.
+  const byPath = [...games].sort((a, b) => b.path.length - a.path.length);
+  const base = server.config.base;
+  server.middlewares.use((req, res, next) => {
+    let url = decodeURIComponent((req.url ?? '').split('?')[0] ?? '');
+    if (url.startsWith(base)) url = url.slice(base.length);
+    url = url.replace(/^\//, '');
+    const game = byPath.find(({ path }) => url.startsWith(path));
+    const file = game && layeredFile(game.dir, url.slice(game.path.length));
+    if (!file) return next();
+    const { mtimeMs, size } = statSync(file);
+    const etag = `"${size}-${mtimeMs}"`;
+    res.setHeader('ETag', etag);
+    res.setHeader('Cache-Control', 'no-cache');
+    if (req.headers['if-none-match'] === etag) {
+      res.statusCode = 304;
+      return res.end();
+    }
+    res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
+    res.setHeader('Content-Length', size);
+    createReadStream(file).pipe(res);
+  });
+};
+
 /**
  * Una integración de Astro que sirve los ficheros de cada juego mientras se desarrolla y los copia al compilar.
- * @param {{ path: string, dir: string, devOnly?: boolean }[]} games Cada juego: bajo qué ruta va (`''`, la raíz), su carpeta `public`
+ * @param {Game[]} games Cada juego: bajo qué ruta va (`''`, la raíz), su carpeta `public`
  *   y si solo es para desarrollo (no se publica).
  * @returns {import('astro').AstroIntegration}
  */
 export const gameFiles = (games) => ({
   name: 'pokejs-game-files',
   hooks: {
-    'astro:server:setup': ({ server }) => {
-      for (const { dir } of games) checkGame(dir);
-      // Las rutas más largas, antes: la raíz las cogería todas.
-      const byPath = [...games].sort((a, b) => b.path.length - a.path.length);
-      const base = server.config.base;
-      server.middlewares.use((req, res, next) => {
-        let url = decodeURIComponent((req.url ?? '').split('?')[0] ?? '');
-        if (url.startsWith(base)) url = url.slice(base.length);
-        url = url.replace(/^\//, '');
-        const game = byPath.find(({ path }) => url.startsWith(path));
-        const file = game && layeredFile(game.dir, url.slice(game.path.length));
-        if (!file) return next();
-        const { mtimeMs, size } = statSync(file);
-        const etag = `"${size}-${mtimeMs}"`;
-        res.setHeader('ETag', etag);
-        res.setHeader('Cache-Control', 'no-cache');
-        if (req.headers['if-none-match'] === etag) {
-          res.statusCode = 304;
-          return res.end();
-        }
-        res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
-        res.setHeader('Content-Length', size);
-        createReadStream(file).pipe(res);
-      });
-    },
+    'astro:server:setup': ({ server }) => serveGames(server, games),
     'astro:build:done': ({ dir }) => {
       for (const game of games) {
         checkGame(game.dir);

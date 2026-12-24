@@ -8,6 +8,6 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true
   },
-  "include": [".astro/types.d.ts", "src/**/*", "test/**/*"],
+  "include": [".astro/types.d.ts", "src/**/*", "test/**/*", "test-browser/**/*"],
   "exclude": ["dist"]
 }

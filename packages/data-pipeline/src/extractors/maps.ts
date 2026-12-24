@@ -10,6 +10,7 @@ import { writeBinary, writeJson } from '../lib/io';
 import { constToId, itemAliases } from '../lib/names';
 import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset, EMERALD_SIZES, FRLG_SIZES, LAYER_COVERED, LAYER_NORMAL } from '../lib/tileset';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
+import { breathe } from '../lib/breathe';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 
 const allMapScriptsCache = new Map<string, string>();
@@ -154,6 +155,7 @@ export const mapsExtractor: Extractor = {
     const HILL_DIRS: Record<string, Direction> = { DIR_SOUTH: 'down', DIR_NORTH: 'up', DIR_WEST: 'left', DIR_EAST: 'right' };
 
     for (const name of INITIAL_SCOPE.maps) {
+      await breathe();
       const own = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
       // shared_events_map: los salones de cada categoría de concurso llevan los objetos y warps de ContestHall.
       const shared = own.shared_events_map ? (JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${own.shared_events_map}/map.json`)) as RawMap) : own;

@@ -3,19 +3,24 @@
 Motor RPG 2D estilo Pokémon para navegador, con datos y reglas migrados desde
 `pokeemerald-expansion` (carpeta hermana `../pokeemerald-expansion`).
 
-## Extras propios del juego (no borrar nunca)
+## Extras propios del juego (prohibido borrar o sobrescribir)
 
-**Regla:** Todas las funcionalidades extra añadidas por el usuario en el juego que no estén en `pokeemerald-expansion` **no se van a borrar nunca y estarán ahí siempre** (en cualquier fase, refactor o reorganización del proyecto).
+**Regla:** Todas las funcionalidades extra añadidas por el usuario en el juego que no estén en `pokeemerald-expansion` **no se van a borrar ni a sobrescribir nunca y estarán ahí siempre**: en cualquier fase, refactor o reorganización del proyecto, al regenerar los datos y en todos los juegos del motor (la intro de créditos es de Esmeralda).
 
 Lista de extras que deben conservarse siempre:
 
-- **Paginación del menú de opciones:** Si hay más opciones y no caben todas en pantalla, se usará **R** para ir a la siguiente página y **L** para ir a la anterior.
+- **Paginación del menú de opciones:** Si hay más opciones y no caben todas en pantalla, se usará **R** para ir a la siguiente página y **L** para ir a la anterior. La última línea tiene los botones **PREVIOUS**, **NEXT** y **CONTINUE**, que guarda y sale (sustituye a CANCEL).
 - **Fast forward en el menú de opciones:** Poder elegir el fast forward entre **x1 (desactivado), x2, x4, x10 y x20** (por defecto x20; `FAST_FORWARD_SPEEDS` en `input/fastForwardToggle.ts`). El fast forward se activará manteniendo pulsada la tecla **Mayús izquierda**, y el botón **Bloq Mayús** funcionará como activador/desactivador (toggle) del fast forward sin necesidad de mantenerlo pulsado.
+- **Submenú BATTLE RULES en el menú de opciones:** las reglas de combate de cada generación (GAME, de GEN 1 a GEN 9 y CHAMP.), todas a la vez o una a una.
+- **AUDIO en el menú de opciones:** silencia todo el juego sin tocar MÚSICA ni EFECTOS.
 - **Submenú Keyboard en el menú de opciones:** Habrá una opción **Keyboard** que, al entrar, abrirá un submenú para cambiar todas las teclas del juego.
 - **Exportar e importar save en el menú de opciones:** Habrá dos opciones para importar o exportar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).
 - **Intro de créditos propia:** PRET x RHH x JUAKYLC, POKEEMERALD EXPANSION JS y un Metagross variocolor, antes de la película de Esmeralda.
 - **Botón FF en el mando táctil:** en móvil, un botón FF arriba en el centro activa/desactiva el avance rápido (igual que Bloq Mayús).
-- Sus tests están en `packages/pokeengine/test/optionsExtras.test.ts` y deben pasar siempre.
+- **Varias ranuras de guardado** (tres); el original tiene una.
+- **La hora es siempre la del dispositivo:** no se puede poner a mano.
+- **Sin MODO BOTONES** (ver «Excepciones»).
+- Sus tests están en `apps/web/test/ownExtras.test.ts` y `packages/pokeengine/test/optionsExtras.test.ts` y deben pasar siempre.
 
 ## Excepciones: lo que no se migra
 

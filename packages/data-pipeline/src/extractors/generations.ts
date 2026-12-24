@@ -1,3 +1,4 @@
+import { breathe } from '../lib/breathe';
 import { join } from 'node:path';
 import { BATTLE_RULES, CHAMPIONS, type BattleRule, type DataPatch, type GenerationChange, type GenerationData } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -45,9 +46,11 @@ export const changesByGeneration = <T>(rule: BattleRule, read: (generation: numb
 };
 
 /** Lo que cambia cada regla en una lista de movimientos o habilidades. */
-const listChanges = <T extends Entry>(source: Source, file: string, base: readonly T[], read: (source: Source) => readonly T[]): GenerationChange<Record<string, DataPatch<T>>>[] =>
-  rulesIn(source, file).flatMap((rule) =>
-    changesByGeneration(rule, (generation) => {
+const listChanges = async <T extends Entry>(source: Source, file: string, base: readonly T[], read: (source: Source) => readonly T[]): Promise<GenerationChange<Record<string, DataPatch<T>>>[]> => {
+  const out: GenerationChange<Record<string, DataPatch<T>>>[] = [];
+  for (const rule of rulesIn(source, file)) {
+    await breathe();
+    out.push(...changesByGeneration(rule, (generation) => {
       const next = new Map(read(source.with({ [ruleDefine(rule)]: generationName(generation) })).map((e) => [e.id, e]));
       const changes = base.flatMap((e) => {
         const other = next.get(e.id);
@@ -56,6 +59,9 @@ const listChanges = <T extends Entry>(source: Source, file: string, base: readon
       });
       return changes.length > 0 ? Object.fromEntries(changes) : null;
     }));
+  }
+  return out;
+};
 
 /**
  * Los datos de las reglas de otras generaciones -> battle_generations.json: lee otra vez los movimientos, las habilidades y la tabla
@@ -68,8 +74,8 @@ export const generationsExtractor: Extractor = {
     const species = exportedSpeciesOf(ctx);
     const chart = JSON.stringify(readTypeChart(source));
     const data: GenerationData = {
-      moves: listChanges(source, SOURCE_PATHS.movesInfo, readMoves(source, species), (s) => readMoves(s, species)),
-      abilities: listChanges(source, 'src/data/abilities.h', readAbilities(source, state.requiredAbilities), (s) => readAbilities(s, state.requiredAbilities)),
+      moves: await listChanges(source, SOURCE_PATHS.movesInfo, readMoves(source, species), (s) => readMoves(s, species)),
+      abilities: await listChanges(source, 'src/data/abilities.h', readAbilities(source, state.requiredAbilities), (s) => readAbilities(s, state.requiredAbilities)),
       typeChart: changesByGeneration('updatedTypeMatchups', (generation) => {
         const next = readTypeChart(source.with({ [ruleDefine('updatedTypeMatchups')]: generationName(generation) }));
         return JSON.stringify(next) === chart ? null : next;

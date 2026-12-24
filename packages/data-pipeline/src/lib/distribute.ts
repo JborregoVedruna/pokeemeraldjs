@@ -49,6 +49,8 @@ export const distribute = ({ from, engine, game, reference, complete, own }: Dis
   const keep = { engine: new Set<string>(), game: new Set<string>() };
   let written = 0;
   for (const path of filesIn(from)) {
+    // Lo hecho a mano no se pisa, aunque algún extractor sacara un fichero con ese nombre.
+    if (own(path)) continue;
     const source = join(from, path);
     const toEngine = reference && !isGameOwned(path);
     if (!toEngine) {

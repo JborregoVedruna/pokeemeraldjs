@@ -122,8 +122,8 @@ No intentes generar todo el código a la vez. Trabajaremos de forma iterativa. A
 
 ---
 
-### 8. EXTRAS PROPIOS DEL JUEGO (PROHIBIDO BORRAR)
-**Regla obligatoria e inamovible:** Todas las funcionalidades y mejoras extra añadidas por el usuario en el juego que no formen parte de `pokeemerald-expansion` **no se borrarán nunca** y deberán estar presentes y funcionando siempre (incluso en futuras fases o refactors).
+### 8. EXTRAS PROPIOS DEL JUEGO (PROHIBIDO BORRAR O SOBRESCRIBIR)
+**Regla obligatoria e inamovible:** Todas las funcionalidades y mejoras extra añadidas por el usuario en el juego que no formen parte de `pokeemerald-expansion` **no se borrarán ni se sobrescribirán nunca** y deberán estar presentes y funcionando siempre: en futuras fases o refactors, al regenerar los datos con el pipeline, al ponerse al día con expansion y **en todos los juegos del motor** (también Rojo Fuego; la intro de créditos es de Esmeralda). Solo se cambian si el usuario lo pide.
 
 Lista de extras propios que deben mantenerse siempre:
 - **Paginación en el menú de opciones:** Si hay más opciones y no caben todas en pantalla, se usará **R** para ir a la página siguiente y **L** para ir a la página anterior. La última línea de cada página tiene además los botones **PREVIOUS** y **NEXT** (izquierda/derecha para elegir, A para pulsar) y, a la derecha, **CONTINUE**, que guarda y sale (sustituye a CANCEL).
@@ -134,7 +134,10 @@ Lista de extras propios que deben mantenerse siempre:
 - **AUDIO en el menú de opciones:** una opción AUDIO (ON / OFF, por defecto ON) que silencia todo el juego (música, efectos y gritos) sin tocar las opciones de MÚSICA y EFECTOS (`channelVolumes` en `menus/audioOption.ts`). Al probar en el navegador algo que no sea de audio, se pone en OFF (en desarrollo, `window.pokejsOptions`).
 - **Intro de créditos propia:** la escena corta de antes de la película de Esmeralda (la de RHH, `pokeemerald/src/ExpansionIntro.ts`) dice **PRET x RHH x JUAKYLC** y debajo **POKEEMERALD EXPANSION JS** (`pokeemerald/public/assets/pokejs/intro_credits.png`, dibujo propio: el pipeline no lo genera ni lo toca), y en lugar de Porygon y el huevo sale un **Metagross variocolor** con su animación de frente, su grito y sus destellos.
 - **Botón FF en el mando táctil:** en móvil, un botón FF arriba en el centro activa/desactiva el avance rápido (igual que Bloq Mayús).
-- Sus tests están en `packages/pokeengine/test/optionsExtras.test.ts` y deben pasar siempre.
+- **Varias ranuras de guardado:** tres (`SAVE_SLOTS` en `menus/settings.ts`), que se eligen al guardar, al exportar y al importar; el original tiene una sola.
+- **La hora es siempre la del dispositivo** (ver la sección 3): no se puede poner a mano ni se guarda ningún desfase.
+- **Sin MODO BOTONES** en OPCIONES (ver la sección 9): no se vuelve a poner.
+- Los vigilan `apps/web/test/ownExtras.test.ts` (que estén todos, y que nadie haya tocado el dibujo de la intro) y `packages/pokeengine/test/optionsExtras.test.ts` (cómo funcionan). Deben pasar siempre y no se quitan ni se rebajan para que pase otra cosa.
 
 ### 9. EXCEPCIONES: LO QUE NO SE MIGRA
 Cosas del original que **no se van a migrar** a propósito (no son tareas pendientes de ninguna fase). Si un script o menú del original las necesita, se omiten sin más:

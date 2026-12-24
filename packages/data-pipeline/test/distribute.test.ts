@@ -51,6 +51,14 @@ describe('reparto entre el motor y el juego', () => {
     expect(existsSync(at('game/assets/pokejs/intro.png'))).toBe(true);
   });
 
+  it('los dibujos propios no se pisan aunque salga uno con el mismo nombre', () => {
+    put('out/assets/pokejs/intro.png', 'del extractor');
+    put('game/assets/pokejs/intro.png', 'propio');
+    expect(run(true)).toEqual({ written: 0, removed: 0, warnings: [] });
+    expect(readFileSync(at('game/assets/pokejs/intro.png'), 'utf8')).toBe('propio');
+    expect(existsSync(at('engine/assets/pokejs/intro.png'))).toBe(false);
+  });
+
   it('sabe qué es de cada juego', () => {
     expect(['data/maps/A.json', 'assets/tilesets/a.png', 'data/scripts.json', 'data/intro.json'].every(isGameOwned)).toBe(true);
     expect(['data/species.json', 'assets/pokemon/a.png', 'assets/characters/a.png', 'data/items.json'].some(isGameOwned)).toBe(false);
