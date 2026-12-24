@@ -1,3 +1,4 @@
+import { feature } from '../config/Features';
 import type { DemoBattleConfig } from '../config/GameConfig';
 import { isPokeNewsActive } from '../tv/TvNews';
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
@@ -14,7 +15,7 @@ import { directionTo } from '../world/Follower';
 import { parseMovementStep, type MovementStep } from './Movement';
 import type { ScriptArg, ScriptCommand, ScriptData } from './ScriptData';
 import { formatScriptText } from './ScriptText';
-import { text as gameText } from '../../shared/Texts';
+import { text as gameText, rawText } from '../../shared/Texts';
 import { ItemId } from '../items/Item';
 import { MAX_STACK } from '../items/Inventory';
 import { pyramidBagFull } from '../frontier/Pyramid';
@@ -62,8 +63,12 @@ export type ScriptEffect =
   | { readonly kind: 'daycare'; readonly action: SpecialAction; readonly resultVar: string | null }
   /** Una llamada del POKéNAV (pokenavcall). */
   | { readonly kind: 'match_call'; readonly pages: readonly string[] }
+  /** setspeaker: el nombre que sale encima de lo que se diga (null: ninguno). */
+  | { readonly kind: 'speaker'; readonly name: string | null }
   | {
       readonly kind: 'message';
+      /** Quién lo dice, si el texto empieza por {SPEAKER …}. */
+      readonly speaker?: string | null;
       readonly pages: readonly string[];
       readonly style: MessageStyle;
       readonly ask: 'none' | 'yesno';
@@ -542,6 +547,8 @@ export class ScriptEngine {
     const facing = run.facing ?? env.player.facing;
     let scriptedWild: { species: string; level: number; item: string | null; fateful?: true } | null = run.scriptedWild ?? null;
     let lastTrainer = run.trainer;
+    /** {SPEAKER …} al principio de un texto: quién lo dice. */
+    let speaks: string | null | undefined;
     const finish = (effect: ScriptEffect | null, done = false): ScriptStep => ({
       run: {
         stack, temps, strVars, triggeredBy: run.triggeredBy, done, facing,
@@ -551,7 +558,7 @@ export class ScriptEngine {
         ...(lastTrainer ? { trainer: lastTrainer } : {}),
       },
       player,
-      effect,
+      effect: effect?.kind === 'message' && speaks !== undefined ? { ...effect, speaker: speaks } : effect,
     });
 
     const value = (arg: ScriptArg | undefined): number => {
@@ -600,7 +607,15 @@ export class ScriptEngine {
       const entry = typeof label === 'string' ? this.data.labels[label] : undefined;
       // gStringVar4 (msgbox gStringVar4): el texto preparado por un special (la presentación del rival del Frente).
       const raw = entry?.kind === 'text' ? entry.text : label === 'gStringVar4' ? strVars[3] ?? '' : String(label ?? '');
+      const tag = /^\{SPEAKER (\w+)\}/.exec(raw)?.[1];
+      if (tag) speaks = speakerName(`SP_${tag}`);
       return pages(raw);
+    };
+    /** SetSpeaker: un nombre de la lista del juego (SP_NAME_*) o un texto suelto. */
+    const speakerName = (arg: ScriptArg | undefined): string | null => {
+      if (arg === undefined || arg === 0 || arg === 'NULL' || arg === 'SP_NAME_NONE') return null;
+      const key = `speaker.${String(arg).replace(/^SP_NAME_/, '').toLowerCase()}`;
+      return pages(rawText(key) ?? (this.data.labels[String(arg)]?.kind === 'text' ? (this.data.labels[String(arg)] as { text: string }).text : String(arg)))[0] ?? null;
     };
     const jump = (label: ScriptArg | undefined, call: boolean): void => {
       if (typeof label !== 'string' || !this.has(label)) return;
@@ -1210,7 +1225,7 @@ export class ScriptEngine {
           if (action === 'party.double_battle_state') {
             const party = player.data.party;
             const usable = party.filter((m) => !m.isEgg && m.currentHp > 0).length;
-            temps['VAR_RESULT'] = party.length === 1 ? 1 : usable > 1 ? 0 : 2;
+            temps['VAR_RESULT'] = feature(this.config, 'overworld.doublesWithOneMon') ? 0 : party.length === 1 ? 1 : usable > 1 ? 0 : 2;
             continue;
           }
           // HasAtLeastOneBerry: alguna baya en la mochila.
@@ -1913,6 +1928,8 @@ export class ScriptEngine {
         case 'register_matchcall':
           if (typeof a0 === 'string') player = player.setFlag(matchCallFlag(a0));
           continue;
+        case 'setspeaker':
+          return finish({ kind: 'speaker', name: speakerName(a0) });
         case 'callnative':
         case 'vsseeker_rematchid':
         // Las posiciones de los objetos ya se guardan al moverlos; la prioridad de dibujo no afecta.

@@ -1,3 +1,4 @@
+import type { MessageOptions } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -340,7 +341,7 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.showMatchCall(pages);
   }
 
-  showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
+  showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean> {
     const evolution = this.evolution();
     if (evolution) return evolution.say(pages, options.ask === 'yesno', options.waitForButton === true);
     return this.overworld()?.showMessage(pages, options) ?? Promise.resolve(true);

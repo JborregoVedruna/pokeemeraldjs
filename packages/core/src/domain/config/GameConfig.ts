@@ -191,6 +191,8 @@ export interface FieldConfig {
   readonly ballMachines?: Readonly<Record<string, BallMachine>>;
   /** FLAG_HIDE_MAP_NAME_POPUP: con ella puesta, al entrar en un mapa no sale el cartel de su nombre. */
   readonly hideMapNameFlag?: string;
+  /** Zonas en las que el cartel del nombre no se repite al pasar de un mapa a otro. */
+  readonly quietSections?: readonly string[];
   /** FLAG_DONT_TRANSITION_MUSIC: con ella puesta, al entrar en un mapa no cambia la música. */
   readonly dontTransitionMusicFlag?: string;
   /**
@@ -746,6 +748,8 @@ export interface GameConfig {
       readonly hintTexts: readonly (readonly (readonly string[])[])[];
       readonly hintTypes: readonly number[];
       readonly encounterMusic: Readonly<Record<string, string>>;
+      /** El tema de cada ronda, si los salvajes salen al azar (`pyramid.randomEncounters`). */
+      readonly wildRequirements?: readonly import('../frontier/PyramidRandom').PyramidRequirement[];
       readonly wildMons: { readonly lvl50: readonly (readonly PyramidWildMon[])[]; readonly open: readonly (readonly PyramidWildMon[])[] };
       readonly exitMetatile: number;
       readonly floorMetatile: number;

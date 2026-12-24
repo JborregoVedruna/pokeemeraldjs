@@ -33,6 +33,15 @@ const DEFAULTS: GameOptions = { textSpeed: 1, audio: DEFAULT_AUDIO, music: true,
 /** Fotogramas por letra de cada velocidad (lenta 8, media 4, rápida 1, como en el original). */
 export const FRAMES_PER_CHAR = [8, 4, 1] as const;
 
+/** Lo que cambia el juego en los textos (config/text.h): de golpe, y cuántos fotogramas esperan antes de pasar solos. */
+let textRules: { readonly instant: () => boolean; readonly autoScrollFrames: number | null } = { instant: () => false, autoScrollFrames: null };
+export const setTextRules = (rules: typeof textRules): void => {
+  textRules = rules;
+};
+/** Fotogramas por letra con la velocidad elegida (0: el texto entero de golpe). */
+export const framesPerChar = (): number => (textRules.instant() ? 0 : FRAMES_PER_CHAR[current.textSpeed] ?? 1);
+export const autoScrollFrames = (): number | null => textRules.autoScrollFrames;
+
 let current: GameOptions = { ...DEFAULTS };
 const listeners = new Set<(o: GameOptions) => void>();
 

@@ -5527,6 +5527,9 @@
       }
     },
     "hideMapNameFlag": "FLAG_HIDE_MAP_NAME_POPUP",
+    "quietSections": [
+      "MAPSEC_BATTLE_FRONTIER"
+    ],
     "dontTransitionMusicFlag": "FLAG_DONT_TRANSITION_MUSIC",
     "ballMachines": {
       "FLDEFF_POKECENTER_HEAL": {
@@ -13739,6 +13742,155 @@
       }
     },
     "pyramid": {
+      "wildRequirements": [
+        {
+          "moves": [
+            "body_slam",
+            "stun_spore",
+            "thunder_wave",
+            "lick",
+            "glare",
+            "zap_cannon",
+            "spark",
+            "dragon_breath",
+            "force_palm",
+            "discharge",
+            "nuzzle",
+            "splishy_splash",
+            "buzzy_buzz",
+            "combat_torque"
+          ],
+          "abilities": [
+            "static"
+          ]
+        },
+        {
+          "moves": [
+            "poison_sting",
+            "smog",
+            "sludge",
+            "sludge_bomb",
+            "poison_jab",
+            "gunk_shot",
+            "noxious_torque",
+            "poison_powder",
+            "toxic",
+            "poison_gas",
+            "poison_fang",
+            "baneful_bunker",
+            "toxic_thread"
+          ]
+        },
+        {
+          "moves": [
+            "will_o_wisp",
+            "lava_plume",
+            "scald",
+            "inferno",
+            "searing_shot",
+            "blue_flare",
+            "steam_eruption",
+            "sizzly_slide",
+            "burning_jealousy",
+            "scorching_sands",
+            "sandsear_storm",
+            "blazing_torque"
+          ],
+          "abilities": [
+            "flame_body"
+          ]
+        },
+        {
+          "moves": [
+            "grudge",
+            "spite",
+            "eerie_spell"
+          ],
+          "abilities": [
+            "pressure"
+          ]
+        },
+        {
+          "abilities": [
+            "levitate"
+          ]
+        },
+        {
+          "abilities": [
+            "shadow_tag",
+            "arena_trap"
+          ]
+        },
+        {
+          "type": "ice"
+        },
+        {
+          "moves": [
+            "self_destruct",
+            "explosion",
+            "misty_explosion"
+          ]
+        },
+        {
+          "type": "psychic"
+        },
+        {
+          "type": "rock"
+        },
+        {
+          "type": "fighting"
+        },
+        {
+          "moves": [
+            "rain_dance",
+            "sandstorm",
+            "hail",
+            "sunny_day"
+          ],
+          "abilities": [
+            "sand_spit",
+            "drizzle",
+            "snow_warning",
+            "drought",
+            "sand_stream"
+          ]
+        },
+        {
+          "type": "bug"
+        },
+        {
+          "type": "dark"
+        },
+        {
+          "type": "water"
+        },
+        {
+          "type": "ghost"
+        },
+        {
+          "type": "steel"
+        },
+        {
+          "type": "dragon"
+        },
+        {
+          "evolutionItems": [
+            "fire_stone",
+            "water_stone",
+            "thunder_stone"
+          ]
+        },
+        {
+          "type": "normal",
+          "moves": [
+            "hyper_beam",
+            "giga_impact",
+            "thrash",
+            "body_slam",
+            "double_edge"
+          ]
+        }
+      ],
       "functions": {
         "init": 0,
         "getData": 1,

@@ -6,7 +6,7 @@ import { GbaWindow } from '../gba/GbaWindow';
 import { chooseBlenderBerry } from './BagScreen';
 import { runYesNo } from './GbaMenu';
 import { BLACK, ScreenFade, everyFrame, wait, waitOrPress } from './screenFx';
-import { FRAMES_PER_CHAR, getOptions } from './settings';
+import { framesPerChar } from './settings';
 import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
 
 const DIR = 'berry_blender';
@@ -114,7 +114,7 @@ const playOnce = async (ctx: MenuContext, controller: BerryBlenderController, de
     msgText.setVisible(true);
     for (let i = 0; i < pages.length; i++) {
       const shown = wrapText('normal', pages[i] ?? '', WIN_MSG.width * 8);
-      const perChar = FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1;
+      const perChar = framesPerChar();
       let n = 0;
       msgText.setText('');
       while (n < shown.length) {

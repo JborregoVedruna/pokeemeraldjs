@@ -21,6 +21,8 @@ export interface StepInput {
   readonly hop?: boolean;
   /** Despacio (PlayerWalkSlow): el paso dura el doble. */
   readonly creep?: boolean;
+  /** En los escalones de roca se va más despacio (ObjectMovingOnRockStairs). */
+  readonly slowStairs?: boolean;
   /** Movimiento forzado (rodar cuesta abajo): se avanza sin girarse. */
   readonly slide?: boolean;
   /** Movimiento forzado por la casilla (corriente, hielo…): su duración en fotogramas y si se anima el paso. */

@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { FRAMES_PER_CHAR, getOptions } from '../menus/settings';
+import { framesPerChar } from '../menus/settings';
 import { measureText, wrapText } from './GbaFonts';
 import type { GbaText } from './GbaText';
 
@@ -33,8 +33,8 @@ export class PagedText {
   }
 
   /** `perLetter`: fotogramas por letra (por defecto, los de la opción VELOCIDAD DEL TEXTO). */
-  async type(full: string, from = 0, perLetter: number = FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1): Promise<void> {
-    this.hurry = false;
+  async type(full: string, from = 0, perLetter: number = framesPerChar()): Promise<void> {
+    this.hurry = perLetter === 0;
     this.arrow.setVisible(false);
     for (let n = from + 1; n <= full.length; n++) {
       this.text.setText(full.slice(0, this.hurry ? full.length : n));

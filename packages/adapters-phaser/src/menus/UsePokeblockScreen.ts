@@ -7,7 +7,7 @@ import { runYesNo } from './GbaMenu';
 import { drawGraph, loadConditionIcons } from './conditionGraph';
 import { conditionGraphPoints, graphStep } from './conditionLogic';
 import { BLACK, ScreenFade, everyFrame, wait, waitOrPress } from './screenFx';
-import { FRAMES_PER_CHAR, getOptions } from './settings';
+import { framesPerChar } from './settings';
 import { MENU_DEPTH, destroyAll, monName, textureKey, type MenuContext } from './ui';
 
 const DIR = 'pokeblock';
@@ -228,7 +228,7 @@ const feedingScene = async (ctx: MenuContext, mon: PokemonData, blockName: strin
     const line = wrapText('normal', textPages(key, { STR_VAR_1: monName(ctx.catalog, mon), STR_VAR_2: blockName }).join('\n'), 28 * 8);
     const t = new GbaText(scene, 8, 15 * 8 + 1, '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 4);
     objects.push(t);
-    const perChar = FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1;
+    const perChar = framesPerChar();
     let n = 0;
     while (n < line.length) {
       if (await waitOrPress(ctx, perChar, ['a', 'b'])) n = line.length;

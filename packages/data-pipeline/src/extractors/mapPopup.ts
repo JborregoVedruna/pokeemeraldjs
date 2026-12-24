@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { loadPalette, type RgbaImage } from '../lib/gbaGraphics';
+import { loadPalette, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
 import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
 import { rgbInt } from '../lib/tiles';
 
@@ -66,12 +66,25 @@ export const mapPopupExtractor: Extractor = {
       outputs.push(out);
       text['underwater_bubbles'] = { fg: rgbInt(pal[2] ?? [0, 0, 0]), shadow: rgbInt(pal[3] ?? [0, 0, 0]) };
     }
+    // Las franjas de Blanco y Negro (OW_POPUP_GENERATION GEN_5), en sus dos colores.
+    const bw: Record<string, { fg: number; shadow: number }> = {};
+    for (const color of ['black', 'white']) {
+      if (!existsSync(file(`bw/${color}.pal`))) continue;
+      const pal = loadPalette(file(`bw/${color}.pal`));
+      for (const n of ['primary', 'secondary']) {
+        const img = spriteRgba(file(`bw/bw_${n}.png`), pal);
+        const out = join(ctx.assetsDir, 'map_popup', `bw_${n}_${color}.png`);
+        writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+        outputs.push(out);
+      }
+      bw[color] = { fg: rgbInt(pal[2] ?? [0, 0, 0]), shadow: rgbInt(pal[3] ?? [0, 0, 0]) };
+    }
     const source = readFileSync(join(root, 'src/map_name_popup.c'), 'utf8');
     const table = /sMapSectionToThemeId\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(source)?.[1] ?? '';
     const sections: Record<string, string> = {};
     for (const m of table.matchAll(/\[(MAPSEC_\w+)\]\s*=\s*MAPPOPUP_THEME_(\w+)/g)) sections[m[1] ?? ''] = (m[2] ?? 'WOOD').toLowerCase();
     const json = join(ctx.dataDir, 'map_popup.json');
-    writeJson(json, { default: 'wood', sections, text });
+    writeJson(json, { default: 'wood', sections, text, bw });
     outputs.push(json);
     return { name: 'mapPopup', outputs, count: outputs.length, warnings: [] };
   },

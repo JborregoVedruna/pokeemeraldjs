@@ -1,5 +1,5 @@
 import { QUIET_WEATHER } from '../constants';
-import { text as tr } from '@pokejs/core';
+import { text as tr, feature } from '@pokejs/core';
 import { runGbaMenu } from './GbaMenu';
 import { runBag } from './BagScreen';
 import { runOptions } from './OptionsScreen';
@@ -41,7 +41,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
       entries.push('bag');
       if (!safari && has(config.flags.pokenav)) entries.push('pokenav');
       entries.push('player');
-      if (!safari) entries.push('save');
+      if (!safari || feature(config, 'overworld.safariSaving')) entries.push('save');
       entries.push('options', 'exit');
     }
     const labels = entries.map((e) =>

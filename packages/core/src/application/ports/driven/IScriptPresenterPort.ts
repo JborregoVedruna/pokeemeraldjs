@@ -393,6 +393,13 @@ export interface StarterOption {
   readonly category: string;
 }
 
+export interface MessageOptions {
+  readonly ask: 'none' | 'yesno';
+  readonly waitForButton?: boolean;
+  /** Quién habla: su nombre sale en un recuadro encima del cuadro (field_name_box.c). */
+  readonly speaker?: string;
+}
+
 export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
@@ -400,7 +407,7 @@ export interface IScriptPresenterPort {
   showBardSong?(song: BardPerformance): Promise<void>;
   /** Una llamada del POKéNAV con su ventana (match_call.c); sin él, sale en el cuadro de diálogo. */
   showMatchCall?(pages: readonly string[]): Promise<void>;
-  showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean>;
+  showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean>;
   /** waitbuttonpress: espera A o B con el mensaje que haya a la vista. */
   waitForButton?(): Promise<void>;
   closeMessage(): Promise<void>;

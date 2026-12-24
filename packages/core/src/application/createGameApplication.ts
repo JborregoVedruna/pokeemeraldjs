@@ -1,6 +1,7 @@
+import { PlayClock } from './world/PlayClock';
 import type { DexNavService } from './dexnav/DexNavService';
 import { isOnBike } from '../domain/player/PlayerState';
-import { featureOn } from '../domain/config/Features';
+import { featureOn, feature } from '../domain/config/Features';
 import { SpinTracker } from '../domain/world/SpinTracker';
 import { sortStacks } from '../domain/items/BagSort';
 import { DemoBattleUseCase } from './use-cases/DemoBattleUseCase';
@@ -83,6 +84,8 @@ export interface GameQueries {
   pyramidBag(): { readonly stacks: readonly { readonly itemId: string; readonly quantity: number }[]; readonly inside: boolean; readonly lvlMode: number };
   /** Configuración del juego (movimientos de campo, nombres…) para la interfaz. */
   gameConfig(): Promise<GameConfig>;
+  /** La hora del mundo (milisegundos), la que mira todo lo que depende de ella. */
+  worldTime(): number;
   /** ¿Se puede usar este objeto con lo que hay delante del jugador? */
   hasItemTarget(item: import('../domain/items/Item').Item): Promise<boolean>;
   /** El movimiento que quiere enseñar el último cambio de forma (null si no hay o ya lo sabe). */
@@ -120,9 +123,11 @@ export interface GameApplication {
 export const createGameApplication = (ports: DrivenPorts, services: DomainServices): GameApplication => {
   const session = new GameSession();
   const bus = new GameCommandBus();
+  /** La hora del mundo: la del dispositivo o, si el juego lo pide, la que ha corrido jugando. */
+  const worldClock = new PlayClock(ports.clock, session, ports.data);
 
   const startWildBattle = new StartWildBattleUseCase(
-    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio, ports.clock,
+    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio, worldClock,
   );
   const startTrainerBattle = new StartTrainerBattleUseCase(
     session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio,
@@ -133,7 +138,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     async (encounter, options) => (await startWildBattle.execute(encounter, options)).ok,
     ports.audio,
     async (trainer, second, partner) => (await startTrainerBattle.execute(trainer, second ?? null, partner ?? null)).ok,
-    ports.clock,
+    worldClock,
   );
   startWildBattle.secondWild = async (first) => {
     const map = session.effectiveMap();
@@ -145,7 +150,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   };
   const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer);
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
-  const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, ports.clock);
+  const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, worldClock);
   scripts.evolution = evolution;
   evolution.onSceneClosed = () => scripts.playMapMusic();
   const demoBattle = new DemoBattleUseCase(session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.renderer, ports.audio);
@@ -168,7 +173,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   );
   battleTurn.roamers = roamers;
   battleTurn.afterWildBattle = () => scripts.afterWildBattle();
-  const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution, ports.clock);
+  const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution, worldClock);
   const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events);
   const newGame = new NewGameUseCase(session, ports.data, services.pokemonFactory, ports.random, ports.events, ports.renderer, ports.clock, scripts);
   const reorderParty = new ReorderPartyUseCase(session, ports.events);
@@ -193,6 +198,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const facingBefore = session.requirePlayer().facing;
     const mapBefore = session.requirePlayer().mapId;
     // Con A pulsado y una búsqueda del DexNav en marcha, se anda despacio.
+    const slowStairs = feature(await scripts.gameConfig(), 'overworld.slowStairs') && !scripts.followerVisible;
     const creeps = c.creep === true && !c.running && scripts.dexNav.searching && !isOnBike(session.requirePlayer().data.movementMode);
     // Chocar con un salvaje a la vista (mirando ya hacia él) empieza el combate.
     if (session.requirePlayer().facing === c.direction || c.running) {
@@ -203,7 +209,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
         return ok(undefined);
       }
     }
-    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(creeps ? { creep: true } : {}), ...(c.forced ? { forced: c.forced } : {}) });
+    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(slowStairs ? { slowStairs: true } : {}), ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(creeps ? { creep: true } : {}), ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
     const turned = session.requirePlayer();
     if (turned.mapId === mapBefore && turned.position.equals(before) && turned.facing !== facingBefore && turned.data.movementMode === 'walk') spin.turn(turned.facing, ports.clock.now());
@@ -533,6 +539,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     strings: () => ports.data.getStrings?.().catch(() => ({})) ?? Promise.resolve({}),
     namingScreen: () => ports.data.getNamingScreen?.().catch(() => null) ?? Promise.resolve(null),
     gameConfig: () => scripts.gameConfig(),
+    worldTime: () => worldClock.now(),
     hasItemTarget: async (item) => (await scripts.itemTarget(item)) !== null,
     pyramidBag: () => scripts.pyramid.view(),
     pendingFormMove: async () => {

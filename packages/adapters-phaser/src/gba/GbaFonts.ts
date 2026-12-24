@@ -10,6 +10,8 @@ export interface GbaUiData {
   readonly fonts: Readonly<Record<string, { readonly height: number; readonly widths: readonly number[] }>>;
   readonly frames: readonly number[];
   readonly stdPalette: readonly number[];
+  /** La letra y la sombra del recuadro del nombre (name_box). */
+  readonly nameBox?: { readonly fg: number; readonly shadow: number };
   /** Iconos de botones de los textos ({A_BUTTON}, {DPAD_NONE}…): su recuadro en ui/keypad_icons.png. */
   readonly keypadIcons?: Readonly<Record<string, KeypadIcon>>;
 }
@@ -58,6 +60,7 @@ export const preloadGbaUi = (load: Phaser.Loader.LoaderPlugin): void => {
   for (const id of FONT_IDS) for (const layer of ['fg', 'shadow']) load.image(`gba:font:${id}:${layer}:img`, `ui/fonts/${id}_${layer}.png`);
   for (let n = 1; n <= 20; n++) load.image(`gba:frame:${n}`, `ui/frame_${n}.png`);
   load.image('gba:message_box', 'ui/message_box.png');
+  load.image('gba:name_box', 'ui/name_box.png');
   load.image('gba:down_arrow', 'ui/down_arrow.png');
   load.image(KEYPAD_TEXTURE, 'ui/keypad_icons.png');
   load.spritesheet('gba:scroll_indicator', 'ui/scroll_indicator.png', { frameWidth: 16, frameHeight: 16 });
@@ -214,3 +217,6 @@ export const keypadIconOf = (ch: string): { readonly name: string; readonly icon
   const icon = name ? ui?.keypadIcons?.[name] : undefined;
   return name && icon ? { name, icon } : null;
 };
+
+/** Los colores del nombre del que habla. */
+export const nameBoxColors = (): { readonly fg: number; readonly shadow: number } => ui?.nameBox ?? { fg: 0xffffff, shadow: 0x626262 };

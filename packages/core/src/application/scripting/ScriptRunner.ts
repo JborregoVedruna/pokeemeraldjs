@@ -139,6 +139,10 @@ const CHANGE_FADE_MS = FADE_STEP_MS * 8;
  * Ejecuta scripts de eventos: conecta el ScriptEngine (puro) con la sesión,
  * el presentador (Phaser) y el resto de casos de uso (combates, warps…).
  */
+/** LOTTERY_CORNER_SALT y MIRAGE_ISLAND_SALT. */
+const LOTTERY_SALT = 0x03007173;
+const MIRAGE_SALT = 0x0300714c;
+
 export class ScriptRunner {
   private engine: ScriptEngine | null = null;
   private data: ScriptData | null = null;
@@ -1656,15 +1660,26 @@ export class ScriptRunner {
     if (prefix) player = player.with({ flags: player.data.flags.filter((f) => !f.startsWith(prefix)) });
     if (player.data.trendyPhrases?.length) player = player.with({ trendyPhrases: updateTrendyPhrasesPerDay(player.data.trendyPhrases, days, this.random) });
     player = player.with({ party: formDaysPassed(pokerusDaysPassed(player.data.party, days), days, (id) => species.get(SpeciesId(id))), lastDailyUpdate: today });
+    // Con la semilla del día, la lotería y la isla salen de ella (una mezcla de la semilla y una sal).
+    const seed = feature(config, 'overworld.dailySeed') ? this.random.nextInt(0x1_0000_0000) : null;
+    const fromSeed = (salt: number): number => {
+      let x = ((seed ?? 0) ^ salt) >>> 0;
+      for (let i = 0; i < 3; i++) x = (Math.imul(x ^ (x >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0;
+      return x;
+    };
     // SetRandomLotteryNumber: un número de lotería nuevo cada día (VAR_LOTTERY_RND_L / _H).
-    if (config.lottery) {
+    if (config.lottery && seed !== null) {
+      const number = fromSeed(LOTTERY_SALT);
+      player = player.setVar(config.lottery.lowVar, number & 0xffff).setVar(config.lottery.highVar, number >>> 16);
+    } else if (config.lottery) {
       player = player.setVar(config.lottery.lowVar, this.random.nextInt(65_536)).setVar(config.lottery.highVar, this.random.nextInt(65_536));
     }
     // UpdateMirageRnd: el número de la isla Espejismo avanza un paso de ISO_RANDOMIZE2 por día.
     const mirage = config.specials.mirage;
     if (mirage) {
       let rnd = ((player.getVar(mirage.highVar) << 16) | (player.getVar(mirage.lowVar) & 0xffff)) >>> 0;
-      for (let d = 0; d < days; d++) rnd = (Math.imul(1103515245, rnd) + 12345) >>> 0;
+      if (seed !== null) rnd = fromSeed(MIRAGE_SALT);
+      else for (let d = 0; d < days; d++) rnd = (Math.imul(1103515245, rnd) + 12345) >>> 0;
       player = player.setVar(mirage.highVar, rnd >>> 16).setVar(mirage.lowVar, rnd & 0xffff);
     }
     // SetShoalItemFlag y demás flags que se ponen cada día.
@@ -2488,8 +2503,10 @@ export class ScriptRunner {
   async checkTrainerSight(): Promise<boolean> {
     if (this.running || this.session.mode !== 'overworld' || this.session.suspendedScript) return false;
     const player = this.session.requirePlayer();
+    const rules = await this.gameConfig();
+    if (featureOn(rules, 'overworld.noTrainerSightFlag', player)) return false;
     const sightings = this.overworld.findSpottingTrainers(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)));
-    const usable = player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length;
+    const usable = feature(rules, 'overworld.doublesWithOneMon') ? 2 : player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length;
     // Los de combate doble no se acercan si el jugador no tiene dos que puedan luchar: le toca al siguiente.
     let index = 0;
     let data = sightings[0] ? await this.trainerById(sightings[0].trainer.trainerId) : null;
@@ -2515,6 +2532,24 @@ export class ScriptRunner {
     await this.approach(sighting, data);
     if (sighting.trainer.scriptId) await this.run(sighting.trainer.scriptId, sighting.trainer.localId);
     return true;
+  }
+
+  /** De quién es lo que se dice (gSpeakerName): su nombre sale encima del cuadro hasta que se cierra. */
+  private speaker: string | null = null;
+
+  /** El recuadro del nombre, si no lo tapa la flag del juego (PrepareNamebox). */
+  private speakerOption(config: GameConfig, name: string | null): { speaker?: string } {
+    return name && !featureOn(config, 'nameBox.suppressFlag', this.session.requirePlayer()) ? { speaker: name } : {};
+  }
+
+  private async trainerSpeaker(trainer: Trainer): Promise<{ speaker?: string }> {
+    const config = await this.gameConfig();
+    return feature(config, 'nameBox.trainers') ? this.speakerOption(config, trainer.name) : {};
+  }
+
+  /** ¿Va el Pokémon del jugador detrás de él, a la vista? */
+  get followerVisible(): boolean {
+    return this.followers.visible;
   }
 
   /** El entrenador ve al jugador: "!", se acerca hasta quedar a su lado y el jugador se gira hacia él. */
@@ -2736,6 +2771,21 @@ export class ScriptRunner {
     const slot = table.slots[this.pyramid.landSlot()] ?? 0;
     const party = this.session.requirePlayer().data.party;
     const partyLevel = Math.max(0, ...party.filter((m) => !m.isEgg).map((m) => m.level));
+    if (feature(config, 'pyramid.randomEncounters')) {
+      const [all, moves] = await Promise.all([this.repository.getAllSpecies(), this.repository.getAllMoves()]);
+      const r = this.pyramid.randomWildMon(frontier, slot, partyLevel, all.values(), this.random);
+      if (r) {
+        const { species, level, ivs } = r;
+        // Los que sabría a ese nivel, con el del tema en el sitio de uno de ellos.
+        const known = species.levelUpMoves.filter((m) => m.level <= level).map((m) => m.moveId).filter((m, i, list) => list.lastIndexOf(m) === i).slice(-4);
+        if (r.move && !known.includes(r.move as MoveId)) known[known.length < 4 ? known.length : this.random.nextInt(4)] = r.move as MoveId;
+        const mon = this.factory.create({
+          species, level, moves,
+          template: { speciesId: species.id, level, moves: known, ...(r.ability ? { abilityId: r.ability } : {}), ...(ivs !== null ? { ivs: { hp: ivs, attack: ivs, defense: ivs, speed: ivs, spAttack: ivs, spDefense: ivs } } : {}) },
+        }, this.random).toJSON();
+        return { encounter: { method: 'land', slot: { speciesId: species.id, minLevel: level, maxLevel: level }, level } as never, mon };
+      }
+    }
     const w = this.pyramid.wildMon(frontier, slot, partyLevel);
     if (!w) return null;
     const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(w.mon.species)), this.repository.getAllMoves()]);
@@ -3073,7 +3123,7 @@ export class ScriptRunner {
       for (const [sighting, data, battle] of pairs) {
         await this.approach(sighting, data);
         if (battle.intro) {
-          await this.presenter.showMessage(battle.intro, { ask: 'none' });
+          await this.presenter.showMessage(battle.intro, { ask: 'none', ...(await this.trainerSpeaker(data)) });
           await this.presenter.closeMessage();
         }
       }
@@ -3361,11 +3411,16 @@ export class ScriptRunner {
         return { ...same, messageOpen: false };
       case 'message': {
         if (effect.style === 'npc' && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
-        const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(effect.waitForButton === false ? { waitForButton: false } : {}) });
+        if (effect.speaker !== undefined) this.speaker = effect.speaker;
+        const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(effect.waitForButton === false ? { waitForButton: false } : {}), ...this.speakerOption(await this.gameConfig(), this.speaker) });
         const next = effect.ask === 'yesno' ? (await this.engineReady()).answer(run, yes ? 1 : 0) : run;
         return { ...same, run: next, messageOpen: true };
       }
+      case 'speaker':
+        this.speaker = effect.name;
+        return same;
       case 'close_message':
+        this.speaker = null;
         if (messageOpen) await this.presenter.closeMessage();
         return { ...same, messageOpen: false };
       case 'move': {
@@ -3692,7 +3747,7 @@ export class ScriptRunner {
         if (effect.facePlayer && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
         if (effect.intro) {
           if (trainer.encounterMusic) this.audio.playMusic(trainer.encounterMusic);
-          await this.presenter.showMessage(effect.intro, { ask: 'none' });
+          await this.presenter.showMessage(effect.intro, { ask: 'none', ...(await this.trainerSpeaker(trainer)) });
         }
         if (messageOpen || effect.intro) await this.presenter.closeMessage();
         await this.ensureVisible();

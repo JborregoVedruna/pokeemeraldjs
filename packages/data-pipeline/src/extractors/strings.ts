@@ -65,6 +65,8 @@ export const stringsExtractor: Extractor = {
         if (parts.length > 0) strings[label] = parts.join('').replace(/\$$/, '').replace(/\\n/g, '\n').replace(/\\"/g, '"');
       }
     }
+    // Los nombres de los que hablan (gSpeakerNamesTable), como "speaker.mom".
+    for (const m of ctx.source.read('src/data/speaker_names.h').matchAll(/\[SP_NAME_(\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)) strings[`speaker.${(m[1] ?? '').toLowerCase()}`] = m[2] ?? '';
     // Lo que contesta el Pokémon que sigue al jugador (data/text/follower_messages.h), como "follower.sHappyMsg00".
     for (const m of ctx.source.read('src/data/text/follower_messages.h').matchAll(/static const u8 (s\w+Msg\d+)\[\]\s*=\s*_\(((?:"(?:[^"\\]|\\.)*"\s*)+)\)/g)) strings[`follower.${m[1] ?? ''}`] = join_(m[2] ?? '');
     // Opciones del menú del equipo (sCursorOptions: las del Catálogo Rotom y el Cubo Zygarde), como "party_menu.MENU_X".

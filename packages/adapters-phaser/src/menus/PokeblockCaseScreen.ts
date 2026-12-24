@@ -5,7 +5,7 @@ import { GbaWindow } from '../gba/GbaWindow';
 import { ScrollArrow } from '../gba/ScrollArrow';
 import { runGbaMenu, runYesNo } from './GbaMenu';
 import { BLACK, ScreenFade, everyFrame, image, loadImages, wait, waitOrPress } from './screenFx';
-import { FRAMES_PER_CHAR, getOptions } from './settings';
+import { framesPerChar } from './settings';
 import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
 import { runUsePokeblock } from './UsePokeblockScreen';
 
@@ -190,7 +190,7 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
   /** DisplayMessageAndContinueTask: escribe a la velocidad de OPCIONES (A/B acelera). */
   const print = async (value: string): Promise<void> => {
     const shown = wrapText('normal', value, WIN_TOSS_MSG.width * 8);
-    const perChar = FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1;
+    const perChar = framesPerChar();
     let n = 0;
     msgText.setText('');
     while (n < shown.length) {

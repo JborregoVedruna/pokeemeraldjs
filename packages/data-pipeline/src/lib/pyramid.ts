@@ -43,7 +43,20 @@ export const readPyramid = (source: SourceContext, camel: (s: string) => string)
     return Number(new RegExp(String.raw`#define\s+${name}\s+(0x[0-9A-Fa-f]+|\d+)`).exec(labels)?.[1] ?? 0);
   };
   const bag = [...(/static void InitPyramidBagItems\([^)]*\)\s*\{[\s\S]*?\n\}/.exec(pc)?.[0] ?? '').matchAll(/AddPyramidBagItem\(ITEM_(\w+),\s*(\d+)\)/g)].map((m) => [(m[1] ?? '').toLowerCase(), Number(m[2])] as const);
+  // Los requisitos de cada ronda (battle_pyramid_wild_requirements.h, con BATTLE_PYRAMID_RANDOM_ENCOUNTERS).
+  const reqText = source.read('src/data/battle_frontier/battle_pyramid_wild_requirements.h').replace(/\/\/[^\n]*/g, '');
+  const listOf = (name: string | undefined, prefix: string): string[] =>
+    name ? [...(new RegExp(String.raw`${name}\[\]\s*=\s*\{([\s\S]*?)\};`).exec(reqText)?.[1] ?? '').matchAll(new RegExp(`${prefix}_(\\w+)`, 'g'))].map((m) => (m[1] ?? '').toLowerCase()) : [];
+  const wildRequirements = [...reqText.matchAll(/\n    \[(\d+)\] =[^{]*\{([\s\S]*?)\n    \},/g)].map((m) => {
+    const type = /\.type = TYPE_(\w+)/.exec(m[2] ?? '')?.[1]?.toLowerCase();
+    // Las habilidades solo cuentan si la ronda dice cuántas son (nAbilities).
+    const abilities = /\.nAbilities/.test(m[2] ?? '') ? [...(m[2] ?? '').matchAll(/ABILITY_(\w+)/g)].map((a) => (a[1] ?? '').toLowerCase()) : [];
+    const moves = listOf(/\.moves = (\w+)/.exec(m[2] ?? '')?.[1], 'MOVE');
+    const evolutionItems = listOf(/\.evoItems = (\w+)/.exec(m[2] ?? '')?.[1], 'ITEM');
+    return { ...(type && type !== 'mystery' ? { type } : {}), ...(moves.length ? { moves } : {}), ...(abilities.length ? { abilities } : {}), ...(evolutionItems.length ? { evolutionItems } : {}) };
+  });
   return {
+    wildRequirements,
     functions: Object.fromEntries([...h.matchAll(/#define\s+BATTLE_PYRAMID_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
     data: Object.fromEntries([...h.matchAll(/#define\s+PYRAMID_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
     lightSet: def(h, 'PYRAMID_LIGHT_SET_RADIUS'), lightIncr: def(h, 'PYRAMID_LIGHT_INCR_RADIUS', 1),

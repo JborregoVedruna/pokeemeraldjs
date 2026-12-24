@@ -4,7 +4,7 @@ import { pictureOf, playAnimation, type AnimBattler } from '../battle/anims/Anim
 import { measureText, wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BLACK, ScreenFade, everyFrame, wait, waitOrPress } from './screenFx';
-import { FRAMES_PER_CHAR, getOptions } from './settings';
+import { framesPerChar } from './settings';
 import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
 
 const DIR = 'contest';
@@ -263,7 +263,7 @@ export const runContestScreen = async (ctx: MenuContext, controller: ContestCont
   const say = async (pages: readonly string[]): Promise<void> => {
     for (const page of pages) {
       const shown = wrapText('normal', page, MSG_W);
-      const perChar = FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1;
+      const perChar = framesPerChar();
       let n = 0;
       msg.setText('');
       while (n < shown.length) {

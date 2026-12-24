@@ -15,6 +15,9 @@ const MAX_ENCOUNTER_RATE = 2880;
 /** Fotogramas de un paso despacio (InitWalkSlow). */
 const SLOW_STEP = 32;
 
+/** Fotogramas de un paso en los escalones de roca (PlayerWalkSlowStairs, PlayerRunSlow y la bici con PlayerWalkFast). */
+const STAIRS_STEP = { walk: 24, run: 16, bike: 8 } as const;
+
 /** Comportamientos en los que un warp se activa aunque la celda sea sólida (se "entra" en ellos). */
 const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp', 'ash_warp', 'geyser_warp']);
 
@@ -175,7 +178,10 @@ export class GridOverworldEngine implements OverworldEngine {
 
     // 7) Paso normal.
     player = player.moveTo(map.id, target, direction);
-    events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running: running || onBike, ...forced });
+    // Subiendo cuenta el escalón que se deja y bajando el que se pisa.
+    const onStairs = input.slowStairs && !surfing && mode !== 'underwater' && (direction === 'up' ? fromTile : direction === 'down' ? targetTile : null)?.behavior === 'rock_stairs';
+    const slow = onStairs && !input.forced && !input.creep ? { frames: onBike ? STAIRS_STEP.bike : running ? STAIRS_STEP.run : STAIRS_STEP.walk } : {};
+    events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running: running || onBike, ...slow, ...forced });
     // Cuesta de barro (ForcedMovement_MuddySlope): solo se sube con la Bici Carrera a toda velocidad;
     // si no, se resbala hacia abajo hasta salir de ella.
     let at = target;
@@ -194,7 +200,7 @@ export class GridOverworldEngine implements OverworldEngine {
     }
     if (keepFacing) player = player.face(keepFacing);
     const result = this.afterMove(player, map, at, atTile, events, { kind: 'moved' }, random, input.encounters);
-    return { ...result, bikeSpeed: mode === 'mach_bike' && at.equals(target) ? Math.min(2, stepSpeed + 1) : 0 };
+    return { ...result, bikeSpeed: mode === 'mach_bike' && at.equals(target) ? Math.min(onStairs ? 1 : 2, stepSpeed + 1) : 0 };
   }
 
   interact(player: PlayerState, map: WorldMap): DomainEvent | null {

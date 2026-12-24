@@ -128,6 +128,37 @@ export const FEATURES = {
   'berries.growthRate': choice('gen3', ['gen3', 'gen4', 'gen5', 'gen6xy', 'gen6oras', 'gen7']),
   'berries.yieldRate': choice('gen3', ['gen3', 'gen4', 'gen5', 'gen6xy', 'gen6oras', 'gen7']),
   'berries.colors': choice('gen6oras', ['gen6xy', 'gen6oras']),
+  // ---- mapa, reloj y textos
+  'overworld.hideRepeatPopup': onOff(),
+  'overworld.slowStairs': onOff(),
+  /** Los combates dobles valen con un solo Pokémon. */
+  'overworld.doublesWithOneMon': onOff(),
+  /** Con ella, los entrenadores no retan al jugador hasta que les habla. */
+  'overworld.noTrainerSightFlag': flag(),
+  'overworld.safariSaving': onOff(),
+  /** Una sola semilla al día para la lotería y la isla que solo aparece a veces. */
+  'overworld.dailySeed': onOff(),
+  /** El reloj del juego corre solo mientras se juega, con estos segundos por cada uno de verdad. */
+  'clock.playTime': onOff(),
+  'clock.ratio': choice('20', ['1', '20', '60']),
+  'clock.pausedFlag': flag(),
+  /** Los salvajes de la Pirámide, al azar entre los que cumplen el tema de la ronda. */
+  'pyramid.randomEncounters': onOff(),
+  /** El cartel con el nombre del mapa: el de siempre o las dos franjas de Blanco y Negro, con la hora si se quiere. */
+  'mapPopup.style': choice('classic', ['classic', 'bw']),
+  'mapPopup.time': choice('none', ['none', '12h', '24h']),
+  'mapPopup.color': choice('black', ['black', 'white']),
+  'mapPopup.transparent': onOff(),
+  /** El texto sale de golpe (siempre o con una flag) o pasa solo tras unos fotogramas. */
+  'text.instant': onOff(),
+  'text.instantFlag': flag(),
+  'text.autoScroll': onOff(),
+  'text.autoScrollFrames': amount(49),
+  /** El recuadro con el nombre del que habla: solo con setspeaker, o también los entrenadores. */
+  'nameBox.trainers': onOff(),
+  'nameBox.suppressFlag': flag(),
+  'nameBox.dynamicWidth': onOff(true),
+  'nameBox.maxWidth': amount(8),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

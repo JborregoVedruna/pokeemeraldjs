@@ -28,6 +28,8 @@ export interface MovePlayerInput {
   readonly slide?: boolean;
   /** Despacio (PlayerWalkSlow), buscando con el DexNav. */
   readonly creep?: boolean;
+  /** Los escalones de roca se suben y bajan más despacio. */
+  readonly slowStairs?: boolean;
   /** Paso forzado por la casilla (corriente, hielo…). */
   readonly forced?: { readonly frames: number; readonly still: boolean };
 }
@@ -129,7 +131,7 @@ export class MovePlayerUseCase {
     }
 
     const result = this.overworld.step(
-      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
+      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.slowStairs ? { slowStairs: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
       this.random,
     );
     this.session.bikeSpeed = result.bikeSpeed ?? 0;

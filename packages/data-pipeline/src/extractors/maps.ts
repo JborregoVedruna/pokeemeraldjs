@@ -604,6 +604,7 @@ export const toBehavior = (mb: string): TileBehavior => {
   // Resto del agua navegable (TILE_FLAG_SURFABLE): océano, estanques, corrientes, agua rápida…
   if (/WATER|CURRENT/.test(mb) && !/SHALLOW|PUDDLE|DOOR|ARROW_WARP|SPLASH/.test(mb)) return 'deep_water';
   if (/DOOR/.test(mb)) return 'door';
+  if (mb === 'MB_ROCK_STAIRS') return 'rock_stairs';
   if (/STAIR/.test(mb)) return 'stairs';
   if (/ARROW_WARP/.test(mb)) return 'arrow_warp';
   if (mb === 'MB_MOSSDEEP_GYM_WARP') return 'teleport_warp';

@@ -1,3 +1,5 @@
+import { featureOn, type GameApplication, type MessageOptions } from '@pokejs/core';
+import { setTextRules } from '../menus/settings';
 import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
 import type { BallMachine, ShatterEffect, DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
@@ -132,6 +134,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private sinceTick = 0;
   /** Zona del último cartel mostrado (solo se anuncia al cambiar de zona). */
   private lastRegion: string | null = null;
+  private lastNamedMap: string | null = null;
   private regionPopup: Phaser.GameObjects.Container | null = null;
   /** Oscuridad (cuevas, gimnasio de Dewford): rectángulo negro con un círculo de luz sobre el jugador. */
   private weather: WeatherLayer | null = null;
@@ -268,6 +271,15 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.gender = state.data.gender;
     const game = await (this.registry.get(REGISTRY_KEYS.app) as { queries?: { gameConfig(): Promise<GameConfig> } } | undefined)?.queries?.gameConfig().catch(() => null);
     this.followerBobs = feature(game, 'followers.bobbing');
+    this.popupStyle = game && feature(game, 'mapPopup.style') === 'bw' ? { time: feature(game, 'mapPopup.time'), color: feature(game, 'mapPopup.color'), transparent: feature(game, 'mapPopup.transparent') } : null;
+    if (this.dialog) this.dialog.nameBoxRules = { dynamic: feature(game, 'nameBox.dynamicWidth'), max: feature(game, 'nameBox.maxWidth') };
+    setTextRules({
+      instant: () => {
+        const player = (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.session?.player;
+        return feature(game, 'text.instant') || (!!player && featureOn(game, 'text.instantFlag', player));
+      },
+      autoScrollFrames: feature(game, 'text.autoScroll') ? feature(game, 'text.autoScrollFrames') : null,
+    });
     const avatar = Object.values((await this.characterIndex()).player[this.gender] ?? {});
     await this.loadCharacters([...avatar, 'surf_blob', ...map.data.events.flatMap((e) => ('graphicsId' in e && e.graphicsId ? [this.resolveGfx(e.graphicsId, state, (e as { gfxValue?: number }).gfxValue)] : []))]);
     await this.fieldEffectSheets();
@@ -302,7 +314,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.weatherName = map.data.weather ?? 'none';
     void this.loadShadows();
     const region = map.data.regionName ?? null;
-    if (map.data.showMapName && region && region !== this.lastRegion) void this.showRegionName(region, map.data.regionMapSection, map.data.weather ?? undefined);
+    // Sale cada vez que se cambia de mapa; en la misma zona, no si el juego lo pide así (o en sus zonas sin repetir).
+    const quiet = feature(game, 'overworld.hideRepeatPopup') || (game?.field.quietSections ?? []).includes(map.data.regionMapSection ?? '');
+    if (map.data.showMapName && region && map.id !== this.lastNamedMap && (region !== this.lastRegion || !quiet)) void this.showRegionName(region, map.data.regionMapSection, map.data.weather ?? undefined);
+    this.lastNamedMap = map.id;
     if (map.data.showMapName || !region) this.lastRegion = region;
   }
 
@@ -696,7 +711,42 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * en la esquina, que baja 2 px por fotograma desde 40 px más arriba, se queda 2 s y vuelve a subir.
    * El nombre va centrado en sus 80 px (GetFontIdToFit: FONT_NORMAL, o más estrecha si no cabe) en y = 3.
    */
+  /** El cartel al estilo de Blanco y Negro (null: el de siempre). */
+  private popupStyle: { readonly time: 'none' | '12h' | '24h'; readonly color: 'black' | 'white'; readonly transparent: boolean } | null = null;
+
+  /** Las dos franjas de OW_POPUP_GENERATION GEN_5: el nombre arriba y, abajo, la hora. */
+  private async showStripes(name: string, style: NonNullable<OverworldScene['popupStyle']>): Promise<void> {
+    const keys = ['primary', 'secondary'].map((n) => `map_popup:bw_${n}_${style.color}`);
+    await this.loadOnce(() => {
+      if (!this.cache.json.exists('map_popup')) this.load.json('map_popup', '../data/map_popup.json');
+      for (const key of keys) if (!this.textures.exists(key)) this.load.image(key, `${key.replace(':', '/')}.png`);
+    });
+    this.regionPopup?.destroy();
+    const colors = (this.cache.json.get('map_popup') as { bw?: Record<string, TextColors> } | undefined)?.bw?.[style.color] ?? TEXT_COLORS.white;
+    const back = (key: string, y: number): Phaser.GameObjects.Image => this.add.image(0, y, key).setOrigin(0).setAlpha(style.transparent ? 15 / 16 : 1);
+    const parts: Phaser.GameObjects.Components.Transform[] = [back(keys[0]!, 0), new GbaText(this, 8, 3, name, { colors, font: 'short' })];
+    const below: Phaser.GameObjects.Components.Transform[] = [back(keys[1]!, 0)];
+    if (style.time !== 'none') {
+      const now = new Date((this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.worldTime() ?? Date.now());
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const clock = style.time === '24h' ? `${now.getHours()}:${minutes}` : `${now.getHours() % 12 || 12}:${minutes} ${tr(now.getHours() < 12 ? 'rtc.sText_AM' : 'rtc.sText_PM')}`;
+      const label = new GbaText(this, 0, 8, clock, { colors, font: 'small' });
+      below.push(label.setX(240 - label.width - 5));
+    }
+    const strip = (y: number, objects: readonly Phaser.GameObjects.Components.Transform[]): Phaser.GameObjects.Container => this.add.container(0, y, objects as unknown as Phaser.GameObjects.GameObject[]).setScrollFactor(0).setDepth(DEPTH.ui - 1);
+    const [top, bottom] = [strip(-24, parts), strip(160, below)];
+    const popup = this.add.container(0, 0);
+    popup.once('destroy', () => [top, bottom].forEach((o) => o.destroy()));
+    this.regionPopup = popup;
+    const slide = (out: boolean, done: () => void): void => {
+      this.tweens.add({ targets: top, y: out ? -24 : 0, duration: 12 * FRAME_MS });
+      this.tweens.add({ targets: bottom, y: out ? 160 : 136, duration: 12 * FRAME_MS, onComplete: done });
+    };
+    this.time.delayedCall(30 * FRAME_MS, () => popup.active && slide(false, () => this.time.delayedCall(120 * FRAME_MS, () => popup.active && slide(true, () => popup.destroy()))));
+  }
+
   private async showRegionName(name: string, section: string | undefined, weather: string | undefined): Promise<void> {
+    if (this.popupStyle) return this.showStripes(name, this.popupStyle);
     await this.loadOnce(() => {
       if (!this.cache.json.exists('map_popup')) this.load.json('map_popup', '../data/map_popup.json');
     });
@@ -771,8 +821,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }, pages);
   }
 
-  showMessage(pages: readonly string[], options: { readonly ask: 'none' | 'yesno'; readonly waitForButton?: boolean }): Promise<boolean> {
-    return this.dialog ? this.dialog.show(pages, options.ask, options.waitForButton ?? true) : Promise.resolve(true);
+  showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean> {
+    return this.dialog ? this.dialog.show(pages, options.ask, options.waitForButton ?? true, options.speaker) : Promise.resolve(true);
   }
 
   async closeMessage(): Promise<void> {

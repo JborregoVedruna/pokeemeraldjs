@@ -134,6 +134,8 @@ export interface PlayerStateData {
   /** De qué son esos pasos (el bit REPEL_LURE_MASK de VAR_REPEL_STEP_COUNT): sin él, de un repelente. */
   readonly lastSpray?: 'repel' | 'lure';
   readonly playTimeMs: number;
+  /** La hora del mundo, si corre solo mientras se juega (`clock.playTime`). */
+  readonly worldClockMs?: number;
   /** Lugar de curación (HEAL_LOCATION_*) al que se vuelve tras perder; lo fija setrespawn. */
   readonly respawn?: string;
   /** Récords de minijuegos (p. ej. `pokemonJump.jumpsInRow`); los que faltan valen 0. */

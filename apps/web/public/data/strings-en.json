@@ -4209,6 +4209,8 @@
   "slot_machine.sText_YouDontHaveThreeCoins": "You don't have three COINS.",
   "slot_machine.sText_YouveGot9999Coins": "You've got 9,999 COINS.",
   "slot_machine.sText_YouveRunOutOfCoins": "You've run out of COINS.\nGame over!",
+  "speaker.mom": "MOM",
+  "speaker.player": "{PLAYER}",
   "start_menu.sText_MenuDebug": "DEBUG",
   "sText_s": "s",
   "STRINGID_123POOF": "One…{PAUSE 10}two…{PAUSE 10}and…{PAUSE 10}{PAUSE 20}{PLAY_SE SE_BALL_BOUNCE_1}ta-da!\\p",

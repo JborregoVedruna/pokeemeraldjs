@@ -1,3 +1,4 @@
+import { rgbInt } from '../lib/tiles';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -105,6 +106,11 @@ export const uiExtractor: Extractor = {
     }
     const messageBox = join(root, 'graphics/text_window/message_box.png');
     if (existsSync(messageBox)) save('message_box.png', spriteRgba(messageBox));
+    // El recuadro con el nombre del que habla: con la paleta del cuadro de diálogo, su letra 1 y su sombra 2.
+    const dialogPalette = existsSync(messageBox) ? loadPalette(messageBox) : [];
+    const nameBoxFile = join(root, 'graphics/text_window/name_box.png');
+    if (existsSync(nameBoxFile)) save('name_box.png', spriteRgba(nameBoxFile, dialogPalette));
+    const nameBox = { fg: rgbInt(dialogPalette[1] ?? [255, 255, 255]), shadow: rgbInt(dialogPalette[2] ?? [98, 98, 98]) };
     // Flecha de "sigue" de los textos (sDownArrowTiles), con sus colores de std_menu.pal.
     const arrow = join(root, 'graphics/fonts/down_arrow.png');
     if (existsSync(arrow)) save('down_arrow.png', spriteRgba(arrow));
@@ -128,7 +134,7 @@ export const uiExtractor: Extractor = {
     }
 
     const std = loadPalette(join(root, 'graphics/interface/std_menu.pal')).map(([r, g, b]) => (r << 16) | (g << 8) | b);
-    const data = { charmap, named, fonts, frames, stdPalette: std, keypadIcons };
+    const data = { charmap, named, fonts, frames, nameBox, stdPalette: std, keypadIcons };
     const out = join(ctx.dataDir, 'ui.json');
     writeJson(out, data);
     outputs.push(out);

@@ -6,7 +6,7 @@ import { GbaWindow } from '../gba/GbaWindow';
 import { ScrollArrow } from '../gba/ScrollArrow';
 import { runYesNo } from './GbaMenu';
 import { ScreenFade, BLACK, waitOrPress, wait } from './screenFx';
-import { FRAMES_PER_CHAR, getOptions } from './settings';
+import { framesPerChar } from './settings';
 import { runSummary } from './SummaryScreen';
 import { MENU_DEPTH, destroyAll, type MenuContext } from './ui';
 
@@ -161,7 +161,7 @@ export const runMoveRelearnerScreen = async (
     for (let k = 0; k < Math.max(1, lines.length - 1); k++) {
       const shown = lines.length <= 2 ? lines.join('\n') : `${lines[k] ?? ''}\n${lines[k + 1] ?? ''}`;
       const start = k === 0 ? 0 : (lines[k] ?? '').length + 1;
-      const perChar = FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1;
+      const perChar = framesPerChar();
       let n = start;
       msgText.setText(shown.slice(0, n));
       while (n < shown.length) {

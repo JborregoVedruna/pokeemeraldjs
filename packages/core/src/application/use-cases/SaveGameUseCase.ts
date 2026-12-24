@@ -18,7 +18,7 @@ export class SaveGameUseCase {
     }
     const now = this.clock.now();
     const elapsed = this.session.playClockStartedAt === null ? 0 : Math.max(0, now - this.session.playClockStartedAt);
-    const player = this.session.requirePlayer().with({ playTimeMs: this.session.requirePlayer().data.playTimeMs + elapsed });
+    const player = this.session.requirePlayer().with({ playTimeMs: this.session.requirePlayer().data.playTimeMs + elapsed, ...(this.session.worldClock ? { worldClockMs: this.session.worldClock.at } : {}) });
     this.session.player = player;
     this.session.playClockStartedAt = now;
     const savedAt = this.clock.isoNow();

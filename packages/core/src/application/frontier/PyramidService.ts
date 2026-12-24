@@ -1,3 +1,6 @@
+import type { RandomSource } from '../../domain/services/RandomSource';
+import type { Species } from '../../domain/pokemon/Species';
+import { pickPyramidMon, pyramidRandomLevel, type PyramidRandomMon } from '../../domain/frontier/PyramidRandom';
 import { moveSlot } from '../../domain/items/Inventory';
 import type { GameConfig, PyramidWildMon } from '../../domain/config/GameConfig';
 import { EMPTY_FRONTIER, randomScaledTrainer, streakKey, type FrontierState } from '../../domain/frontier/Frontier';
@@ -346,6 +349,18 @@ export class PyramidService {
     if (!mon) return null;
     const level = s.lvlMode === 0 ? mon.lvl - 5 + this.roll(11) : partyLevel - mon.lvl - 5 + this.roll(11);
     return { mon, level: Math.max(1, Math.min(100, level)), ivs: this.streak(config) >= 140 ? this.roll(17) + 15 : null };
+  }
+
+  /** GenerateBattlePyramidWildMon con BATTLE_PYRAMID_RANDOM_ENCOUNTERS: uno al azar del tema de la ronda. */
+  randomWildMon(config: FrontierConfig, slotIndex: number, partyLevel: number, all: Iterable<Species>, random: RandomSource): (PyramidRandomMon & { readonly level: number; readonly ivs: number | null }) | null {
+    const pc = config.pyramid;
+    if (!pc) return null;
+    const s = this.state();
+    const round = pyramidRound(pc, this.streak(config));
+    const mon = pickPyramidMon(all, pc.wildRequirements?.[round] ?? {}, round, slotIndex, random);
+    if (!mon) return null;
+    const open = s.lvlMode !== 0;
+    return { ...mon, level: pyramidRandomLevel(open ? Math.max(60, partyLevel) : 50, open, round, pc.rounds, random), ivs: this.streak(config) >= 140 ? this.roll(17) + 15 : null };
   }
 
   /** ChooseWildMonIndex_Land: el hueco (20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 %). */

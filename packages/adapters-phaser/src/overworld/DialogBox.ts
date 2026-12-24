@@ -9,8 +9,8 @@ import { ListMenu } from './ListMenu';
 import { MoneyBox } from './MoneyBox';
 import { NameEntry, type NamingTarget } from './NameEntry';
 import { QuantityPicker } from './QuantityPicker';
-import { FRAMES_PER_CHAR, getOptions } from '../menus/settings';
-import { measureText, wrapText } from '../gba/GbaFonts';
+import { autoScrollFrames, framesPerChar } from '../menus/settings';
+import { measureText, nameBoxColors, wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 
@@ -124,9 +124,10 @@ export class DialogBox {
   }
 
   /** Escribe las páginas una a una esperando A; con `yesno` pregunta en la última y devuelve la respuesta. */
-  async show(pages: readonly string[], ask: 'none' | 'yesno', waitForButton = true): Promise<boolean> {
+  async show(pages: readonly string[], ask: 'none' | 'yesno', waitForButton = true, speaker?: string): Promise<boolean> {
     this.instant = false;
     this.open();
+    this.showSpeaker(speaker);
     for (let i = 0; i < pages.length; i++) {
       // En el cuadro caben dos líneas: si la página tiene más (una línea larga que no cabe, o
       // las que el original desplaza con \l), se avanza de línea en línea esperando A.
@@ -138,10 +139,40 @@ export class DialogBox {
         const last = i === pages.length - 1 && k === screens - 1;
         if (last && ask === 'yesno') return this.yesNo();
         if (last && !waitForButton) return true;
-        await this.waitForA();
+        // Con el avance automático, lo que no es el final pasa solo (TextPrinterWaitAutoMode).
+        const auto = last ? null : autoScrollFrames();
+        await (auto === null ? this.waitForA() : Promise.race([this.waitForA(), this.after(auto)]));
+        this.waitingA = null;
+        this.arrow.setVisible(false);
       }
     }
     return true;
+  }
+
+  private after(frames: number): Promise<void> {
+    return new Promise((resolve) => this.scene.time.delayedCall((frames * 1000) / 60, () => resolve()));
+  }
+
+  /** El recuadro con el nombre del que habla (PrepareNamebox y WindowFunc_DrawNamebox), encima del cuadro a la izquierda. */
+  private nameBox: Phaser.GameObjects.GameObject[] = [];
+  /** Cómo es de ancho, en casillas: lo que ocupe el nombre hasta `max`, o siempre `max`. */
+  nameBoxRules = { dynamic: true, max: 8 };
+  private showSpeaker(name: string | undefined): void {
+    for (const o of this.nameBox) o.destroy();
+    this.nameBox = [];
+    const key = 'gba:name_box';
+    if (!name || !this.scene.textures.exists(key)) return;
+    const { dynamic, max } = this.nameBoxRules;
+    const px = measureText('small', name);
+    const width = dynamic ? Math.min(max, Math.ceil(px / 8)) : max;
+    const texture = this.scene.textures.get(key);
+    // La hoja: esquina, borde y esquina, arriba y abajo.
+    for (let n = 0; n < 6; n++) if (!texture.has(`t${n}`)) texture.add(`t${n}`, 0, (n % 3) * 8, Math.floor(n / 3) * 8, 8, 8);
+    for (let col = 0; col < width + 2; col++) for (const row of [0, 1]) {
+      const tile = row * 3 + (col === 0 ? 0 : col === width + 1 ? 2 : 1);
+      this.nameBox.push(this.scene.add.image(8 + col * 8, 104 + row * 8, key, `t${tile}`).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.ui + 1));
+    }
+    this.nameBox.push(new GbaText(this.scene, 16 + Math.max(0, Math.floor((width * 8 - px) / 2)), 104, name, { font: 'small', colors: nameBoxColors() }).setScrollFactor(0).setDepth(DEPTH.ui + 2));
   }
 
   /** Líneas que ocupa un texto en el cuadro (respeta los saltos y parte las que no caben). */
@@ -353,6 +384,7 @@ export class DialogBox {
 
   close(): void {
     this.instant = false;
+    this.showSpeaker(undefined);
     this.typing?.timer.remove();
     this.typing = null;
     this.waitingA = null;
@@ -387,11 +419,13 @@ export class DialogBox {
 
   private type(full: string, alreadyShown = 0): Promise<void> {
     this.typing?.timer.remove();
-    this.text.setText(full.slice(0, alreadyShown));
+    const perLetter = framesPerChar();
+    this.text.setText(perLetter === 0 ? full : full.slice(0, alreadyShown));
     this.arrow.setVisible(false);
+    if (perLetter === 0) return Promise.resolve();
     return new Promise((resolve) => {
       const timer = this.scene.time.addEvent({
-        delay: TICK_MS * (FRAMES_PER_CHAR[getOptions().textSpeed] ?? 1),
+        delay: TICK_MS * perLetter,
         loop: true,
         callback: () => {
           const typing = this.typing;

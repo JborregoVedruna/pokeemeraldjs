@@ -36,6 +36,8 @@ const isObject = (e: MapEvent): e is MapObjectEvent => e.kind === 'npc' || e.kin
  * lo modifican; el dominio trabaja con los valores inmutables que contiene.
  */
 export class GameSession {
+  /** La hora del mundo cuando corre jugando (PlayClock): la que era y a qué hora de verdad. */
+  worldClock: { readonly at: number; readonly real: number } | null = null;
   mode: SessionMode = 'title';
   player: PlayerState | null = null;
   currentMap: WorldMap | null = null;

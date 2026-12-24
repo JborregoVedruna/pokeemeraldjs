@@ -56,7 +56,20 @@ export const speciesExtractor: Extractor = {
     // (lo mismo que genera el build en teachable_learnsets.h).
     const machineMoves = new Set(exportedMachines(source.root).values());
     // Movimientos de los tutores (data/scripts/move_tutors.inc): también se pueden enseñar.
-    for (const m of source.read('data/scripts/move_tutors.inc').matchAll(/\b(?:move_tutor|setvar VAR_0x8005,)\s+(MOVE_\w+)/g)) machineMoves.add(m[1] ?? '');
+    // Como make_tutors.py: los de `move_tutor` en cualquier script y, en los que abren la elección de Pokémon de un tutor, los
+    // de VAR_0x8005 (los tutores del Frente Batalla).
+    const tutorFiles = [
+      ...readdirSync(join(source.root, 'data/scripts')).filter((f) => f.endsWith('.inc')).map((f) => `data/scripts/${f}`),
+      ...readdirSync(join(source.root, 'data/maps')).map((m) => `data/maps/${m}/scripts.inc`).filter((f) => existsSync(join(source.root, f))),
+    ];
+    for (const file of tutorFiles) {
+      const text = source.read(file);
+      for (const m of text.matchAll(/\bmove_tutor (MOVE_[A-Z_]+)/g)) machineMoves.add(m[1] ?? '');
+      if (/special ChooseMonForMoveTutor|chooseboxmon SELECT_PC_MON_MOVE_TUTOR/.test(text)) for (const m of text.matchAll(/setvar VAR_0x8005, (MOVE_[A-Z_]+)/g)) machineMoves.add(m[1] ?? '');
+    }
+    // make_teachables.py: casi todos aprenden los universales; ALL_TEACHABLES (Mew) los aprende todos menos los exclusivos y
+    // TM_ILLITERATE, solo los de su lista.
+    const special = JSON.parse(source.read('src/data/pokemon/special_movesets.json')) as { universalMoves: readonly string[]; signatureTeachables: readonly string[] };
     const learnables = JSON.parse(source.read('src/data/pokemon/all_learnables.json')) as Record<string, readonly string[]>;
     const graphics = parseGraphicsTable(ctx);
 
@@ -140,7 +153,11 @@ export const speciesExtractor: Extractor = {
       if (levelUpMoves.length === 0) warnings.push(`${id}: sin learnset (${learnsetSymbol})`);
       for (const m of levelUpMoves) state.requiredMoves.add(m.moveId);
       // all_learnables.json usa el nombre real de la entrada (DEOXYS_NORMAL, RATTATA_ALOLA).
-      const teachable = (learnables[constant.replace(/^SPECIES_/, '')] ?? learnables[speciesConst(fields).replace(/^SPECIES_/, '')] ?? []).filter((m) => machineMoves.has(m));
+      const own = learnables[constant.replace(/^SPECIES_/, '')] ?? learnables[speciesConst(fields).replace(/^SPECIES_/, '')] ?? [];
+      const teaching = resolve(get('teachingType', 'DEFAULT_LEARNING'));
+      const teachable = teaching === 'ALL_TEACHABLES'
+        ? [...machineMoves].filter((m) => !special.signatureTeachables.includes(m)).sort()
+        : [...new Set([...own, ...(teaching === 'TM_ILLITERATE' ? [] : special.universalMoves)])].filter((m) => machineMoves.has(m));
       for (const m of teachable) state.requiredMoves.add(m);
 
       // Crianza: grupos huevo (MON_EGG_GROUPS) y movimientos huevo (eggMoveLearnset).
