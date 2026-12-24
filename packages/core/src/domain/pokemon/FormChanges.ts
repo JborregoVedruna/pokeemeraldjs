@@ -38,11 +38,12 @@ const constId = (constant: string, prefix: string): string => constant.replace(n
  * FORM_CHANGE_BATTLE_WEATHER (Predicción de Castform, Don Floral de Cherrim): la forma que toca con
  * este clima, o null si la especie no cambia con el clima o no tiene la habilidad que lo exige.
  */
-export const battleWeatherForm = (species: Species, weather: Weather, abilityId: AbilityId | string): SpeciesId | null => {
+export const battleWeatherForm = (species: Species, weather: Weather, abilityId: AbilityId | string, anyAbility = false): SpeciesId | null => {
   for (const change of species.formChanges ?? []) {
     if (change.method !== 'battle_weather') continue;
     const [mask = '', ability] = change.args ?? [];
-    if (ability && constId(ability, 'ABILITY_') !== abilityId) continue;
+    // Hasta la 4.ª daba igual la habilidad (B_WEATHER_FORMS).
+    if (!anyAbility && ability && constId(ability, 'ABILITY_') !== abilityId) continue;
     if (weatherMatches(mask, weather)) return change.into;
   }
   return null;

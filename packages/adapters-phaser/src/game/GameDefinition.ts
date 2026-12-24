@@ -29,6 +29,11 @@ export interface GameDefinition {
   /** Pantalla de elegir inicial (special ChooseStarter): fondo, Poké Balls y posiciones. */
   readonly starterScreen?: StarterScreenData;
   /**
+   * Los dibujos que se enseñan en una exposición (los fósiles del museo de Ciudad Plateada: `kabutops` y `aerodactyl`), por su especie:
+   * la dirección de cada imagen, de 64×64. Si falta alguno, se enseña solo su texto.
+   */
+  readonly exhibits?: Readonly<Record<string, string>>;
+  /**
    * Lo que pasa justo después de crear la partida nueva, ya en el mapa (p. ej. el camión de Esmeralda).
    * Puede usar `runOverworldCutscene`. Sin esto, el mapa se muestra sin más.
    */

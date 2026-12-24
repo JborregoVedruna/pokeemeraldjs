@@ -18,6 +18,8 @@ export interface GbaWindowOptions {
   /** Color del fondo de la ventana (PIXEL_FILL(1) = blanco de std_menu.pal); -1 sin fondo. */
   readonly fill?: number;
   readonly depth?: number;
+  /** Con `dialog`: otra hoja de casillas en vez de la del juego (la de la minería). */
+  readonly skin?: string;
 }
 
 /** Tipo de marco de las ventanas (OPCIONES > MARCO, 1..20). */
@@ -51,7 +53,7 @@ export class GbaWindow extends Phaser.GameObjects.Container {
       this.add(scene.add.rectangle(x0 * TILE, top * TILE, w * TILE, height * TILE, fill).setOrigin(0));
     }
     if (kind === 'std') this.drawStd(left, top, width, height);
-    else if (kind === 'dialog') this.drawDialog(left, top, width, height);
+    else if (kind === 'dialog') this.drawDialog(left, top, width, height, options.skin);
     else if (kind === 'sign') this.drawSign(left, top, width, height);
     if (options.depth !== undefined) this.setDepth(options.depth);
     this.setScrollFactor(0);
@@ -100,8 +102,8 @@ export class GbaWindow extends Phaser.GameObjects.Container {
     t(2, left + width, top, 1, height, true);
   }
 
-  private drawDialog(left: number, top: number, width: number, height: number): void {
-    const key = 'gba:message_box';
+  /** WindowFunc_DrawDialogueFrame. `key`: otra hoja de casillas con la misma disposición (la de la minería). */
+  private drawDialog(left: number, top: number, width: number, height: number, key = 'gba:message_box'): void {
     const t = (tile: number, x: number, y: number, w = 1, h = 1, flip = false) => this.tile(key, 7, tile, x, y, w, h, flip);
     t(1, left - 2, top - 1);
     t(3, left - 1, top - 1);

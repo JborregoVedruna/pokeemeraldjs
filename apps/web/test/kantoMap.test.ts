@@ -12,6 +12,14 @@ const inKanto = async (mapId: string, x: number, y: number, facing: Spot['facing
 const position = (g: Game) => g.app.session.requirePlayer().data.location.position;
 
 describe.skipIf(!hasKanto)('mapas de Rojo Fuego', () => {
+  it('los cuadros de fósiles del museo: el juego recibe cuál es y dónde va', async () => {
+    const seen: unknown[] = [];
+    const answers: Answers = { showExhibit: async (v) => void seen.push(v), hideExhibit: async () => void seen.push('fuera'), showMessage: async () => (seen.push('texto'), true) };
+    const game = await inKanto('PewterCity_Museum_1F_Frlg', 5, 5, 'up', {}, answers);
+    for (const name of ['Kabutops', 'Aerodactyl']) await (game.app.scripts as unknown as { run(label: string): Promise<void> }).run(`PewterCity_Museum_1F_EventScript_${name}Fossil`);
+    expect(seen).toEqual([{ id: 'kabutops', left: 10, top: 3 }, 'texto', 'fuera', { id: 'aerodactyl', left: 10, top: 3 }, 'texto', 'fuera']);
+  });
+
   it('casillas que hacen girar: se va hasta chocar o hasta donde se para', async () => {
     const game = await inKanto('ViridianCity_Gym_Frlg', 18, 14, 'right');
     await game.walk('right');

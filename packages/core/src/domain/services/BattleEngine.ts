@@ -103,6 +103,8 @@ export interface BattleEngine {
    * sitios dentro del equipo de su lado. No empieza ningún combate.
    */
   pickTeam(setup: BattleSetup, ref: BattlerRef, count: number): readonly number[];
+  /** Cambia de sitio dos movimientos de uno del jugador (B_MOVE_REARRANGEMENT_IN_BATTLE, hasta la 3.ª generación). */
+  swapMoves(state: BattleState, slot: number, a: number, b: number): Result<BattleTransition>;
   /** Acciones que puede elegir el combatiente indicado en la fase actual. */
   legalActions(state: BattleState, actor: BattleAction['actor']): readonly BattleAction[];
   /**

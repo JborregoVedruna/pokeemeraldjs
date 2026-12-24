@@ -36,6 +36,11 @@ export class BattleForms {
     };
   }
 
+  /** CanBattlerFormChange: transformado no cambia de forma (desde la 5.ª, B_TRANSFORM_FORM_CHANGES). */
+  private locked(draft: BattleDraft, ref: BattlerRef): boolean {
+    return draft.num(ref, 'transformed') > 0 && gen(this.catalog, 'transformFormChanges') >= 5;
+  }
+
   /**
    * TryBattleFormChange: con el primer método que cambia la forma, la nueva forma (misma naturaleza, IV, EV; la habilidad
    * de su hueco). No cambia si está transformado. Guarda la especie de antes (changedSpecies) para volver al acabar.
@@ -43,7 +48,7 @@ export class BattleForms {
   tryChange(draft: BattleDraft, ref: BattlerRef, methods: readonly string[], extra: Partial<FormChangeContext> = {}, anim?: FormChangeAnim): boolean {
     const mon = draft.pokemon(ref);
     if (!mon || mon.currentHp <= 0) return false;
-    if (draft.num(ref, 'transformed') > 0 || draft.vol(ref, 'transformedInto') !== undefined) return false;
+    if (this.locked(draft, ref)) return false;
     const species = this.catalog.species.get(mon.speciesId);
     if (!species) return false;
     for (const method of methods) {
@@ -60,6 +65,8 @@ export class BattleForms {
       if (mega || String(changed.abilityId) !== String(mon.abilityId)) this.exec.abilities.set(draft, ref, undefined);
       // RecalcBattlerStats: estadísticas y tipos de la forma nueva (Truco Fuerza, Cambiavelocidad o Anegar dejan de contar).
       for (const key of ['stat:attack', 'stat:defense', 'stat:speed', 'stat:spAttack', 'stat:spDefense', 'types']) draft.setVol(ref, key, undefined);
+      // Desde la 6.ª, cambiar de forma le devuelve el peso que se había quitado con Aligerar.
+      if (gen(this.catalog, 'autotomizeFormChange') >= 6) draft.setVol(ref, 'weightCut', undefined);
       // Los textos los pone cada guion (BattleScript_*), no la escena.
       draft.emit({ type: 'battle.form_changed', battleId: draft.id, at: ref, pokemon: changed, silent: true, ...(anim ? { anim } : {}) });
       return true;
@@ -143,7 +150,7 @@ export class BattleForms {
 
   /** DoesBattlerNegateDamage: Disfraz con Mimikyu disfrazado, Cara de Hielo con Eiscue con hielo ante un golpe físico. */
   negatesDamage(draft: BattleDraft, ref: BattlerRef, move: Move): boolean {
-    if (draft.vol(ref, 'transformedInto') !== undefined) return false;
+    if (this.locked(draft, ref)) return false;
     const ability = this.exec.abilityOf(draft, ref);
     const species = String(draft.pokemon(ref)?.speciesId ?? '');
     if (ability === 'disguise' && (species === 'mimikyu' || species === 'mimikyu_totem_disguised')) return true;
@@ -194,7 +201,7 @@ export class BattleForms {
   /** ¿Cambiaría de forma por alguno de estos métodos? */
   wouldChange(draft: BattleDraft, ref: BattlerRef, methods: readonly string[], extra: Partial<FormChangeContext> = {}): boolean {
     const mon = draft.pokemon(ref);
-    if (!mon || mon.currentHp <= 0 || draft.vol(ref, 'transformedInto') !== undefined) return false;
+    if (!mon || mon.currentHp <= 0 || this.locked(draft, ref)) return false;
     const species = this.catalog.species.get(mon.speciesId);
     if (!species) return false;
     return methods.some((m) => hasFormChangeMethod(species, m) && formChangeTarget(species, m, this.ctx(draft, ref, extra)) !== species.id && !!this.catalog.species.get(formChangeTarget(species, m, this.ctx(draft, ref, extra))));

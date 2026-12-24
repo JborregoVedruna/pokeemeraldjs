@@ -51,6 +51,8 @@ const AI_FLAGS: Readonly<Record<string, readonly TrainerAiFlag[]>> = {
   'pp stall prevention': ['pp_stall_prevention'],
   'smart tera': ['smart_tera'],
   'attacks partner': ['attacks_partner'],
+  'know opponent party': ['know_opponent_party'],
+  'deep partner thinking': ['deep_partner_thinking'],
   'smart trainer': ['check_bad_move', 'try_to_faint', 'check_viability', 'omniscient', 'smart_switching', 'smart_mon_choices', 'pp_stall_prevention', 'smart_tera', 'randomize_switchin'],
   prediction: ['predict_switch', 'predict_incoming_mon', 'predict_move'],
   assumptions: ['assume_stab', 'assume_status_moves', 'weigh_ability_prediction'],

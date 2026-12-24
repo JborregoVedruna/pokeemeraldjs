@@ -1,6 +1,6 @@
 import { CLEARED, MAX_STRESS, MiningGame, SeededRandom, WALL, sizeOf, type MiningController, type ScriptCommand } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
-import { data, startGame } from './harness';
+import { data, dataWith, startGame } from './harness';
 
 const config = (await data.getGameConfig()).mining!;
 const items = await data.getAllItems();
@@ -68,20 +68,21 @@ describe('minijuego de minería', () => {
   });
 
   it('el special StartMining abre el juego y mete lo encontrado en la mochila', async () => {
-    const scripts = await data.getScripts();
+    const scripts = await dataWith({ 'mining.ownMessageBox': true }).getScripts();
     const label = 'LittlerootTown_EventScript_FatMan';
     const before = scripts.labels[label];
-    const play = { got: [] as boolean[], names: [] as string[] };
+    const play = { got: [] as boolean[], names: [] as string[], ownBox: null as boolean | null };
     try {
       (scripts.labels as Record<string, unknown>)[label] = { kind: 'script', commands: [command('lock'), command('special', 'StartMining'), command('waitstate'), command('release'), command('end')] };
       const g = await startGame('01-littleroot', {
         playMining: async (c: MiningController) => {
+          play.ownBox = c.ownMessageBox ?? null;
           for (let i = 0; i < c.game.items.length; i++) {
             play.names.push(c.itemName(i));
             play.got.push(await c.take(i));
           }
         },
-      });
+      }, 7, { 'mining.ownMessageBox': true });
       await g.moveTo('01-littleroot', { mapId: 'LittlerootTown', position: { x: 10, y: 12 }, facing: 'right' });
       Object.assign([...g.app.session.objects.values()].find((o) => o.event.scriptId === label)!, { x: 11, y: 12, visible: true });
       const count = (): number => Object.values(g.app.session.requirePlayer().data.inventory).flat().reduce((n, s) => n + s.quantity, 0);
@@ -90,6 +91,7 @@ describe('minijuego de minería', () => {
       expect(play.names.length).toBeGreaterThanOrEqual(2);
       expect(play.names.every((n) => n.length > 0)).toBe(true);
       expect(play.got.every(Boolean)).toBe(true);
+      expect(play.ownBox).toBe(true);
       expect(count() - had).toBe(play.names.length);
     } finally {
       (scripts.labels as Record<string, unknown>)[label] = before;

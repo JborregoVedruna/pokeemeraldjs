@@ -131,7 +131,8 @@ export class SideServices {
     }
   }
 
-  private async speciesOf(number: number): Promise<string | null> {
+  /** La especie (en su forma base) de un número de la Pokédex Nacional, o `null`. */
+  async speciesOf(number: number): Promise<string | null> {
     return String((await this.host.species()).find((s) => !s.baseSpecies && s.nationalDex === number)?.id ?? '') || null;
   }
 }

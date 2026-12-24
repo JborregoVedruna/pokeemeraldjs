@@ -29,7 +29,7 @@ const TICK_MS = 1000 / 60;
  * por `handle` (teclado y mando virtual) o por el puntero.
  */
 export class DialogBox {
-  private readonly box: GbaWindow;
+  private box: GbaWindow;
   private readonly text: GbaText;
   private readonly arrow: Phaser.GameObjects.Image;
   private typing: { full: string; shown: number; timer: Phaser.Time.TimerEvent; resolve: () => void } | null = null;
@@ -44,6 +44,15 @@ export class DialogBox {
   /** Pantalla completa (mapa de Hoenn) que se cierra con A o B. */
   /** Pantalla que se queda con los botones mientras está abierta (escena de evolución…). */
   capture: ((button: PadButton) => boolean) | null = null;
+  /**
+   * Cambia el marco del cuadro por otro con la misma disposición de casillas, o vuelve al del juego (`null`).
+   * @param key La textura de su hoja (7 casillas de ancho, como graphics/text_window/message_box.png).
+   */
+  setSkin(key: string | null): void {
+    const visible = this.box.visible;
+    this.box.destroy();
+    this.box = new GbaWindow(this.scene, WINDOW, { frame: 'dialog', depth: DEPTH.ui, ...(key ? { skin: key } : {}) }).setVisible(visible);
+  }
   private overlay: { objects: Phaser.GameObjects.GameObject[]; resolve: () => void } | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {

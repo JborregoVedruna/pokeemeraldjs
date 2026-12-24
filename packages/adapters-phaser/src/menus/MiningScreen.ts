@@ -26,7 +26,7 @@ export const runMining = async (ctx: MenuContext, c: MiningController): Promise<
   const objects = [...new Set([...game.items, ...game.stones].map((b) => `objects/${b.object.id.toLowerCase()}`))];
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/mining.json'));
-    for (const n of ['ui', 'collapse', 'hit_effect_hammer', 'hit_effect_pickaxe', ...objects]) if (!scene.textures.exists(key(n))) scene.load.image(key(n), ctx.asset(`mining/${n}.png`));
+    for (const n of ['ui', 'message_box', 'collapse', 'hit_effect_hammer', 'hit_effect_pickaxe', ...objects]) if (!scene.textures.exists(key(n))) scene.load.image(key(n), ctx.asset(`mining/${n}.png`));
     for (const [n, frameWidth, frameHeight] of [['stress', 8, 8], ['terrain', 16, 16], ['cursor', 16, 16], ['buttons', 32, 64], ['hit_hammer', 32, 32], ['hit_pickaxe', 32, 32]] as const)
       if (!scene.textures.exists(key(n))) scene.load.spritesheet(key(n), ctx.asset(`mining/${n}.png`), { frameWidth, frameHeight });
   });
@@ -108,6 +108,8 @@ export const runMining = async (ctx: MenuContext, c: MiningController): Promise<
   const timer = scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: () => void cursor.setFrame([0, 1, 2, 1][Math.floor(ticks++ / 8) % 4]!) });
   const fade = new ScreenFade(scene, BLACK, 1);
   await fade.to(BLACK, 0);
+  // MINING_USE_DEFAULT_MESSAGE_BOX: sus textos, con el cuadro propio de la minería.
+  if (c.ownMessageBox) ctx.dialog.setSkin(key('message_box'));
   await ctx.say(tr('mining.start', { count: game.items.length }));
   while (!game.collapsed && !game.complete) {
     await runFrames<true>(ctx, (b) => {
@@ -145,6 +147,7 @@ export const runMining = async (ctx: MenuContext, c: MiningController): Promise<
     await ctx.say(tr('mining.obtained', { item: c.itemName(i) }));
     if (!(await c.take(i))) await ctx.say(tr('mining.bag_full'));
   }
+  if (c.ownMessageBox) ctx.dialog.setSkin(null);
   se(sounds.close);
   await fade.to(BLACK, 1);
   timer.remove();

@@ -1,4 +1,5 @@
 import type { AbilityFlag } from '../../../pokemon/Ability';
+import { gen, type BattleRule } from '../../../config/BattleRules';
 import type { Item } from '../../../items/Item';
 import { MoveId, type Move } from '../../../pokemon/Move';
 import type { Species } from '../../../pokemon/Species';
@@ -17,6 +18,16 @@ export interface BattleCatalog {
   readonly environments?: import('../../../config/GameConfig').GameConfig['battleEnvironments'];
   readonly abilities?: ReadonlyMap<string, { readonly name: string; readonly description?: string; readonly flags?: readonly AbilityFlag[]; readonly aiRating?: number }>;
 }
+
+/**
+ * Un valor de gBattleEnvironmentInfo para un sitio, con la generación de su regla (vale el último cambio hasta ella).
+ * @returns `null` si el sitio no tiene nada para eso.
+ */
+export const environmentValue = (catalog: Pick<BattleCatalog, 'environments' | 'features'>, environment: string, what: 'secretPower' | 'secretPowerAnimation' | 'naturePower' | 'camouflage', rule: BattleRule): string | null => {
+  const values = catalog.environments?.[environment]?.[what];
+  const from = Object.keys(values ?? {}).map(Number).filter((n) => n <= gen(catalog, rule)).sort((a, b) => b - a)[0];
+  return from === undefined ? null : values?.[String(from)] ?? null;
+};
 
 /** Forcejeo: se usa cuando no quedan PP. Sin tipo (no aplica STAB ni tabla de tipos). */
 export const STRUGGLE: Move = {

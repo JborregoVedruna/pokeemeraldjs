@@ -10,7 +10,8 @@ type Rule = string | { readonly define: string; readonly choices: Readonly<Recor
 /** Los GEN_* que cambian algo por generación. */
 const GENERATIONS = { GEN_3: 'gen3', GEN_4: 'gen4', GEN_5: 'gen5', GEN_6_XY: 'gen6xy', GEN_6_ORAS: 'gen6oras', GEN_7: 'gen7' } as const;
 /** `critChance` → B_CRIT_CHANCE. */
-const RULE_DEFINES = Object.fromEntries(BATTLE_RULES.map((id) => [`rules.${id}`, { generation: `B_${id.replace(/[A-Z]/g, '_$&').toUpperCase()}` }])) as unknown as Readonly<Record<`rules.${BattleRule}`, Rule>>;
+export const ruleDefine = (rule: BattleRule): string => `B_${rule.replace(/[A-Z]/g, '_$&').toUpperCase()}`;
+const RULE_DEFINES = Object.fromEntries(BATTLE_RULES.map((id) => [`rules.${id}`, { generation: ruleDefine(id) }])) as unknown as Readonly<Record<`rules.${BattleRule}`, Rule>>;
 
 export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   ...RULE_DEFINES,
@@ -196,6 +197,7 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'mapPreview.framesWithoutFlag': 'MPS_DURATION_NO_FLAG',
   'mining.minItems': 'MINING_MIN_NUM_BURIED_ITEMS',
   'mining.maxItems': 'MINING_MAX_NUM_BURIED_ITEMS',
+  'mining.ownMessageBox': 'MINING_USE_DEFAULT_MESSAGE_BOX',
   'mining.stones': 'MINING_NUM_BURIED_STONES',
   'bringPick.flag': 'B_FLAG_BXPY',
   'bringPick.minimumMons': 'BXPY_FORCE_MINIMUM_MONS',

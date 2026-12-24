@@ -1,4 +1,5 @@
-import { errorText, text as tr, texts as trs } from '@pokejs/core';
+import { GAME_RULES, errorText, text as tr, texts as trs } from '@pokejs/core';
+import { ruleRows } from './battleRulesOption';
 import { pickFromList } from './CursorList';
 import { slotLabel, slotName } from './SaveScreen';
 import { downloadJson, pickJsonFile } from './saveFiles';
@@ -26,6 +27,8 @@ type Row =
   | { readonly kind: 'action'; readonly label: string; readonly run: () => Promise<void> }
   /** Una tecla de KEYBOARD: A espera la nueva. */
   | { readonly kind: 'key'; readonly label: string; readonly action: KeyAction }
+  /** Uno de muchos valores: solo se ve el elegido, a la derecha, y se cambia con izquierda y derecha. */
+  | { readonly kind: 'cycle'; readonly label: string; text(): string; step(by: 1 | -1): void }
   | { readonly kind: 'nav'; readonly label: '' };
 
 /** Texto de un valor del original sin su {COLOR GREEN}{SHADOW LIGHT_GREEN} (el color lo pone la pantalla). */
@@ -49,6 +52,7 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
     { kind: 'choice', label: tr('options.music'), values: trs(['options.on', 'options.off']), get: () => (options.music ? 0 : 1), set: (v) => (options.music = v === 0) },
     { kind: 'choice', label: tr('options.sounds'), values: trs(['options.on', 'options.off']), get: () => (options.sounds ? 0 : 1), set: (v) => (options.sounds = v === 0) },
     { kind: 'choice', label: tr('options.fast_forward'), values: FAST_FORWARD_SPEEDS.map((s) => `x${s}`), get: () => Math.max(0, FAST_FORWARD_SPEEDS.findIndex((s) => s === options.fastForward)), set: (v) => (options.fastForward = FAST_FORWARD_SPEEDS[v] ?? 20) },
+    { kind: 'action', label: tr('options.battle_rules'), run: () => runRules(ctx, options) },
     { kind: 'action', label: tr('options.keyboard'), run: () => runKeys(ctx, options) },
     { kind: 'action', label: tr('options.export_save'), run: () => exportSave(ctx) },
     { kind: 'action', label: tr('options.import_save'), run: () => importSave(ctx) },
@@ -57,7 +61,7 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
 };
 
 /** Páginas de opciones con el aspecto del original; R avanza de página y L retrocede. */
-const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: string, pages: readonly (readonly Row[])[], all: readonly NavButton[] = NAV_BUTTONS, D = MENU_DEPTH + 20): Promise<void> => {
+const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: string, pages: readonly (readonly Row[])[], all: readonly NavButton[] = NAV_BUTTONS, D = MENU_DEPTH + 20, reset: () => void = () => setKeyBindings(DEFAULT_KEYS)): Promise<void> => {
   const { scene } = ctx;
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/option_menu.json'));
@@ -113,7 +117,8 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
       } else if (r.kind === 'nav') {
         const labels = buttons.map((b) => tr(NAV_LABEL[b]));
         navLayout(labels.map((l) => measureText('normal', l))).forEach((pos, k) => put(pos.x, y, labels[k] ?? '', i === index && k === button ? data.selected : data.value, pos.right));
-      } else if (r.kind === 'key') {
+      } else if (r.kind === 'cycle') put(198, y, r.text(), i === index ? data.selected : data.value, true);
+      else if (r.kind === 'key') {
         if (waiting === r.action) put(198, y, tr('options.press_a_key'), data.selected, true);
         else put(198, y, getKeyBindings()[r.action].map(keyLabel).join(' / '), data.value, true);
       }
@@ -136,7 +141,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
         break;
       }
       if (pressed === 'reset') {
-        setKeyBindings(DEFAULT_KEYS);
+        reset();
         ctx.sound('select');
         render();
         continue;
@@ -167,6 +172,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
         if (buttons.length < 2) continue;
         button = (button + (b === 'left' ? buttons.length - 1 : 1)) % buttons.length;
       } else if ((b === 'left' || b === 'right') && row?.kind === 'choice') row.set((row.get() + (b === 'left' ? row.values.length - 1 : 1)) % row.values.length);
+      else if ((b === 'left' || b === 'right') && row?.kind === 'cycle') row.step(b === 'left' ? -1 : 1);
       else if ((b === 'left' || b === 'right') && row?.kind === 'frame') {
         options.frameType = ((options.frameType - 1 + (b === 'left' ? 19 : 1)) % 20) + 1;
         setOptions(options);
@@ -210,6 +216,15 @@ const assignKey = (action: KeyAction, code: string): void => {
 const runKeys = (ctx: MenuContext, options: GameOptions): Promise<void> => {
   const rows = KEY_ACTIONS.map((action): Row => ({ kind: 'key', label: tr(ACTION_LABEL[action]), action }));
   return runOptionPages(ctx, options, tr('options.keyboard'), paginate<Row>(rows, { kind: 'nav', label: '' }), KEYBOARD_BUTTONS, MENU_DEPTH + 30);
+};
+
+/**
+ * BATTLE RULES: submenú con el mismo aspecto que OPCIONES. La primera fila pone la generación de todas las reglas y las demás, la de
+ * cada una; en la última línea, RESET vuelve a las del juego y CONFIRM sale.
+ */
+const runRules = (ctx: MenuContext, options: GameOptions): Promise<void> => {
+  const rows = ruleRows({ get: () => options.battleRules, set: (next) => (options.battleRules = next) }).map((r): Row => ({ kind: 'cycle', ...r }));
+  return runOptionPages(ctx, options, tr('options.battle_rules'), paginate<Row>(rows, { kind: 'nav', label: '' }), KEYBOARD_BUTTONS, MENU_DEPTH + 30, () => (options.battleRules = GAME_RULES));
 };
 
 /** EXPORTAR PARTIDA: elige una ranura con partida y la descarga como JSON. */

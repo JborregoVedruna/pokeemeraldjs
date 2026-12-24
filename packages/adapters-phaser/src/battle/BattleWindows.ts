@@ -49,6 +49,9 @@ export const ppState = (pp: number, max: number): number => {
   return 0;
 };
 
+/** Lo que devuelve `chooseMove` si se han cambiado dos movimientos de sitio (están en `swapped`). */
+export const SWAP_MOVES = -2;
+
 type Pending = { readonly kind: 'action' | 'move' | 'yesno'; readonly resolve: (index: number) => void; readonly cancellable: boolean; readonly count: number };
 
 /**
@@ -174,6 +177,13 @@ export class BattleWindows {
   }
 
   private bToRun = false;
+  /** ¿Se pueden cambiar de sitio los movimientos con SELECT? */
+  canSwap = false;
+  /** Los dos huecos que se acaban de cambiar. */
+  swapped: readonly [number, number] = [0, 0];
+  /** El hueco que se está moviendo, y su cursor. */
+  private moving: number | null = null;
+  private movingCursor: Phaser.GameObjects.Image | null = null;
   private hooks: MoveMenuHooks | null = null;
   private describe: ((index: number) => MoveInfo | null) | null = null;
   /** La ventana con la descripción del movimiento (B_SHOW_MOVE_DESCRIPTION, con L). */
@@ -305,6 +315,7 @@ export class BattleWindows {
       // Con el movimiento Z a la vista no se mueve el cursor.
       if (button !== 'a' && button !== 'b' && this.hooks.special(this.index)) return true;
     }
+    if (p.kind === 'move' && this.canSwap && this.handleSwap(button, p.count)) return true;
     let next = this.index;
     if (button === 'left' && this.index & 1) next = this.index - 1;
     else if (button === 'right' && !(this.index & 1)) next = this.index + 1;
@@ -331,6 +342,27 @@ export class BattleWindows {
         this.drawDetail();
       }
     }
+    return true;
+  }
+
+  /** HandleMoveSwitching: SELECT coge un movimiento; A o SELECT lo cambia por el que se señala y B lo suelta. */
+  private handleSwap(button: PadButton, count: number): boolean {
+    if (this.moving === null) {
+      if (button !== 'select' || count < 2) return false;
+      this.moving = this.index;
+      this.movingCursor = this.scene.add.image(this.cursorImg?.x ?? 0, this.cursorImg?.y ?? 0, 'battle:cursor').setOrigin(0).setAlpha(0.5).setDepth(this.depth + 1);
+      this.sound();
+      return true;
+    }
+    if (!['a', 'b', 'select'].includes(button)) return false;
+    const from = this.moving;
+    this.moving = null;
+    this.movingCursor?.destroy();
+    this.movingCursor = null;
+    this.sound();
+    if (button === 'b' || from === this.index) return true;
+    this.swapped = [from, this.index];
+    this.finish(SWAP_MOVES);
     return true;
   }
 

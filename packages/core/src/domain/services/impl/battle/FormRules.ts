@@ -1,4 +1,5 @@
-import type { SideId } from '../../../battle/BattleTypes';
+import { CHAMPIONS, gen } from '../../../config/BattleRules';
+import type { BattlerRef, SideId } from '../../../battle/BattleTypes';
 import type { PokemonUid } from '../../../pokemon/PokemonInstance';
 import { battleWeatherForm, formChangeTarget, revertedForm, tryFormChange, withForm } from '../../../pokemon/FormChanges';
 import type { PokemonData } from '../../../pokemon/PokemonInstance';
@@ -19,12 +20,33 @@ export const applyWeatherForms = (draft: BattleDraft, catalog: BattleCatalog): v
     if (!mon || mon.currentHp <= 0) continue;
     const species = catalog.species.get(mon.speciesId);
     if (!species) continue;
-    const into = battleWeatherForm(species, draft.weather.weather, mon.abilityId);
+    const into = battleWeatherForm(species, draft.weather.weather, currentAbility(draft, ref), gen(catalog, 'weatherForms') < 5);
     const target = into && into !== species.id ? catalog.species.get(into) : undefined;
     if (!target) continue;
     const changed = draft.updatePokemon(ref.side, mon.uid, withForm(mon, species, target));
     draft.emit({ type: 'battle.form_changed', battleId: draft.id, at: ref, pokemon: changed });
   }
+};
+
+/** La habilidad que tiene ahora (se la han podido cambiar o anular). */
+const currentAbility = (draft: BattleDraft, ref: BattlerRef): string => {
+  const changed = draft.vol(ref, 'ability');
+  return typeof changed === 'string' ? changed : String(draft.pokemon(ref)?.abilityId ?? '');
+};
+
+/** B_WEATHER_FORMS: desde la 5.ª, Castform y Cherrim vuelven a su forma normal al perder la habilidad que los cambia. */
+export const revertWeatherForm = (draft: BattleDraft, catalog: BattleCatalog, ref: BattlerRef): void => {
+  const mon = draft.pokemon(ref);
+  const species = mon ? catalog.species.get(mon.speciesId) : undefined;
+  if (!mon || !species || mon.currentHp <= 0 || gen(catalog, 'weatherForms') < 5) return;
+  const changes = (species.formChanges ?? []).filter((c) => c.method === 'battle_weather');
+  const needed = changes.map((c) => (c.args?.[1] ?? '').replace(/^ABILITY_/, '').toLowerCase()).filter(Boolean);
+  if (needed.length === 0 || needed.includes(currentAbility(draft, ref))) return;
+  const base = battleWeatherForm(species, 'none', needed[0]!);
+  const target = base && base !== species.id ? catalog.species.get(base) : undefined;
+  if (!target) return;
+  const changed = draft.updatePokemon(ref.side, mon.uid, withForm(mon, species, target));
+  draft.emit({ type: 'battle.form_changed', battleId: draft.id, at: ref, pokemon: changed });
 };
 
 /** Vuelve a su forma base sin anunciarlo (se retira, se debilita o acaba el combate). */
@@ -44,6 +66,8 @@ export const revertForm = (
   if (moment === 'battle_switch_out' && draft.field[`gimmick:${side}:${uid}`] === 'tera' && species?.formChanges?.some((c) => c.method === 'battle_turn_end')) return;
   // CanBattlerFormChange(FORM_CHANGE_FAINT): la forma primigenia solo se pierde al acabar el combate.
   if (moment === 'faint' && species?.formKind === 'primal') return;
+  // B_FAINTING_KEEPS_FORM: en Champions, la Megaevolución y la forma Heroica de Palafin siguen aunque se debiliten.
+  if (moment === 'faint' && gen(catalog, 'faintingKeepsForm') >= CHAMPIONS && (/mega/.test(species?.formKind ?? '') || String(species?.id) === 'palafin_hero')) return;
   if (!into && (moment === 'end_battle' || moment === 'faint') && typeof saved === 'string' && saved !== species?.id) into = saved as never;
   const target = into ? catalog.species.get(into) : undefined;
   if (mon && species && target) {

@@ -6,7 +6,7 @@ import type { PokemonType } from '../../../pokemon/PokemonType';
 import { feature } from '../../../config/Features';
 import { AI_FLAG_BITS, type TrainerAiFlag } from '../../../trainer/Trainer';
 import { NEUTRAL_STAGES } from '../../../pokemon/Stats';
-import { AiMind, isExplosion, UNKNOWN_HITS, type AiTools } from './AiMind';
+import { AiMind, isExplosion, UNKNOWN_HITS, type AiTools, type KnownMon } from './AiMind';
 import { attacksPartner } from './AiTempers';
 import { AiScoring, SCORE_DEFAULT } from './AiScoring';
 import { STRUGGLE, STRUGGLE_SLOT } from './BattleCatalog';
@@ -41,7 +41,7 @@ export class BattleAi {
     const mind = this.mind(draft, actor);
     if (mind.foes.length === 0) return first;
     this.predict(mind);
-    const { action: choice, top } = this.chooseMove(mind, fights);
+    const { action: choice, top } = this.deepChoice(draft, mind, fights) ?? this.chooseMove(mind, fights);
     // Un movimiento bloqueado (Otra Vez, recarga, carga…) no deja ni cambiar ni usar objetos.
     const forced = forcedMoveSlot(draft.toState(), actor) !== null;
     const action = forced ? choice : (this.switchChoice(mind, legal, choice, top, this.partnerSwitch(draft, actor)) ?? this.itemChoice(draft, mind, choice) ?? choice);
@@ -87,6 +87,11 @@ export class BattleAi {
     return this.tools.catalog.moves.get(draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId ?? '') ?? STRUGGLE;
   }
 
+  /** Lo que ese combatiente sabe del equipo contrario (AiMind.partyKnowledge). */
+  knowledge(draft: BattleDraft, actor: BattlerRef): readonly KnownMon[] {
+    return AiMind.partyKnowledge(draft, actor, this.flagsOf(draft, actor));
+  }
+
   /** Las banderas de quien lleva a ese combatiente, con las que van incluidas en otras (GetAiFlags). */
   private flagsOf(draft: BattleDraft, actor: BattlerRef): Set<TrainerAiFlag> {
     const side = draft.side(actor.side);
@@ -126,33 +131,74 @@ export class BattleAi {
     return new AiMind(this.tools, draft, actor, this.flagsOf(draft, actor), partner);
   }
 
-  /** ChooseMoveOrAction_Singles / _Doubles: el mejor de cada objetivo y, de esos, el objetivo donde más vale. */
-  private chooseMove(mind: AiMind, fights: readonly Fight[]): { action: Fight; /** La puntuación más alta. */ top: number } {
-    if (fights.length === 1 && !mind.view.isDouble) return { action: fights[0]!, top: SCORE_DEFAULT };
+  /**
+   * AI_FLAG_DEEP_PARTNER_THINKING (BattleAI_DeepPartnerThinking y ChooseMoveOrAction_DoublesDeep): si piensa antes que su
+   * compañero, da por hecho cada uno de los movimientos propios, mira qué haría entonces el compañero y se queda con la
+   * pareja de movimientos que más puntúa. `null` si no hay nada que adivinar (sin la bandera, solo o con el otro ya decidido).
+   */
+  private deepChoice(draft: BattleDraft, mind: AiMind, fights: readonly Fight[]): { action: Fight; top: number } | null {
+    const { ally, me } = mind;
+    if (!mind.has('deep_partner_thinking') || !ally || mind.partner || mind.foes.length === 0 || this.decisions(draft).has(refKey(ally))) return null;
+    let highest = 0;
+    let plans: { move: Move; target: BattlerRef }[] = [];
+    for (const mine of fights) {
+      const other = new AiMind(this.tools, draft, ally, this.flagsOf(draft, ally), { move: this.moveOf(draft, mine), target: mind.foes[0]! });
+      const moves = other.moves(ally);
+      for (const { target, scores } of this.scoreTable(other, moves)) {
+        scores.forEach((score, i) => {
+          const move = moves[i]!;
+          if (score < highest || score <= 0) return;
+          if (score > highest) [highest, plans] = [score, []];
+          if (!plans.some((p) => p.move.id === move.id && refKey(p.target) === refKey(target))) plans.push({ move, target });
+        });
+      }
+    }
+    let best: { action: Fight; top: number } | null = null;
+    for (const plan of plans) {
+      const stage = new AiMind(this.tools, mind.view, me, mind.flags, plan, mind);
+      for (const foe of mind.foes) {
+        const seen = mind.foresight(foe);
+        if (seen) stage.foresee(foe, seen);
+      }
+      const found = this.chooseMove(stage, fights);
+      if (!best || found.top > best.top) best = found;
+    }
+    return best;
+  }
+
+  /** La puntuación de cada movimiento contra cada objetivo posible: los rivales y, si puede salir a cuenta, el de al lado. */
+  private scoreTable(mind: AiMind, moves: readonly Move[]): { readonly target: BattlerRef; readonly scores: readonly number[] }[] {
     const scoring = new AiScoring(mind);
-    const moves = fights.map((f) => this.moveOf(mind.view, f));
-    const pick = <T>(list: readonly T[]): T => list[list.length > 1 ? this.tools.random.nextInt(list.length) : 0]!;
-    const candidates: { action: Fight; score: number }[] = [];
-    const consider = (scores: readonly number[], target: BattlerRef): void => {
-      const top = Math.max(...scores);
-      if (top < 0) return;
-      const i = pick(scores.flatMap((s, n) => (s === top ? [n] : [])));
-      candidates.push({ action: { ...fights[i]!, target }, score: top });
-    };
+    const table: { target: BattlerRef; scores: readonly number[] }[] = [];
     for (const foe of mind.foes) {
       const incoming = mind.has('predict_incoming_mon') ? this.incoming(mind, foe) : null;
       const scores = (incoming ? new AiScoring(incoming) : scoring).scores(moves, foe);
-      consider(mind.has('pp_stall_prevention') && mind.me.side === 'opponent' ? scores.map((s, i) => Math.max(0, s + this.ppStall(mind, moves[i]!, foe))) : scores, foe);
+      table.push({ target: foe, scores: mind.has('pp_stall_prevention') && mind.me.side === 'opponent' ? scores.map((s, i) => Math.max(0, s + this.ppStall(mind, moves[i]!, foe))) : scores });
     }
     // AI_FLAG_ATTACKS_PARTNER: el de al lado es un objetivo más.
     const enemy = mind.has('attacks_partner') ? this.tools.moves.allyOf(mind.view, mind.me) : null;
     if (enemy) {
       const focused = mind.view.fieldNum(`naturalEnemy:${mind.me.slot}`) > 0 || feature(this.tools.catalog, 'ai.attacksPartnerFirst');
-      consider(scoring.scores(moves, enemy).map((s, i) => (moves[i]!.target === 'all_opponents' ? -1 : focused ? s + attacksPartner(mind, moves[i]!, enemy) : s)), enemy);
+      table.push({ target: enemy, scores: scoring.scores(moves, enemy).map((s, i) => (moves[i]!.target === 'all_opponents' ? -1 : focused ? s + attacksPartner(mind, moves[i]!, enemy) : s)) });
     }
     if (mind.ally) {
       const scores = moves.map((m) => scoring.allyScore(m));
-      if (Math.max(...scores) >= SCORE_DEFAULT) consider(scores, mind.ally);
+      if (Math.max(...scores) >= SCORE_DEFAULT) table.push({ target: mind.ally, scores });
+    }
+    return table;
+  }
+
+  /** ChooseMoveOrAction_Singles / _Doubles: el mejor de cada objetivo y, de esos, el objetivo donde más vale. */
+  private chooseMove(mind: AiMind, fights: readonly Fight[]): { action: Fight; /** La puntuación más alta. */ top: number } {
+    if (fights.length === 1 && !mind.view.isDouble) return { action: fights[0]!, top: SCORE_DEFAULT };
+    const moves = fights.map((f) => this.moveOf(mind.view, f));
+    const pick = <T>(list: readonly T[]): T => list[list.length > 1 ? this.tools.random.nextInt(list.length) : 0]!;
+    const candidates: { action: Fight; score: number }[] = [];
+    for (const { target, scores } of this.scoreTable(mind, moves)) {
+      const top = Math.max(...scores);
+      if (top < 0) continue;
+      const i = pick(scores.flatMap((s, n) => (s === top ? [n] : [])));
+      candidates.push({ action: { ...fights[i]!, target }, score: top });
     }
     const best = Math.max(...candidates.map((c) => c.score));
     return { action: pick(candidates.filter((c) => c.score === best)).action, top: best };

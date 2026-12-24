@@ -7,3 +7,4 @@ export { BattleDraft } from './BattleDraft';
 export { usableGimmick } from './Gimmicks';
 export { activeGimmickOf, maxMoveFor, maxMovePower, teraTypeOf, zEffectOf, zMoveFor, zMovePower } from './Gimmicks';
 export { fieldMoveType, ownMoveType } from './MoveTypes';
+export { AiMind, type KnownMon } from './AiMind';

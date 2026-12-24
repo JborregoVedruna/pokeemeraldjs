@@ -234,6 +234,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     coachStart(draft);
     draft.recordParticipation();
     if (setup.initialWeather.weather !== 'none') {
+      // B_OVERWORLD_WEATHER_OVERRIDE: desde la 9.ª, el clima del mapa no se quita en todo el combate.
+      if (gen(this.catalog, 'overworldWeatherOverride') >= 9) draft.setField('overworldWeather', 1);
       draft.emit({ type: 'battle.weather_changed', battleId: state.id, weather: setup.initialWeather.weather });
     }
     applyWeatherForms(draft, this.catalog);
@@ -291,7 +293,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (forced !== null) return [{ kind: 'fight', actor, moveSlot: forced, target }];
     const actions: BattleAction[] = [];
     // Objetos de elección, Anulación, Mofa, Tormento y sin PP: esos no.
-    const last = draft.battler(actor)?.lastMoveId ?? null;
+    const last = draft.num(actor, 'choiceFree') > 0 ? null : draft.battler(actor)?.lastMoveId ?? null;
     // Objetos de elección y Monotema (Gorila Tozudo).
     const locked = this.moves.items.choiceLocked(mon, last) ?? (this.moves.abilityOf(draft, actor) === 'gorilla_tactics' && last && mon.moves.some((m) => m.moveId === last) ? last : null);
     mon.moves.forEach((_m, i) => {
@@ -376,12 +378,25 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const styled = (list: readonly BattleAction[]): BattleAction[] => (palace ? list.map((a) => (a.kind === 'fight' ? this.palaceSelect(draft, state, a, palace) : a)) : [...list]);
     const ordered = this.order(draft, [...styled(playerActions), ...styled(partnerActions), ...styled(opponentActions)]);
     // Lo que va a hacer cada uno (Golpe Bajo, Persecución).
-    for (const action of ordered) {
+    for (const action of ordered.map((a) => this.encoreTarget(draft, a))) {
       if (action.kind !== 'fight') continue;
       const moveId = draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId;
       draft.planned.set(refKey(action.actor), { kind: 'fight', ...(moveId ? { moveId } : {}) });
     }
-    return this.runActions(draft, ordered);
+    return this.runActions(draft, ordered.map((a) => this.encoreTarget(draft, a)));
+  }
+
+  /** B_ENCORE_TARGET: hasta la 4.ª, a quien obligan con Otra Vez no elige a quién ataca. */
+  private encoreTarget(draft: BattleDraft, action: BattleAction): BattleAction {
+    if (action.kind !== 'fight' || !draft.isDouble || gen(this.catalog, 'encoreTarget') >= 5 || draft.num(action.actor, 'encore') === 0) return action;
+    const foes = draft.activeRefs(opponentOf(action.actor.side)).filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0);
+    const key = `encoreTarget:${refKey(action.actor)}`;
+    if (draft.fieldNum(`${key}:turn`) !== draft.turn) {
+      draft.setField(`${key}:turn`, draft.turn);
+      draft.setField(key, this.random.nextInt(Math.max(1, foes.length)));
+    }
+    const target = foes[draft.fieldNum(key)];
+    return target ? { ...action, target } : action;
   }
 
   /** La IA de los entrenadores activa siempre la mecánica que puede (BattleAI_ChooseMoveIndex con USE_GIMMICK). */
@@ -439,20 +454,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (action.kind !== 'fight' || !alive(action)) continue;
       const moveId = draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId;
       const move = moveId ? this.catalog.moves.get(moveId) : undefined;
-      if (move?.effect.kind === 'focus_punch' && forcedMoveSlot(draft.toState(), action.actor) === null) {
-        draft.anim(action.actor, 'focus_punch');
-        draft.message('STRINGID_PKMNTIGHTENINGFOCUS', this.moves.scr(draft, action.actor));
-      }
-      // Pico Cañón se calienta y Trampa Coraza se prepara antes de que nadie actúe.
-      if (move?.effect.kind === 'beak_blast') {
-        draft.setVol(action.actor, 'beakBlast', 1);
-        draft.anim(action.actor, 'beak_blast');
-        draft.message('STRINGID_HEATUPBEAK', this.moves.scr(draft, action.actor));
-      }
-      if (move?.effect.kind === 'shell_trap') {
-        draft.anim(action.actor, 'shell_trap');
-        draft.message('STRINGID_PREPARESHELLTRAP', this.moves.scr(draft, action.actor));
-      }
+      if (move && !draft.hasVolatile(action.actor, 'recharging')) this.moves.chargeUp(draft, action.actor, move);
     }
     return next;
   }
@@ -467,7 +469,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const trickRoom = draft.fieldNum('trickRoom') > 0 ? -1 : 1;
     const key = (action: BattleAction) => {
       const mon = draft.pokemon(action.actor);
-      const slot = action.kind === 'fight' ? mon?.moves[action.moveSlot] : undefined;
+      // B_ENCORE_PRIORITY: en Champions cuenta la prioridad del que le obligan a repetir, no la del que había elegido.
+      const encored = gen(this.catalog, 'encorePriority') >= CHAMPIONS && draft.num(action.actor, 'encore') > 0 ? mon?.moves.find((m) => m.moveId === draft.vol(action.actor, 'encoreMove')) : undefined;
+      const slot = action.kind === 'fight' ? encored ?? mon?.moves[action.moveSlot] : undefined;
       const base = slot ? this.catalog.moves.get(slot.moveId) : undefined;
       const move = base && mon && base.category !== 'status' && activeGimmick(draft, action.actor) === 'z_move' ? zMoveFor(mon, base, this.catalog) ?? base : base && mon && activeGimmick(draft, action.actor) === 'dynamax' ? maxMoveFor(mon, base, this.catalog) : base;
       const ability = this.moves.abilityOf(draft, action.actor);
@@ -507,6 +511,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
     let fixedOrder = false;
     while (queue.length > 0) {
       if (draft.over) break;
+      const waiting = this.fillGaps(draft, queue);
+      if (waiting) return waiting;
+      queue = queue.filter((a) => (draft.pokemon(a.actor)?.currentHp ?? 0) > 0);
+      if (queue.length === 0) break;
       if (queue[0]!.kind === 'fight' && draft.fieldNum('beforeMovesTurn') !== draft.turn) {
         draft.setField('beforeMovesTurn', draft.turn);
         queue = this.beforeMoves(draft, queue);
@@ -523,6 +531,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       }
       this.moves.items.look(draft);
       const missed = this.stallTarget(draft, action);
+      draft.upcoming = queue.filter((a) => a.kind === 'fight').map((a) => a.actor);
       this.perform(draft, action);
       missed?.();
       if (action.kind === 'switch') draft.setField(`switchedInTurn:${action.actor.side}:${action.actor.slot}`, draft.turn);
@@ -549,25 +558,16 @@ export class TurnBasedBattleEngine implements BattleEngine {
           }
         }
       }
-      const out = draft.switchOut;
+      const outs = [...(draft.switchOut ? [draft.switchOut] : []), ...draft.moreSwitchOuts];
       draft.switchOut = null;
-      if (out && (draft.pokemon(out.ref)?.currentHp ?? 0) > 0 && !draft.over) {
-        // El compañero (hueco 1 con BATTLE_TYPE_INGAME_PARTNER) elige solo, como el rival.
-        const partnerSlot = out.ref.side === 'player' && ((out.ref.slot === 1 && !!draft.side('player').trainerB) || draft.fieldNum('aiPlays') > 0);
-        if (out.ref.side === 'player' && !partnerSlot) {
-          this.checkFaints(draft);
-          if (draft.over) break;
-          // El jugador elige a quién saca; el resto del turno espera.
-          draft.phase = 'awaiting_switch';
-          draft.pending = { actor: out.ref, batonPass: out.batonPass, shedTail: out.shedTail, remaining: queue };
-          draft.emit({ type: 'battle.awaiting_replacement', battleId: draft.id, side: 'player' });
-          return ok({ state: draft.toState(), events: draft.events });
-        }
-        this.switchMidTurn(draft, out.ref, this.ai.chooseReplacement(draft, out.ref), out.batonPass, out.shedTail);
-      }
+      draft.moreSwitchOuts = [];
+      const paused = this.leave(draft, outs, queue);
+      if (paused) return paused;
       this.checkFaints(draft);
     }
     if (!draft.over) {
+      const waiting = this.fillGaps(draft, []);
+      if (waiting) return waiting;
       this.endOfTurn(draft);
       this.checkFaints(draft);
     }
@@ -585,6 +585,44 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
     if (!draft.over) this.advance(draft);
     return ok({ state: draft.toState(), events: draft.events });
+  }
+
+  /** Los que se retiran al acabar un movimiento, uno a uno. Si le toca elegir al jugador, el turno espera (fase awaiting_switch). */
+  private leave(draft: BattleDraft, outs: readonly NonNullable<BattleDraft['switchOut']>[], queue: readonly BattleAction[]): Result<BattleTransition> | null {
+    for (const [i, out] of outs.entries()) {
+      if ((draft.pokemon(out.ref)?.currentHp ?? 0) === 0 || draft.over) continue;
+      // El compañero (hueco 1 con BATTLE_TYPE_INGAME_PARTNER) elige solo, como el rival.
+      const partnerSlot = out.ref.side === 'player' && ((out.ref.slot === 1 && !!draft.side('player').trainerB) || draft.fieldNum('aiPlays') > 0);
+      if (out.ref.side === 'player' && !partnerSlot) {
+        this.checkFaints(draft);
+        if (draft.over) return null;
+        return this.pause(draft, { actor: out.ref, batonPass: out.batonPass, shedTail: out.shedTail, remaining: queue, next: outs.slice(i + 1) });
+      }
+      this.switchMidTurn(draft, out.ref, this.ai.chooseReplacement(draft, out.ref), out.batonPass, out.shedTail);
+    }
+    return null;
+  }
+
+  /** El jugador tiene que elegir a quién saca; el resto del turno queda guardado. */
+  private pause(draft: BattleDraft, pending: NonNullable<BattleState['pending']>): Result<BattleTransition> {
+    draft.phase = 'awaiting_switch';
+    draft.pending = pending;
+    draft.emit({ type: 'battle.awaiting_replacement', battleId: draft.id, side: 'player' });
+    return ok({ state: draft.toState(), events: draft.events });
+  }
+
+  /**
+   * B_FAINT_SWITCH_IN: hasta la 3.ª, en cuanto cae uno sale el siguiente, sin esperar al final del turno. Devuelve la transición si
+   * le toca elegir al jugador.
+   */
+  private fillGaps(draft: BattleDraft, queue: readonly BattleAction[]): Result<BattleTransition> | null {
+    if (gen(this.catalog, 'faintSwitchIn') >= 4 || draft.over || draft.rules?.arena) return null;
+    // Con ESTILO CAMBIO, antes de que el rival saque a otro se pregunta: eso va al acabar el turno (advance).
+    const asks = !draft.isDouble && draft.kind === 'trainer' && draft.fieldNum('shiftStyle') > 0 && draft.fieldNum('aiPlays') === 0;
+    this.refill(draft, !asks);
+    const slot = this.emptyPlayerSlot(draft);
+    if (slot === null || draft.fieldNum('aiPlays') > 0) return null;
+    return this.pause(draft, { actor: { side: 'player', slot }, batonPass: false, shedTail: false, remaining: queue.filter((a) => (draft.pokemon(a.actor)?.currentHp ?? 0) > 0) });
   }
 
   /** BattleArena_InitPoints y el aviso del árbitro al empezar cada enfrentamiento ("¡a luchar!"). */
@@ -735,7 +773,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const next = draft.pokemonByUid('opponent', uid);
       if (next) draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
     }
-    this.sendOut(draft, ref, uid);
+    this.sendOut(draft, ref, uid, batonPass);
     if (passed.stages) draft.updateBattler(ref, { stages: passed.stages });
     if (passed.volatiles.length > 0) draft.updateBattler(ref, { volatiles: passed.volatiles });
     for (const [k, v] of Object.entries(passed.vol)) draft.setVol(ref, k, v);
@@ -814,6 +852,15 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return ok({ state: draft.toState(), events: draft.events });
   }
 
+  swapMoves(state: BattleState, slot: number, a: number, b: number): Result<BattleTransition> {
+    const draft = this.draftOf(state);
+    const mon = draft.pokemon({ side: 'player', slot });
+    if (gen(this.catalog, 'moveRearrangementInBattle') >= 4 || state.phase !== 'awaiting_actions' || !mon?.moves[a] || !mon.moves[b]) return err(domainError('battle.illegal_action', 'No se pueden cambiar de sitio'));
+    const swap = (moves: readonly MoveSlot[]): MoveSlot[] => moves.map((m, i) => (i === a ? moves[b]! : i === b ? moves[a]! : m));
+    draft.updatePokemon('player', mon.uid, { moves: swap(mon.moves) });
+    return ok({ state: draft.toState(), events: draft.events });
+  }
+
   /** Sigue el turno tras elegir quién entra a mitad de turno (fase awaiting_switch). */
   private continueTurn(state: BattleState, uid: PokemonUid): Result<BattleTransition> {
     const pending = state.pending!;
@@ -830,6 +877,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
     this.switchMidTurn(draft, pending.actor, uid, pending.batonPass, pending.shedTail);
     this.checkFaints(draft);
+    const paused = this.leave(draft, pending.next ?? [], pending.remaining);
+    if (paused) return paused;
     return this.runActions(draft, pending.remaining);
   }
 
@@ -872,7 +921,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (Number(state.field?.['noBag'] ?? 0) > 0) return err(domainError('battle.no_bag', 'No se puede usar la mochila'));
       const item = this.catalog.items.get(action.itemId);
       if (!item || (item.usage !== 'battle' && item.usage !== 'both')) return err(domainError('battle.item_not_usable', `No se puede usar ${action.itemId} en combate`));
-      if (item.effect.kind === 'poke_ball' && state.kind !== 'wild') return err(domainError('battle.cannot_catch_trainer', 'No se pueden capturar Pokémon de otros entrenadores'));
+      const hidden = state.sides.opponent.active.some((b) => b && b.vol?.['semi'] !== undefined && (state.sides.opponent.party.find((p) => p.uid === b.pokemonUid)?.currentHp ?? 0) > 0);
+      // B_SEMI_INVULNERABLE_CATCH: desde la 4.ª no se le puede lanzar una bola mientras está bajo tierra o en el aire.
+      if (item.effect.kind === 'poke_ball' && hidden && gen(this.catalog, 'semiInvulnerableCatch') >= 4) return err(domainError('battle.cannot_catch_hidden', 'No hay ningún Pokémon a la vista'));
       if (item.effect.kind === 'poke_ball' && Number(state.field?.['noCatching'] ?? 0) > 0) return err(domainError('battle.cannot_catch', 'Ahora no se pueden usar Poké Balls'));
       if (item.effect.kind !== 'poke_ball') {
         const activeUid = state.sides.player.active[action.actor.slot]?.pokemonUid;
@@ -1234,7 +1285,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (effect.kind === 'poke_ball') {
       // B_TRY_CATCH_TRAINER_BALL (4.ª generación en adelante): el entrenador la aparta y no se gasta.
       if (draft.kind === 'trainer') {
-        draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: item.id, shakes: 0, success: false, blocked: true });
+        // Hasta la 3.ª, la bola se perdía igual.
+        draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: item.id, shakes: 0, success: false, blocked: true, ...(gen(this.catalog, 'tryCatchTrainerBall') < 4 ? { spent: true as const } : {}) });
         draft.message('STRINGID_TRAINERBLOCKEDBALL', {});
         draft.message('STRINGID_DONTBEATHIEF', {});
         return;
@@ -1249,7 +1301,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const wildRef = draft.activeRefs('opponent').find((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) ?? OPPONENT;
       const wild = draft.pokemon(wildRef);
       const species = wild ? this.catalog.species.get(wild.speciesId) : undefined;
-      if (wild && species) this.throwAt(draft, item, wild, species, species.catchRate, wildRef, action.actor);
+      if (wild && species) this.throwAt(draft, item, wild, species, this.copiedRewards(draft, wildRef.side, wild, 'transformCatchRate')?.catchRate ?? species.catchRate, wildRef, action.actor);
       return;
     }
     // PrintOakText_KeepAnEyeOnHP: al ir a usar la poción.
@@ -1382,6 +1434,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
    * último, lo que se acaba en cada lado (Reflejo, Pantalla de Luz, Velo Aurora, Neblina, Velo Sagrado, Viento Afín).
    */
   private endOfTurn(draft: BattleDraft): void {
+    draft.setField('endingTurn', draft.turn);
     const alive = (): BattlerRef[] => draft.activeRefs().filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0);
     const m = this.moves;
     const atk = (ref: BattlerRef) => ({ atk: m.nameOf(draft, ref), atkSide: ref.side });
@@ -1485,7 +1538,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     for (const ref of alive()) {
       const mon = draft.pokemon(ref)!;
       m.items.endOfTurn(draft, ref, {
-        heal: (n) => m.heal(draft, ref, m.fraction(draft, ref, n)),
+        heal: (n) => m.heal(draft, ref, m.fraction(draft, ref, n), false, true),
         hurt: (n) => m.indirect(draft, ref, n),
         status: (kind) => m.tryStatus(draft, ref, kind, STATUS_SOURCE, false),
         types: m.typesOf(mon, draft, ref),
@@ -1607,6 +1660,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
     this.checkFaints(draft);
     if (draft.over) return;
+    this.endTurnLocks(draft, alive());
     // Contadores: Mofa, Otra Vez, Anulación, Levitón, Fijar Blanco, Bostezo y Canto Mortal.
     const countdown = (ref: BattlerRef, key: string, ended: () => void): void => {
       const n = draft.num(ref, key);
@@ -1699,7 +1753,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     // Lo que dura un turno (retroceso, Protección, Aguante, Refuerzo, los golpes recibidos…).
     const PER_TURN = [
       'hitThisTurn', 'physicalTaken', 'specialTaken', 'enduring', 'helpingHand', 'roosting', 'switchingOut', 'rolledPower',
-      'protectMethod', 'magicCoat', 'snatch', 'electrified', 'meFirst', 'shellTrapHit', 'beakBlast', 'usedItem', 'fusionBoost', 'roundBoost',
+      'protectMethod', 'magicCoat', 'snatch', 'electrified', 'meFirst', 'shellTrapHit', 'beakBlast', 'chargedUp', 'usedItem', 'fusionBoost', 'roundBoost',
       'consumedThisTurn', 'pranksterBoost',
     ];
     for (const ref of draft.activeRefs()) {
@@ -1715,7 +1769,31 @@ export class TurnBasedBattleEngine implements BattleEngine {
     this.moves.gimmicks.endOfTurn(draft);
     // HandleEndTurnFormChange: Modo Daruma, Agrupamiento, Escudo Limitado, Banco y Mutapetito.
     for (const ref of draft.activeRefs()) this.moves.forms.endOfTurn(draft, ref);
+    draft.setField('endedTurn', draft.turn);
     draft.emit({ type: 'battle.turn_ended', battleId: draft.id, turn: draft.turn });
+  }
+
+  /**
+   * THIRD_EVENT_BLOCK_UPROAR, FIRST_EVENT_BLOCK_THRASH y Ausente al final del turno: el Alboroto que sigue o se acaba (y, hasta la
+   * 4.ª, despierta a todos), la cuenta de Golpe y Enfado de antes de la 5.ª y el turno que Ausente descansaba entonces.
+   */
+  private endTurnLocks(draft: BattleDraft, refs: readonly BattlerRef[]): void {
+    const m = this.moves;
+    for (const ref of refs) {
+      if (draft.vol(ref, 'uproaring') !== undefined) {
+        if (gen(this.catalog, 'uproar') < 5) for (const other of refs) if (draft.pokemon(other)?.status.kind === 'sleep' && m.wokenByUproar(draft, other)) m.wakeInUproar(draft, other);
+        const left = draft.num(ref, 'lockTurns') - 1;
+        draft.setVol(ref, 'lockTurns', left > 0 ? left : undefined);
+        if (left <= 0) for (const key of ['lockMove', 'uproaring']) draft.setVol(ref, key, undefined);
+        draft.message(left > 0 ? 'STRINGID_PKMNMAKINGUPROAR' : 'STRINGID_PKMNCALMEDDOWN', { atk: m.nameOf(draft, ref), atkSide: ref.side });
+      }
+      if (draft.num(ref, 'rampage') > 0 && gen(this.catalog, 'rampageConfusion') < 5) {
+        const left = draft.num(ref, 'lockTurns') - 1;
+        if (left <= 0) m.endRampage(draft, ref, true);
+        else draft.setVol(ref, 'lockTurns', left);
+      }
+      if (gen(this.catalog, 'truant') < 5 && m.abilityOf(draft, ref) === 'truant') draft.setVol(ref, 'truant', draft.num(ref, 'truant') > 0 ? undefined : 1);
+    }
   }
 
   /** Procesa debilitados: experiencia, fin de combate o cambios forzosos. */
@@ -1725,8 +1803,11 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const mon = draft.pokemon(ref);
       const battler = draft.battler(ref);
       if (!mon || !battler || mon.currentHp > 0) continue;
+      // Antes de deshacer la Transformación: con la 3.ª y la 4.ª se gana lo de la especie copiada.
+      const rewards = this.copiedRewards(draft, ref.side, mon, 'transformBattleRewards');
       draft.emit({ type: 'battle.pokemon_fainted', battleId: draft.id, at: ref, pokemonUid: mon.uid });
       draft.message('fainted', this.moves.who(draft, ref));
+      draft.setField(`faintedAtEnd:${refKey(ref)}`, draft.fieldNum('endingTurn') === draft.turn ? 1 : undefined);
       releaseCommander(draft, this.moves, ref);
       draft.active[ref.side][ref.slot] = null;
       this.moves.restoreOriginal(draft, ref.side, mon.uid);
@@ -1743,11 +1824,24 @@ export class TurnBasedBattleEngine implements BattleEngine {
       this.moves.abilities.onAnyFaint(draft);
       this.moves.gimmicks.undoDynamax(draft, ref.side, mon.uid);
       revertForm(draft, this.catalog, ref.side, mon.uid, 'faint');
-      if (ref.side === 'opponent') this.awardExperience(draft, mon);
+      if (ref.side === 'opponent') this.awardExperience(draft, mon, rewards ?? undefined);
     }
     this.moves.abilities.clearPrimalWeather(draft);
-    if (draft.ableCount('player') === 0) return this.finish(draft, { kind: 'lose' });
+    // B_MULTI_BATTLE_WHITEOUT: hasta la 3.ª, con compañero se pierde en cuanto caen los del jugador.
+    const owners = draft.side('player').trainerB ? draft.side('player').owners : undefined;
+    const alone = !!owners && gen(this.catalog, 'multiBattleWhiteout') < 4 && !draft.parties.player.some((p, i) => owners[i] === 0 && canBattle(p));
+    if (draft.ableCount('player') === 0 || alone) return this.finish(draft, { kind: 'lose' });
     if (draft.ableCount('opponent') === 0) return this.finish(draft, { kind: 'win' });
+  }
+
+  /**
+   * La especie de verdad de un transformado (volatiles.transformedMonSpecies), si es la que cuenta para la experiencia o el ratio de
+   * captura: en la 3.ª y la 4.ª contaba la copiada (B_TRANSFORM_BATTLE_REWARDS y B_TRANSFORM_CATCH_RATE).
+   */
+  private copiedRewards(draft: BattleDraft, side: BattlerRef['side'], mon: PokemonData, rule: 'transformBattleRewards' | 'transformCatchRate'): Species | null {
+    const saved = draft.field[`original:${side}:${mon.uid}`];
+    if (typeof saved !== 'string' || [3, 4].includes(gen(this.catalog, rule))) return null;
+    return this.catalog.species.get((JSON.parse(saved) as { speciesId: string }).speciesId) ?? null;
   }
 
   /**
@@ -1801,8 +1895,21 @@ export class TurnBasedBattleEngine implements BattleEngine {
         return;
       }
     }
+    this.refill(draft, true);
+    if (this.emptyPlayerSlot(draft) !== null) {
+      draft.phase = 'awaiting_replacement';
+      draft.turn++;
+      draft.emit({ type: 'battle.awaiting_replacement', battleId: draft.id, side: 'player' });
+      return;
+    }
+    draft.turn++;
+    this.awaitActions(draft);
+  }
+
+  /** Saca a otro en cada hueco que no cubre el jugador: los del rival (`foes`), los de su compañero y, si juega la IA, también los suyos. */
+  private refill(draft: BattleDraft, foes: boolean): void {
     // El rival entrenador saca al siguiente en cuanto se debilita el suyo (en dobles, uno por hueco).
-    const slots = draft.isDouble ? [0, 1] : [0];
+    const slots = !foes ? [] : draft.isDouble ? [0, 1] : [0];
     for (const slot of slots) {
       const ref: BattlerRef = { side: 'opponent', slot };
       if (draft.battler(ref)) continue;
@@ -1835,14 +1942,6 @@ export class TurnBasedBattleEngine implements BattleEngine {
         this.sendOut(draft, ref, uid);
       }
     }
-    if (this.emptyPlayerSlot(draft) !== null) {
-      draft.phase = 'awaiting_replacement';
-      draft.turn++;
-      draft.emit({ type: 'battle.awaiting_replacement', battleId: draft.id, side: 'player' });
-      return;
-    }
-    draft.turn++;
-    this.awaitActions(draft);
   }
 
   private awaitActions(draft: BattleDraft): void {
@@ -1853,7 +1952,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     draft.emit({ type: 'battle.awaiting_action', battleId: draft.id, actor: first, turn: draft.turn });
   }
 
-  private sendOut(draft: BattleDraft, ref: BattlerRef, uid: PokemonUid): void {
+  /** Sale al campo ese Pokémon (y se va el que hubiera), con todo lo que pasa al entrar. */
+  private sendOut(draft: BattleDraft, ref: BattlerRef, uid: PokemonUid, batonPass = false): void {
     // Palacio: el que entra con la mitad de PS o menos (y despierto) usa ya su segundo estilo.
     const palaceMon = draft.pokemonByUid(ref.side, uid);
     if (draft.rules?.palace && palaceMon && palaceMon.currentHp > 0 && palaceMon.currentHp <= Math.floor(palaceMon.stats.hp / 2) && palaceMon.status.kind !== 'sleep') draft.setField(`palaceLow:${uid}`, 1);
@@ -1871,9 +1971,15 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (this.moves.abilities.raw(draft, ref) === 'neutralizing_gas' && draft.pokemonByUid(ref.side, previous.pokemonUid)?.currentHp) draft.message('STRINGID_NEUTRALIZINGGASOVER', {});
     }
     // Lo que los demás tenían por él (Mal de Ojo, Atracción, Atadura) se acaba.
-    this.moves.forgetBattler(draft, ref);
+    this.moves.forgetBattler(draft, ref, batonPass);
     releaseCommander(draft, this.moves, ref);
     draft.active[ref.side][ref.slot] = freshBattler(uid);
+    // Hasta la 4.ª, Ausente avanza al acabar el turno: el que sale antes de eso se prepara para no perder su primer turno. En la
+    // 3.ª, el que sustituye a uno que ha caído al final del turno sí lo pierde (Cmd_switchineffects).
+    if (gen(this.catalog, 'truant') < 5 && this.moves.abilities.raw(draft, ref) === 'truant') {
+      const pending = draft.phase === 'resolving_turn' && draft.fieldNum('endedTurn') !== draft.turn;
+      if (pending !== (gen(this.catalog, 'truant') === 3 && !pending && draft.fieldNum(`faintedAtEnd:${refKey(ref)}`) > 0)) draft.setVol(ref, 'truant', 1);
+    }
     const mon = draft.pokemonByUid(ref.side, uid);
     if (mon) draft.emit({ type: 'battle.pokemon_sent_out', battleId: draft.id, at: ref, pokemon: mon });
     draft.recordParticipation();
@@ -1914,17 +2020,45 @@ export class TurnBasedBattleEngine implements BattleEngine {
       this.moves.restoreOriginal(draft, side, p.uid);
     }
     revertAllForms(draft, this.catalog);
+    this.settleItems(draft);
+    this.recalculate(draft);
     draft.phase = 'finished';
     draft.outcome = outcome;
     draft.emit({ type: 'battle.ended', battleId: draft.id, outcome });
   }
 
+  /** TryRestoreHeldItems: lo que se han quitado o tirado durante el combate vuelve a su dueño. */
+  private settleItems(draft: BattleDraft): void {
+    for (const side of ['player', 'opponent'] as const) {
+      for (const mon of [...draft.parties[side]]) {
+        const knocked = draft.field[`knockedOff:${side}:${mon.uid}`];
+        const borrowed = draft.field[`borrowed:${mon.uid}`];
+        const lost = draft.field[`lost:${mon.uid}`];
+        if (typeof knocked === 'string') draft.updatePokemon(side, mon.uid, { heldItemId: knocked });
+        else if (typeof lost === 'string') draft.updatePokemon(side, mon.uid, { heldItemId: lost });
+        else if (typeof borrowed === 'string' && String(mon.heldItemId) === borrowed) draft.updatePokemon(side, mon.uid, { heldItemId: null });
+      }
+    }
+  }
+
+  /** B_RECALCULATE_STATS: desde la 5.ª, los puntos de esfuerzo ganados se notan al acabar el combate y no al subir de nivel. */
+  private recalculate(draft: BattleDraft): void {
+    if (gen(this.catalog, 'recalculateStats') < 5) return;
+    for (const mon of [...draft.parties.player]) {
+      const species = draft.fieldNum(`trained:${mon.uid}`) > 0 ? this.catalog.species.get(mon.speciesId) : undefined;
+      if (!species) continue;
+      const stats = monStats(species, mon);
+      draft.updatePokemon('player', mon.uid, { stats, currentHp: mon.currentHp === 0 ? 0 : Math.max(1, mon.currentHp + stats.hp - mon.stats.hp) });
+    }
+  }
+
   // ------------------------------------------------------------ experiencia
 
-  private awardExperience(draft: BattleDraft, defeated: PokemonData): void {
+  /** La experiencia y los puntos de esfuerzo de vencer (o capturar) a uno. `real`: la especie que cuenta, si no es la que parece. */
+  private awardExperience(draft: BattleDraft, defeated: PokemonData, real?: Species): void {
     // BattleTypeAllowsExp: en la Colina Entrenador y el Frente Batalla no se gana experiencia.
     if (draft.fieldNum('facility') > 0 || draft.fieldNum('aiPlays') > 0) return;
-    const species = this.catalog.species.get(defeated.speciesId);
+    const species = real ?? this.catalog.species.get(defeated.speciesId);
     if (!species) return;
     // Los del compañero no ganan experiencia (no son del jugador).
     const owners = draft.side('player').trainerB ? draft.side('player').owners : undefined;
@@ -1945,6 +2079,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     for (const uid of [...able.filter((p) => participants.includes(p.uid)).map((p) => p.uid), ...sharers]) {
       const mon = draft.pokemonByUid('player', uid);
       if (!mon) continue;
+      draft.setField(`trained:${uid}`, 1);
       const evs = addEffortValues(mon.evs, effortGain(species.evYield, mon.heldItemId ? this.catalog.items.get(mon.heldItemId) : undefined, pokerus && !!mon.pokerus), evLimit);
       // B_MAX_LEVEL_EV_GAINS: al nivel 100 aún gana EV.
       if (mon.level >= 100) {
@@ -1985,8 +2120,11 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const stats = activeGimmickOf(draft, 'player', uid) === 'dynamax' ? withDynamaxHp({ ...mon, stats: plain }).stats : plain;
     const hpGain = stats.hp - mon.stats.hp;
     let moves: MoveSlot[] = [...mon.moves];
+    // B_LEVEL_UP_NOTIFICATION: desde la 9.ª, si sube varios niveles de golpe se dice una sola vez.
+    const once = gen(this.catalog, 'levelUpNotification') >= 9;
+    if (once) draft.emit({ type: 'battle.level_up', battleId: draft.id, pokemonUid: uid, newLevel });
     for (let level = mon.level + 1; level <= newLevel; level++) {
-      draft.emit({ type: 'battle.level_up', battleId: draft.id, pokemonUid: uid, newLevel: level });
+      if (!once) draft.emit({ type: 'battle.level_up', battleId: draft.id, pokemonUid: uid, newLevel: level });
       for (const learn of species.levelUpMoves.filter((m) => m.level === level)) {
         if (moves.some((m) => m.moveId === learn.moveId)) continue;
         const move = this.catalog.moves.get(learn.moveId);

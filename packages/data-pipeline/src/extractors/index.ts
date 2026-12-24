@@ -21,6 +21,7 @@ import { easyChatExtractor } from './easyChat';
 import { decorationsExtractor } from './decorations';
 import { trainersExtractor } from './trainers';
 import { typeChartExtractor } from './typeChart';
+import { generationsExtractor } from './generations';
 import { introExtractor } from './intro';
 import { stringsExtractor } from './strings';
 import { namingScreenExtractor } from './namingScreen';
@@ -72,6 +73,8 @@ export const EXTRACTORS: readonly Extractor[] = [
   movesExtractor,
   abilitiesExtractor,
   typeChartExtractor,
+  // Lo que cambian de ellos las reglas de otras generaciones.
+  generationsExtractor,
   newGameExtractor,
   gameConfigExtractor,
   stringsExtractor,

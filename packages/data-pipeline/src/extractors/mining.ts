@@ -76,6 +76,7 @@ export const miningExtractor: Extractor = {
     })));
     save('collapse.png', crop(spriteRgba(file('collapse.png'), undefined, 0xf), 8, 0, 8, 8));
     for (const name of ['cursor', 'buttons']) save(`${name}.png`, spriteRgba(file(`${name}.png`), undefined, 0xf));
+    save('message_box.png', spriteRgba(file('message_box.png'), loadPalette(file('message_box.pal'))));
     const hits = loadPalette(file('hit_effects.pal'));
     for (const name of ['hit_effect_hammer', 'hit_effect_pickaxe', 'hit_hammer', 'hit_pickaxe']) save(`${name}.png`, spriteRgba(file(`${name}.png`), hits, 0xf));
     const { items, stones } = tables(source);

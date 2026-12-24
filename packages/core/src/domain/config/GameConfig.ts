@@ -1030,7 +1030,7 @@ export interface GameConfig {
    * Lo que hacen Poder Secreto, Adaptación y Camuflaje según el sitio del combate (gBattleEnvironmentInfo): cada valor, por la
    * generación desde la que vale. Poder Secreto: un estado, `flinch`, `confusion` o la característica que baja (`attack_down`…).
    */
-  readonly battleEnvironments?: Readonly<Record<string, Readonly<Record<'secretPower' | 'naturePower' | 'camouflage', Readonly<Record<string, string>>>>>>;
+  readonly battleEnvironments?: Readonly<Record<string, Readonly<Record<'secretPower' | 'naturePower' | 'camouflage', Readonly<Record<string, string>>> & { /** De qué movimiento es la animación de Poder Secreto. */ readonly secretPowerAnimation?: Readonly<Record<string, string>> }>>>;
   /** Las fotos de frente del jugador (assets/) en la ficha, el Salón de la Fama, la Pokédex… */
   readonly playerPics: GenderedText;
   /** Teleférico: a dónde llega subiendo (VAR_0x8004 = 0) y bajando. */

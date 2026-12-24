@@ -50,8 +50,8 @@ export class DemoBattleUseCase {
     try {
       const started = this.engine.start({
         kind: 'wild', format: 'single', playerParty: [ally], opponentParty: [foe], opponentTrainer: null,
-        initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
-        initialTerrain: battleTerrainFor(this.session.weather),
+        initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
+        initialTerrain: battleTerrainFor(this.session.weather, config),
         canEscape: false, playerTrainerId: own.data.trainerId, playerName: demo.name,
         environment: this.session.battleEnvironment(null, demo.foe.species),
       });

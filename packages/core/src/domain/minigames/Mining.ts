@@ -212,6 +212,8 @@ export class MiningGame {
 export interface MiningController {
   readonly game: MiningGame;
   readonly sounds: MiningConfig['sounds'];
+  /** Sus textos, con el cuadro propio de la minería (`mining.ownMessageBox`). */
+  readonly ownMessageBox?: boolean;
   itemName(index: number): string;
   take(index: number): Promise<boolean>;
 }

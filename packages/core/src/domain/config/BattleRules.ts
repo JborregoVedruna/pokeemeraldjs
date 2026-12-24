@@ -7,13 +7,13 @@ export const BATTLE_RULES = [
   // Cálculo
   'critChance', 'critMultiplier', 'paralysisSpeed', 'confusionSelfDmgChance', 'multiHitChance', 'whiteoutMoney', 'lightBallAttackBoost', 'paralysisChance', 'hpRestorationRounding',
   // Experiencia
-  'expCatch', 'trainerExpMultiplier', 'splitExp', 'scaledExp', 'unevolvedExpMultiplier', 'maxLevelEvGains',
+  'expCatch', 'trainerExpMultiplier', 'splitExp', 'scaledExp', 'unevolvedExpMultiplier', 'maxLevelEvGains', 'levelUpNotification', 'recalculateStats', 'transformBattleRewards',
   // Daño
   'burnDamage', 'burnFacadeDmg', 'bindingDamage', 'psywaveDmg', 'paybackSwitchBoost', 'hiddenPowerDmg', 'roughSkinDmg', 'knockOffDmg', 'sportDmgReduction', 'explosionDefense', 'parentalBondDmg', 'multipleTargetsDmg', 'struggleRecoil', 'recoilIfMissDmg', 'returnFrustrationDmg', 'saltCureDamage',
   // Tipos
   'ghostsEscape', 'paralyzeElectric', 'powderGrass', 'pranksterDarkTypes', 'sheerColdImmunity', 'roostPureFlying', 'statusTypeImmunity', 'fixedDmgIgnoresType', 'physicalSpecialSplit',
   // Turnos
-  'bindingTurns', 'uproarTurns', 'uproarIgnoreSoundproof', 'disableTurns', 'tailwindTurns', 'sleepTurns', 'tauntTurns', 'encoreTurns', 'sportTurns', 'freezeTurns', 'recalcTurnAfterActions', 'megaEvoTurnOrder',
+  'bindingTurns', 'uproarTurns', 'uproarIgnoreSoundproof', 'disableTurns', 'tailwindTurns', 'sleepTurns', 'tauntTurns', 'encoreTurns', 'sportTurns', 'freezeTurns', 'recalcTurnAfterActions', 'megaEvoTurnOrder', 'faintSwitchIn', 'rampageConfusion', 'uproar', 'afterYouTurnOrder', 'encorePriority',
   // Precisión
   'protectFailureRate', 'toxicNeverMiss', 'minimizeDmgAcc', 'blizzardHail', 'sheerColdAcc',
   // Características
@@ -34,6 +34,18 @@ export const BATTLE_RULES = [
   'incapacitatedCatchBonus', 'lowLevelCatchBonus', 'missingBadgeCatchMalus', 'criticalCaptureIfOwned', 'catchSwapIntoParty', 'trainerClassPokeBalls', 'toxicReversal',
   // Según el sitio, las medallas y el resto del equipo
   'secretPowerEffect', 'naturePowerMoves', 'camouflageTypes', 'beatUp', 'metronomeMoves', 'sereneGraceBoost', 'badgeBoost', 'obedienceMechanics', 'evolutionAfterWhiteout', 'pressureAllies', 'brickBreak', 'quashTurnOrder', 'snatch', 'rageBuilds',
+  // Lo que cambia por dentro de cada movimiento
+  'updatedConversion_2', 'modernTrickChoiceLock', 'klutzFlingInteraction', 'batonPassTrapping', 'healBlocking', 'autotomizeFormChange', 'transformSemiInvFail', 'transformFormChanges', 'knockOffRemoval', 'encoreTarget', 'timeOfDayHealingMoves', 'focusPunchFailure', 'checkUserFailure', 'faintMoveEffectTiming', 'sheerForceTiming', 'moveEffectsBeforeMoves', 'queuedSwitchTimings', 'returnStolenNpcItems',
+  // Y de cada habilidad
+  'truant', 'stanceChangeFail', 'weatherForms', 'symbiosisGems', 'magicGuard', 'battleBond', 'defiantStickyWeb', 'mirrorArmorStickyWeb', 'dancerOrder', 'emergencyExit', 'faintingKeepsForm',
+  // El clima y el campo que trae el mapa
+  'overworldFog', 'overworldSnow', 'overworldWeatherOverride',
+  // Al lanzar una bola y al perder en compañía
+  'diveBallModifier', 'transformCatchRate', 'semiInvulnerableCatch', 'tryCatchTrainerBall', 'multiBattleWhiteout',
+  // Lo que se ve
+  'hpbarColorThreshold', 'enemyThrowBalls', 'enemyThrowBallsSound', 'playerThrowBallsSound', 'enemyMonShadowStyle', 'moveRearrangementInBattle', 'secretPowerAnimation',
+  // Los datos de los movimientos, los tipos y las habilidades (battle_generations.json)
+  'updatedMoveData', 'updatedMoveTypes', 'updatedMoveFlags', 'sketchBans', 'updatedTypeMatchups', 'updatedAbilityData',
 ] as const;
 
 export type BattleRule = (typeof BATTLE_RULES)[number];

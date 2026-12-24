@@ -189,10 +189,14 @@ const arc = (scene: Phaser.Scene, image: Phaser.GameObjects.Image, to: { x: numb
   }).done;
 };
 
-/** SpriteCB_MonSendOut: la bola que se lanza para sacar a un Pokémon, girando (25 fotogramas, arco de 30). */
-export const throwToSendOut = async (host: BallFxHost, from: { x: number; y: number }, to: { x: number; y: number }, depth: number): Promise<Phaser.GameObjects.Image> => {
+/**
+ * SpriteCB_MonSendOut: la bola que se lanza para sacar a un Pokémon, girando (25 fotogramas, arco de 30).
+ * @param how `still`: ya está en su sitio y solo se abre; `silent`: sin el sonido de lanzarla.
+ */
+export const throwToSendOut = async (host: BallFxHost, from: { x: number; y: number }, to: { x: number; y: number }, depth: number, how: { readonly still?: boolean; readonly silent?: boolean } = {}): Promise<Phaser.GameObjects.Image> => {
   const ball = host.scene.add.image(from.x, from.y, host.ballTexture, 0).setDepth(depth);
-  host.sound('se_ball_throw');
+  if (!how.silent) host.sound('se_ball_throw');
+  if (how.still) return ball;
   await arc(host.scene, ball, to, 25, 30, (n) => ball.setAngle((-25 * (n + 1) * 360) / 256));
   ball.setAngle(0);
   return ball;

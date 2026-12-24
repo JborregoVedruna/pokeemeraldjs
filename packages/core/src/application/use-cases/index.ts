@@ -9,3 +9,4 @@ export * from './NewGameUseCase';
 export * from './ReorderPartyUseCase';
 export * from './ManageSavesUseCase';
 export * from './UpdateWorldUseCase';
+export * from './battleHour';

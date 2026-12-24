@@ -14,6 +14,8 @@ import type { BattleEngine } from '../../domain/services/BattleEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import type { Trainer } from '../../domain/trainer/Trainer';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
+import { hourForBattle } from './battleHour';
+import type { IClockPort } from '../ports/driven/IClockPort';
 import { battleTerrainFor, battleWeatherFor } from '../../domain/world/OverworldWeather';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -50,6 +52,7 @@ export class StartTrainerBattleUseCase {
     private readonly events: IEventPublisherPort,
     private readonly renderer: IRendererPort,
     private readonly audio: IAudioPort,
+    private readonly clock: IClockPort | null = null,
   ) {}
 
   /** El acompañante que lucha a su lado, si lo hay (lo pone createGameApplication). */
@@ -73,7 +76,7 @@ export class StartTrainerBattleUseCase {
 
     // PreparePartyForSkyBattle: solo van los que pueden volar.
     const early = this.session.pendingTrainerBattle?.earlyRival;
-    const progress: ReturnType<typeof battleProgress> = { ...battleProgress(config, player, 'trainer'), ...(early?.heals ? { noWhiteout: 1 } : {}) };
+    const progress: ReturnType<typeof battleProgress> = { ...battleProgress(config, player, 'trainer'), ...hourForBattle(config, this.clock), ...(early?.heals ? { noWhiteout: 1 } : {}) };
     const species = progress['skyBattle'] ? await this.data.getAllSpecies() : null;
     const own = picked ? picked.own : species ? player.data.party.filter((m) => canSkyBattle(config, m, species.get(m.speciesId))) : player.data.party;
     if (!own.some((m) => m.currentHp > 0)) return err(domainError('battle.no_able_pokemon', 'Ninguno de tus Pokémon puede luchar en el aire'));
@@ -89,8 +92,8 @@ export class StartTrainerBattleUseCase {
       opponentTrainer: trainer,
       ...(second && double ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
-      initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
-      initialTerrain: battleTerrainFor(this.session.weather),
+      initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
+      initialTerrain: battleTerrainFor(this.session.weather, config),
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
@@ -201,13 +204,13 @@ export class StartTrainerBattleUseCase {
       opponentParty: [...partyA, ...partyB],
       opponentTrainer: trainer,
       ...(second ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
-      initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
-      initialTerrain: battleTerrainFor(this.session.weather),
+      initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
+      initialTerrain: battleTerrainFor(this.session.weather, config),
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
-      progress: battleProgress(config, player, 'trainer'),
+      progress: { ...battleProgress(config, player, 'trainer'), ...hourForBattle(config, this.clock) },
       environment: this.session.battleEnvironment(trainer.trainerClass),
     });
     const state = transition.state;

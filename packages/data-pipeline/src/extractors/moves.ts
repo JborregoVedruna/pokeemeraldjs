@@ -28,19 +28,23 @@ const TARGETS: Readonly<Record<string, MoveTarget>> = {
 /** Los que no son movimientos de verdad: Forcejeo lo pone el motor. */
 const NOT_MOVES = new Set(['MOVE_NONE', 'MOVE_STRUGGLE']);
 
-/** gMovesInfo (src/data/moves_info.h) -> moves.json: todos, porque Metrónomo puede sacar cualquiera. */
-export const movesExtractor: Extractor = {
-  name: 'moves',
-  async run(ctx: ExtractContext): Promise<ExtractReport> {
-    const { source, state } = ctx;
-    const warnings: string[] = [];
+/** Las especies que se han exportado (species.json): de ellas salen los movimientos Z y Gigamax exclusivos. */
+export const exportedSpeciesOf = (ctx: ExtractContext): ReadonlySet<string> =>
+  new Set((JSON.parse(readFileSync(join(ctx.dataDir, 'species.json'), 'utf8')) as { id: string }[]).map((s) => s.id));
+
+/**
+ * Los movimientos de gMovesInfo tal como quedan con la configuración de `source`.
+ * @param source El repositorio, con sus `#define` (o con otros: `source.with`).
+ * @param species Las especies exportadas.
+ * @param warnings Donde se apuntan los avisos.
+ */
+export const readMoves = (source: ExtractContext['source'], species: ReadonlySet<string>, warnings: string[] = []): Move[] => {
     const text = source.readPreprocessed(SOURCE_PATHS.movesInfo);
     const moves: Move[] = [];
     const flag = (fields: Map<string, string>, name: string): boolean => fields.has(name) && source.number(fields.get(name) ?? '0') !== 0;
 
-    const species = JSON.parse(readFileSync(join(ctx.dataDir, 'species.json'), 'utf8')) as { id: string }[];
     const changed = changedDescriptions(source, SOURCE_PATHS.movesInfo, 'MOVE_[A-Z0-9_]+');
-    const special = specialMoves(source, new Set(species.map((s) => s.id)));
+    const special = specialMoves(source, species);
     const generations = moveGenerations(source);
     for (const entry of designatedEntries(text, 'MOVE_[A-Z0-9_]+')) {
       if (NOT_MOVES.has(entry.key)) continue;
@@ -112,11 +116,19 @@ export const movesExtractor: Extractor = {
         }),
       });
     }
+    return moves.sort((a, b) => a.id.localeCompare(b.id));
+};
 
+/** gMovesInfo (src/data/moves_info.h) -> moves.json: todos, porque Metrónomo puede sacar cualquiera. */
+export const movesExtractor: Extractor = {
+  name: 'moves',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const { source, state } = ctx;
+    const warnings: string[] = [];
+    const moves = readMoves(source, exportedSpeciesOf(ctx), warnings);
     for (const required of state.requiredMoves) {
       if (!moves.some((m) => m.id === constToId(required, 'MOVE_'))) warnings.push(`Movimiento no encontrado: ${required}`);
     }
-    moves.sort((a, b) => a.id.localeCompare(b.id));
     const out = join(ctx.dataDir, 'moves.json');
     writeJson(out, moves);
     return { name: 'moves', outputs: [out], count: moves.length, warnings };

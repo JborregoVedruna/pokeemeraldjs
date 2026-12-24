@@ -25,6 +25,14 @@ export class SourceContext {
     );
   }
 
+  /**
+   * El mismo repositorio con otros valores en algunos `#define`: lo que leería el compilador con esa configuración.
+   * @param extra Los `#define` que cambian y su valor (`{ B_UPDATED_MOVE_DATA: 'GEN_3' }`).
+   */
+  with(extra: Readonly<Record<string, string>>): SourceContext {
+    return Object.assign(Object.create(SourceContext.prototype) as SourceContext, this, { defines: new Map([...this.defines, ...Object.entries(extra)]) });
+  }
+
   read(relative: string): string {
     return readText(this.root, relative);
   }

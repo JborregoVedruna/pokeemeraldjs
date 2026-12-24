@@ -1,3 +1,4 @@
+import { GAME_RULES, parseRuleChoice, type RuleChoice } from '@pokejs/core';
 import { setFrameType } from '../gba/GbaWindow';
 import { FAST_FORWARD_SPEEDS } from '../input/fastForwardToggle';
 import { DEFAULT_AUDIO } from './audioOption';
@@ -26,10 +27,12 @@ export interface GameOptions {
   sound: 'mono' | 'stereo';
   /** MARCO de las ventanas (1..20). */
   frameType: number;
+  /** REGLAS DE COMBATE: las del juego, las de una generación o cada una por su lado. */
+  battleRules: RuleChoice;
 }
 
 const KEY = 'pokejs.options';
-const DEFAULTS: GameOptions = { textSpeed: 1, audio: DEFAULT_AUDIO, music: true, sounds: true, fastForward: 20, battleScene: true, battleStyle: 'shift', sound: 'mono', frameType: 1 };
+const DEFAULTS: GameOptions = { textSpeed: 1, audio: DEFAULT_AUDIO, music: true, sounds: true, fastForward: 20, battleScene: true, battleStyle: 'shift', sound: 'mono', frameType: 1, battleRules: GAME_RULES };
 /** Fotogramas por letra de cada velocidad (lenta 8, media 4, rápida 1, como en el original). */
 export const FRAMES_PER_CHAR = [8, 4, 1] as const;
 
@@ -49,6 +52,7 @@ export const loadOptions = (): GameOptions => {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
     if (raw) current = { ...DEFAULTS, ...(JSON.parse(raw) as Partial<GameOptions>) };
+    current.battleRules = parseRuleChoice(current.battleRules);
     // Una velocidad guardada que ya no existe vuelve a la de por defecto.
     if (!(FAST_FORWARD_SPEEDS as readonly number[]).includes(current.fastForward)) current.fastForward = DEFAULTS.fastForward;
   } catch {

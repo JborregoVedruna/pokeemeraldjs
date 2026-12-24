@@ -1,10 +1,8 @@
 import {
   type ContestJson,
   DataNotFoundError,
-  TypeChart,
-  describedWith,
+  RuledData,
   itemWith,
-  moveWith,
   speciesWith,
   scriptsWith,
   WorldMap,
@@ -32,7 +30,10 @@ import {
   type SpeciesId,
   type Trainer,
   type TrainerId,
+  type TypeChart,
   type TypeChartData,
+  type GenerationData,
+  type RuleChoice,
   type WorldMapData,
 } from '@pokejs/core';
 
@@ -42,11 +43,30 @@ export class FetchDataRepository implements IDataRepositoryPort {
   private scripts: Promise<ScriptData> | null = null;
   private species: Promise<ReadonlyMap<SpeciesId, Species>> | null = null;
   private items: Promise<ReadonlyMap<ItemId, Item>> | null = null;
-  private moves: Promise<ReadonlyMap<MoveId, Move>> | null = null;
-  private abilities: Promise<ReadonlyMap<AbilityId, Ability>> | null = null;
+  private ruled: Promise<RuledData> | null = null;
+  private config: Promise<GameConfig> | null = null;
 
   /** `features`: funciones opcionales que se cambian sobre las del juego (en desarrollo y en las pruebas). */
   constructor(private readonly baseUrl: string, private readonly features: FeatureConfig = {}) {}
+
+  /** Lo que cambia con las reglas de combate: una sola vez y siempre las mismas instancias. */
+  private rules(): Promise<RuledData> {
+    return (this.ruled ??= (async () => {
+      const [moves, abilities, typeChart, config, generations] = await Promise.all([
+        this.indexed<MoveId, Move>('moves.json').catch(() => new Map<MoveId, Move>()),
+        this.indexed<AbilityId, Ability>('abilities.json').catch(() => new Map<AbilityId, Ability>()),
+        this.json<TypeChartData>('type_chart.json').catch(() => ({})),
+        this.json<GameConfig>('game_config.json').catch(() => null),
+        this.json<GenerationData>('battle_generations.json').catch(() => undefined),
+      ]);
+      const own = config?.features ?? {};
+      return new RuledData({ moves, abilities, typeChart, own, features: { ...own, ...this.features }, ...(generations ? { generations } : {}) });
+    })());
+  }
+
+  async chooseRules(choice: RuleChoice): Promise<void> {
+    (await this.rules()).choose(choice);
+  }
 
   /** Un fichero de datos con lo que cambian las funciones opcionales encendidas. */
   private async changed<K extends string, T extends { readonly id: K }>(file: string, change: (value: T, features: FeatureConfig | undefined) => T): Promise<ReadonlyMap<K, T>> {
@@ -65,15 +85,13 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.pick('move', await this.getAllMoves(), id);
   }
   async getAllMoves(): Promise<ReadonlyMap<MoveId, Move>> {
-    this.moves ??= this.changed<MoveId, Move>('moves.json', moveWith);
-    return this.moves;
+    return (await this.rules()).moves;
   }
   async getAbility(id: AbilityId): Promise<Ability> {
     return this.pick('ability', await this.getAllAbilities(), id);
   }
   async getAllAbilities(): Promise<ReadonlyMap<AbilityId, Ability>> {
-    this.abilities ??= this.changed<AbilityId, Ability>('abilities.json', describedWith);
-    return this.abilities;
+    return (await this.rules()).abilities;
   }
   async getItem(id: ItemId): Promise<Item> {
     return this.pick('item', await this.getAllItems(), id);
@@ -90,7 +108,7 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.pick('trainer', await this.indexed<TrainerId, Trainer>('battle_partners.json'), id);
   }
   async getTypeChart(): Promise<TypeChart> {
-    return new TypeChart(await this.json<TypeChartData>('type_chart.json'));
+    return (await this.rules()).typeChart;
   }
   async getNewGameFlags(): Promise<readonly string[]> {
     return (await this.json<{ flags: readonly string[] }>('new_game.json')).flags;
@@ -101,9 +119,9 @@ export class FetchDataRepository implements IDataRepositoryPort {
   getRegionMap(): Promise<RegionMapData> {
     return this.json<RegionMapData>('region_map.json');
   }
-  async getGameConfig(): Promise<GameConfig> {
-    const config = await this.json<GameConfig>('game_config.json');
-    return Object.keys(this.features).length > 0 ? { ...config, features: { ...config.features, ...this.features } } : config;
+  getGameConfig(): Promise<GameConfig> {
+    // Las funciones son siempre el mismo objeto: al elegir otras reglas cambia por dentro.
+    return (this.config ??= Promise.all([this.json<GameConfig>('game_config.json'), this.rules()]).then(([config, ruled]) => ({ ...config, features: ruled.features })));
   }
   /** Textos del original en el idioma del juego (strings-en.json; strings-sp.json cuando exista). */
   getStrings(): Promise<Readonly<Record<string, string>>> {

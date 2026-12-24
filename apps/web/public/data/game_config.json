@@ -1065,6 +1065,9 @@
         "3": "poison",
         "4": "sleep"
       },
+      "secretPowerAnimation": {
+        "3": "needle_arm"
+      },
       "naturePower": {
         "3": "stun_spore",
         "4": "seed_bomb",
@@ -1077,6 +1080,10 @@
     "long_grass": {
       "secretPower": {
         "3": "sleep"
+      },
+      "secretPowerAnimation": {
+        "3": "magical_leaf",
+        "4": "needle_arm"
       },
       "naturePower": {
         "3": "razor_leaf",
@@ -1091,6 +1098,10 @@
       "secretPower": {
         "3": "accuracy_down"
       },
+      "secretPowerAnimation": {
+        "3": "mud_shot",
+        "4": "mud_slap"
+      },
       "naturePower": {
         "3": "earthquake",
         "6": "earth_power"
@@ -1104,6 +1115,10 @@
         "3": "defense_down",
         "6": "attack_down"
       },
+      "secretPowerAnimation": {
+        "3": "waterfall",
+        "6": "water_pulse"
+      },
       "naturePower": {
         "3": "hydro_pump"
       },
@@ -1114,6 +1129,10 @@
     "water": {
       "secretPower": {
         "3": "attack_down"
+      },
+      "secretPowerAnimation": {
+        "3": "surf",
+        "4": "water_pulse"
       },
       "naturePower": {
         "3": "surf",
@@ -1127,6 +1146,10 @@
       "secretPower": {
         "3": "speed_down",
         "4": "attack_down"
+      },
+      "secretPowerAnimation": {
+        "3": "bubble_beam",
+        "4": "water_pulse"
       },
       "naturePower": {
         "3": "bubble_beam",
@@ -1142,6 +1165,10 @@
         "4": "flinch",
         "5": "accuracy_down"
       },
+      "secretPowerAnimation": {
+        "3": "rock_throw",
+        "5": "mud_slap"
+      },
       "naturePower": {
         "3": "rock_slide",
         "5": "earthquake",
@@ -1156,6 +1183,10 @@
       "secretPower": {
         "3": "flinch"
       },
+      "secretPowerAnimation": {
+        "3": "bite",
+        "4": "rock_throw"
+      },
       "naturePower": {
         "3": "shadow_ball",
         "4": "rock_slide",
@@ -1168,6 +1199,11 @@
     "building": {
       "secretPower": {
         "3": "paralysis"
+      },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
       },
       "naturePower": {
         "3": "swift",
@@ -1182,6 +1218,12 @@
         "3": "paralysis",
         "4": "accuracy_down",
         "6": "paralysis"
+      },
+      "secretPowerAnimation": {
+        "3": "slam",
+        "4": "mud_slap",
+        "6": "body_slam",
+        "7": "spit_up"
       },
       "naturePower": {
         "3": "swift",
@@ -1198,6 +1240,11 @@
       "secretPower": {
         "3": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
+      },
       "naturePower": {},
       "camouflage": {
         "3": "normal"
@@ -1206,6 +1253,11 @@
     "gym": {
       "secretPower": {
         "3": "paralysis"
+      },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
       },
       "naturePower": {},
       "camouflage": {
@@ -1216,6 +1268,11 @@
       "secretPower": {
         "3": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
+      },
       "naturePower": {},
       "camouflage": {
         "3": "normal"
@@ -1224,6 +1281,11 @@
     "magma": {
       "secretPower": {
         "3": "paralysis"
+      },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
       },
       "naturePower": {},
       "camouflage": {
@@ -1234,6 +1296,11 @@
       "secretPower": {
         "3": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
+      },
       "naturePower": {},
       "camouflage": {
         "3": "normal"
@@ -1242,6 +1309,11 @@
     "sidney": {
       "secretPower": {
         "3": "paralysis"
+      },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
       },
       "naturePower": {},
       "camouflage": {
@@ -1252,6 +1324,11 @@
       "secretPower": {
         "3": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
+      },
       "naturePower": {},
       "camouflage": {
         "3": "normal"
@@ -1260,6 +1337,11 @@
     "glacia": {
       "secretPower": {
         "3": "paralysis"
+      },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
       },
       "naturePower": {},
       "camouflage": {
@@ -1270,6 +1352,11 @@
       "secretPower": {
         "3": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
+      },
       "naturePower": {},
       "camouflage": {
         "3": "normal"
@@ -1279,6 +1366,11 @@
       "secretPower": {
         "3": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "strength",
+        "4": "body_slam",
+        "7": "spit_up"
+      },
       "naturePower": {},
       "camouflage": {
         "3": "normal"
@@ -1287,6 +1379,10 @@
     "groudon": {
       "secretPower": {
         "3": "flinch"
+      },
+      "secretPowerAnimation": {
+        "3": "bite",
+        "4": "rock_throw"
       },
       "naturePower": {
         "3": "shadow_ball",
@@ -1300,6 +1396,10 @@
     "kyogre": {
       "secretPower": {
         "3": "flinch"
+      },
+      "secretPowerAnimation": {
+        "3": "bite",
+        "4": "rock_throw"
       },
       "naturePower": {
         "3": "shadow_ball",
@@ -1316,6 +1416,12 @@
         "4": "accuracy_down",
         "6": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "slam",
+        "4": "mud_slap",
+        "6": "body_slam",
+        "7": "spit_up"
+      },
       "naturePower": {
         "3": "swift",
         "4": "earthquake",
@@ -1331,6 +1437,9 @@
       "secretPower": {
         "3": "speed_down"
       },
+      "secretPowerAnimation": {
+        "3": "gust"
+      },
       "naturePower": {
         "3": "air_slash"
       },
@@ -1342,6 +1451,9 @@
       "secretPower": {
         "3": "speed_down"
       },
+      "secretPowerAnimation": {
+        "3": "gust"
+      },
       "naturePower": {
         "3": "air_slash"
       },
@@ -1352,6 +1464,9 @@
     "burial_ground": {
       "secretPower": {
         "3": "flinch"
+      },
+      "secretPowerAnimation": {
+        "3": "shadow_sneak"
       },
       "naturePower": {
         "3": "shadow_ball"
@@ -1365,6 +1480,10 @@
         "3": "accuracy_down",
         "5": "speed_down"
       },
+      "secretPowerAnimation": {
+        "3": "mud_slap",
+        "5": "mud_shot"
+      },
       "naturePower": {
         "3": "mud_bomb"
       },
@@ -1375,6 +1494,9 @@
     "marsh": {
       "secretPower": {
         "3": "speed_down"
+      },
+      "secretPowerAnimation": {
+        "3": "mud_shot"
       },
       "naturePower": {
         "3": "mud_bomb"
@@ -1387,6 +1509,9 @@
       "secretPower": {
         "3": "speed_down"
       },
+      "secretPowerAnimation": {
+        "3": "mud_shot"
+      },
       "naturePower": {
         "3": "mud_bomb"
       },
@@ -1397,6 +1522,10 @@
     "snow": {
       "secretPower": {
         "3": "freeze"
+      },
+      "secretPowerAnimation": {
+        "3": "avalanche",
+        "7": "ice_shard"
       },
       "naturePower": {
         "3": "blizzard",
@@ -1411,6 +1540,9 @@
       "secretPower": {
         "3": "freeze"
       },
+      "secretPowerAnimation": {
+        "3": "ice_shard"
+      },
       "naturePower": {
         "3": "ice_beam"
       },
@@ -1421,6 +1553,9 @@
     "volcano": {
       "secretPower": {
         "3": "burn"
+      },
+      "secretPowerAnimation": {
+        "3": "incinerate"
       },
       "naturePower": {
         "3": "lava_plume"
@@ -1433,6 +1568,9 @@
       "secretPower": {
         "3": "paralysis"
       },
+      "secretPowerAnimation": {
+        "3": "pound"
+      },
       "naturePower": {
         "3": "tri_attack"
       },
@@ -1444,6 +1582,9 @@
       "secretPower": {
         "3": "flinch"
       },
+      "secretPowerAnimation": {
+        "3": "swift"
+      },
       "naturePower": {
         "3": "draco_meteor"
       },
@@ -1454,6 +1595,9 @@
     "ultra_space": {
       "secretPower": {
         "3": "defense_down"
+      },
+      "secretPowerAnimation": {
+        "3": "psywave"
       },
       "naturePower": {
         "3": "psyshock"

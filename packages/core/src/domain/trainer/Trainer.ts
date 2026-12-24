@@ -38,7 +38,7 @@ export type TrainerAiFlag = 'check_bad_move' | 'try_to_faint' | 'check_viability
   // Lo que sabe o supone del otro equipo y lo que adivina.
   | 'omniscient' | 'ability_omniscience' | 'item_omniscience' | 'move_omniscience' | 'weigh_ability_prediction' | 'assume_stab' | 'assume_status_moves'
   | 'predict_switch' | 'predict_incoming_mon' | 'predict_move'
-  | 'smart_mon_choices' | 'randomize_switchin' | 'pp_stall_prevention' | 'smart_tera' | 'attacks_partner';
+  | 'smart_mon_choices' | 'randomize_switchin' | 'pp_stall_prevention' | 'smart_tera' | 'attacks_partner' | 'know_opponent_party' | 'deep_partner_thinking';
 
 /** Los de `wild.extraAiFlags` por su bit (AI_FLAG_*, los quince primeros). */
 export const AI_FLAG_BITS: readonly (TrainerAiFlag | null)[] = [

@@ -4,14 +4,18 @@ import { TypeChart, type TypeMultiplier } from '../../../pokemon/TypeChart';
 /** La tabla de tipos de los combates: el motor le dice al empezar cada transición si el combate es inverso. */
 export class BattleTypeChart extends TypeChart {
   inverted = false;
-  private readonly flipped: TypeChart;
+  private flipped: TypeChart | null = null;
 
-  constructor(chart: TypeChart) {
+  /** `chart`: la tabla del juego, que puede cambiar con las reglas que elija el jugador. */
+  constructor(private readonly chart: TypeChart) {
     super(chart.toJSON());
-    this.flipped = chart.inverse();
   }
 
   override multiplier(attacking: PokemonType, defending: PokemonType): TypeMultiplier {
-    return this.inverted ? this.flipped.multiplier(attacking, defending) : super.multiplier(attacking, defending);
+    if (this.data !== this.chart.toJSON()) {
+      this.data = this.chart.toJSON();
+      this.flipped = null;
+    }
+    return this.inverted ? (this.flipped ??= this.chart.inverse()).multiplier(attacking, defending) : super.multiplier(attacking, defending);
   }
 }

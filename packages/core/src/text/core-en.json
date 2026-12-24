@@ -13,7 +13,7 @@
   "bring_pick.too_many": "You have too many Pokemon in your\nparty. You cannot have more than\n{count}.",
   "clock.set": "The clock is set.\nIt's {time}.",
   "clock.shows": "The clock reads {time}.",
-  "error.battle.cannot_catch_trainer": "The TRAINER blocked the BALL!\nDon't be a thief!",
+  "error.battle.cannot_catch_hidden": "Cannot throw a ball!\nThere's no POKéMON in sight!",
   "error.battle.invalid_replacement": "That POKéMON can't battle!",
   "error.battle.item_no_effect": "It won't have any effect.",
   "error.battle.no_able_pokemon": "There's no POKéMON able to battle!",

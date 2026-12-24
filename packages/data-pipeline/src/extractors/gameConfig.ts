@@ -1964,7 +1964,7 @@ const dayNightConfig = (c: string): { tints: Record<string, [number, number, num
 /** gBattleEnvironmentInfo con las reglas de cada generación: lo que vale en cada sitio, desde la generación que lo cambió. */
 const battleEnvironments = (source: ExtractContext['source']): NonNullable<GameConfig['battleEnvironments']> => {
   const file = 'src/data/battle_environment.h';
-  const out: Record<string, { secretPower: Record<string, string>; naturePower: Record<string, string>; camouflage: Record<string, string> }> = {};
+  const out: Record<string, { secretPower: Record<string, string>; secretPowerAnimation: Record<string, string>; naturePower: Record<string, string>; camouflage: Record<string, string> }> = {};
   const EFFECTS: Readonly<Record<string, string>> = { SPD_MINUS_1: 'speed_down', ATK_MINUS_1: 'attack_down', DEF_MINUS_1: 'defense_down', SP_ATK_MINUS_1: 'sp_attack_down', ACC_MINUS_1: 'accuracy_down', FREEZE_OR_FROSTBITE: 'freeze' };
   for (let n = 3; n <= 9; n++) {
     const generation = `GEN_${n}`;
@@ -1972,14 +1972,15 @@ const battleEnvironments = (source: ExtractContext['source']): NonNullable<GameC
     const { text, defines } = source.readWithDefines(file, extra);
     const all = new Map([...defines, ...[...text.matchAll(/^#define\s+(\w+)\s+(.+)$/gm)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()] as const)]);
     for (const m of text.matchAll(/\[BATTLE_ENVIRONMENT_(?!COUNT)(\w+)\]\s*=\s*\{([\s\S]*?)\n    \}/g)) {
-      const env = (out[(m[1] ?? '').toLowerCase()] ??= { secretPower: {}, naturePower: {}, camouflage: {} });
+      const env = (out[(m[1] ?? '').toLowerCase()] ??= { secretPower: {}, secretPowerAnimation: {}, naturePower: {}, camouflage: {} });
       const read = (field: string): string => {
         const raw = new RegExp(`\\.${field}\\s*=\\s*([^\\n]+?),?\\s*\\n`).exec(m[2] ?? '')?.[1];
         return raw ? source.resolve(raw, all) : '';
       };
       const effect = read('secretPowerEffect').replace(/^MOVE_EFFECT_|^SECRET_POWER_/, '');
-      const values = { secretPower: EFFECTS[effect] ?? effect.toLowerCase(), naturePower: read('naturePower').replace(/^MOVE_/, '').toLowerCase(), camouflage: read('camouflageType').replace(/^TYPE_/, '').toLowerCase() };
-      for (const key of ['secretPower', 'naturePower', 'camouflage'] as const) if (values[key] && Object.values(env[key]).at(-1) !== values[key]) env[key][n] = values[key];
+      const played = read('secretPowerAnimation').replace(/^gBattleAnimMove_/, '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+      const values = { secretPowerAnimation: played, secretPower: EFFECTS[effect] ?? effect.toLowerCase(), naturePower: read('naturePower').replace(/^MOVE_/, '').toLowerCase(), camouflage: read('camouflageType').replace(/^TYPE_/, '').toLowerCase() };
+      for (const key of ['secretPower', 'secretPowerAnimation', 'naturePower', 'camouflage'] as const) if (values[key] && Object.values(env[key]).at(-1) !== values[key]) env[key][n] = values[key];
     }
   }
   return out;

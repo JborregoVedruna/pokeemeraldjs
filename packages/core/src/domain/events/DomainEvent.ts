@@ -110,7 +110,7 @@ export type BattleEvent =
   | { readonly type: 'battle.level_up'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly newLevel: number }
   | { readonly type: 'battle.move_learn_prompt'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly moveId: MoveId }
   | { readonly type: 'battle.pokeblock_thrown'; readonly battleId: BattleId; /** Una roca en vez de comida. */ readonly rock?: true; readonly color: number }
-  | { readonly type: 'battle.capture_attempted'; readonly battleId: BattleId; readonly ballId: ItemId; readonly shakes: number; readonly success: boolean; /** Captura crítica: la bola salta de lado a lado y se agita una vez. */ readonly critical?: boolean; /** El entrenador la aparta de un golpe (BALL_TRAINER_BLOCK). */ readonly blocked?: boolean }
+  | { readonly type: 'battle.capture_attempted'; readonly battleId: BattleId; readonly ballId: ItemId; readonly shakes: number; readonly success: boolean; /** Captura crítica: la bola salta de lado a lado y se agita una vez. */ readonly critical?: boolean; /** El entrenador la aparta de un golpe (BALL_TRAINER_BLOCK). */ readonly blocked?: boolean; /** Apartada y perdida (B_TRY_CATCH_TRAINER_BALL, hasta la 3.ª generación). */ readonly spent?: true }
   /** Un salvaje capturado: la ficha de la Pokédex, el mote y si entra en el equipo (BattleScript_SuccessBallThrow). */
   | { readonly type: 'battle.caught'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid }
   | { readonly type: 'battle.escape_attempted'; readonly battleId: BattleId; readonly success: boolean }

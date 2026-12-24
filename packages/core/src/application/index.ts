@@ -5,6 +5,7 @@ export * from './use-cases';
 export * from './scripting';
 export * from './GameCommandBus';
 export * from './createGameApplication';
+export * from './rules/RuledData';
 export * from './shop/MartFlow';
 export * from './pc/PcFlows';
 export * from './pokenav/PokenavService';

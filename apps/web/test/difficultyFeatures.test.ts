@@ -52,7 +52,8 @@ describe('Topes de nivel y de EV', () => {
   it('en combate no se pasa del tope', () => {
     const win = (progress?: Record<string, number | string>): number => {
       const { events } = act({ mine: [make('mewtwo', 10, ['psychic'])], theirs: [make('zigzagoon', 60, ['splash'], { currentHp: 1 })], ...(progress ? { progress } : {}) });
-      return events.filter((x) => x.type === 'battle.level_up').length;
+      // Los niveles que sube, se digan de una vez o de uno en uno.
+      return Math.max(10, ...events.flatMap((x) => (x.type === 'battle.level_up' ? [x.newLevel] : []))) - 10;
     };
     expect(win()).toBeGreaterThan(1);
     expect(win({ expCapGain: 'none', levelCap: 11 })).toBe(1);

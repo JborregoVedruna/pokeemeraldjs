@@ -49,14 +49,14 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   DoSeagallopFerryScene: 'ferry.sail',
   IsPlayerLeftOfVermilionSailor: 'ferry.left_of_sailor',
   DoSSAnneDepartureCutscene: 'cruise_ship.depart',
+  // ---- museo
+  OpenMuseumFossilPic: 'exhibit.open', CloseMuseumFossilPic: 'exhibit.close',
 };
 /** En expansion no hacen nada: los tiempos los lleva el propio cartel. */
 export const FIRERED_IGNORED = [
   'DisableMsgBoxWalkaway', 'SetWalkingIntoSignVars',
   // Marcas para Pokémon Colosseum y XD.
   'SetPostgameFlags',
-  // Los cuadros de fósiles del museo: su código está comentado y no quedan los dibujos.
-  'OpenMuseumFossilPic', 'CloseMuseumFossilPic',
 ] as const;
 
 /** Los objetos que dan y los movimientos que enseñan los servicios (SideServices). */

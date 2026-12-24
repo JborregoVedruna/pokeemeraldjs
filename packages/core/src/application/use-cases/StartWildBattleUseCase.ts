@@ -22,6 +22,7 @@ import { BattleId, type BattleState } from '../../domain/battle/BattleTypes';
 import type { BattleEngine } from '../../domain/services/BattleEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import type { WildEncounter } from '../../domain/services/OverworldEngine';
+import { hourForBattle } from './battleHour';
 import { battleTerrainFor, battleWeatherFor } from '../../domain/world/OverworldWeather';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -53,6 +54,7 @@ export class StartWildBattleUseCase {
     return {
       water: fishing || encounter.method === 'water' || map?.mapType === 'underwater',
       fishing,
+      underwater: map?.mapType === 'underwater',
       dark: time === 'evening' || time === 'night' || map?.mapType === 'underground' || (map?.requiresFlash ?? false),
       owned: caught.includes(dexId),
       ...(config.flags.badges.length > 0 ? { badges: config.flags.badges.filter((f) => player.hasFlag(f)).length } : {}),
@@ -144,8 +146,8 @@ export class StartWildBattleUseCase {
       opponentParty: wilds,
       opponentTrainer: null,
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
-      initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
-      initialTerrain: battleTerrainFor(this.session.weather),
+      initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
+      initialTerrain: battleTerrainFor(this.session.weather, config),
       canEscape: (options.canEscape ?? true) && !noRunning,
       wild: {
         ...(noRunning ? { noRunning: true } : {}),
@@ -157,7 +159,7 @@ export class StartWildBattleUseCase {
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
-      progress: battleProgress(config, player, 'wild'),
+      progress: { ...battleProgress(config, player, 'wild'), ...hourForBattle(config, this.clock) },
       environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing')),
       capture: await this.captureContext(encounter, own.baseSpecies ? String(own.baseSpecies) : String(own.id), config),
       ...(safari ? { safari } : {}),

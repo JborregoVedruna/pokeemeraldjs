@@ -76,9 +76,10 @@ export class HeldItems {
     ally(draft: BattleDraft, ref: BattlerRef): BattlerRef | null;
   } | null = null;
 
-  info(mon: PokemonData | null | undefined): HoldInfo | null {
+  /** Su objeto, si puede usarlo ahora. `clumsy`: también el que no puede por ser Torpe. */
+  info(mon: PokemonData | null | undefined, clumsy = false): HoldInfo | null {
     // Zoquete: no usa su objeto.
-    if (!mon?.heldItemId || mon.isEgg || this.suppressed || mon.abilityId === 'klutz' || this.embargoed(mon)) return null;
+    if (!mon?.heldItemId || mon.isEgg || this.suppressed || (mon.abilityId === 'klutz' && !clumsy) || this.embargoed(mon)) return null;
     const item = this.catalog.items.get(mon.heldItemId);
     if (!item?.holdEffect) return null;
     return { item, effect: item.holdEffect, param: item.holdParam ?? 0, type: item.holdType ?? null };
@@ -93,8 +94,8 @@ export class HeldItems {
     return item.pocket === 'berries';
   }
 
-  /** Gasta el objeto (bayas, gemas, Banda Focus…). Los que no son bayas vuelven al terminar el combate (Gen 9). */
-  consume(draft: BattleDraft, ref: BattlerRef): void {
+  /** Gasta el objeto (bayas, gemas, Banda Focus…). `later`: Simbiosis espera a que acabe el movimiento (passPending). */
+  consume(draft: BattleDraft, ref: BattlerRef, later = false): void {
     const mon = draft.pokemon(ref);
     if (!mon?.heldItemId) return;
     const id = String(mon.heldItemId);
@@ -114,7 +115,22 @@ export class HeldItems {
         hooks.heal(draft, ref, Math.floor(mon.stats.hp / 3));
       }
     }
-    // Simbiosis: el aliado le pasa su objeto.
+    if (later) draft.setVol(ref, 'symbiosisPending', 1);
+    else this.passItem(draft, ref);
+  }
+
+  /** Lo que Simbiosis tenía pendiente de pasar al acabar el movimiento (MoveEndSymbiosis). */
+  passPending(draft: BattleDraft, ref: BattlerRef): void {
+    if (draft.num(ref, 'symbiosisPending') === 0) return;
+    draft.setVol(ref, 'symbiosisPending', undefined);
+    if (!draft.pokemon(ref)?.heldItemId) this.passItem(draft, ref);
+  }
+
+  /** Simbiosis: el aliado le pasa su objeto a quien acaba de quedarse sin el suyo. */
+  private passItem(draft: BattleDraft, ref: BattlerRef): void {
+    const hooks = this.hooks;
+    const mon = draft.pokemon(ref);
+    if (!mon) return;
     const ally = hooks?.ally(draft, ref);
     const allyMon = ally ? draft.pokemon(ally) : null;
     if (hooks && ally && allyMon?.heldItemId && hooks.ability(draft, ally) === 'symbiosis') {
@@ -231,6 +247,8 @@ export class HeldItems {
     heal = (n: number) => rawHeal(n * ripen);
     const max = mon.stats.hp;
     // `force`: se la come ya (Picadura, Atiborramiento, Hora del Té, Lanzamiento) aunque no le haga falta.
+    // Con Anticura no se come las que curan PS (desde la 5.ª).
+    if (['restore_hp', 'restore_pct_hp', 'confuse_flavor'].includes(effect) && this.healBlocked(draft, ref)) return false;
     const quarter = force || mon.currentHp <= Math.floor(max / 4);
     const half = force || mon.currentHp <= Math.floor(max / 2);
     const params = { ...who(), item: item.name };
@@ -336,6 +354,11 @@ export class HeldItems {
     }
   }
 
+  /** B_HEAL_BLOCKING: desde la 5.ª, Anticura también para lo que curan los objetos. */
+  private healBlocked(draft: BattleDraft, ref: BattlerRef): boolean {
+    return draft.num(ref, 'healBlock') > 0 && gen(this.catalog, 'healBlocking') >= 5;
+  }
+
   /** El objeto que se usa (B_ANIM_HELD_ITEM_EFFECT o _BERRY) y, si cura, el brillo de curarse. */
   private anim(draft: BattleDraft, ref: BattlerRef, item: Item, heals = false): void {
     // La IA rival ya sabe qué lleva (RecordItemEffectBattle).
@@ -408,14 +431,14 @@ export class HeldItems {
     const max = mon.stats.hp;
     switch (hold.effect) {
       case 'leftovers':
-        if (mon.currentHp >= max) return;
+        if (mon.currentHp >= max || this.healBlocked(draft, ref)) return;
         this.anim(draft, ref, hold.item, true);
         ops.heal(Math.max(1, Math.floor(max / 16)));
         draft.message('STRINGID_PKMNSITEMRESTOREDHPALITTLE', params);
         return;
       case 'black_sludge':
         if (ops.types.includes('poison')) {
-          if (mon.currentHp >= max) return;
+          if (mon.currentHp >= max || this.healBlocked(draft, ref)) return;
           this.anim(draft, ref, hold.item, true);
           ops.heal(Math.max(1, Math.floor(max / 16)));
           draft.message('STRINGID_PKMNSITEMRESTOREDHPALITTLE', params);
@@ -448,7 +471,7 @@ export class HeldItems {
     const hold = this.info(mon);
     if (!mon || !hold || mon.currentHp === 0 || dealt <= 0) return;
     const params = { ...ops.who(), item: hold.item.name };
-    if (hold.effect === 'shell_bell' && mon.currentHp < mon.stats.hp) {
+    if (hold.effect === 'shell_bell' && mon.currentHp < mon.stats.hp && !this.healBlocked(draft, ref)) {
       this.anim(draft, ref, hold.item, true);
       ops.heal(Math.max(1, Math.floor(dealt / (hold.param || 8))));
       draft.message('STRINGID_PKMNSITEMRESTOREDHPALITTLE', params);
@@ -502,7 +525,7 @@ export class HeldItems {
         if (ops.raise(hold.effect === 'kee_berry' ? 'defense' : 'spDefense', 1)) this.consume(draft, targetRef);
         return;
       case 'enigma_berry':
-        if (effectiveness <= 1 || mon.currentHp === 0) return;
+        if (effectiveness <= 1 || mon.currentHp === 0 || this.healBlocked(draft, targetRef)) return;
         this.anim(draft, targetRef, hold.item, true);
         ops.heal(Math.floor(mon.stats.hp / 4));
         draft.message('STRINGID_PKMNSITEMRESTOREDHEALTH', params);

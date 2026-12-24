@@ -7,12 +7,8 @@ import { writeJson } from '../lib/io';
 import { constToId } from '../lib/names';
 import { SOURCE_PATHS } from '../config';
 
-/** gTypeEffectivenessTable (src/data/types_info.h) -> type_chart.json (solo celdas != 1). */
-export const typeChartExtractor: Extractor = {
-  name: 'typeChart',
-  async run(ctx: ExtractContext): Promise<ExtractReport> {
-    const { source } = ctx;
-    const warnings: string[] = [];
+/** La tabla de tipos (solo celdas != 1) tal como queda con la configuración de `source`; `warnings`, los avisos. */
+export const readTypeChart = (source: ExtractContext['source'], warnings: string[] = []): TypeChartData => {
     const raw = source.read(SOURCE_PATHS.typesInfo);
     const local = collectDefines([raw]);
     const start = raw.indexOf('gTypeEffectivenessTable');
@@ -39,7 +35,6 @@ export const typeChartExtractor: Extractor = {
     };
 
     const chart: Record<string, Record<string, TypeMultiplier>> = {};
-    let rows = 0;
     for (const { key, body } of designatedEntries(table, 'TYPE_[A-Z_]+')) {
       if (key === 'TYPE_NONE') continue;
       const cells = braceList(`{${body}}`);
@@ -52,10 +47,18 @@ export const typeChartExtractor: Extractor = {
         if (v !== 1) row[constToId(defender, 'TYPE_')] = v as TypeMultiplier;
       });
       chart[constToId(key, 'TYPE_')] = row;
-      rows++;
     }
+    return chart;
+};
+
+/** gTypeEffectivenessTable (src/data/types_info.h) -> type_chart.json. */
+export const typeChartExtractor: Extractor = {
+  name: 'typeChart',
+  async run(ctx: ExtractContext): Promise<ExtractReport> {
+    const warnings: string[] = [];
+    const chart = readTypeChart(ctx.source, warnings);
     const out = join(ctx.dataDir, 'type_chart.json');
-    writeJson(out, chart satisfies TypeChartData);
-    return { name: 'typeChart', outputs: [out], count: rows, warnings };
+    writeJson(out, chart);
+    return { name: 'typeChart', outputs: [out], count: Object.keys(chart).length, warnings };
   },
 };

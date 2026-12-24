@@ -13,7 +13,7 @@ import { STRUGGLE } from './BattleCatalog';
 import { opponentOf, refKey, type BattleDraft } from './BattleDraft';
 import type { MoveExecutor } from './MoveExecutor';
 import { TERRAIN_TYPE } from './MoveEffects';
-import { applyWeatherForms } from './FormRules';
+import { applyWeatherForms, revertWeatherForm } from './FormRules';
 
 /**
  * Habilidades en combate (battle_util.c: AbilityBattleEffects y los modificadores de CalcMoveBasePowerAfterModifiers,
@@ -113,8 +113,12 @@ export class Abilities {
   set(draft: BattleDraft, ref: BattlerRef, id: string | undefined): void {
     for (const key of ['protean', 'unburden', 'flashFire', 'slowStart', 'paradoxStat', 'truant']) draft.setVol(ref, key, undefined);
     draft.setVol(ref, 'ability', id);
+    revertWeatherForm(draft, this.catalog, ref);
     if (this.raw(draft, ref) === 'truant' && draft.acted.has(refKey(ref)) && ((draft.battler(ref)?.turnsOnField ?? 0) > 0 || draft.turn <= 1)) draft.setVol(ref, 'truant', 1);
   }
+
+  /** Mientras la Red Viscosa baja la Velocidad: quién la puso y si sigue en el campo. */
+  webBy: { readonly ref: BattlerRef; readonly onField: boolean } | null = null;
 
   /** Recuadro de la habilidad (B_ABILITY_POP_UP). */
   popup(draft: BattleDraft, ref: BattlerRef, id = this.exec.abilityOf(draft, ref)): void {
@@ -164,7 +168,7 @@ export class Abilities {
 
   /** Cambia el clima por una habilidad (5 turnos, 8 con su roca). */
   private setWeather(draft: BattleDraft, ref: BattlerRef, weather: Weather, text: string): void {
-    if (draft.weather.weather === weather) return;
+    if (draft.weather.weather === weather || this.exec.weatherFixed(draft)) return;
     const rocks: Readonly<Record<string, string>> = { rain: 'damp_rock', sun: 'heat_rock', sandstorm: 'smooth_rock', hail: 'icy_rock', snow: 'icy_rock' };
     this.popup(draft, ref);
     // Contra el clima primigenio, los demás no pueden (BattleScript_BlockedByPrimalWeather).
@@ -180,7 +184,7 @@ export class Abilities {
 
   /** Tierra del Ocaso, Mar del Albor y Ráfaga Delta: sin límite de turnos, mientras su dueño siga en el campo. */
   private setPrimalWeather(draft: BattleDraft, ref: BattlerRef, weather: Weather): void {
-    if (draft.weather.weather === weather) return;
+    if (draft.weather.weather === weather || this.exec.weatherFixed(draft)) return;
     this.popup(draft, ref);
     draft.weather = { weather, turnsLeft: null };
     draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
@@ -308,7 +312,7 @@ export class Abilities {
         const key = `teraformZero:${mon.uid}`;
         if (String(mon.speciesId) !== 'terapagos_stellar' || draft.fieldNum(key) > 0) return;
         draft.setField(key, 1);
-        const sky = draft.weather.weather !== 'none' && !PRIMAL_WEATHER_BLOCK[draft.weather.weather];
+        const sky = draft.weather.weather !== 'none' && !this.exec.weatherFixed(draft) && !PRIMAL_WEATHER_BLOCK[draft.weather.weather];
         if (!sky && !this.exec.terrain(draft)) return;
         this.popup(draft, ref);
         if (sky) {
@@ -422,7 +426,7 @@ export class Abilities {
         const am = ally ? draft.pokemon(ally) : null;
         if (!ally || !am || am.currentHp === am.stats.hp) return;
         this.popup(draft, ref);
-        this.exec.heal(draft, ally, Math.floor(am.stats.hp / 4));
+        this.exec.heal(draft, ally, Math.floor(am.stats.hp / 4), false, true);
         return void draft.message('STRINGID_HOSPITALITYRESTORATION', { scr: this.exec.nameOf(draft, ref), scrSide: ref.side, eff: this.exec.nameOf(draft, ally), effSide: ally.side });
       }
       case 'sword_of_ruin':
@@ -593,7 +597,7 @@ export class Abilities {
       case 'ice_body':
         if (mon.currentHp < max && ((ability !== 'ice_body' && ['rain', 'heavy_rain'].includes(weather)) || (ability === 'ice_body' && ['hail', 'snow'].includes(weather)))) {
           this.popup(draft, ref);
-          this.exec.heal(draft, ref, Math.max(1, Math.floor(max / (ability === 'dry_skin' ? 8 : 16))));
+          this.exec.heal(draft, ref, Math.max(1, Math.floor(max / (ability === 'dry_skin' ? 8 : 16))), false, true);
           draft.message('STRINGID_PKMNSXRESTOREDHPALITTLE2', { atk: this.exec.nameOf(draft, ref), atkSide: ref.side });
         }
         if ((ability === 'dry_skin') && ['sun', 'harsh_sun'].includes(weather)) {
@@ -696,7 +700,7 @@ export class Abilities {
       this.popup(draft, targetRef);
       if (absorb.heal) {
         if (mon.currentHp < mon.stats.hp) {
-          this.exec.heal(draft, targetRef, Math.floor(mon.stats.hp / 4));
+          this.exec.heal(draft, targetRef, Math.floor(mon.stats.hp / 4), false, true);
           draft.message('STRINGID_PKMNRESTOREDHPUSING', this.exec.scr(draft, targetRef));
         } else draft.message('STRINGID_PKMNSXMADEITINEFFECTIVE', this.exec.scr(draft, targetRef));
       } else if (absorb.stat && !this.stat(draft, targetRef, absorb.stat, absorb.amount ?? 1)) draft.message('STRINGID_PKMNSXMADEITINEFFECTIVE', this.exec.scr(draft, targetRef));
@@ -803,6 +807,9 @@ export class Abilities {
     const alive = target.currentHp > 0;
     const max = target.stats.hp;
     const halfCrossed = hpBefore > Math.floor(max / 2) && target.currentHp <= Math.floor(max / 2) && target.currentHp > 0;
+    // Potencia Bruta: con un movimiento al que afecta, estas no saltan (y algunas, solo hasta la 9.ª).
+    const forced = this.exec.sheerForced(draft, userRef, move);
+    const stopped = this.exec.sheerForceStops(draft, userRef, move);
     // B_ABILITY_TRIGGER_CHANCE: en la 3.ª, una de cada tres veces.
     const chance30 = (): boolean => (gen(this.catalog, 'abilityTriggerChance') >= 4 ? this.random.nextInt(100) < 30 : this.random.nextInt(3) === 0);
     switch (ability) {
@@ -923,13 +930,13 @@ export class Abilities {
         }
         break;
       case 'anger_shell':
-        if (halfCrossed) {
+        if (halfCrossed && !forced) {
           this.popup(draft, targetRef);
           for (const [s, n] of [['attack', 1], ['spAttack', 1], ['speed', 1], ['defense', -1], ['spDefense', -1]] as const) this.stat(draft, targetRef, s, n);
         }
         break;
       case 'berserk':
-        if (halfCrossed) {
+        if (halfCrossed && !forced) {
           this.popup(draft, targetRef);
           this.stat(draft, targetRef, 'spAttack', 1);
         }
@@ -964,7 +971,7 @@ export class Abilities {
         break;
       }
       case 'color_change':
-        if (alive && !this.exec.typesOf(target, draft, targetRef).includes(type) && type !== 'mystery') {
+        if (alive && !forced && !this.exec.typesOf(target, draft, targetRef).includes(type) && type !== 'mystery') {
           this.popup(draft, targetRef);
           draft.setVol(targetRef, 'types', type);
           draft.message('STRINGID_PKMNCHANGEDTYPEWITH', { eff: this.exec.nameOf(draft, targetRef), effSide: targetRef.side, buff1: type.toUpperCase() });
@@ -985,18 +992,14 @@ export class Abilities {
       case 'emergency_exit':
       case 'wimp_out':
         // Retirada / Huida: al bajar de la mitad se va.
-        if (halfCrossed) {
-          this.popup(draft, targetRef);
-          if (draft.kind === 'wild' && targetRef.side === 'opponent') draft.forcedEnd = 'opponent_fled';
-          else this.exec.requestSwitchOutPublic(draft, targetRef);
-        }
+        if (halfCrossed && !stopped) draft.emergencies.push(targetRef);
         break;
       case 'spicy_spray':
         // Rociado Picante: quema al que le golpea.
         if (alive && user.currentHp > 0 && this.exec.tryStatus(draft, userRef, 'burn', STRUGGLE, false)) this.popup(draft, targetRef);
         break;
       case 'pickpocket':
-        if (contact && alive && !target.heldItemId && user.heldItemId && this.exec.abilityOf(draft, userRef) !== 'sticky_hold') {
+        if (contact && alive && !stopped && !target.heldItemId && user.heldItemId && this.exec.abilityOf(draft, userRef) !== 'sticky_hold') {
           this.popup(draft, targetRef);
           draft.updatePokemon(targetRef.side, target.uid, { heldItemId: user.heldItemId });
           draft.updatePokemon(userRef.side, user.uid, { heldItemId: null });
@@ -1075,6 +1078,13 @@ export class Abilities {
       if (draft.field[`battleBondBoost:${userRef.side}:${uid}`] !== undefined) return;
       draft.setField(`battleBondBoost:${userRef.side}:${uid}`, 1);
       this.popup(draft, userRef);
+      // Hasta la 8.ª se convertía en Greninja Ash (BattleScript_BattleBondActivatesOnMoveEndAttacker).
+      if (gen(this.catalog, 'battleBond') < 9) {
+        const who = { atk: this.exec.nameOf(draft, userRef), atkSide: userRef.side };
+        draft.message('STRINGID_ATTACKERBECAMEFULLYCHARGED', who);
+        if (this.exec.forms.tryChange(draft, userRef, ['battle_bond'])) draft.message('STRINGID_ATTACKERBECAMEASHSPECIES', who);
+        return;
+      }
       for (const st of ['attack', 'spAttack', 'speed'] as const) this.stat(draft, userRef, st, 1);
       return;
     }
@@ -1115,7 +1125,9 @@ export class Abilities {
       }
       if (ability === 'mirror_armor' && by) {
         this.popup(draft, ref);
-        this.exec.changeStatBy(draft, by, stat, n, null);
+        // La Red Viscosa: desde la 9.ª no se devuelve; antes, solo a quien la puso si sigue en el campo.
+        const back = !this.webBy ? by : gen(this.catalog, 'mirrorArmorStickyWeb') < 9 && this.webBy.onField ? this.webBy.ref : null;
+        if (back) this.exec.changeStatBy(draft, back, stat, n, null);
         return 0;
       }
     }
@@ -1126,6 +1138,8 @@ export class Abilities {
   afterStatDrop(draft: BattleDraft, ref: BattlerRef, by: BattlerRef | null): void {
     if (!by || refKey(by) === refKey(ref) || !this.alive(draft, ref)) return;
     const ability = this.exec.abilityOf(draft, ref);
+    // En la 8.ª no saltaban con una Red Viscosa puesta por su propio lado (y cambiada de sitio con Cambio de Campo).
+    if (this.webBy?.ref.side === ref.side && gen(this.catalog, 'defiantStickyWeb') < 9) return;
     if (ability === 'defiant' || ability === 'competitive') {
       this.popup(draft, ref);
       this.stat(draft, ref, ability === 'defiant' ? 'attack' : 'spAttack', 2);

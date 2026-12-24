@@ -25,7 +25,8 @@ import type {
   TilePositionData,
   WorldMap,
 } from '@pokejs/core';
-import { QUIET_WEATHER, SCENE_KEYS, type SceneKey } from '../constants';
+import type { GameDefinition } from '../game/GameDefinition';
+import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
@@ -165,6 +166,15 @@ export class PhaserRenderer implements IRendererPort {
   /** ShowContestEntryMonPic: el Pokémon en una ventana sobre el mapa. */
   async showContestMonPic(speciesId: string): Promise<void> {
     await this.overworld()?.showContestMonPic(speciesId);
+  }
+  async showExhibit(view: { readonly id: string; readonly left: number; readonly top: number }): Promise<void> {
+    const game = this.game.registry.get(REGISTRY_KEYS.game) as GameDefinition | undefined;
+    const sprite = game?.exhibits?.[view.id];
+    // Un juego que no pasa sus dibujos enseña solo el texto.
+    if (sprite) await this.overworld()?.showFramedPicture({ sprite, left: view.left, top: view.top });
+  }
+  async hideExhibit(): Promise<void> {
+    await this.overworld()?.hideFramedPicture();
   }
   async hideContestMonPic(): Promise<void> {
     await this.overworld()?.hideContestMonPic();

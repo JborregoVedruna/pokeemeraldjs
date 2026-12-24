@@ -504,6 +504,9 @@ export interface IScriptPresenterPort {
   /** ShowContestEntryMonPic / HideContestEntryMonPic: el Pokémon que sale al escenario, en su ventana. */
   showContestMonPic?(speciesId: string): Promise<void>;
   hideContestMonPic?(): Promise<void>;
+  /** OpenMuseumFossilPic: el dibujo de una exposición en una ventana de 8×8 casillas; cuál es lo sabe el juego (`GameDefinition.exhibits`). */
+  showExhibit?(view: { /** La especie del cuadro (`kabutops`). */ readonly id: string; readonly left: number; readonly top: number }): Promise<void>;
+  hideExhibit?(): Promise<void>;
   /** La licuadora de bayas (berry_blender.c), de elegir la baya a "¿Otra baya?". */
   runBerryBlender?(controller: BerryBlenderController): Promise<void>;
   /** Estuche de Pokécubos para elegir uno (FASE 20): el comedero del Safari o dárselo a la dama; -1 si se cierra sin elegir. */

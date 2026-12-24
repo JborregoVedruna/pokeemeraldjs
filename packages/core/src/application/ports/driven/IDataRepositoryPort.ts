@@ -12,6 +12,7 @@ import type { ScriptData } from '../../../domain/scripting/ScriptData';
 import type { RegionMapData } from '../../../domain/world/RegionMap';
 import type { MatchCallData } from '../../../domain/pokenav/MatchCall';
 import type { BerryData } from '../../../domain/berries/BerryTree';
+import type { RuleChoice } from '../../../domain/config/RuleChoice';
 import type { GameConfig } from '../../../domain/config/GameConfig';
 
 /**
@@ -19,6 +20,8 @@ import type { GameConfig } from '../../../domain/config/GameConfig';
  * Es asíncrono para permitir carga perezosa por fetch o import dinámico.
  */
 export interface IDataRepositoryPort {
+  /** Pone las reglas de combate que ha elegido el jugador (RuledData), si el repositorio sabe cambiarlas. */
+  chooseRules?(choice: RuleChoice): Promise<void>;
   getSpecies(id: SpeciesId): Promise<Species>;
   /** Textos del original por símbolo (strings-en.json: gText_*, gDaycareText_*…). */
   getStrings?(): Promise<Readonly<Record<string, string>>>;

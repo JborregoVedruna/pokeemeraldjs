@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AiMind,
+  BattleDraft,
   DefaultDamageCalculator,
   SeededRandom,
   TrainerId,
@@ -197,6 +199,32 @@ describe('Lo que sabe y adivina la IA (AI_FLAG_OMNISCIENT, _PREDICT_*, _ASSUME_*
     const { events } = turn(e, start(e, mine, foes, [...BASIC, 'smart_mon_choices', 'omniscient']));
     const sent = events.find((x) => x.type === 'battle.pokemon_sent_out' && x.at.side === 'opponent');
     expect(sent?.type === 'battle.pokemon_sent_out' ? String(sent.pokemon.speciesId) : null).toBe('squirtle');
+  });
+
+  it('AI_FLAG_DEEP_PARTNER_THINKING: elige pensando en lo que haría entonces su compañero', () => {
+    const mine = [idle('snorlax', 60), idle('snorlax', 60)];
+    // El primero sabe Refuerzo y el segundo solo ataca: con la bandera sigue eligiendo algo legal, y los dos deciden.
+    const foes = [makePokemon('pikachu', 60, ['thunderbolt', 'growl']), makePokemon('squirtle', 60, ['surf', 'splash'])];
+    const run = (flags: readonly TrainerAiFlag[], seed: number): string[] => {
+      const e = engine(seed);
+      const { events } = turn(e, start(e, mine, foes, flags, 'double'), [wait(0), wait(1)]);
+      return events.flatMap((x) => (x.type === 'battle.move_used' && x.user.side === 'opponent' ? [String(x.moveId)] : []));
+    };
+    for (let seed = 1; seed <= 10; seed++) expect(run([...BASIC, 'deep_partner_thinking'], seed).sort()).toEqual(['surf', 'thunderbolt']);
+    // En individuales no cambia nada.
+    expect(only(choices([idle('snorlax', 60)], [foes[0]!], [...BASIC, 'deep_partner_thinking']))).toEqual(['thunderbolt']);
+  });
+
+  it('AI_FLAG_KNOW_OPPONENT_PARTY: sabe la especie de todos; el resto, por lo visto o por sus otras banderas', () => {
+    const mine = [{ ...idle('pikachu', 40), heldItemId: 'leftovers' as never }, { ...levitator(), currentHp: 0 }];
+    const e = engine(1);
+    const { state } = turn(e, start(e, mine, [makePokemon('snorlax', 20, ['splash'])], []));
+    const known = (...flags: TrainerAiFlag[]) => AiMind.partyKnowledge(new BattleDraft(state), { side: 'opponent', slot: 0 }, new Set(flags));
+    expect(known().map((m) => m.speciesId)).toEqual(['pikachu', null]);
+    expect(known()[0]).toEqual({ partyIndex: 0, fainted: false, speciesId: 'pikachu', abilityId: null, heldItemId: null, moves: ['splash'] });
+    expect(known('know_opponent_party').map((m) => [m.speciesId, m.fainted, m.abilityId])).toEqual([['pikachu', false, null], ['gastly', true, null]]);
+    expect(known('ability_omniscience', 'item_omniscience', 'move_omniscience')[0]).toMatchObject({ abilityId: String(mine[0]!.abilityId), heldItemId: 'leftovers' });
+    expect(known('omniscient')[1]).toMatchObject({ speciesId: 'gastly', abilityId: 'levitate', heldItemId: null, moves: ['splash'] });
   });
 
   it('AI_FLAG_PREDICT_SWITCH: contra uno que se retiraría, prepara el terreno', () => {

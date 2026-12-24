@@ -63,6 +63,18 @@ const assumedOdds = (move: Move): number => {
   return HIGH_ODDS.has(kind) ? 90 : MEDIUM_ODDS.has(kind) ? 70 : LOW_ODDS.has(kind) ? 40 : move.category === 'status' ? 25 : 0;
 };
 
+/** Lo que la IA tiene apuntado de uno del equipo contrario (struct AiPartyMon); `null`, lo que aún no sabe. */
+export interface KnownMon {
+  /** Su sitio en el equipo. */
+  readonly partyIndex: number;
+  readonly fainted: boolean;
+  readonly speciesId: string | null;
+  readonly abilityId: string | null;
+  readonly heldItemId: string | null;
+  /** Los movimientos que le conoce. */
+  readonly moves: readonly string[];
+}
+
 /** Con lo que la IA hace las cuentas (gAiLogicData): su propio ejecutor, con su propio azar, y la Velocidad del motor. */
 export interface AiTools {
   readonly catalog: BattleCatalog;
@@ -126,6 +138,30 @@ export class AiMind {
       if (mon.heldItemId && !this.has('omniscient') && !this.has('item_omniscience') && this.view.field[`seenItem:${mon.uid}`] !== String(mon.heldItemId)) patch.heldItemId = null;
       if (Object.keys(patch).length > 0) this.view.updatePokemon(ref.side, mon.uid, patch);
     }
+  }
+
+  /**
+   * Ai_InitPartyStruct: lo que sabe de todo el equipo contrario, haya salido o no. Con AI_FLAG_KNOW_OPPONENT_PARTY conoce la
+   * especie de cada uno, como en una vista previa del equipo; el resto, según lo visto y lo que sus otras banderas le dejen
+   * saber. En el original tampoco lo consulta ninguna decisión: es la ficha que enseña de cada uno.
+   */
+  static partyKnowledge(draft: BattleDraft, me: BattlerRef, flags: ReadonlySet<TrainerAiFlag>): readonly KnownMon[] {
+    const side = opponentOf(me.side);
+    const all = flags.has('omniscient');
+    return draft.parties[side].map((mon, partyIndex): KnownMon => {
+      const seen = (what: string): string => String(draft.field[`seen${what}:${mon.uid}`] ?? '');
+      const moves = seen('Moves').split(',').filter(Boolean);
+      const met = draft.active[side].some((b) => b?.pokemonUid === mon.uid) || moves.length > 0 || seen('Ability') !== '' || seen('Item') !== '';
+      const item = mon.heldItemId ? String(mon.heldItemId) : null;
+      return {
+        partyIndex,
+        fainted: mon.currentHp === 0,
+        speciesId: all || flags.has('know_opponent_party') || met ? String(mon.speciesId) : null,
+        abilityId: all || flags.has('ability_omniscience') || seen('Ability') === String(mon.abilityId) ? String(mon.abilityId) : null,
+        heldItemId: all || flags.has('item_omniscience') || seen('Item') === item ? item : null,
+        moves: all || flags.has('move_omniscience') ? mon.moves.map((m) => String(m.moveId)) : moves,
+      };
+    });
   }
 
   /** El lado de los rivales. */

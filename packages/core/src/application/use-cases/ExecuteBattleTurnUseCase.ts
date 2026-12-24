@@ -146,7 +146,7 @@ export class ExecuteBattleTurnUseCase {
     }
     await this.renderer.playSequence(events.slice(start));
     // Una bola apartada por el entrenador no se gasta.
-    if (itemAction?.kind === 'item' && !events.some((e) => e.type === 'battle.capture_attempted' && e.blocked)) await this.consumeItem(itemAction.itemId);
+    if (itemAction?.kind === 'item' && !events.some((e) => e.type === 'battle.capture_attempted' && e.blocked && !e.spent)) await this.consumeItem(itemAction.itemId);
     if (input.kind === 'catch' && input.itemId) await this.consumeItem(input.itemId);
     await this.renderer.updateBattle(next, { inventory: this.session.requirePlayer().data.inventory });
 
@@ -167,6 +167,17 @@ export class ExecuteBattleTurnUseCase {
         if (this.session.battle?.id === state.id) this.audio.playMusic(audio.caught);
       });
     }
+  }
+
+  /** Cambia de sitio dos movimientos en mitad del combate (HandleMoveSwitching). */
+  async swapMoves(slot: number, a: number, b: number): Promise<Result<BattleState>> {
+    const state = this.session.battle;
+    if (!state) return err(domainError('battle.none', 'No hay combate'));
+    const result = this.engine.swapMoves(state, slot, a, b);
+    if (!result.ok) return result;
+    // Sin avisar a la pantalla: es ella la que lo pide, a medio elegir, y ya tiene el estado nuevo en la sesión.
+    this.session.battle = result.value.state;
+    return ok(result.value.state);
   }
 
   /**

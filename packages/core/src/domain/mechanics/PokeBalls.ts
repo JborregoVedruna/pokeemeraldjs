@@ -8,6 +8,8 @@ export interface CaptureContext {
   /** Dónde aparece: nadando o pescando (Buceo Ball), bajo el agua, y pescando (Cebo Ball). */
   readonly water?: boolean;
   readonly fishing?: boolean;
+  /** Buceando: lo único que miraba la Buceo Ball hasta la 3.ª generación. */
+  readonly underwater?: boolean;
   /** De tarde, de noche o en una cueva (Ocaso Ball). */
   readonly dark?: boolean;
   /** La especie salvaje ya se ha capturado (Acopio Ball). */
@@ -48,7 +50,7 @@ export const ballModifier = (t: BallThrow): { readonly multiplier: number; reado
       if (since('nestBallModifier') < 5) return of(wild.level < 30 ? Math.max(1, (40 - wild.level) / 10) : 1);
       return of(wild.level < (since('nestBallModifier') === 5 ? 31 : 30) ? (41 - wild.level) / 10 : 1);
     case 'dive_ball':
-      return of(context.water ? 3.5 : 1);
+      return of((since('diveBallModifier') >= 4 ? context.water : context.underwater) ? 3.5 : 1);
     case 'dusk_ball':
       return of(context.dark ? (since('duskBallModifier') >= 7 ? 3 : 3.5) : 1);
     case 'timer_ball':

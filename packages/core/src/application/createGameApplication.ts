@@ -8,6 +8,7 @@ import { PlayClock } from './world/PlayClock';
 import type { DexNavService } from './dexnav/DexNavService';
 import { isOnBike } from '../domain/player/PlayerState';
 import { featureOn, feature } from '../domain/config/Features';
+import type { RuleChoice } from '../domain/config/RuleChoice';
 import { isPullDown } from '../domain/world/TileBehavior';
 import { SpinTracker } from '../domain/world/SpinTracker';
 import { sortStacks } from '../domain/items/BagSort';
@@ -110,6 +111,8 @@ export interface GameQueries {
 }
 
 export interface GameApplication {
+  /** Las reglas de combate de OPCIONES: las del juego, las de una generación o cada una por su lado. */
+  readonly rules: { choose(choice: RuleChoice): Promise<void> };
   readonly commands: IGameCommandBus;
   readonly queries: GameQueries;
   readonly session: GameSession;
@@ -151,7 +154,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio, worldClock,
   );
   const startTrainerBattle = new StartTrainerBattleUseCase(
-    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio,
+    session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.events, ports.renderer, ports.audio, ports.clock,
   );
   // Intérprete de scripts: diálogos, escenas, scripts de mapa y combates de entrenador.
   const scripts = new ScriptRunner(
@@ -417,6 +420,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('battle.submit_actions', async (c) => done(await battleTurn.execute({ kind: 'actions', actions: c.actions })));
   bus.register('battle.replace', async (c) => done(await battleTurn.execute({ kind: 'replacement', partyIndex: c.partyIndex })));
   bus.register('battle.catch', async (c) => done(await battleTurn.execute({ kind: 'catch', itemId: c.itemId })));
+  bus.register('battle.swap_moves', async (c) => done(await battleTurn.swapMoves(c.slot, c.a, c.b)));
   bus.register('battle.shift', async (c) => done(await battleTurn.execute({ kind: 'shift', partyIndex: c.partyIndex })));
   const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
     // Las cañas se usan mirando al agua y fuera del menú (como un movimiento de campo).
@@ -626,6 +630,6 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
-  return { commands: bus, queries, session, scripts, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
+  return { rules: { choose: async (choice) => ports.data.chooseRules?.(choice) }, commands: bus, queries, session, scripts, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
     summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), swapMoves: (loc, a, b) => scripts.swapMoves(loc, a, b), relearn: (loc, contest) => scripts.relearnFromSummary(loc, contest) } };
 };

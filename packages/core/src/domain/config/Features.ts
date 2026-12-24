@@ -270,6 +270,7 @@ export const FEATURES = {
   // ---- minería: cuántos objetos y piedras hay en la pared
   'mining.minItems': amount(2),
   'mining.maxItems': amount(4),
+  'mining.ownMessageBox': onOff(),
   'mining.stones': amount(2),
   // ---- elegir equipo antes de combatir (BXPY)
   /** La flag que está puesta mientras dura; sin ella no se puede usar. */

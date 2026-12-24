@@ -10,7 +10,7 @@ export interface TypeChartData {
 
 /** Value object inmutable con la tabla de efectividades. */
 export class TypeChart {
-  constructor(private readonly data: TypeChartData) {}
+  constructor(protected data: TypeChartData) {}
 
   multiplier(attacking: PokemonType, defending: PokemonType): TypeMultiplier {
     return this.data[attacking]?.[defending] ?? 1;
@@ -31,5 +31,13 @@ export class TypeChart {
 
   toJSON(): TypeChartData {
     return this.data;
+  }
+}
+
+/** Una tabla que se puede cambiar por la de otra generación sin que nadie tenga que volver a pedirla. */
+export class LiveTypeChart extends TypeChart {
+  /** Pasa a ser esa tabla. */
+  use(data: TypeChartData): void {
+    this.data = data;
   }
 }

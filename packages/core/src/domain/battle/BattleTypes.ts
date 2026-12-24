@@ -143,5 +143,7 @@ export interface BattleState {
     readonly batonPass: boolean;
     readonly shedTail: boolean;
     readonly remaining: readonly BattleAction[];
+    /** Los que se retiran después de él por el mismo movimiento. */
+    readonly next?: readonly { readonly ref: BattlerRef; readonly batonPass: boolean; readonly shedTail: boolean }[];
   };
 }

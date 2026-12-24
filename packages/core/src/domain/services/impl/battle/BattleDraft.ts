@@ -65,6 +65,12 @@ export class BattleDraft {
   forcedEnd: 'fled' | 'opponent_fled' | null = null;
   /** Ida y Vuelta, Relevo, Última Palabra…: quién se retira al acabar el movimiento (y qué pasa al que entra). */
   switchOut: { readonly ref: BattlerRef; readonly batonPass: boolean; readonly shedTail: boolean } | null = null;
+  /** Otros que se retiran por el mismo movimiento: los demás con Retirada, o quien ataca con Ida y Vuelta (reglas de Champions). */
+  moreSwitchOuts: { readonly ref: BattlerRef; readonly batonPass: boolean; readonly shedTail: boolean }[] = [];
+  /** Con Retirada o Huida que han bajado de la mitad por el movimiento en marcha; se resuelve al acabarlo. */
+  emergencies: BattlerRef[] = [];
+  /** Los que aún tienen que usar un movimiento este turno, por orden. */
+  upcoming: readonly BattlerRef[] = [];
   /** Cede Paso (el objetivo actúa ahora) y Último Lugar (al final). */
   reorder: { readonly ref: BattlerRef; readonly to: 'next' | 'last' } | null = null;
   /** Turno a medias (fase awaiting_switch). */

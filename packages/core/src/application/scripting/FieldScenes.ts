@@ -14,6 +14,8 @@ export interface FieldScenesHost {
   /** El nombre de una zona del mapa de la región. */
   sectionName(section: string): Promise<string>;
   warp(mapId: string, x: number, y: number): Promise<void>;
+  /** La especie de un número (SPECIES_*), o `null`. */
+  speciesOf(number: number): Promise<string | null>;
 }
 
 /** Lo que cambia tras una escena: variables del script (VAR_RESULT…) o nada. */
@@ -90,6 +92,15 @@ export class FieldScenes {
         await this.host.warp(to.mapId, to.x, to.y);
         return null;
       }
+      case 'exhibit.open': {
+        // OpenMuseumFossilPic: el cuadro de VAR_0x8004 (una especie), con la ventana en esa casilla.
+        const species = await this.host.speciesOf(vars('VAR_0x8004'));
+        if (species) await this.presenter.showExhibit?.({ id: species, left: vars('VAR_0x8005'), top: vars('VAR_0x8006') });
+        return null;
+      }
+      case 'exhibit.close':
+        await this.presenter.hideExhibit?.();
+        return null;
       case 'cruise_ship.depart':
         if (config.departingShip) {
           this.audio.playSound(config.departingShip.horn);

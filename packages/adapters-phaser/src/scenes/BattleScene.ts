@@ -6,7 +6,7 @@ import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunc
 import { GENERAL_ANIMS, HIDES_HEALTHBOXES, statChangeArg } from '../battle/anims/generalAnims';
 import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
-import { type IAudioPort, appearanceSpeciesId, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, feature } from '@pokejs/core';
+import { type IAudioPort, appearanceSpeciesId, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, LATEST_GENERATION, environmentValue, feature, gen } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
 import type { DemoBattleStep } from '@pokejs/core';
 import { introShade, playBattleIntro, playPartnerIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
@@ -14,7 +14,7 @@ import { everyFrame, wait as frames } from '../menus/screenFx';
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type TrainerBack } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BattleText } from '../battle/BattleText';
-import { BattleWindows, type MoveInfo, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
+import { BattleWindows, SWAP_MOVES, type MoveInfo, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
 import { GimmickTrigger } from '../battle/GimmickTrigger';
 import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment';
 import { BattleInfoHint, BattleInfoScreen } from '../battle/BattleInfoScreen';
@@ -287,7 +287,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.huds.clear();
     for (const side of ['opponent', 'player'] as const) {
       for (const slot of double ? [0, 1] : [0]) {
-        this.huds.set(keyOf({ side, slot }), new BattleHud(this, side === 'player', DEPTH.ui - 2, double ? slot : null, side === 'opponent' && feature(this.catalog, 'battleUi.foeHpPercent')));
+        this.huds.set(keyOf({ side, slot }), new BattleHud(this, side === 'player', DEPTH.ui - 2, double ? slot : null, side === 'opponent' && feature(this.catalog, 'battleUi.foeHpPercent'), gen(this.catalog, 'hpbarColorThreshold') >= 5));
       }
     }
   }
@@ -1167,6 +1167,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const move = this.catalog!.moves.get(slot.moveId);
       return move && slot.pp > 0 ? zMoveFor(mon, move, this.catalog!) : null;
     }) : [];
+    this.windows.canSwap = gen(this.catalog, 'moveRearrangementInBattle') < 4;
     const typeIcons = this.showTypeIcons(state, ref);
     const cursorNow = Math.min(this.moveCursor.get(ref.slot) ?? 0, mon.moves.length - 1);
     if (gimmick === 'z_move') trigger?.setShown(!!zMoves[cursorNow]);
@@ -1208,6 +1209,14 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       for (;;) {
         const current = Math.min(this.moveCursor.get(ref.slot) ?? 0, views.length - 1);
         const index = await this.windows.chooseMove(shownViews(), current, hooks, (i) => this.moveInfo(mon, i, dynamaxed || (gimmick === 'dynamax' && selected)));
+        if (index === SWAP_MOVES) {
+          // B_MOVE_REARRANGEMENT_IN_BATTLE: se han cambiado dos de sitio (HandleMoveSwitching) y se vuelve a elegir.
+          const [a, b] = this.windows.swapped;
+          this.moveCursor.set(ref.slot, b);
+          await this.submit({ type: 'battle.swap_moves', slot: ref.slot, a, b });
+          this.state = (this.registry.get(REGISTRY_KEYS.app) as GameApplication).session.battle ?? this.state;
+          return this.chooseMove(ref, chosen);
+        }
         if (index < 0) return null;
         this.moveCursor.set(ref.slot, index);
         // Sin PP, anulado, con Mofa, con Tormento o bloqueado por un objeto de elección.
@@ -1798,7 +1807,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const mon = this.onField.get(key);
       const pic = mon ? this.catalog?.species.get(this.looksLike(mon) as never)?.battlePic : undefined;
       const classic = feature(this.catalog, 'graphics.gbaSprites');
-      const shadow = classic ? (pic?.elevation ? ([0, 0, 0] as const) : null) : pic?.shadow;
+      // B_ENEMY_MON_SHADOW_STYLE: hasta la 3.ª solo tenían sombra los que flotan.
+      const floats = gen(this.catalog, 'enemyMonShadowStyle') >= 4 || !!pic?.elevation;
+      const shadow = !floats ? null : classic ? (pic?.elevation ? ([0, 0, 0] as const) : null) : pic?.shadow;
       const old = this.shadows.get(slot);
       if (!sprite?.active || !sprite.visible || !shadow || this.ghost || sprite.texture.key.startsWith('battle:substitute') || sprite.scaleX !== 1 || sprite.alpha < 1) {
         old?.setVisible(false);
@@ -2023,7 +2034,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const host = await this.ballFx(String(mon.caughtBall ?? 'poke_ball'));
     const base = this.baseSpot(ref);
     const from = ref.side === 'player' ? { x: 24, y: 68 } : { x: base.x + 24, y: base.y - 16 };
-    const ball = await throwToSendOut(host, from, { x: base.x, y: base.y + 24 }, DEPTH.ui - 1);
+    // B_ENEMY_THROW_BALLS: hasta la 5.ª, la bola del rival ya está en el suelo. Y hasta la 4.ª no suenan al lanzarse.
+    const foe = ref.side === 'opponent';
+    const thrown = !foe || gen(this.catalog, 'enemyThrowBalls') >= 6;
+    const loud = gen(this.catalog, foe ? 'enemyThrowBallsSound' : 'playerThrowBallsSound') >= 5;
+    const spot = { x: base.x, y: base.y + 24 };
+    const ball = await throwToSendOut(host, thrown ? from : spot, spot, DEPTH.ui - 1, { still: !thrown, silent: !loud });
     if (!sprite.active) {
       ball.destroy();
       return;
@@ -2173,8 +2189,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** La animación de un golpe: la del original, con su turno, su daño y su potencia. */
   private async animateMove(e: Extract<DomainEvent, { type: 'battle.move_animation' }>): Promise<void> {
     const move = this.catalog?.moves.get(e.moveId);
+    // B_SECRET_POWER_ANIMATION: la del motor compilado es la de la 9.ª; con otra, se ve la del movimiento que tocaba en ese sitio.
+    const old = this.catalog && move?.effect.kind === 'secret_power' && gen(this.catalog, 'secretPowerAnimation') < LATEST_GENERATION && Number(this.state?.field?.['terrainTurns'] ?? 0) === 0;
+    const shown = old && this.catalog ? environmentValue(this.catalog, String(this.state?.field?.['environment'] ?? ''), 'secretPowerAnimation', 'secretPowerAnimation') : null;
     await this.playAnim({
-      kind: 'move', id: String(e.moveId), turn: e.turn, damage: e.damage, power: e.power, friendship: e.friendship, type: e.moveType, category: e.category,
+      kind: 'move', id: shown ?? String(e.moveId), turn: e.turn, damage: e.damage, power: e.power, friendship: e.friendship, type: e.moveType, category: e.category,
       moveTarget: MOVE_TARGETS[move?.target ?? ''] ?? 'selected', weather: WEATHER_FLAG[e.weather] ?? null, item: this.onField.get(keyOf(e.user))?.heldItemId ?? null,
     }, e.user, e.target);
   }

@@ -53,8 +53,8 @@ export class BringPickUseCase {
       playerParty: [...own, ...partnerParty], opponentParty: [...partyA, ...partyB], opponentTrainer: trainer,
       ...(partner ? { playerPartner: partner, playerOwners: [...own.map(() => 0), ...partnerParty.map(() => 1)] } : {}),
       ...(second ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
-      initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
-      initialTerrain: battleTerrainFor(this.session.weather),
+      initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
+      initialTerrain: battleTerrainFor(this.session.weather, config),
     };
     const team = (ref: BattlerRef, party: readonly PokemonData[]): PokemonData[] => this.engine.pickTeam(setup, ref, request.pick).flatMap((i) => party[i] ?? []);
     const picked = {

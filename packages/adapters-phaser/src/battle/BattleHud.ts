@@ -88,8 +88,14 @@ const filled = (value: number, max: number, width: number): number => {
   return Math.max(1, Math.min(width, Math.floor((value * width) / max)));
 };
 
-/** GetHPBarLevel: verde por encima de la mitad, amarillo hasta 10/48, rojo por debajo. */
-const hpColor = (pixels: number): 'green' | 'yellow' | 'red' => (pixels > 24 ? 'green' : pixels > 9 ? 'yellow' : 'red');
+/**
+ * GetHPBarLevel: verde por encima de la mitad, amarillo por encima de la quinta parte y rojo por debajo. Desde la 5.ª generación se
+ * miran los PS (B_HPBAR_COLOR_THRESHOLD); antes, los píxeles llenos de la barra.
+ */
+export const hpColor = (hp: number, maxHp: number, exact: boolean): 'green' | 'yellow' | 'red' => {
+  const [value, max] = exact ? [hp, maxHp] : [filled(hp, maxHp, HP_WIDTH), HP_WIDTH];
+  return value > Math.floor(max / 2) ? 'green' : value > Math.floor(max / 5) ? 'yellow' : 'red';
+};
 
 /**
  * Recuadro de PS del original (CreateBattlerHealthboxSprites de battle_interface.c), en individuales:
@@ -129,6 +135,8 @@ export class BattleHud {
     slot: number | null = null,
     /** Los PS del rival en tanto por ciento (`battleUi.foeHpPercent`). */
     percent = false,
+    /** El color de la barra según los PS y no según los píxeles (B_HPBAR_COLOR_THRESHOLD, 5.ª generación en adelante). */
+    private readonly exactColors = true,
   ) {
     const data = scene.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
     this.colors = data?.healthbox ?? TEXT_COLORS.dark;
@@ -366,7 +374,7 @@ export class BattleHud {
       this.doublesHpText.setText(this.hpLabel(hp));
       this.doublesHpText.setX((this.isPlayer ? 96 : 88) - this.doublesHpText.width);
     }
-    if (px > 0) this.hpFill.setTexture(`battle:hp_${hpColor(px)}`).setSize(px, 8);
+    if (px > 0) this.hpFill.setTexture(`battle:hp_${hpColor(hp, this.maxHp, this.exactColors)}`).setSize(px, 8);
     if (this.hpText) {
       this.hpText.setText(this.hpLabel(hp));
       this.hpText.setX((this.isPlayer ? 96 : 88) - this.hpText.width);

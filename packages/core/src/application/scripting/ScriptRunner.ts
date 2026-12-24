@@ -210,6 +210,7 @@ export class ScriptRunner {
       setTiles: (changes) => this.setTilesNow([...changes]),
       sectionName: async (section) => (await this.repository.getRegionMap().catch(() => null))?.sections[section]?.name ?? this.session.currentMap?.data.regionName ?? '',
       warp: (mapId, x, y) => this.warp(mapId, null, x, y),
+      speciesOf: (number) => this.side.speciesOf(number),
     });
     this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
     this.vsSeeker = new VsSeekerService(session, presenter, audio, random, () => this.gameConfig());
@@ -698,6 +699,8 @@ export class ScriptRunner {
       case 'ferry.number':
       case 'ferry.left_of_sailor':
       case 'ferry.sail':
+      case 'exhibit.open':
+      case 'exhibit.close':
       case 'cruise_ship.depart': {
         const changed = await this.scenes.handle(action, (name) => run.temps[name] ?? this.session.requirePlayer().getVar(name));
         if (!changed) return run;
@@ -710,7 +713,7 @@ export class ScriptRunner {
         const items = await this.repository.getAllItems();
         const constant = (i: number): string => game.items[i]?.object.item ?? '';
         await this.presenter.playMining({
-          game, sounds: config.mining.sounds,
+          game, sounds: config.mining.sounds, ownMessageBox: feature(config, 'mining.ownMessageBox'),
           itemName: (i) => items.get(ItemId(constant(i).replace(/^ITEM_/, '').toLowerCase()))?.name ?? '',
           take: async (i) => {
             const item = items.get(ItemId(constant(i).replace(/^ITEM_/, '').toLowerCase()));

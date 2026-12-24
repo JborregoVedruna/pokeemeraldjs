@@ -72,6 +72,7 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
         });
       }
       // Opciones guardadas: volumen de la música y de los efectos.
+      let appliedRules = '';
       const applyOptions = (o: GameOptions): void => {
         // AUDIO apaga los dos canales; si no, cada uno según MÚSICA y EFECTOS.
         const volumes = channelVolumes(o);
@@ -80,6 +81,12 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
         handle.audio.setStereo?.(o.sound === 'stereo');
         // ESTILO DE COMBATE: el motor pregunta si cambiar cuando el rival va a sacar a otro (CAMBIO).
         if (options.app) options.app.session.battleStyle = o.battleStyle;
+        // REGLAS DE COMBATE: solo si han cambiado (rehace los datos de los movimientos).
+        const rules = JSON.stringify(o.battleRules);
+        if (rules !== appliedRules) {
+          appliedRules = rules;
+          void options.app?.rules.choose(o.battleRules);
+        }
       };
       applyOptions(loadOptions());
       onOptionsChange(applyOptions);

@@ -36,6 +36,8 @@ export type GameCommand =
   | { readonly type: 'battle.replace'; readonly partyIndex: number }
   /** ESTILO CAMBIO: cambiar (índice) o no (null) cuando el rival va a sacar a otro. */
   | { readonly type: 'battle.catch'; readonly itemId: ItemId | null }
+  /** Cambia de sitio dos movimientos del Pokémon de ese hueco (hasta la 3.ª generación). */
+  | { readonly type: 'battle.swap_moves'; readonly slot: number; readonly a: number; readonly b: number }
   | { readonly type: 'battle.shift'; readonly partyIndex: number | null }
   | { readonly type: 'item.register'; readonly itemId: ItemId }
   /** Tirar objetos de la mochila (TIRAR): no se pueden tirar los objetos clave. */

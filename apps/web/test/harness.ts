@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import {
+  forcedMoveSlot,
   InMemoryEventPublisher,
   InMemorySaveStorage,
   SeededRandom,
@@ -242,7 +243,7 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
         // Se prueban por orden: puede que alguno esté anulado, o que el rival de delante ya no esté; al final, Forcejeo.
         const options = (n: number): BattleAction[] => actors.map(({ mon, actor }) => {
           const usable = attacks(mon, foes);
-          return { kind: 'fight', actor, moveSlot: n >= 8 ? -1 : usable[Math.floor(n / 2) % Math.max(1, usable.length)] ?? -1, target: n % 2 === 0 ? target : { side: 'opponent', slot: 1 } } as BattleAction;
+          return { kind: 'fight', actor, moveSlot: forcedMoveSlot(battle, actor) ?? (n >= 8 ? -1 : usable[Math.floor(n / 2) % Math.max(1, usable.length)] ?? -1), target: n % 2 === 0 ? target : { side: 'opponent', slot: 1 } } as BattleAction;
         });
         let done = false;
         for (let n = 0; n < 10 && !done; n++) done = await dispatch({ type: 'battle.submit_actions', actions: options(n) });

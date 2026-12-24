@@ -38,7 +38,7 @@ export class FieldEffects {
   ) {}
 
   private startWeather(draft: BattleDraft, ref: BattlerRef, weather: Weather): void {
-    if (draft.weather.weather === weather || PRIMAL_WEATHER_BLOCK[draft.weather.weather]) return;
+    if (draft.weather.weather === weather || PRIMAL_WEATHER_BLOCK[draft.weather.weather] || this.exec.weatherFixed(draft)) return;
     const rock = ({ rain: 'damp_rock', sun: 'heat_rock', sandstorm: 'smooth_rock', hail: 'icy_rock' } as Record<string, string>)[weather];
     draft.weather = { weather, turnsLeft: this.exec.items.info(draft.pokemon(ref))?.effect === rock ? 8 : 5 };
     draft.recordDuration('weather', ref.side, draft.weather.turnsLeft ?? 0);
