@@ -2618,11 +2618,7 @@
       "facing": "right",
       "scriptId": "DewfordTown_Gym_EventScript_Cristian",
       "sightRange": 3,
-      "trainerId": "TRAINER_CRISTIAN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_CRISTIAN"
     },
     {
       "kind": "trainer",
@@ -2635,11 +2631,7 @@
       "facing": "down",
       "scriptId": "DewfordTown_Gym_EventScript_Lilith",
       "sightRange": 3,
-      "trainerId": "TRAINER_LILITH",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_LILITH"
     },
     {
       "kind": "trainer",
@@ -2652,11 +2644,7 @@
       "facing": "right",
       "scriptId": "DewfordTown_Gym_EventScript_Brenden",
       "sightRange": 2,
-      "trainerId": "TRAINER_BRENDEN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_BRENDEN"
     },
     {
       "kind": "sign",

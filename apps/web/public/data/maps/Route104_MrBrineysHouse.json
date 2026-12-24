@@ -575,12 +575,17 @@
         "y": 3
       },
       "graphicsId": "expert_m",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "Route104_MrBrineysHouse_EventScript_Briney",
       "hideFlag": "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY",
       "movement": {
-        "kind": "wander",
-        "axes": "both"
+        "kind": "patrol",
+        "route": [
+          "down",
+          "left",
+          "up",
+          "right"
+        ]
       },
       "range": {
         "x": 3,
@@ -598,11 +603,7 @@
       "graphicsId": "wingull",
       "facing": "down",
       "scriptId": "Route104_MrBrineysHouse_EventScript_Peeko",
-      "hideFlag": "FLAG_HIDE_BRINEYS_HOUSE_PEEKO",
-      "range": {
-        "x": 3,
-        "y": 3
-      }
+      "hideFlag": "FLAG_HIDE_BRINEYS_HOUSE_PEEKO"
     }
   ],
   "music": "mus_petalburg",

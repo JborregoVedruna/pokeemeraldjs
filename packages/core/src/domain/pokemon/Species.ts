@@ -187,6 +187,8 @@ export interface SpeciesSprites {
   readonly overworldShiny?: string;
   readonly overworldSize?: number;
   readonly overworldShadow?: 's' | 'm' | 'l';
+  /** Huellas que deja (TRACKS_*); sin él, pisadas. */
+  readonly overworldTracks?: 'none' | 'bike' | 'slither' | 'spot' | 'bug';
   /**
    * Diferencias de las hembras (P_GENDER_DIFFERENCES: frontPicFemale, backPicFemale, paletteFemale, iconSpriteFemale):
    * solo lo que cambia; lo demás es lo de la especie.

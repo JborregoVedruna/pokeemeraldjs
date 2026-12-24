@@ -1,4 +1,5 @@
 import type { FollowerEmotion } from '../world/Follower';
+import type { InPlacePace } from '../world/NpcMovement';
 import type { Direction } from '../world/Direction';
 
 /** Paso de un movimiento scriptado (macros de data/scripts/movement.inc). */
@@ -16,8 +17,14 @@ export type MovementStep =
   | { readonly kind: 'walk_in_place'; readonly direction: Direction; readonly speed: MovementSpeed }
   /** lock_facing_direction / unlock_facing_direction: mientras está bloqueada, andar no cambia hacia dónde mira. */
   | { readonly kind: 'lock_facing'; readonly locked: boolean }
+  /** disable_jump_landing_ground_effect / enable_…: si al caer de un salto levanta polvo, hierba o agua. */
+  | { readonly kind: 'landing_effect'; readonly on: boolean }
   /** walk_diag_* (MOVEMENT_ACTION_WALK_*_DIAG_*): una casilla en diagonal. */
   | { readonly kind: 'walk_diag'; readonly dx: -1 | 1; readonly dy: -1 | 1; readonly speed: MovementSpeed }
+  /** Desde ahora anda en el sitio sin parar (MOVEMENT_TYPE_WALK_IN_PLACE_* puesto por un guion). */
+  | { readonly kind: 'keep_walking'; readonly pace: InPlacePace }
+  /** reveal_trainer: tira el árbol o la roca con los que se tapaba. */
+  | { readonly kind: 'reveal' }
   | { readonly kind: 'jump'; readonly direction: Direction; readonly distance: 0 | 1 | 2 }
   | { readonly kind: 'face'; readonly direction: Direction }
   | { readonly kind: 'face_player' }
@@ -55,6 +62,7 @@ export const parseMovementStep = (raw: string): MovementStep => {
   m = new RegExp(`^walk(?:_(slow|fast|faster|fastest))?_${DIR}$`).exec(raw);
   if (m) return { kind: 'walk', direction: m[2] as Direction, speed: (m[1] as MovementSpeed | undefined) ?? 'normal' };
   if (raw === 'lock_facing_direction' || raw === 'unlock_facing_direction') return { kind: 'lock_facing', locked: raw === 'lock_facing_direction' };
+  if (raw === 'disable_jump_landing_ground_effect' || raw === 'enable_jump_landing_ground_effect') return { kind: 'landing_effect', on: raw.startsWith('enable') };
   // slide_* (InitMovementNormal a MOVE_SPEED_FASTEST, sin animación de andar).
   m = new RegExp(`^slide_${DIR}$`).exec(raw);
   if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fastest', lockAnim: true };

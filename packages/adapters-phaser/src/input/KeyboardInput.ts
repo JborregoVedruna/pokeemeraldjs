@@ -74,7 +74,7 @@ export class KeyboardInput {
   }
 
   /** Correr: B mantenido (teclado o mando), como en el original. */
-  private isRunning(): boolean {
+  isRunning(): boolean {
     return (this.keys?.isDown('b') ?? false) || (this.keys?.isRunHeld() ?? false) || (this.pad?.isDown('b') ?? false);
   }
 

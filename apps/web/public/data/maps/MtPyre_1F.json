@@ -2236,11 +2236,7 @@
       },
       "graphicsId": "old_woman",
       "facing": "down",
-      "scriptId": "MtPyre_1F_EventScript_CleanseTagWoman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MtPyre_1F_EventScript_CleanseTagWoman"
     },
     {
       "kind": "npc",
@@ -2251,11 +2247,7 @@
       },
       "graphicsId": "pokefan_f",
       "facing": "up",
-      "scriptId": "MtPyre_1F_EventScript_PokefanF",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MtPyre_1F_EventScript_PokefanF"
     },
     {
       "kind": "npc",
@@ -2266,11 +2258,7 @@
       },
       "graphicsId": "man_4",
       "facing": "left",
-      "scriptId": "MtPyre_1F_EventScript_Man",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MtPyre_1F_EventScript_Man"
     }
   ],
   "music": "mus_mt_pyre",

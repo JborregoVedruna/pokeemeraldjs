@@ -337,7 +337,7 @@
         "y": 6
       },
       "graphicsId": "pokefan_f",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 6,
       "movement": {
@@ -345,11 +345,8 @@
         "directions": [
           "up",
           "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -360,7 +357,7 @@
         "y": 0
       },
       "graphicsId": "pokefan_f",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 6,
       "movement": {
@@ -368,11 +365,8 @@
         "directions": [
           "down",
           "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -383,7 +377,7 @@
         "y": 7
       },
       "graphicsId": "pokefan_f",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 6,
       "movement": {
@@ -391,11 +385,8 @@
         "directions": [
           "up",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -406,7 +397,7 @@
         "y": 0
       },
       "graphicsId": "pokefan_f",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 6,
       "movement": {
@@ -414,11 +405,8 @@
         "directions": [
           "down",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -434,15 +422,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -458,15 +442,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -482,15 +462,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

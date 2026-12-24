@@ -1117,7 +1117,7 @@
         "y": 5
       },
       "graphicsId": "man_3",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "LilycoveCity_DepartmentStoreRooftop_EventScript_ThirstyMan",
       "movement": {
         "kind": "wander",
@@ -1125,7 +1125,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -1138,11 +1138,7 @@
       "graphicsId": "rooftop_sale_woman",
       "facing": "down",
       "scriptId": "LilycoveCity_DepartmentStoreRooftop_EventScript_SaleWoman",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_DEPARTMENT_STORE_ROOFTOP_SALE_WOMAN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_DEPARTMENT_STORE_ROOFTOP_SALE_WOMAN"
     },
     {
       "kind": "npc",
@@ -1153,11 +1149,7 @@
       },
       "graphicsId": "woman_3",
       "facing": "down",
-      "scriptId": "LilycoveCity_DepartmentStoreRooftop_EventScript_SubstituteTutor",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "LilycoveCity_DepartmentStoreRooftop_EventScript_SubstituteTutor"
     },
     {
       "kind": "sign",

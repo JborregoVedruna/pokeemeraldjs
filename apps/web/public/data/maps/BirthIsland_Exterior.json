@@ -2277,7 +2277,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -2387,7 +2387,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4529,11 +4529,7 @@
       "graphicsId": "deoxys_triangle",
       "facing": "down",
       "scriptId": "BirthIsland_Exterior_EventScript_Triangle",
-      "hideFlag": "FLAG_HIDE_BIRTH_ISLAND_DEOXYS_TRIANGLE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_BIRTH_ISLAND_DEOXYS_TRIANGLE"
     },
     {
       "kind": "npc",
@@ -4546,11 +4542,7 @@
       "graphicsId": "deoxys",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_DEOXYS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_DEOXYS"
     }
   ],
   "music": "mus_none",

@@ -6311,15 +6311,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -6333,11 +6329,7 @@
       "graphicsId": "kyogre_asleep",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP"
     },
     {
       "kind": "coord_trigger",

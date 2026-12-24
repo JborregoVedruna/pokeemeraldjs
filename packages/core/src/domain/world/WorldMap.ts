@@ -83,6 +83,8 @@ export interface MapObjectEvent {
   readonly movement?: NpcMovement;
   /** Cuántas casillas puede alejarse de su posición original al deambular. */
   readonly range?: { readonly x: number; readonly y: number };
+  /** Entrenador escondido hasta que ve al jugador: bajo la ceniza, o detrás de un árbol o de una roca pintados. */
+  readonly disguise?: 'buried' | 'tree' | 'mountain';
   /** Objetos de referencia para los scripts que no se dibujan (MOVEMENT_TYPE_INVISIBLE). */
   readonly invisible?: boolean;
   /** Quien sigue al jugador (no le corta el paso): su Pokémon o un personaje. */
@@ -200,6 +202,8 @@ export interface WorldMapData {
   readonly mapType?: string;
   /** Escena de combate del mapa (MAP_BATTLE_SCENE_*: gym, magma, sidney…); sin ella, la normal. */
   readonly battleScene?: string;
+  /** Sin nada mejor, sus combates son en la arena (la Ruta 113, cubierta de ceniza). */
+  readonly sandyBattles?: true;
   /** Mapa al que se baja buceando (conexión "dive") y al que se sube al emerger ("emerge"). */
   readonly diveMap?: MapId;
   readonly emergeMap?: MapId;

@@ -6376,8 +6376,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -6399,10 +6399,6 @@
       "movement": {
         "kind": "rotate",
         "clockwise": false
-      },
-      "range": {
-        "x": 4,
-        "y": 0
       }
     },
     {
@@ -6423,15 +6419,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -6448,15 +6440,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -6477,15 +6465,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -6502,15 +6486,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -6525,11 +6505,7 @@
       "scriptId": "AquaHideout_B1F_EventScript_Grunt7",
       "sightRange": 4,
       "trainerId": "TRAINER_GRUNT_AQUA_HIDEOUT_7",
-      "hideFlag": "FLAG_HIDE_AQUA_HIDEOUT_GRUNTS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_AQUA_HIDEOUT_GRUNTS"
     }
   ],
   "music": "mus_aqua_magma_hideout",

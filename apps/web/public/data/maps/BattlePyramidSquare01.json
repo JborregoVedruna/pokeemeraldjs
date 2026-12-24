@@ -337,7 +337,7 @@
         "y": 3
       },
       "graphicsId": "ninja_boy",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 3,
       "movement": {
@@ -345,11 +345,8 @@
         "directions": [
           "down",
           "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -360,7 +357,7 @@
         "y": 3
       },
       "graphicsId": "girl_3",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 3,
       "movement": {
@@ -368,11 +365,8 @@
         "directions": [
           "down",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -383,7 +377,7 @@
         "y": 6
       },
       "graphicsId": "rich_boy",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 5,
       "movement": {
@@ -391,11 +385,8 @@
         "directions": [
           "up",
           "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -408,11 +399,7 @@
       "graphicsId": "boy_2",
       "facing": "left",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 4,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 4
     },
     {
       "kind": "item_ball",
@@ -427,15 +414,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -451,15 +434,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -475,15 +454,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

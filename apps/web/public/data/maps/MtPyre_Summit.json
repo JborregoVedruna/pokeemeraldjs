@@ -587,7 +587,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -657,7 +657,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -1542,57 +1542,37 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -1605,8 +1585,18 @@
       "behavior": "normal"
     },
     {
-      "collision": 0,
-      "elevation": 3,
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
@@ -1645,6 +1635,16 @@
       "behavior": "normal"
     },
     {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
@@ -1672,17 +1672,17 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -1847,6 +1847,41 @@
     {
       "collision": 0,
       "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
@@ -1857,47 +1892,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -2287,22 +2287,22 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -2437,22 +2437,22 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -2787,7 +2787,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -3037,7 +3037,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -3077,37 +3077,37 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -3137,37 +3137,37 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -3222,7 +3222,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -3807,47 +3807,47 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -3897,52 +3897,52 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4032,12 +4032,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4507,7 +4507,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4687,22 +4687,22 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4757,7 +4757,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4792,7 +4792,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4817,42 +4817,42 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4892,7 +4892,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5007,7 +5007,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5102,7 +5102,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5142,7 +5142,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5162,7 +5162,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5247,7 +5247,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5257,7 +5257,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5332,7 +5332,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5352,7 +5352,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5392,7 +5392,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5412,7 +5412,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5487,7 +5487,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5497,7 +5497,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5507,12 +5507,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5582,7 +5582,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5602,7 +5602,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5642,7 +5642,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5747,7 +5747,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5762,12 +5762,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5852,7 +5852,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5892,7 +5892,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5992,7 +5992,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6007,42 +6012,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6060,8 +6035,8 @@
       "behavior": "normal"
     },
     {
-      "collision": 0,
-      "elevation": 3,
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
@@ -6100,26 +6075,6 @@
       "behavior": "normal"
     },
     {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
       "collision": 0,
       "elevation": 3,
       "behavior": "normal"
@@ -6143,6 +6098,51 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6232,7 +6232,22 @@
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6247,87 +6262,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6347,41 +6287,6 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
       "behavior": "normal"
     },
     {
@@ -6422,17 +6327,102 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "tall_grass"
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
     },
     {
       "collision": 0,
       "elevation": 3,
       "behavior": "tall_grass"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
     },
     {
       "collision": 0,
@@ -6453,246 +6443,6 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
     },
     {
       "collision": 0,
@@ -6742,7 +6492,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6762,7 +6512,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6792,10 +6547,25 @@
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
       "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
       "elevation": 0,
       "behavior": "normal"
     },
@@ -6808,6 +6578,11 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6816,13 +6591,18 @@
     },
     {
       "collision": 0,
-      "elevation": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6830,9 +6610,39 @@
       "behavior": "normal"
     },
     {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6852,7 +6662,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6862,27 +6672,32 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "tall_grass"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "tall_grass"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "tall_grass"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "tall_grass"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
     },
     {
       "collision": 1,
@@ -6897,6 +6712,11 @@
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
@@ -6913,20 +6733,55 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
@@ -6938,10 +6793,35 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
@@ -6950,8 +6830,18 @@
       "behavior": "normal"
     },
     {
-      "collision": 0,
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
       "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
@@ -6962,6 +6852,31 @@
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
@@ -6970,8 +6885,28 @@
       "behavior": "normal"
     },
     {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
       "collision": 0,
       "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
@@ -6988,6 +6923,36 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6997,9 +6962,19 @@
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
@@ -7008,6 +6983,11 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7028,6 +7008,26 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7102,7 +7102,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7142,7 +7142,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7237,7 +7237,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7247,7 +7247,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7262,22 +7262,22 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7352,7 +7352,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7392,7 +7392,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7477,7 +7477,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7487,7 +7487,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7497,7 +7497,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7512,22 +7512,22 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7737,7 +7737,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7747,7 +7747,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7762,22 +7762,22 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7982,12 +7982,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7997,7 +7997,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8022,12 +8022,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8232,12 +8232,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8247,7 +8247,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8257,12 +8257,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8282,7 +8282,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8482,12 +8482,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8497,7 +8497,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8522,7 +8522,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8722,7 +8722,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8747,7 +8747,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8757,12 +8757,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8792,12 +8792,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -8987,7 +8987,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -9007,27 +9007,27 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -9042,12 +9042,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -9222,12 +9222,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -9247,7 +9247,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -9457,11 +9457,7 @@
       "scriptId": "MtPyre_Summit_EventScript_Grunt4",
       "sightRange": 3,
       "trainerId": "TRAINER_GRUNT_MT_PYRE_4",
-      "hideFlag": "FLAG_HIDE_MT_PYRE_SUMMIT_TEAM_AQUA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MT_PYRE_SUMMIT_TEAM_AQUA"
     },
     {
       "kind": "npc",
@@ -9474,11 +9470,7 @@
       "graphicsId": "maxie",
       "facing": "up",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_MT_PYRE_SUMMIT_MAXIE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MT_PYRE_SUMMIT_MAXIE"
     },
     {
       "kind": "coord_trigger",

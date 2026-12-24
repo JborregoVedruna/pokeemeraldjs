@@ -586,7 +586,7 @@
         "y": 6
       },
       "graphicsId": "pokefan_f",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "RustboroCity_Flat1_2F_EventScript_WaldasMom",
       "movement": {
         "kind": "wander",
@@ -606,11 +606,7 @@
       },
       "graphicsId": "twin",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -625,15 +621,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -649,15 +641,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -673,15 +661,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -694,11 +678,7 @@
       },
       "graphicsId": "man_1",
       "facing": "right",
-      "scriptId": "RustboroCity_Flat1_2F_EventScript_WaldasDad",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "RustboroCity_Flat1_2F_EventScript_WaldasDad"
     },
     {
       "kind": "npc",
@@ -713,15 +693,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -737,15 +713,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

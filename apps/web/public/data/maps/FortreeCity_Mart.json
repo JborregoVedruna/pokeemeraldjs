@@ -517,11 +517,7 @@
       },
       "graphicsId": "boy_2",
       "facing": "right",
-      "scriptId": "FortreeCity_Mart_EventScript_Boy",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "FortreeCity_Mart_EventScript_Boy"
     }
   ],
   "music": "mus_poke_mart",

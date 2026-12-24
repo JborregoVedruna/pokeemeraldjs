@@ -88,19 +88,22 @@
       "sheet": "characters/brendan_acro_bike.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "brendan_acro_bike_running": {
       "sheet": "characters/brendan_acro_bike_running.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "brendan_mach_bike": {
       "sheet": "characters/brendan_mach_bike.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "brendan_normal": {
       "sheet": "characters/brendan_normal.png",
@@ -160,13 +163,15 @@
       "sheet": "characters/cycling_triathlete_f.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "cycling_triathlete_m": {
       "sheet": "characters/cycling_triathlete_m.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "deoxys": {
       "sheet": "characters/deoxys.png",
@@ -454,19 +459,22 @@
       "sheet": "characters/may_acro_bike.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "may_acro_bike_running": {
       "sheet": "characters/may_acro_bike_running.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "may_mach_bike": {
       "sheet": "characters/may_mach_bike.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "bike"
     },
     "may_normal": {
       "sheet": "characters/may_normal.png",
@@ -508,7 +516,8 @@
       "sheet": "characters/mr_brineys_boat.png",
       "frameWidth": 32,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "none"
     },
     "mystery_gift_man": {
       "sheet": "characters/mystery_gift_man.png",
@@ -730,7 +739,8 @@
       "sheet": "characters/ss_tidal.png",
       "frameWidth": 96,
       "frameHeight": 40,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "none"
     },
     "steven": {
       "sheet": "characters/steven.png",
@@ -742,7 +752,8 @@
       "sheet": "characters/submarine_shadow.png",
       "frameWidth": 88,
       "frameHeight": 32,
-      "shadow": "m"
+      "shadow": "m",
+      "tracks": "none"
     },
     "sudowoodo": {
       "sheet": "characters/sudowoodo.png",

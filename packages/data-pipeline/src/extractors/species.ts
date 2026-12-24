@@ -13,6 +13,7 @@ import { constToId, isNoneConstant } from '../lib/names';
 import { parseJascPal } from '../lib/pal';
 import { encodeRgba, readChunks, readHeader, repalette } from '../lib/png';
 import { crop, spriteRgba } from '../lib/gbaGraphics';
+import { tracksOf } from '../lib/objectEvents';
 import { SOURCE_PATHS } from '../config';
 import { breedingSpecialMoves } from '../lib/breeding';
 
@@ -668,7 +669,7 @@ const exportOverworld = (
   graphics: Map<string, string>,
   warnings: string[],
   female = false,
-): Pick<Species['sprites'], 'overworld' | 'overworldShiny' | 'overworldSize' | 'overworldShadow'> | null => {
+): Pick<Species['sprites'], 'overworld' | 'overworldShiny' | 'overworldSize' | 'overworldShadow' | 'overworldTracks'> | null => {
   const m = /OVERWORLD\s*\(\s*sPicTable_(\w+)\s*,\s*SIZE_(\d+)x\d+[\s\S]*?(gOverworldPalette_\w+)\s*,\s*(gShinyOverworldPalette_\w+)/.exec(body);
   if (!m) return null;
   // OVERWORLD_FEMALE(sPicTable_XF, …): la hembra, con su propia paleta si la tiene.
@@ -682,6 +683,7 @@ const exportOverworld = (
   if (!pic || !normalPal || !existsSync(join(root, pic)) || !existsSync(join(root, normalPal))) return null;
   const size = Number(m[2]) || 32;
   const names = female ? ['overworld_f.png', 'overworld_shiny_f.png'] as const : ['overworld.png', 'overworld_shiny.png'] as const;
+  const tracks = tracksOf(/OVERWORLD\s*\([^)]*\)/.exec(body)?.[0] ?? '');
   const shadow = /SHADOW_SIZE_(\w+)/.exec(m[0])?.[1]?.toLowerCase();
   const rel = (name: string): string => `pokemon/${id}/${name}`;
   const target = (name: string): string => join(ctx.assetsDir, rel(name));
@@ -689,7 +691,7 @@ const exportOverworld = (
   const outOfTime = process.env['PIPELINE_RESUME'] === '1' && Date.now() - SPRITE_START > Number(process.env['PIPELINE_BUDGET_MS'] ?? Infinity);
   if (!done && outOfTime) {
     warnings.push(`${id}: sprites pendientes (siguiente pasada)`);
-    return { overworld: rel(names[0]), overworldShiny: rel(names[1]), overworldSize: size, ...(shadow === 's' || shadow === 'm' || shadow === 'l' ? { overworldShadow: shadow } : {}) };
+    return { overworld: rel(names[0]), overworldShiny: rel(names[1]), overworldSize: size, ...(shadow === 's' || shadow === 'm' || shadow === 'l' ? { overworldShadow: shadow } : {}), ...(tracks ? { overworldTracks: tracks } : {}) };
   }
   if (!done) {
     for (const [name, palPath] of [[names[0], normalPal], [names[1], shinyPal ?? normalPal]] as const) {
@@ -717,5 +719,5 @@ const exportOverworld = (
     warnings.push(`${id}: sin sprite de mapa`);
     return null;
   }
-  return { overworld: rel(names[0]), overworldShiny: rel(names[1]), overworldSize: size, ...(shadow === 's' || shadow === 'm' || shadow === 'l' ? { overworldShadow: shadow } : {}) };
+  return { overworld: rel(names[0]), overworldShiny: rel(names[1]), overworldSize: size, ...(shadow === 's' || shadow === 'm' || shadow === 'l' ? { overworldShadow: shadow } : {}), ...(tracks ? { overworldTracks: tracks } : {}) };
 };

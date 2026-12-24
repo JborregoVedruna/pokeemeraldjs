@@ -35,7 +35,7 @@ export const BATTLE_UI_KEY = 'battle:interface';
 export const BATTLE_IMAGES = [
   'textbox_msg', 'textbox_action', 'textbox_move', 'cursor', 'healthbox_player', 'healthbox_opponent', 'healthbox_safari',
   'healthbox_doubles_player', 'healthbox_doubles_opponent', 'healthbox_opponent_large', 'healthbox_end_player', 'healthbox_end_opponent', 'type_icons',
-  'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'exp_empty', 'exp_full',
+  'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'caught_ball', 'exp_empty', 'exp_full',
   'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
   'last_ball_window', 'last_ball_window_arrows', 'move_info_window',
   'substitute_front', 'substitute_back', 'ability_pop_up', 'ball_status_bar',
@@ -59,6 +59,8 @@ export interface HudData {
   readonly expRatio?: number;
   /** Indicador junto al nivel (GetIndicatorSpriteSrc): mega, alpha, omega, dynamax o tera_<tipo>. */
   readonly indicator?: string | null;
+  /** Un salvaje de una especie ya capturada: lleva una Poké Ball junto a la barra. */
+  readonly caught?: boolean;
 }
 
 /**
@@ -228,12 +230,15 @@ export class BattleHud {
     this.hp = data.hp;
     this.maxHp = Math.max(1, data.maxHp);
     this.drawHp(data.hp);
+    this.caught = data.caught === true;
     this.setStatus(data.status);
     if (data.expRatio !== undefined) this.setExp(data.expRatio);
     this.container.setVisible(true);
   }
 
   private gender: GbaText | null = null;
+  private caught = false;
+  private caughtBall: Phaser.GameObjects.Image | null = null;
 
   /** El recuadro alto del rival, con sitio para los PS y el estado debajo de la barra. */
   private get tall(): boolean {
@@ -255,6 +260,10 @@ export class BattleHud {
       this.status = this.scene.add.image(this.isPlayer ? 16 : 8, this.isPlayer || this.tall ? 24 : 16, key).setOrigin(0);
       this.container.add(this.status);
     }
+    // TryAddPokeballIconToHealthbox: la tapa el estado, salvo en el recuadro alto.
+    this.caughtBall?.destroy();
+    this.caughtBall = this.caught && (!shown || this.tall) && this.scene.textures.exists('battle:caught_ball') ? this.scene.add.image(8, 16, 'battle:caught_ball').setOrigin(0) : null;
+    if (this.caughtBall) this.container.add(this.caughtBall);
     if (!this.isPlayer && !this.tall) {
       this.label.setTexture(shown ? 'battle:hp_black' : 'battle:hp_label');
       this.labelEnd?.setVisible(shown);

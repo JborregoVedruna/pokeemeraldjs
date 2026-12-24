@@ -158,7 +158,7 @@ export class StartWildBattleUseCase {
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
       progress: battleProgress(config, player, 'wild'),
-      environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)),
+      environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing')),
       capture: await this.captureContext(encounter, own.baseSpecies ? String(own.baseSpecies) : String(own.id), config),
       ...(safari ? { safari } : {}),
       ...(ghost ? { ghost } : {}),

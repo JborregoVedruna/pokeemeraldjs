@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { ObjectEventGraphicsReader, objectEventGfxIds, type RgbaFrame } from '../lib/objectEvents';
+import { ObjectEventGraphicsReader, objectEventGfxIds, type RgbaFrame, type Tracks } from '../lib/objectEvents';
 import { crop, loadPalette, spriteRgba } from '../lib/gbaGraphics';
 import { encodeRgba } from '../lib/png';
 
@@ -67,7 +67,7 @@ const standardSheet = (frames: readonly RgbaFrame[], base: number): { width: num
 };
 
 export interface CharacterSpriteIndex {
-  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l' }>>;
+  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks }>>;
   /** Las sombras (field_effects/pics/shadow_*.png) como máscara negra: se dibujan semitransparentes. */
   readonly shadows?: Readonly<Record<'s' | 'm' | 'l', string>>;
   /** OBJ_EVENT_GFX_* por valor (para VAR_OBJ_GFX_ID_n): id en minúsculas sin prefijo. */
@@ -115,12 +115,12 @@ export const charactersExtractor: Extractor = {
       for (const name of Object.keys(constants)) if (name.startsWith('OBJ_EVENT_GFX_')) wanted.add(name.replace(/^OBJ_EVENT_GFX_/, '').toLowerCase());
     }
 
-    const sprites: Record<string, { sheet: string; frameWidth: number; frameHeight: number; shadow?: 's' | 'm' | 'l' }> = {};
-    const save = (id: string, frames: readonly RgbaFrame[], base: number, shadow?: 's' | 'm' | 'l'): void => {
+    const sprites: Record<string, { sheet: string; frameWidth: number; frameHeight: number; shadow?: 's' | 'm' | 'l'; tracks?: Tracks }> = {};
+    const save = (id: string, frames: readonly RgbaFrame[], base: number, look: { readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks } = {}): void => {
       const sheet = standardSheet(frames, base);
       const path = `characters/${id}.png`;
       writeBinary(join(ctx.assetsDir, path), encodeRgba(sheet.width, sheet.height, sheet.rgba));
-      sprites[id] = { sheet: path, frameWidth: sheet.width / 3, frameHeight: sheet.height / 4, ...(shadow ? { shadow } : {}) };
+      sprites[id] = { sheet: path, frameWidth: sheet.width / 3, frameHeight: sheet.height / 4, ...(look.shadow ? { shadow: look.shadow } : {}), ...(look.tracks ? { tracks: look.tracks } : {}) };
     };
     for (const id of [...wanted].sort()) {
       const g = reader.read(id);
@@ -129,9 +129,9 @@ export const charactersExtractor: Extractor = {
         continue;
       }
       if (g.inanimate) continue;
-      save(id, g.frames, 0, g.shadow);
+      save(id, g.frames, 0, g);
       // El avatar normal lleva detrás los fotogramas de correr (andar + correr en la misma imagen).
-      if (g.frames.length >= 18) save(`${id}_running`, g.frames, 9, g.shadow);
+      if (g.frames.length >= 18) save(`${id}_running`, g.frames, 9, g);
     }
     // Pescar (OBJ_EVENT_GFX_*_FISHING): los 12 fotogramas tal cual (0-3 oeste, 4-7 norte, 8-11 sur; el este en
     // espejo), para las animaciones de sacar y guardar la caña y de que pique (sAnimTable_Fishing). Y los 5 de la pose

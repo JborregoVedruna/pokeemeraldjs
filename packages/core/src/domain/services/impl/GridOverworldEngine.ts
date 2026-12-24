@@ -1,7 +1,7 @@
 import type { DomainEvent } from '../../events/DomainEvent';
 import { isOnBike, type PlayerState } from '../../player/PlayerState';
 import type { Direction } from '../../world/Direction';
-import { BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, STAIR_WARP_DIRECTIONS, isDirectionBlocked, isSurfable, sideStairsLook, sideStairsStep, wildEncounterMethod, type BehaviorScripts, type TileBehavior } from '../../world/TileBehavior';
+import { ARROW_EXIT_DIRECTIONS, BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, STAIR_WARP_DIRECTIONS, isDirectionBlocked, isSurfable, sideStairsLook, sideStairsStep, wildEncounterMethod, type BehaviorScripts, type TileBehavior } from '../../world/TileBehavior';
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
@@ -22,7 +22,7 @@ const STAIRS_STEP = { walk: 24, run: 16, bike: 8 } as const;
 const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp', 'ash_warp', 'geyser_warp', 'spin_warp', 'up_escalator', 'down_escalator', 'floor_hole']);
 
 /** Los que no se activan al pisarlos, sino empujando desde encima. */
-const PUSHED_WARP: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['arrow_warp', ...(Object.keys(STAIR_WARP_DIRECTIONS) as TileBehavior[])]);
+const PUSHED_WARP: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['arrow_warp', ...(Object.keys(ARROW_EXIT_DIRECTIONS) as TileBehavior[]), ...(Object.keys(STAIR_WARP_DIRECTIONS) as TileBehavior[])]);
 
 const VERTICAL_RAIL: ReadonlySet<TileBehavior> = new Set(['vertical_rail', 'isolated_vertical_rail']);
 const HORIZONTAL_RAIL: ReadonlySet<TileBehavior> = new Set(['horizontal_rail', 'isolated_horizontal_rail']);
@@ -36,9 +36,11 @@ const canFaceOnRail = (behavior: TileBehavior, direction: Direction): boolean =>
  * puede correr; los raíles solo con la Acrobática dando saltitos y a lo largo del raíl; la cuesta
  * con baches, solo con la Acrobática.
  */
-const bikeCanEnter = (mode: string, behavior: TileBehavior, direction: Direction, hop: boolean): boolean => {
+const bikeCanEnter = (mode: string, behavior: TileBehavior, direction: Direction, hop: boolean, elevation: number): boolean => {
   const onBike = mode === 'mach_bike' || mode === 'acro_bike';
-  if (onBike && (behavior === 'long_grass' || behavior === 'no_running')) return false;
+  if (onBike && (behavior === 'long_grass' || behavior === 'no_running' || behavior === 'hot_springs' || behavior.startsWith('log_'))) return false;
+  // IsRunningDisallowedByMetatile: por los puentes de Arborada, solo por debajo (elevación impar).
+  if (onBike && behavior === 'fortree_bridge' && elevation % 2 === 0) return false;
   if (VERTICAL_RAIL.has(behavior)) return mode === 'acro_bike' && hop && (direction === 'up' || direction === 'down');
   if (HORIZONTAL_RAIL.has(behavior)) return mode === 'acro_bike' && hop && (direction === 'left' || direction === 'right');
   if (behavior === 'bumpy_slope') return mode === 'acro_bike';
@@ -46,7 +48,7 @@ const bikeCanEnter = (mode: string, behavior: TileBehavior, direction: Direction
 };
 
 /** Elevaciones 0 y 15 son "comodín": conectan con cualquier altura. */
-const elevationsCompatible = (from: number, to: number): boolean =>
+export const elevationsCompatible = (from: number, to: number): boolean =>
   from === 0 || from === 15 || to === 0 || to === 15 || from === to;
 
 const encounterMethodFor = (tile: MapTile, mode: 'surf' | 'underwater' | 'land'): EncounterMethod | null => wildEncounterMethod(tile.behavior, mode);
@@ -101,7 +103,7 @@ export class GridOverworldEngine implements OverworldEngine {
     // Alfombras de salida: empujar contra el borde o una pared estando encima activa el warp.
     const standingWarp = map.warpAt(from);
     const pushingOut = !map.contains(target) ? !map.connection(direction) : map.tileAt(target).collision !== Collision.Passable && !map.warpAt(target);
-    if (standingWarp && ((fromTile.behavior === 'arrow_warp' && pushingOut) || STAIR_WARP_DIRECTIONS[fromTile.behavior] === direction)) {
+    if (standingWarp && ((fromTile.behavior === 'arrow_warp' && pushingOut) || STAIR_WARP_DIRECTIONS[fromTile.behavior] === direction || ARROW_EXIT_DIRECTIONS[fromTile.behavior] === direction)) {
       return {
         player,
         outcome: { kind: 'warp', destinationMap: standingWarp.destinationMap, destinationWarpId: standingWarp.destinationWarpId },
@@ -189,7 +191,7 @@ export class GridOverworldEngine implements OverworldEngine {
       (surfing && targetTile.behavior === 'waterfall' && direction === 'up') ||
       occupied(target) ||
       (!surfing && mode !== 'underwater' && !elevationsCompatible(fromTile.elevation, targetTile.elevation)) ||
-      !bikeCanEnter(mode, targetTile.behavior, direction, input.hop ?? false)
+      !bikeCanEnter(mode, targetTile.behavior, direction, input.hop ?? false, fromTile.elevation)
     ) {
       return { ...this.blocked(player, from, direction), bikeSpeed: 0 };
     }

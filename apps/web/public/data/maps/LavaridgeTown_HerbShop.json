@@ -490,15 +490,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -509,7 +505,7 @@
         "y": 3
       },
       "graphicsId": "expert_m",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "LavaridgeTown_HerbShop_EventScript_ExpertM",
       "movement": {
         "kind": "wander",

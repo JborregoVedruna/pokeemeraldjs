@@ -915,11 +915,7 @@
       "graphicsId": "var_0",
       "facing": "down",
       "scriptId": "LittlerootTown_ProfessorBirchsLab_EventScript_Rival",
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL"
     },
     {
       "kind": "item_ball",
@@ -932,11 +928,7 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "LittlerootTown_ProfessorBirchsLab_EventScript_Cyndaquil",
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CYNDAQUIL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CYNDAQUIL"
     },
     {
       "kind": "item_ball",
@@ -949,11 +941,7 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "LittlerootTown_ProfessorBirchsLab_EventScript_Totodile",
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_TOTODILE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_TOTODILE"
     },
     {
       "kind": "item_ball",
@@ -966,11 +954,7 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "LittlerootTown_ProfessorBirchsLab_EventScript_Chikorita",
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CHIKORITA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CHIKORITA"
     },
     {
       "kind": "sign",

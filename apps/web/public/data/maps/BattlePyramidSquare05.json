@@ -339,11 +339,7 @@
       "graphicsId": "boy_2",
       "facing": "up",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 3,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 3
     },
     {
       "kind": "trainer",
@@ -353,7 +349,7 @@
         "y": 7
       },
       "graphicsId": "boy_2",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 5,
       "movement": {
@@ -361,11 +357,8 @@
         "directions": [
           "up",
           "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -378,11 +371,7 @@
       "graphicsId": "boy_2",
       "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 5,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 5
     },
     {
       "kind": "trainer",
@@ -392,7 +381,7 @@
         "y": 0
       },
       "graphicsId": "boy_2",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 3,
       "movement": {
@@ -400,11 +389,8 @@
         "directions": [
           "down",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -420,15 +406,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -444,15 +426,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -468,15 +446,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

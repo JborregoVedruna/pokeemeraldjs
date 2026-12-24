@@ -976,11 +976,7 @@
       "graphicsId": "boy_1",
       "facing": "down",
       "scriptId": "LilycoveCity_PokemonTrainerFanClub_EventScript_Interviewer",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_FAN_CLUB_INTERVIEWER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_FAN_CLUB_INTERVIEWER"
     }
   ],
   "music": "mus_lilycove",

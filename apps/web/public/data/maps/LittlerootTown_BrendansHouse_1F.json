@@ -550,16 +550,19 @@
         "y": 3
       },
       "graphicsId": "vigoroth_carrying_box",
-      "facing": "left",
+      "facing": "right",
       "scriptId": "PlayersHouse_1F_EventScript_Vigoroth2",
       "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2",
       "movement": {
-        "kind": "wander",
-        "axes": "horizontal"
+        "kind": "patrol",
+        "route": [
+          "right",
+          "left"
+        ]
       },
       "range": {
         "x": 3,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -572,7 +575,11 @@
       "graphicsId": "vigoroth_facing_away",
       "facing": "up",
       "scriptId": "PlayersHouse_1F_EventScript_Vigoroth1",
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1"
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1",
+      "movement": {
+        "kind": "in_place",
+        "pace": "normal"
+      }
     },
     {
       "kind": "npc",
@@ -598,11 +605,7 @@
       "graphicsId": "norman",
       "facing": "left",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_PLAYERS_HOUSE_DAD",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_PLAYERS_HOUSE_DAD"
     },
     {
       "kind": "npc",
@@ -612,7 +615,7 @@
         "y": 5
       },
       "graphicsId": "ninja_boy",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "RivalsHouse_1F_EventScript_RivalSibling",
       "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_SIBLING",
       "movement": {
@@ -635,11 +638,7 @@
       "graphicsId": "rival_brendan_normal",
       "facing": "up",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN"
     },
     {
       "kind": "coord_trigger",

@@ -980,11 +980,7 @@
       "graphicsId": "old_man",
       "facing": "right",
       "scriptId": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron1",
-      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
     },
     {
       "kind": "npc",
@@ -1000,15 +996,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1021,11 +1013,7 @@
       "graphicsId": "ninja_boy",
       "facing": "right",
       "scriptId": "SlateportCity_OceanicMuseum_2F_EventScript_MuseumPatron3",
-      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
     },
     {
       "kind": "sign",

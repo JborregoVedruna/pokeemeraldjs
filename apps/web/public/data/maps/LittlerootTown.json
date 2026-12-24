@@ -2147,11 +2147,7 @@
       "graphicsId": "var_0",
       "facing": "up",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_RIVAL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_RIVAL"
     },
     {
       "kind": "npc",
@@ -2164,11 +2160,7 @@
       "graphicsId": "prof_birch",
       "facing": "up",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCH",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCH"
     },
     {
       "kind": "coord_trigger",

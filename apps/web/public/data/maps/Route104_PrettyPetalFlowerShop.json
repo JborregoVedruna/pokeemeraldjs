@@ -721,7 +721,7 @@
         "y": 3
       },
       "graphicsId": "girl_3",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "Route104_PrettyPetalFlowerShop_EventScript_WailmerPailGirl",
       "movement": {
         "kind": "wander",
@@ -729,7 +729,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {

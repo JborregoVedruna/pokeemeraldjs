@@ -1068,11 +1068,7 @@
       },
       "graphicsId": "black_belt",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -1102,11 +1098,7 @@
       },
       "graphicsId": "man_5",
       "facing": "left",
-      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Man",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Man"
     },
     {
       "kind": "npc",
@@ -1117,11 +1109,7 @@
       },
       "graphicsId": "camper",
       "facing": "left",
-      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Camper",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Camper"
     },
     {
       "kind": "npc",
@@ -1132,11 +1120,7 @@
       },
       "graphicsId": "youngster",
       "facing": "left",
-      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Youngster",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleArenaLobby_EventScript_Youngster"
     },
     {
       "kind": "sign",

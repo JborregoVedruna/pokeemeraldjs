@@ -3929,11 +3929,7 @@
       },
       "graphicsId": "hiker",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePyramidTop_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePyramidTop_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -3945,11 +3941,7 @@
       },
       "graphicsId": "brandon",
       "facing": "up",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "coord_trigger",

@@ -1162,11 +1162,7 @@
       "facing": "up",
       "scriptId": "MauvilleCity_Gym_EventScript_Angelo",
       "sightRange": 1,
-      "trainerId": "TRAINER_ANGELO",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_ANGELO"
     },
     {
       "kind": "coord_trigger",

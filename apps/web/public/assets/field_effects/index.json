@@ -113,6 +113,31 @@
       0
     ]
   },
+  "ripple": {
+    "sheet": "field_effects/ripple.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      12,
+      9,
+      9,
+      9,
+      9,
+      9,
+      11,
+      11
+    ],
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      4
+    ]
+  },
   "jump_tall_grass": {
     "sheet": "field_effects/jump_tall_grass.png",
     "frameWidth": 16,
@@ -146,6 +171,100 @@
       8,
       8,
       8
+    ]
+  },
+  "sand_footprints": {
+    "sheet": "field_effects/sand_footprints.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      1,
+      1
+    ]
+  },
+  "deep_sand_footprints": {
+    "sheet": "field_effects/deep_sand_footprints.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      1,
+      1
+    ]
+  },
+  "bike_tire_tracks": {
+    "sheet": "field_effects/bike_tire_tracks.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "slither_tracks": {
+    "sheet": "field_effects/slither_tracks.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "spot_tracks": {
+    "sheet": "field_effects/spot_tracks.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      1,
+      1
+    ]
+  },
+  "bug_tracks": {
+    "sheet": "field_effects/bug_tracks.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      1,
+      1
+    ]
+  },
+  "short_grass": {
+    "sheet": "field_effects/short_grass.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      4,
+      4
+    ]
+  },
+  "hot_springs_water": {
+    "sheet": "field_effects/hot_springs_water.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      4
+    ]
+  },
+  "splash": {
+    "sheet": "field_effects/splash.png",
+    "frameWidth": 16,
+    "frameHeight": 8,
+    "durations": [
+      4,
+      4
+    ]
+  },
+  "sand_pile": {
+    "sheet": "field_effects/sand_pile.png",
+    "frameWidth": 16,
+    "frameHeight": 8,
+    "durations": [
+      4,
+      4,
+      4
     ]
   },
   "jump_small_splash": {
@@ -206,6 +325,34 @@
       12,
       12,
       12
+    ]
+  },
+  "tree_disguise": {
+    "sheet": "field_effects/tree_disguise.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "durations": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "mountain_disguise": {
+    "sheet": "field_effects/mountain_disguise.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "durations": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
     ]
   },
   "deoxys_rock_fragments": {

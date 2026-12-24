@@ -1895,11 +1895,7 @@
       "graphicsId": "expert_m",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_LILYCOVE_HARBOR_EVENT_TICKET_TAKER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_HARBOR_EVENT_TICKET_TAKER"
     }
   ],
   "music": "mus_lilycove",

@@ -496,11 +496,7 @@
       },
       "graphicsId": "expert_f",
       "facing": "right",
-      "scriptId": "BattleFrontier_Lounge7_EventScript_LeftMoveTutor",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge7_EventScript_LeftMoveTutor"
     },
     {
       "kind": "npc",
@@ -511,11 +507,7 @@
       },
       "graphicsId": "expert_f",
       "facing": "left",
-      "scriptId": "BattleFrontier_Lounge7_EventScript_RightMoveTutor",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge7_EventScript_RightMoveTutor"
     },
     {
       "kind": "npc",
@@ -526,11 +518,7 @@
       },
       "graphicsId": "gentleman",
       "facing": "left",
-      "scriptId": "BattleFrontier_Lounge7_EventScript_Gentleman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge7_EventScript_Gentleman"
     }
   ],
   "music": "mus_b_tower_rs",

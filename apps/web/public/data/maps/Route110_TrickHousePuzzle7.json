@@ -1821,8 +1821,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -1839,11 +1839,7 @@
       "facing": "down",
       "scriptId": "Route110_TrickHousePuzzle7_EventScript_Alvaro",
       "sightRange": 1,
-      "trainerId": "TRAINER_ALVARO",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_ALVARO"
     },
     {
       "kind": "trainer",
@@ -1856,11 +1852,7 @@
       "facing": "up",
       "scriptId": "Route110_TrickHousePuzzle7_EventScript_Mariela",
       "sightRange": 1,
-      "trainerId": "TRAINER_MARIELA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_MARIELA"
     },
     {
       "kind": "trainer",
@@ -1873,11 +1865,7 @@
       "facing": "left",
       "scriptId": "Route110_TrickHousePuzzle7_EventScript_Everett",
       "sightRange": 1,
-      "trainerId": "TRAINER_EVERETT",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_EVERETT"
     },
     {
       "kind": "npc",
@@ -1892,15 +1880,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1916,15 +1900,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

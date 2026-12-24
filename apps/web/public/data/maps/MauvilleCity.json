@@ -4095,7 +4095,7 @@
         "y": 16
       },
       "graphicsId": "boy_3",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "MauvilleCity_EventScript_Boy",
       "movement": {
         "kind": "wander",
@@ -4114,7 +4114,7 @@
         "y": 10
       },
       "graphicsId": "rich_boy",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "MauvilleCity_EventScript_RichBoy",
       "movement": {
         "kind": "wander",
@@ -4122,7 +4122,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -4149,8 +4149,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4207,8 +4207,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4232,15 +4232,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

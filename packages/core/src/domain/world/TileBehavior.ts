@@ -11,12 +11,29 @@ export const TILE_BEHAVIORS = [
   /** Hierba con ceniza (MB_ASHGRASS): tiene encuentros y se limpia al pisarla (STEP_CB_ASH). */
   'ash_grass',
   'long_grass',
+  /** Hierba corta: solo tapa los pies (MB_SHORT_GRASS). */
+  'short_grass',
+  /** Suelo de interior con encuentros (MB_INDOOR_ENCOUNTER: Malvalanova, el Barco Abandonado). */
+  'indoor_encounter',
+  /** Cumbre (MB_MOUNTAIN_TOP): solo cambia el fondo de los combates. */
+  'mountain_top',
   'sand',
   /** Arena que guarda las huellas (MB_FOOTPRINTS). */
   'footprints',
   'deep_sand',
   'puddle',
   'shallow_water',
+  /** Agua poco profunda que además saca del mapa hacia el sur (entrada de la Cueva Cardumen) o hacia el norte (Barco Abandonado). */
+  'shallow_water_exit_south',
+  'shallow_water_exit_north',
+  'hot_springs',
+  /** Puentes sobre el agua: el reflejo cae más abajo cuanto más altos (MetatileBehavior_GetBridgeType). */
+  'bridge_ocean',
+  'bridge_pond_low',
+  'bridge_pond_med',
+  'bridge_pond_high',
+  /** Agua que refleja a quien pasa por el puente de encima (MB_REFLECTION_UNDER_BRIDGE). */
+  'reflection_under_bridge',
   'deep_water',
   /** Un estanque (MB_POND_WATER). */
   'pond_water',
@@ -141,6 +158,8 @@ export const TILE_BEHAVIORS = [
   'bumpy_slope',
   /** Bajada del Camino Bici: con la Bici Acrobática quieta, se rueda hacia abajo. */
   'cycling_road_pull_down',
+  /** La misma bajada, con hierba alta. */
+  'cycling_road_pull_down_grass',
   /** Raíles: solo con la Bici Acrobática dando saltitos, en su dirección. */
   'vertical_rail',
   'horizontal_rail',
@@ -257,6 +276,16 @@ export const sideStairsLook = (here: TileBehavior, front: TileBehavior, facing: 
 /** Hacia dónde se salta cada bordillo. */
 export const LEDGE_DIRECTIONS: Partial<Record<TileBehavior, Direction>> = { ledge_south: 'down', ledge_north: 'up', ledge_east: 'right', ledge_west: 'left' };
 
+/** MetatileBehavior_IsTallGrass. */
+export const isTallGrass = (b: TileBehavior): boolean => b === 'tall_grass' || b === 'cycling_road_pull_down_grass';
+/** MetatileBehavior_IsShallowFlowingWater. */
+export const isShallowWater = (b: TileBehavior): boolean => b === 'shallow_water' || b === 'shallow_water_exit_south' || b === 'shallow_water_exit_north';
+/** MetatileBehavior_IsCyclingRoadPullDownTile. */
+export const isPullDown = (b: TileBehavior): boolean => b === 'cycling_road_pull_down' || b === 'cycling_road_pull_down_grass';
+
+/** Las salidas que se activan empujando hacia un lado concreto, aunque haya sitio para seguir (IsArrowWarpMetatileBehavior). */
+export const ARROW_EXIT_DIRECTIONS: Partial<Record<TileBehavior, Direction>> = { shallow_water_exit_south: 'down', shallow_water_exit_north: 'up' };
+
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
   behavior === 'deep_water' || behavior === 'fast_water' || behavior === 'pond_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
@@ -308,7 +337,7 @@ export const isUnableToEmerge = (behavior: TileBehavior): boolean => behavior ==
 export const wildEncounterMethod = (behavior: TileBehavior, mode: 'surf' | 'underwater' | 'land'): 'water' | 'land' | null => {
   if (mode === 'surf') return behavior === 'deep_water' || behavior === 'pond_water' || behavior === 'dive_water' ? 'water' : null;
   if (mode === 'underwater') return behavior === 'seaweed' || behavior === 'seaweed_no_surfacing' ? 'water' : null;
-  return behavior === 'tall_grass' || behavior === 'ash_grass' || behavior === 'long_grass' || behavior === 'cave' || behavior === 'deep_sand' ? 'land' : null;
+  return isTallGrass(behavior) || behavior === 'ash_grass' || behavior === 'long_grass' || behavior === 'cave' || behavior === 'indoor_encounter' || behavior === 'deep_sand' ? 'land' : null;
 };
 
 /** Capa de colisión tal y como la codifica el motor GBA (2 bits por metatile). */
@@ -320,8 +349,5 @@ export type Collision = (typeof Collision)[keyof typeof Collision];
 
 /** Nivel de elevación (0-15) de la celda; usado para puentes y escaleras. */
 export type Elevation = number;
-
-export const isEncounterTile = (b: TileBehavior): boolean =>
-  b === 'tall_grass' || b === 'ash_grass' || b === 'long_grass' || b === 'cave' || b === 'deep_water' || b === 'pond_water' || b === 'shallow_water';
 
 export const isLedge = (b: TileBehavior): boolean => b.startsWith('ledge_');

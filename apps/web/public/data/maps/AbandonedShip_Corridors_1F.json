@@ -7,92 +7,37 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -102,27 +47,52 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -142,22 +112,17 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -167,7 +132,42 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "door"
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -187,27 +187,27 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
@@ -232,37 +232,37 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
@@ -277,17 +277,17 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
@@ -297,12 +297,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
@@ -317,32 +317,17 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "arrow_warp"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
@@ -352,12 +337,27 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
@@ -372,7 +372,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -392,12 +392,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -407,102 +407,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -537,22 +447,22 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -572,12 +482,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -587,102 +497,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -717,77 +537,22 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 3,
-      "behavior": "normal"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 0,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -807,22 +572,257 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -842,12 +842,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -857,37 +857,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -901,41 +876,16 @@
     },
     {
       "collision": 1,
-      "elevation": 3,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
     },
     {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "door"
-    },
-    {
-      "collision": 0,
+      "collision": 1,
       "elevation": 3,
       "behavior": "door"
     },
@@ -947,52 +897,102 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
@@ -1007,27 +1007,27 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 1,
@@ -1047,42 +1047,42 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "door"
+      "behavior": "indoor_encounter"
     }
   ],
   "warps": [
@@ -1213,13 +1213,18 @@
         "y": 10
       },
       "graphicsId": "tuber_m",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "AbandonedShip_Corridors_1F_EventScript_Charlie",
       "sightRange": 3,
       "trainerId": "TRAINER_CHARLIE",
       "movement": {
-        "kind": "wander",
-        "axes": "both"
+        "kind": "patrol",
+        "route": [
+          "up",
+          "left",
+          "down",
+          "right"
+        ]
       },
       "range": {
         "x": 4,

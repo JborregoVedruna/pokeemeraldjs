@@ -1042,15 +1042,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1063,11 +1059,7 @@
       "graphicsId": "maniac",
       "facing": "up",
       "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron2",
-      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
     },
     {
       "kind": "npc",
@@ -1079,11 +1071,7 @@
       "graphicsId": "pokefan_m",
       "facing": "right",
       "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron3",
-      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
     },
     {
       "kind": "npc",
@@ -1095,11 +1083,7 @@
       "graphicsId": "little_girl",
       "facing": "up",
       "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_MuseumPatron4",
-      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION"
     },
     {
       "kind": "npc",
@@ -1110,7 +1094,7 @@
         "y": 4
       },
       "graphicsId": "aqua_member_m",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "SlateportCity_OceanicMuseum_1F_EventScript_FamiliarGrunt",
       "hideFlag": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_FAMILIAR_AQUA_GRUNT",
       "movement": {
@@ -1118,12 +1102,10 @@
         "directions": [
           "up",
           "left",
-          "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+          "right",
+          "up"
+        ],
+        "short": true
       }
     },
     {
@@ -1140,15 +1122,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

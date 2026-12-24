@@ -258,7 +258,7 @@ export class PyramidService {
     const hidden = new Set((this.extra()['pyramidHidden'] as number[] | undefined) ?? []);
     const flags = Number(this.extra()['pyramidTrainerFlags'] ?? 0);
     const out = events.filter((e) => !hidden.has(e.localId)).map((e) => {
-      if (e.kind === 'trainer' && flags & (1 << (e.localId - 1))) return { ...e, sightRange: 0, movement: 'wander' as never };
+      if (e.kind === 'trainer' && flags & (1 << (e.localId - 1))) return { ...e, sightRange: 0, movement: { kind: 'wander', axes: 'both' } as const, range: { x: 1, y: 1 } };
       return e;
     });
     return { layout, events: out };

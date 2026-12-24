@@ -5059,11 +5059,7 @@
       "facing": "down",
       "scriptId": "MeteorFalls_1F_2R_EventScript_John",
       "sightRange": 1,
-      "trainerId": "TRAINER_JOHN_AND_JAY_1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_JOHN_AND_JAY_1"
     },
     {
       "kind": "trainer",
@@ -5076,11 +5072,7 @@
       "facing": "down",
       "scriptId": "MeteorFalls_1F_2R_EventScript_Jay",
       "sightRange": 1,
-      "trainerId": "TRAINER_JOHN_AND_JAY_1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_JOHN_AND_JAY_1"
     },
     {
       "kind": "sign",

@@ -8226,15 +8226,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -8293,15 +8289,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -8314,11 +8306,7 @@
       "graphicsId": "camper",
       "facing": "left",
       "scriptId": "SafariZone_Southeast_EventScript_ExpansionZoneAttendant",
-      "hideFlag": "FLAG_HIDE_SAFARI_ZONE_SOUTH_EAST_EXPANSION",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SAFARI_ZONE_SOUTH_EAST_EXPANSION"
     },
     {
       "kind": "hidden_item",

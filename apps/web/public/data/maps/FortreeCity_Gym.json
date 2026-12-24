@@ -2611,11 +2611,7 @@
       "facing": "right",
       "scriptId": "FortreeCity_Gym_EventScript_Humberto",
       "sightRange": 1,
-      "trainerId": "TRAINER_HUMBERTO",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_HUMBERTO"
     },
     {
       "kind": "trainer",
@@ -2628,11 +2624,7 @@
       "facing": "up",
       "scriptId": "FortreeCity_Gym_EventScript_Darius",
       "sightRange": 3,
-      "trainerId": "TRAINER_DARIUS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_DARIUS"
     },
     {
       "kind": "sign",

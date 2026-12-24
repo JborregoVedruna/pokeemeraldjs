@@ -496,11 +496,7 @@
       },
       "graphicsId": "man_3",
       "facing": "left",
-      "scriptId": "BattleFrontier_Lounge8_EventScript_Man",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge8_EventScript_Man"
     },
     {
       "kind": "npc",
@@ -511,11 +507,7 @@
       },
       "graphicsId": "woman_5",
       "facing": "left",
-      "scriptId": "BattleFrontier_Lounge8_EventScript_Woman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge8_EventScript_Woman"
     }
   ],
   "music": "mus_b_tower_rs",

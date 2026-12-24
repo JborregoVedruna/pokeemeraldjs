@@ -2035,11 +2035,7 @@
       },
       "graphicsId": "gentleman",
       "facing": "down",
-      "scriptId": "TrainerHill_Roof_EventScript_Owner",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "TrainerHill_Roof_EventScript_Owner"
     }
   ],
   "music": "mus_b_tower_rs",

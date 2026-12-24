@@ -1019,11 +1019,7 @@
       },
       "graphicsId": "reporter_m",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1035,11 +1031,7 @@
       },
       "graphicsId": "twin",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1050,11 +1042,7 @@
       },
       "graphicsId": "boy_1",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1065,11 +1053,7 @@
       },
       "graphicsId": "boy_2",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1080,11 +1064,7 @@
       },
       "graphicsId": "ninja_boy",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1096,11 +1076,7 @@
       },
       "graphicsId": "man_1",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1111,11 +1087,7 @@
       },
       "graphicsId": "expert_m",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1126,11 +1098,7 @@
       },
       "graphicsId": "camper",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1142,11 +1110,7 @@
       },
       "graphicsId": "man_2",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1157,11 +1121,7 @@
       },
       "graphicsId": "fat_man",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1172,11 +1132,7 @@
       },
       "graphicsId": "girl_2",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1187,11 +1143,7 @@
       },
       "graphicsId": "girl_1",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1203,11 +1155,7 @@
       },
       "graphicsId": "var_1",
       "facing": "up",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1218,11 +1166,7 @@
       },
       "graphicsId": "woman_3",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -1234,11 +1178,7 @@
       },
       "graphicsId": "var_0",
       "facing": "left",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     }
   ],
   "music": "mus_b_dome",

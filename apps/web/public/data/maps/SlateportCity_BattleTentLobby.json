@@ -686,11 +686,7 @@
       },
       "graphicsId": "scientist_1",
       "facing": "down",
-      "scriptId": "SlateportCity_BattleTentLobby_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "SlateportCity_BattleTentLobby_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -720,11 +716,7 @@
       },
       "graphicsId": "man_3",
       "facing": "up",
-      "scriptId": "SlateportCity_BattleTentLobby_EventScript_Man",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "SlateportCity_BattleTentLobby_EventScript_Man"
     },
     {
       "kind": "npc",
@@ -739,15 +731,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -759,11 +747,7 @@
       },
       "graphicsId": "woman_2",
       "facing": "left",
-      "scriptId": "SlateportCity_BattleTentLobby_EventScript_Woman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "SlateportCity_BattleTentLobby_EventScript_Woman"
     },
     {
       "kind": "sign",

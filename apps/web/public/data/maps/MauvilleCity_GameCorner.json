@@ -1333,11 +1333,7 @@
       },
       "graphicsId": "beauty",
       "facing": "down",
-      "scriptId": "MauvilleCity_GameCorner_EventScript_PrizeCornerTMs",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MauvilleCity_GameCorner_EventScript_PrizeCornerTMs"
     },
     {
       "kind": "npc",
@@ -1348,11 +1344,7 @@
       },
       "graphicsId": "man_3",
       "facing": "right",
-      "scriptId": "MauvilleCity_GameCorner_EventScript_Man",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MauvilleCity_GameCorner_EventScript_Man"
     },
     {
       "kind": "npc",
@@ -1363,11 +1355,7 @@
       },
       "graphicsId": "maniac",
       "facing": "left",
-      "scriptId": "MauvilleCity_GameCorner_EventScript_Maniac",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MauvilleCity_GameCorner_EventScript_Maniac"
     },
     {
       "kind": "npc",
@@ -1378,11 +1366,7 @@
       },
       "graphicsId": "woman_5",
       "facing": "left",
-      "scriptId": "MauvilleCity_GameCorner_EventScript_Woman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MauvilleCity_GameCorner_EventScript_Woman"
     },
     {
       "kind": "sign",

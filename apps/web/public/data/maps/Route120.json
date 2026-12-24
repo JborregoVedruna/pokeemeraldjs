@@ -3047,302 +3047,302 @@
     {
       "collision": 0,
       "elevation": 4,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_high"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
+    },
+    {
+      "collision": 0,
+      "elevation": 15,
+      "behavior": "bridge_pond_high"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "bridge_pond_high"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 15,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 4,
-      "behavior": "normal"
+      "behavior": "bridge_pond_high"
     },
     {
       "collision": 0,
@@ -3472,7 +3472,7 @@
     {
       "collision": 0,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
@@ -4302,7 +4302,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -10642,7 +10642,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -12727,37 +12727,37 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -12927,37 +12927,37 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -13522,52 +13522,52 @@
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
@@ -13722,52 +13722,52 @@
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 15,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "bridge_pond_med"
     },
     {
       "collision": 0,
@@ -20358,7 +20358,7 @@
         "y": 22
       },
       "graphicsId": "man_5",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "Route120_EventScript_Colin",
       "sightRange": 3,
       "trainerId": "TRAINER_COLIN",
@@ -20417,7 +20417,7 @@
         "y": 80
       },
       "graphicsId": "maniac",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "Route120_EventScript_Jeffrey",
       "sightRange": 3,
       "trainerId": "TRAINER_JEFFREY_1",
@@ -20426,7 +20426,8 @@
         "directions": [
           "up",
           "left"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -20447,8 +20448,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -20520,8 +20521,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -20545,8 +20546,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -20560,7 +20561,7 @@
         "y": 92
       },
       "graphicsId": "beauty",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "Route120_EventScript_BerryBeauty",
       "movement": {
         "kind": "wander",
@@ -20568,7 +20569,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -20579,7 +20580,7 @@
         "y": 37
       },
       "graphicsId": "woman_5",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "Route120_EventScript_Jennifer",
       "sightRange": 4,
       "trainerId": "TRAINER_JENNIFER",
@@ -20588,7 +20589,8 @@
         "directions": [
           "up",
           "left"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -20599,7 +20601,7 @@
         "y": 60
       },
       "graphicsId": "hiker",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "Route120_EventScript_Chip",
       "sightRange": 4,
       "trainerId": "TRAINER_CHIP",
@@ -20608,8 +20610,10 @@
         "directions": [
           "up",
           "left",
-          "right"
-        ]
+          "right",
+          "up"
+        ],
+        "short": true
       }
     },
     {
@@ -20660,15 +20664,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -20689,15 +20689,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -20712,10 +20708,6 @@
       "facing": "down",
       "scriptId": "Route120_EventScript_BridgeKecleon",
       "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_BRIDGE",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -20729,11 +20721,7 @@
       "graphicsId": "steven",
       "facing": "down",
       "scriptId": "Route120_EventScript_Steven",
-      "hideFlag": "FLAG_HIDE_ROUTE_120_STEVEN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_ROUTE_120_STEVEN"
     },
     {
       "kind": "npc",
@@ -20749,15 +20737,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -20774,15 +20758,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -20797,10 +20777,7 @@
       "scriptId": "Route120_EventScript_Keigo",
       "sightRange": 3,
       "trainerId": "TRAINER_KEIGO",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "disguise": "mountain"
     },
     {
       "kind": "trainer",
@@ -20814,10 +20791,7 @@
       "scriptId": "Route120_EventScript_Riley",
       "sightRange": 3,
       "trainerId": "TRAINER_RILEY",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "disguise": "tree"
     },
     {
       "kind": "npc",
@@ -20830,11 +20804,7 @@
       "graphicsId": "kecleon_bridge_shadow",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_BRIDGE_SHADOW",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_BRIDGE_SHADOW"
     },
     {
       "kind": "npc",
@@ -20847,10 +20817,6 @@
       "facing": "down",
       "scriptId": "Route120_EventScript_Kecleon1",
       "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_1",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -20864,10 +20830,6 @@
       "facing": "down",
       "scriptId": "Route120_EventScript_Kecleon2",
       "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_2",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -20881,10 +20843,6 @@
       "facing": "down",
       "scriptId": "Route120_EventScript_Kecleon3",
       "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_3",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -20898,10 +20856,6 @@
       "facing": "down",
       "scriptId": "Route120_EventScript_Kecleon5",
       "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_5",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -20915,10 +20869,6 @@
       "facing": "down",
       "scriptId": "Route120_EventScript_Kecleon4",
       "hideFlag": "FLAG_HIDE_ROUTE_120_KECLEON_4",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -20932,11 +20882,7 @@
       "facing": "up",
       "scriptId": "Route120_EventScript_Callie",
       "sightRange": 3,
-      "trainerId": "TRAINER_CALLIE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_CALLIE"
     },
     {
       "kind": "trainer",
@@ -20949,11 +20895,7 @@
       "facing": "right",
       "scriptId": "Route120_EventScript_Leonel",
       "sightRange": 3,
-      "trainerId": "TRAINER_LEONEL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_LEONEL"
     },
     {
       "kind": "item_ball",
@@ -20973,15 +20915,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -21366,11 +21304,11 @@
       "above": false
     },
     "528": {
-      "behavior": "normal",
+      "behavior": "bridge_ocean",
       "above": true
     },
     "536": {
-      "behavior": "normal",
+      "behavior": "bridge_ocean",
       "above": true
     },
     "625": {
@@ -21390,11 +21328,11 @@
       "above": true
     },
     "663": {
-      "behavior": "normal",
+      "behavior": "bridge_pond_high",
       "above": true
     },
     "671": {
-      "behavior": "normal",
+      "behavior": "bridge_pond_high",
       "above": true
     },
     "679": {

@@ -982,7 +982,7 @@
         "y": 7
       },
       "graphicsId": "black_belt",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "MtPyre_5F_EventScript_Atsushi",
       "sightRange": 2,
       "trainerId": "TRAINER_ATSUSHI",
@@ -991,11 +991,8 @@
         "directions": [
           "down",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -1016,15 +1013,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

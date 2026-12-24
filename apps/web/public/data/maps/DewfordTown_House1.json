@@ -457,11 +457,7 @@
       },
       "graphicsId": "zigzagoon_2",
       "facing": "down",
-      "scriptId": "DewfordTown_House1_EventScript_Zigzagoon",
-      "range": {
-        "x": 3,
-        "y": 1
-      }
+      "scriptId": "DewfordTown_House1_EventScript_Zigzagoon"
     }
   ],
   "music": "mus_dewford",

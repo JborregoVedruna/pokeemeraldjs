@@ -1594,11 +1594,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -1614,15 +1610,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1633,7 +1625,7 @@
         "y": 11
       },
       "graphicsId": "var_1",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Partner2",
       "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_2",
       "movement": {
@@ -1642,10 +1634,6 @@
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1662,15 +1650,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1687,15 +1671,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1708,11 +1688,7 @@
       "graphicsId": "var_4",
       "facing": "up",
       "scriptId": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Partner5",
-      "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_5",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_5"
     },
     {
       "kind": "npc",
@@ -1724,11 +1700,7 @@
       "graphicsId": "var_5",
       "facing": "right",
       "scriptId": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Partner6",
-      "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_6",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_6"
     },
     {
       "kind": "npc",
@@ -1738,7 +1710,7 @@
         "y": 13
       },
       "graphicsId": "var_6",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Partner7",
       "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_1",
       "movement": {
@@ -1746,11 +1718,8 @@
         "directions": [
           "up",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -1763,11 +1732,7 @@
       "graphicsId": "var_7",
       "facing": "right",
       "scriptId": "BattleFrontier_BattleTowerMultiPartnerRoom_EventScript_Partner8",
-      "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_2",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_2"
     }
   ],
   "music": "mus_b_tower",

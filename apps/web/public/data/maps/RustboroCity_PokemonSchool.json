@@ -750,11 +750,7 @@
       },
       "graphicsId": "gentleman",
       "facing": "down",
-      "scriptId": "RustboroCity_PokemonSchool_EventScript_Teacher",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "RustboroCity_PokemonSchool_EventScript_Teacher"
     },
     {
       "kind": "npc",
@@ -766,11 +762,7 @@
       "graphicsId": "scott",
       "facing": "up",
       "scriptId": "RustboroCity_PokemonSchool_EventScript_Scott",
-      "hideFlag": "FLAG_HIDE_RUSTBORO_CITY_POKEMON_SCHOOL_SCOTT",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_RUSTBORO_CITY_POKEMON_SCHOOL_SCOTT"
     },
     {
       "kind": "sign",

@@ -4737,14 +4737,14 @@
         "y": 10
       },
       "graphicsId": "gentleman",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "PetalburgCity_EventScript_Gentleman",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -4779,8 +4779,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4804,8 +4804,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4825,8 +4825,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4847,15 +4847,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

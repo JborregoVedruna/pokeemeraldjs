@@ -379,11 +379,7 @@
       },
       "graphicsId": "var_0",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_NPC",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_NPC"
     },
     {
       "kind": "npc",
@@ -395,11 +391,7 @@
       },
       "graphicsId": "var_1",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_StatusMon",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePikeRoomNormal_EventScript_StatusMon"
     },
     {
       "kind": "coord_trigger",

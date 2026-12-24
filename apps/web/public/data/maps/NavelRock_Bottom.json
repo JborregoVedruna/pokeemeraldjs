@@ -2449,11 +2449,7 @@
       "graphicsId": "lugia",
       "facing": "down",
       "scriptId": "NavelRock_Bottom_EventScript_Lugia",
-      "hideFlag": "FLAG_HIDE_LUGIA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LUGIA"
     }
   ],
   "music": "mus_rg_sevii_cave",

@@ -3808,6 +3808,11 @@
       "facing": "down",
       "scriptId": "FarawayIsland_Interior_EventScript_Mew",
       "hideFlag": "FLAG_HIDE_MEW",
+      "movement": {
+        "kind": "copy",
+        "facing": "down",
+        "grass": true
+      },
       "range": {
         "x": 15,
         "y": 15
@@ -3865,11 +3870,11 @@
       "above": true
     },
     "646": {
-      "behavior": "normal",
+      "behavior": "bridge_pond_med",
       "above": true
     },
     "647": {
-      "behavior": "normal",
+      "behavior": "bridge_pond_med",
       "above": true
     }
   },

@@ -689,8 +689,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -709,8 +709,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -725,11 +725,7 @@
       },
       "graphicsId": "boy_3",
       "facing": "down",
-      "scriptId": "FortreeCity_PokemonCenter_1F_EventScript_Boy",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "FortreeCity_PokemonCenter_1F_EventScript_Boy"
     }
   ],
   "music": "mus_poke_center",

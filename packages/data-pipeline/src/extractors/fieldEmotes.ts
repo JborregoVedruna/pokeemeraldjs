@@ -67,6 +67,7 @@ export const fieldEmotesExtractor: Extractor = {
     for (const [name, frames, durations] of [
       ['tall_grass', [1, 2, 3, 4, 0], [10, 10, 10, 10, 10]],
       ['long_grass', [1, 2, 0, 3, 0, 3, 0], [3, 3, 4, 4, 4, 4, 4]],
+      ['ripple', [0, 1, 2, 3, 0, 1, 2, 4], [12, 9, 9, 9, 9, 9, 11, 11]],
     ] as const) {
       if (!existsSync(pic(name)) || !existsSync(fieldPal('general_1'))) continue;
       const img = spriteRgba(pic(name), loadPalette(fieldPal('general_1')));
@@ -81,14 +82,29 @@ export const fieldEmotesExtractor: Extractor = {
       ['jump_tall_grass', 'general_1', 16, 8, [8, 8, 8, 8]],
       ['jump_long_grass', 'general_1', 16, 16, [4, 4, 8, 8, 8, 8]],
       ['jump_big_splash', 'general_0', 16, 16, [8, 8, 8, 8]],
+      // Efectos del suelo (GroundFx): huellas, hierba corta, aguas termales, chapoteo, arena y ondas.
+      ['sand_footprints', 'general_0', 16, 16, [1, 1]],
+      ['deep_sand_footprints', 'general_0', 16, 16, [1, 1]],
+      ['bike_tire_tracks', 'general_0', 16, 16, [1, 1, 1, 1]],
+      ['slither_tracks', 'general_0', 16, 16, [1, 1, 1, 1]],
+      ['spot_tracks', 'general_0', 16, 16, [1, 1]],
+      ['bug_tracks', 'general_0', 16, 16, [1, 1]],
+      ['short_grass', 'general_1', 16, 16, [4, 4]],
+      ['hot_springs_water', 'general_1', 16, 16, [4]],
+      ['splash', 'general_0', 16, 8, [4, 4]],
+      ['sand_pile', 'general_0', 16, 8, [4, 4, 4]],
       ['jump_small_splash', 'general_0', 16, 8, [4, 4, 4]],
       ['ground_impact_dust', 'general_0', 16, 8, [8, 8, 8]],
       ['bubbles', 'general_0', 16, 32, [4, 4, 4, 6, 6, 4, 4, 4]],
       ['shiny_sparkle', 'general_0', 16, 32, [4, 4, 4, 6, 6, 4, 4, 4]],
       ['rock_climb_dust', 'big_dust', 32, 32, [12, 12, 12]],
+      // El árbol y la roca pintados con los que se tapan los ninjas (sAnim_TreeDisguiseReveal).
+      ['tree_disguise', 'npc_3', 16, 32, [4, 4, 4, 4, 4, 4, 4]],
+      ['mountain_disguise', 'npc_2', 16, 32, [4, 4, 4, 4, 4, 4, 4]],
     ] as const) {
-      if (!existsSync(pic(name)) || !existsSync(fieldPal(palette))) continue;
-      const img = spriteRgba(pic(name), loadPalette(fieldPal(palette)));
+      const colors = palette.startsWith('npc_') ? pal(palette) : fieldPal(palette);
+      if (!existsSync(pic(name)) || !existsSync(colors)) continue;
+      const img = spriteRgba(pic(name), loadPalette(colors));
       const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);

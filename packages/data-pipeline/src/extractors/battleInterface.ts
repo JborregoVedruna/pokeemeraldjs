@@ -275,6 +275,8 @@ export const battleInterfaceExtractor: Extractor = {
     save('hp_yellow.png', tileStrip(anim, 8, 1, barColor));
     save('hp_red.png', tileStrip(anim, 17, 1, barColor));
     if (existsSync(ui('misc_frameend.png'))) save('hp_frame_end.png', tileStrip(indexed(ui('misc_frameend.png')), 0, 1, barColor));
+    // La bolita de los salvajes que ya se han capturado (HEALTHBOX_GFX_STATUS_BALL_CAUGHT).
+    if (existsSync(ui('ball_caught_indicator.png'))) save('caught_ball.png', tileStrip(indexed(ui('ball_caught_indicator.png')), 0, 1, barColor));
     save('exp_empty.png', tileStrip(exp, 0, 1, color));
     save('exp_full.png', tileStrip(exp, 8, 1, color));
     // Estados: tres casillas por fila; el índice 12 (12 + combatiente) toma el color del estado (sStatusIconColors).

@@ -1176,11 +1176,7 @@
       },
       "graphicsId": "scientist_1",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattleFactoryLobby_EventScript_SinglesAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleFactoryLobby_EventScript_SinglesAttendant"
     },
     {
       "kind": "npc",
@@ -1221,11 +1217,7 @@
       },
       "graphicsId": "picnicker",
       "facing": "right",
-      "scriptId": "BattleFrontier_BattleFactoryLobby_EventScript_Picnicker",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleFactoryLobby_EventScript_Picnicker"
     },
     {
       "kind": "npc",
@@ -1240,15 +1232,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1261,11 +1249,7 @@
       },
       "graphicsId": "scientist_1",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattleFactoryLobby_EventScript_DoublesAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleFactoryLobby_EventScript_DoublesAttendant"
     },
     {
       "kind": "sign",

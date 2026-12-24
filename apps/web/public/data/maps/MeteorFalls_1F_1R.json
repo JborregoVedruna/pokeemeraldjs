@@ -6569,8 +6569,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -6594,8 +6594,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -6619,8 +6619,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -6644,8 +6644,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -6718,8 +6718,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -6733,7 +6733,7 @@
         "y": 23
       },
       "graphicsId": "scientist_1",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "MeteorFalls_1F_1R_EventScript_ProfCozmo",
       "hideFlag": "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO",
       "movement": {
@@ -6741,8 +6741,10 @@
         "directions": [
           "up",
           "left",
-          "right"
-        ]
+          "right",
+          "up"
+        ],
+        "short": true
       }
     },
     {

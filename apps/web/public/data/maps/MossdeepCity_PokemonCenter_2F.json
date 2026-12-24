@@ -743,11 +743,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "Common_EventScript_UnionRoomAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "Common_EventScript_UnionRoomAttendant"
     },
     {
       "kind": "npc",
@@ -758,11 +754,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "Common_EventScript_WirelessClubAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "Common_EventScript_WirelessClubAttendant"
     },
     {
       "kind": "npc",
@@ -773,11 +765,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "Common_EventScript_DirectCornerAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "Common_EventScript_DirectCornerAttendant"
     },
     {
       "kind": "npc",
@@ -789,11 +777,7 @@
       "graphicsId": "mystery_gift_man",
       "facing": "down",
       "scriptId": "CableClub_EventScript_MysteryGiftMan",
-      "hideFlag": "FLAG_HIDE_POKEMON_CENTER_2F_MYSTERY_GIFT_MAN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_POKEMON_CENTER_2F_MYSTERY_GIFT_MAN"
     },
     {
       "kind": "npc",
@@ -803,7 +787,7 @@
         "y": 7
       },
       "graphicsId": "woman_5",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "MossdeepCity_PokemonCenter_2F_EventScript_Woman5",
       "movement": {
         "kind": "wander",

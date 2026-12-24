@@ -540,7 +540,7 @@
         "y": 2
       },
       "graphicsId": "lass",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "RustboroCity_CuttersHouse_EventScript_Lass",
       "movement": {
         "kind": "wander",
@@ -548,7 +548,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     }
   ],

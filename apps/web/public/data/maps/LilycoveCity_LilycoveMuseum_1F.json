@@ -1547,7 +1547,7 @@
         "y": 10
       },
       "graphicsId": "artist",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "LilycoveCity_LilycoveMuseum_1F_EventScript_Artist1",
       "movement": {
         "kind": "wander",
@@ -1555,7 +1555,7 @@
       },
       "range": {
         "x": 2,
-        "y": 0
+        "y": 1
       }
     },
     {

@@ -1223,11 +1223,7 @@
       },
       "graphicsId": "man_3",
       "facing": "down",
-      "scriptId": "EverGrandeCity_PokemonLeague_1F_EventScript_DoorGuard",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "EverGrandeCity_PokemonLeague_1F_EventScript_DoorGuard"
     },
     {
       "kind": "npc",
@@ -1239,11 +1235,7 @@
       },
       "graphicsId": "man_3",
       "facing": "down",
-      "scriptId": "EverGrandeCity_PokemonLeague_1F_EventScript_DoorGuard",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "EverGrandeCity_PokemonLeague_1F_EventScript_DoorGuard"
     }
   ],
   "music": "mus_poke_center",

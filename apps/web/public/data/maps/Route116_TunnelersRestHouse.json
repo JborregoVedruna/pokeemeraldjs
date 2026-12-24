@@ -500,15 +500,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -520,11 +516,7 @@
       },
       "graphicsId": "pokefan_m",
       "facing": "up",
-      "scriptId": "Route116_TunnelersRestHouse_EventScript_Tunneler2",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "Route116_TunnelersRestHouse_EventScript_Tunneler2"
     }
   ],
   "music": "mus_rustboro",

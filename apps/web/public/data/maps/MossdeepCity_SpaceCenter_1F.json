@@ -891,7 +891,7 @@
         "y": 7
       },
       "graphicsId": "woman_4",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "MossdeepCity_SpaceCenter_1F_EventScript_Woman",
       "movement": {
         "kind": "wander",
@@ -914,11 +914,7 @@
       "scriptId": "MossdeepCity_SpaceCenter_1F_EventScript_Grunt3",
       "sightRange": 2,
       "trainerId": "TRAINER_GRUNT_SPACE_CENTER_3",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA"
     },
     {
       "kind": "trainer",
@@ -932,11 +928,7 @@
       "scriptId": "MossdeepCity_SpaceCenter_1F_EventScript_Grunt1",
       "sightRange": 2,
       "trainerId": "TRAINER_GRUNT_SPACE_CENTER_1",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA"
     },
     {
       "kind": "trainer",
@@ -950,11 +942,7 @@
       "scriptId": "MossdeepCity_SpaceCenter_1F_EventScript_Grunt4",
       "sightRange": 2,
       "trainerId": "TRAINER_GRUNT_SPACE_CENTER_4",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA"
     },
     {
       "kind": "trainer",
@@ -969,11 +957,7 @@
       "scriptId": "MossdeepCity_SpaceCenter_1F_EventScript_Grunt2",
       "sightRange": 0,
       "trainerId": "TRAINER_GRUNT_SPACE_CENTER_2",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA"
     },
     {
       "kind": "npc",
@@ -986,10 +970,6 @@
       "facing": "down",
       "scriptId": "MossdeepCity_SpaceCenter_1F_EventScript_MagmaNote",
       "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_MAGMA_NOTE",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -1002,11 +982,7 @@
       "graphicsId": "steven",
       "facing": "down",
       "scriptId": "MossdeepCity_SpaceCenter_1F_EventScript_Steven",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_STEVEN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_STEVEN"
     }
   ],
   "music": "mus_rustboro",

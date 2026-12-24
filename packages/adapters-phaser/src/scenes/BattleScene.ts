@@ -2054,6 +2054,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       status: mon.status.kind,
       ...(ref.side === 'player' ? { expRatio: this.expRatio(mon) } : {}),
       indicator: this.indicatorOf(ref, mon),
+      // Sin contar los fantasmas ni el combate de aprender a capturar (que no se puede ganar capturando: no lleva `capture`).
+      caught: ref.side === 'opponent' && this.state?.kind === 'wild' && !this.ghost && !!this.state.capture && this.known('caught', mon),
     });
     hud?.showHpNumbers(this.hpNumbers);
     this.lowHealth(ref);

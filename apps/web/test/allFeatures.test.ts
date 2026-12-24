@@ -20,9 +20,9 @@ const everything = (generation: number): FeatureConfig => {
 };
 
 /** Una vez que no y otra que sí: con `moves.confirmStop`, decir siempre que no pregunta sin fin. */
-const answers = (): { battleAsk: () => Promise<boolean> } => {
+const answers = (): { battleAsk: () => Promise<boolean>; chooseMoveToForget: () => Promise<number> } => {
   let yes = true;
-  return { battleAsk: async () => (yes = !yes) };
+  return { battleAsk: async () => (yes = !yes), chooseMoveToForget: async () => 0 };
 };
 
 describe.each([1, 2, 3, 4, 5, 6, 7, 8, 10])('todas las funciones a la vez, con las reglas de la generación %i', (generation) => {

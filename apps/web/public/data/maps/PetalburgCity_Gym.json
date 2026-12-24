@@ -5494,11 +5494,7 @@
       "graphicsId": "pokefan_m",
       "facing": "up",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_PETALBURG_GYM_WALLYS_DAD",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_PETALBURG_GYM_WALLYS_DAD"
     },
     {
       "kind": "sign",

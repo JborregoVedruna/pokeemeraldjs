@@ -873,11 +873,7 @@
       "graphicsId": "steven",
       "facing": "down",
       "scriptId": "MossdeepCity_SpaceCenter_2F_EventScript_Steven",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN"
     },
     {
       "kind": "npc",
@@ -890,11 +886,7 @@
       "graphicsId": "magma_member_m",
       "facing": "right",
       "scriptId": "MossdeepCity_SpaceCenter_2F_EventScript_Grunt6",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA"
     },
     {
       "kind": "npc",
@@ -907,11 +899,7 @@
       "graphicsId": "magma_member_m",
       "facing": "up",
       "scriptId": "MossdeepCity_SpaceCenter_2F_EventScript_Grunt5",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA"
     },
     {
       "kind": "npc",
@@ -924,11 +912,7 @@
       "graphicsId": "magma_member_m",
       "facing": "left",
       "scriptId": "MossdeepCity_SpaceCenter_2F_EventScript_Grunt7",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA"
     },
     {
       "kind": "npc",
@@ -941,11 +925,7 @@
       "graphicsId": "magma_member_m",
       "facing": "right",
       "scriptId": "MossdeepCity_SpaceCenter_2F_EventScript_Tabitha",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA"
     },
     {
       "kind": "npc",
@@ -958,11 +938,7 @@
       "graphicsId": "maxie",
       "facing": "up",
       "scriptId": "MossdeepCity_SpaceCenter_2F_EventScript_Maxie",
-      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA"
     }
   ],
   "music": "mus_rustboro",

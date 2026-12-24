@@ -337,7 +337,7 @@
         "y": 0
       },
       "graphicsId": "girl_3",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
       "sightRange": 3,
       "movement": {
@@ -345,11 +345,8 @@
         "directions": [
           "down",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -362,11 +359,7 @@
       "graphicsId": "girl_3",
       "facing": "right",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 3,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 3
     },
     {
       "kind": "trainer",
@@ -378,11 +371,7 @@
       "graphicsId": "girl_3",
       "facing": "left",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 6,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 6
     },
     {
       "kind": "trainer",
@@ -394,11 +383,7 @@
       "graphicsId": "girl_3",
       "facing": "right",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 7,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 7
     },
     {
       "kind": "item_ball",
@@ -413,15 +398,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -437,15 +418,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -461,15 +438,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

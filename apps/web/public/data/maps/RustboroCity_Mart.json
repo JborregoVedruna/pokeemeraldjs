@@ -497,14 +497,14 @@
         "y": 4
       },
       "graphicsId": "pokefan_f",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "RustboroCity_Mart_EventScript_PokefanF",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -517,11 +517,7 @@
       },
       "graphicsId": "bug_catcher",
       "facing": "up",
-      "scriptId": "RustboroCity_Mart_EventScript_BugCatcher",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "RustboroCity_Mart_EventScript_BugCatcher"
     }
   ],
   "music": "mus_poke_mart",

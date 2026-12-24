@@ -7,6 +7,7 @@ import type { GameMenu } from '../../domain/events/DomainEvent';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/ScriptEngine';
 import type { Direction } from '../../domain/world/Direction';
+import type { NpcMovement } from '../../domain/world/NpcMovement';
 import { isObjectVisible, WorldMap, type MapEvent, type MapId, type MapObjectEvent, type MetatileChange } from '../../domain/world/WorldMap';
 import type { EncounterTime } from '../../domain/world/EncounterRules';
 import { Collision, type TileBehavior } from '../../domain/world/TileBehavior';
@@ -24,6 +25,15 @@ export interface MapObjectState {
   homeFacing: Direction;
   /** Cuándo (ms del reloj) le toca la siguiente acción autónoma; undefined = aún no programada. */
   nextIdleAt?: number;
+  /** El movimiento que le ha puesto un guion (setobjectmovementtype); null, quieto. Sin él, el del mapa. */
+  movement?: NpcMovement | null;
+  /** Por qué tramo de su recorrido va (directionSequenceIndex) y si está andándolo ahora. */
+  leg?: number;
+  patrolling?: boolean;
+  /** Quien imita al jugador: hacia dónde miraba este cuando apareció. */
+  copiesFrom?: Direction;
+  /** Ya ha salido de su escondite. */
+  revealed?: boolean;
   visible: boolean;
   /** El Buscapelea lo ha encontrado: da vueltas hasta que se le hable. */
   seeking?: boolean;
@@ -151,19 +161,21 @@ export class GameSession {
     return this.lastOutdoor;
   }
 
-  /** Fondo del combate que empieza ahora (por la casilla del jugador, el mapa y el rival). */
   /** Movimiento que enseña el último cambio de forma con un objeto (Rotom, Necrozma…), pendiente de `party.form_move`. */
   pendingFormMove: { readonly uid: PokemonUid; readonly moveId: MoveId } | null = null;
 
-  battleEnvironment(trainerClass: string | null = null, legendary: string | null = null): BattleEnvironment {
+  /** Fondo del combate que empieza ahora: por la casilla del jugador (la de delante si pesca), el mapa y el rival. */
+  battleEnvironment(trainerClass: string | null = null, legendary: string | null = null, fishing = false): BattleEnvironment {
     const map = this.currentMap;
     const player = this.player;
-    const behavior = map && player ? map.tileAt(player.position).behavior : 'normal';
+    const at = player && (fishing ? player.position.step(player.facing) : player.position);
+    const behavior = map && at && map.contains(at) ? map.tileAt(at).behavior : 'normal';
     return battleEnvironment({
       behavior,
       surfing: player?.data.movementMode === 'surf',
       trainerClass,
       legendary,
+      sandy: map?.data.sandyBattles === true || this.weather === 'sandstorm',
       ...(map?.data.mapType ? { mapType: map.data.mapType } : {}),
       ...(map?.data.battleScene ? { battleScene: map.data.battleScene } : {}),
     });
@@ -240,7 +252,9 @@ export class GameSession {
       if (!isObject(e)) return [e];
       const state = this.objects.get(e.localId);
       if (!state || !state.visible) return [];
-      const { hideFlag: _omit, ...rest } = e;
+      const { hideFlag: _omit, disguise, ...whole } = e;
+      const { movement: _own, ...still } = whole;
+      const rest = state.movement === undefined ? whole : state.movement === null ? still : { ...still, movement: state.movement };
       const tree = e.berryTreeId !== undefined ? this.player?.data.berryTrees?.[String(e.berryTreeId)] : undefined;
       return [{
         ...rest,
@@ -248,6 +262,7 @@ export class GameSession {
         facing: state.facing,
         // El gráfico var_N con el que se creó (no el de VAR_OBJ_GFX_ID de ahora).
         ...(state.event.gfxValue !== undefined ? { gfxValue: state.event.gfxValue } : {}),
+        ...(disguise && !state.revealed ? { disguise } : {}),
         // Enterrado (MOVEMENT_TYPE_BURIED): está, pero no se dibuja hasta que sale.
         ...(this.buriedObjects.has(e.localId) ? { invisible: true } : {}),
         ...(e.berryTreeId !== undefined ? { berryTree: tree && tree.stage > 0 ? { item: tree.item, stage: tree.stage } : null } : {}),

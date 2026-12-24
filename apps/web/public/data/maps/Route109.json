@@ -2822,7 +2822,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4597,7 +4597,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4792,12 +4792,12 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -4992,7 +4992,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5192,7 +5192,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5432,7 +5432,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5627,12 +5627,12 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -5827,12 +5827,12 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -6027,7 +6027,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7042,7 +7042,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -7242,7 +7242,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -10977,7 +10977,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -11172,12 +11172,12 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -11247,7 +11247,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -11372,7 +11372,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -11447,7 +11447,7 @@
     {
       "collision": 0,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -12791,7 +12791,7 @@
         "y": 39
       },
       "graphicsId": "swimmer_f",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "Route109_EventScript_Alice",
       "sightRange": 5,
       "trainerId": "TRAINER_ALICE",
@@ -12800,7 +12800,8 @@
         "directions": [
           "up",
           "left"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -12853,7 +12854,11 @@
       "facing": "right",
       "scriptId": "Route109_EventScript_Lola",
       "sightRange": 4,
-      "trainerId": "TRAINER_LOLA_1"
+      "trainerId": "TRAINER_LOLA_1",
+      "movement": {
+        "kind": "in_place",
+        "pace": "slow"
+      }
     },
     {
       "kind": "npc",
@@ -12884,8 +12889,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -12899,7 +12904,7 @@
         "y": 32
       },
       "graphicsId": "tuber_f",
-      "facing": "up",
+      "facing": "down",
       "scriptId": "Route109_EventScript_Gwen",
       "sightRange": 3,
       "trainerId": "TRAINER_GWEN",
@@ -12919,7 +12924,7 @@
         "y": 31
       },
       "graphicsId": "tuber_f",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "Route109_EventScript_Austina",
       "sightRange": 3,
       "trainerId": "TRAINER_AUSTINA",
@@ -12928,7 +12933,8 @@
         "directions": [
           "down",
           "left"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -12953,11 +12959,7 @@
       },
       "graphicsId": "tuber_m",
       "facing": "right",
-      "scriptId": "Route109_EventScript_SandCastleBoy",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "Route109_EventScript_SandCastleBoy"
     },
     {
       "kind": "npc",
@@ -12968,11 +12970,7 @@
       },
       "graphicsId": "tuber_f",
       "facing": "left",
-      "scriptId": "Route109_EventScript_SoftSandGirl",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "Route109_EventScript_SoftSandGirl"
     },
     {
       "kind": "npc",
@@ -12983,11 +12981,7 @@
       },
       "graphicsId": "pokefan_f",
       "facing": "down",
-      "scriptId": "Route109_EventScript_Woman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "Route109_EventScript_Woman"
     },
     {
       "kind": "trainer",
@@ -13000,11 +12994,7 @@
       "facing": "down",
       "scriptId": "Route109_EventScript_Mel",
       "sightRange": 1,
-      "trainerId": "TRAINER_MEL_AND_PAUL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_MEL_AND_PAUL"
     },
     {
       "kind": "trainer",
@@ -13017,11 +13007,7 @@
       "facing": "down",
       "scriptId": "Route109_EventScript_Paul",
       "sightRange": 1,
-      "trainerId": "TRAINER_MEL_AND_PAUL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_MEL_AND_PAUL"
     },
     {
       "kind": "npc",
@@ -13036,15 +13022,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -13060,15 +13042,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -13083,9 +13061,9 @@
       "scriptId": "Route109_EventScript_Hailey",
       "sightRange": 6,
       "trainerId": "TRAINER_HAILEY",
-      "range": {
-        "x": 1,
-        "y": 1
+      "movement": {
+        "kind": "in_place",
+        "pace": "slow"
       }
     },
     {
@@ -13100,9 +13078,9 @@
       "scriptId": "Route109_EventScript_Chandler",
       "sightRange": 4,
       "trainerId": "TRAINER_CHANDLER",
-      "range": {
-        "x": 1,
-        "y": 1
+      "movement": {
+        "kind": "in_place",
+        "pace": "slow"
       }
     },
     {
@@ -13123,15 +13101,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -13146,9 +13120,9 @@
       "scriptId": "Route109_EventScript_Elijah",
       "sightRange": 3,
       "trainerId": "TRAINER_ELIJAH",
-      "range": {
-        "x": 1,
-        "y": 1
+      "movement": {
+        "kind": "in_place",
+        "pace": "slow"
       }
     },
     {

@@ -656,7 +656,7 @@
         "y": 3
       },
       "graphicsId": "devon_employee",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "RustboroCity_Flat2_3F_EventScript_DevonEmployee",
       "movement": {
         "kind": "wander",
@@ -664,7 +664,7 @@
       },
       "range": {
         "x": 2,
-        "y": 0
+        "y": 1
       }
     },
     {

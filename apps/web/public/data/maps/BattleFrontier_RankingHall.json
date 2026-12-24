@@ -4010,11 +4010,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "BattleFrontier_RankingHall_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_RankingHall_EventScript_Attendant"
     },
     {
       "kind": "npc",

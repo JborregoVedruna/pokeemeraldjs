@@ -1378,11 +1378,7 @@
       },
       "graphicsId": "hiker",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePyramidLobby_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePyramidLobby_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -1394,11 +1390,7 @@
       },
       "graphicsId": "hex_maniac",
       "facing": "left",
-      "scriptId": "BattleFrontier_BattlePyramidLobby_EventScript_HintGiver",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePyramidLobby_EventScript_HintGiver"
     },
     {
       "kind": "npc",

@@ -477,11 +477,7 @@
       },
       "graphicsId": "hiker",
       "facing": "up",
-      "scriptId": "BattleFrontier_Lounge3_EventScript_Gambler",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge3_EventScript_Gambler"
     },
     {
       "kind": "npc",
@@ -492,11 +488,7 @@
       },
       "graphicsId": "fat_man",
       "facing": "down",
-      "scriptId": "BattleFrontier_Lounge3_EventScript_FatMan",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge3_EventScript_FatMan"
     },
     {
       "kind": "npc",
@@ -507,11 +499,7 @@
       },
       "graphicsId": "woman_2",
       "facing": "right",
-      "scriptId": "BattleFrontier_Lounge3_EventScript_Woman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge3_EventScript_Woman"
     },
     {
       "kind": "npc",
@@ -522,11 +510,7 @@
       },
       "graphicsId": "pokefan_f",
       "facing": "left",
-      "scriptId": "BattleFrontier_Lounge3_EventScript_PokefanF",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge3_EventScript_PokefanF"
     },
     {
       "kind": "npc",
@@ -543,7 +527,7 @@
         "axes": "both"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 3
       }
     }

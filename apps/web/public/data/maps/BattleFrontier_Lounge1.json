@@ -477,11 +477,7 @@
       },
       "graphicsId": "old_man",
       "facing": "right",
-      "scriptId": "BattleFrontier_Lounge1_EventScript_Breeder",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge1_EventScript_Breeder"
     },
     {
       "kind": "npc",

@@ -444,11 +444,7 @@
       },
       "graphicsId": "var_f",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -460,11 +456,7 @@
       },
       "graphicsId": "teala",
       "facing": "up",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -476,11 +468,7 @@
       },
       "graphicsId": "teala",
       "facing": "up",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -492,11 +480,7 @@
       },
       "graphicsId": "var_e",
       "facing": "down",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     }
   ],
   "music": "mus_b_tower",

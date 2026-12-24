@@ -8184,11 +8184,7 @@
       "graphicsId": "camper",
       "facing": "left",
       "scriptId": "SafariZone_South_EventScript_ConstructionWorker1",
-      "hideFlag": "FLAG_HIDE_SAFARI_ZONE_SOUTH_CONSTRUCTION_WORKERS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SAFARI_ZONE_SOUTH_CONSTRUCTION_WORKERS"
     },
     {
       "kind": "npc",
@@ -8200,11 +8196,7 @@
       "graphicsId": "camper",
       "facing": "left",
       "scriptId": "SafariZone_South_EventScript_ConstructionWorker2",
-      "hideFlag": "FLAG_HIDE_SAFARI_ZONE_SOUTH_CONSTRUCTION_WORKERS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SAFARI_ZONE_SOUTH_CONSTRUCTION_WORKERS"
     }
   ],
   "music": "mus_safari_zone",

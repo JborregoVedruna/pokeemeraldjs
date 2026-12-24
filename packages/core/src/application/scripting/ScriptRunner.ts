@@ -1,3 +1,4 @@
+import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
 import { SideServices } from './SideServices';
 import { TrainerTowerService } from '../trainertower/TrainerTowerService';
 import { FieldScenes } from './FieldScenes';
@@ -533,7 +534,7 @@ export class ScriptRunner {
     this.session.stepCallback = null;
     this.session.cameraViewOffset = { x: 0, y: 0 };
     this.session.cameraObject = null;
-    this.session.buriedObjects.clear();
+    this.session.buriedObjects = new Set(map.data.events.flatMap((e) => ('disguise' in e && e.disguise === 'buried' ? [e.localId] : [])));
     this.session.crackedPending = [];
     this.session.holeWarp = null;
     this.session.bikeSpeed = 0;
@@ -2077,12 +2078,16 @@ export class ScriptRunner {
   /** El paso del que se esconde que aún no ha acabado: hasta entonces no da otro. */
   private hidingStep = false;
 
+  /** Lo que hace el jugador, para quien lo imita (UpdateWorldUseCase.copyPlayer). */
+  onPlayerStep: ((step: PlayerStep) => void) | null = null;
+
   /**
    * Mientras el jugador da un paso, el que se esconde da el suyo (GetMewMoveDirection): sigue en su casilla aunque no se
    * le vea (se choca con él y se le puede hablar), y solo agita la hierba de vez en cuando.
    */
   async duringStep(from: TilePositionData, to: TilePositionData, step: FollowedStep = { running: false }): Promise<void> {
     void this.visibleWild.tick(step.running);
+    this.onPlayerStep?.({ direction: this.session.requirePlayer().facing, distance: step.jump ? 2 : 1, running: step.running });
     await Promise.all([this.followers.follow(from, to, step), ...(step.jump ? [] : [this.hidingMove(from, to)])]);
   }
 
@@ -2840,17 +2845,42 @@ export class ScriptRunner {
     return this.followers.visible;
   }
 
+  /** SetTrainerMovementType: desde que ve al jugador (o se le habla) se queda quieto mirando hacia él. */
+  private stopTrainer(localId: number): void {
+    const state = this.session.objects.get(localId);
+    if (state) state.movement = null;
+  }
+
+  /**
+   * MovementAction_RevealTrainer y TRSEE_REVEAL_*: un entrenador escondido sale. El enterrado, de un salto entre una nube de ceniza; el
+   * que se tapa con un árbol o una roca, los tira.
+   */
+  async revealTrainer(localId: number, facing: Direction | null = null): Promise<void> {
+    const state = this.session.objects.get(localId);
+    if (!state || state.event.kind !== 'trainer') return;
+    const direction = facing ?? this.directionTowardsPlayer(state);
+    if (this.session.buriedObjects.delete(localId)) {
+      state.revealed = true;
+      this.setFacing(localId, direction);
+      this.audio.playSound('se_m_dig');
+      void this.presenter.playFieldEffect('ash_puff', { x: state.x, y: state.y }, 0);
+      // JumpInPlaceBuriedTrainer: sale con el tercer fotograma de la nube.
+      await this.presenter.moveObject('player', [{ kind: 'delay', frames: 12 }]);
+      await this.presenter.setObjectVisible(localId, true, { ...state.event, at: { x: state.x, y: state.y }, facing: direction });
+      await this.presenter.moveObject(localId, [{ kind: 'jump', direction, distance: 0 }]);
+    } else if (state.event.disguise && !state.revealed) {
+      state.revealed = true;
+      await this.presenter.moveObject(localId, [{ kind: 'reveal' }]);
+    }
+  }
+
   /** El entrenador ve al jugador: "!", se acerca hasta quedar a su lado y el jugador se gira hacia él. */
   private async approach(sighting: TrainerSighting, data: Trainer): Promise<void> {
     const { trainer, distance, direction } = sighting;
     if (data.encounterMusic) this.audio.playMusic(data.encounterMusic);
-    // Enterrado (TRSEE_REVEAL_BURIED / BURIED_POP_OUT / BURIED_JUMP): sale de la arena dando un salto en el sitio.
-    if (this.session.buriedObjects.delete(trainer.localId)) {
-      await this.presenter.setObjectVisible(trainer.localId, true, this.session.objects.get(trainer.localId)?.event ?? null);
-      this.audio.playSound('se_m_dig');
-      await this.presenter.moveObject(trainer.localId, [{ kind: 'jump', direction, distance: 0 }]);
-    }
+    this.stopTrainer(trainer.localId);
     await this.presenter.moveObject(trainer.localId, [{ kind: 'emote', emote: 'exclamation' }]);
+    await this.revealTrainer(trainer.localId, direction);
     const steps: MovementStep[] = Array.from({ length: distance - 1 }, () => ({ kind: 'walk', direction, speed: 'normal' }));
     if (steps.length > 0) {
       this.applySteps(trainer.localId, steps);
@@ -3884,8 +3914,12 @@ export class ScriptRunner {
         const target = this.resolve(effect.target);
         if (target === null || target === 'player') return same;
         const state = this.session.objects.get(target);
-        if (state) state.homeFacing = effect.direction;
+        if (state) {
+          state.homeFacing = effect.direction;
+          state.movement = effect.movement ?? null;
+        }
         this.setFacing(target, effect.direction);
+        if (!opts.silent && effect.movement?.kind === 'in_place') await this.presenter.moveObject(target, [{ kind: 'keep_walking', pace: effect.movement.pace }]);
         if (!opts.silent) await this.presenter.faceObject(target, effect.direction);
         return same;
       }
@@ -4074,6 +4108,7 @@ export class ScriptRunner {
           this.events.publish({ type: 'script.unsupported', op: 'trainerbattle', detail: `${effect.trainer} no está en trainers.json` });
           return same;
         }
+        if (run.triggeredBy !== null) this.stopTrainer(run.triggeredBy);
         if (effect.facePlayer && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
         if (effect.intro) {
           if (trainer.encounterMusic) this.audio.playMusic(trainer.encounterMusic);

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { FieldPropSprite } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { shadowSizeOf } from '../lib/objectEvents';
+import { shadowSizeOf, tracksOf } from '../lib/objectEvents';
 import { parseJascPal } from '../lib/pal';
 import { decodeIndexed, encodeRgba } from '../lib/png';
 
@@ -81,7 +81,8 @@ export const fieldPropsExtractor: Extractor = {
       const sprite = `field_props/${id}.png`;
       writeBinary(join(ctx.assetsDir, sprite), encodeRgba(sheetWidth, header.height, rgba));
       const shadow = shadowSizeOf(body);
-      index[id] = { sprite, frameWidth: width, frameHeight: height, frames: Math.max(1, Math.floor(sheetWidth / width)), ...(shadow ? { shadow } : {}) };
+      const tracks = tracksOf(body);
+      index[id] = { sprite, frameWidth: width, frameHeight: height, frames: Math.max(1, Math.floor(sheetWidth / width)), ...(shadow ? { shadow } : {}), ...(tracks ? { tracks } : {}) };
     }
     const file = join(ctx.assetsDir, 'field_props', 'index.json');
     writeJson(file, index);

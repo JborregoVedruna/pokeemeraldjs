@@ -2227,8 +2227,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -2248,8 +2248,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -2269,8 +2269,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -2292,15 +2292,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -2311,7 +2307,7 @@
         "y": 10
       },
       "graphicsId": "aqua_member_m",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "SeafloorCavern_Room1_EventScript_Grunt2",
       "sightRange": 3,
       "trainerId": "TRAINER_GRUNT_SEAFLOOR_CAVERN_2",
@@ -2321,11 +2317,8 @@
         "directions": [
           "up",
           "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     }
   ],

@@ -1912,11 +1912,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "LilycoveCity_ContestLobby_EventScript_ContestReceptionist",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "LilycoveCity_ContestLobby_EventScript_ContestReceptionist"
     },
     {
       "kind": "npc",
@@ -1928,11 +1924,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "LilycoveCity_ContestLobby_EventScript_LinkContestReceptionist",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "LilycoveCity_ContestLobby_EventScript_LinkContestReceptionist"
     },
     {
       "kind": "npc",
@@ -1961,8 +1953,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -2112,14 +2104,14 @@
         "y": 7
       },
       "graphicsId": "ninja_boy",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_NinjaBoy",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -2170,11 +2162,7 @@
       "graphicsId": "man_5",
       "facing": "down",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker2",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER"
     },
     {
       "kind": "npc",
@@ -2186,11 +2174,7 @@
       "graphicsId": "camper",
       "facing": "down",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker3",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER"
     },
     {
       "kind": "npc",
@@ -2202,11 +2186,7 @@
       "graphicsId": "little_girl",
       "facing": "up",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker4",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER"
     },
     {
       "kind": "npc",
@@ -2218,11 +2198,7 @@
       "graphicsId": "scientist_2",
       "facing": "up",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker5",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER"
     },
     {
       "kind": "npc",
@@ -2234,11 +2210,7 @@
       "graphicsId": "woman_1",
       "facing": "up",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker6",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER"
     },
     {
       "kind": "npc",
@@ -2250,11 +2222,7 @@
       "graphicsId": "ninja_boy",
       "facing": "down",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_BlendMasterOnlooker1",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER"
     },
     {
       "kind": "npc",
@@ -2266,11 +2234,7 @@
       "graphicsId": "old_man",
       "facing": "right",
       "scriptId": "LilycoveCity_ContestLobby_EventScript_BlendMaster",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER"
     },
     {
       "kind": "npc",
@@ -2281,11 +2245,7 @@
       },
       "graphicsId": "little_girl",
       "facing": "right",
-      "scriptId": "LilycoveCity_ContestLobby_EventScript_LittleGirl",
-      "range": {
-        "x": 2,
-        "y": 2
-      }
+      "scriptId": "LilycoveCity_ContestLobby_EventScript_LittleGirl"
     },
     {
       "kind": "sign",

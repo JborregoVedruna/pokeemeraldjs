@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   Collision,
+  copyDirection,
   decideIdleAction,
+  directionTowardsRunner,
+  npcMovementOf,
+  patrolStep,
   GridOverworldEngine,
   MapId,
   SeededRandom,
@@ -250,7 +254,7 @@ describe('OverworldEngine', () => {
     const at = { x: 5, y: 5, facing: 'down' as const, home: { x: 5, y: 5 } };
     const free = () => true;
 
-    it('mirar alrededor: siempre se gira hacia otra de sus direcciones', () => {
+    it('mirar alrededor: se gira hacia una de sus direcciones', () => {
       const action = decideIdleAction({ kind: 'look', directions: ['down', 'left'] }, at, { x: 0, y: 0 }, new MidRandom(), free);
       expect(action).toEqual({ kind: 'turn', facing: 'left' });
     });
@@ -262,10 +266,54 @@ describe('OverworldEngine', () => {
     it('deambular: da un paso si la casilla está libre y dentro del rango; si no, solo se gira', () => {
       const vertical = { kind: 'wander', axes: 'vertical' } as const;
       const walk = decideIdleAction(vertical, at, { x: 0, y: 1 }, zeroRandom, free);
-      expect(walk).toEqual({ kind: 'walk', direction: 'up' });
-      expect(decideIdleAction(vertical, at, { x: 0, y: 1 }, zeroRandom, () => false)).toEqual({ kind: 'turn', facing: 'up' });
+      expect(walk).toEqual({ kind: 'walk', direction: 'down' });
+      expect(decideIdleAction(vertical, at, { x: 0, y: 1 }, zeroRandom, () => false)).toBeNull();
       // Ya en el borde de su rango: no se aleja más.
-      expect(decideIdleAction(vertical, { ...at, y: 4 }, { x: 0, y: 1 }, zeroRandom, free)).toEqual({ kind: 'turn', facing: 'up' });
+      expect(decideIdleAction(vertical, { ...at, y: 6 }, { x: 0, y: 1 }, zeroRandom, free)).toBeNull();
+    });
+
+    it('recorrido de cuatro tramos: da la vuelta a su rectángulo y vuelve a empezar', () => {
+      expect(npcMovementOf('MOVEMENT_TYPE_WALK_SEQUENCE_DOWN_RIGHT_UP_LEFT')).toEqual({ kind: 'patrol', route: ['down', 'right', 'up', 'left'] });
+      const home = { x: 5, y: 5 };
+      const go = (type: string, range: { x: number; y: number }, steps: number): string => {
+        const m = npcMovementOf(type);
+        if (m?.kind !== 'patrol') throw new Error(type);
+        let state = { ...home, facing: 'down' as const, home };
+        let leg = 0;
+        let out = '';
+        for (let i = 0; i < steps; i++) {
+          const s = patrolStep(m.route, leg, state, range, free);
+          leg = s.leg;
+          out += s.direction[0];
+          state = { ...state, x: state.x + (s.direction === 'left' ? -1 : s.direction === 'right' ? 1 : 0), y: state.y + (s.direction === 'up' ? -1 : s.direction === 'down' ? 1 : 0) };
+        }
+        return out;
+      };
+      expect(go('MOVEMENT_TYPE_WALK_SEQUENCE_DOWN_RIGHT_UP_LEFT', { x: 2, y: 1 }, 12)).toBe('drrulldrrull');
+      expect(go('MOVEMENT_TYPE_WALK_SEQUENCE_UP_LEFT_RIGHT_DOWN', { x: 1, y: 2 }, 12)).toBe('uulrdduulrdd');
+      // De un lado a otro: desde su sitio hasta el borde y vuelta.
+      expect(go('MOVEMENT_TYPE_WALK_LEFT_AND_RIGHT', { x: 3, y: 1 }, 8)).toBe('lllrrrll');
+    });
+
+    it('recorrido: si algo le corta el paso, anda en el sitio', () => {
+      expect(patrolStep(['up', 'down'], 0, { ...at, home: at }, { x: 1, y: 3 }, () => false)).toEqual({ direction: 'up', moves: false, leg: 0 });
+    });
+
+    it('quien imita al jugador va girado respecto a hacia donde miraba este al aparecer', () => {
+      expect(copyDirection('up', 'up', 'left')).toBe('left');
+      expect(copyDirection('down', 'up', 'left')).toBe('right');
+      expect(copyDirection('left', 'up', 'up')).toBe('left');
+      expect(copyDirection('right', 'up', 'up')).toBe('right');
+      expect(copyDirection('up', 'down', 'down')).toBe('up');
+    });
+
+    it('un entrenador se vuelve hacia quien corre cerca, si mira hacia ese lado', () => {
+      const look = npcMovementOf('MOVEMENT_TYPE_FACE_UP_AND_LEFT')!;
+      expect(directionTowardsRunner(look, -3, 1)).toBe('left');
+      expect(directionTowardsRunner(look, 1, 3)).toBe('up');
+      expect(directionTowardsRunner(look, 3, -1)).toBe('up');
+      expect(directionTowardsRunner(npcMovementOf('MOVEMENT_TYPE_LOOK_AROUND')!, 1, 3)).toBe('down');
+      expect(directionTowardsRunner(npcMovementOf('MOVEMENT_TYPE_WANDER_AROUND')!, 1, 3)).toBeNull();
     });
   });
 });

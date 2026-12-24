@@ -10,4 +10,6 @@ export interface FieldPropSprite {
   readonly frames: number;
   /** Tamaño de su sombra (shadowSize), si lleva. */
   readonly shadow?: 's' | 'm' | 'l';
+  /** Huellas que deja (TRACKS_*); sin él, pisadas. */
+  readonly tracks?: 'none' | 'bike' | 'slither' | 'spot' | 'bug';
 }

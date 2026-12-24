@@ -985,11 +985,7 @@
       "facing": "right",
       "scriptId": "MtPyre_2F_EventScript_Mark",
       "sightRange": 2,
-      "trainerId": "TRAINER_MARK",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_MARK"
     },
     {
       "kind": "item_ball",
@@ -1009,15 +1005,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -1029,11 +1021,7 @@
       },
       "graphicsId": "woman_1",
       "facing": "right",
-      "scriptId": "MtPyre_2F_EventScript_Woman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MtPyre_2F_EventScript_Woman"
     },
     {
       "kind": "npc",
@@ -1044,11 +1032,7 @@
       },
       "graphicsId": "pokefan_m",
       "facing": "down",
-      "scriptId": "MtPyre_2F_EventScript_PokefanM",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "MtPyre_2F_EventScript_PokefanM"
     },
     {
       "kind": "trainer",
@@ -1061,11 +1045,7 @@
       "facing": "down",
       "scriptId": "MtPyre_2F_EventScript_Dez",
       "sightRange": 1,
-      "trainerId": "TRAINER_DEZ_AND_LUKE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_DEZ_AND_LUKE"
     },
     {
       "kind": "trainer",
@@ -1078,11 +1058,7 @@
       "facing": "down",
       "scriptId": "MtPyre_2F_EventScript_Luke",
       "sightRange": 1,
-      "trainerId": "TRAINER_DEZ_AND_LUKE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_DEZ_AND_LUKE"
     },
     {
       "kind": "trainer",
@@ -1095,11 +1071,7 @@
       "facing": "up",
       "scriptId": "MtPyre_2F_EventScript_Zander",
       "sightRange": 2,
-      "trainerId": "TRAINER_ZANDER",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_ZANDER"
     },
     {
       "kind": "trainer",
@@ -1109,7 +1081,7 @@
         "y": 6
       },
       "graphicsId": "hex_maniac",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "MtPyre_2F_EventScript_Leah",
       "sightRange": 2,
       "trainerId": "TRAINER_LEAH",
@@ -1118,11 +1090,8 @@
         "directions": [
           "down",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     }
   ],

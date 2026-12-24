@@ -686,11 +686,7 @@
       },
       "graphicsId": "expert_m",
       "facing": "down",
-      "scriptId": "VerdanturfTown_BattleTentLobby_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "VerdanturfTown_BattleTentLobby_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -739,11 +735,7 @@
       },
       "graphicsId": "boy_2",
       "facing": "right",
-      "scriptId": "VerdanturfTown_BattleTentLobby_EventScript_Boy2",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "VerdanturfTown_BattleTentLobby_EventScript_Boy2"
     },
     {
       "kind": "npc",
@@ -755,11 +747,7 @@
       "graphicsId": "scott",
       "facing": "left",
       "scriptId": "VerdanturfTown_BattleTentLobby_EventScript_Scott",
-      "hideFlag": "FLAG_HIDE_VERDANTURF_TOWN_SCOTT",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_VERDANTURF_TOWN_SCOTT"
     },
     {
       "kind": "npc",
@@ -770,11 +758,7 @@
       },
       "graphicsId": "little_boy",
       "facing": "left",
-      "scriptId": "VerdanturfTown_BattleTentLobby_EventScript_LittleBoy",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "VerdanturfTown_BattleTentLobby_EventScript_LittleBoy"
     },
     {
       "kind": "sign",

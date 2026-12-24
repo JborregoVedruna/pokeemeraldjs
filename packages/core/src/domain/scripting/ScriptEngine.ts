@@ -13,6 +13,7 @@ import type { PokedexSummary } from '../pokedex/Pokedex';
 import { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { Direction } from '../world/Direction';
+import { initialFacingOf, npcMovementOf, type NpcMovement } from '../world/NpcMovement';
 import { directionTo } from '../world/Follower';
 import { parseMovementStep, type MovementStep } from './Movement';
 import type { ScriptArg, ScriptCommand, ScriptData } from './ScriptData';
@@ -227,7 +228,7 @@ export type ScriptEffect =
   | { readonly kind: 'money_box'; readonly amount: number | null }
   | { readonly kind: 'coins_box'; readonly amount: number | null }
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
-  | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction }
+  | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction; readonly movement?: NpcMovement }
   /** teleport: warpmossdeepgym (DoMossdeepGymWarp), con los objetos del mapa donde estaban y sus sonidos. */
   | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true; readonly white?: true }
   /** dofieldeffectsparkle / waitfieldeffect FLDEFF_SPARKLE. */
@@ -2123,11 +2124,10 @@ export class ScriptEngine {
         case 'waitmoncry':
           return finish({ kind: 'audio', action: 'wait_cry', id: null });
         case 'setobjectmovementtype': {
-          const face = /^MOVEMENT_TYPE_FACE_(UP|DOWN|LEFT|RIGHT)$/.exec(String(a1));
-          if (face?.[1]) return finish({ kind: 'object_home_facing', target: target(a0), direction: face[1].toLowerCase() as Direction });
           // MOVEMENT_TYPE_BURIED: escondido bajo la arena hasta que ve al jugador.
           if (a1 === 'MOVEMENT_TYPE_BURIED') return finish({ kind: 'object_buried', target: target(a0) });
-          continue;
+          const movement = npcMovementOf(String(a1));
+          return finish({ kind: 'object_home_facing', target: target(a0), direction: initialFacingOf(String(a1)), ...(movement ? { movement } : {}) });
         }
         case 'incrementgamestat':
           if (typeof a0 === 'string') player = player.incrementStat(a0.replace(/^GAME_STAT_/, '').toLowerCase());

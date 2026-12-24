@@ -2,12 +2,13 @@ import { parseJascPal } from '../lib/pal';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
-  Direction, TimeOfDay, EncounterMethod, EncounterTable, MapConnection, MapEvent, MapId, MapLayoutVariant, MetatileChange, MapTile, MetatileInfo, NpcMovement, TileBehavior, Warp, WorldMapData,
+  Direction, TimeOfDay, EncounterMethod, EncounterTable, MapConnection, MapEvent, MapId, MapLayoutVariant, MetatileChange, MapTile, MetatileInfo, TileBehavior, Warp, WorldMapData,
 } from '@pokejs/core';
+import { initialFacingOf, npcMovementOf } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { constToId, itemAliases } from '../lib/names';
-import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset, EMERALD_SIZES, FRLG_SIZES } from '../lib/tileset';
+import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset, EMERALD_SIZES, FRLG_SIZES, LAYER_COVERED, LAYER_NORMAL } from '../lib/tileset';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 
@@ -82,6 +83,8 @@ export const mapsExtractor: Extractor = {
       ),
     );
     // Hierba que siega Corte (SetCutGrassMetatile de fldeff_cut.c): metatile -> metatile segado.
+    // BattleSetup_GetEnvironmentId: los mapas que son de arena enteros.
+    const sandyMaps = new Set([...source.read('src/battle_setup.c').matchAll(/mapNum == MAP_NUM\((MAP_\w+)\)\)\s*return BATTLE_ENVIRONMENT_SAND;/g)].map((m) => m[1] ?? ''));
     const cutTable = new Map<number, number>();
     {
       const cut = source.read('src/fldeff_cut.c');
@@ -266,6 +269,7 @@ export const mapsExtractor: Extractor = {
         ...(raw.object_events ?? []).map((o, index): MapEvent => {
           const trainerId = o.script ? trainerOf(o.script) : undefined;
           const isTrainer = o.trainer_type !== 'TRAINER_TYPE_NONE' && !/^FLAG_/.test(o.trainer_type);
+          const movement = npcMovementOf(o.movement_type);
           const kind = isTrainer ? 'trainer' : /ITEM_BALL/.test(o.graphics_id) ? 'item_ball' : 'npc';
           return {
             kind,
@@ -273,7 +277,7 @@ export const mapsExtractor: Extractor = {
             ...(o.local_id ? { localIdName: o.local_id } : {}),
             at: { x: o.x, y: o.y },
             graphicsId: constToId(o.graphics_id, 'OBJ_EVENT_GFX_'),
-            facing: facingFrom(o.movement_type),
+            facing: initialFacingOf(o.movement_type),
             scriptId: o.script && o.script !== '0x0' ? o.script : null,
             ...(isTrainer ? { sightRange: Number(o.trainer_sight_or_berry_tree_id) || 0 } : {}),
             // TRAINER_TYPE_SEE_ALL_DIRECTIONS y TRAINER_TYPE_BURIED ven en las cuatro direcciones.
@@ -284,8 +288,10 @@ export const mapsExtractor: Extractor = {
             // Las rocas que caen al piso de abajo llevan aquí la flag que las esconde allí (GetBoulderRevealFlagByLocalIdAndMap).
             ...(/^FLAG_/.test(o.trainer_type) ? { revealFlag: o.trainer_type } : {}),
             ...(o.flag && o.flag !== '0' ? { hideFlag: o.flag } : {}),
-            ...(movementOf(o.movement_type) ? { movement: movementOf(o.movement_type) as NpcMovement } : {}),
-            ...((o.movement_range_x ?? 0) > 0 || (o.movement_range_y ?? 0) > 0 ? { range: { x: o.movement_range_x ?? 0, y: o.movement_range_y ?? 0 } } : {}),
+            ...(movement ? { movement } : {}),
+            // sMovementTypeHasRange: quien anda tiene siempre al menos una casilla de margen a cada lado.
+            ...(movement && /^(wander|patrol|copy)$/.test(movement.kind) ? { range: { x: Math.max(1, o.movement_range_x ?? 0), y: Math.max(1, o.movement_range_y ?? 0) } } : {}),
+            ...(/_(TREE_DISGUISE|MOUNTAIN_DISGUISE|BURIED)$/.test(o.movement_type) ? { disguise: (o.movement_type.endsWith('BURIED') ? 'buried' : o.movement_type.includes('TREE') ? 'tree' : 'mountain') as 'buried' | 'tree' | 'mountain' } : {}),
             ...(o.movement_type === 'MOVEMENT_TYPE_INVISIBLE' ? { invisible: true } : {}),
             ...(o.movement_type === 'MOVEMENT_TYPE_BERRY_TREE_GROWTH' ? { berryTreeId: berryTreeIds.get(o.trainer_sight_or_berry_tree_id) ?? (Number(o.trainer_sight_or_berry_tree_id) || 0) } : {}),
           };
@@ -413,6 +419,7 @@ export const mapsExtractor: Extractor = {
         ...(raw.region_map_section ? { regionMapSection: raw.region_map_section } : {}),
         ...(raw.map_type ? { mapType: constToId(raw.map_type, 'MAP_TYPE_') } : {}),
         // Escena de combate del mapa (gimnasio, Alto Mando…) para el fondo del combate.
+        ...(sandyMaps.has(raw.id) ? { sandyBattles: true as const } : {}),
         ...(raw.battle_scene && raw.battle_scene !== 'MAP_BATTLE_SCENE_NORMAL' ? { battleScene: constToId(raw.battle_scene, 'MAP_BATTLE_SCENE_') } : {}),
         // Buceo: conexiones "dive" (bajar) y "emerge" (subir) a la misma casilla de otro mapa.
         ...diveLinks(raw, resolveMap),
@@ -512,12 +519,26 @@ export const toBehavior = (mb: string): TileBehavior => {
     MB_TALL_GRASS: 'tall_grass',
     MB_ASHGRASS: 'ash_grass',
     MB_LONG_GRASS: 'long_grass',
+    MB_SHORT_GRASS: 'short_grass',
+    MB_INDOOR_ENCOUNTER: 'indoor_encounter',
+    MB_MOUNTAIN_TOP: 'mountain_top',
     MB_SAND: 'sand',
     MB_FOOTPRINTS: 'footprints',
     MB_POND_WATER: 'pond_water',
     MB_DEEP_SAND: 'deep_sand',
     MB_PUDDLE: 'puddle',
     MB_SHALLOW_WATER: 'shallow_water',
+    MB_SHOAL_CAVE_ENTRANCE: 'shallow_water_exit_south',
+    MB_STAIRS_OUTSIDE_ABANDONED_SHIP: 'shallow_water_exit_north',
+    MB_BRIDGE_OVER_OCEAN: 'bridge_ocean',
+    MB_BRIDGE_OVER_POND_LOW: 'bridge_pond_low',
+    MB_BRIDGE_OVER_POND_MED: 'bridge_pond_med',
+    MB_BRIDGE_OVER_POND_MED_EDGE_1: 'bridge_pond_med',
+    MB_BRIDGE_OVER_POND_MED_EDGE_2: 'bridge_pond_med',
+    MB_BRIDGE_OVER_POND_HIGH: 'bridge_pond_high',
+    MB_BRIDGE_OVER_POND_HIGH_EDGE_1: 'bridge_pond_high',
+    MB_BRIDGE_OVER_POND_HIGH_EDGE_2: 'bridge_pond_high',
+    MB_REFLECTION_UNDER_BRIDGE: 'reflection_under_bridge',
     MB_WATERFALL: 'waterfall',
     MB_ICE: 'ice',
     MB_THIN_ICE: 'thin_ice',
@@ -585,13 +606,13 @@ export const toBehavior = (mb: string): TileBehavior => {
     MB_MUDDY_SLOPE: 'muddy_slope',
     MB_BUMPY_SLOPE: 'bumpy_slope',
     MB_CYCLING_ROAD_PULL_DOWN: 'cycling_road_pull_down',
-    MB_CYCLING_ROAD_PULL_DOWN_GRASS: 'cycling_road_pull_down',
+    MB_CYCLING_ROAD_PULL_DOWN_GRASS: 'cycling_road_pull_down_grass',
     MB_VERTICAL_RAIL: 'vertical_rail',
     MB_HORIZONTAL_RAIL: 'horizontal_rail',
     MB_ISOLATED_VERTICAL_RAIL: 'isolated_vertical_rail',
     MB_ISOLATED_HORIZONTAL_RAIL: 'isolated_horizontal_rail',
     MB_NO_RUNNING: 'no_running',
-    MB_HOT_SPRINGS: 'no_running',
+    MB_HOT_SPRINGS: 'hot_springs',
   };
   // Los lados cerrados, las escaleras de lado y las que cambian de mapa.
   const side = /^MB_IMPASSABLE_(\w+)$/.exec(mb);
@@ -652,16 +673,6 @@ export const toBehavior = (mb: string): TileBehavior => {
   return 'normal';
 };
 
-const facingFrom = (movementType: string): Direction => {
-  const m = /(UP|DOWN|LEFT|RIGHT|NORTH|SOUTH|EAST|WEST)(?!.*(UP|DOWN|LEFT|RIGHT|NORTH|SOUTH|EAST|WEST))/.exec(movementType);
-  switch (m?.[1]) {
-    case 'UP': case 'NORTH': return 'up';
-    case 'LEFT': case 'WEST': return 'left';
-    case 'RIGHT': case 'EAST': return 'right';
-    default: return 'down';
-  }
-};
-
 /** Entradas de las bases secretas, cerradas y abiertas (sSecretBaseEntranceMetatiles de secret_base.c). */
 const SECRET_BASE_ENTRANCE_METATILES = [
   'METATILE_General_SecretBase_TreeLeft', 'METATILE_General_SecretBase_VineLeft',
@@ -692,25 +703,9 @@ const SPECIAL_METATILES: Readonly<Record<string, readonly string[]>> = {
   FortreeCity: ['BridgeOverGrass_Lowered', 'BridgeOverGrass_Raised', 'BridgeOverTrees_Lowered', 'BridgeOverTrees_Raised'].map((n) => `METATILE_Fortree_${n}`),
 };
 
-/** movement_type -> comportamiento autónomo (los que solo miran a un lado se quedan quietos). */
-const movementOf = (type: string): NpcMovement | undefined => {
-  const t = type.replace(/^MOVEMENT_TYPE_/, '');
-  if (t === 'LOOK_AROUND') return { kind: 'look', directions: ['up', 'down', 'left', 'right'] };
-  if (/^ROTATE_(COUNTER)?CLOCKWISE$/.test(t)) return { kind: 'rotate', clockwise: !t.includes('COUNTER') };
-  if (/^(WANDER_AROUND|WANDER_AROUND_SLOWER|WALK_SEQUENCE_)/.test(t)) return { kind: 'wander', axes: 'both' };
-  if (/^(WANDER|WALK)_(UP_AND_DOWN|DOWN_AND_UP)$/.test(t)) return { kind: 'wander', axes: 'vertical' };
-  if (/^(WANDER|WALK)_(LEFT_AND_RIGHT|RIGHT_AND_LEFT)$/.test(t)) return { kind: 'wander', axes: 'horizontal' };
-  const face = /^FACE_((?:UP|DOWN|LEFT|RIGHT)(?:_(?:AND_)?(?:UP|DOWN|LEFT|RIGHT))+)$/.exec(t);
-  if (face?.[1]) {
-    const directions = face[1].split('_').filter((w) => w !== 'AND').map((w) => w.toLowerCase() as Direction);
-    return { kind: 'look', directions };
-  }
-  return undefined;
-};
-
 const facingFromBg = (dir: string | undefined): Direction | 'any' => {
   if (!dir || /ANY/.test(dir)) return 'any';
-  return facingFrom(dir);
+  return initialFacingOf(dir.replace('NORTH', 'UP').replace('SOUTH', 'DOWN').replace('WEST', 'LEFT').replace('EAST', 'RIGHT'));
 };
 
 const METHOD_OF: Record<string, EncounterMethod> = {
@@ -759,6 +754,9 @@ const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTab
   return tables;
 };
 
+/** Donde se refleja la gente o se hacen ondas (MetatileBehavior_IsReflective). */
+const REFLECTIVE: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['pond_water', 'puddle', 'ice', 'calm_dive_water', 'reflection_under_bridge']);
+
 /** Tilemap ortogonal de Tiled 1.10 con tileset embebido y capas below/above/events. */
 const toTiled = (map: WorldMapData, tilesetKey: string, ts: ComposedTileset, below: number[], above: number[]) => {
   let objectId = 1;
@@ -766,6 +764,14 @@ const toTiled = (map: WorldMapData, tilesetKey: string, ts: ComposedTileset, bel
     Object.entries(o)
       .filter(([, v]) => v !== undefined && v !== null)
       .map(([name, value]) => ({ name, type: typeof value === 'number' ? 'int' : typeof value === 'boolean' ? 'bool' : 'string', value }));
+  // Lo que tapa los reflejos y las ondas del agua: lo que va en BG2 (todo el metatile si es NORMAL; la mitad de arriba si es
+  // COVERED). Solo en los mapas donde los hay.
+  const covers = map.tiles.some((t) => REFLECTIVE.has(t.behavior));
+  const cover = !covers ? null : below.map((gid) => {
+    const metatile = Math.floor((gid - 1) / 2);
+    const type = ((ts.attributes[metatile] ?? 0) >> 12) & 0xf;
+    return gid === 0 ? 0 : type === LAYER_NORMAL ? gid : type === LAYER_COVERED && ts.hasCover[metatile] ? gid + 1 : 0;
+  });
   const object = (type: string, x: number, y: number, properties: Record<string, string | number | boolean | null | undefined>) => ({
     id: objectId++, name: type, type, x: x * METATILE_SIZE, y: y * METATILE_SIZE,
     width: METATILE_SIZE, height: METATILE_SIZE, rotation: 0, visible: true, properties: props(properties),
@@ -785,11 +791,12 @@ const toTiled = (map: WorldMapData, tilesetKey: string, ts: ComposedTileset, bel
   return {
     type: 'map', version: '1.10', tiledversion: '1.10.2', orientation: 'orthogonal', renderorder: 'right-down',
     infinite: false, width: map.width, height: map.height, tilewidth: METATILE_SIZE, tileheight: METATILE_SIZE,
-    nextlayerid: 4, nextobjectid: objectId,
+    nextlayerid: cover ? 5 : 4, nextobjectid: objectId,
     properties: props({ mapId: map.id, music: map.music, weather: map.weather }),
     layers: [
       layer(1, 'below', below),
       layer(2, 'above', above),
+      ...(cover ? [layer(4, 'cover', cover)] : []),
       { id: 3, name: 'events', type: 'objectgroup', draworder: 'topdown', x: 0, y: 0, opacity: 1, visible: true, objects },
     ],
     tilesets: [{

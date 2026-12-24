@@ -1839,7 +1839,7 @@
         "y": 8
       },
       "graphicsId": "aqua_member_m",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "SeafloorCavern_Room4_EventScript_Grunt3",
       "sightRange": 3,
       "trainerId": "TRAINER_GRUNT_SEAFLOOR_CAVERN_3",
@@ -1849,11 +1849,8 @@
         "directions": [
           "down",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -1868,11 +1865,7 @@
       "scriptId": "SeafloorCavern_Room4_EventScript_Grunt4",
       "sightRange": 3,
       "trainerId": "TRAINER_GRUNT_SEAFLOOR_CAVERN_4",
-      "hideFlag": "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS"
     }
   ],
   "music": "mus_mt_chimney",

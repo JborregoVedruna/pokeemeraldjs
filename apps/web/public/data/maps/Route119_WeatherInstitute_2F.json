@@ -1142,7 +1142,7 @@
         "y": 8
       },
       "graphicsId": "aqua_member_m",
-      "facing": "up",
+      "facing": "down",
       "scriptId": "Route119_WeatherInstitute_2F_EventScript_Grunt3",
       "sightRange": 2,
       "trainerId": "TRAINER_GRUNT_WEATHER_INST_3",
@@ -1196,15 +1196,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 2,
-        "y": 1
       }
     },
     {
@@ -1230,11 +1226,7 @@
       "graphicsId": "aqua_member_m",
       "facing": "left",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M"
     },
     {
       "kind": "trainer",
@@ -1249,11 +1241,7 @@
       "scriptId": "Route119_WeatherInstitute_2F_EventScript_Grunt5",
       "sightRange": 3,
       "trainerId": "TRAINER_GRUNT_WEATHER_INST_5",
-      "hideFlag": "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_ROUTE_119_TEAM_AQUA"
     }
   ],
   "music": "mus_rustboro",

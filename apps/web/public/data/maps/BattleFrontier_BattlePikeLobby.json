@@ -759,11 +759,7 @@
       },
       "graphicsId": "link_receptionist",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePikeLobby_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePikeLobby_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -774,11 +770,7 @@
       },
       "graphicsId": "hiker",
       "facing": "up",
-      "scriptId": "BattleFrontier_BattlePikeLobby_EventScript_Hiker",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePikeLobby_EventScript_Hiker"
     },
     {
       "kind": "npc",
@@ -789,11 +781,7 @@
       },
       "graphicsId": "twin",
       "facing": "left",
-      "scriptId": "BattleFrontier_BattlePikeLobby_EventScript_Twin",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePikeLobby_EventScript_Twin"
     },
     {
       "kind": "npc",

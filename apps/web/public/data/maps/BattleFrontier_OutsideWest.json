@@ -15872,27 +15872,27 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -16152,27 +16152,27 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -16432,27 +16432,27 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -20293,11 +20293,7 @@
       },
       "graphicsId": "ss_tidal",
       "facing": "right",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     },
     {
       "kind": "npc",
@@ -20309,11 +20305,7 @@
       },
       "graphicsId": "beauty",
       "facing": "up",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_FerryAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_FerryAttendant"
     },
     {
       "kind": "npc",
@@ -20323,7 +20315,7 @@
         "y": 20
       },
       "graphicsId": "expert_m",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "BattleFrontier_OutsideWest_EventScript_ExpertM",
       "movement": {
         "kind": "wander",
@@ -20331,7 +20323,7 @@
       },
       "range": {
         "x": 8,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -20380,14 +20372,14 @@
         "y": 43
       },
       "graphicsId": "fat_man",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "BattleFrontier_OutsideWest_EventScript_FatMan1",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 3
       }
     },
@@ -20420,11 +20412,7 @@
       },
       "graphicsId": "maniac",
       "facing": "up",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_Maniac1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_Maniac1"
     },
     {
       "kind": "npc",
@@ -20436,11 +20424,7 @@
       },
       "graphicsId": "maniac",
       "facing": "up",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_Maniac2",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_Maniac2"
     },
     {
       "kind": "npc",
@@ -20450,18 +20434,15 @@
         "y": 47
       },
       "graphicsId": "man_5",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "BattleFrontier_OutsideWest_EventScript_Man2",
       "movement": {
         "kind": "look",
         "directions": [
           "up",
           "left"
-        ]
-      },
-      "range": {
-        "x": 2,
-        "y": 2
+        ],
+        "short": true
       }
     },
     {
@@ -20492,7 +20473,7 @@
         "y": 18
       },
       "graphicsId": "woman_3",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "BattleFrontier_OutsideWest_EventScript_Woman2",
       "movement": {
         "kind": "wander",
@@ -20512,18 +20493,15 @@
         "y": 47
       },
       "graphicsId": "camper",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "BattleFrontier_OutsideWest_EventScript_Camper",
       "movement": {
         "kind": "look",
         "directions": [
           "up",
           "left"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 2
+        ],
+        "short": true
       }
     },
     {
@@ -20554,11 +20532,7 @@
       },
       "graphicsId": "man_2",
       "facing": "left",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_Man3",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_Man3"
     },
     {
       "kind": "npc",
@@ -20569,11 +20543,7 @@
       },
       "graphicsId": "fisherman",
       "facing": "down",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_Fisherman1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_Fisherman1"
     },
     {
       "kind": "npc",
@@ -20584,18 +20554,15 @@
         "y": 48
       },
       "graphicsId": "fisherman",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "BattleFrontier_OutsideWest_EventScript_Fisherman2",
       "movement": {
         "kind": "look",
         "directions": [
           "down",
           "right"
-        ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
+        ],
+        "short": true
       }
     },
     {
@@ -20606,14 +20573,14 @@
         "y": 22
       },
       "graphicsId": "fat_man",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "BattleFrontier_OutsideWest_EventScript_FatMan2",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 3
       }
     },
@@ -20626,11 +20593,7 @@
       },
       "graphicsId": "woman_2",
       "facing": "down",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_Woman3",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_Woman3"
     },
     {
       "kind": "npc",
@@ -20641,11 +20604,7 @@
       },
       "graphicsId": "boy_1",
       "facing": "up",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_Boy2",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_Boy2"
     },
     {
       "kind": "npc",
@@ -20660,10 +20619,6 @@
       "movement": {
         "kind": "rotate",
         "clockwise": false
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -20676,11 +20631,7 @@
       },
       "graphicsId": "man_4",
       "facing": "down",
-      "scriptId": "BattleFrontier_OutsideWest_EventScript_Man4",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_OutsideWest_EventScript_Man4"
     },
     {
       "kind": "npc",
@@ -20695,10 +20646,6 @@
       "movement": {
         "kind": "rotate",
         "clockwise": true
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

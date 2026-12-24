@@ -1133,11 +1133,7 @@
       },
       "graphicsId": "sailor",
       "facing": "up",
-      "scriptId": "NavelRock_Harbor_EventScript_Sailor",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "NavelRock_Harbor_EventScript_Sailor"
     },
     {
       "kind": "npc",
@@ -1149,11 +1145,7 @@
       },
       "graphicsId": "ss_tidal",
       "facing": "right",
-      "scriptId": null,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": null
     }
   ],
   "music": "mus_rg_sevii_route",

@@ -274,7 +274,7 @@
         "y": 3
       },
       "graphicsId": "expert_f",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "FortreeCity_House2_EventScript_HiddenPowerGiver",
       "movement": {
         "kind": "wander",
@@ -282,7 +282,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -294,11 +294,7 @@
       },
       "graphicsId": "expert_m",
       "facing": "left",
-      "scriptId": "FortreeCity_House2_EventScript_SleepTalkTutor",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "FortreeCity_House2_EventScript_SleepTalkTutor"
     }
   ],
   "music": "mus_fortree",

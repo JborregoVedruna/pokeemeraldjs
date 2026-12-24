@@ -1659,11 +1659,7 @@
       },
       "graphicsId": "teala",
       "facing": "left",
-      "scriptId": "TrainerHill_Entrance_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "TrainerHill_Entrance_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -1675,11 +1671,7 @@
       },
       "graphicsId": "nurse",
       "facing": "down",
-      "scriptId": "TrainerHill_Entrance_EventScript_Nurse",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "TrainerHill_Entrance_EventScript_Nurse"
     },
     {
       "kind": "npc",
@@ -1690,11 +1682,7 @@
       },
       "graphicsId": "mart_employee",
       "facing": "down",
-      "scriptId": "TrainerHill_Entrance_EventScript_Clerk",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "TrainerHill_Entrance_EventScript_Clerk"
     },
     {
       "kind": "npc",

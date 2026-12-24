@@ -19,7 +19,8 @@ export type GameCommand =
   | { readonly type: 'dexnav.search'; readonly species: string; readonly area: DexNavArea }
   | { readonly type: 'dexnav.search_registered' }
   /** Latido del mundo (lo envía la escena cada poco): los NPC deambulan o miran alrededor. */
-  | { readonly type: 'world.tick' }
+  /** `brake`: B pulsado (frena en la bajada del Camino de Bicis). */
+  | { readonly type: 'world.tick'; readonly brake?: boolean }
   | { readonly type: 'ui.cancel' }
   | { readonly type: 'ui.open_menu'; readonly menu: GameMenu }
   /** Cómo se deja la Pokédex al cerrarla (el modo y el orden de la lista). */

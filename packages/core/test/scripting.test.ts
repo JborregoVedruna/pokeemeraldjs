@@ -244,7 +244,7 @@ describe('ScriptEngine', () => {
     expect(formatScriptText('A\\lB', { playerName: '', rivalName: '', strVars: [] })).toEqual(['A\nB']);
     expect(parseMovementStep('walk_in_place_faster_left')).toEqual({ kind: 'walk_in_place', direction: 'left', speed: 'faster' });
     expect(parseMovementStep('jump_2_down')).toEqual({ kind: 'jump', direction: 'down', distance: 2 });
-    expect(parseMovementStep('disable_jump_landing_ground_effect').kind).toBe('ignored');
+    expect(parseMovementStep('disable_jump_landing_ground_effect')).toEqual({ kind: 'landing_effect', on: false });
   });
 
   it('setobjectmovementtype FACE_* fija la orientación de reposo y GetPlayerBigGuyGirlString rellena STR_VAR_1', () => {

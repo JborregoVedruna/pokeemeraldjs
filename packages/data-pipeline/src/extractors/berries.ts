@@ -102,7 +102,8 @@ export const berriesExtractor: Extractor = {
       put(1, sprout, 0, 16, 16, 2);
       put(2, sprout, 16, 16, 16, 2);
       for (let f = 0; f < 6; f++) put(3 + f, tree, f * 16, 16, 32, 3 + Math.floor(f / 2));
-      const sprite = `berry_trees/${pic}.png`;
+      // Por baya y no por dibujo: varias comparten el del árbol (Pinia, el de Peragu).
+      const sprite = `berry_trees/${item.replace(/_berry$/, '')}.png`;
       writeBinary(join(ctx.assetsDir, sprite), encodeRgba(FRAME.width * FRAMES, FRAME.height, sheet));
       const growth = argsOf(field('growthDuration'));
       const [min, max] = [argsOf(field('minYield')), argsOf(field('maxYield'))];

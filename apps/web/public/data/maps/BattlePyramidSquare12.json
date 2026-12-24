@@ -339,11 +339,7 @@
       "graphicsId": "woman_1",
       "facing": "left",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 7,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 7
     },
     {
       "kind": "trainer",
@@ -355,11 +351,7 @@
       "graphicsId": "woman_1",
       "facing": "right",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 7,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 7
     },
     {
       "kind": "trainer",
@@ -371,11 +363,7 @@
       "graphicsId": "woman_1",
       "facing": "down",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 6,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 6
     },
     {
       "kind": "trainer",
@@ -387,11 +375,7 @@
       "graphicsId": "woman_1",
       "facing": "up",
       "scriptId": "BattlePyramid_TrainerBattle",
-      "sightRange": 3,
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "sightRange": 3
     },
     {
       "kind": "item_ball",
@@ -406,15 +390,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -430,15 +410,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -454,15 +430,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

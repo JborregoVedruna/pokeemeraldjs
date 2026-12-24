@@ -8,6 +8,7 @@ import { PlayClock } from './world/PlayClock';
 import type { DexNavService } from './dexnav/DexNavService';
 import { isOnBike } from '../domain/player/PlayerState';
 import { featureOn, feature } from '../domain/config/Features';
+import { isPullDown } from '../domain/world/TileBehavior';
 import { SpinTracker } from '../domain/world/SpinTracker';
 import { sortStacks } from '../domain/items/BagSort';
 import { DemoBattleUseCase } from './use-cases/DemoBattleUseCase';
@@ -167,7 +168,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const config = await scripts.gameConfig();
     return featureOn(config, 'followerNpc.partnerInWildBattles', session.requirePlayer()) ? scripts.companion() : null;
   };
-  const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer);
+  const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer, () => session.mode === 'overworld' && !session.openMenu && !scripts.isRunning && !session.suspendedScript);
+  scripts.onPlayerStep = (step) => updateWorld.copyPlayer(step);
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
   const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, worldClock);
   scripts.evolution = evolution;
@@ -231,9 +233,12 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
         return ok(undefined);
       }
     }
+    // Los personajes no esperan: también andan mientras el jugador no para (el latido solo llega cuando está quieto).
+    updateWorld.execute(c.running && session.requirePlayer().data.movementMode === 'walk');
     const moved = await movePlayer.execute({ direction: c.direction, running: c.running && !scripts.dowsing, ...(slowStairs ? { slowStairs: true } : {}), ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(creeps ? { creep: true } : {}), ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
     const turned = session.requirePlayer();
+    if (turned.mapId === mapBefore && turned.position.equals(before) && turned.facing !== facingBefore) updateWorld.copyPlayer({ direction: turned.facing, distance: 0, running: false });
     if (turned.mapId === mapBefore && turned.position.equals(before) && turned.facing !== facingBefore && turned.data.movementMode === 'walk') spin.turn(turned.facing, ports.clock.now());
     else spin.reset();
     const { encounter, script, enteredMap } = moved.value;
@@ -328,7 +333,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     return next;
   };
   bus.register('player.move', handleMove);
-  bus.register('world.tick', async () => {
+  bus.register('world.tick', async (c) => {
     if (session.mode !== 'overworld' || session.openMenu || scripts.isRunning || session.suspendedScript) return ok(undefined);
     const spun = spin.finish(ports.clock.now());
     if (spun && (await evolution.special({ kind: 'spin', spin: spun }, false)) > 0) return ok(undefined);
@@ -337,14 +342,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const rider = session.requirePlayer();
     const idle = ports.clock.now() - lastMoveAt > 180;
     const here = session.effectiveMap();
-    const onPullDown = here.contains(rider.position) && here.tileAt(rider.position).behavior === 'cycling_road_pull_down';
+    const onPullDown = here.contains(rider.position) && isPullDown(here.tileAt(rider.position).behavior);
     if (idle && rider.data.movementMode === 'mach_bike' && session.bikeSpeed > 0) {
       const speed = session.bikeSpeed;
       await handleMove({ type: 'player.move', direction: rider.facing, running: true });
       session.bikeSpeed = Math.max(0, speed - 1);
       return ok(undefined);
     }
-    if (idle && rider.data.movementMode === 'acro_bike' && onPullDown) {
+    if (idle && rider.data.movementMode === 'acro_bike' && onPullDown && !c.brake) {
       // Rueda hacia atrás sin girarse.
       await handleMove({ type: 'player.move', direction: 'down', running: true, slide: true });
       return ok(undefined);
@@ -364,6 +369,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       const facing = session.requirePlayer();
       const front = facing.position.step(facing.facing);
       session.readingSign = event.source === 'sign' && session.effectiveMap().contains(front) && (SIGNPOSTS.has(session.effectiveMap().tileAt(front).behavior) || /^indigo_sign_/.test(session.effectiveMap().tileAt(front).behavior));
+      if (event.localId !== undefined) await scripts.revealTrainer(event.localId);
       if (event.hiddenItem) await scripts.pickHiddenItem(event.scriptId, event.hiddenItem);
       else await scripts.run(event.scriptId, event.localId ?? null);
       await scripts.checkFrameScripts();

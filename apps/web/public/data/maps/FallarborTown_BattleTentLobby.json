@@ -686,11 +686,7 @@
       },
       "graphicsId": "black_belt",
       "facing": "down",
-      "scriptId": "FallarborTown_BattleTentLobby_EventScript_Attendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "FallarborTown_BattleTentLobby_EventScript_Attendant"
     },
     {
       "kind": "npc",
@@ -700,7 +696,7 @@
         "y": 5
       },
       "graphicsId": "hiker",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "FallarborTown_BattleTentLobby_EventScript_Hiker",
       "movement": {
         "kind": "wander",
@@ -719,7 +715,7 @@
         "y": 6
       },
       "graphicsId": "little_boy",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "FallarborTown_BattleTentLobby_EventScript_LittleBoy",
       "movement": {
         "kind": "wander",
@@ -739,11 +735,7 @@
       },
       "graphicsId": "lass",
       "facing": "down",
-      "scriptId": "FallarborTown_BattleTentLobby_EventScript_Lass",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "FallarborTown_BattleTentLobby_EventScript_Lass"
     },
     {
       "kind": "npc",
@@ -755,11 +747,7 @@
       "graphicsId": "scott",
       "facing": "right",
       "scriptId": "FallarborTown_BattleTentLobby_EventScript_Scott",
-      "hideFlag": "FLAG_HIDE_FALLARBOR_TOWN_BATTLE_TENT_SCOTT",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_FALLARBOR_TOWN_BATTLE_TENT_SCOTT"
     },
     {
       "kind": "sign",

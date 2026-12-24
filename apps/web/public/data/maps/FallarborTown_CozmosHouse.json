@@ -504,7 +504,7 @@
         "y": 6
       },
       "graphicsId": "woman_2",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "FallarborTown_CozmosHouse_EventScript_CozmosWife",
       "movement": {
         "kind": "wander",
@@ -512,7 +512,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     }
   ],

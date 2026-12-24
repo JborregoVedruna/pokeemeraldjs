@@ -4460,8 +4460,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4485,8 +4485,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4510,8 +4510,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4579,11 +4579,7 @@
       "facing": "left",
       "scriptId": "RusturfTunnel_EventScript_Mike",
       "sightRange": 3,
-      "trainerId": "TRAINER_MIKE_2",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_MIKE_2"
     },
     {
       "kind": "npc",
@@ -4596,11 +4592,7 @@
       "graphicsId": "woman_2",
       "facing": "left",
       "scriptId": "RusturfTunnel_EventScript_Wanda",
-      "hideFlag": "FLAG_HIDE_RUSTURF_TUNNEL_WANDA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_RUSTURF_TUNNEL_WANDA"
     },
     {
       "kind": "coord_trigger",

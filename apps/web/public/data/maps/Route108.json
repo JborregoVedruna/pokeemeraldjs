@@ -1952,7 +1952,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "stairs"
+      "behavior": "shallow_water_exit_north"
     },
     {
       "collision": 0,
@@ -6152,13 +6152,18 @@
         "y": 13
       },
       "graphicsId": "swimmer_m",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "Route108_EventScript_Jerome",
       "sightRange": 3,
       "trainerId": "TRAINER_JEROME",
       "movement": {
-        "kind": "wander",
-        "axes": "both"
+        "kind": "patrol",
+        "route": [
+          "up",
+          "left",
+          "down",
+          "right"
+        ]
       },
       "range": {
         "x": 3,
@@ -6173,7 +6178,7 @@
         "y": 12
       },
       "graphicsId": "swimmer_f",
-      "facing": "up",
+      "facing": "down",
       "scriptId": "Route108_EventScript_Tara",
       "sightRange": 3,
       "trainerId": "TRAINER_TARA",
@@ -6183,10 +6188,6 @@
           "down",
           "up"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -6214,7 +6215,7 @@
         "y": 7
       },
       "graphicsId": "swimmer_f",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "Route108_EventScript_Missy",
       "sightRange": 3,
       "trainerId": "TRAINER_MISSY",
@@ -6223,12 +6224,10 @@
         "directions": [
           "down",
           "up",
-          "right"
-        ]
-      },
-      "range": {
-        "x": 6,
-        "y": 0
+          "right",
+          "down"
+        ],
+        "short": true
       }
     },
     {
@@ -6242,11 +6241,7 @@
       "facing": "right",
       "scriptId": "Route108_EventScript_Carolina",
       "sightRange": 1,
-      "trainerId": "TRAINER_CAROLINA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_CAROLINA"
     },
     {
       "kind": "trainer",
@@ -6259,11 +6254,7 @@
       "facing": "left",
       "scriptId": "Route108_EventScript_Cory",
       "sightRange": 1,
-      "trainerId": "TRAINER_CORY_1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_CORY_1"
     },
     {
       "kind": "item_ball",
@@ -6283,15 +6274,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

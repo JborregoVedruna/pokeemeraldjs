@@ -9,7 +9,7 @@ import { lureActive, repelLevel, scaresAway } from '../../domain/world/LeadPokem
 import { oppositeDirection, type Direction } from '../../domain/world/Direction';
 import { directionTo } from '../../domain/world/Follower';
 import { shinyOdds } from '../../domain/world/EncounterRules';
-import { Collision, isSurfable, wildEncounterMethod } from '../../domain/world/TileBehavior';
+import { Collision, isSurfable, isTallGrass, wildEncounterMethod } from '../../domain/world/TileBehavior';
 import { TilePosition, type TilePositionData } from '../../domain/world/TilePosition';
 import { calmMood, spawnOffset, visibleWildTurn, type VisibleWild, type VisibleWildConfig, type WildBehavior, type WildMood } from '../../domain/world/VisibleWild';
 import type { MapObjectEvent } from '../../domain/world/WorldMap';
@@ -278,7 +278,7 @@ export class VisibleWildService {
     const under = map.data.mapType === 'underwater';
     // gOverworldWildEncounterFieldEffectInfo: su yOffset, contado desde el centro de la casilla.
     const [name, dy]: readonly [string, number] = shiny ? ['shiny_sparkle', -8]
-      : behavior === 'tall_grass' || behavior === 'ash_grass' ? ['jump_tall_grass', 0]
+      : isTallGrass(behavior) || behavior === 'ash_grass' ? ['jump_tall_grass', 0]
         : behavior === 'long_grass' ? ['jump_long_grass', -8]
           : under ? ['bubbles', -8]
             : isSurfable(behavior) ? ['jump_big_splash', 0] : ['ground_impact_dust', 4];

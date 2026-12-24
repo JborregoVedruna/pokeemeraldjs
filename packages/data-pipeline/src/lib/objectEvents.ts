@@ -23,6 +23,8 @@ export interface ObjectEventGraphics {
   readonly inanimate: boolean;
   /** shadowSize (SHADOW_SIZE_S/M/L; sin él, SHADOW_SIZE_NONE): la sombra que lleva con OW_OBJECT_VANILLA_SHADOWS a FALSE. */
   readonly shadow?: 's' | 'm' | 'l';
+  /** Huellas (TRACKS_*); sin él, pisadas. */
+  readonly tracks?: Tracks;
   /** Fotogramas lógicos (los que numeran las animaciones), ya resueltos desde la tabla de imágenes. */
   readonly frames: readonly RgbaFrame[];
 }
@@ -116,9 +118,16 @@ export class ObjectEventGraphicsReader {
     }
     if (frames.length === 0) return null;
     const shadow = shadowSizeOf(body);
-    return { width, height, inanimate: /\.inanimate\s*=\s*TRUE/.test(body), ...(shadow ? { shadow } : {}), frames };
+    return { width, height, inanimate: /\.inanimate\s*=\s*TRUE/.test(body), ...(shadow ? { shadow } : {}), ...(tracksOf(body) ? { tracks: tracksOf(body) as Tracks } : {}), frames };
   }
 }
+
+export type Tracks = 'none' | 'bike' | 'slither' | 'spot' | 'bug';
+/** Las huellas que deja un gráfico (TRACKS_*): nada si son pisadas normales. */
+export const tracksOf = (body: string): Tracks | undefined => {
+  const kind = /\bTRACKS_(\w+)/.exec(body)?.[1];
+  return kind === 'NONE' ? 'none' : kind === 'BIKE_TIRE' ? 'bike' : kind === 'SLITHER' ? 'slither' : kind === 'SPOT' ? 'spot' : kind === 'BUG' ? 'bug' : undefined;
+};
 
 /** El tamaño de sombra de un gObjectEventGraphicsInfo (SHADOW_SIZE_NONE o sin campo: ninguna). */
 export const shadowSizeOf = (body: string): 's' | 'm' | 'l' | undefined => {

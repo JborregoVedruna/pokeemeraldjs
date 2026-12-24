@@ -1834,11 +1834,7 @@
       "graphicsId": "wallace",
       "facing": "up",
       "scriptId": "CaveOfOrigin_B1F_EventScript_Wallace",
-      "hideFlag": "FLAG_HIDE_CAVE_OF_ORIGIN_B1F_WALLACE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_CAVE_OF_ORIGIN_B1F_WALLACE"
     }
   ],
   "music": "mus_none",

@@ -10711,8 +10711,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -10732,8 +10732,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -10767,8 +10767,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -10824,8 +10824,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -10839,7 +10839,7 @@
         "y": 19
       },
       "graphicsId": "boy_2",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "PetalburgWoods_EventScript_Boy1",
       "movement": {
         "kind": "wander",
@@ -10858,7 +10858,7 @@
         "y": 32
       },
       "graphicsId": "bug_catcher",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "PetalburgWoods_EventScript_Lyle",
       "sightRange": 3,
       "trainerId": "TRAINER_LYLE",
@@ -10867,8 +10867,10 @@
         "directions": [
           "down",
           "left",
-          "right"
-        ]
+          "right",
+          "down"
+        ],
+        "short": true
       }
     },
     {
@@ -10879,7 +10881,7 @@
         "y": 14
       },
       "graphicsId": "bug_catcher",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "PetalburgWoods_EventScript_James",
       "sightRange": 3,
       "trainerId": "TRAINER_JAMES_1",
@@ -10888,8 +10890,10 @@
         "directions": [
           "down",
           "up",
-          "right"
-        ]
+          "right",
+          "down"
+        ],
+        "short": true
       }
     },
     {
@@ -10929,15 +10933,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -10953,15 +10953,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

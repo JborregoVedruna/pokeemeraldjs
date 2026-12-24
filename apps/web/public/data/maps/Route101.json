@@ -2112,8 +2112,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -2130,7 +2130,11 @@
       "graphicsId": "prof_birch",
       "facing": "right",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE"
+      "hideFlag": "FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE",
+      "movement": {
+        "kind": "in_place",
+        "pace": "fast"
+      }
     },
     {
       "kind": "npc",
@@ -2146,8 +2150,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -2164,7 +2168,11 @@
       "graphicsId": "zigzagoon_1",
       "facing": "left",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_ROUTE_101_ZIGZAGOON"
+      "hideFlag": "FLAG_HIDE_ROUTE_101_ZIGZAGOON",
+      "movement": {
+        "kind": "in_place",
+        "pace": "fast"
+      }
     },
     {
       "kind": "npc",
@@ -2180,8 +2188,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -2195,7 +2203,7 @@
         "y": 13
       },
       "graphicsId": "boy_2",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "Route101_EventScript_Boy",
       "hideFlag": "FLAG_HIDE_ROUTE_101_BOY",
       "movement": {

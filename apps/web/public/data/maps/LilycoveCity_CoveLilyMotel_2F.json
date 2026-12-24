@@ -616,11 +616,7 @@
       "graphicsId": "gameboy_kid",
       "facing": "down",
       "scriptId": "LilycoveCity_CoveLilyMotel_2F_EventScript_GameBoyKid",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_MOTEL_GAME_DESIGNERS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_MOTEL_GAME_DESIGNERS"
     },
     {
       "kind": "npc",
@@ -632,11 +628,7 @@
       "graphicsId": "woman_2",
       "facing": "left",
       "scriptId": "LilycoveCity_CoveLilyMotel_2F_EventScript_Woman",
-      "hideFlag": "FLAG_HIDE_LILYCOVE_MOTEL_GAME_DESIGNERS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_LILYCOVE_MOTEL_GAME_DESIGNERS"
     },
     {
       "kind": "npc",

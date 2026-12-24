@@ -274,15 +274,17 @@
         "y": 4
       },
       "graphicsId": "pokefan_f",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "FortreeCity_House5_EventScript_PokefanF",
       "movement": {
         "kind": "look",
         "directions": [
           "down",
           "up",
-          "right"
-        ]
+          "right",
+          "down"
+        ],
+        "short": true
       }
     },
     {

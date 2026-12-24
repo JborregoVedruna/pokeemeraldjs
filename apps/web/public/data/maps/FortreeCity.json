@@ -4106,8 +4106,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4140,14 +4140,14 @@
         "y": 10
       },
       "graphicsId": "woman_5",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "FortreeCity_EventScript_Woman",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -4164,8 +4164,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4184,8 +4184,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4213,10 +4213,6 @@
       "facing": "down",
       "scriptId": "FortreeCity_EventScript_Kecleon",
       "hideFlag": "FLAG_HIDE_FORTREE_CITY_KECLEON",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {

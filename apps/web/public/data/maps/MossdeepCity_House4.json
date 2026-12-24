@@ -445,7 +445,7 @@
         "y": 6
       },
       "graphicsId": "ninja_boy",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "MossdeepCity_House4_EventScript_NinjaBoy",
       "movement": {
         "kind": "wander",
@@ -453,7 +453,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -469,15 +469,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

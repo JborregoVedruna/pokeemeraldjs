@@ -485,11 +485,7 @@
       },
       "graphicsId": "gentleman",
       "facing": "down",
-      "scriptId": "PacifidlogTown_House2_EventScript_FanClubYoungerBrother",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "PacifidlogTown_House2_EventScript_FanClubYoungerBrother"
     },
     {
       "kind": "npc",
@@ -504,15 +500,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -528,15 +520,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

@@ -942,62 +942,62 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -1642,62 +1642,62 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -2377,27 +2377,27 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -3082,22 +3082,22 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -14331,7 +14331,7 @@
         "y": 7
       },
       "graphicsId": "man_3",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "Route123_EventScript_Braxton",
       "sightRange": 2,
       "trainerId": "TRAINER_BRAXTON",
@@ -14340,7 +14340,8 @@
         "directions": [
           "down",
           "left"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -14453,8 +14454,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -14474,8 +14475,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -14495,8 +14496,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -14520,8 +14521,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -14535,14 +14536,15 @@
         "y": 13
       },
       "graphicsId": "girl_3",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "Route123_EventScript_GigaDrainGirl",
       "movement": {
         "kind": "look",
         "directions": [
           "up",
           "left"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -14681,15 +14683,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -14710,15 +14708,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -14733,10 +14727,7 @@
       "scriptId": "Route123_EventScript_Jonas",
       "sightRange": 1,
       "trainerId": "TRAINER_JONAS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "disguise": "tree"
     },
     {
       "kind": "trainer",
@@ -14749,11 +14740,7 @@
       "facing": "up",
       "scriptId": "Route123_EventScript_Kayley",
       "sightRange": 1,
-      "trainerId": "TRAINER_KAYLEY",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_KAYLEY"
     },
     {
       "kind": "trainer",
@@ -14766,11 +14753,7 @@
       "facing": "up",
       "scriptId": "Route123_EventScript_Ed",
       "sightRange": 4,
-      "trainerId": "TRAINER_ED",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_ED"
     },
     {
       "kind": "trainer",
@@ -14783,11 +14766,7 @@
       "facing": "down",
       "scriptId": "Route123_EventScript_Fernando",
       "sightRange": 2,
-      "trainerId": "TRAINER_FERNANDO_1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_FERNANDO_1"
     },
     {
       "kind": "trainer",
@@ -14800,11 +14779,7 @@
       "facing": "up",
       "scriptId": "Route123_EventScript_Alberto",
       "sightRange": 2,
-      "trainerId": "TRAINER_ALBERTO",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_ALBERTO"
     },
     {
       "kind": "trainer",
@@ -14817,11 +14792,7 @@
       "facing": "up",
       "scriptId": "Route123_EventScript_Frederick",
       "sightRange": 2,
-      "trainerId": "TRAINER_FREDRICK",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_FREDRICK"
     },
     {
       "kind": "item_ball",
@@ -14841,15 +14812,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -14863,11 +14830,7 @@
       "facing": "up",
       "scriptId": "Route123_EventScript_Jazmyn",
       "sightRange": 3,
-      "trainerId": "TRAINER_JAZMYN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_JAZMYN"
     },
     {
       "kind": "trainer",
@@ -14877,13 +14840,16 @@
         "y": 12
       },
       "graphicsId": "youngster",
-      "facing": "up",
+      "facing": "down",
       "scriptId": "Route123_EventScript_Davis",
       "sightRange": 3,
       "trainerId": "TRAINER_DAVIS",
       "movement": {
-        "kind": "wander",
-        "axes": "vertical"
+        "kind": "patrol",
+        "route": [
+          "down",
+          "up"
+        ]
       },
       "range": {
         "x": 1,
@@ -14908,15 +14874,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

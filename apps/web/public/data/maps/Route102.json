@@ -5226,8 +5226,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -5267,7 +5267,7 @@
         "y": 7
       },
       "graphicsId": "lass",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "Route102_EventScript_Tiana",
       "sightRange": 3,
       "trainerId": "TRAINER_TIANA",
@@ -5276,7 +5276,8 @@
         "directions": [
           "down",
           "right"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -5349,11 +5350,7 @@
       "facing": "down",
       "scriptId": "Route102_EventScript_Allen",
       "sightRange": 3,
-      "trainerId": "TRAINER_ALLEN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_ALLEN"
     },
     {
       "kind": "sign",

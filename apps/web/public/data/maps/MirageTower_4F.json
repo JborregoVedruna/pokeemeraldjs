@@ -758,11 +758,7 @@
       "graphicsId": "fossil",
       "facing": "down",
       "scriptId": "MirageTower_4F_EventScript_RootFossil",
-      "hideFlag": "FLAG_HIDE_MIRAGE_TOWER_ROOT_FOSSIL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MIRAGE_TOWER_ROOT_FOSSIL"
     },
     {
       "kind": "npc",
@@ -775,11 +771,7 @@
       "graphicsId": "fossil",
       "facing": "down",
       "scriptId": "MirageTower_4F_EventScript_ClawFossil",
-      "hideFlag": "FLAG_HIDE_MIRAGE_TOWER_CLAW_FOSSIL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MIRAGE_TOWER_CLAW_FOSSIL"
     },
     {
       "kind": "npc",
@@ -795,15 +787,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

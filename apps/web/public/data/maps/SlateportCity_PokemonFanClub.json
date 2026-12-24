@@ -815,14 +815,14 @@
         "y": 5
       },
       "graphicsId": "twin",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "SlateportCity_PokemonFanClub_EventScript_Twin",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -850,8 +850,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -881,15 +881,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -905,15 +901,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -929,15 +921,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -949,11 +937,7 @@
       },
       "graphicsId": "man_4",
       "facing": "left",
-      "scriptId": "SlateportCity_PokemonFanClub_EventScript_SwaggerTutor",
-      "range": {
-        "x": 0,
-        "y": 1
-      }
+      "scriptId": "SlateportCity_PokemonFanClub_EventScript_SwaggerTutor"
     }
   ],
   "music": "mus_slateport",

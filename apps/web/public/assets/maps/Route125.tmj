@@ -6522,7 +6522,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "left"
+              "value": "right"
             }
           ]
         },
@@ -6588,7 +6588,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "left"
+              "value": "right"
             }
           ]
         },
@@ -6621,7 +6621,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "up"
+              "value": "right"
             }
           ]
         },
@@ -6654,7 +6654,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "up"
+              "value": "down"
             }
           ]
         },
@@ -6753,7 +6753,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "left"
+              "value": "right"
             }
           ]
         },
@@ -6786,7 +6786,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "right"
+              "value": "left"
             }
           ]
         },

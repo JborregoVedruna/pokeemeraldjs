@@ -7376,11 +7376,7 @@
       "facing": "down",
       "scriptId": "VictoryRoad_B2F_EventScript_Vito",
       "sightRange": 2,
-      "trainerId": "TRAINER_VITO",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_VITO"
     },
     {
       "kind": "trainer",
@@ -7393,11 +7389,7 @@
       "facing": "up",
       "scriptId": "VictoryRoad_B2F_EventScript_Owen",
       "sightRange": 4,
-      "trainerId": "TRAINER_OWEN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_OWEN"
     },
     {
       "kind": "trainer",
@@ -7410,11 +7402,7 @@
       "facing": "down",
       "scriptId": "VictoryRoad_B2F_EventScript_Caroline",
       "sightRange": 2,
-      "trainerId": "TRAINER_CAROLINE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_CAROLINE"
     },
     {
       "kind": "trainer",
@@ -7427,11 +7415,7 @@
       "facing": "left",
       "scriptId": "VictoryRoad_B2F_EventScript_Julie",
       "sightRange": 2,
-      "trainerId": "TRAINER_JULIE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_JULIE"
     },
     {
       "kind": "item_ball",
@@ -7451,15 +7435,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -7473,11 +7453,7 @@
       "facing": "down",
       "scriptId": "VictoryRoad_B2F_EventScript_Dianne",
       "sightRange": 2,
-      "trainerId": "TRAINER_DIANNE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_DIANNE"
     },
     {
       "kind": "trainer",
@@ -7490,11 +7466,7 @@
       "facing": "up",
       "scriptId": "VictoryRoad_B2F_EventScript_Felix",
       "sightRange": 2,
-      "trainerId": "TRAINER_FELIX",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_FELIX"
     },
     {
       "kind": "hidden_item",

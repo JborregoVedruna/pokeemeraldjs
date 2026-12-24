@@ -128,11 +128,14 @@ export interface ComposedTileset {
   readonly metatileCount: number;
   /** Para cada metatile, si su capa superior (sobre el jugador) tiene píxeles. */
   readonly hasAbove: readonly boolean[];
+  /** Para cada metatile COVERED, si su mitad de arriba (BG2) tiene píxeles: va también sola en el hueco [2i+1]. */
+  readonly hasCover: readonly boolean[];
 }
 
 /**
  * Compone primario + secundario en una imagen para Phaser/Tiled.
  * Cada metatile ocupa 2 huecos: [2i] = capas bajo el jugador, [2i+1] = capa sobre el jugador.
+ * En los COVERED, que no tienen nada encima, el segundo hueco lleva su mitad de arriba sola: es lo que tapa los reflejos.
  * Replica las capas del GBA: NORMAL (BG2 | BG1), COVERED (BG3+BG2 | —), SPLIT (BG3 | BG1).
  */
 /** `paletteOverride`: una paleta cambiada (los pisos de la Pirámide cambian la 6, SetPyramidFloorPalette). */
@@ -157,6 +160,7 @@ export const composeTilesets = (root: string, primarySrc: TilesetSource, seconda
   const height = rows * METATILE_SIZE;
   const rgba = new Uint8Array(width * height * 4);
   const hasAbove: boolean[] = [];
+  const hasCover: boolean[] = [];
 
   const drawTile = (slot: number, entry: number, quadrant: number): boolean => {
     const tileIndex = entry & 0x3ff;
@@ -208,14 +212,20 @@ export const composeTilesets = (root: string, primarySrc: TilesetSource, seconda
     if (layerType === LAYER_COVERED) {
       top.forEach((e, q) => drawTile(below, e, q));
       hasAbove.push(false);
+      let any = false;
+      top.forEach((e, q) => {
+        any = drawTile(above, e, q) || any;
+      });
+      hasCover.push(any);
     } else {
       let any = false;
       top.forEach((e, q) => {
         any = drawTile(above, e, q) || any;
       });
       hasAbove.push(any);
+      hasCover.push(false);
     }
   }
 
-  return { png: encodeRgba(width, height, rgba), columns, tileCount, imageWidth: width, imageHeight: height, attributes, metatileCount, hasAbove };
+  return { png: encodeRgba(width, height, rgba), columns, tileCount, imageWidth: width, imageHeight: height, attributes, metatileCount, hasAbove, hasCover };
 };

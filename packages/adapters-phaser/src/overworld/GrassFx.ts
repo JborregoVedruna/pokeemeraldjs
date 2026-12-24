@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { TilePositionData } from '@pokejs/core';
+import { isTallGrass, type TileBehavior, type TilePositionData } from '@pokejs/core';
 import { DEPTH, TILE_SIZE } from '../constants';
 
 /** Efecto animado de field_effects/index.json: con `frames`, qué fotogramas y en qué orden. */
@@ -25,7 +25,7 @@ interface Blade {
 
 const FRAME_MS = 1000 / 60;
 const KINDS: readonly GrassKind[] = ['tall_grass', 'long_grass'];
-const isGrass = (behavior: string): behavior is GrassKind => (KINDS as readonly string[]).includes(behavior);
+const grassOf = (behavior: TileBehavior): GrassKind | null => (isTallGrass(behavior) ? 'tall_grass' : behavior === 'long_grass' ? 'long_grass' : null);
 
 /**
  * La hierba que se mueve al pisarla y tapa los pies de quien está en ella (FldEff_TallGrass, FldEff_LongGrass y sus
@@ -38,7 +38,7 @@ export class GrassFx {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly sheets: () => Readonly<Record<string, FieldEffectSheet>> | undefined,
-    private readonly behaviorAt: (tile: TilePositionData) => string,
+    private readonly behaviorAt: (tile: TilePositionData) => TileBehavior,
   ) {}
 
   /** Pone en la cola de carga las hojas que falten (hay que tener ya el índice). */
@@ -56,14 +56,19 @@ export class GrassFx {
 
   /** Alguien entra en una casilla (`moving`) o ya estaba en ella al cargar el mapa: si es hierba, la mueve. */
   enter(actor: Actor, tile: TilePositionData, moving: boolean): void {
-    const kind = this.behaviorAt(tile);
-    const info = isGrass(kind) ? this.sheets()?.[kind] : undefined;
-    if (!info || !isGrass(kind) || !this.scene.textures.exists(this.key(kind))) return;
+    const kind = grassOf(this.behaviorAt(tile));
+    const info = kind ? this.sheets()?.[kind] : undefined;
+    if (!info || !kind || !this.scene.textures.exists(this.key(kind))) return;
     const last = info.durations.length - 1;
     const sprite = this.scene.add.sprite(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE + TILE_SIZE / 2, this.key(kind), 0);
     const blade: Blade = { sprite, actor, tile, info, frame: moving ? 0 : last, elapsed: moving ? 0 : Infinity };
     this.blades.push(blade);
     this.draw(blade);
+  }
+
+  /** ¿Ya hay hierba puesta para él en esa casilla (FindTallGrassFieldEffectSpriteId)? */
+  has(actor: Actor, tile: TilePositionData): boolean {
+    return this.blades.some((b) => b.actor === actor && b.tile.x === tile.x && b.tile.y === tile.y);
   }
 
   private draw(blade: Blade): void {
@@ -86,7 +91,7 @@ export class GrassFx {
       const ended = blade.frame === last && blade.elapsed >= (blade.info.durations[last] ?? 1) * FRAME_MS;
       const { actor, tile } = blade;
       const away = Math.abs(actor.x - (tile.x * TILE_SIZE + TILE_SIZE / 2)) >= TILE_SIZE || Math.abs(actor.y - (tile.y * TILE_SIZE + TILE_SIZE)) >= TILE_SIZE;
-      if (!actor.active || !isGrass(this.behaviorAt(tile)) || (away && ended)) {
+      if (!actor.active || !grassOf(this.behaviorAt(tile)) || (away && ended)) {
         blade.sprite.destroy();
         this.blades.splice(i, 1);
       }

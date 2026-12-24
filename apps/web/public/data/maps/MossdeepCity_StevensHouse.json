@@ -494,15 +494,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -516,10 +512,6 @@
       "facing": "down",
       "scriptId": "MossdeepCity_StevensHouse_EventScript_Letter",
       "hideFlag": "FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_INVISIBLE_NINJA_BOY",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {

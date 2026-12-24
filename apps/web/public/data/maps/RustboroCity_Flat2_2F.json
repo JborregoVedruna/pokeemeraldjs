@@ -675,7 +675,7 @@
         "y": 3
       },
       "graphicsId": "ninja_boy",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "RustboroCity_Flat2_2F_EventScript_NinjaBoy",
       "movement": {
         "kind": "wander",
@@ -683,7 +683,7 @@
       },
       "range": {
         "x": 2,
-        "y": 0
+        "y": 1
       }
     }
   ],

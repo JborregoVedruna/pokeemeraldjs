@@ -3269,11 +3269,7 @@
       "graphicsId": "rayquaza",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA"
     },
     {
       "kind": "npc",
@@ -3285,11 +3281,7 @@
       "graphicsId": "rayquaza_still",
       "facing": "down",
       "scriptId": "SkyPillar_Top_EventScript_Rayquaza",
-      "hideFlag": "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL"
     },
     {
       "kind": "coord_trigger",

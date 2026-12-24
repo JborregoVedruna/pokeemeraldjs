@@ -497,14 +497,14 @@
         "y": 4
       },
       "graphicsId": "boy_1",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "OldaleTown_Mart_EventScript_Boy",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     }

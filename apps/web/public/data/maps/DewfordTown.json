@@ -2184,7 +2184,7 @@
         "y": 12
       },
       "graphicsId": "woman_2",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "DewfordTown_EventScript_Woman",
       "movement": {
         "kind": "wander",
@@ -2192,7 +2192,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -2206,11 +2206,7 @@
       "graphicsId": "expert_m",
       "facing": "left",
       "scriptId": "DewfordTown_EventScript_Briney",
-      "hideFlag": "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN",
-      "range": {
-        "x": 0,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN"
     },
     {
       "kind": "npc",
@@ -2220,7 +2216,7 @@
         "y": 14
       },
       "graphicsId": "fisherman",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "DewfordTown_EventScript_OldRodFisherman",
       "movement": {
         "kind": "wander",
@@ -2228,7 +2224,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -2257,8 +2253,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]

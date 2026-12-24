@@ -666,11 +666,7 @@
       },
       "graphicsId": "teala",
       "facing": "right",
-      "scriptId": "BattleFrontier_ReceptionGate_EventScript_Greeter",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_ReceptionGate_EventScript_Greeter"
     },
     {
       "kind": "npc",
@@ -682,11 +678,7 @@
       },
       "graphicsId": "teala",
       "facing": "left",
-      "scriptId": "BattleFrontier_ReceptionGate_EventScript_FacilityGuide",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_ReceptionGate_EventScript_FacilityGuide"
     },
     {
       "kind": "npc",
@@ -697,11 +689,7 @@
       },
       "graphicsId": "man_2",
       "facing": "left",
-      "scriptId": "BattleFrontier_ReceptionGate_EventScript_RulesGuide",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_ReceptionGate_EventScript_RulesGuide"
     },
     {
       "kind": "npc",
@@ -714,11 +702,7 @@
       "graphicsId": "scott",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_BATTLE_FRONTIER_RECEPTION_GATE_SCOTT",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_BATTLE_FRONTIER_RECEPTION_GATE_SCOTT"
     },
     {
       "kind": "npc",
@@ -729,11 +713,7 @@
       },
       "graphicsId": "man_2",
       "facing": "right",
-      "scriptId": "BattleFrontier_ReceptionGate_EventScript_FrontierPassGuide",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_ReceptionGate_EventScript_FrontierPassGuide"
     }
   ],
   "music": "mus_b_tower_rs",

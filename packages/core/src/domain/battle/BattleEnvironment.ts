@@ -1,4 +1,4 @@
-import { isSurfable, type TileBehavior } from '../world/TileBehavior';
+import { isSurfable, isTallGrass, type TileBehavior } from '../world/TileBehavior';
 
 /** Entornos de combate (BATTLE_ENVIRONMENT_*): deciden el fondo del combate. */
 export type BattleEnvironment =
@@ -13,6 +13,8 @@ export interface BattleEnvironmentInput {
   /** Escena de combate del mapa (MAP_BATTLE_SCENE_* sin el prefijo). */
   readonly battleScene?: string;
   readonly surfing: boolean;
+  /** Mapa entero de arena (Ruta 113, por la ceniza) o con tormenta de arena. */
+  readonly sandy?: boolean;
   /** Clase del entrenador rival (LEADER, CHAMPION…), si es un combate de entrenador. */
   readonly trainerClass?: string | null;
   /** Especie del legendario (combates de legendario: Groudon, Kyogre, Rayquaza). */
@@ -24,13 +26,14 @@ const SCENES: Readonly<Record<string, BattleEnvironment>> = {
 };
 
 /** BattleSetup_GetEnvironmentId (battle_setup.c): por la casilla y el tipo de mapa. */
-const baseEnvironment = ({ behavior, mapType, surfing }: BattleEnvironmentInput): BattleEnvironment => {
-  if (behavior === 'tall_grass') return 'grass';
+const baseEnvironment = ({ behavior, mapType, surfing, sandy }: BattleEnvironmentInput): BattleEnvironment => {
+  if (isTallGrass(behavior)) return 'grass';
   if (behavior === 'long_grass') return 'long_grass';
   if (behavior === 'sand' || behavior === 'deep_sand') return 'sand';
   const water = isSurfable(behavior);
   switch (mapType) {
     case 'underground':
+      if (behavior === 'indoor_encounter') return 'building';
       if (water) return 'pond';
       return 'cave';
     case 'indoor':
@@ -46,8 +49,11 @@ const baseEnvironment = ({ behavior, mapType, surfing }: BattleEnvironmentInput)
   // MetatileBehavior_IsDeepOrOceanWater (sin el agua tranquila de Arrecípolis).
   if (behavior === 'deep_water' || behavior === 'dive_water') return 'water';
   if (water) return 'pond';
-  if (surfing) return 'pond';
-  return 'plain';
+  if (behavior === 'mountain_top') return 'mountain';
+  // Haciendo Surf por debajo de un puente.
+  if (surfing && /^bridge_pond/.test(behavior)) return 'pond';
+  if (surfing && behavior === 'bridge_ocean') return 'water';
+  return sandy ? 'sand' : 'plain';
 };
 
 /** El entorno con las excepciones de GetBattleEnvironmentOverride (battle_bg.c): legendarios, líderes, escenas del mapa. */

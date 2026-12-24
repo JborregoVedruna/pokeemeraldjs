@@ -4079,11 +4079,7 @@
       "graphicsId": "groudon_front",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_TERRA_CAVE_GROUDON",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_TERRA_CAVE_GROUDON"
     },
     {
       "kind": "coord_trigger",

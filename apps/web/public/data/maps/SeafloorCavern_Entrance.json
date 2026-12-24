@@ -2152,11 +2152,7 @@
       "graphicsId": "aqua_member_m",
       "facing": "up",
       "scriptId": "SeafloorCavern_Entrance_EventScript_Grunt",
-      "hideFlag": "FLAG_HIDE_SEAFLOOR_CAVERN_ENTRANCE_AQUA_GRUNT",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_SEAFLOOR_CAVERN_ENTRANCE_AQUA_GRUNT"
     }
   ],
   "music": "mus_mt_chimney",

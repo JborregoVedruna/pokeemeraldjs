@@ -1991,11 +1991,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattleDomeLobby_EventScript_SinglesAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleDomeLobby_EventScript_SinglesAttendant"
     },
     {
       "kind": "npc",
@@ -2083,11 +2079,7 @@
       },
       "graphicsId": "teala",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattleDomeLobby_EventScript_DoublesAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattleDomeLobby_EventScript_DoublesAttendant"
     },
     {
       "kind": "sign",

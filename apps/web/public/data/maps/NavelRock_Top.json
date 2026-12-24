@@ -3529,11 +3529,7 @@
       "graphicsId": "hooh",
       "facing": "down",
       "scriptId": null,
-      "hideFlag": "FLAG_HIDE_HO_OH",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_HO_OH"
     },
     {
       "kind": "coord_trigger",

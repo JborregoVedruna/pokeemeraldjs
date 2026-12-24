@@ -4191,14 +4191,19 @@
         "y": 10
       },
       "graphicsId": "aqua_member_m",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "AquaHideout_B2F_EventScript_Grunt4",
       "sightRange": 3,
       "trainerId": "TRAINER_GRUNT_AQUA_HIDEOUT_4",
       "hideFlag": "FLAG_HIDE_AQUA_HIDEOUT_GRUNTS",
       "movement": {
-        "kind": "wander",
-        "axes": "both"
+        "kind": "patrol",
+        "route": [
+          "up",
+          "left",
+          "down",
+          "right"
+        ]
       },
       "range": {
         "x": 4,
@@ -4223,8 +4228,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -4255,11 +4260,7 @@
       "scriptId": "AquaHideout_B2F_EventScript_Grunt6",
       "sightRange": 5,
       "trainerId": "TRAINER_GRUNT_AQUA_HIDEOUT_6",
-      "hideFlag": "FLAG_HIDE_AQUA_HIDEOUT_GRUNTS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_AQUA_HIDEOUT_GRUNTS"
     },
     {
       "kind": "trainer",
@@ -4273,11 +4274,7 @@
       "scriptId": "AquaHideout_B2F_EventScript_Grunt8",
       "sightRange": 5,
       "trainerId": "TRAINER_GRUNT_AQUA_HIDEOUT_8",
-      "hideFlag": "FLAG_HIDE_AQUA_HIDEOUT_GRUNTS",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_AQUA_HIDEOUT_GRUNTS"
     },
     {
       "kind": "coord_trigger",

@@ -475,11 +475,7 @@
       },
       "graphicsId": "gameboy_kid",
       "facing": "down",
-      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid4",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid4"
     },
     {
       "kind": "npc",
@@ -501,11 +497,7 @@
       },
       "graphicsId": "gameboy_kid",
       "facing": "down",
-      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid2",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid2"
     },
     {
       "kind": "npc",
@@ -516,11 +508,7 @@
       },
       "graphicsId": "gameboy_kid",
       "facing": "up",
-      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid3",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid3"
     },
     {
       "kind": "npc",
@@ -531,11 +519,7 @@
       },
       "graphicsId": "gameboy_kid",
       "facing": "down",
-      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "LilycoveCity_House3_EventScript_GameBoyKid1"
     },
     {
       "kind": "npc",
@@ -546,11 +530,7 @@
       },
       "graphicsId": "man_1",
       "facing": "left",
-      "scriptId": "LilycoveCity_House3_EventScript_Man",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "LilycoveCity_House3_EventScript_Man"
     }
   ],
   "music": "mus_lilycove",

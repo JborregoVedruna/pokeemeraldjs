@@ -10,7 +10,7 @@ import { pokedexSpeciesId, type Species, type SpeciesId } from '../../domain/pok
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import type { WildEncounter } from '../../domain/services/OverworldEngine';
 import { shinyOdds } from '../../domain/world/EncounterRules';
-import { Collision, isSurfable, wildEncounterMethod, type TileBehavior } from '../../domain/world/TileBehavior';
+import { Collision, isSurfable, isTallGrass, wildEncounterMethod, type TileBehavior } from '../../domain/world/TileBehavior';
 import { TilePosition, type TilePositionData } from '../../domain/world/TilePosition';
 import type { EncounterTable } from '../../domain/world/WorldMap';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -200,10 +200,10 @@ export class DexNavService {
     const map = this.session.requireMap();
     const behavior: TileBehavior = map.tileAt(TilePosition.of(at.x, at.y)).behavior;
     if (map.data.mapType === 'underground') return 'cave_dust';
-    if (behavior === 'tall_grass' || behavior === 'ash_grass') return 'shaking_grass';
+    if (isTallGrass(behavior) || behavior === 'ash_grass') return 'shaking_grass';
     if (behavior === 'long_grass') return 'shaking_long_grass';
     if (behavior === 'sand' || behavior === 'deep_sand') return 'sand_hole';
-    return map.data.mapType === 'indoor' ? 'cave_dust' : 'sparkle';
+    return map.data.mapType === 'indoor' || behavior === 'mountain_top' ? 'cave_dust' : 'sparkle';
   }
 
   private distance(): number {

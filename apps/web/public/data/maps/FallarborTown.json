@@ -2070,11 +2070,7 @@
       },
       "graphicsId": "girl_1",
       "facing": "down",
-      "scriptId": "FallarborTown_EventScript_Girl",
-      "range": {
-        "x": 0,
-        "y": 1
-      }
+      "scriptId": "FallarborTown_EventScript_Girl"
     },
     {
       "kind": "npc",
@@ -2084,7 +2080,7 @@
         "y": 9
       },
       "graphicsId": "expert_m",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "FallarborTown_EventScript_ExpertM",
       "movement": {
         "kind": "wander",
@@ -2092,7 +2088,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -2103,7 +2099,7 @@
         "y": 15
       },
       "graphicsId": "gentleman",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "FallarborTown_EventScript_Gentleman",
       "movement": {
         "kind": "wander",
@@ -2128,15 +2124,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 0
       }
     },
     {

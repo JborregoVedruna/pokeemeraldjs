@@ -16093,11 +16093,7 @@
       "graphicsId": "fossil",
       "facing": "down",
       "scriptId": "DesertUnderpass_EventScript_Fossil",
-      "hideFlag": "FLAG_HIDE_DESERT_UNDERPASS_FOSSIL",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_DESERT_UNDERPASS_FOSSIL"
     }
   ],
   "music": "mus_mt_chimney",

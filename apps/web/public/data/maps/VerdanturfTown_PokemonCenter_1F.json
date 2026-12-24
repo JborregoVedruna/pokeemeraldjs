@@ -684,7 +684,7 @@
         "y": 5
       },
       "graphicsId": "gentleman",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "VerdanturfTown_PokemonCenter_1F_EventScript_Gentleman",
       "movement": {
         "kind": "wander",
@@ -692,7 +692,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -715,11 +715,7 @@
       },
       "graphicsId": "little_boy",
       "facing": "left",
-      "scriptId": "VerdanturfTown_PokemonCenter_1F_EventScript_FuryCutterTutor",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "VerdanturfTown_PokemonCenter_1F_EventScript_FuryCutterTutor"
     }
   ],
   "music": "mus_poke_center",

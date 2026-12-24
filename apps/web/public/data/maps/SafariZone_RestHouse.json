@@ -485,11 +485,7 @@
       },
       "graphicsId": "youngster",
       "facing": "right",
-      "scriptId": "SafariZone_RestHouse_EventScript_Youngster",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "SafariZone_RestHouse_EventScript_Youngster"
     },
     {
       "kind": "npc",
@@ -500,11 +496,7 @@
       },
       "graphicsId": "psychic_m",
       "facing": "left",
-      "scriptId": "SafariZone_RestHouse_EventScript_PsychicM",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "SafariZone_RestHouse_EventScript_PsychicM"
     },
     {
       "kind": "npc",
@@ -515,11 +507,7 @@
       },
       "graphicsId": "fat_man",
       "facing": "right",
-      "scriptId": "SafariZone_RestHouse_EventScript_FatMan",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "SafariZone_RestHouse_EventScript_FatMan"
     }
   ],
   "music": "mus_safari_zone",

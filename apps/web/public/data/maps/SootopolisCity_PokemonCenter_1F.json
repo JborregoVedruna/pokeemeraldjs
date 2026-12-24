@@ -703,7 +703,7 @@
         "y": 7
       },
       "graphicsId": "woman_5",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "SootopolisCity_PokemonCenter_1F_EventScript_Woman",
       "movement": {
         "kind": "wander",
@@ -711,7 +711,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {

@@ -685,11 +685,7 @@
       },
       "graphicsId": "var_0",
       "facing": "left",
-      "scriptId": "MauvilleCity_PokemonCenter_1F_EventScript_MauvilleOldMan",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "MauvilleCity_PokemonCenter_1F_EventScript_MauvilleOldMan"
     },
     {
       "kind": "npc",
@@ -704,8 +700,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -719,14 +715,14 @@
         "y": 4
       },
       "graphicsId": "woman_5",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "MauvilleCity_PokemonCenter_1F_EventScript_Woman2",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -743,15 +739,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

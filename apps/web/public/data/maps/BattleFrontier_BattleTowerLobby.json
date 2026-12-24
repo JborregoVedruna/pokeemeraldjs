@@ -1369,11 +1369,7 @@
       "graphicsId": "var_0",
       "facing": "down",
       "scriptId": "BattleFrontier_BattleTowerLobby_EventScript_Apprentice",
-      "hideFlag": "FLAG_HIDE_APPRENTICE",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_APPRENTICE"
     },
     {
       "kind": "npc",

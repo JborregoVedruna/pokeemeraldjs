@@ -10513,7 +10513,7 @@
         "y": 34
       },
       "graphicsId": "man_3",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "VictoryRoad_1F_EventScript_Albert",
       "sightRange": 3,
       "trainerId": "TRAINER_ALBERT",
@@ -10522,7 +10522,8 @@
         "directions": [
           "down",
           "right"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -10536,11 +10537,7 @@
       "graphicsId": "wally",
       "facing": "down",
       "scriptId": "VictoryRoad_1F_EventScript_EntranceWally",
-      "hideFlag": "FLAG_HIDE_VICTORY_ROAD_ENTRANCE_WALLY",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_VICTORY_ROAD_ENTRANCE_WALLY"
     },
     {
       "kind": "item_ball",
@@ -10560,15 +10557,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -10589,15 +10582,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -10614,15 +10603,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -10636,11 +10621,7 @@
       "facing": "right",
       "scriptId": "VictoryRoad_1F_EventScript_Katelynn",
       "sightRange": 2,
-      "trainerId": "TRAINER_KATELYNN",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_KATELYNN"
     },
     {
       "kind": "trainer",
@@ -10653,11 +10634,7 @@
       "facing": "left",
       "scriptId": "VictoryRoad_1F_EventScript_Quincy",
       "sightRange": 2,
-      "trainerId": "TRAINER_QUINCY",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "trainerId": "TRAINER_QUINCY"
     },
     {
       "kind": "coord_trigger",

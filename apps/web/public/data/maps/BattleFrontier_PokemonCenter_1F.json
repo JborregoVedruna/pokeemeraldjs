@@ -684,7 +684,7 @@
         "y": 5
       },
       "graphicsId": "school_kid_m",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "BattleFrontier_PokemonCenter_1F_EventScript_SchoolKid",
       "movement": {
         "kind": "look",
@@ -692,10 +692,6 @@
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 0
       }
     },
     {
@@ -707,11 +703,7 @@
       },
       "graphicsId": "man_3",
       "facing": "down",
-      "scriptId": "BattleFrontier_PokemonCenter_1F_EventScript_Man",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "BattleFrontier_PokemonCenter_1F_EventScript_Man"
     },
     {
       "kind": "npc",
@@ -722,11 +714,7 @@
       },
       "graphicsId": "picnicker",
       "facing": "left",
-      "scriptId": "BattleFrontier_PokemonCenter_1F_EventScript_Picnicker",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "BattleFrontier_PokemonCenter_1F_EventScript_Picnicker"
     },
     {
       "kind": "npc",
@@ -737,11 +725,7 @@
       },
       "graphicsId": "skitty",
       "facing": "right",
-      "scriptId": "BattleFrontier_PokemonCenter_1F_EventScript_Skitty",
-      "range": {
-        "x": 1,
-        "y": 0
-      }
+      "scriptId": "BattleFrontier_PokemonCenter_1F_EventScript_Skitty"
     }
   ],
   "music": "mus_poke_center",

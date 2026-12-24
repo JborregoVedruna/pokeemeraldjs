@@ -856,7 +856,7 @@
         "y": 7
       },
       "graphicsId": "little_boy",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "DewfordTown_Hall_EventScript_LittleBoy",
       "movement": {
         "kind": "wander",
@@ -864,7 +864,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -899,7 +899,7 @@
         "y": 6
       },
       "graphicsId": "maniac",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "DewfordTown_Hall_EventScript_SludgeBombMan",
       "hideFlag": "FLAG_HIDE_DEWFORD_HALL_SLUDGE_BOMB_MAN",
       "movement": {
@@ -908,7 +908,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {

@@ -555,11 +555,7 @@
       },
       "graphicsId": "little_girl",
       "facing": "left",
-      "scriptId": "BattleFrontier_Lounge5_EventScript_NatureGirl",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge5_EventScript_NatureGirl"
     },
     {
       "kind": "npc",
@@ -570,11 +566,7 @@
       },
       "graphicsId": "gentleman",
       "facing": "right",
-      "scriptId": "BattleFrontier_Lounge5_EventScript_Gentleman",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_Lounge5_EventScript_Gentleman"
     },
     {
       "kind": "npc",
@@ -608,15 +600,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     }
   ],

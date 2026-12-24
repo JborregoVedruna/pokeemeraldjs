@@ -879,11 +879,7 @@
       },
       "graphicsId": "rich_boy",
       "facing": "right",
-      "scriptId": "BattleFrontier_ExchangeServiceCorner_EventScript_RichBoy",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_ExchangeServiceCorner_EventScript_RichBoy"
     },
     {
       "kind": "npc",
@@ -894,11 +890,7 @@
       },
       "graphicsId": "pokefan_f",
       "facing": "down",
-      "scriptId": "BattleFrontier_ExchangeServiceCorner_EventScript_PokefanF",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_ExchangeServiceCorner_EventScript_PokefanF"
     },
     {
       "kind": "npc",

@@ -1544,11 +1544,7 @@
       },
       "graphicsId": "expert_m",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePalaceLobby_EventScript_SinglesAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePalaceLobby_EventScript_SinglesAttendant"
     },
     {
       "kind": "npc",
@@ -1578,11 +1574,7 @@
       },
       "graphicsId": "maniac",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePalaceLobby_EventScript_Maniac",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePalaceLobby_EventScript_Maniac"
     },
     {
       "kind": "npc",
@@ -1632,11 +1624,7 @@
       },
       "graphicsId": "expert_m",
       "facing": "down",
-      "scriptId": "BattleFrontier_BattlePalaceLobby_EventScript_DoublesAttendant",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "BattleFrontier_BattlePalaceLobby_EventScript_DoublesAttendant"
     },
     {
       "kind": "sign",

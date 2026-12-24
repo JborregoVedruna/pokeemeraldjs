@@ -12130,14 +12130,14 @@
         "y": 34
       },
       "graphicsId": "woman_5",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "RustboroCity_EventScript_Woman",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -12154,15 +12154,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -12184,14 +12180,14 @@
         "y": 46
       },
       "graphicsId": "twin",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "RustboroCity_EventScript_Twin",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -12208,8 +12204,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -12228,15 +12224,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -12274,11 +12266,7 @@
       "graphicsId": "man_2",
       "facing": "right",
       "scriptId": "RustboroCity_EventScript_DevonEmployee1",
-      "hideFlag": "FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "hideFlag": "FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1"
     },
     {
       "kind": "npc",
@@ -12330,8 +12318,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -12346,11 +12334,7 @@
       },
       "graphicsId": "man_4",
       "facing": "down",
-      "scriptId": "RustboroCity_EventScript_Man2",
-      "range": {
-        "x": 0,
-        "y": 1
-      }
+      "scriptId": "RustboroCity_EventScript_Man2"
     },
     {
       "kind": "npc",
@@ -12367,15 +12351,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -12393,15 +12373,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -12417,15 +12393,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 0,
-        "y": 1
       }
     },
     {

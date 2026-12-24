@@ -659,10 +659,6 @@
       "facing": "down",
       "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
       "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -676,10 +672,6 @@
       "facing": "down",
       "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
       "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -693,10 +685,6 @@
       "facing": "down",
       "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
       "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     },
     {
@@ -710,10 +698,6 @@
       "facing": "down",
       "scriptId": "Underwater_SeafloorCavern_EventScript_CheckStolenSub",
       "hideFlag": "FLAG_HIDE_UNDERWATER_SEA_FLOOR_CAVERN_STOLEN_SUBMARINE",
-      "range": {
-        "x": 1,
-        "y": 1
-      },
       "invisible": true
     }
   ],

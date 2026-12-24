@@ -911,14 +911,15 @@
         "y": 6
       },
       "graphicsId": "scientist_1",
-      "facing": "left",
+      "facing": "up",
       "scriptId": "RustboroCity_DevonCorp_2F_EventScript_PokenavScientist",
       "movement": {
         "kind": "look",
         "directions": [
           "up",
           "left"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -930,11 +931,7 @@
       },
       "graphicsId": "scientist_1",
       "facing": "up",
-      "scriptId": "RustboroCity_DevonCorp_2F_EventScript_PokemonDreamsScientist",
-      "range": {
-        "x": 0,
-        "y": 10
-      }
+      "scriptId": "RustboroCity_DevonCorp_2F_EventScript_PokemonDreamsScientist"
     },
     {
       "kind": "npc",
@@ -946,11 +943,7 @@
       },
       "graphicsId": "scientist_1",
       "facing": "up",
-      "scriptId": "RustboroCity_DevonCorp_2F_EventScript_FossilScientist",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "RustboroCity_DevonCorp_2F_EventScript_FossilScientist"
     },
     {
       "kind": "npc",
@@ -961,11 +954,7 @@
       },
       "graphicsId": "scientist_1",
       "facing": "up",
-      "scriptId": "RustboroCity_DevonCorp_2F_EventScript_MatchCallScientist",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "RustboroCity_DevonCorp_2F_EventScript_MatchCallScientist"
     }
   ],
   "music": "mus_rustboro",

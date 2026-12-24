@@ -6494,7 +6494,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "down"
+              "value": "left"
             }
           ]
         },
@@ -6527,7 +6527,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "up"
+              "value": "down"
             }
           ]
         },
@@ -6593,7 +6593,7 @@
             {
               "name": "facing",
               "type": "string",
-              "value": "down"
+              "value": "up"
             }
           ]
         }

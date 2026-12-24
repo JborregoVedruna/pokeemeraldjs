@@ -484,14 +484,15 @@
         "y": 5
       },
       "graphicsId": "girl_2",
-      "facing": "right",
+      "facing": "down",
       "scriptId": "PacifidlogTown_House3_EventScript_Girl",
       "movement": {
         "kind": "look",
         "directions": [
           "down",
           "right"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -503,11 +504,7 @@
       },
       "graphicsId": "man_3",
       "facing": "right",
-      "scriptId": "PacifidlogTown_House3_EventScript_Trader",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "PacifidlogTown_House3_EventScript_Trader"
     }
   ],
   "music": "mus_lilycove",

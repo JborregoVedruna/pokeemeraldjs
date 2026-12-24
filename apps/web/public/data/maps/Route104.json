@@ -1927,212 +1927,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "tall_grass"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -2327,12 +2127,212 @@
     {
       "collision": 0,
       "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
       "collision": 0,
       "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -2527,212 +2527,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -2927,12 +2727,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -3013,186 +2813,6 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
     },
     {
       "collision": 0,
@@ -3215,11 +2835,6 @@
       "behavior": "normal"
     },
     {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
@@ -3258,21 +2873,6 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
     },
     {
       "collision": 0,
@@ -3327,6 +2927,91 @@
     {
       "collision": 0,
       "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
@@ -3340,86 +3025,6 @@
       "behavior": "normal"
     },
     {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
-    },
-    {
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
@@ -3463,41 +3068,6 @@
       "collision": 1,
       "elevation": 0,
       "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
-    },
-    {
-      "collision": 0,
-      "elevation": 1,
-      "behavior": "pond_water"
     },
     {
       "collision": 0,
@@ -3557,12 +3127,442 @@
     {
       "collision": 0,
       "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
       "behavior": "normal"
     },
     {
       "collision": 0,
       "elevation": 3,
       "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "pond_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -3757,12 +3757,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -3957,12 +3957,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -4157,12 +4157,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -4357,12 +4357,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "reflection_under_bridge"
     },
     {
       "collision": 0,
@@ -10832,7 +10832,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -11032,7 +11032,7 @@
     {
       "collision": 0,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -13632,7 +13632,7 @@
     {
       "collision": 1,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -13832,7 +13832,7 @@
     {
       "collision": 0,
       "elevation": 1,
-      "behavior": "normal"
+      "behavior": "mountain_top"
     },
     {
       "collision": 1,
@@ -16334,14 +16334,14 @@
         "y": 63
       },
       "graphicsId": "boy_1",
-      "facing": "down",
+      "facing": "up",
       "scriptId": "Route104_EventScript_Boy1",
       "movement": {
         "kind": "wander",
         "axes": "vertical"
       },
       "range": {
-        "x": 0,
+        "x": 1,
         "y": 1
       }
     },
@@ -16495,11 +16495,7 @@
       },
       "graphicsId": "expert_f",
       "facing": "left",
-      "scriptId": "Route104_EventScript_ExpertF",
-      "range": {
-        "x": 1,
-        "y": 1
-      }
+      "scriptId": "Route104_EventScript_ExpertF"
     },
     {
       "kind": "npc",
@@ -16567,8 +16563,8 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
@@ -16582,7 +16578,7 @@
         "y": 19
       },
       "graphicsId": "woman_5",
-      "facing": "right",
+      "facing": "left",
       "scriptId": "Route104_EventScript_WhiteHerbFlorist",
       "hideFlag": "FLAG_HIDE_ROUTE_104_WHITE_HERB_FLORIST",
       "movement": {
@@ -16591,7 +16587,7 @@
       },
       "range": {
         "x": 1,
-        "y": 0
+        "y": 1
       }
     },
     {
@@ -16645,7 +16641,7 @@
         "y": 44
       },
       "graphicsId": "woman_2",
-      "facing": "right",
+      "facing": "up",
       "scriptId": "Route104_EventScript_Cindy",
       "sightRange": 3,
       "trainerId": "TRAINER_CINDY_1",
@@ -16654,7 +16650,8 @@
         "directions": [
           "up",
           "right"
-        ]
+        ],
+        "short": true
       }
     },
     {
@@ -16675,15 +16672,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -16694,13 +16687,18 @@
         "y": 67
       },
       "graphicsId": "youngster",
-      "facing": "left",
+      "facing": "down",
       "scriptId": "Route104_EventScript_Billy",
       "sightRange": 2,
       "trainerId": "TRAINER_BILLY",
       "movement": {
-        "kind": "wander",
-        "axes": "both"
+        "kind": "patrol",
+        "route": [
+          "down",
+          "right",
+          "up",
+          "left"
+        ]
       },
       "range": {
         "x": 5,
@@ -16725,15 +16723,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -16750,15 +16744,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -16779,15 +16769,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -16803,15 +16789,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {
@@ -16842,15 +16824,11 @@
       "movement": {
         "kind": "look",
         "directions": [
-          "up",
           "down",
+          "up",
           "left",
           "right"
         ]
-      },
-      "range": {
-        "x": 1,
-        "y": 1
       }
     },
     {

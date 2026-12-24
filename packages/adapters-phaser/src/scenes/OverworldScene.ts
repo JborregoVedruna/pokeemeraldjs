@@ -44,6 +44,9 @@ import {
   type BattleCatalog,
   appearanceSpeciesId,
   isSurfable,
+  isTallGrass,
+  type TileBehavior,
+  type InPlacePace,
   monSprites,
   OBJ_EVENT_MON,
   OBJ_EVENT_MON_SHINY,
@@ -52,6 +55,8 @@ import { DEPTH, QUIET_WEATHER, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HE
 import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCharacterTexture, ensureItemTexture, ensureSurfBlobTexture, ensureBikeTexture } from '../graphics/CharacterSprites';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { GrassFx, type FieldEffectSheet } from '../overworld/GrassFx';
+import { GROUND_DEPTH, GroundFx } from '../overworld/GroundFx';
+import type { Tracks } from '../overworld/groundEffects';
 import { DexNavWindow } from '../overworld/DexNavWindow';
 import { isFollowerEmote, playPokeball, playTransform, showFollowerEmote } from '../overworld/FollowerFx';
 import { DialogBox } from '../overworld/DialogBox';
@@ -72,7 +77,7 @@ const BIKE_TEXTURES = { mach_bike: 'pokejs.bike_mach', acro_bike: 'pokejs.bike_a
 /** Hojas de personas y Pokémon de los mapas (assets/characters, extractor characters). */
 const charTexture = (id: string): string => `char:${id}`;
 interface CharacterIndex {
-  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l' }>>;
+  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks }>>;
   readonly shadows?: Readonly<Record<'s' | 'm' | 'l', string>>;
   /** OBJ_EVENT_GFX_* por valor (lo que guardan las VAR_OBJ_GFX_ID_n). */
   readonly gfx: readonly string[];
@@ -127,7 +132,7 @@ interface TiledTileset {
 export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<IScriptPresenterPort, 'playEvolution' | 'playTrade'> {
   private player: Phaser.GameObjects.Sprite | null = null;
   private tilemap: Phaser.Tilemaps.Tilemap | null = null;
-  private layers: { below: Phaser.Tilemaps.TilemapLayer | null; above: Phaser.Tilemaps.TilemapLayer | null } = { below: null, above: null };
+  private layers: Record<'below' | 'above' | 'cover', Phaser.Tilemaps.TilemapLayer | null> = { below: null, above: null, cover: null };
   /** Objetos del mapa por localId (el identificador con el que los citan los scripts). */
   private readonly mapObjects = new Map<number, Actor>();
   private keyboard: KeyboardInput | null = null;
@@ -220,13 +225,15 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }
     this.weather?.update(delta);
     this.updateFollower();
+    this.updateInPlace();
     this.updateShadows();
     this.grass.update(delta);
+    this.ground.update(delta);
     this.updateUnderwaterBob(delta);
     this.sinceTick += delta;
     if (this.sinceTick >= WORLD_TICK_MS) {
       this.sinceTick = 0;
-      if (this.bus && !this.bus.busy && !this.dialog?.isActive && !this.menuBlocking()) void this.bus.dispatch({ type: 'world.tick' });
+      if (this.bus && !this.bus.busy && !this.dialog?.isActive && !this.menuBlocking()) void this.bus.dispatch({ type: 'world.tick', ...(this.keyboard?.isRunning() ? { brake: true } : {}) });
     }
   }
 
@@ -257,6 +264,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.layers = {
       below: tilemap.createLayer('below', tileset, 0, 0)?.setDepth(DEPTH.ground) ?? null,
       above: tilemap.createLayer('above', tileset, 0, 0)?.setDepth(DEPTH.overhead) ?? null,
+      // Lo que tapa los reflejos (solo en los mapas con agua o hielo que reflejan).
+      cover: tilemap.getLayerIndexByName('cover') !== null ? tilemap.createLayer('cover', tileset, 0, 0)?.setDepth(GROUND_DEPTH.cover) ?? null : null,
     };
     this.tilemap = tilemap;
     // Casillas que los scripts ya habían cambiado (puertas abiertas al cargar el mapa…).
@@ -285,7 +294,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const avatar = Object.values((await this.characterIndex()).player[this.gender] ?? {});
     await this.loadCharacters([...avatar, 'surf_blob', ...map.data.events.flatMap((e) => ('graphicsId' in e && e.graphicsId ? [this.resolveGfx(e.graphicsId, state, (e as { gfxValue?: number }).gfxValue)] : []))]);
     await this.fieldEffectSheets();
-    await this.loadOnce(() => this.grass.queue());
+    await this.loadOnce(() => {
+      this.grass.queue();
+      this.ground.queue();
+    });
     for (const event of map.data.events) {
       if (isObjectVisible(event, state)) this.addMapObject(event);
     }
@@ -361,10 +373,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         return this.jumpTo(event.to, event.facing);
       case 'player.surf_mounted':
         this.setSurfing(true);
-        return this.jumpTo(event.to, event.facing);
+        return this.jumpTo(event.to, event.facing, true);
       case 'player.surf_dismounted':
         this.setSurfing(false);
-        return this.jumpTo(event.to, event.facing);
+        return this.jumpTo(event.to, event.facing, true);
       case 'object.pushed': {
         const actor = this.mapObjects.get(event.localId);
         if (!actor) return Promise.resolve();
@@ -398,12 +410,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.borderMap?.destroy();
     this.borderMap = null;
     this.tilemap?.destroy();
-    this.layers = { below: null, above: null };
+    this.layers = { below: null, above: null, cover: null };
     this.tilemap = null;
     for (const o of this.mapObjects.values()) o.destroy();
     this.mapObjects.clear();
     this.dexNav?.clear();
     this.grass.clear();
+    this.ground.clear();
     this.cutTiles.clear();
     void this.clearEmergingGrass();
   }
@@ -438,6 +451,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.follower || event.wild ? this.monSheet(gfx)?.shadow : undefined) ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);
     if (shadow && event.berryTreeId === undefined) actor.setData('shadow', shadow);
     // Los salvajes a la vista tampoco se están quietos.
+    if (event.wild) actor.setData('wild', true);
+    if (event.movement?.kind === 'in_place') actor.setData('inPlace', event.movement.pace);
+    if (event.disguise === 'tree' || event.disguise === 'mountain') void this.putDisguise(actor, `${event.disguise}_disguise`);
     if (event.follower || event.wild) actor.setData('follower', event.follower ?? 'pokemon');
     this.mapObjects.set(event.localId, actor);
     if (event.onSurfBlob && this.textures.exists(charTexture('surf_blob'))) {
@@ -445,7 +461,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       actor.setData('blob', blob);
       actor.once(Phaser.GameObjects.Events.DESTROY, () => blob.destroy());
     }
-    this.grass.enter(actor, event.at, false);
+    this.ground.spawn(actor, event.at);
   }
 
   // ------------------------------------------------------- árboles de bayas
@@ -519,8 +535,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.tweens.killTweensOf(player);
     player.setPosition(x, y).setFrame(characterFrame(facing)).setDepth(this.depthFor(player, y, x));
     player.setData('facing', facing);
-    this.grass.enter(player, tile, false);
     this.playerLook(false);
+    this.ground.spawn(player, tile);
     this.cameras.main.startFollow(player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
   }
 
@@ -650,7 +666,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   private walkActor(actor: Actor, to: TilePositionData, facing: Direction, duration: number, lockAnim = false, quiet = false): Promise<void> {
     const target = toPixel(to);
-    if (!quiet) this.grass.enter(actor, to, true);
+    if (!quiet) this.ground.begin(actor, this.tileOf(actor), to, facing, (actor.getData('facing') as Direction | undefined) ?? facing);
     // MOVEMENT_ACTION_LOCK_ANIM: se desliza con el fotograma que tenía (no se gira ni mueve los pies).
     if (!lockAnim) this.faceActor(actor, facing, this.nextFoot());
     return new Promise((resolve) => {
@@ -665,7 +681,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
           // Pie adelantado durante la primera mitad del paso, de pie en la segunda.
           if (tween.progress > 0.5 && !lockAnim) this.faceActor(actor, facing, 0);
         },
-        onComplete: () => resolve(),
+        onComplete: () => {
+          if (!quiet) this.ground.finish(actor, to);
+          resolve();
+        },
       });
     });
   }
@@ -681,13 +700,20 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     await this.wait(duration / 2);
   }
 
-  private jumpTo(to: TilePositionData, facing: Direction): Promise<void> {
-    return this.player ? this.jumpActor(this.player, to, facing, WALK_STEP_MS * 2) : Promise.resolve();
+  /** `special`: los saltos con los que se sube y se baja del agua no levantan nada al caer (MovementAction_JumpSpecial*). */
+  private jumpTo(to: TilePositionData, facing: Direction, special = false): Promise<void> {
+    return this.player ? this.jumpActor(this.player, to, facing, WALK_STEP_MS * 2, !special) : Promise.resolve();
   }
 
-  private jumpActor(actor: Actor, to: TilePositionData, facing: Direction, duration: number): Promise<void> {
+  private jumpActor(actor: Actor, to: TilePositionData, facing: Direction, duration: number, landing = true): Promise<void> {
     const from = { x: actor.x, y: actor.y };
     const target = toPixel(to);
+    // En los saltos de dos casillas, la segunda empieza a la mitad (JUMP_HALFWAY).
+    const start = this.tileOf(actor);
+    const far = Math.abs(to.x - start.x) + Math.abs(to.y - start.y) > 1;
+    const middle = far ? { x: start.x + Math.sign(to.x - start.x), y: start.y + Math.sign(to.y - start.y) } : to;
+    let halfway = !far;
+    this.ground.begin(actor, start, middle, facing, (actor.getData('facing') as Direction | undefined) ?? facing, true);
     this.faceActor(actor, facing, 0);
     return new Promise((resolve) => {
       this.tweens.addCounter({
@@ -697,11 +723,18 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         onUpdate: (tween) => {
           const t = tween.getValue() ?? 0;
           const hop = Math.sin(Math.PI * t) * 8;
+          actor.setData('hop', hop);
+          if (!halfway && t >= 0.5) {
+            halfway = true;
+            this.ground.begin(actor, middle, to, facing, facing, true);
+          }
           actor.setPosition(from.x + (target.x - from.x) * t, from.y + (target.y - from.y) * t - hop);
           actor.setDepth(this.depthFor(actor, from.y + (target.y - from.y) * t, from.x + (target.x - from.x) * t));
         },
         onComplete: () => {
           actor.setPosition(target.x, target.y);
+          actor.setData('hop', 0);
+          this.ground.finish(actor, to, landing && actor.getData('noLandingFx') !== true);
           resolve();
         },
       });
@@ -1688,14 +1721,76 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private readonly grass = new GrassFx(
     this,
     () => this.cache.json.get('field_effects') as Readonly<Record<string, FieldEffectSheet>> | undefined,
-    (tile) => {
-      const map = this.shownMap;
-      if (!map || tile.x < 0 || tile.y < 0 || tile.x >= map.data.width || tile.y >= map.data.height) return 'normal';
-      // La hierba segada ya no lo es.
-      const cut = this.cutTiles.get(`${tile.x},${tile.y}`);
-      return (cut !== undefined ? map.data.metatiles?.[String(cut)]?.behavior : undefined) ?? map.data.tiles[tile.y * map.data.width + tile.x]?.behavior ?? 'normal';
-    },
+    (tile) => this.shownBehavior(tile),
   );
+  /** Los demás efectos del suelo. */
+  private readonly ground: GroundFx = new GroundFx(
+    this,
+    {
+      sheets: () => this.cache.json.get('field_effects') as Readonly<Record<string, FieldEffectSheet>> | undefined,
+      behaviorAt: (tile) => this.shownBehavior(tile),
+      tracksOf: (actor) => this.tracksOf(actor),
+      reflects: (actor) => actor.getData('wild') !== true,
+      playEffect: (name, at, dy) => void this.playFieldEffect(name, at, 0, { dy }),
+      playSound: (id) => this.audio()?.playSound(id),
+    },
+    this.grass,
+  );
+
+  /** El comportamiento de una casilla tal como se ve ahora (la hierba segada ya no lo es). */
+  private shownBehavior(tile: TilePositionData): TileBehavior {
+    const map = this.shownMap;
+    if (!map || tile.x < 0 || tile.y < 0 || tile.x >= map.data.width || tile.y >= map.data.height) return 'normal';
+    const cut = this.cutTiles.get(`${tile.x},${tile.y}`);
+    return (cut !== undefined ? map.data.metatiles?.[String(cut)]?.behavior : undefined) ?? map.data.tiles[tile.y * map.data.width + tile.x]?.behavior ?? 'normal';
+  }
+
+  /** FLDEFF_TREE_DISGUISE / FLDEFF_MOUNTAIN_DISGUISE: el dibujo que lo tapa, 16 píxeles por encima de sus pies. */
+  private async putDisguise(actor: Actor, name: string): Promise<void> {
+    const info = (await this.fieldEffectSheets())?.[name];
+    const key = `field_effect:${name}`;
+    if (!info) return;
+    if (!this.textures.exists(key)) await this.loadOnce(() => this.load.spritesheet(key, info.sheet, { frameWidth: info.frameWidth, frameHeight: info.frameHeight })).catch(() => undefined);
+    if (!actor.active || !this.textures.exists(key)) return;
+    const cover = this.add.sprite(actor.x, actor.y - 16, key, 0).setDepth(actor.depth + 0.4);
+    actor.setData('disguise', { cover, info });
+    actor.once(Phaser.GameObjects.Events.DESTROY, () => cover.destroy());
+  }
+
+  /** StartRevealDisguise / UpdateRevealDisguise: cae y se ve quién había detrás. */
+  private async dropDisguise(actor: Actor): Promise<void> {
+    const disguise = actor.getData('disguise') as { cover: Phaser.GameObjects.Sprite; info: FieldEffectSheet } | undefined;
+    if (!disguise) return;
+    actor.setData('disguise', undefined);
+    for (let f = 0; f < disguise.info.durations.length; f++) {
+      disguise.cover.setFrame(f);
+      await this.wait((disguise.info.durations[f] ?? 1) * FRAME_MS);
+    }
+    disguise.cover.destroy();
+  }
+
+  /** Quien anda, trota o corre en el sitio (MovementType_WalkInPlace…): un pie en la primera mitad de cada paso; parado durante los guiones. */
+  private updateInPlace(): void {
+    const frozen = this.dialog?.isActive === true || this.menuBlocking() || (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.scripts?.isRunning === true;
+    for (const actor of this.mapObjects.values()) {
+      const pace = actor.getData('inPlace') as InPlacePace | undefined;
+      if (!pace || !(actor instanceof Phaser.GameObjects.Sprite) || actor.getData('prop')) continue;
+      const frames = { slow: 32, normal: 16, fast: 8, faster: 4 }[pace];
+      const phase = Math.floor(this.time.now / ((frames / 2) * FRAME_MS)) % 4;
+      actor.setFrame(characterFrame((actor.getData('facing') as Direction | undefined) ?? 'down', frozen || phase % 2 === 1 ? 0 : phase === 0 ? 1 : 2));
+    }
+  }
+
+  /** Las huellas que deja su gráfico (TRACKS_*). */
+  private tracksOf(actor: Actor): Tracks | undefined {
+    const prop = actor.getData('prop') as string | undefined;
+    if (prop) return this.props?.[prop]?.tracks;
+    if (actor.getData('berryTree') || actor.texture.key === ITEM_TEXTURE) return 'none';
+    const id = /^char:(.+)$/.exec(actor.texture.key)?.[1];
+    if (!id) return actor === this.player && this.bikeMode ? 'bike' : undefined;
+    return this.chars?.sprites[id]?.tracks ?? this.monSheet(id)?.tracks;
+  }
+
   /** Casillas cambiadas desde que se dibujó el mapa: su metatile. */
   private readonly cutTiles = new Map<string, number>();
   /** La sombra de cada objeto del mapa y del jugador. */
@@ -1751,7 +1846,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       if (show && map) {
         const at = { x: Math.floor(actor.x / TILE_SIZE), y: Math.floor((actor.y - 1) / TILE_SIZE) };
         const behavior = map.contains(at as never) ? map.tileAt(at as never).behavior : 'normal';
-        if (behavior === 'tall_grass' || behavior === 'long_grass' || behavior === 'puddle' || behavior === 'deep_sand' || isSurfable(behavior)) show = false;
+        if (isTallGrass(behavior) || behavior === 'long_grass' || behavior === 'puddle' || isSurfable(behavior) || this.ground.hidesShadow(actor as never)) show = false;
         if (actor === this.player && this.surfBlob?.visible) show = false;
       }
       if (!show) continue;
@@ -2400,6 +2495,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     for (const c of changes) {
       this.cutTiles.set(`${c.x},${c.y}`, c.metatile);
       this.layers.below?.putTileAt(c.metatile * 2 + 1, c.x, c.y);
+      this.layers.cover?.removeTileAt(c.x, c.y);
       if (c.above) this.layers.above?.putTileAt(c.metatile * 2 + 2, c.x, c.y);
       else this.layers.above?.removeTileAt(c.x, c.y);
     }
@@ -2471,7 +2567,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * Hoja de un Pokémon en el mapa (`mon:<especie>[:f][:shiny]`, de OBJ_EVENT_MON): su sprite de seguidor, con el
    * mismo formato que las de personajes.
    */
-  private monSheet(id: string): { sheet: string; frameWidth: number; frameHeight: number; shadow?: 's' | 'm' | 'l' } | null {
+  private monSheet(id: string): { sheet: string; frameWidth: number; frameHeight: number; shadow?: 's' | 'm' | 'l'; tracks?: Tracks } | null {
     const m = /^mon:([^:]+)(:f)?(:shiny)?$/.exec(id);
     if (!m) return null;
     const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
@@ -2479,7 +2575,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const sprites = species ? monSprites(species, m[2] ? { gender: 'female' } : {}) : undefined;
     const path = m[3] ? sprites?.overworldShiny : sprites?.overworld;
     const size = sprites?.overworldSize ?? 32;
-    return path ? { sheet: path, frameWidth: size, frameHeight: size, ...(sprites?.overworldShadow ? { shadow: sprites.overworldShadow } : {}) } : null;
+    return path ? { sheet: path, frameWidth: size, frameHeight: size, ...(sprites?.overworldShadow ? { shadow: sprites.overworldShadow } : {}), ...(sprites?.overworldTracks ? { tracks: sprites.overworldTracks } : {}) } : null;
   }
 
   /** Carga las hojas que falten de estos gráficos. */
@@ -2598,6 +2694,14 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     // lock_facing_direction: anda mirando hacia donde miraba.
     const locked = actor.getData('facingLocked') === true;
     switch (step.kind) {
+      case 'keep_walking':
+        actor.setData('inPlace', step.pace);
+        return;
+      case 'reveal':
+        return this.dropDisguise(actor);
+      case 'landing_effect':
+        actor.setData('noLandingFx', !step.on);
+        return;
       case 'lock_facing':
         actor.setData('facingLocked', step.locked);
         return;
