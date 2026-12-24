@@ -405,6 +405,8 @@ export interface GameConfig {
   };
   /** Los movimientos de las MO: no se pueden olvidar al aprender otro (salvo con `moves.forgetHidden`). */
   readonly unforgettableMoves: readonly string[];
+  /** Los topes de nivel y de EV de cada momento de la historia (`caps.*`). */
+  readonly caps?: { readonly level: readonly import('../mechanics/Caps').Milestone[]; readonly evs: readonly import('../mechanics/Caps').Milestone[] };
   /** Los movimientos que enseña algún tutor (gTutorMoves). */
   readonly tutorMoves?: readonly string[];
   /** Movimientos de campo: movimiento que hay que conocer y flag que lo desbloquea (null = siempre). */

@@ -55,9 +55,12 @@ export class AiViability {
     let score = 0;
     if (move.category !== 'status') {
       if (mind.hits(me, foe, move) === 0) return -20;
-      if (mind.has('risky') && mind.isBest(me, foe, move)) score += WEAK;
+      if ((mind.has('risky') || mind.has('prefer_highest_damage_move')) && mind.isBest(me, foe, move)) score += WEAK;
       if (mind.view.isDouble && move.target === 'selected' && mind.view.num(me, 'lockOn') > 0) score += WEAK;
     }
+    if (mind.has('prefer_status_moves') && move.category === 'status') score += 10;
+    // AI_FLAG_WILL_SUICIDE: no le importa caer.
+    if (mind.has('will_suicide') && mind.stage(foe, 'evasion') <= 0 && (isExplosion(move) || move.effect.kind === 'memento' || move.effect.kind === 'final_gambit')) score += DECENT;
     score += this.effectScore(move, foe) + this.secondaryScore(move, foe);
     if (mind.item(me) === 'blunder_policy') score += mind.accuracy(me, foe, move) <= 75 ? GOOD : -3;
     return score;
@@ -561,7 +564,7 @@ export class AiViability {
       case 'poison':
       case 'toxic':
         if (mind.hpPercent(foe) <= 20) return 0;
-        return (mind.hasDamaging(foe) ? 0 : DECENT) + (punishes(me, 'psn') || mind.hasEffect(me, 'stat_change_on_status') || mind.ability(me) === 'merciless' ? DECENT : WEAK);
+        return (mind.hasDamaging(foe) ? 0 : DECENT) + (mind.has('stall') && mind.hasEffect(me, 'protect') ? WEAK : 0) + (punishes(me, 'psn') || mind.hasEffect(me, 'stat_change_on_status') || mind.ability(me) === 'merciless' ? DECENT : WEAK);
       case 'burn': {
         const base = mind.tools.catalog.species.get(mind.mon(foe).speciesId)?.baseStats;
         let score = 0;
@@ -656,13 +659,13 @@ export class AiViability {
     return c.spikesLayers > 0 || c.toxicSpikesLayers > 0 || c.stealthRock || c.stickyWeb === true || c.steelsurge === true;
   }
 
-  private shouldSetHazards(move: Move, foe: BattlerRef): boolean {
+  shouldSetHazards(move: Move, foe: BattlerRef): boolean {
     const { mind } = this;
     if (mind.bench(foe) === 0 || mind.sideHasEffect(foe, 'rapid_spin', 'defog', 'tidy_up')) return false;
     return move.category !== 'status' ? mind.ability(foe) !== 'shield_dust' : !mind.hasEffect(foe, 'magic_coat') && mind.ability(foe) !== 'magic_bounce';
   }
 
-  private shouldScreen(kind: string, foe: BattlerRef): boolean {
+  shouldScreen(kind: string, foe: BattlerRef): boolean {
     const { mind } = this;
     if (mind.any(foe, (m) => m.secondaryEffects.some((e) => e.kind === 'break_screen') || m.effect.kind === 'defog')) return false;
     const c = mind.view.conditions[mind.me.side];
@@ -676,7 +679,7 @@ export class AiViability {
     const { mind } = this;
     if (mind.trapped(foe) || mind.types(foe).includes('ghost') || mind.item(foe) === 'shed_shell') return false;
     const extra = wrap && mind.ability(foe) !== 'magic_guard' ? Math.max(1, Math.floor(mind.mon(foe).stats.hp / 8)) : 0;
-    return mind.secondaryDamage(foe) + extra >= mind.mon(foe).currentHp;
+    return mind.secondaryDamage(foe) + extra >= mind.mon(foe).currentHp || (mind.has('stall') && !mind.canFaint(foe, mind.me));
   }
 
   private shouldAbsorb(move: Move, foe: BattlerRef, percent: number): boolean {

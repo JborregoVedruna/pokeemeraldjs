@@ -1,3 +1,6 @@
+import { feature, featureNumber } from '../../domain/config/Features';
+import { battleProgress } from '../../domain/mechanics/Caps';
+import { pickParty, trainerAt } from '../../domain/trainer/TrainerPool';
 import { enterBattle } from './enterBattle';
 import { ItemId } from '../../domain/items/Item';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
@@ -39,18 +42,20 @@ export class StartTrainerBattleUseCase {
    * `trainer` ya lleva el texto de derrota del script (defeatText). Con `second`, combate doble contra los dos
    * entrenadores que vieron al jugador a la vez (BATTLE_TYPE_TWO_OPPONENTS): cada uno con su equipo.
    */
-  async execute(trainer: Trainer, second: Trainer | null = null, partner: Trainer | null = null): Promise<Result<BattleState>> {
+  async execute(first: Trainer, other: Trainer | null = null, ally: Trainer | null = null): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
+    const [trainer, second, partner] = await this.prepare(first, other, ally);
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
     }
     if (trainer.party.length === 0) return err(domainError('battle.empty_trainer', `${trainer.name} no tiene Pokémon`));
     const moves = await this.data.getAllMoves();
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     const partyOf = async (t: Trainer) => {
       const out = [];
       for (const template of t.party) {
         const species = await this.data.getSpecies(template.speciesId);
-        const mon = this.factory.create({ species, level: template.level, moves, template, originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON();
+        const mon = this.factory.create({ species, level: template.level, moves, template, ability: feature(config, 'trainers.randomAbility'), originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON();
         out.push(t.ball ? { ...mon, caughtBall: ItemId(t.ball) } : mon);
       }
       return out;
@@ -78,7 +83,8 @@ export class StartTrainerBattleUseCase {
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
-      gimmicks: playerGimmicks(player, await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)),
+      gimmicks: playerGimmicks(player, config),
+      progress: battleProgress(config, player, 'trainer'),
       environment: this.session.battleEnvironment(trainer.trainerClass),
       // BattleScript_FaintedMonTryChoose: en los combates del Frente (BATTLE_TYPE_FRONTIER) no se pregunta si cambiar.
       shiftStyle: this.session.battleStyle === 'shift' && !this.session.pendingTrainerBattle?.frontier,
@@ -103,6 +109,19 @@ export class StartTrainerBattleUseCase {
     return ok(state);
   }
 
+  /** Los equipos para esta dificultad (GetTrainerDifficultyLevel) y, de los que tienen un grupo, los que salen (DoTrainerPartyPool). */
+  private async prepare(first: Trainer, second: Trainer | null, partner: Trainer | null): Promise<[Trainer, Trainer | null, Trainer | null]> {
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const player = this.session.requirePlayer();
+    const ready = async (t: Trainer): Promise<Trainer> => {
+      const own = trainerAt(t, featureNumber(config, 'difficulty.variable', player), feature(config, 'difficulty.variable') !== null);
+      if (!own.pool && !own.aiFlags.includes('randomize_party_indices')) return own;
+      const [species, items] = await Promise.all([this.data.getAllSpecies(), this.data.getAllItems()]);
+      return { ...own, party: pickParty(own, { config, playerId: player.data.trainerId, species, items, double: second !== null || own.doubleBattle, random: this.random }) };
+    };
+    return [await ready(first), second && (await ready(second)), partner && (await ready(partner))];
+  }
+
   /** La transición de entrada (GetTrainerBattleTransition; en las instalaciones, GetSpecialBattleTransition). */
   private async enter(trainer: Trainer, second: Trainer | null, partner: Trainer | null, double: boolean): Promise<void> {
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
@@ -124,6 +143,7 @@ export class StartTrainerBattleUseCase {
     partyA: readonly PokemonData[], partyB: readonly PokemonData[], partnerParty: readonly PokemonData[],
   ): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     const own = player.data.party;
     const chosen = this.session.halfParty?.map((i) => own[i]).filter((p): p is PokemonData => !!p)
       ?? own.filter((p) => !p.isEgg && p.currentHp > 0).slice(0, 3);
@@ -143,7 +163,8 @@ export class StartTrainerBattleUseCase {
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
-      gimmicks: playerGimmicks(player, await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)),
+      gimmicks: playerGimmicks(player, config),
+      progress: battleProgress(config, player, 'trainer'),
       environment: this.session.battleEnvironment(trainer.trainerClass),
     });
     const state = transition.state;

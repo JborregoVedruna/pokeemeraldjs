@@ -1637,6 +1637,84 @@
     "waterfall",
     "dive"
   ],
+  "caps": {
+    "level": [
+      {
+        "flag": "FLAG_BADGE01_GET",
+        "value": 15
+      },
+      {
+        "flag": "FLAG_BADGE02_GET",
+        "value": 19
+      },
+      {
+        "flag": "FLAG_BADGE03_GET",
+        "value": 24
+      },
+      {
+        "flag": "FLAG_BADGE04_GET",
+        "value": 29
+      },
+      {
+        "flag": "FLAG_BADGE05_GET",
+        "value": 31
+      },
+      {
+        "flag": "FLAG_BADGE06_GET",
+        "value": 33
+      },
+      {
+        "flag": "FLAG_BADGE07_GET",
+        "value": 42
+      },
+      {
+        "flag": "FLAG_BADGE08_GET",
+        "value": 46
+      },
+      {
+        "flag": "FLAG_IS_CHAMPION",
+        "value": 58
+      }
+    ],
+    "evs": [
+      {
+        "flag": "FLAG_BADGE01_GET",
+        "value": 30
+      },
+      {
+        "flag": "FLAG_BADGE02_GET",
+        "value": 90
+      },
+      {
+        "flag": "FLAG_BADGE03_GET",
+        "value": 150
+      },
+      {
+        "flag": "FLAG_BADGE04_GET",
+        "value": 210
+      },
+      {
+        "flag": "FLAG_BADGE05_GET",
+        "value": 270
+      },
+      {
+        "flag": "FLAG_BADGE06_GET",
+        "value": 330
+      },
+      {
+        "flag": "FLAG_BADGE07_GET",
+        "value": 390
+      },
+      {
+        "flag": "FLAG_BADGE08_GET",
+        "value": 450
+      },
+      {
+        "flag": "FLAG_IS_CHAMPION",
+        "value": 510
+      }
+    ]
+  },
   "tutorMoves": [
     "body_slam",
     "counter",

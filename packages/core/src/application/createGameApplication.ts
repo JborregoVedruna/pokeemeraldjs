@@ -415,6 +415,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       }
       return scripts.useBike(item.effect.bike);
     }
+    if (item?.effect.kind === 'exp_share') return scripts.toggleExpShare(session.openMenu === null);
     if (item?.effect.kind === 'vs_seeker') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
       if (session.openMenu) {

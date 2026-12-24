@@ -81,6 +81,8 @@ export type ItemEffect =
   | { readonly kind: 'form_menu' }
   /** Une dos Pokémon o los separa (ItemUseOutOfBattle_Fusion). */
   | { readonly kind: 'fusion' }
+  /** Enciende y apaga la experiencia para todo el equipo (`expShare.keyItem`). */
+  | { readonly kind: 'exp_share' }
   | { readonly kind: 'none' };
 
 export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';
@@ -91,11 +93,13 @@ export const itemWith = (item: Item, features: FeatureConfig | undefined): Item 
   const variant = item.descriptionWith?.find((v) => feature(from, v.feature) === true);
   const machine = item.effect.kind === 'teach_move' && !item.reusable && feature(from, 'machines.reusable');
   const evolves = item.heldEvolution && feature(from, 'items.heldEvolution');
-  if (!variant && !machine && !evolves) return item;
+  const share = item.holdEffect === 'exp_share' && feature(from, 'expShare.keyItem');
+  if (!variant && !machine && !evolves && !share) return item;
   return {
     ...item,
     ...(variant ? { description: variant.description } : {}),
     ...(machine ? { reusable: true, important: true } : {}),
+    ...(share ? { pocket: 'key_items' as const, price: 0, reusable: true, important: true, usage: 'field' as const, effect: { kind: 'exp_share' as const } } : {}),
     ...(evolves ? { effect: { kind: 'evolution' as const }, usage: 'field' as const } : {}),
   };
 };

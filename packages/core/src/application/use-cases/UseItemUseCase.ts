@@ -1,3 +1,5 @@
+import { feature } from '../../domain/config/Features';
+import { evCap } from '../../domain/mechanics/Caps';
 import { forgetRules } from '../pokemon/MoveLearnFlow';
 import { otherAbility } from '../../domain/pokemon/AbilityItems';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -145,8 +147,10 @@ export class UseItemUseCase {
         if (!target) break;
         const evs = target.data.evs;
         const total = Object.values(evs).reduce((a, b) => a + b, 0);
-        if (evs[effect.stat] >= effect.limit || total >= 510) break;
-        const gain = Math.min(effect.amount, effect.limit - evs[effect.stat], 510 - total);
+        const rules = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+        const most = feature(rules, 'caps.evItems') ? evCap(rules, player) : 510;
+        if (evs[effect.stat] >= effect.limit || total >= most) break;
+        const gain = Math.min(effect.amount, effect.limit - evs[effect.stat], most - total);
         const species = await this.data.getSpecies(target.data.speciesId);
         const nextEvs = { ...evs, [effect.stat]: evs[effect.stat] + gain };
         const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, statNature(target.data), species.id === 'shedinja');

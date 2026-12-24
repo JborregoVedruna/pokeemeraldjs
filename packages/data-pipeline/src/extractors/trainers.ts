@@ -1,7 +1,7 @@
 import { readApprentice } from '../lib/apprentice';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { HealLocation, MoveId, Nature, SpeciesId, Trainer, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
+import type { HealLocation, MoveId, Nature, PoolTag, SpeciesId, Trainer, TrainerPool, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 import { readFrontierRosters } from '../lib/frontier';
 import { objectEventGfxIds } from '../lib/objectEvents';
@@ -21,6 +21,20 @@ const AI_FLAGS: Readonly<Record<string, readonly TrainerAiFlag[]>> = {
   'force setup first turn': ['force_setup_first_turn'],
   risky: ['risky'],
   'smart switching': ['smart_switching'],
+  'try to 2hko': ['try_to_2hko'],
+  'prefer baton pass': ['prefer_baton_pass'],
+  'hp aware': ['hp_aware'],
+  'powerful status': ['powerful_status'],
+  'negate unaware': ['negate_unaware'],
+  'will suicide': ['will_suicide'],
+  'prefer status moves': ['prefer_status_moves'],
+  stall: ['stall'],
+  'ace pokemon': ['ace_pokemon'],
+  'double ace pokemon': ['double_ace_pokemon'],
+  'sequence switching': ['sequence_switching'],
+  conservative: ['conservative'],
+  'prefer highest damage move': ['prefer_highest_damage_move'],
+  'randomize party indices': ['randomize_party_indices'],
 };
 
 /** Música de combate según la clase (GetBattleBGM en pokemon.c). */
@@ -132,8 +146,29 @@ export const trainersExtractor: Extractor = {
       const trainerClass = constant('TRAINER_CLASS_', field('Class') ?? 'Pkmn Trainer 1');
       const pic = constant('TRAINER_PIC_', field('Pic') ?? '');
       const music = field('Music');
-      const party = block.mons.map((lines) => parseMon(lines, ctx, warnings, id));
-      for (const mon of party) ctx.state.requiredSpecies.add(constant('SPECIES_', mon.speciesId));
+      const partyOf = (b: PartyBlock): TrainerPokemonTemplate[] => {
+        const list = b.mons.map((lines) => parseMon(lines, ctx, warnings, id));
+        for (const mon of list) ctx.state.requiredSpecies.add(constant('SPECIES_', mon.speciesId));
+        return list;
+      };
+      const itemsOf = (b: PartyBlock): never[] => (b.fields.get('items') ?? '').split('/').map((x) => x.trim()).filter(Boolean).map((x) => constant('', x).toLowerCase() as never);
+      const aiOf = (b: PartyBlock): TrainerAiFlag[] => [...new Set((b.fields.get('ai') ?? '').split('/').flatMap((a) => AI_FLAGS[a.trim().toLowerCase()] ?? []))];
+      const poolOf = (b: PartyBlock): { pool?: TrainerPool } => {
+        const size = Number(b.fields.get('party size') ?? 0);
+        const name = (key: string): string => (b.fields.get(key) ?? '').trim().toLowerCase().replace(/\s+/g, '_');
+        if (!size) return {};
+        return {
+          pool: {
+            size,
+            ...(name('pool rules') ? { rules: name('pool rules') as NonNullable<TrainerPool['rules']> } : {}),
+            ...(name('pool pick functions') === 'lowest' ? { pick: 'lowest' as const } : {}),
+            ...(name('pool prune') === 'random_tag' ? { prune: 'random_tag' as const } : {}),
+          },
+        };
+      };
+      const isDouble = (b: PartyBlock): boolean => (b.fields.get('double battle') ?? 'no').toLowerCase() === 'yes' || /^doubles?$/i.test(b.fields.get('battle type') ?? '');
+      const party = partyOf(block);
+      const others = Object.fromEntries((block.others ?? []).map((b) => [(b.fields.get('difficulty') ?? 'normal').toLowerCase(), { party: partyOf(b), items: itemsOf(b), aiFlags: aiOf(b), doubleBattle: isDouble(b), ...poolOf(b) }]));
 
       let sprite = '';
       const png = picOf.get(pic);
@@ -161,9 +196,11 @@ export const trainersExtractor: Extractor = {
         name: field('Name') ?? '',
         gender: (field('Gender') ?? 'male').toLowerCase() === 'female' ? 'female' : 'male',
         party,
-        items: (field('Items') ?? '').split('/').map((x) => x.trim()).filter(Boolean).map((x) => constant('', x).toLowerCase() as never),
-        aiFlags: [...new Set((field('AI') ?? '').split('/').flatMap((a) => AI_FLAGS[a.trim().toLowerCase()] ?? []))],
-        doubleBattle: (field('Double Battle') ?? 'No').toLowerCase() === 'yes',
+        items: itemsOf(block),
+        aiFlags: aiOf(block),
+        doubleBattle: isDouble(block),
+        ...poolOf(block),
+        ...(Object.keys(others).length > 0 ? { difficulties: others } : {}),
         baseReward: classes.get(trainerClass)?.money ?? 5,
         ...((classes.get(trainerClass)?.ball ?? 'poke') !== 'poke' ? { ball: `${classes.get(trainerClass)?.ball}_ball` } : {}),
         sprite,
@@ -464,6 +501,8 @@ const frontierData = (
 // ------------------------------------------------------------ trainers.party
 
 interface PartyBlock {
+  /** Los demás bloques con su nombre (otras dificultades). */
+  others?: PartyBlock[];
   readonly fields: Map<string, string>;
   readonly mons: string[][];
 }
@@ -479,7 +518,10 @@ const parseParty = (text: string): Map<string, PartyBlock> => {
     const header = /^===\s*((?:TRAINER|PARTNER)_\w+)\s*===$/.exec(line);
     if (header?.[1]) {
       current = { fields: new Map(), mons: [] };
-      out.set(header[1], current);
+      // El mismo entrenador, con otra dificultad: aparte.
+      const first = out.get(header[1]);
+      if (first) first.others = [...(first.others ?? []), current];
+      else out.set(header[1], current);
       inHeader = true;
       mon = null;
       continue;
@@ -526,7 +568,7 @@ const parseMon = (lines: readonly string[], ctx: ExtractContext, warnings: strin
   const template: {
     speciesId: SpeciesId; level: number; nickname?: string; heldItemId?: never; nature?: Nature;
     ivs?: Record<string, number>; evs?: Record<string, number>; moves?: MoveId[]; abilityId?: string;
-    dynamaxLevel?: number; gigantamaxFactor?: boolean; teraType?: string;
+    dynamaxLevel?: number; gigantamaxFactor?: boolean; teraType?: string; tags?: PoolTag[];
   } = { speciesId: constant('', speciesName).toLowerCase() as SpeciesId, level: 5 };
   if (nick?.[1]) template.nickname = nick[1].trim();
   if (itemPart) template.heldItemId = constant('', itemPart).toLowerCase() as never;
@@ -548,6 +590,7 @@ const parseMon = (lines: readonly string[], ctx: ExtractContext, warnings: strin
     else if (/nature$/i.test(line)) template.nature = line.replace(/\s*nature$/i, '').trim().toLowerCase() as Nature;
     else if (key === 'tera type') template.teraType = value.toLowerCase();
     else if (key === 'dynamax level') template.dynamaxLevel = Number(value) || 0;
+    else if (key === 'tags') template.tags = value.split('/').map((t) => t.trim().toLowerCase().replace(/\s+/g, '_') as PoolTag);
     else if (key === 'gigantamax') template.gigantamaxFactor = /^yes$/i.test(value);
     else if (key && !['shiny', 'ball', 'happiness'].includes(key)) {
       warnings.push(`${trainer}: campo desconocido "${line}"`);

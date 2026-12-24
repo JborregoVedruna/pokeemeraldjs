@@ -58,6 +58,8 @@ export interface BattleSetup {
     /** A quién ataca cada especie si va a su lado. */
     readonly naturalEnemies?: Readonly<Record<string, string>>;
   };
+  /** Topes, Repartir Experiencia de todo el equipo, sin mochila… (`battleProgress`), a `BattleState.field`. */
+  readonly progress?: Readonly<Record<string, number | string>>;
   /** ESTILO DE COMBATE CAMBIO: preguntar si cambiar cuando el rival entrenador va a sacar a otro (individuales). */
   readonly shiftStyle?: boolean;
   /** Id de entrenador del jugador (los Pokémon de otro entrenador ganan ×1,5 de experiencia). */

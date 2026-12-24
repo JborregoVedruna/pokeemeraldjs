@@ -308,7 +308,8 @@ export class ExecuteBattleTurnUseCase {
       out.push(message('money_won', { player: player.data.name, amount: reward, trainer: trainer.name }));
       return out;
     }
-    if (state.outcome?.kind === 'lose') {
+    // B_FLAG_NO_WHITEOUT: ni textos ni dinero perdido; la historia sigue.
+    if (state.outcome?.kind === 'lose' && !Number(state.field?.['noWhiteout'] ?? 0)) {
       // Cmd_getmoneyreward (B_WHITEOUT_MONEY, 4.ª generación en adelante): según las medallas y el nivel más alto.
       const level = Math.max(1, ...player.data.party.filter((p) => !p.isEgg).map((p) => p.level));
       const badges = this.badgeFlags.filter((f) => player.hasFlag(f)).length;
@@ -366,7 +367,7 @@ export class ExecuteBattleTurnUseCase {
     // Derrota: (simplificado) el equipo se recupera por completo, como al volver a casa.
     let party = infected.map((p) => {
       const mon = PokemonInstance.create(p);
-      return outcome?.kind === 'lose'
+      return outcome?.kind === 'lose' && !Number(state.field?.['noWhiteout'] ?? 0)
         ? mon.with({ currentHp: p.stats.hp, status: { kind: 'none' }, moves: p.moves.map((m) => ({ ...m })) })
         : mon;
     });

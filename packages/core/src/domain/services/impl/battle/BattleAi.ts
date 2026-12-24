@@ -2,13 +2,17 @@ import type { BattleAction, BattlerRef } from '../../../battle/BattleTypes';
 import type { Move } from '../../../pokemon/Move';
 import type { PokemonData, PokemonUid } from '../../../pokemon/PokemonInstance';
 import type { PokemonType } from '../../../pokemon/PokemonType';
-import type { TrainerAiFlag } from '../../../trainer/Trainer';
+import { feature } from '../../../config/Features';
+import { AI_FLAG_BITS, type TrainerAiFlag } from '../../../trainer/Trainer';
 import { NEUTRAL_STAGES } from '../../../pokemon/Stats';
 import { AiMind, type AiTools } from './AiMind';
 import { AiScoring, SCORE_DEFAULT } from './AiScoring';
 import { STRUGGLE, STRUGGLE_SLOT } from './BattleCatalog';
 import { BattleDraft, refKey } from './BattleDraft';
 import { forcedMoveSlot } from './BattleRestrictions';
+
+/** AI_BAD_SCORE_THRESHOLD */
+const BAD_SCORE = 90;
 
 type Fight = Extract<BattleAction, { kind: 'fight' }>;
 type Switch = Extract<BattleAction, { kind: 'switch' }>;
@@ -33,10 +37,10 @@ export class BattleAi {
 
     const mind = this.mind(draft, actor);
     if (mind.foes.length === 0) return first;
-    const choice = this.chooseMove(mind, fights);
+    const { action: choice, top } = this.chooseMove(mind, fights);
     // Un movimiento bloqueado (Otra Vez, recarga, carga…) no deja ni cambiar ni usar objetos.
     const forced = forcedMoveSlot(draft.toState(), actor) !== null;
-    const action = forced ? choice : (this.switchChoice(mind, legal, choice, this.partnerSwitch(draft, actor)) ?? this.itemChoice(draft, mind, choice) ?? choice);
+    const action = forced ? choice : (this.switchChoice(mind, legal, choice, top, this.partnerSwitch(draft, actor)) ?? this.itemChoice(draft, mind, choice) ?? choice);
     this.decisions(draft).set(refKey(actor), action);
     return action;
   }
@@ -60,7 +64,12 @@ export class BattleAi {
   private wildFlags(draft: BattleDraft): TrainerAiFlag[] {
     const levels = draft.activeRefs('opponent').flatMap((r) => draft.pokemon(r)?.level ?? []);
     const average = levels.reduce((a, b) => a + b, 0) / Math.max(1, levels.length);
-    return ['check_bad_move', ...(average >= 20 ? ['check_viability' as const] : [])];
+    const extra = draft.fieldNum('wildAiFlags');
+    return [
+      'check_bad_move', ...(average >= 20 ? ['check_viability' as const] : []), ...(average >= 60 ? ['try_to_2hko' as const] : []), ...(average >= 80 ? ['hp_aware' as const] : []),
+      // Las que añade el juego (`wild.extraAiFlags`), por su bit.
+      ...AI_FLAG_BITS.flatMap((flag, bit) => (flag && extra & (1 << bit) ? [flag] : [])),
+    ];
   }
 
   private decisions(draft: BattleDraft): Map<string, BattleAction> {
@@ -83,8 +92,8 @@ export class BattleAi {
   }
 
   /** ChooseMoveOrAction_Singles / _Doubles: el mejor de cada objetivo y, de esos, el objetivo donde más vale. */
-  private chooseMove(mind: AiMind, fights: readonly Fight[]): Fight {
-    if (fights.length === 1 && !mind.view.isDouble) return fights[0]!;
+  private chooseMove(mind: AiMind, fights: readonly Fight[]): { action: Fight; /** La puntuación más alta. */ top: number } {
+    if (fights.length === 1 && !mind.view.isDouble) return { action: fights[0]!, top: SCORE_DEFAULT };
     const scoring = new AiScoring(mind);
     const moves = fights.map((f) => this.moveOf(mind.view, f));
     const pick = <T>(list: readonly T[]): T => list[list.length > 1 ? this.tools.random.nextInt(list.length) : 0]!;
@@ -101,7 +110,7 @@ export class BattleAi {
       if (Math.max(...scores) >= SCORE_DEFAULT) consider(scores, mind.ally);
     }
     const best = Math.max(...candidates.map((c) => c.score));
-    return pick(candidates.filter((c) => c.score === best)).action;
+    return { action: pick(candidates.filter((c) => c.score === best)).action, top: best };
   }
 
   /** ¿Lo debilitaría ya ese movimiento? (para no gastar un movimiento Z). */
@@ -113,10 +122,12 @@ export class BattleAi {
   // ------------------------------------------------------------ cambios (battle_ai_switch.c)
 
   /** ShouldSwitch: por qué se retiraría un entrenador, en el orden del original. */
-  private switchChoice(mind: AiMind, legal: readonly BattleAction[], choice: Fight, taken: number | null): BattleAction | null {
+  private switchChoice(mind: AiMind, legal: readonly BattleAction[], choice: Fight, top: number, taken: number | null): BattleAction | null {
     const draft = mind.view;
     const { me } = mind;
-    const switches = legal.filter((a): a is Switch => a.kind === 'switch' && a.partyIndex !== taken);
+    // AI_FLAG_SEQUENCE_SWITCHING: solo salen al caer el anterior, por orden.
+    if (mind.has('sequence_switching')) return null;
+    const switches = legal.filter((a): a is Switch => a.kind === 'switch' && a.partyIndex !== taken && !this.isAce(mind, a.partyIndex));
     if (switches.length === 0) return null;
     const foe = mind.foes[0]!;
     const to = (index: number | null): BattleAction | null => switches.find((a) => a.partyIndex === index) ?? null;
@@ -137,7 +148,7 @@ export class BattleAi {
     if (ability === 'truant' && draft.num(me, 'truant') > 0 && mon.currentHp >= mon.stats.hp / 2 && suited !== null && mind.any(foe, (m) => ['protect', 'semi_invulnerable'].includes(m.effect.kind) || mind.damage(foe, me, m) > 0)) return to(suited);
     // Ninguno de sus movimientos le hace nada a nadie.
     if (mind.moves(me).every((m) => mind.foes.every((f) => !this.affects(mind, m, f)))) {
-      const answer = suited ?? this.partyWith(mind, switches, foe, 1);
+      const answer = suited ?? (feature(this.tools.catalog, 'ai.badMovesNeedSwitchin') ? null : this.partyWith(mind, switches, foe, 1));
       if (answer !== null) return to(answer);
     }
     // Canto Mortal a punto de acabar con él.
@@ -153,6 +164,8 @@ export class BattleAi {
     // Encadenado por su objeto de elección a uno que no sirve.
     const last = mind.incoming(me);
     if (last && /^choice_/.test(mind.item(me) ?? '') && (last.category === 'status' || mind.foes.every((f) => !this.affects(mind, last, f)))) return relief();
+    // ShouldSwitchIfAllScoresBad: nada de lo que puede hacer merece la pena.
+    if (mind.has('smart_switching') && top <= BAD_SCORE && (suited !== null || !feature(this.tools.catalog, 'ai.badScoresNeedSwitchin'))) return relief();
     return mind.has('smart_switching') ? this.smartSwitch(mind, foe, winning, raised, suited === null ? null : to(suited)) : null;
   }
 
@@ -174,6 +187,12 @@ export class BattleAi {
     if (encored && (encored.category === 'status' || (mind.estimate(me, foe, encored).effectiveness < 2 && mind.chance(50)))) return answer;
     const stage = mind.stage(me, mon.stats.attack > mon.stats.spAttack ? 'attack' : 'spAttack');
     if (stage < -2 || (stage === -2 && mind.chance(50))) return answer;
+    // ShouldSwitchIfLoses1v1 (`ai.switchLosing`): uno contra uno, caería antes él.
+    if (!draft.isDouble) {
+      const mine = mind.leastHits(me, foe, undefined, true);
+      const theirs = mind.leastHits(foe, me, undefined, true);
+      if (!(mind.faster(me, foe) ? mine <= theirs : mine < theirs) && mind.chance(feature(this.tools.catalog, 'ai.switchLosing'))) return answer;
+    }
     return null;
   }
 
@@ -186,7 +205,14 @@ export class BattleAi {
   /** CanMoveAffectTarget: ni inmune por tipo ni bloqueado por su habilidad (los de estado sobre sí mismo, siempre). */
   private affects(mind: AiMind, move: Move, foe: BattlerRef): boolean {
     if (move.category !== 'status') return mind.estimate(mind.me, foe, move).effectiveness > 0 && !(mind.ability(foe) === 'wonder_guard' && mind.estimate(mind.me, foe, move).effectiveness < 2);
-    return true;
+    if (feature(this.tools.catalog, 'ai.badMovesIgnoreStatus') || !['selected', 'all_opponents', 'random'].includes(move.target)) return true;
+    return this.tools.catalog.typeChart.effectiveness(move.type, mind.types(foe)) > 0;
+  }
+
+  /** IsAceMon: el as (o los dos) espera a ser el último. */
+  private isAce(mind: AiMind, index: number): boolean {
+    const count = mind.view.parties[mind.me.side].length;
+    return (mind.has('ace_pokemon') && index === count - 1) || (mind.has('double_ace_pokemon') && index >= count - 2);
   }
 
   /** FindMonWithMoveOfEffectiveness: uno del equipo con un movimiento así de eficaz. */
@@ -258,7 +284,9 @@ export class BattleAi {
     const indexes = party.flatMap((p, i) => (p.currentHp > 0 && !p.isEgg && !draft.active[ref.side].some((b) => b?.pokemonUid === p.uid) && (!owners || owners[i] === ref.slot) ? [i] : []));
     if (indexes.length === 0) return null;
     // Arena Batalla: siempre el siguiente.
-    const index = draft.rules?.arena ? indexes[0]! : this.mostSuitable(this.mind(draft, ref), indexes, false);
+    const mind = this.mind(draft, ref);
+    const others = indexes.filter((i) => !this.isAce(mind, i));
+    const index = draft.rules?.arena || mind.has('sequence_switching') ? indexes[0]! : this.mostSuitable(mind, others.length > 0 ? others : indexes, false);
     return party[index ?? indexes[0]!]?.uid ?? null;
   }
 

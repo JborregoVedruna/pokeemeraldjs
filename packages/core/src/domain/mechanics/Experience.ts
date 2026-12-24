@@ -41,6 +41,12 @@ export interface ExpGainInput {
   readonly receiverLevel: number;
   /** Multiplicadores adicionales (huevo suerte, intercambiado...): ×1.5 cada uno. */
   readonly boosts?: number;
+  /** Los ×4915/4096 (sin evolucionar pasado su nivel, mucho afecto). */
+  readonly smallBoosts?: number;
+  /** No ha luchado: la mitad (Repartir Experiencia). */
+  readonly shared?: boolean;
+  /** El tope de nivel, antes de los multiplicadores. */
+  readonly cap?: (exp: number) => number;
 }
 
 /**
@@ -48,19 +54,29 @@ export interface ExpGainInput {
  *   base  = ⌊rendimiento · Nrival / 5⌋
  *   final = ⌊base · ((2·Nrival + 10) / (Nrival + Npropio + 10))^2.5⌋ + 1
  */
-export const experienceGain = ({ baseExpYield, defeatedLevel, receiverLevel, boosts = 0 }: ExpGainInput): number => {
+export const experienceGain = ({ baseExpYield, defeatedLevel, receiverLevel, boosts = 0, smallBoosts = 0, shared = false, cap }: ExpGainInput): number => {
   let value = Math.floor((baseExpYield * defeatedLevel) / 5);
+  if (shared) value = Math.max(1, Math.floor(value / 2));
+  if (cap) value = cap(value);
   for (let i = 0; i < boosts; i++) value = Math.floor((value * 150) / 100);
+  for (let i = 0; i < smallBoosts; i++) value = Math.floor((value * 4915) / 4096);
   const scale = ((2 * defeatedLevel + 10) / (defeatedLevel + receiverLevel + 10)) ** 2.5;
   return Math.floor(value * scale) + 1;
 };
 
-/** Suma los EV de rendimiento respetando los topes (252 por stat, 510 en total). */
-export const addEffortValues = (current: EffortValues, gain: EffortValues): EffortValues => {
+/** MonGainEVs: lo que suma de verdad, con los Recios (en su característica), el Pokérus (el doble) y el Brazal Firme (el doble). */
+export const effortGain = (yielded: EffortValues, item: { readonly holdEffect?: string; readonly holdStat?: keyof EffortValues; readonly holdParam?: number } | undefined, pokerus: boolean): EffortValues =>
+  Object.fromEntries(STAT_NAMES.map((stat) => {
+    const bonus = item?.holdEffect === 'power_item' && item.holdStat === stat ? item.holdParam ?? 0 : 0;
+    return [stat, (yielded[stat] + bonus) * (pokerus ? 2 : 1) * (item?.holdEffect === 'macho_brace' ? 2 : 1)];
+  })) as unknown as EffortValues;
+
+/** Suma los EV de rendimiento respetando los topes (252 por stat y, en total, 510 o el tope del juego). */
+export const addEffortValues = (current: EffortValues, gain: EffortValues, max: number = MAX_EV_TOTAL): EffortValues => {
   let total = STAT_NAMES.reduce((acc, s) => acc + current[s], 0);
   const next = { ...current } as Record<keyof EffortValues, number>;
   for (const stat of STAT_NAMES) {
-    const room = Math.min(MAX_EV_PER_STAT - next[stat], MAX_EV_TOTAL - total);
+    const room = Math.min(MAX_EV_PER_STAT - next[stat], max - total);
     const add = Math.max(0, Math.min(gain[stat], room));
     next[stat] += add;
     total += add;

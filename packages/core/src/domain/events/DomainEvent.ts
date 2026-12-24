@@ -100,7 +100,7 @@ export type BattleEvent =
   | { readonly type: 'battle.substitute'; readonly battleId: BattleId; readonly at: BattlerRef; readonly active: boolean }
   | { readonly type: 'battle.ability_activated'; readonly battleId: BattleId; readonly at: BattlerRef; readonly abilityId: string }
   | { readonly type: 'battle.pokemon_fainted'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemonUid: PokemonUid }
-  | { readonly type: 'battle.exp_gained'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly amount: number; readonly expBefore: number; readonly expAfter: number }
+  | { readonly type: 'battle.exp_gained'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly amount: number; readonly expBefore: number; readonly expAfter: number; /** `team`: "el resto del equipo…", una sola vez; `none`: sin mensaje. */ readonly message?: 'team' | 'none' }
   | { readonly type: 'battle.level_up'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly newLevel: number }
   | { readonly type: 'battle.move_learn_prompt'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly moveId: MoveId }
   | { readonly type: 'battle.pokeblock_thrown'; readonly battleId: BattleId; readonly color: number }

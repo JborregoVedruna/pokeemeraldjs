@@ -1281,3 +1281,8 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   línea CANCELAR), la ventana STATUS en todas las páginas, el número de cintas, el Pokérus en la ficha y en el equipo (y que los huevos no lo
   cojan solos), el icono de tipo de los huevos, seguir en el Recordador tras aprender uno desde la ficha, el tipo de Teraexplosión y Garrote
   Liana en el menú de combate, la eficacia con los tipos de ahora, las MO no se pueden dar y cinco huellas que salían en el estilo antiguo.
+- **Tanda 9 (experiencia y dificultad)**: topes de nivel y de EV, Repartir Experiencia para todo el equipo, dificultad por variable, equipos sacados de un
+  grupo, habilidad al azar, sin mochila, sin desmayo y las formas de ser de la IA que no usa nadie (y las de los salvajes listos de nivel 60
+  y 80). Sin opción, porque faltaba o estaba mal: los Recios y el Brazal Firme no daban más EV, al nivel 100 no se ganaban, los Pokémon de
+  entrenador sin habilidad puesta llevan siempre la primera, la mitad de Repartir Experiencia se hace antes de los multiplicadores, el Amuleto
+  Experiencia, que la IA se retire si nada de lo que tiene merece la pena y que sepa que un movimiento de estado no afecta a ese tipo.

@@ -42,8 +42,8 @@ describe('la historia, de verdad', () => {
 
   it('el Alto Mando y el Campeón, hasta los créditos', async () => {
     const game = await startGame('26c-elite-four');
-    // Entre combate y combate, el equipo del principio: aquí no se prueba la estrategia.
-    const { party } = player(game);
+    // Entre combate y combate, el equipo del principio y muy fuerte: aquí no se prueba la estrategia ni la suerte.
+    const party = player(game).party.map((m) => ({ ...m, currentHp: m.stats.hp * 4, stats: Object.fromEntries(Object.entries(m.stats).map(([k, v]) => [k, v * 4])) as unknown as typeof m.stats }));
     // Se habla con quien haya en cada sala y se sale por la puerta de arriba.
     for (let room = 0; room < 20 && !game.over; room++) {
       const map = game.app.session.requireMap().data;

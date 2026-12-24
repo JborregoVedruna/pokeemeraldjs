@@ -28,7 +28,7 @@ type AnySpec = SwitchSpec | NumberSpec | FlagSpec | VarSpec | ChoiceSpec<string>
 export const onOff = (value = false): SwitchSpec => ({ kind: 'switch', default: value });
 export const amount = (value: number): NumberSpec => ({ kind: 'number', default: value });
 const flag = (): FlagSpec => ({ kind: 'flag', default: null });
-const variable = (): VarSpec => ({ kind: 'var', default: null });
+const variable = (value: string | number | null = null): VarSpec => ({ kind: 'var', default: value });
 export const choice = <T extends string>(value: NoInfer<T>, values: readonly T[]): ChoiceSpec<T> => ({ kind: 'choice', default: value, values });
 
 /** En un ajuste `flag`: encendido siempre, sin ninguna flag del juego. */
@@ -225,6 +225,46 @@ export const FEATURES = {
   'graphics.gbaSprites': onOff(),
   'graphics.gbaIcons': onOff(),
   'graphics.gbaFootprints': onOff(),
+  /** Topes de nivel (caps.h): qué pasa al llegar (nada, no se gana experiencia o se gana menos) y de dónde sale el tope. */
+  'caps.expGain': choice('normal', ['normal', 'none', 'reduced']),
+  'caps.levelFrom': choice('none', ['none', 'milestones', 'variable']),
+  'caps.levelVariable': variable(),
+  'caps.rareCandy': onOff(),
+  'caps.moreExpBelow': onOff(),
+  /** Topes de EV. */
+  'caps.evsFrom': choice('none', ['none', 'milestones', 'variable', 'noGain']),
+  'caps.evVariable': variable(8),
+  'caps.evItems': onOff(),
+  /** Con ella, todo el equipo gana experiencia; y el Repartir Experiencia como objeto clave que la enciende y la apaga. */
+  'expShare.teamFlag': flag(),
+  'expShare.keyItem': onOff(),
+  /** La variable del nivel de dificultad (0 fácil, 1 normal, 2 difícil): cada entrenador puede tener un equipo para cada uno. */
+  'difficulty.variable': variable(),
+  /** La habilidad de los Pokémon de entrenador que no la tienen puesta: la primera, una al azar o también la oculta. */
+  'trainers.randomAbility': choice('first', ['first', 'normal', 'any']),
+  /** Equipos sacados de un grupo (trainer_pools.c): si salen siempre los mismos y qué no se puede repetir. */
+  'pools.sameEachTime': onOff(),
+  'pools.fixedSeed': onOff(),
+  'pools.seed': amount(0x1d4127),
+  'pools.speciesClause': onOff(),
+  'pools.formsAreDifferent': onOff(),
+  'pools.itemClause': onOff(),
+  'pools.itemExceptions': onOff(),
+  'pools.megaStoneClause': onOff(),
+  'pools.zCrystalClause': onOff(),
+  /** Sin mochila en combate: 1, contra entrenadores; 2, nunca. */
+  'battle.noBagVariable': variable(),
+  /** Perder contra un entrenador no lleva al Centro Pokémon: la historia sigue (y el equipo no se cura). */
+  'battle.noWhiteoutFlag': flag(),
+  /** Al perder se apagan las flags y variables de combate de estas funciones. */
+  'battle.resetAfterWhiteout': onOff(true),
+  /** Ajustes de la IA (ai.h): cuándo se retira y qué evita. */
+  'ai.badMovesIgnoreStatus': onOff(),
+  'ai.badMovesNeedSwitchin': onOff(),
+  'ai.badScoresNeedSwitchin': onOff(),
+  'ai.lastMonSpares': onOff(),
+  'ai.switchLosing': amount(0),
+  'ai.boostIntoHaze': amount(0),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

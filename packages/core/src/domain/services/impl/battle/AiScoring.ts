@@ -5,6 +5,8 @@ import type { Move } from '../../../pokemon/Move';
 import type { PokemonType } from '../../../pokemon/PokemonType';
 import type { MajorStatusKind } from '../../../pokemon/StatusCondition';
 import { isExplosion, stagesOf, trait, UNKNOWN_HITS, type AiMind } from './AiMind';
+import { feature } from '../../../config/Features';
+import { hpAware, powerfulStatus, preferBatonPass, tryTo2hko } from './AiTempers';
 import { AiViability, BEST, DECENT, GOOD, majorOf, targetsSelf, WEAK } from './AiViability';
 import { SEMI_INVULNERABLE_HIT } from './MoveEffects';
 import { statusFromEffect } from './StatusRules';
@@ -50,8 +52,8 @@ export class AiScoring {
     this.viability = new AiViability(mind);
     const hp = mind.hpPercent(mind.me);
     const boom = mind.any(mind.me, sacrifices);
-    this.explosive = boom && mind.chance(hp >= 90 ? 0 : hp <= 10 ? 90 : 90 - hp);
-    this.gambit = boom && mind.chance(50);
+    this.explosive = (boom && mind.has('will_suicide')) || boom && mind.chance(hp >= 90 ? 0 : hp <= 10 ? 90 : 90 - hp);
+    this.gambit = boom && (mind.has('will_suicide') || mind.chance(50));
   }
 
   /** Lo que vale cada uno de esos movimientos contra ese objetivo (BattleAI_DoAIProcessing y AI_CompareDamagingMoves). */
@@ -65,6 +67,10 @@ export class AiScoring {
       if (mind.has('check_viability')) add(this.viability.score(move, foe));
       if (mind.has('force_setup_first_turn') && mind.view.turn <= 1 && FIRST_TURN_SETUP.has(move.effect.kind)) add(DECENT);
       if (mind.has('risky')) add(this.risky(move, foe));
+      if (mind.has('try_to_2hko')) add(tryTo2hko(mind, move, foe));
+      if (mind.has('prefer_baton_pass')) add(preferBatonPass(mind, move, foe));
+      if (mind.has('hp_aware')) add(hpAware(mind, move, foe));
+      if (mind.has('powerful_status')) add(powerfulStatus(mind, this.viability, move, foe));
       // AI_FLAG_DOUBLE_BATTLE: siempre en dobles, tenga las banderas que tenga.
       if (mind.view.isDouble) add(this.doubles(move, foe));
       return score;
@@ -119,6 +125,7 @@ export class AiScoring {
     if (isExplosion(move)) {
       if (!this.explosive) score -= 5;
       if (mind.sideHasAbility(foe, 'damp') || mind.sideHasAbility(me, 'damp')) score -= 10;
+      else score -= this.lastStand(foeBench);
     }
     // Probado en seco: si falla o no cambiaría nada, no.
     if (!damaging && !UNPROBED.has(kind) && !mind.tools.moves.wouldWork(view, me, selfTarget ? me : foe, move)) score -= 10;
@@ -131,6 +138,7 @@ export class AiScoring {
         break;
       case 'final_gambit':
         if (!this.gambit) score -= 5;
+        score -= this.lastStand(foeBench);
         break;
       case 'curse':
         if (mind.types(me).includes('ghost') && hp <= 50) score -= 10;
@@ -442,9 +450,17 @@ export class AiScoring {
     return 0;
   }
 
+  /** LAST_MON_PREFERS_NOT_SACRIFICE (`ai.lastMonSpares`): el último que le queda no se sacrifica. */
+  private lastStand(foeBench: number): number {
+    const { mind } = this;
+    if (!feature(mind.tools.catalog, 'ai.lastMonSpares') || mind.bench(mind.me) > 0) return 0;
+    return foeBench > 0 ? 10 : 1;
+  }
+
   /** ShouldConsiderSelfSacrificeDamageEffect. */
   private considersSacrifice(move: Move, foe: BattlerRef, faster: boolean): boolean {
     const { mind } = this;
+    if (mind.has('will_suicide')) return true;
     if (isExplosion(move)) return !mind.view.isDouble && this.explosive;
     const base = (r: BattlerRef): number => mind.tools.catalog.species.get(mind.mon(r).speciesId)?.baseStats.hp ?? 0;
     return this.gambit && faster && mind.hpPercent(mind.me) >= mind.hpPercent(foe) && base(mind.me) >= base(foe);
@@ -461,7 +477,7 @@ export class AiScoring {
     const { mind } = this;
     const me = mind.me;
     const entries = moves.flatMap((move, index) => {
-      if (move.category === 'status' || move.power === 0 || (mind.has('risky') && mind.isBest(me, foe, move))) return [];
+      if (move.category === 'status' || move.power === 0 || ((mind.has('risky') || mind.has('prefer_highest_damage_move')) && mind.isBest(me, foe, move))) return [];
       const faster = mind.faster(me, foe, move);
       const plain = mind.hits(me, foe, move);
       const hits = plain > 0 && sacrifices(move) && !this.considersSacrifice(move, foe, faster) ? UNKNOWN_HITS : plain;
@@ -613,7 +629,7 @@ export class AiScoring {
     if (!plan || mind.foes.length < 2 || move.category === 'status' || move.target !== 'selected') return false;
     if (plan.move.category === 'status' || plan.move.target !== 'selected' || refKey(plan.target) !== refKey(foe)) return false;
     if (mind.damage(ally, foe, plan.move, 'min') < mind.mon(foe).currentHp || mind.view.num(foe, 'substitute') > 0 || mind.endures(ally, foe, plan.move)) return false;
-    if (!mind.has('risky') && mind.accuracy(ally, foe, plan.move) < 75) return false;
+    if (!mind.has('risky') && mind.accuracy(ally, foe, plan.move) < (mind.has('conservative') ? 100 : 75)) return false;
     if (mind.incapacitated(ally) || ['semi_invulnerable', 'two_turns_attack', 'solar_beam', 'future_sight', 'focus_punch'].includes(plan.move.effect.kind)) return false;
     return !mind.foes.some((f) => mind.moves(f).some((m) => mind.faster(f, ally, m) && (mind.kills(f, ally, m) || (refKey(f) === refKey(foe) && mind.kills(f, mind.me, m)))));
   }
@@ -622,9 +638,9 @@ export class AiScoring {
     const { mind } = this;
     const me = mind.me;
     if (mind.partner?.move.effect.kind === 'protect') return 0;
-    if (!mind.kills(me, ally, move)) return mind.item(ally) === 'weakness_policy' && mind.estimate(me, ally, move).effectiveness >= 2 && mind.hits(me, ally, move) > (mind.has('risky') ? 2 : 3) ? GOOD : 0;
+    if (!mind.kills(me, ally, move)) return mind.item(ally) === 'weakness_policy' && mind.estimate(me, ally, move).effectiveness >= 2 && mind.hits(me, ally, move) > (mind.has('risky') ? 2 : mind.has('conservative') ? 4 : 3) ? GOOD : 0;
     const falls = mind.foes.filter((f) => mind.kills(me, f, move)).length;
-    if (mind.foes.length > 1 && falls === mind.foes.length) return isExplosion(move) && !mind.has('risky') ? 0 : 10;
+    if (mind.foes.length > 1 && falls === mind.foes.length) return isExplosion(move) && !mind.has('risky') && !mind.has('will_suicide') ? 0 : 10;
     // Si al compañero lo iban a tumbar igualmente, se pierde menos.
     if (mind.foes.every((f) => mind.canFaint(f, ally))) return (falls > 0 ? WEAK : 0) + (['moxie', 'beast_boost', 'chilling_neigh', 'grim_neigh'].includes(mind.ability(me)) ? GOOD : 0);
     return falls > 0 ? -3 : -10;

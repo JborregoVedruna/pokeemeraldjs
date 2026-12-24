@@ -28,6 +28,7 @@ describe('funciones opcionales', () => {
   });
 
   it('las que van con una flag o una variable, apagadas por defecto', () => {
-    for (const spec of Object.values(FEATURES) as { kind: string; default: unknown }[]) if (spec.kind === 'flag' || spec.kind === 'var') expect(spec.default).toBeNull();
+    // (El tope de EV de expansion trae ya un número, que solo cuenta si se elige que salga de una variable.)
+    for (const [id, spec] of Object.entries(FEATURES) as [string, { kind: string; default: unknown }][]) if (id !== 'caps.evVariable' && (spec.kind === 'flag' || spec.kind === 'var')) expect(spec.default).toBeNull();
   });
 });

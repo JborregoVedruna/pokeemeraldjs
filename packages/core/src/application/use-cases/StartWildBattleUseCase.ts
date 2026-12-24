@@ -1,3 +1,4 @@
+import { battleProgress } from '../../domain/mechanics/Caps';
 import { enterBattle } from './enterBattle';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
@@ -142,6 +143,7 @@ export class StartWildBattleUseCase {
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
+      progress: battleProgress(config, player, 'wild'),
       environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)),
       capture: await this.captureContext(encounter, own.baseSpecies ? String(own.baseSpecies) : String(own.id), config),
       ...(safari ? { safari } : {}),

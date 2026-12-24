@@ -1,3 +1,5 @@
+import { feature } from '../../domain/config/Features';
+import { levelCap } from '../../domain/mechanics/Caps';
 import { statNature } from '../../domain/pokemon/PokemonInstance';
 import * as Storage from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
@@ -103,12 +105,15 @@ export class EvolutionService {
     const index = player.data.party.findIndex((p) => p.uid === uid);
     const mon = player.data.party[index];
     if (!mon) return false;
-    if (mon.level >= 100) {
+    const rules = await this.gameConfig();
+    const cap = levelCap(rules, player);
+    const capped = feature(rules, 'caps.rareCandy');
+    if (mon.level >= 100 || (capped && mon.level >= cap)) {
       const into = exp === undefined ? await this.target(mon, { kind: 'level_up' }) : null;
       return into ? this.evolve(uid, into, true) : false;
     }
     const species = await this.data.getSpecies(mon.speciesId);
-    const max = expForLevel(species.growthRate, 100);
+    const max = expForLevel(species.growthRate, capped && feature(rules, 'caps.expGain') === 'none' ? cap : 100);
     const experience = exp === undefined ? Math.max(mon.experience, expForLevel(species.growthRate, mon.level + 1)) : Math.min(max, mon.experience + exp);
     const level = exp === undefined ? mon.level + 1 : Math.max(mon.level, levelForExp(species.growthRate, experience));
     const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, level, statNature(mon), species.id === 'shedinja');

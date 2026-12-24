@@ -81,16 +81,16 @@ export const daycareState = (daycare: DaycareData, eggPending: boolean): number 
   return daycare.slots.length + 1;
 };
 
-/** Nivel que tendría con la experiencia de los pasos (GetLevelAfterDaycareSteps, sin tope de nivel). */
-const levelAfterSteps = (slot: DaycareSlot, species: Species | undefined): number =>
-  species ? Math.min(100, levelForExp(species.growthRate, slot.mon.experience + slot.steps)) : slot.mon.level;
+/** Nivel que tendría con la experiencia de los pasos (GetLevelAfterDaycareSteps, sin pasar del tope de nivel). */
+const levelAfterSteps = (slot: DaycareSlot, species: Species | undefined, cap: number): number =>
+  species ? Math.min(Math.max(cap, slot.mon.level), levelForExp(species.growthRate, slot.mon.experience + slot.steps)) : slot.mon.level;
 
 /** GetNumLevelsGainedFromSteps. */
-export const levelsGained = (slot: DaycareSlot, catalog: BreedingCatalog): number =>
-  levelAfterSteps(slot, catalog.species.get(slot.mon.speciesId)) - slot.mon.level;
+export const levelsGained = (slot: DaycareSlot, catalog: BreedingCatalog, cap = 100): number =>
+  levelAfterSteps(slot, catalog.species.get(slot.mon.speciesId), cap) - slot.mon.level;
 
 /** PrepareDaycareCostStringForSelectedMon: 100 + 100 por nivel ganado. */
-export const daycareCost = (slot: DaycareSlot, catalog: BreedingCatalog): number => 100 + 100 * levelsGained(slot, catalog);
+export const daycareCost = (slot: DaycareSlot, catalog: BreedingCatalog, cap = 100): number => 100 + 100 * levelsGained(slot, catalog, cap);
 
 /**
  * StorePokemonInDaycare: entra en el primer hueco con 0 pasos (y, si puede, vuelve a su forma base:
@@ -137,13 +137,13 @@ const newSlot = (moveId: MoveId, catalog: BreedingCatalog): MoveSlot => {
  * por el camino los movimientos de cada nivel (si ya tiene cuatro, olvida el primero) y recalcula sus
  * estadísticas. Devuelve el Pokémon y la guardería sin él (el segundo pasa al primer hueco).
  */
-export const withdrawFromDaycare = (daycare: DaycareData, index: number, catalog: BreedingCatalog): { mon: PokemonData; daycare: DaycareData } | null => {
+export const withdrawFromDaycare = (daycare: DaycareData, index: number, catalog: BreedingCatalog, cap = 100): { mon: PokemonData; daycare: DaycareData } | null => {
   const slot = daycare.slots[index];
   if (!slot) return null;
   const species = catalog.species.get(slot.mon.speciesId);
   let mon = slot.mon;
-  if (species && mon.level < 100) {
-    const experience = Math.min(mon.experience + slot.steps, expForLevel(species.growthRate, 100));
+  if (species && mon.level < cap) {
+    const experience = Math.min(mon.experience + slot.steps, expForLevel(species.growthRate, cap));
     const newLevel = levelForExp(species.growthRate, experience);
     let moves = [...mon.moves];
     for (let level = mon.level + 1; level <= newLevel; level++) {

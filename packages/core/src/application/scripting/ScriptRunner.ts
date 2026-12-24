@@ -1,3 +1,4 @@
+import { resetBattleFeatures } from '../../domain/mechanics/Caps';
 import type { Move } from '../../domain/pokemon/Move';
 import { RELEARN_KINDS, RELEARN_TEXTS, activeRelearnKinds, hasRelearnKinds, relearnableMoves, type RelearnKind } from '../../domain/pokemon/Relearner';
 import type { MoveRelearnerView } from '../ports/driven/IScriptPresenterPort';
@@ -2498,14 +2499,15 @@ export class ScriptRunner {
     await this.dexNav.afterBattle(outcome?.kind ?? null);
     // El primero puede ser otro (se debilitó, evolucionó): el nuevo saldrá cuando el jugador ande.
     await this.followers.update();
-    if (outcome?.kind === 'lose' && !pending?.facility) {
+    const goesOn = pending !== null && !pending.facility && outcome?.kind === 'lose' && featureOn(await this.gameConfig(), 'battle.noWhiteoutFlag', this.session.requirePlayer());
+    if (outcome?.kind === 'lose' && !pending?.facility && !goesOn) {
       this.session.suspendedScript = null;
       await this.whiteOut(outcome.forfeited);
       return;
     }
     // Perder en la Colina: sin desmayo; se vuelve al piso y su ON_RESUME lo lleva a la entrada (frontier_get). En el
     // Frente, el script sigue y mira el resultado.
-    if (outcome?.kind === 'lose' && !pending?.frontier) this.session.suspendedScript = null;
+    if (outcome?.kind === 'lose' && !pending?.frontier && !goesOn) this.session.suspendedScript = null;
     if (pending) {
       // HandleRematchVarsOnBattleEnd: tras la revancha ya no la quiere.
       const rematch = (await this.gameConfig()).rematch;
@@ -4726,6 +4728,7 @@ export class ScriptRunner {
     const before = config.field.whiteout?.beforeScript;
     if (before) await this.execute(before, null, { silent: true });
     await this.healParty();
+    this.session.player = resetBattleFeatures(config, this.session.requirePlayer());
     this.followers.onWhiteOut();
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
     const cutscene = config.field.whiteout?.cutscene;
@@ -5115,6 +5118,21 @@ export class ScriptRunner {
   async renameFromSummary(loc: StorageLoc): Promise<void> {
     await this.renameMon(loc);
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+  }
+
+  /** ItemUseOutOfBattle_ExpShare: enciende o apaga la experiencia para todo el equipo. `speak`: dice cómo queda (en el mapa). */
+  async toggleExpShare(speak: boolean): Promise<Result<void>> {
+    const name = feature(await this.gameConfig(), 'expShare.teamFlag');
+    if (!name || name === '*') return err(domainError('item.cant_use', 'No se puede usar.'));
+    const player = this.session.requirePlayer();
+    const on = !player.hasFlag(name);
+    this.session.player = on ? player.setFlag(name) : player.clearFlag(name);
+    this.audio.playSound(on ? 'se_exp_max' : 'se_pc_off');
+    if (speak) {
+      await this.presenter.showMessage(textPages(on ? 'gText_ExpShareOn' : 'gText_ExpShareOff'), { ask: 'none' });
+      await this.presenter.closeMessage();
+    }
+    return ok(undefined);
   }
 
   /** SwapMonMoves y SwapBoxMonMoves: cambia de sitio dos movimientos, con sus PP y sus Más PP. */

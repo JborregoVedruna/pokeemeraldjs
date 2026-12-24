@@ -275,10 +275,12 @@ export const itemsExtractor: Extractor = {
       if (type && power > 0) naturalGift.set(`ITEM_${m[1]}_BERRY`, { type: type.toLowerCase(), power });
     }
     // Descripciones que cambian al encender una función opcional (las de los abonos).
-    const withFeature = new Map<string, { feature: 'berries.mulch'; description: string }>();
+    const withFeature = new Map<string, { feature: 'berries.mulch' | 'expShare.keyItem'; description: string }>();
     for (const m of source.read('src/data/items.h').matchAll(/\[(ITEM_\w+)\] =\s*\{[^[]*?#if OW_BERRY_MULCH_USAGE == TRUE\s*\.description = COMPOUND_STRING\(([\s\S]*?)\),\s*#else/g)) {
       withFeature.set(m[1] ?? '', { feature: 'berries.mulch', description: stringLiterals(m[2] ?? '').replace(/\n/g, ' ') });
     }
+    const share = /\[ITEM_EXP_SHARE\] =[\s\S]*?#if I_EXP_SHARE_ITEM >= GEN_6\s*\.description = COMPOUND_STRING\(([\s\S]*?)\),/.exec(source.read('src/data/items.h'))?.[1];
+    if (share) withFeature.set('ITEM_EXP_SHARE', { feature: 'expShare.keyItem', description: stringLiterals(share).replace(/\n/g, ' ') });
     const tables = itemEffectTables(source.readPreprocessed('src/data/pokemon/item_effects.h'));
     for (const { key, body } of designatedEntries(text, 'ITEM_[A-Z0-9_]+')) {
       // Todos los objetos del juego: los reparten los scripts, las bolas del suelo, los salvajes, los entrenadores y los

@@ -7777,6 +7777,12 @@
       "kind": "none"
     },
     "description": "A held item that gets Exp. Points from battles.",
+    "descriptionWith": [
+      {
+        "feature": "expShare.keyItem",
+        "description": "This device allows all party members to share in Exp."
+      }
+    ],
     "icon": "items/exp_share.png",
     "holdEffect": "exp_share",
     "flingPower": 30,

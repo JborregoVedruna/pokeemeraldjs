@@ -1,3 +1,4 @@
+import { feature } from '../../../config/Features';
 import type { BattlerRef } from '../../../battle/BattleTypes';
 import type { TrainerAiFlag } from '../../../trainer/Trainer';
 import type { Move } from '../../../pokemon/Move';
@@ -273,11 +274,18 @@ export class AiMind {
 
   /**
    * AI_GetDamage: al atacar cuenta con la tirada más alta y al recibir con la media; el arriesgado (AI_FLAG_RISKY) supone
-   * que él recibe la más baja.
+   * que él recibe la más baja; el prudente (AI_FLAG_CONSERVATIVE), que pega con la más baja y recibe la más alta.
    */
   damage(from: BattlerRef, to: BattlerRef, move: Move, roll?: Roll): number {
     const mine = from.side === this.me.side;
-    return this.estimate(from, to, move)[roll ?? (mine ? 'max' : this.has('risky') ? 'min' : 'median')];
+    return this.estimate(from, to, move)[roll ?? this.roll(mine)];
+  }
+
+  private roll(mine: boolean): Roll {
+    const risky = this.has('risky');
+    const careful = this.has('conservative');
+    if (risky !== careful) return risky === mine ? 'max' : 'min';
+    return mine ? 'max' : 'median';
   }
 
   /** Aguanta ese golpe con 1 PS (Banda Focus, Robustez, Disfraz) por tener los PS al máximo. */
@@ -285,7 +293,7 @@ export class AiMind {
     const target = this.mon(to);
     if (target.currentHp < target.stats.hp || move.multiHit || (move.strikeCount ?? 1) > 1 || this.ability(from) === 'parental_bond') return false;
     if (this.item(to) === 'focus_sash') return true;
-    const ignores = ['mold_breaker', 'teravolt', 'turboblaze'].includes(this.ability(from)) || trait(move, 'ignoresTargetAbility');
+    const ignores = !this.has('negate_unaware') && (['mold_breaker', 'teravolt', 'turboblaze'].includes(this.ability(from)) || trait(move, 'ignoresTargetAbility'));
     return !ignores && (this.ability(to) === 'sturdy' || this.tools.moves.forms.negatesDamage(this.view, to, move));
   }
 
@@ -399,7 +407,7 @@ export class AiMind {
   shouldRaise(ref: BattlerRef, foe: BattlerRef): boolean {
     if (this.sideHasAbility(foe, 'unaware') || this.sideHasAbility(foe, 'opportunist')) return false;
     if (this.view.num(ref, 'yawn') > 0 || this.secondaryDamage(ref) >= this.mon(ref).currentHp) return false;
-    if (this.sideHasEffect(foe, 'haze')) return false;
+    if (this.sideHasEffect(foe, 'haze') && !this.chance(feature(this.tools.catalog, 'ai.boostIntoHaze'))) return false;
     if (this.positiveStages(ref) > 0 && this.sideHasEffect(foe, 'roar', 'hit_switch_target', 'psych_up', 'topsy_turvy')) return false;
     // Ya lo debilitaría si no fuera porque aguanta con 1 PS.
     return !this.any(ref, (m) => this.damage(ref, foe, m) >= this.mon(foe).currentHp && this.endures(ref, foe, m));
@@ -430,7 +438,7 @@ export class AiMind {
         const other = stat === 'defense' ? 'special' : 'physical';
         const relevant = this.hasCategory(foe, against) || !this.hasCategory(foe, other);
         const press = safe && this.hasEffect(ref, 'body_press') && (this.view.fieldNum('wonderRoom') > 0) === (stat === 'spDefense');
-        if (relevant || press) score += (n === 1 ? 1 : 2) + (press ? 1 : 0);
+        if (relevant || press) score += (n === 1 ? 1 : 2) + (press ? 1 : 0) + (relevant && this.has('stall') ? 1 : 0);
         break;
       }
       case 'speed':

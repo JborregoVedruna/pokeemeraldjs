@@ -26,10 +26,21 @@ export interface TrainerPokemonTemplate {
   readonly dynamaxLevel?: number;
   readonly gigantamaxFactor?: boolean;
   readonly teraType?: string;
+  /** Sus papeles, si el equipo se saca de un grupo. */
+  readonly tags?: readonly import('./TrainerPool').PoolTag[];
 }
 
 /** AI_FLAG_* simplificados. */
-export type TrainerAiFlag = 'check_bad_move' | 'try_to_faint' | 'check_viability' | 'force_setup_first_turn' | 'risky' | 'smart_switching' | 'random';
+export type TrainerAiFlag = 'check_bad_move' | 'try_to_faint' | 'check_viability' | 'force_setup_first_turn' | 'risky' | 'smart_switching' | 'random'
+  // Los que no usa ningún entrenador de Esmeralda.
+  | 'try_to_2hko' | 'prefer_baton_pass' | 'hp_aware' | 'powerful_status' | 'negate_unaware' | 'will_suicide' | 'prefer_status_moves' | 'stall'
+  | 'ace_pokemon' | 'double_ace_pokemon' | 'sequence_switching' | 'conservative' | 'prefer_highest_damage_move' | 'randomize_party_indices';
+
+/** Los de `wild.extraAiFlags` por su bit (AI_FLAG_*, los quince primeros). */
+export const AI_FLAG_BITS: readonly (TrainerAiFlag | null)[] = [
+  'check_bad_move', 'try_to_faint', 'check_viability', 'force_setup_first_turn', 'risky', 'try_to_2hko', 'prefer_baton_pass', null, 'hp_aware', 'powerful_status',
+  'negate_unaware', 'will_suicide', 'prefer_status_moves', 'stall', 'smart_switching',
+];
 
 export interface Trainer {
   readonly id: TrainerId;
@@ -37,6 +48,10 @@ export interface Trainer {
   readonly name: string;
   readonly gender: 'male' | 'female';
   readonly party: readonly TrainerPokemonTemplate[];
+  /** El equipo se saca de `party`, que es más larga. */
+  readonly pool?: import('./TrainerPool').TrainerPool;
+  /** Lo que cambia en otros niveles de dificultad (`difficulty.variable`). */
+  readonly difficulties?: { readonly [K in 'easy' | 'normal' | 'hard']?: Partial<Pick<Trainer, 'party' | 'pool' | 'items' | 'aiFlags' | 'doubleBattle'>> };
   readonly items: readonly ItemId[];
   readonly aiFlags: readonly TrainerAiFlag[];
   readonly doubleBattle: boolean;

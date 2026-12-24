@@ -12,6 +12,8 @@ export interface CreatePokemonInput {
   readonly moves: ReadonlyMap<string, Move>;
   readonly originalTrainer?: { readonly name: string; readonly id: number };
   readonly template?: TrainerPokemonTemplate;
+  /** La habilidad de uno de entrenador que no la tiene puesta: la primera, una de las normales o cualquiera (`trainers.randomAbility`). */
+  readonly ability?: 'first' | 'normal' | 'any';
   /** Los del jugador (salvajes y regalados): cuántas veces más se tira para que sea variocolor, o si lo es sí o sí. */
   readonly shiny?: ShinyOdds;
 }

@@ -1,5 +1,5 @@
 import { fieldMoveExists } from '../world/FieldInteraction';
-import { feature } from '../config/Features';
+import { feature, featureNumber } from '../config/Features';
 import type { DemoBattleConfig } from '../config/GameConfig';
 import { isPokeNewsActive } from '../tv/TvNews';
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
@@ -1944,6 +1944,20 @@ export class ScriptEngine {
         case 'hideitemdescription':
           if (feature(this.config, 'items.showDescription') === 'never') continue;
           return finish({ kind: 'item_description', item: null });
+        // Los niveles de dificultad (difficulty.c): 0 fácil, 1 normal, 2 difícil.
+        case 'getdifficulty':
+        case 'setdifficulty':
+        case 'increasedifficulty':
+        case 'decreasedifficulty': {
+          const name = feature(this.config, 'difficulty.variable');
+          const now = name === null ? 1 : featureNumber(this.config, 'difficulty.variable', player);
+          if (cmd.op === 'getdifficulty') temps['VAR_RESULT'] = now;
+          else if (typeof name === 'string') {
+            const wanted = cmd.op === 'setdifficulty' ? (typeof a0 === 'string' ? ['DIFFICULTY_EASY', 'DIFFICULTY_NORMAL', 'DIFFICULTY_HARD'].indexOf(a0) : value(a0)) : now + (cmd.op === 'increasedifficulty' ? 1 : -1);
+            player = player.setVar(name, Math.max(0, Math.min(2, wanted)));
+          }
+          continue;
+        }
         case 'setspeaker':
           return finish({ kind: 'speaker', name: speakerName(a0) });
         case 'callnative':

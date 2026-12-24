@@ -1,6 +1,6 @@
 import { pokeblockCaseScreen } from './PokeblockCaseScreen';
 import Phaser from 'phaser';
-import { BAG_SORTS, errorText, isMailItem, text as tr, type BagSort, type InventoryData, type Item, type ItemId, type MartSellController, type PokemonData } from '@pokejs/core';
+import { BAG_SORTS, errorText, isMailItem, text as tr, type BagSort, type InventoryData, type Item, type ItemId, type MartSellController, type PokemonData, featureOn } from '@pokejs/core';
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
@@ -772,6 +772,14 @@ const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
     const result = await ctx.app.commands.dispatch({ type: 'item.use', itemId: item.id, targetUid: null });
     if (result.ok) ctx.audio?.playSound('se_repel');
     await ctx.say(result.ok ? tr('gText_PlayerUsedVar2', { PLAYER: ctx.app.queries.player()?.name ?? '', STR_VAR_2: item.name }) : errorText(result.error));
+    return false;
+  }
+  // Repartir Experiencia como objeto clave: se enciende o se apaga.
+  if (item.effect.kind === 'exp_share') {
+    const done = await ctx.app.commands.dispatch({ type: 'item.use', itemId: item.id, targetUid: null });
+    const player = ctx.app.session.player;
+    if (done.ok && player) await ctx.say(tr(featureOn(ctx.catalog, 'expShare.teamFlag', player) ? 'gText_ExpShareOn' : 'gText_ExpShareOff'));
+    else if (!done.ok) await ctx.say(errorText(done.error));
     return false;
   }
   // Poké Flauta: su melodía y quién se despierta.

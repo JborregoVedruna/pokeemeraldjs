@@ -1,3 +1,4 @@
+import { levelCap } from '../../domain/mechanics/Caps';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import {
   DAYCARE_MON_COUNT,
@@ -122,6 +123,7 @@ export class DaycareService {
   async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<DaycareOutcome> {
     const catalog = await this.catalog();
     const { config, rules } = await this.breeding();
+    const cap = levelCap(await this.gameConfig(), this.session.requirePlayer());
     let player = this.session.requirePlayer();
     const daycare = this.daycareOf(player);
     const none: DaycareOutcome = { temps: {}, strVars: {}, messageOpen: false };
@@ -169,17 +171,17 @@ export class DaycareService {
       case 'daycare.cost': {
         const s = slot(selected);
         if (!s) return none;
-        const cost = daycareCost(s, catalog);
+        const cost = daycareCost(s, catalog, cap);
         return { temps: { VAR_0x8005: cost }, strVars: { 0: await this.nameOf(s.mon), 1: String(cost) }, messageOpen: false };
       }
       case 'daycare.levels_gained': {
         const s = slot(selected);
         if (!s) return result(0);
-        const levels = levelsGained(s, catalog);
+        const levels = levelsGained(s, catalog, cap);
         return result(levels, { 0: await this.nameOf(s.mon), 1: String(levels) });
       }
       case 'daycare.take_mon': {
-        const taken = withdrawFromDaycare(daycare, selected, catalog);
+        const taken = withdrawFromDaycare(daycare, selected, catalog, cap);
         if (!taken || player.data.party.length >= 6) return result(0);
         const updated = player.withParty([...player.data.party, taken.mon].map((p) => PokemonInstance.create(p)));
         if (!updated.ok) return result(0);
@@ -192,7 +194,7 @@ export class DaycareService {
         const options: string[] = [];
         // DaycarePrintMonNickname: el mote con su símbolo de sexo (AppendMonGenderSymbol).
         const symbol = (mon: PokemonData): string => (mon.gender === 'male' ? '♂' : mon.gender === 'female' ? '♀' : '');
-        for (const s of daycare.slots) options.push(`${await this.nameOf(s.mon)}${symbol(s.mon)}  ${lv}${s.mon.level + levelsGained(s, catalog)}`);
+        for (const s of daycare.slots) options.push(`${await this.nameOf(s.mon)}${symbol(s.mon)}  ${lv}${s.mon.level + levelsGained(s, catalog, cap)}`);
         options.push((await this.text('gText_Exit')) || 'EXIT');
         const index = await this.presenter.choose('', options, { cancellable: true });
         return result(index >= 0 && index < daycare.slots.length ? index : EXITED_LEVEL_MENU);

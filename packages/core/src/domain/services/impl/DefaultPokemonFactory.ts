@@ -60,8 +60,11 @@ export class DefaultPokemonFactory implements PokemonFactory {
     const ivs: IndividualValues = rolled;
     const evs = { ...statBlock(0), ...template?.evs };
 
+    const every = [...species.abilities, ...(species.hiddenAbility ? [species.hiddenAbility] : [])];
     const abilityId = template?.abilityId
       ? AbilityId(template.abilityId)
+      : input.ability === 'first' ? species.abilities[0] ?? AbilityId('none')
+      : input.ability === 'any' && every.length > 0 ? every[random.nextInt(every.length)]!
       : species.abilities[(personality & 1) % Math.max(1, species.abilities.length)] ?? species.abilities[0] ?? AbilityId('none');
 
     const moveIds = template?.moves?.slice(0, MAX_MOVES) ?? defaultMoveset(species, level);

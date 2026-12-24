@@ -1,3 +1,4 @@
+import { feature } from '../../../config/Features';
 import { statNature } from '../../../pokemon/PokemonInstance';
 import { err, ok, domainError, type Result } from '../../../../shared/Result';
 import { BattleId, type BattleAction, type BattlerRef, type BattleState, type SideConditions } from '../../../battle/BattleTypes';
@@ -5,8 +6,8 @@ import type { Species } from '../../../pokemon/Species';
 import { ballModifier, caughtInBall } from '../../../mechanics/PokeBalls';
 import { attemptCapture } from '../../../mechanics/Capture';
 import { tryEscape } from '../../../mechanics/Escape';
-import type { EffortValues } from '../../../pokemon/Stats';
-import { addEffortValues, experienceGain, levelForExp } from '../../../mechanics/Experience';
+import { cappedExp, type ExpCap } from '../../../mechanics/Caps';
+import { addEffortValues, effortGain, experienceGain, expForLevel, levelForExp } from '../../../mechanics/Experience';
 import { adjustFriendship, affectionHearts, itemFriendship } from '../../../pokemon/Friendship';
 import { calculateStats } from '../../../mechanics/StatCalculator';
 import { applyStatStage } from '../../../mechanics/StatStages';
@@ -82,11 +83,6 @@ const itemHasEffect = (effect: Item['effect'], target: PokemonData, moveIndex?: 
   }
 };
 const OPPONENT: BattlerRef = { side: 'opponent', slot: 0 };
-
-/** Con Pokérus (aunque ya esté curado) se ganan el doble de EV. */
-const doubled = (evs: EffortValues): EffortValues => ({
-  hp: evs.hp * 2, attack: evs.attack * 2, defense: evs.defense * 2, speed: evs.speed * 2, spAttack: evs.spAttack * 2, spDefense: evs.spDefense * 2,
-});
 
 /**
  * Motor de combate por turnos (individuales). Es una máquina de estados pura:
@@ -176,6 +172,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       });
     }
     if (setup.facility) draft.setField('facility', 1);
+    for (const [key, value] of Object.entries(setup.progress ?? {})) draft.setField(key, value);
     if (setup.playerName) draft.setField('playerName', setup.playerName);
     for (const kind of setup.gimmicks ?? []) draft.setField(`gimmickItem:${kind}`, 1);
     if (setup.environment) draft.setField('environment', setup.environment);
@@ -811,6 +808,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       return true;
     });
     if (action.kind === 'item') {
+      if (Number(state.field?.['noBag'] ?? 0) > 0) return err(domainError('battle.no_bag', 'No se puede usar la mochila'));
       const item = this.catalog.items.get(action.itemId);
       if (!item || (item.usage !== 'battle' && item.usage !== 'both')) return err(domainError('battle.item_not_usable', `No se puede usar ${action.itemId} en combate`));
       if (item.effect.kind === 'poke_ball' && state.kind !== 'wild') return err(domainError('battle.cannot_catch_trainer', 'No se pueden capturar Pokémon de otros entrenadores'));
@@ -1749,25 +1747,41 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const mine = (uid: PokemonUid): boolean => !owners || owners[draft.parties.player.findIndex((p) => p.uid === uid)] === 0;
     const participants = (draft.participants[defeated.uid] ?? []).filter((uid) => (draft.pokemonByUid('player', uid)?.currentHp ?? 0) > 0 && mine(uid));
     // Repartir Exp. (I_EXP_SHARE_ITEM Gen 5, B_SPLIT_EXP Gen 6+): los que lo llevan y no han luchado reciben la mitad.
-    const sharers = draft.parties.player
-      .filter((p) => p.currentHp > 0 && !p.isEgg && !participants.includes(p.uid) && mine(p.uid) && this.moves.items.info(p)?.effect === 'exp_share')
-      .map((p) => p.uid);
-    for (const uid of [...participants, ...sharers]) {
+    // Con `expShare.teamFlag`, todos.
+    const team = draft.fieldNum('expShareTeam') > 0;
+    const holds = (p: PokemonData): boolean => this.moves.items.info(p)?.effect === 'exp_share';
+    const able = draft.parties.player.filter((p) => p.currentHp > 0 && !p.isEgg && mine(p.uid));
+    const sharers = able.filter((p) => !participants.includes(p.uid) && (team || holds(p))).map((p) => p.uid);
+    const cap: ExpCap = { level: draft.fieldNum('levelCap') || 100, gain: (draft.field['expCapGain'] ?? 'normal') as ExpCap['gain'], more: draft.fieldNum('expCapMore') > 0 };
+    const pokerus = feature(this.catalog, 'pokerus.enabled');
+    const evLimit = draft.field['evCap'] === undefined ? undefined : draft.fieldNum('evCap');
+    let teamTold = false;
+    // Primero los que han luchado y luego los demás, por su sitio en el equipo.
+    for (const uid of [...able.filter((p) => participants.includes(p.uid)).map((p) => p.uid), ...sharers]) {
       const mon = draft.pokemonByUid('player', uid);
-      if (!mon || mon.level >= 100) continue;
-      // ApplyExperienceMultipliers: Huevo Suerte, intercambiado (×1,5 cada uno) y sin evolucionar pasado su nivel
-      // (×4915/4096). B_TRAINER_EXP_MULTIPLIER Gen 8+: ya no hay ×1,5 contra entrenadores.
+      if (!mon) continue;
+      const evs = addEffortValues(mon.evs, effortGain(species.evYield, mon.heldItemId ? this.catalog.items.get(mon.heldItemId) : undefined, pokerus && !!mon.pokerus), evLimit);
+      // B_MAX_LEVEL_EV_GAINS: al nivel 100 aún gana EV.
+      if (mon.level >= 100) {
+        draft.updatePokemon('player', uid, { evs });
+        continue;
+      }
+      // ApplyExperienceMultipliers: Huevo Suerte, intercambiado y Amuleto Experiencia (×1,5 cada uno); sin evolucionar pasado su
+      // nivel y mucho afecto (×4915/4096). B_TRAINER_EXP_MULTIPLIER Gen 8+: ya no hay ×1,5 contra entrenadores.
       const traded = draft.playerTrainerId !== undefined && !!mon.originalTrainer && mon.originalTrainer.id !== draft.playerTrainerId;
-      const boosts = (this.moves.items.info(mon)?.effect === 'lucky_egg' ? 1 : 0) + (traded ? 1 : 0);
-      let amount = experienceGain({ baseExpYield: species.baseExpYield, defeatedLevel: defeated.level, receiverLevel: mon.level, boosts });
-      if (sharers.includes(uid)) amount = Math.max(1, Math.floor(amount / 2));
-      const mine = this.catalog.species.get(mon.speciesId);
-      if (mine?.evolutions.some((e) => e.method.kind === 'level' && e.method.level <= mon.level)) amount = Math.floor((amount * 4915) / 4096);
-      // Con mucho afecto (4 corazones), un 20 % más.
-      if (affectionHearts(mon.friendship) >= 4) amount = Math.floor((amount * 4915) / 4096);
+      const own = this.catalog.species.get(mon.speciesId);
+      const late = !!own?.evolutions.some((e) => e.method.kind === 'level' && e.method.level <= mon.level);
+      let amount = experienceGain({
+        baseExpYield: species.baseExpYield, defeatedLevel: defeated.level, receiverLevel: mon.level, shared: sharers.includes(uid), cap: (exp) => cappedExp(mon.level, exp, cap),
+        boosts: (this.moves.items.info(mon)?.effect === 'lucky_egg' ? 1 : 0) + (traded ? 1 : 0) + draft.fieldNum('expCharm'),
+        smallBoosts: (late ? 1 : 0) + (affectionHearts(mon.friendship) >= 4 ? 1 : 0),
+      });
+      if (cap.gain === 'none' && own) amount = mon.level >= cap.level ? 0 : Math.min(amount, expForLevel(own.growthRate, cap.level) - mon.experience);
       const expAfter = mon.experience + amount;
-      draft.updatePokemon('player', uid, { experience: expAfter, evs: addEffortValues(mon.evs, mon.pokerus ? doubled(species.evYield) : species.evYield) });
-      draft.emit({ type: 'battle.exp_gained', battleId: draft.id, pokemonUid: uid, amount, expBefore: mon.experience, expAfter });
+      draft.updatePokemon('player', uid, { experience: expAfter, evs });
+      const silent = team && sharers.includes(uid) && !holds(mon);
+      draft.emit({ type: 'battle.exp_gained', battleId: draft.id, pokemonUid: uid, amount, expBefore: mon.experience, expAfter, ...(silent ? { message: teamTold ? 'none' as const : 'team' as const } : {}) });
+      teamTold ||= silent;
       this.levelUp(draft, uid);
     }
   }

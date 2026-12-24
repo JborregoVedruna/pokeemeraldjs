@@ -843,7 +843,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         if (event.success) this.audio()?.playSfx('flee');
         return;
       case 'battle.exp_gained':
-        return this.gainExp(event.pokemonUid, event.amount, event.expBefore, event.expAfter);
+        return this.gainExp(event.pokemonUid, event.amount, event.expBefore, event.expAfter, event.message);
       case 'battle.level_up': {
         const mon = this.playerMon(event.pokemonUid);
         const key = this.fieldKeyOf('player', event.pokemonUid);
@@ -975,6 +975,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.actionCursor.set(ref.slot, choice);
         let action: BattleAction | null = null;
         if (choice === 0) action = await this.chooseMove(ref, chosen);
+        // BattleScript_ActionSelectionItemsCantBeUsed (`battle.noBagVariable`).
+        else if (choice === 1 && Number(state.field?.['noBag'] ?? 0) > 0) await this.say(tr('STRINGID_ITEMSCANTBEUSEDNOW'));
         else if (choice === 1) action = await this.chooseItem(ref);
         else if (choice === 2) action = await this.chooseSwitch(ref, chosen);
         else if (choice === 3) {
@@ -1184,7 +1186,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   private showLastBall(state: BattleState): LastBall | null {
     const foes = state.sides.opponent.active.flatMap((b) => (b && (state.sides.opponent.party.find((p) => p.uid === b.pokemonUid)?.currentHp ?? 0) > 0 ? [b] : []));
-    if (state.kind !== 'wild' || foes.length !== 1 || foes[0]!.vol?.['semi'] || this.boxesFull()) return null;
+    if (state.kind !== 'wild' || Number(state.field?.['noBag'] ?? 0) > 0 || foes.length !== 1 || foes[0]!.vol?.['semi'] || this.boxesFull()) return null;
     return LastBall.create(this, {
       balls: (this.context?.inventory.poke_balls ?? []).map((b) => String(b.itemId)),
       double: state.format === 'double',
@@ -2067,9 +2069,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
   }
 
-  private async gainExp(uid: string, amount: number, before: number, after: number): Promise<void> {
+  private async gainExp(uid: string, amount: number, before: number, after: number, message?: 'team' | 'none'): Promise<void> {
     const mon = this.playerMon(uid);
-    await this.say(tr('battle.gained_exp', { pokemon: mon ? this.nameOfMon(mon) : '', amount }));
+    if (message === 'team') for (const page of textPages('STRINGID_TEAMGAINEDEXP')) await this.say(page);
+    if (!message) await this.say(tr('battle.gained_exp', { pokemon: mon ? this.nameOfMon(mon) : '', amount }));
     const key = this.fieldKeyOf('player', uid);
     if (!mon || !key) return;
     const species = this.catalog?.species.get(mon.speciesId);

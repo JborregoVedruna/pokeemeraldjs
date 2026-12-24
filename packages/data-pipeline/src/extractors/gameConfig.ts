@@ -480,6 +480,13 @@ export const gameConfigExtractor: Extractor = {
       battleInfo: battleInfoConfig(source),
       breeding,
       unforgettableMoves,
+      caps: (() => {
+        const caps = source.read('src/caps.c');
+        const list = (name: string): { flag: string; value: number }[] =>
+          [...(new RegExp(`${name}\\[\\]\\[2\\]\\s*=\\s*\\{([\\s\\S]*?)\\n    \\};`).exec(caps)?.[1] ?? '').matchAll(/\{\s*(FLAG_\w+)\s*,\s*([^}]+)\}/g)]
+            .map((m) => ({ flag: m[1] ?? '', value: Math.floor(source.number((m[2] ?? '0').replace('MAX_TOTAL_EVS', '510'))) }));
+        return { level: list('sLevelCapFlagMap'), evs: list('sEvCapFlagMap') };
+      })(),
       tutorMoves: tutorMoves(source).map((m) => m.replace(/^MOVE_/, '').toLowerCase()),
       rematch: {
         ...rematchConfig(source),
