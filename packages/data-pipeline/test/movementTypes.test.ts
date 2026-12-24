@@ -8,7 +8,8 @@ const source = join(SOURCE_ROOT, 'src/event_object_movement.c');
 const DIRECTIONS: Readonly<Record<string, string>> = { DIR_SOUTH: 'down', DIR_NORTH: 'up', DIR_WEST: 'left', DIR_EAST: 'right' };
 
 describe.skipIf(!existsSync(source))('los movimientos autónomos (MOVEMENT_TYPE_*)', () => {
-  const c = readFileSync(source, 'utf8');
+  // El cuerpo de un `describe` se ejecuta aunque se salten sus tests: sin el decompilado (en GitHub Actions) no hay qué leer.
+  const c = existsSync(source) ? readFileSync(source, 'utf8') : '';
   const table = /gInitialMovementTypeFacingDirections\[NUM_MOVEMENT_TYPES\] = \{([\s\S]*?)\n\};/.exec(c)?.[1] ?? '';
   const facings = [...table.matchAll(/\[(MOVEMENT_TYPE_\w+)\]\s*=\s*(DIR_\w+)/g)].map((m) => [m[1] ?? '', DIRECTIONS[m[2] ?? '']] as const);
 
