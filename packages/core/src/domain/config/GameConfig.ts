@@ -312,6 +312,14 @@ export interface DemoBattleConfig {
 export interface GameConfig {
   /** Las funciones opcionales que enciende el juego (catálogo en Features.ts); lo que falta, como en el catálogo. */
   readonly features?: import('./Features').FeatureConfig;
+  /** Los salvajes que se ven en el mapa (`visibleWild.*`). */
+  readonly visibleWild?: import('../world/VisibleWild').VisibleWildConfig;
+  /** Los sitios de pesca raros (CheckFeebasAtCoords): en `spots` de las casillas de agua del mapa, media de las veces sale ese. */
+  readonly rareFishing?: { readonly map: string; readonly species: string; readonly minLevel: number; readonly maxLevel: number; readonly spots: number; readonly total: number; readonly odds: number; /** Las primeras, a las que no se llega. */ readonly unreachable: number };
+  /** Enemigos naturales (IsNaturalEnemy): a quién ataca cada especie si salen los dos salvajes juntos. */
+  readonly naturalEnemies?: Readonly<Record<string, string>>;
+  /** El Amuleto Iris: cuántas veces más se tira para que un salvaje sea variocolor (I_SHINY_CHARM_ADDITIONAL_ROLLS). */
+  readonly shinyCharm?: { readonly item: string; readonly rolls: number };
   /** Quien sigue al jugador por el mapa (followers.*, followerNpc.*). */
   readonly followers?: import('../world/Follower').FollowersConfig;
   /** El menú de información del combate (L al elegir acción). */

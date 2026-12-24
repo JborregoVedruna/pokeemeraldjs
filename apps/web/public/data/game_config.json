@@ -1,5 +1,117 @@
 {
   "features": {},
+  "visibleWild": {
+    "localIds": [
+      252,
+      251,
+      250,
+      249
+    ],
+    "script": "InteractWithOverworldWildEncounter",
+    "behaviors": {
+      "ignore_player": {
+        "reaction": "wander",
+        "viewDistance": 4,
+        "viewWidth": 3,
+        "activeDistance": 5,
+        "idleSpeed": "normal",
+        "activeSpeed": "slow",
+        "calms": "far"
+      },
+      "chase_player_slow": {
+        "reaction": "chase",
+        "viewDistance": 4,
+        "viewWidth": 3,
+        "activeDistance": 5,
+        "idleSpeed": "slow",
+        "activeSpeed": "slow",
+        "calms": "far"
+      },
+      "flee_player_normal": {
+        "reaction": "flee",
+        "viewDistance": 4,
+        "viewWidth": 3,
+        "activeDistance": 5,
+        "idleSpeed": "normal",
+        "activeSpeed": "normal",
+        "calms": "far"
+      },
+      "watch_player_normal": {
+        "reaction": "watch",
+        "viewDistance": 4,
+        "viewWidth": 3,
+        "activeDistance": 5,
+        "idleSpeed": "normal",
+        "activeSpeed": "normal",
+        "calms": "far"
+      },
+      "approach_player_slow": {
+        "reaction": "approach",
+        "viewDistance": 4,
+        "viewWidth": 3,
+        "activeDistance": 5,
+        "idleSpeed": "normal",
+        "activeSpeed": "slow",
+        "calms": "far"
+      },
+      "despawn_on_notice": {
+        "reaction": "despawn",
+        "viewDistance": 4,
+        "viewWidth": 3,
+        "activeDistance": 5,
+        "idleSpeed": "normal",
+        "activeSpeed": "normal",
+        "calms": "far"
+      }
+    },
+    "defaultBehavior": "ignore_player",
+    "species": {},
+    "delays": [
+      64,
+      80,
+      96,
+      128
+    ],
+    "spawn": {
+      "minimum": 30,
+      "perActive": 30,
+      "replacement": 240,
+      "nearLand": 1,
+      "nearWater": 3,
+      "width": 15,
+      "height": 9
+    },
+    "fleeTries": 6,
+    "despawnFrames": 30,
+    "sounds": {
+      "notice": "se_pin",
+      "jump": "se_ledge",
+      "shiny": "se_shiny",
+      "flee": "se_flee"
+    }
+  },
+  "rareFishing": {
+    "map": "Route119",
+    "species": "feebas",
+    "minLevel": 20,
+    "maxLevel": 25,
+    "spots": 6,
+    "total": 447,
+    "odds": 50,
+    "unreachable": 3
+  },
+  "naturalEnemies": {
+    "zangoose": "seviper",
+    "seviper": "zangoose",
+    "heatmor": "durant",
+    "durant": "heatmor",
+    "sableye": "carbink",
+    "mareanie": "corsola"
+  },
+  "shinyCharm": {
+    "item": "shiny_charm",
+    "rolls": 2
+  },
   "followers": {
     "localId": 254,
     "npcLocalId": 253,

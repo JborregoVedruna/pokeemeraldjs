@@ -1,8 +1,13 @@
+import { VisibleWildService } from '../world/VisibleWildService';
+import { rareFishingSpot } from '../../domain/world/RareFishing';
+import { outbreakEncounter } from '../../domain/tv/TvNews';
 import { FollowerService, type FollowedStep } from '../follower/FollowerService';
 import { pyramidBagFull } from '../../domain/frontier/Pyramid';
 import type { DemoBattleConfig } from '../../domain/config/GameConfig';
 import { closestHiddenItem, directionToHiddenItem } from '../../domain/world/HiddenItems';
-import { fluteOf, leadPokemon, scaresAway, type EncounterContext, type WildOrigin } from '../../domain/world/LeadPokemon';
+import { feature, featureOn } from '../../domain/config/Features';
+import { directionTo } from '../../domain/world/Follower';
+import { fluteOf, leadPokemon, scaresAway, wildLevel, type EncounterContext, type WildOrigin } from '../../domain/world/LeadPokemon';
 import { ContestService } from '../contest/ContestService';
 import { BerryBlenderService } from '../blender/BerryBlenderService';
 import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
@@ -84,7 +89,8 @@ import type { FrontierMonData } from '../../domain/frontier/Frontier';
 import { streakKey } from '../../domain/frontier/Frontier';
 import { rankingHallLines, resultsLines, RANKING_HALL_WINDOW, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
 import { Inventory, MAX_STACK } from '../../domain/items/Inventory';
-import { ROD_ENCOUNTER_METHOD, canFish, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
+import { encounterTime, shinyOdds } from '../../domain/world/EncounterRules';
+import { ROD_ENCOUNTER_METHOD, canFish, fishingBonus, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { FieldEffect } from '../../domain/scripting/ScriptEngine';
@@ -112,7 +118,7 @@ const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw
 const NICKNAME_LENGTH = 12;
 
 export interface StartScriptedBattle {
-  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean; readonly fateful?: boolean }): Promise<boolean>;
+  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean; readonly fateful?: boolean; readonly mayPair?: boolean; readonly opponent?: PokemonData; readonly roamer?: boolean; readonly facility?: boolean }): Promise<boolean>;
 }
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
@@ -151,6 +157,23 @@ export class ScriptRunner {
     private readonly clock: IClockPort | null = null,
   ) {
     this.followers = new FollowerService(session, repository, presenter, random, () => this.gameConfig(), { hour: () => this.hour(), mapMusic: () => this.mapMusic(), playSound: (id) => this.audio.playSound(id) });
+    this.visibleWild = new VisibleWildService(session, repository, overworld, presenter, audio, random, () => this.gameConfig(), {
+      now: () => this.clock?.now() ?? Date.now(),
+      context: () => this.encounterContext(),
+      roamer: async () => await this.roamers?.nearby(String(this.session.requirePlayer().mapId)) ?? null,
+      outbreak: async () => {
+        const active = this.outbreak();
+        return active && outbreakEncounter(active, String(this.session.requirePlayer().mapId), (n) => this.random.nextInt(n)) ? { species: String(active.species), level: active.level } : null;
+      },
+      facility: async () => {
+        const id = String(this.session.currentMap?.id);
+        if (id === 'BattleFrontier_BattlePyramidFloor') return (await this.pyramidEncounter(true))?.mon ?? null;
+        if (id === 'BattleFrontier_BattlePikeRoomWildMons') return (await this.pikeEncounter(true))?.mon ?? null;
+        return undefined;
+      },
+      rareFishing: (at) => this.rareFishing(at),
+      trigger: (id) => this.meetWild(id),
+    });
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
     this.ambient = new AmbientCries(session, audio, random, clock ?? undefined);
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
@@ -178,6 +201,9 @@ export class ScriptRunner {
       },
     });
   }
+
+  /** Los salvajes que se ven en el mapa. */
+  readonly visibleWild: VisibleWildService;
 
   /** Quien sigue al jugador: su primer Pokémon o un personaje. */
   readonly followers: FollowerService;
@@ -436,6 +462,8 @@ export class ScriptRunner {
     await this.pyramidBag(config, map);
     this.session.currentMap = map;
     this.session.rememberOutdoor();
+    this.session.encounterTime = encounterTime(config, timeOfDay(this.hour(), config.timesOfDay));
+    if (!this.session.crossing) this.session.fishingChain = 0;
     // Al cargar un mapa, el jugador se crea visible (un ON_WARP puede ocultarlo después).
     this.session.playerInvisible = false;
     // Flags temporales (Fuerza, FLAG_TEMP_*…) que se borran al cambiar de mapa.
@@ -450,6 +478,7 @@ export class ScriptRunner {
     else if ((mode === 'underwater' || mode === 'surf') && tile) arrived = arrived.with({ movementMode: isSurfable(tile.behavior) ? 'surf' : 'walk' });
     if (arrived !== player) this.session.player = arrived;
     this.followers.leavingMap();
+    this.visibleWild.leavingMap();
     this.session.resetObjects(map, arrived);
     // Lo que pasa al pisar (setstepcallback) y los agujeros (setholewarp) son de cada mapa.
     this.session.stepCallback = null;
@@ -501,6 +530,7 @@ export class ScriptRunner {
     const crossing = this.session.crossing;
     this.session.crossing = null;
     await this.followers.onMapLoaded(crossing);
+    await this.visibleWild.onMapLoaded(crossing ? this.session.crossingShift : null);
     const effective = this.session.effectiveMap();
     // FLAG_HIDE_MAP_NAME_POPUP: sin el cartel del nombre (ShowMapNamePopup no hace nada).
     if (config.field.hideMapNameFlag && effective.data.showMapName && this.session.requirePlayer().hasFlag(config.field.hideMapNameFlag)) {
@@ -1806,6 +1836,7 @@ export class ScriptRunner {
    * le vea (se choca con él y se le puede hablar), y solo agita la hierba de vez en cuando.
    */
   async duringStep(from: TilePositionData, to: TilePositionData, step: FollowedStep = { running: false }): Promise<void> {
+    void this.visibleWild.tick(step.running);
     await Promise.all([this.followers.follow(from, to, step), ...(step.jump ? [] : [this.hidingMove(from, to)])]);
   }
 
@@ -2070,7 +2101,7 @@ export class ScriptRunner {
     const types = new Map((await this.allSpecies()).map((x) => [String(x.id), x.types]));
     const held = lead?.heldItemId ? await this.repository.getItem(lead.heldItemId as never).catch(() => null) : null;
     return {
-      ignoreAbility, flute: fluteOf(player, (await this.gameConfig()).field.fluteFlags), weather: this.session.weather,
+      ignoreAbility, time: this.session.encounterTime, flute: fluteOf(player, (await this.gameConfig()).field.fluteFlags), weather: this.session.weather,
       leadHoldEffect: held?.holdEffect ?? null, typesOf: (id) => types.get(id) ?? [],
     };
   }
@@ -2286,9 +2317,11 @@ export class ScriptRunner {
   /** Un paso del mundo con el jugador libre (Task_RunTimeBasedEvents): los gritos de ambiente. */
   async worldTick(): Promise<void> {
     const config = await this.gameConfig();
+    this.session.encounterTime = encounterTime(config, timeOfDay(this.hour(), config.timesOfDay));
     this.ambient.tick(config);
     this.updateTimeTint(config);
     await this.updateTimeForms(config);
+    await this.visibleWild.tick();
   }
 
   private lastFormMinute = -1;
@@ -2468,6 +2501,11 @@ export class ScriptRunner {
     await this.presenter.faceObject('player', facing);
   }
 
+  /** El personaje que acompaña al jugador, si lucha a su lado. */
+  async companion(): Promise<Trainer | null> {
+    return this.battlePartner(await this.followers.battlePartner());
+  }
+
   /** Un compañero de combate (PARTNER_*), o null. */
   private async battlePartner(id: string | null | undefined): Promise<Trainer | null> {
     return id ? await this.repository.getBattlePartner?.(TrainerId(id)).catch(() => null) ?? null : null;
@@ -2583,6 +2621,55 @@ export class ScriptRunner {
     await this.presenter.softReset?.();
   }
 
+  /** ShouldDisableRandomEncounters. */
+  private randomWildOff(config: GameConfig): boolean {
+    return !feature(config, 'encounters.random') || featureOn(config, 'encounters.disabledFlag', this.session.requirePlayer());
+  }
+
+  /** TryTriggerOverworldWildEncounter: el salvaje a la vista con el que se ha chocado (o al que se ha hablado). */
+  async meetWild(localId: number): Promise<void> {
+    const script = (await this.gameConfig()).visibleWild?.script;
+    if (!script || this.running || this.session.mode !== 'overworld' || this.session.suspendedScript) return;
+    await this.run(script, localId);
+  }
+
+  /** CheckFeebasAtCoords: el que sale en esa casilla si es uno de los sitios de pesca raros (media de las veces). */
+  private async rareFishing(at: TilePositionData): Promise<WildEncounter | null> {
+    const rare = (await this.gameConfig()).rareFishing;
+    const player = this.session.requirePlayer();
+    if (!rare || String(player.mapId) !== rare.map || this.random.nextInt(100) >= rare.odds) return null;
+    if (!rareFishingSpot(this.session.requireMap(), at, rare, player.data.trendyPhrases?.[0]?.rand ?? 0)) return null;
+    const speciesId = SpeciesId(rare.species);
+    const level = wildLevel(player, rare.minLevel, rare.maxLevel, this.random);
+    return { method: 'fishing_super', slot: { speciesId, minLevel: rare.minLevel, maxLevel: rare.maxLevel, weight: 100 }, level };
+  }
+
+  /** Lo que un script hace con un salvaje a la vista. */
+  private async visibleWildEffect(effect: Extract<ScriptEffect, { kind: 'visible_wild' }>, run: ScriptRun): Promise<{ run: ScriptRun; suspend?: boolean }> {
+    const target = this.resolve(effect.target);
+    if (typeof target !== 'number') return { run };
+    if (effect.op === 'approach') {
+      await this.visibleWild.approach(target);
+      return { run };
+    }
+    const info = await this.visibleWild.take(target);
+    if (!info) return { run };
+    const species = await this.repository.getSpecies(SpeciesId(info.species));
+    const encounter: WildEncounter = { method: this.session.requirePlayer().data.movementMode === 'surf' ? 'water' : 'land', slot: { speciesId: species.id, minLevel: info.level, maxLevel: info.level, weight: 100 }, level: info.level };
+    const outbreak = info.category === 'outbreak' ? this.outbreak() : null;
+    const opponent = info.mon ?? this.factory.create({
+      species, level: info.level, moves: await this.repository.getAllMoves(), shiny: { forced: info.shiny },
+      template: { speciesId: species.id, level: info.level, ...(species.genderRatio > 0 && species.genderRatio < 254 ? { gender: info.female ? 'female' as const : 'male' as const } : {}), ...(outbreak ? { moves: outbreak.moves as never } : {}) },
+    }, this.random).toJSON();
+    const roamer = typeof info.category === 'object';
+    if (typeof info.category === 'object') this.session.roamerBattle = info.category.roamer;
+    this.session.suspendedScript = run;
+    const facility = /BattlePyramid|BattlePike/.test(String(this.session.currentMap?.id));
+    const started = await this.startBattle(encounter, { canEscape: true, opponent, ...(roamer ? { roamer } : {}), ...(facility ? { facility } : {}), mayPair: info.category === 'wild' && !facility });
+    if (!started) this.session.suspendedScript = null;
+    return { run, suspend: started };
+  }
+
   /** La salida de un piso de la Pirámide: pisarla lanza BattlePyramid_WarpToNextFloor. */
   async pyramidExitStep(): Promise<boolean> {
     const config = await this.gameConfig();
@@ -2599,7 +2686,7 @@ export class ScriptRunner {
    * Un salvaje de la Pirámide al dar un paso por el piso: WildEncounterCheck con la tasa del piso (×16 sobre 2880) y el
    * hueco de ChooseWildMonIndex_Land, que da el salvaje de la lista de la ronda.
    */
-  async pyramidEncounter(): Promise<{ readonly encounter: never; readonly mon: PokemonData } | null> {
+  async pyramidEncounter(guaranteed = false): Promise<{ readonly encounter: never; readonly mon: PokemonData } | null> {
     const config = await this.gameConfig();
     const frontier = config.frontier;
     const pc = frontier?.pyramid;
@@ -2607,7 +2694,7 @@ export class ScriptRunner {
     if (!frontier || !pc || !map || String(map.id) !== 'BattleFrontier_BattlePyramidFloor') return null;
     const floor = Math.min(pc.floorEncounters.length - 1, this.frontier.state().battleNum);
     const table = pc.floorEncounters[floor];
-    if (!table || this.random.nextInt(2880) >= table.rate * 16) return null;
+    if (!table || (!guaranteed && (this.randomWildOff(config) || this.random.nextInt(2880) >= table.rate * 16))) return null;
     const slot = table.slots[this.pyramid.landSlot()] ?? 0;
     const party = this.session.requirePlayer().data.party;
     const partyLevel = Math.max(0, ...party.filter((m) => !m.isEgg).map((m) => m.level));
@@ -2628,13 +2715,13 @@ export class ScriptRunner {
    * La sala de los salvajes del Pike (StandardWildEncounter con gBattlePikeWildMonHeaders): en cualquier casilla, su tasa,
    * la especie del hueco y TryGenerateBattlePikeWildMon (nivel según el equipo, habilidad y movimientos).
    */
-  async pikeEncounter(): Promise<{ readonly encounter: never; readonly mon: PokemonData } | null> {
+  async pikeEncounter(guaranteed = false): Promise<{ readonly encounter: never; readonly mon: PokemonData } | null> {
     const frontier = (await this.gameConfig()).frontier;
     const pk = frontier?.pike;
     const map = this.session.currentMap;
     if (!frontier || !pk || !map || String(map.id) !== 'BattleFrontier_BattlePikeRoomWildMons') return null;
     const table = pk.encounters[this.pike.wildHeader(frontier)];
-    if (!table || this.random.nextInt(2880) >= table.rate * 16) return null;
+    if (!table || (!guaranteed && (this.randomWildOff(await this.gameConfig()) || this.random.nextInt(2880) >= table.rate * 16))) return null;
     const slotSpecies = table.species[this.pyramid.landSlot()] ?? table.species[0] ?? '';
     // CanEncounterWildMon: con Vista Lince o Intimidación, la mitad de las veces no sale si es 5 niveles más bajo.
     const keen = (level: number): boolean => scaresAway(this.session.requirePlayer(), level, this.random);
@@ -3141,7 +3228,7 @@ export class ScriptRunner {
     let messageOpen = false;
     try {
       for (let guard = 0; guard < 2_000; guard++) {
-        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex, follower: { index: this.followers.leaderIndex(config), visible: this.followers.visible }, positionOf: (t) => { const at = this.resolve(t); return at === null ? null : this.positionOf(at); } });
+        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex, wildSpecies: (t) => { const at = this.resolve(t); return typeof at === 'number' ? this.speciesNumbers.get(this.visibleWild.at(at)?.species ?? '') ?? 0 : 0; }, follower: { index: this.followers.leaderIndex(config), visible: this.followers.visible }, positionOf: (t) => { const at = this.resolve(t); return at === null ? null : this.positionOf(at); } });
         run = step.run;
         this.session.player = step.player;
         this.session.scriptTemps = run.temps;
@@ -3271,6 +3358,20 @@ export class ScriptRunner {
         this.applySteps(target, steps);
         if (opts.silent) return same;
         return { ...same, pendingMoves: [...pendingMoves, this.presenter.moveObject(target, steps), ...(behind ? [this.presenter.moveObject(behind.id, behind.steps)] : [])] };
+      }
+      case 'visible_wild':
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        return { pendingMoves: [], messageOpen, ...(await this.visibleWildEffect(effect, run)) };
+      case 'face_each_other': {
+        const [one, two] = [this.resolve(effect.one), this.resolve(effect.two)];
+        if (one === null || two === null) return same;
+        const facing = directionTo(this.positionOf(one), this.positionOf(two));
+        if (!facing) return same;
+        this.setFacing(one, facing);
+        this.setFacing(two, oppositeDirection(facing));
+        if (!opts.silent) await Promise.all([this.presenter.faceObject(one, facing), this.presenter.faceObject(two, oppositeDirection(facing))]);
+        return same;
       }
       case 'follower':
         return this.followerEffect(effect, run, pendingMoves, messageOpen, opts.silent);
@@ -4211,7 +4312,7 @@ export class ScriptRunner {
         if (messageOpen) await this.presenter.closeMessage();
         const resumed = engine.setResult(run, 1);
         this.session.suspendedScript = resumed;
-        const started = await this.startBattle(encounter, { canEscape: true });
+        const started = await this.startBattle(encounter, { canEscape: true, mayPair: true });
         if (!started) {
           this.session.suspendedScript = null;
           return { run: engine.setResult(run, 0), pendingMoves: [], messageOpen: false };
@@ -4893,7 +4994,7 @@ export class ScriptRunner {
     const rules = config.fishing;
     const lead = player.data.party.find((m) => m.currentHp > 0) ?? player.data.party[0];
     const stickyLead = !!lead && rules.stickyAbilities.includes(lead.abilityId as string);
-    const plan = planFishing(rod, rules, this.random, { hasMons: hasFishingMons(map, rod), stickyLead });
+    const plan = planFishing(rod, rules, this.random, { hasMons: hasFishingMons(map, rod, this.session.encounterTime), stickyLead, bonus: fishingBonus(config, player, map, timeOfDay(this.hour(), config.timesOfDay)) });
     this.running = true;
     let result: FishingResult;
     try {
@@ -4902,13 +5003,16 @@ export class ScriptRunner {
       this.running = false;
     }
     if (result !== 'hooked') {
+      this.session.fishingChain = 0;
       await this.presenter.showMessage([result === 'no_nibble' ? rules.texts.noNibble : rules.texts.gotAway], { ask: 'none' });
       await this.presenter.closeMessage();
       return ok(undefined);
     }
     await this.presenter.showMessage([rules.texts.hooked], { ask: 'none' });
     await this.presenter.closeMessage();
-    const encounter = this.overworld.rollEncounter(this.session.requirePlayer(), map, ROD_ENCOUNTER_METHOD[rod], this.random, { guaranteed: true, context: await this.encounterContext() });
+    const encounter = await this.rareFishing(player.position.step(player.facing).toJSON()) ?? this.overworld.rollEncounter(this.session.requirePlayer(), map, ROD_ENCOUNTER_METHOD[rod], this.random, { guaranteed: true, context: await this.encounterContext() });
+    // UpdateChainFishingStreak: antes de crearlo, así que el primero ya cuenta como uno.
+    this.session.fishingChain = Math.min(255, this.session.fishingChain + 1);
     if (encounter) await this.startBattle(encounter, { canEscape: true });
     return ok(undefined);
   }
@@ -5435,7 +5539,7 @@ export class ScriptRunner {
     // CreateEgg: al nivel de eclosión, con los ciclos de huevo de la especie en la amistad y sin lugar de encuentro.
     const hatchLevel = (await this.gameConfig()).breeding?.hatchLevel ?? 5;
     const mon = this.factory.create(
-      { species, level: egg ? hatchLevel : level, moves, originalTrainer: { name: player.data.name, id: player.data.trainerId } },
+      { species, level: egg ? hatchLevel : level, moves, originalTrainer: { name: player.data.name, id: player.data.trainerId }, ...(egg ? {} : { shiny: shinyOdds(await this.gameConfig(), player) }) },
       this.random,
     );
     const data = egg

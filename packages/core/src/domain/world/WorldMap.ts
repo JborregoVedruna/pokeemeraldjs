@@ -1,3 +1,5 @@
+import { tablesAt, type EncounterTime } from './EncounterRules';
+import type { TimeOfDay } from './TimeOfDay';
 import type { NpcMovement } from './NpcMovement';
 import type { Brand } from '../../shared/Brand';
 import type { Direction } from './Direction';
@@ -40,6 +42,8 @@ export interface EncounterSlot {
 
 export interface EncounterTable {
   readonly method: EncounterMethod;
+  /** Solo a esta hora (`encounters.byTime`). */
+  readonly time?: TimeOfDay;
   /** Tasa base de encuentro (encounter_rate en wild_encounters.json). */
   readonly rate: number;
   readonly slots: readonly EncounterSlot[];
@@ -77,6 +81,8 @@ export interface MapObjectEvent {
   readonly invisible?: boolean;
   /** Quien sigue al jugador (no le corta el paso): su Pokémon o un personaje. */
   readonly follower?: 'pokemon' | 'npc';
+  /** Un salvaje a la vista (VisibleWildService): chocar con él empieza el combate. */
+  readonly wild?: true;
   /** Va montado en el agua sobre un Pokémon (el acompañante, con Surf). */
   readonly onSurfBlob?: true;
 }
@@ -261,8 +267,9 @@ export class WorldMap {
     return this.data.connections.find((c) => c.direction === direction);
   }
 
-  encounterTable(method: EncounterMethod): EncounterTable | undefined {
-    return this.data.encounters.find((e) => e.method === method);
+  /** La tabla de ese método a esa hora (`encounters.byTime`; sin hora, la de siempre). */
+  encounterTable(method: EncounterMethod, time: EncounterTime | null = null): EncounterTable | undefined {
+    return tablesAt(this.data.encounters, time).find((e) => e.method === method);
   }
 
   eventsAt(pos: TilePosition): readonly MapEvent[] {

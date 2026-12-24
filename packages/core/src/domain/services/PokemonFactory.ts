@@ -2,6 +2,7 @@ import type { PokemonInstance } from '../pokemon/PokemonInstance';
 import type { Species } from '../pokemon/Species';
 import type { Move } from '../pokemon/Move';
 import type { TrainerPokemonTemplate } from '../trainer/Trainer';
+import type { ShinyOdds } from '../world/EncounterRules';
 import type { RandomSource } from './RandomSource';
 
 export interface CreatePokemonInput {
@@ -11,6 +12,8 @@ export interface CreatePokemonInput {
   readonly moves: ReadonlyMap<string, Move>;
   readonly originalTrainer?: { readonly name: string; readonly id: number };
   readonly template?: TrainerPokemonTemplate;
+  /** Los del jugador (salvajes y regalados): cuántas veces más se tira para que sea variocolor, o si lo es sí o sí. */
+  readonly shiny?: ShinyOdds;
 }
 
 /**

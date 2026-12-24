@@ -7060,6 +7060,65 @@
       "kind": "text",
       "text": "Huh?"
     },
+    "InteractWithOverworldWildEncounter": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "overworldwildencounterapproach",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "VAR_LAST_TALKED",
+            "Common_Movement_ExclamationMark"
+          ]
+        },
+        {
+          "op": "facetogether",
+          "args": []
+        },
+        {
+          "op": "getoverworldwildencounterspecies",
+          "args": [
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "playmoncry",
+          "args": [
+            "VAR_0x8005",
+            1
+          ]
+        },
+        {
+          "op": "waitmoncry",
+          "args": []
+        },
+        {
+          "op": "tryoverworldwildencounter",
+          "args": []
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Common_Movement_ExclamationMark": {
+      "kind": "movement",
+      "steps": [
+        "emote_exclamation_mark"
+      ]
+    },
     "EventScript_FollowerFaceResult": {
       "kind": "script",
       "commands": [
@@ -12543,12 +12602,6 @@
         "delay_16",
         "delay_16",
         "delay_16"
-      ]
-    },
-    "Common_Movement_ExclamationMark": {
-      "kind": "movement",
-      "steps": [
-        "emote_exclamation_mark"
       ]
     },
     "Questionnaire_EventScript_PlayerInputMysteryEventPhrase": {

@@ -317,7 +317,7 @@ export class GridOverworldEngine implements OverworldEngine {
     if (repel > 0) player = player.with({ repelStepsLeft: repel - 1 });
 
     const method = this.options.encountersEnabled === false ? null : encounterMethodFor(tile, player.data.movementMode === 'surf' ? 'surf' : player.data.movementMode === 'underwater' ? 'underwater' : 'land');
-    const allowed = method && !context.immune && !(context.newTile && random.nextInt(100) >= 60);
+    const allowed = method && !context.immune && !context.disabled && !(context.newTile && random.nextInt(100) >= 60);
     const encounter = method && allowed ? this.rollEncounter(player, map, method, random, { context }) : null;
     if (encounter) {
       events.push({
@@ -338,9 +338,9 @@ export class GridOverworldEngine implements OverworldEngine {
   rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options: { readonly guaranteed?: boolean; readonly context?: EncounterContext } = {}): WildEncounter | null {
     // Sin ningún Pokémon que pueda luchar no hay encuentros (como al principio del juego).
     if (!player.firstAblePokemon()) return null;
-    const table = map.encounterTable(method);
-    if (!table || table.slots.length === 0) return null;
     const context = options.context ?? {};
+    const table = map.encounterTable(method, context.time ?? null);
+    if (!table || table.slots.length === 0) return null;
 
     // WildEncounterCheck: en bici, un 80 %; luego la flauta, el Amuleto y la habilidad del primero.
     const bike = isOnBike(player.data.movementMode) ? 0.8 : 1;

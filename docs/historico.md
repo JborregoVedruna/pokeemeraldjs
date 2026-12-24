@@ -1251,3 +1251,8 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   personaje que acompaña (`setfollowernpc`, `createfollowernpc`…), que se guarda en la partida, puede prohibir la bici, volar, nadar o
   bucear, sale por la puerta detrás del jugador y lucha a su lado. Sin opción: evolucionar tras mil pasos el primero (Pawmo, Bramblin,
   Rellor) y los estanques, que ya no son agua de mar (su fondo de combate es el de estanque).
+- **Tanda 3 (encuentros salvajes)**: salvajes que se ven y andan por el mapa (salen en la pantalla, seis comportamientos, el errante, el
+  del brote y el del sitio de pesca raro, y al chocar empieza el combate), tablas según la hora, dos salvajes a la vez (y el acompañante
+  luchando con el jugador), enemigos naturales, salvajes con la IA de los entrenadores, sin encuentros, sin capturar y sin huir, forzar o
+  impedir los variocolor, y la pesca en cadena, por amistad, por orillas y por hora. Sin opción, porque faltaban en Esmeralda: el
+  **Feebas de la Ruta 119** (sus seis casillas, según la frase de moda) y el **Amuleto Iris** y el cebo, que tiran más veces el variocolor.

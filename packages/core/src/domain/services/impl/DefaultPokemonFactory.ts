@@ -35,6 +35,14 @@ export const genderFor = (genderRatio: number, personality: number): Gender => {
 export const isShiny = (otId: number, personality: number): boolean =>
   (((otId >>> 16) ^ (otId & 0xffff) ^ (personality >>> 16) ^ (personality & 0xffff)) >>> 0) < SHINY_ODDS;
 
+/** ComputePlayerShinyOdds: lo decide su personalidad o, si no sale, cada tirada de más. */
+const rollShiny = (otId: number, personality: number, odds: CreatePokemonInput['shiny'], random: RandomSource): boolean => {
+  if (odds && 'forced' in odds) return odds.forced;
+  let value = personality;
+  for (let left = odds?.rerolls ?? 0; !isShiny(otId, value) && left > 0; left--) value = random.nextUint32();
+  return isShiny(otId, value);
+};
+
 /** Equivalente limpio a CreateMon de pokemon.c. */
 export class DefaultPokemonFactory implements PokemonFactory {
   create(input: CreatePokemonInput, random: RandomSource): PokemonInstance {
@@ -73,7 +81,7 @@ export class DefaultPokemonFactory implements PokemonFactory {
       personality,
       nature,
       gender: genderFor(species.genderRatio, personality),
-      shiny: isShiny(otId, personality),
+      shiny: rollShiny(otId, personality, input.shiny, random),
       abilityId,
       ivs,
       evs,

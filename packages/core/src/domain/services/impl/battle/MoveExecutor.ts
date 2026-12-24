@@ -3429,6 +3429,7 @@ export class MoveExecutor {
 
   /** Rugido / Remolino / Teletransporte: en un salvaje, se acaba el combate; contra un entrenador, sale otro al azar. */
   private forceOut(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): void {
+    if (draft.kind === 'wild' && draft.fieldNum('noRunning') > 0) return void draft.message('STRINGID_BUTITFAILED', {});
     if (draft.kind === 'wild') {
       if (move.effect.kind === 'teleport' && userRef.side === 'opponent') draft.message('STRINGID_WILDPKMNFLED', { buff1: this.nameOf(draft, userRef) });
       else if (move.effect.kind === 'teleport') draft.message('got_away_safely');

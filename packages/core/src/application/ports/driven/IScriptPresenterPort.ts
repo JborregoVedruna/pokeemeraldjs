@@ -579,7 +579,7 @@ export interface IScriptPresenterPort {
    * Un efecto de campo animado en una casilla (la ceniza que se levanta…): aparece a los `delayFrames` fotogramas
    * y la promesa se cumple entonces (la animación sigue sola hasta acabar).
    */
-  playFieldEffect(name: string, at: TilePositionData, delayFrames: number, options?: { readonly flipX?: boolean }): Promise<void>;
+  playFieldEffect(name: string, at: TilePositionData, delayFrames: number, options?: { readonly flipX?: boolean; /** Píxeles por debajo del centro de la casilla. */ readonly dy?: number }): Promise<void>;
   /**
    * La pantalla del Recordador de Movimientos (move_relearner.c): la lista a la derecha, los datos del movimiento a
    * la izquierda y los mensajes abajo. Cada vez que se elige un movimiento (índice) o se sale (-1), `onChoose`

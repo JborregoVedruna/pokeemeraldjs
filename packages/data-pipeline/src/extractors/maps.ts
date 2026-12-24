@@ -2,7 +2,7 @@ import { parseJascPal } from '../lib/pal';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
-  Direction, EncounterMethod, EncounterTable, MapConnection, MapEvent, MapId, MapLayoutVariant, MetatileChange, MapTile, MetatileInfo, NpcMovement, TileBehavior, Warp, WorldMapData,
+  Direction, TimeOfDay, EncounterMethod, EncounterTable, MapConnection, MapEvent, MapId, MapLayoutVariant, MetatileChange, MapTile, MetatileInfo, NpcMovement, TileBehavior, Warp, WorldMapData,
 } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
@@ -688,10 +688,17 @@ const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTab
   const tables: EncounterTable[] = [];
   for (const group of data.wild_encounter_groups) {
     const fields = group.fields ?? [];
-    // Puede haber variantes por hora del día (base_label con sufijo); usamos la primera.
-    const entry = group.encounters.find((e) => e.map === mapConstant);
-    if (!entry) continue;
-    for (const field of fields) {
+    // Las variantes por hora llevan sufijo en su base_label (gRoute101_Night): la primera sin sufijo y una por hora.
+    const timeOf = (e: RawEncounters['wild_encounter_groups'][number]['encounters'][number]): TimeOfDay | undefined =>
+      /_(Morning|Day|Evening|Night)$/.exec(String(e['base_label'] ?? ''))?.[1]?.toLowerCase() as TimeOfDay | undefined;
+    const seen = new Set<string>();
+    const entries = group.encounters.filter((e) => e.map === mapConstant).filter((e) => {
+      const key = timeOf(e) ?? '';
+      return !seen.has(key) && !!seen.add(key);
+    });
+    if (entries.length === 0) continue;
+    for (const entry of entries) for (const field of fields) {
+      const time = timeOf(entry);
       const raw = entry[field.type];
       if (!raw || typeof raw === 'string') continue;
       const slots = raw.mons.map((m, i) => ({
@@ -703,11 +710,11 @@ const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTab
       if (field.groups) {
         for (const [rod, indices] of Object.entries(field.groups)) {
           const method = ROD_METHOD[rod];
-          if (method) tables.push({ method, rate: raw.encounter_rate, slots: indices.map((i) => slots[i]).filter((s) => s !== undefined) });
+          if (method) tables.push({ method, ...(time ? { time } : {}), rate: raw.encounter_rate, slots: indices.map((i) => slots[i]).filter((s) => s !== undefined) });
         }
       } else {
         const method = METHOD_OF[field.type];
-        if (method) tables.push({ method, rate: raw.encounter_rate, slots });
+        if (method) tables.push({ method, ...(time ? { time } : {}), rate: raw.encounter_rate, slots });
       }
     }
     break;

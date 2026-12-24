@@ -160,6 +160,7 @@ export const scriptsExtractor: Extractor = {
         abnormalWeather?: { endScript?: string };
         trainerHill?: { battleScript?: string };
         specials?: { continueAt?: Record<string, string> };
+        visibleWild?: { script: string };
         followers?: { script: string; messages: Record<string, { script: string; list: { script?: string }[] }>; conditional: { script?: string }[] };
         frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] }; lounges?: { natureGirl?: Record<string, string> }; apprentice?: { texts?: Record<string, string[] | string[][]> } };
       } & { field?: { lapPuzzles?: { script: string }[] } };
@@ -175,6 +176,7 @@ export const scriptsExtractor: Extractor = {
         const { script, messages, conditional } = config.followers;
         for (const label of [script, 'EnterPokeballMovement', ...Object.values(messages).flatMap((m) => [m.script, ...m.list.map((x) => x.script)]), ...conditional.map((x) => x.script)]) if (label) roots.add(label);
       }
+      if (config.visibleWild) roots.add(config.visibleWild.script);
       if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
       for (const label of Object.values(config.safari?.scripts ?? {})) roots.add(label);
       // Los que lanza el motor desde C: la llegada del S.S. Tidal, la apertura de Regice y la vuelta al menú del PC.

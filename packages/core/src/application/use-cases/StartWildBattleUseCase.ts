@@ -11,6 +11,10 @@ import type { IClockPort } from '../ports/driven/IClockPort';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { synchronizedGender, synchronizedNature, wildHeldItem, type WildOrigin } from '../../domain/world/LeadPokemon';
 import { ItemId } from '../../domain/items/Item';
+import { feature, featureOn } from '../../domain/config/Features';
+import { doubleWild, shinyOdds } from '../../domain/world/EncounterRules';
+import type { Species } from '../../domain/pokemon/Species';
+import type { Trainer } from '../../domain/trainer/Trainer';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import { BattleId, type BattleState } from '../../domain/battle/BattleTypes';
 import type { BattleEngine } from '../../domain/services/BattleEngine';
@@ -57,16 +61,29 @@ export class StartWildBattleUseCase {
   }
 
 
+  /** Otro salvaje del mismo sitio, para los combates contra dos (lo pone createGameApplication). */
+  secondWild: ((encounter: WildEncounter) => Promise<WildEncounter | null>) | null = null;
+  /** El acompañante, si lucha también contra los salvajes (lo pone createGameApplication). */
+  partner: (() => Promise<Trainer | null>) | null = null;
+
+  /** El equipo de un compañero (FillPartnerParty): tres como mucho. */
+  private async partnerParty(partner: Trainer): Promise<PokemonData[]> {
+    const moves = await this.data.getAllMoves();
+    const out: PokemonData[] = [];
+    for (const template of partner.party.slice(0, 3)) {
+      const species = await this.data.getSpecies(template.speciesId);
+      out.push(this.factory.create({ species, level: template.level, moves, template, originalTrainer: { name: partner.name, id: 0 } }, this.random).toJSON());
+    }
+    return out;
+  }
+
   /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Puede venir otro con él (`wild.doubleChance`…). */ readonly mayPair?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
     }
-    const [species, moves] = await Promise.all([
-      this.data.getSpecies(encounter.slot.speciesId),
-      this.data.getAllMoves(),
-    ]);
+    const moves = await this.data.getAllMoves();
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     // PickWildMonNature: en la Zona Safari, con un comedero a 5 casillas o menos, suele salir una naturaleza a la
     // que le gusta su Pokécubo.
@@ -80,28 +97,47 @@ export class StartWildBattleUseCase {
     const origin = options.origin ?? 'wild';
     nature ??= synchronizedNature(player, origin);
     const gender = synchronizedGender(player, origin, this.random);
-    const template = { speciesId: species.id, level: encounter.level, ...(nature ? { nature } : {}), ...(gender ? { gender } : {}) };
-    const made = options.opponent ?? this.factory.create({ species, level: encounter.level, moves, ...(nature || gender ? { template } : {}) }, this.random).toJSON();
-    // SetWildMonHeldItem: ni los legendarios ni los de la Pirámide y el Pike.
-    const own = options.opponent && options.opponent.speciesId !== species.id ? await this.data.getSpecies(options.opponent.speciesId) : species;
-    const held = made.heldItemId ?? options.heldItem ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
-    const marked = options.fateful ? { ...made, fatefulEncounter: true as const } : made;
-    const wild = held === made.heldItemId ? marked : { ...marked, heldItemId: held ? ItemId(held) : null };
+    const shiny = shinyOdds(config, player, { inPyramid: options.facility === true, ...(encounter.method.startsWith('fishing') ? { fishingChain: this.session.fishingChain } : {}) });
+    /** CreateWildMon y SetWildMonHeldItem (ni los legendarios ni los de la Pirámide y el Pike llevan objeto salvaje). */
+    const create = async (from: WildEncounter, ready?: PokemonData): Promise<{ readonly mon: PokemonData; readonly own: Species }> => {
+      const kind = await this.data.getSpecies(from.slot.speciesId);
+      const wanted = { speciesId: kind.id, level: from.level, ...(nature ? { nature } : {}), ...(gender ? { gender } : {}) };
+      const made = ready ?? this.factory.create({ species: kind, level: from.level, moves, shiny, ...(nature || gender ? { template: wanted } : {}) }, this.random).toJSON();
+      const own = ready && ready.speciesId !== kind.id ? await this.data.getSpecies(ready.speciesId) : kind;
+      const held = made.heldItemId ?? options.heldItem ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
+      const marked = options.fateful ? { ...made, fatefulEncounter: true as const } : made;
+      return { mon: held === made.heldItemId ? marked : { ...marked, heldItemId: held ? ItemId(held) : null }, own };
+    };
+    const { mon: wild, own } = await create(encounter, options.opponent);
+    // TryDoDoubleWildBattle: el que ha salido va a la derecha y el otro, a la izquierda.
+    const partner = options.origin === 'static' || options.roamer || options.facility ? null : await this.partner?.() ?? null;
+    const other = options.mayPair && this.secondWild && doubleWild(config, player, this.random, partner !== null) ? await this.secondWild(encounter) : null;
+    const wilds = other ? [(await create(other)).mon, wild] : [wild];
+    const mine = partner ? player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).slice(0, 3) : player.data.party;
+    const theirs = partner ? await this.partnerParty(partner) : [];
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
     const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
       ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: config.safari.catchMultiplier ?? 100, playerName: player.data.name }
       : undefined;
 
+    const noRunning = featureOn(config, 'wild.noRunningFlag', player);
     const transition = this.engine.start({
       kind: 'wild',
-      format: 'single',
-      playerParty: player.data.party,
-      opponentParty: [wild],
+      format: partner || wilds.length > 1 ? 'double' : 'single',
+      playerParty: [...mine, ...theirs],
+      ...(partner ? { playerPartner: partner, playerOwners: [...mine.map(() => 0), ...theirs.map(() => 1)] } : {}),
+      opponentParty: wilds,
       opponentTrainer: null,
       // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
       initialWeather: { weather: battleWeatherFor(this.session.weather), turnsLeft: null },
       initialTerrain: battleTerrainFor(this.session.weather),
-      canEscape: options.canEscape ?? true,
+      canEscape: (options.canEscape ?? true) && !noRunning,
+      wild: {
+        ...(noRunning ? { noRunning: true } : {}),
+        ...(featureOn(config, 'wild.noCatchingFlag', player) ? { noCatching: true } : {}),
+        ...(feature(config, 'wild.naturalEnemies') ? { naturalEnemies: config.naturalEnemies ?? {} } : {}),
+        ...(featureOn(config, 'wild.smartFlag', player) ? { smart: true } : {}),
+      },
       ...(options.facility ? { facility: true } : {}),
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
@@ -123,7 +159,7 @@ export class StartWildBattleUseCase {
     this.audio.playMusic(options.music ?? config.audio.wildBattle);
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
     await enterBattle(this.renderer, this.session, config, {
-      enemyLevel: wild.level, random: (n) => this.random.nextInt(n),
+      enemyLevel: wilds.reduce((n, m) => n + m.level, 0), count: wilds.length > 1 ? 2 : 1, ...(partner ? { partner } : {}), random: (n) => this.random.nextInt(n),
       legendary: options.legendary ? String(own.baseSpecies ?? own.id) : null,
       group: options.facility && String(player.mapId).includes('Pyramid') ? 'pyramid_wild' : null,
     });

@@ -8,6 +8,7 @@ import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/ScriptEngine';
 import type { Direction } from '../../domain/world/Direction';
 import { isObjectVisible, WorldMap, type MapEvent, type MapId, type MapObjectEvent, type MetatileChange } from '../../domain/world/WorldMap';
+import type { EncounterTime } from '../../domain/world/EncounterRules';
 import { Collision } from '../../domain/world/TileBehavior';
 import { isOutdoorMapType, type OutdoorLocation } from '../../domain/world/RegionMap';
 
@@ -86,10 +87,18 @@ export class GameSession {
   lastWarpFrom: string | null = null;
   /** Reto del Camino Bici en curso: inicio (ms del reloj) y choques. */
   cyclingChallenge: { startMs: number; collisions: number } | null = null;
+  /** A qué hora se miran las tablas de encuentros (null: el juego no las cambia con la hora). */
+  encounterTime: EncounterTime | null = null;
+  /** gChainFishingDexNavStreak: pescados seguidos. */
+  fishingChain = 0;
   /** gFollowerSteps: pasos desde que es otro el primero del equipo (no se guarda). */
   leaderSteps: { uid: string | null; count: number } = { uid: null, count: 0 };
   /** Hacia dónde se cruza a pie al mapa de al lado, mientras se carga. */
   crossing: Direction | null = null;
+  /** Los salvajes a la vista, por su local id en `objects` (VisibleWildService). */
+  readonly wildIds = new Set<number>();
+  /** Lo que cambian las coordenadas al cruzar a pie al mapa de al lado. */
+  crossingShift: { readonly dx: number; readonly dy: number } | null = null;
   /** Quien sigue al jugador, por su local id en `objects` (FollowerService), o null. */
   followerId: number | null = null;
   /** Objetos del mapa actual por local id. */
@@ -187,6 +196,7 @@ export class GameSession {
     const kept = this.keepObjectsFor === map.id ? new Map(this.objects) : null;
     this.keepObjectsFor = null;
     this.objects.clear();
+    this.wildIds.clear();
     this.tileOverrides.clear();
     this.flashLevel = 0;
     this.weather = map.data.weather ?? 'none';
@@ -231,8 +241,10 @@ export class GameSession {
         ...(e.berryTreeId !== undefined ? { berryTree: tree && tree.stage > 0 ? { item: tree.item, stage: tree.stage } : null } : {}),
       }];
     });
-    const follower = this.followerId === null ? undefined : this.objects.get(this.followerId);
-    if (follower?.visible) events.push({ ...follower.event, at: { x: follower.x, y: follower.y }, facing: follower.facing });
+    for (const id of [...(this.followerId === null ? [] : [this.followerId]), ...this.wildIds]) {
+      const o = this.objects.get(id);
+      if (o?.visible) events.push({ ...o.event, at: { x: o.x, y: o.y }, facing: o.facing });
+    }
     if (this.tileOverrides.size === 0) return new WorldMap({ ...map.data, events, ...flash });
     // Casillas cambiadas: colisión según el script y comportamiento del nuevo metatile.
     const tiles = [...map.data.tiles];

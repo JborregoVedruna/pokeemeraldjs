@@ -297,7 +297,7 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.shakeCamera(shake);
   }
 
-  async playFieldEffect(name: string, at: { readonly x: number; readonly y: number }, delayFrames: number, options?: { readonly flipX?: boolean }): Promise<void> {
+  async playFieldEffect(name: string, at: { readonly x: number; readonly y: number }, delayFrames: number, options?: { readonly flipX?: boolean; /** Píxeles por debajo del centro de la casilla. */ readonly dy?: number }): Promise<void> {
     await this.overworld()?.playFieldEffect(name, at, delayFrames, options);
   }
 

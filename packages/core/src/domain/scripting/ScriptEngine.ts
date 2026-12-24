@@ -239,6 +239,10 @@ export type ScriptEffect =
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
   /** Especiales con animación o azar que hace el runner (ascensor, ordenador de la lotería, perder fans). */
   /** `resultVar`: la variable de `specialvar` (si no, cada acción deja su resultado donde lo deja el original). */
+  /** Un salvaje a la vista (VisibleWildService): se acerca al jugador o empieza el combate con él. */
+  | { readonly kind: 'visible_wild'; readonly op: 'approach' | 'battle'; readonly target: ObjectRef }
+  /** facetogether: se miran el uno al otro. */
+  | { readonly kind: 'face_each_other'; readonly one: ObjectRef; readonly two: ObjectRef }
   /** Quien sigue al jugador (FollowerService): hablar con el Pokémon, y poner, quitar o mover al personaje que lo acompaña. */
   | { readonly kind: 'follower'; readonly op: 'talk' | 'wait_emote' | 'hide' | 'npc_destroy' | 'npc_face' }
   | { readonly kind: 'follower'; readonly op: 'npc_set'; readonly target: ObjectRef; readonly flags: number; readonly script: string | null; readonly partner: string | null }
@@ -303,6 +307,8 @@ export interface ScriptRun {
 export interface ScriptEnvironment {
   /** El Pokémon que sigue al jugador: su hueco en el equipo y si se le ve; y dónde está cada objeto. */
   readonly follower?: { readonly index: number; readonly visible: boolean };
+  /** El número de especie del salvaje a la vista con ese local id (0: no es uno). */
+  readonly wildSpecies?: (target: ObjectRef) => number;
   readonly positionOf?: (target: ObjectRef) => { readonly x: number; readonly y: number } | null;
   readonly player: PlayerState;
   readonly speciesName: (speciesConstant: string) => string;
@@ -834,6 +840,15 @@ export class ScriptEngine {
           setVar(a0, facing ? DIR_VALUE[facing] : 0);
           continue;
         }
+        // Salvajes a la vista (InteractWithOverworldWildEncounter).
+        case 'overworldwildencounterapproach':
+        case 'tryoverworldwildencounter':
+          return finish({ kind: 'visible_wild', op: cmd.op === 'tryoverworldwildencounter' ? 'battle' : 'approach', target: a0 === undefined ? run.triggeredBy ?? 'player' : target(a0) });
+        case 'getoverworldwildencounterspecies':
+          setVar(a0, env.wildSpecies?.(a1 === undefined ? run.triggeredBy ?? 'player' : target(a1)) ?? 0);
+          continue;
+        case 'facetogether':
+          return finish({ kind: 'face_each_other', one: a0 === undefined ? 'player' : target(a0), two: a1 === undefined ? run.triggeredBy ?? 'player' : target(a1) });
         case 'bufferlivemonnickname':
         case 'playfirstmoncry': {
           const mon = player.data.party[env.follower?.index ?? -1] ?? player.data.party.find((m) => !m.isEgg && m.currentHp > 0);

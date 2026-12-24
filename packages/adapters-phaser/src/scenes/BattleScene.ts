@@ -1388,7 +1388,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const foes = state ? state.sides.opponent.active.flatMap((b) => (b && (state.sides.opponent.party.find((p) => p.uid === b.pokemonUid)?.currentHp ?? 0) > 0 ? [b] : [])) : [];
       const problem = foes.length > 1 ? 'item_use.sText_CantThrowPokeBall_TwoMons'
         : this.boxesFull() ? 'gText_BoxFull'
-          : foes.some((b) => b.vol?.['semi']) ? 'item_use.sText_CantThrowPokeBall_SemiInvulnerable' : null;
+          : foes.some((b) => b.vol?.['semi']) ? 'item_use.sText_CantThrowPokeBall_SemiInvulnerable'
+            : Number(state?.field?.['noCatching'] ?? 0) > 0 ? 'item_use.sText_CantThrowPokeBall_Disabled' : null;
       if (problem) {
         for (const page of textPages(problem)) await this.say(page);
         return null;

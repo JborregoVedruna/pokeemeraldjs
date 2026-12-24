@@ -23,6 +23,46 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'followerNpc.partyPreview': 'FNPC_NPC_FOLLOWER_PARTY_PREVIEW',
   'followerNpc.faceOnDoorExit': 'FNPC_FACE_NPC_FOLLOWER_ON_DOOR_EXIT',
   'followerNpc.showAfterLeaving': 'FNPC_NPC_FOLLOWER_SHOW_AFTER_LEAVE_ROUTE',
+  'encounters.random': 'WE_VANILLA_RANDOM',
+  'encounters.disabledFlag': 'WE_FLAG_NO_ENCOUNTER',
+  'encounters.byTime': 'OW_TIME_OF_DAY_ENCOUNTERS',
+  'encounters.byTimeFallback': { define: 'OW_TIME_OF_DAY_FALLBACK', choices: { TIME_MORNING: 'morning', TIME_DAY: 'day', TIME_EVENING: 'evening', TIME_NIGHT: 'night' } },
+  'encounters.byTimeStrict': 'OW_TIME_OF_DAY_DISABLE_FALLBACK',
+  'wild.doubleChance': 'WE_DOUBLE_WILD_CHANCE',
+  'wild.doubleNeedsTwo': 'WE_DOUBLE_WILD_REQUIRE_2_MONS',
+  'wild.forceDoubleFlag': 'WE_FLAG_FORCE_DOUBLE_WILD',
+  'wild.naturalEnemies': 'WE_WILD_NATURAL_ENEMIES',
+  'wild.smartFlag': 'WE_SMART_WILD_AI_FLAG',
+  'wild.extraAiFlags': 'B_VAR_WILD_AI_FLAGS',
+  'wild.noCatchingFlag': 'WE_FLAG_NO_CATCHING',
+  'wild.noRunningFlag': 'WE_FLAG_NO_RUNNING',
+  'shiny.alwaysFlag': 'P_FLAG_FORCE_SHINY',
+  'shiny.neverFlag': 'P_FLAG_FORCE_NO_SHINY',
+  'shiny.onlyObtainable': 'P_ONLY_OBTAINABLE_SHINIES',
+  'shiny.needsPokeballs': 'P_NO_SHINIES_WITHOUT_POKEBALLS',
+  'fishing.followerBoost': 'I_FISHING_FOLLOWER_BOOST',
+  'fishing.chain': 'I_FISHING_CHAIN',
+  'fishing.proximity': 'I_FISHING_PROXIMITY',
+  'fishing.timeOfDayBoost': 'I_FISHING_TIME_OF_DAY_BOOST',
+  'visibleWild.enabled': 'WE_OW_ENCOUNTERS',
+  'visibleWild.disabledFlag': 'WE_OWE_FLAG_DISABLED',
+  'visibleWild.specialOnly': 'WE_OWE_SPECIAL_ONLY',
+  'visibleWild.inPike': 'WE_OWE_BATTLE_PIKE',
+  'visibleWild.inPyramid': 'WE_OWE_BATTLE_PYRAMID',
+  'visibleWild.stayInTiles': 'WE_OWE_RESTRICT_METATILE',
+  'visibleWild.stayInMap': 'WE_OWE_RESTRICT_MAP',
+  'visibleWild.chaseAnywhere': 'WE_OWE_UNRESTRICT_SIGHT',
+  'visibleWild.replaceOldest': 'WE_OWE_SPAWN_REPLACEMENT',
+  'visibleWild.fleeDespawn': 'WE_OWE_FLEE_DESPAWN',
+  'visibleWild.shinySparkle': 'WE_OWE_SHINY_SPARKLE',
+  'visibleWild.rareFishingSpots': 'WE_OWE_FEEBAS_SPOTS',
+  'visibleWild.despawnSound': 'WE_OWE_DESPAWN_SOUND',
+  'visibleWild.approachForBattle': 'WE_OWE_APPROACH_FOR_BATTLE',
+  'visibleWild.keepShiny': 'WE_OWE_PREVENT_SHINY_DESPAWN',
+  'visibleWild.keepRareFishing': 'WE_OWE_PREVENT_FEEBAS_DESPAWN',
+  'visibleWild.keepAgainstMovement': 'WE_OWE_PREVENT_SPECIAL_MOVEMENT_DESPAWN',
+  'visibleWild.despawnInTowns': 'WE_OWE_DESPAWN_ON_ENTER_TOWN',
+  'visibleWild.repelStopsCollision': 'WE_OWE_NO_REPEL_DEXNAV_COLLISION',
 };
 
 /** El nombre de la flag o la variable que el juego ha puesto en un `#define` (0 = ninguna). */
@@ -43,7 +83,7 @@ export const extractFeatures = (source: ExtractContext['source']): FeatureConfig
     let value: unknown;
     if (spec.kind === 'flag') value = symbolOf(source, define);
     else if (spec.kind === 'var') value = symbolOf(source, define) ?? (number() || null);
-    else if (typeof rule !== 'string') value = Object.entries(rule.choices).find(([name]) => source.number(name) === number())?.[1] ?? spec.default;
+    else if (typeof rule !== 'string') value = Object.entries(rule.choices).find(([name]) => (source.defines.get(define) ?? '').trim() === name || (source.defines.has(name) && source.number(name) === number()))?.[1] ?? spec.default;
     else value = spec.kind === 'switch' ? number() !== 0 : number();
     if (value !== spec.default) out[id] = value;
   }

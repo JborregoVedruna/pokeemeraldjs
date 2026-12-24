@@ -37,8 +37,8 @@ export class AmbientCries {
     this.species = null;
     const cfg = config.field.ambientCries;
     if (!cfg) return;
-    const land = map.data.encounters.find((t) => t.method === 'land');
-    const water = map.data.encounters.find((t) => t.method === 'water');
+    const land = map.encounterTable('land', this.session.encounterTime);
+    const water = map.encounterTable('water', this.session.encounterTime);
     const rule = cfg.waterOnly.find((r) => r.map === String(map.id));
     const pick = (table: typeof land, isWater: boolean): void => {
       const slot = table ? pickSlot(table, this.random) : null;

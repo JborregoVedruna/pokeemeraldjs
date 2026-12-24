@@ -16,6 +16,7 @@ import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { WarpEffect } from '../ports/driven/IScriptPresenterPort';
 import { NO_MAP_SCRIPTS, type MapLifecycle } from '../scripting/MapLifecycle';
+import { feature, featureOn } from '../../domain/config/Features';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
@@ -78,6 +79,8 @@ export class MovePlayerUseCase {
     const behavior = (at: TilePosition) => (map.contains(at) ? map.tileAt(at).behavior : null);
     return {
       immune: this.session.wildImmunitySteps < WILD_IMMUNITY_STEPS,
+      time: this.session.encounterTime,
+      disabled: !feature(this.config, 'encounters.random') || featureOn(this.config, 'encounters.disabledFlag', player),
       newTile: behavior(player.position) !== behavior(player.position.step(direction)),
       flute: fluteOf(player, this.config?.field.fluteFlags),
       weather: this.session.weather,
@@ -193,6 +196,8 @@ export class MovePlayerUseCase {
         ? this.overworld.arriveAtWarp(this.session.requirePlayer(), next, dynamic?.warpId ?? outcome.destinationWarpId)
         : this.overworld.arriveViaConnection(this.session.requirePlayer(), next, outcome.direction, outcome.offset);
       this.session.player = arrived;
+      const left = crossing?.type === 'player.moved' ? crossing.to : null;
+      this.session.crossingShift = outcome.kind === 'connection' && left ? { dx: arrived.position.x - left.x, dy: arrived.position.y - left.y } : null;
       // Baldosa de teletransporte (DoMossdeepGymWarp): el mapa vuelve con los objetos como estaban, y con sus sonidos.
       const teleport = outcome.kind === 'warp' && map.contains(result.player.position) && map.tileAt(result.player.position).behavior === 'teleport_warp'
         ? field.teleportWarp ?? { enterSound: '', exitSound: '' }

@@ -29,7 +29,7 @@ export class BattleAi {
     const first = fights[0] ?? legal[0];
     if (!first) throw new Error('El rival no tiene acciones legales');
     if (fights.length === 0) return first;
-    if (draft.kind === 'wild') return fights[this.tools.random.nextInt(fights.length)] ?? first;
+    if (draft.kind === 'wild' && actor.side === 'opponent' && draft.fieldNum('smartWild') === 0) return this.wildAction(draft, actor, fights);
 
     const mind = this.mind(draft, actor);
     if (mind.foes.length === 0) return first;
@@ -39,6 +39,28 @@ export class BattleAi {
     const action = forced ? choice : (this.switchChoice(mind, legal, choice, this.partnerSwitch(draft, actor)) ?? this.itemChoice(draft, mind, choice) ?? choice);
     this.decisions(draft).set(refKey(actor), action);
     return action;
+  }
+
+  /**
+   * OpponentHandleChooseMove sin IA: un movimiento cualquiera y, contra dos, un objetivo cualquiera; si va con su enemigo
+   * natural, lo ataca a él.
+   */
+  private wildAction(draft: BattleDraft, actor: BattlerRef, fights: readonly Fight[]): Fight {
+    const action = fights[this.tools.random.nextInt(fights.length)] ?? fights[0]!;
+    if (!draft.isDouble) return action;
+    const alive = (ref: BattlerRef): boolean => (draft.pokemon(ref)?.currentHp ?? 0) > 0;
+    const ally = { side: actor.side, slot: 1 - actor.slot };
+    const target = this.moveOf(draft, action).target;
+    if (draft.fieldNum(`naturalEnemy:${actor.slot}`) > 0 && alive(ally) && target !== 'all_opponents') return { ...action, target: ally };
+    const foes = draft.activeRefs('player').filter(alive);
+    return foes.length > 1 ? { ...action, target: foes[this.tools.random.nextInt(foes.length)]! } : action;
+  }
+
+  /** GetWildAiFlags: lo listo que es un salvaje según el nivel medio de los que salen. */
+  private wildFlags(draft: BattleDraft): TrainerAiFlag[] {
+    const levels = draft.activeRefs('opponent').flatMap((r) => draft.pokemon(r)?.level ?? []);
+    const average = levels.reduce((a, b) => a + b, 0) / Math.max(1, levels.length);
+    return ['check_bad_move', ...(average >= 20 ? ['check_viability' as const] : [])];
   }
 
   private decisions(draft: BattleDraft): Map<string, BattleAction> {
@@ -57,7 +79,7 @@ export class BattleAi {
     const trainer = side.owners && actor.slot === 1 ? side.trainerB : side.trainer;
     const ally = this.decisions(draft).get(refKey({ side: actor.side, slot: 1 - actor.slot }));
     const partner = ally?.kind === 'fight' ? { move: this.moveOf(draft, ally), target: ally.target } : null;
-    return new AiMind(this.tools, draft, actor, new Set<TrainerAiFlag>(trainer?.aiFlags ?? []), partner);
+    return new AiMind(this.tools, draft, actor, new Set<TrainerAiFlag>(trainer?.aiFlags ?? (draft.kind === 'wild' && actor.side === 'opponent' ? this.wildFlags(draft) : [])), partner);
   }
 
   /** ChooseMoveOrAction_Singles / _Doubles: el mejor de cada objetivo y, de esos, el objetivo donde más vale. */

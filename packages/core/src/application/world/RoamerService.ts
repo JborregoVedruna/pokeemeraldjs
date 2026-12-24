@@ -77,6 +77,15 @@ export class RoamerService {
     return null;
   }
 
+  /** El errante que anda por este mapa, si toca, para verlo en él (`visibleWild`): aún sin combate. */
+  async nearby(mapId: string): Promise<{ readonly index: number; readonly mon: PokemonData } | null> {
+    const config = await this.config();
+    const roamers = this.session.player?.data.roamers ?? [];
+    if (!config) return null;
+    const index = roamers.findIndex((r, i) => r.active && this.session.roamerLocations[i] === mapId && this.random.nextInt(config.encounterOdds) === 0);
+    return index < 0 ? null : { index, mon: roamers[index]!.mon };
+  }
+
   /** Tras el combate con el errante: sus PS y su estado, a otra ruta; fuera si se debilitó o se capturó. */
   afterBattle(state: BattleState, outcome: BattleOutcome | null): void {
     const index = this.session.roamerBattle;

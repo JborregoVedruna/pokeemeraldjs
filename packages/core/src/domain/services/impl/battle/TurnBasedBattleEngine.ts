@@ -166,6 +166,15 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const draft = new BattleDraft(state);
     if (setup.shiftStyle) draft.setField('shiftStyle', 1);
     if (setup.roamer) draft.setField('roamer', 1);
+    if (setup.wild?.noRunning) draft.setField('noRunning', 1);
+    if (setup.wild?.noCatching) draft.setField('noCatching', 1);
+    if (setup.wild?.smart) draft.setField('smartWild', 1);
+    if (setup.kind === 'wild' && opponentLeads.length > 1) {
+      const enemies = setup.wild?.naturalEnemies ?? {};
+      opponentLeads.forEach((m, slot) => {
+        if (enemies[String(m.speciesId)] === String(opponentLeads[1 - slot]?.speciesId)) draft.setField(`naturalEnemy:${slot}`, 1);
+      });
+    }
     if (setup.facility) draft.setField('facility', 1);
     if (setup.playerName) draft.setField('playerName', setup.playerName);
     for (const kind of setup.gimmicks ?? []) draft.setField(`gimmickItem:${kind}`, 1);
@@ -187,8 +196,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
     // FORM_CHANGE_BEGIN_BATTLE / _BEGIN_WILD_ENCOUNTER, antes de que salgan (el combate empieza ya con esas formas).
     applyBeginBattleForms(draft, this.catalog, setup.kind === 'wild');
     draft.emit({ type: 'battle.started', battleId: state.id, state: draft.toState() });
-    draft.message(setup.kind === 'wild' ? 'wild_appeared' : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
+    draft.message(setup.kind === 'wild' ? (opponentLeads.length > 1 ? 'two_wild_appeared' : 'wild_appeared') : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
       pokemon: this.moves.nameOf(draft, OPPONENT),
+      ...(opponentLeads.length > 1 ? { pokemon2: this.moves.nameOf(draft, { side: 'opponent', slot: 1 }) } : {}),
       trainer: setup.opponentTrainer?.name ?? '',
       trainerClass: setup.opponentTrainer?.trainerClass ?? '',
       ...(setup.opponentTrainerB ? { trainer2: setup.opponentTrainerB.name, trainerClass2: setup.opponentTrainerB.trainerClass } : {}),
@@ -793,6 +803,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const item = this.catalog.items.get(action.itemId);
       if (!item || (item.usage !== 'battle' && item.usage !== 'both')) return err(domainError('battle.item_not_usable', `No se puede usar ${action.itemId} en combate`));
       if (item.effect.kind === 'poke_ball' && state.kind !== 'wild') return err(domainError('battle.cannot_catch_trainer', 'No se pueden capturar Pokémon de otros entrenadores'));
+      if (item.effect.kind === 'poke_ball' && Number(state.field?.['noCatching'] ?? 0) > 0) return err(domainError('battle.cannot_catch', 'Ahora no se pueden usar Poké Balls'));
       if (item.effect.kind !== 'poke_ball') {
         const activeUid = state.sides.player.active[action.actor.slot]?.pokemonUid;
         const target = action.targetPartyIndex !== null

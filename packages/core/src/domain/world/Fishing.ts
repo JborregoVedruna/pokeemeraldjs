@@ -1,4 +1,8 @@
 import type { RandomSource } from '../services/RandomSource';
+import { feature } from '../config/Features';
+import type { GameConfig } from '../config/GameConfig';
+import type { EncounterTime } from './EncounterRules';
+import type { TimeOfDay } from './TimeOfDay';
 import type { PlayerState } from '../player/PlayerState';
 import { Collision, isSurfable } from './TileBehavior';
 import type { EncounterMethod, WorldMap } from './WorldMap';
@@ -54,16 +58,37 @@ export const canFish = (player: PlayerState, map: WorldMap): boolean => {
 };
 
 /** ¿Tiene el mapa Pokémon que pescar con esta caña? (DoesCurrentMapHaveFishingMons) */
-export const hasFishingMons = (map: WorldMap, rod: FishingRod): boolean =>
-  (map.encounterTable(ROD_ENCOUNTER_METHOD[rod])?.slots.length ?? 0) > 0;
+export const hasFishingMons = (map: WorldMap, rod: FishingRod, time: EncounterTime | null = null): boolean =>
+  (map.encounterTable(ROD_ENCOUNTER_METHOD[rod], time)?.slots.length ?? 0) > 0;
 
 const MIN_ROUNDS_EXTRA: Readonly<Record<FishingRod, number>> = { old: 1, good: 3, super: 6 };
 /** moreDotsChance de Fishing_CheckMoreDots: probabilidad de otra ronda tras la 1.ª y la 2.ª. */
 const MORE_DOTS_CHANCE: Readonly<Record<FishingRod, readonly [number, number]>> = { old: [0, 0], good: [40, 10], super: [70, 30] };
 
 /** Probabilidad de que piquen (CalculateFishingBiteOdds). */
-export const biteOdds = (rod: FishingRod, rules: FishingRules, sticky: boolean): number =>
-  Math.min(100, rules.biteOdds[rod] * (sticky && rules.stickyMode === 'double' ? 2 : 1));
+export const biteOdds = (rod: FishingRod, rules: FishingRules, sticky: boolean, bonus = 0): number =>
+  Math.min(100, (rules.biteOdds[rod] + bonus) * (sticky && rules.stickyMode === 'double' ? 2 : 1));
+
+/** sFriendshipHookChanceBoostArray: lo que suma la amistad del que va con el jugador. */
+const FRIENDSHIP_BONUS = [[250, 50], [200, 40], [150, 30], [100, 20], [0, 0]] as const;
+/** FISHING_PROXIMITY_BOOST (por cada casilla) y FISHING_TIME_OF_DAY_BOOST. */
+const NEARBY_BONUS = 20;
+const TIME_BONUS = 20;
+
+/** CalculateFishing*Boost: lo que suman la amistad del primero, las orillas pegadas al corcho y la hora. */
+export const fishingBonus = (config: GameConfig, player: PlayerState, map: WorldMap, time: TimeOfDay): number => {
+  let bonus = 0;
+  const lead = player.data.party.find((m) => !m.isEgg && m.currentHp > 0);
+  if (feature(config, 'fishing.followerBoost') && lead) bonus += FRIENDSHIP_BONUS.find(([from]) => lead.friendship >= from)?.[1] ?? 0;
+  if (feature(config, 'fishing.proximity')) {
+    const bobber = player.position.step(player.facing);
+    // GetCollisionAtCoords: cuentan las casillas por las que no se puede navegar, menos la del que pesca.
+    const shores = (['down', 'up', 'left', 'right'] as const).map((d) => bobber.step(d)).filter((at) => !at.equals(player.position) && !(map.contains(at) && isSurfable(map.tileAt(at).behavior) && map.tileAt(at).collision === Collision.Passable));
+    bonus += shores.length * NEARBY_BONUS;
+  }
+  if (feature(config, 'fishing.timeOfDayBoost') && (time === 'morning' || time === 'evening')) bonus += TIME_BONUS;
+  return bonus;
+};
 
 /**
  * Decide la partida (Fishing_GetRodOut, InitDots, CheckForBite y CheckMoreDots):
@@ -73,7 +98,7 @@ export const planFishing = (
   rod: FishingRod,
   rules: FishingRules,
   random: RandomSource,
-  options: { readonly hasMons: boolean; readonly stickyLead: boolean },
+  options: { readonly hasMons: boolean; readonly stickyLead: boolean; readonly bonus?: number },
 ): FishingPlan => {
   const minRounds = 1 + random.nextInt(MIN_ROUNDS_EXTRA[rod]);
   const dotsFor = (round: number): number => {
@@ -84,7 +109,7 @@ export const planFishing = (
   let bite = options.hasMons;
   if (bite) {
     const gen3Sticky = options.stickyLead && rules.stickyMode === 'gen3' && random.nextInt(100) < 85;
-    bite = gen3Sticky || random.range(1, 100) <= biteOdds(rod, rules, options.stickyLead);
+    bite = gen3Sticky || random.range(1, 100) <= biteOdds(rod, rules, options.stickyLead, options.bonus ?? 0);
   }
   if (bite) {
     // Tras cada A a tiempo: otra ronda si aún no se llega al mínimo o, en las dos primeras, al azar.

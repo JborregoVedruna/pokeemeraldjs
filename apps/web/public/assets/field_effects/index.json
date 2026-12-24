@@ -113,6 +113,91 @@
       0
     ]
   },
+  "jump_tall_grass": {
+    "sheet": "field_effects/jump_tall_grass.png",
+    "frameWidth": 16,
+    "frameHeight": 8,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "jump_long_grass": {
+    "sheet": "field_effects/jump_long_grass.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      4,
+      4,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "jump_big_splash": {
+    "sheet": "field_effects/jump_big_splash.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "jump_small_splash": {
+    "sheet": "field_effects/jump_small_splash.png",
+    "frameWidth": 16,
+    "frameHeight": 8,
+    "durations": [
+      4,
+      4,
+      4
+    ]
+  },
+  "ground_impact_dust": {
+    "sheet": "field_effects/ground_impact_dust.png",
+    "frameWidth": 16,
+    "frameHeight": 8,
+    "durations": [
+      8,
+      8,
+      8
+    ]
+  },
+  "bubbles": {
+    "sheet": "field_effects/bubbles.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "durations": [
+      4,
+      4,
+      4,
+      6,
+      6,
+      4,
+      4,
+      4
+    ]
+  },
+  "shiny_sparkle": {
+    "sheet": "field_effects/shiny_sparkle.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "durations": [
+      4,
+      4,
+      4,
+      6,
+      6,
+      4,
+      4,
+      4
+    ]
+  },
   "deoxys_rock_fragments": {
     "sheet": "field_effects/deoxys_rock_fragments.png",
     "frameWidth": 8,

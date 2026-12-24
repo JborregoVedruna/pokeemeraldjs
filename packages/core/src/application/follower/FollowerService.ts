@@ -330,7 +330,7 @@ export class FollowerService {
     if (!mon || !(mon.moves.some((m) => copycats.moves.includes(String(m.moveId))) || copycats.abilities.includes(String(mon.abilityId)))) return;
     // El original lo mira en cada fotograma: aquí, una vez por paso de los dieciséis que dura.
     if (this.random.nextInt(0x10000) >= copycats.odds * 0x10000 * 16) return;
-    const slots = map.data.encounters.find((e) => e.method === 'land')?.slots ?? map.data.encounters[0]?.slots ?? [];
+    const slots = (map.encounterTable('land', this.session.encounterTime) ?? map.encounterTable('water', this.session.encounterTime))?.slots ?? [];
     const wild = slots[this.random.nextInt(Math.max(1, slots.length))];
     if (!wild) return;
     this.copied = this.copied ? null : String(wild.speciesId);

@@ -1,3 +1,4 @@
+import { featureOn } from '../domain/config/Features';
 import { SpinTracker } from '../domain/world/SpinTracker';
 import { sortStacks } from '../domain/items/BagSort';
 import { DemoBattleUseCase } from './use-cases/DemoBattleUseCase';
@@ -128,6 +129,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     async (trainer, second, partner) => (await startTrainerBattle.execute(trainer, second ?? null, partner ?? null)).ok,
     ports.clock,
   );
+  startWildBattle.secondWild = async (first) => {
+    const map = session.effectiveMap();
+    return services.overworld.rollEncounter(session.requirePlayer(), map, first.method, ports.random, { guaranteed: true, context: { time: session.encounterTime } });
+  };
+  startWildBattle.partner = async () => {
+    const config = await scripts.gameConfig();
+    return featureOn(config, 'followerNpc.partnerInWildBattles', session.requirePlayer()) ? scripts.companion() : null;
+  };
   const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer);
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
   const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, ports.clock);
@@ -177,6 +186,15 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const before = session.requirePlayer().position;
     const facingBefore = session.requirePlayer().facing;
     const mapBefore = session.requirePlayer().mapId;
+    // Chocar con un salvaje a la vista (mirando ya hacia él) empieza el combate.
+    if (session.requirePlayer().facing === c.direction || c.running) {
+      const wild = scripts.visibleWild.in(before.step(c.direction).toJSON());
+      if (wild !== null && (await scripts.visibleWild.collides())) {
+        session.player = session.requirePlayer().face(c.direction);
+        await scripts.meetWild(wild);
+        return ok(undefined);
+      }
+    }
     const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
     const turned = session.requirePlayer();
@@ -239,7 +257,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
         const mon = services.pokemonFactory.create({ species, level: outbreak.level, moves, template: { speciesId: species.id, level: outbreak.level, moves: outbreak.moves as never } }, ports.random).toJSON();
         return done(await startWildBattle.execute(encounter, { opponent: mon }));
       }
-      return done(await startWildBattle.execute(encounter));
+      return done(await startWildBattle.execute(encounter, { mayPair: encounter.method === 'land' || encounter.method === 'water' }));
     }
     await scripts.checkFrameScripts();
     // Un paso forzado que choca es el último: si no, en el hielo se chocaría contra la pared para siempre.

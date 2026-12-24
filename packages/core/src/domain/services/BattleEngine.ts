@@ -46,6 +46,16 @@ export interface BattleSetup {
   readonly capture?: CaptureContext;
   /** Por defecto true. */
   readonly canEscape?: boolean;
+  /** Reglas de los salvajes que enciende el juego (`wild.*`). */
+  readonly wild?: {
+    /** Ni huir ni Rugido o Teletransporte. */
+    readonly noRunning?: true;
+    readonly noCatching?: true;
+    /** Con la IA de los entrenadores, según su nivel. */
+    readonly smart?: true;
+    /** A quién ataca cada especie si va a su lado. */
+    readonly naturalEnemies?: Readonly<Record<string, string>>;
+  };
   /** ESTILO DE COMBATE CAMBIO: preguntar si cambiar cuando el rival entrenador va a sacar a otro (individuales). */
   readonly shiftStyle?: boolean;
   /** Id de entrenador del jugador (los Pokémon de otro entrenador ganan ×1,5 de experiencia). */

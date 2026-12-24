@@ -75,6 +75,24 @@ export const fieldEmotesExtractor: Extractor = {
       outputs.push(out);
       effects[name] = { sheet: `field_effects/${name}.png`, frameWidth: 16, frameHeight: 16, durations: [...durations], frames: [...frames] };
     }
+    // Lo que levanta quien cae o sale (sAnim_JumpTallGrass, _JumpLongGrass, _JumpBigSplash, _JumpSmallSplash,
+    // _GroundImpactDust), las burbujas y el brillo de los variocolor.
+    for (const [name, palette, width, height, durations] of [
+      ['jump_tall_grass', 'general_1', 16, 8, [8, 8, 8, 8]],
+      ['jump_long_grass', 'general_1', 16, 16, [4, 4, 8, 8, 8, 8]],
+      ['jump_big_splash', 'general_0', 16, 16, [8, 8, 8, 8]],
+      ['jump_small_splash', 'general_0', 16, 8, [4, 4, 4]],
+      ['ground_impact_dust', 'general_0', 16, 8, [8, 8, 8]],
+      ['bubbles', 'general_0', 16, 32, [4, 4, 4, 6, 6, 4, 4, 4]],
+      ['shiny_sparkle', 'general_0', 16, 32, [4, 4, 4, 6, 6, 4, 4, 4]],
+    ] as const) {
+      if (!existsSync(pic(name)) || !existsSync(fieldPal(palette))) continue;
+      const img = spriteRgba(pic(name), loadPalette(fieldPal(palette)));
+      const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+      effects[name] = { sheet: `field_effects/${name}.png`, frameWidth: width, frameHeight: height, durations: [...durations] };
+    }
     // Los trozos de la roca de Deoxys (sImages_DeoxysRockFragment), con el color de su último nivel.
     const fragments = ['top_left', 'top_right', 'bottom_left', 'bottom_right'].map((n) => pic(`deoxys_rock_fragment_${n}`));
     if (fragments.every((f) => existsSync(f)) && existsSync(fieldPal('deoxys_rock_11'))) {

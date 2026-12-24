@@ -52,10 +52,59 @@ export const FEATURES = {
   'followerNpc.partyPreview': onOff(true),
   'followerNpc.faceOnDoorExit': onOff(true),
   'followerNpc.showAfterLeaving': onOff(true),
-} as const satisfies Record<string, AnySpec>;
+  // ---- encuentros salvajes
+  /** Encuentros al azar al andar (WE_VANILLA_RANDOM). */
+  'encounters.random': onOff(true),
+  'encounters.disabledFlag': flag(),
+  /** Tablas distintas a cada hora; `fallback`: la hora cuyas tablas valen donde no hay de la de ahora (salvo `strict`). */
+  'encounters.byTime': onOff(),
+  'encounters.byTimeFallback': choice('morning', ['morning', 'day', 'evening', 'night']),
+  'encounters.byTimeStrict': onOff(),
+  /** Dos salvajes a la vez: con qué probabilidad (%), y si hace falta tener dos que luchen. */
+  'wild.doubleChance': amount(0),
+  'wild.doubleNeedsTwo': onOff(),
+  'wild.forceDoubleFlag': flag(),
+  'wild.naturalEnemies': onOff(true),
+  'wild.smartFlag': flag(),
+  'wild.extraAiFlags': variable(),
+  'wild.noCatchingFlag': flag(),
+  'wild.noRunningFlag': flag(),
+  // ---- variocolor
+  'shiny.alwaysFlag': flag(),
+  'shiny.neverFlag': flag(),
+  'shiny.onlyObtainable': onOff(),
+  'shiny.needsPokeballs': onOff(),
+  // ---- pesca
+  'fishing.followerBoost': onOff(),
+  'fishing.chain': onOff(),
+  'fishing.proximity': onOff(),
+  'fishing.timeOfDayBoost': onOff(),
+  // ---- salvajes a la vista en el mapa
+  'visibleWild.enabled': onOff(),
+  'visibleWild.disabledFlag': flag(),
+  'visibleWild.specialOnly': onOff(),
+  'visibleWild.inPike': onOff(true),
+  'visibleWild.inPyramid': onOff(true),
+  /** No salen de su clase de casilla ni de su mapa (salvo, con `chaseAnywhere`, cuando ven al jugador). */
+  'visibleWild.stayInTiles': onOff(true),
+  'visibleWild.stayInMap': onOff(true),
+  'visibleWild.chaseAnywhere': onOff(),
+  'visibleWild.replaceOldest': onOff(),
+  'visibleWild.fleeDespawn': onOff(true),
+  'visibleWild.shinySparkle': onOff(),
+  'visibleWild.rareFishingSpots': onOff(),
+  'visibleWild.despawnSound': onOff(),
+  'visibleWild.approachForBattle': onOff(true),
+  'visibleWild.keepShiny': onOff(),
+  'visibleWild.keepRareFishing': onOff(),
+  'visibleWild.keepAgainstMovement': onOff(true),
+  'visibleWild.despawnInTowns': onOff(true),
+  'visibleWild.repelStopsCollision': onOff(),
+} as const;
 
 export type FeatureId = keyof typeof FEATURES;
-type Widen<S> = S extends SwitchSpec ? boolean : S extends ChoiceSpec<infer T> ? T : S extends NumberSpec ? number : S extends FlagSpec ? string | null : string | number | null;
+type Widen<S> = S extends { readonly kind: 'switch' } ? boolean : S extends { readonly kind: 'choice'; readonly values: readonly (infer T)[] } ? T
+  : S extends { readonly kind: 'number' } ? number : S extends { readonly kind: 'flag' } ? string | null : string | number | null;
 export type FeatureValue<K extends FeatureId> = Widen<(typeof FEATURES)[K]>;
 /** Lo que cambia un juego; lo que falta vale lo del catálogo. */
 export type FeatureConfig = { readonly [K in FeatureId]?: FeatureValue<K> };

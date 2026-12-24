@@ -1,5 +1,6 @@
 import { battleInfoConfig } from './battleInfo';
 import { extractFeatures } from './features';
+import { rareFishing, visibleWildConfig } from './visibleWild';
 import { followersConfig, speciesIdOf } from './followers';
 import { eventIslandsField, eventTickets } from './eventIslands';
 import { readApprentice } from '../lib/apprentice';
@@ -440,6 +441,10 @@ export const gameConfigExtractor: Extractor = {
     };
     const config: GameConfig = {
       features: extractFeatures(source),
+      visibleWild: visibleWildConfig(source),
+      rareFishing: rareFishing(source),
+      naturalEnemies: Object.fromEntries([...(/bool32 IsNaturalEnemy\([\s\S]*?\n\}/.exec(source.read('src/battle_util.c'))?.[0] ?? '').matchAll(/case (SPECIES_\w+):\s*return \(speciesTarget == (SPECIES_\w+)\)/g)].map((m) => [speciesIdOf(source)(m[1] ?? ''), speciesIdOf(source)(m[2] ?? '')])),
+      shinyCharm: { item: 'shiny_charm', rolls: source.number('I_SHINY_CHARM_ADDITIONAL_ROLLS') },
       followers: followersConfig(source, indexMapIds(source.root), speciesIdOf(source)),
       battleInfo: battleInfoConfig(source),
       summaryScreen: { rename: source.number('P_SUMMARY_SCREEN_RENAME') !== 0, moveRelearner: source.number('P_SUMMARY_SCREEN_MOVE_RELEARNER') !== 0 },

@@ -1,6 +1,7 @@
 import type { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { RandomSource } from '../services/RandomSource';
+import type { EncounterTime } from './EncounterRules';
 import type { EncounterMethod, EncounterTable } from './WorldMap';
 
 /**
@@ -22,6 +23,10 @@ export interface EncounterContext {
   readonly leadHoldEffect?: string | null;
   /** Tipos de una especie, para las habilidades que atraen un tipo. */
   readonly typesOf?: (speciesId: string) => readonly string[];
+  /** La hora de las tablas (`encounters.byTime`). */
+  readonly time?: EncounterTime | null;
+  /** Sin encuentros al azar en este paso (`encounters.random` apagado o su flag). */
+  readonly disabled?: boolean;
   /** Golpe Roca no mira la habilidad para la tasa (WildEncounterCheck con ignoreAbility). */
   readonly ignoreAbility?: boolean;
 }

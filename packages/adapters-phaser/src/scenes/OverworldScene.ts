@@ -408,9 +408,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     actor.setOrigin(0.5, 1).setDepth(this.depthFor(actor, y, x));
     actor.setData('facing', event.facing).setData('originalFacing', event.facing);
     // shadowSize de su gráfico (las bolas de objeto: la del gráfico de la bola).
-    const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.follower ? this.monSheet(gfx)?.shadow : undefined) ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);
+    const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.follower || event.wild ? this.monSheet(gfx)?.shadow : undefined) ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);
     if (shadow && event.berryTreeId === undefined) actor.setData('shadow', shadow);
-    if (event.follower) actor.setData('follower', event.follower);
+    // Los salvajes a la vista tampoco se están quietos.
+    if (event.follower || event.wild) actor.setData('follower', event.follower ?? 'pokemon');
     this.mapObjects.set(event.localId, actor);
     if (event.onSurfBlob && this.textures.exists(charTexture('surf_blob'))) {
       const blob = this.add.sprite(x, y + 2, charTexture('surf_blob'), 0).setOrigin(0.5, 1);
@@ -1227,7 +1228,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * Efecto de campo animado en una casilla (field_effects/index.json): invisible durante `delayFrames`, luego su
    * animación (cada fotograma con su duración) y desaparece. La promesa se cumple al aparecer.
    */
-  async playFieldEffect(name: string, at: { readonly x: number; readonly y: number }, delayFrames: number, options: { readonly flipX?: boolean } = {}): Promise<void> {
+  async playFieldEffect(name: string, at: { readonly x: number; readonly y: number }, delayFrames: number, options: { readonly flipX?: boolean; /** Píxeles por debajo del centro de la casilla. */ readonly dy?: number } = {}): Promise<void> {
     const info = (await this.fieldEffectSheets())?.[name];
     if (!info) return;
     const key = `field_effect:${name}`;
@@ -1235,7 +1236,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (!this.textures.exists(key)) return;
     await this.wait(delayFrames * FRAME_MS);
     // En el centro de la casilla (SetSpritePosToOffsetMapCoords(…, 8, 8)), por delante de quien la pisa.
-    const sprite = this.add.sprite(at.x * TILE_SIZE + TILE_SIZE / 2, at.y * TILE_SIZE + TILE_SIZE / 2, key, 0).setDepth(DEPTH.actors + (at.y + 1) * TILE_SIZE + 1).setFlipX(options.flipX === true);
+    const sprite = this.add.sprite(at.x * TILE_SIZE + TILE_SIZE / 2, at.y * TILE_SIZE + TILE_SIZE / 2 + (options.dy ?? 0), key, 0).setDepth(DEPTH.actors + (at.y + 1) * TILE_SIZE + 1).setFlipX(options.flipX === true);
     void (async () => {
       for (let f = 0; f < info.durations.length; f++) {
         sprite.setFrame(f);
