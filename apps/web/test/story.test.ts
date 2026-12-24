@@ -206,3 +206,26 @@ describe('Pokémon y objetos', () => {
     expect(player(game).regionMapZoomed).toBe(true);
   });
 });
+
+describe('evoluciones con un gesto propio', () => {
+  const only = (game: Game, mon: Record<string, unknown>): unknown[] => [{ ...player(game).party[0]!, nickname: null, ...mon }];
+  const spot = { mapId: 'Route117', position: { x: 20, y: 8 }, facing: 'up' } as const;
+
+  it('Milcery, al girar el jugador, según el lado y lo que lleva', async () => {
+    const game = await startGame('26e-evolution');
+    await game.moveTo('26e-evolution', spot, { party: only(game, { speciesId: 'milcery', heldItemId: 'strawberry_sweet' }) });
+    // Es mediodía. El reloj de las pruebas avanza 10 ms cada vez que se mira.
+    for (const direction of ['right', 'down', 'left', 'up', 'right'] as const) await game.walk(direction);
+    expect(game.at()).toBe('Route117 20,8');
+    for (let i = 0; i < 400 && player(game).party[0]!.speciesId === 'milcery'; i++) await game.send({ type: 'world.tick' });
+    expect(player(game).party[0]).toMatchObject({ speciesId: 'alcremie', heldItemId: null });
+  });
+
+  it.each([['kubfu', 'dark_scroll', 'urshifu', 0], ['kubfu', 'water_scroll', 'urshifu_rapid_strike', 0], ['yamask_galar', 'tablet_curse', 'runerigus', 60], ['yamask_galar', 'tablet_curse', 'yamask_galar', 10]] as const)('%s con %s: %s', async (speciesId, trigger, into, missing) => {
+    const game = await startGame('26e-evolution');
+    const { stats } = player(game).party[0]!;
+    await game.moveTo('26e-evolution', spot, { party: only(game, { speciesId, stats: { ...stats, hp: 100 }, currentHp: 100 - missing }) });
+    await game.app.evolution.special({ kind: 'script', trigger }, true);
+    expect(String(player(game).party[0]!.speciesId)).toBe(into);
+  });
+});

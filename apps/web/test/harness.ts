@@ -218,7 +218,7 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
         }
         const actors = battle.sides.player.active.flatMap((active, slot) => {
           const mon = battle.sides.player.party.find((p) => p.uid === active?.pokemonUid);
-          return mon && mon.currentHp > 0 ? [{ mon, actor: { side: 'player', slot } as const }] : [];
+          return mon && mon.currentHp > 0 && active?.vol?.['semi'] !== 'STATE_COMMANDER' ? [{ mon, actor: { side: 'player', slot } as const }] : [];
         });
         const foes = battle.sides.opponent.active.flatMap((active) => battle.sides.opponent.party.filter((p) => p.uid === active?.pokemonUid && p.currentHp > 0));
         // Se prueban por orden: puede que alguno esté anulado, o que el rival de delante ya no esté; al final, Forcejeo.

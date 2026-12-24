@@ -1225,3 +1225,17 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   (`overworld/GrassFx.ts`), y chocar ya no cuenta como paso (Zona Safari, S.S. Tidal, hielo fino…).
 - **Tanda 2 (salas de conexión)**: los dos coliseos, el Centro de Intercambio, el Rincón de Récords y el Salón Unión se cargan sin
   errores (`apps/web/test/world.test.ts` trata con todo lo que hay en ellos); sentarse a jugar es de la FASE MULTIJUGADOR.
+- **Tanda 3 (menú de información del combate)**: con **L** al elegir acción (el recuadro "BATTLE STATUS" lo recuerda): la vista
+  general, con una tarjeta por combatiente, y la ficha de cada uno con tipos, estado, objeto y habilidad (los del jugador), los
+  cambios de características y los efectos activos con sus turnos y su descripción. Las reglas, en `core`
+  (`domain/battle/BattleInfo.ts`: también lo que alarga un objeto del rival, que no se sabe hasta que pasa de cinco turnos); la
+  pantalla, en `battle/BattleInfoScreen.ts`; los ajustes `B_INFO_*`, en `GameConfig.battleInfo`. De paso, los iconos de tipo de la
+  ficha ya salen cada uno con su color (todos usaban la misma paleta).
+- **Tanda 4 (Comandar y Orden Lista)**: Tatsugiri se mete en la boca de Dondozo (`impl/battle/Commander.ts`): no actúa ni le dan,
+  ninguno de los dos puede cambiar, y Orden Lista sube una característica según la forma. Su animación también cambia.
+- **Tanda 5 (evoluciones con un gesto propio)**: girar sobre uno mismo (`SpinTracker`: hacia dónde y cuánto rato, Milcery) y las que
+  pide un script (`tryspecialevo`: Yamask de Galar y Kubfu; ningún script de Esmeralda lo usa). Las evoluciones gastan ya el
+  objeto que piden, el que lleva el Pokémon y los de la mochila.
+- **Tanda 6 (cierre)**: partidas `27-harbor-tickets` a `27h-evolutions`, pruebas en el navegador y documentación.
+- **Falta**: conseguir los cuatro billetes (se decidirá más adelante) y lo que se hace en las salas de conexión con otros jugadores
+  (FASE MULTIJUGADOR).

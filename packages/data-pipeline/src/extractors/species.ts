@@ -325,6 +325,10 @@ const parseEvolutions = (
       case 'SPLIT_FROM_EVO':
         // {EVO_SPLIT_FROM_EVO, SPECIES_NINJASK, SPECIES_SHEDINJA}: al evolucionar en Ninjask aparece Shedinja.
         return [withConditions(targetRaw, { kind: 'split', from: SpeciesId(idOf(paramRaw)) })];
+      case 'SPIN':
+        return [withConditions(targetRaw, { kind: 'spin', spin: constToId(paramRaw, 'SPIN_') })];
+      case 'SCRIPT_TRIGGER':
+        return [withConditions(targetRaw, { kind: 'script', trigger: constToId(paramRaw, 'EVO_TRIGGER_') })];
       case 'NONE':
         return [];
       default:

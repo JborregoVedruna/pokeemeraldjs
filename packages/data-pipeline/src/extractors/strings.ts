@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
+import { battleInfoStrings } from './battleInfo';
 
 /**
  * Textos sueltos del original -> strings-en.json, por símbolo. Es el fichero de idioma de los textos del
@@ -289,6 +290,7 @@ export const stringsExtractor: Extractor = {
       const value = m[2] ?? (m[3] ? strings[m[3]] : undefined);
       if (n !== undefined && value !== undefined) strings[`gStdStrings_${n}`] = value;
     }
+    Object.assign(strings, battleInfoStrings(ctx.source));
     const out = join(ctx.dataDir, 'strings-en.json');
     writeJson(out, Object.fromEntries(Object.entries(strings).sort(([a], [b]) => a.localeCompare(b))));
     return { name: 'strings', outputs: [out], count: Object.keys(strings).length, warnings: [] };

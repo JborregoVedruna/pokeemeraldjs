@@ -170,6 +170,7 @@ export class Abilities {
     const blocked = PRIMAL_WEATHER_BLOCK[draft.weather.weather];
     if (blocked) return draft.message(blocked, {});
     draft.weather = { weather, turnsLeft: this.exec.items.info(draft.pokemon(ref))?.effect === rocks[weather] ? 8 : 5 };
+    draft.recordDuration('weather', ref.side, draft.weather.turnsLeft ?? 0);
     draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
     draft.message(text, this.exec.scr(draft, ref));
     if (weather === 'rain' || weather === 'sun' || weather === 'sandstorm' || weather === 'hail' || weather === 'snow') draft.anim(ref, weather);
@@ -201,6 +202,7 @@ export class Abilities {
     this.popup(draft, ref);
     draft.setField('terrain', terrain);
     draft.setField('terrainTurns', this.exec.items.info(draft.pokemon(ref))?.effect === 'terrain_extender' ? 8 : 5);
+    draft.recordDuration('terrain', ref.side, draft.fieldNum('terrainTurns'));
     draft.emit({ type: 'battle.terrain_changed', battleId: draft.id, terrain });
     draft.message({ electric: 'STRINGID_TERRAINBECOMESELECTRIC', grassy: 'STRINGID_TERRAINBECOMESGRASSY', misty: 'STRINGID_TERRAINBECOMESMISTY', psychic: 'STRINGID_TERRAINBECOMESPSYCHIC' }[terrain] ?? '', {});
     this.terrainSeeds(draft);

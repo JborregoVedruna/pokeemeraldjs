@@ -23,6 +23,7 @@ import { STRUGGLE, STRUGGLE_SLOT, type BattleCatalog } from './BattleCatalog';
 import { BattleDraft, freshBattler, opponentOf, refKey } from './BattleDraft';
 import { MoveExecutor } from './MoveExecutor';
 import { activeGimmick, activeGimmickOf, maxMoveFor, teraTypeOf, withDynamaxHp, usableGimmickIn, zEffectOf, zMoveFor } from './Gimmicks';
+import { isCommanding, releaseCommander, tryCommander } from './Commander';
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
 import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
 import { arenaCategory, arenaMindDelta, arenaSkillDelta } from './ArenaStyle';
@@ -228,6 +229,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       this.moves.gimmicks.primalReversion(draft, ref);
       this.moves.abilities.onEntry(draft, ref);
     }
+    // ABILITYEFFECT_DEPENDS_ON_ALLY: el que sale puede ser quien da las órdenes o quien las recibe.
+    tryCommander(draft, this.moves);
     for (const ref of ordered) this.moves.checkBerries(draft, ref);
     this.moves.abilities.terrainSeeds(draft);
   }
@@ -274,7 +277,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const draftView = new BattleDraft(state);
     // Con compañero (BATTLE_TYPE_INGAME_PARTNER), el hueco 1 lo elige la IA.
     const partnered = !!state.sides.player.trainerB && !!state.sides.player.owners;
-    const playerRefs = draftView.activeRefs('player').filter((r) => (draftView.pokemon(r)?.currentHp ?? 0) > 0 && !(partnered && r.slot === 1));
+    const playerRefs = draftView.activeRefs('player').filter((r) => (draftView.pokemon(r)?.currentHp ?? 0) > 0 && !(partnered && r.slot === 1) && !isCommanding(state, r));
     const playerActions: BattleAction[] = [];
     for (const ref of playerRefs) {
       const action = actions.find((a) => a.actor.side === 'player' && a.actor.slot === ref.slot);
@@ -299,7 +302,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     // AI_Roaming: el errante huye salvo que lo tengan atrapado.
     const roamer = draft.fieldNum('roamer') > 0;
     const opponentActions = draft.activeRefs('opponent')
-      .filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0)
+      .filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0 && !isCommanding(state, r))
       .map((ref): BattleAction => (safari
         ? this.random.nextInt(100) < draft.fieldNum('safariEscape') * 5 ? { kind: 'run', actor: ref } : { kind: 'safari_watch', actor: ref }
         : roamer && !isTrappedIn(state, ref, this.catalog) && !this.moves.abilities.trapsFoe(draft, ref)
@@ -1567,6 +1570,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (!mon || !battler || mon.currentHp > 0) continue;
       draft.emit({ type: 'battle.pokemon_fainted', battleId: draft.id, at: ref, pokemonUid: mon.uid });
       draft.message('fainted', this.moves.who(draft, ref));
+      releaseCommander(draft, this.moves, ref);
       draft.active[ref.side][ref.slot] = null;
       this.moves.restoreOriginal(draft, ref.side, mon.uid);
       // Represalia: el turno siguiente pega el doble.
@@ -1668,6 +1672,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
     // Lo que los demás tenían por él (Mal de Ojo, Atracción, Atadura) se acaba.
     this.moves.forgetBattler(draft, ref);
+    releaseCommander(draft, this.moves, ref);
     draft.active[ref.side][ref.slot] = freshBattler(uid);
     const mon = draft.pokemonByUid(ref.side, uid);
     if (mon) draft.emit({ type: 'battle.pokemon_sent_out', battleId: draft.id, at: ref, pokemon: mon });

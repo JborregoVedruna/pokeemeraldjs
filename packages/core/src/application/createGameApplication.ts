@@ -1,3 +1,4 @@
+import { SpinTracker } from '../domain/world/SpinTracker';
 import { sortStacks } from '../domain/items/BagSort';
 import { DemoBattleUseCase } from './use-cases/DemoBattleUseCase';
 import { repelLevel, scaresAway } from '../domain/world/LeadPokemon';
@@ -98,6 +99,8 @@ export interface GameApplication {
   readonly mail: MailService;
   /** Estuche de Pokécubos: tirarlos y ordenarlos. */
   readonly pokeblocks: PokeblockService;
+  /** Evoluciones que pide otra cosa que no es un combate, un objeto o un intercambio (girar, un script). */
+  readonly evolution: Pick<EvolutionService, 'special'>;
   /** Lo que se puede hacer desde la ficha: cambiar el mote y recordar movimientos (P_SUMMARY_SCREEN_*). */
   readonly summary: {
     options(loc: StorageLoc): Promise<{ readonly rename: boolean; readonly relearn: boolean }>;
@@ -161,6 +164,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const done = (r: Result<unknown>): Result<void> => (r.ok ? ok(undefined) : r);
 
   let lastMoveAt = 0;
+  // Girar sobre uno mismo hace evolucionar a algunos (EVO_SPIN).
+  const spin = new SpinTracker();
   const handleMove = async (c: Extract<GameCommand, { type: 'player.move' }>): Promise<Result<void>> => {
     // Con un menú abierto (panel de la web) el jugador no se mueve.
     if (session.openMenu) return ok(undefined);
@@ -170,9 +175,13 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const stepsBefore = session.requirePlayer().stat('steps');
     const repelBefore = session.requirePlayer().data.repelStepsLeft;
     const before = session.requirePlayer().position;
+    const facingBefore = session.requirePlayer().facing;
     const mapBefore = session.requirePlayer().mapId;
     const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
+    const turned = session.requirePlayer();
+    if (turned.mapId === mapBefore && turned.position.equals(before) && turned.facing !== facingBefore && turned.data.movementMode === 'walk') spin.turn(turned.facing, ports.clock.now());
+    else spin.reset();
     const { encounter, script, enteredMap } = moved.value;
     // tookStep (FieldGetPlayerInput): chocar o girarse no es un paso, y no cuenta para nada de lo que mira los pasos.
     const stood = session.requirePlayer();
@@ -258,6 +267,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('player.move', handleMove);
   bus.register('world.tick', async () => {
     if (session.mode !== 'overworld' || session.openMenu || scripts.isRunning || session.suspendedScript) return ok(undefined);
+    const spun = spin.finish(ports.clock.now());
+    if (spun && (await evolution.special({ kind: 'spin', spin: spun }, false)) > 0) return ok(undefined);
     // Bicis sin pulsar nada: la Carrera sigue rodando y frena (MachBikeTransition_TrySlowDown);
     // la Acrobática, en la bajada del Camino Bici, rueda cuesta abajo.
     const rider = session.requirePlayer();
@@ -491,6 +502,6 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
-  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events),
+  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution,
     summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), relearn: (loc) => scripts.relearnFromSummary(loc) } };
 };

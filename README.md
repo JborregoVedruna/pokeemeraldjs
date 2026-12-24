@@ -353,7 +353,7 @@ pasarlo por el pipeline. Es decir, pokeemerald es el "editor" y pokejs el "repro
 Lo que falta para que sea un motor general:
 
 - **El multijugador** (Club de Cable, Salón Unión, mezcla de registros, Regalo Misterioso…): la FASE MULTIJUGADOR de
-  `CLAUDE.md`. Todo lo demás de Esmeralda, historia y sistemas, está hecho (fases 1 a 26).
+  `CLAUDE.md`. Todo lo demás de Esmeralda, historia y sistemas, está hecho (fases 1 a 27).
 - **Partes específicas de Esmeralda en el código.** El arranque, la presentación del profesor, la pantalla de
   inicial y el camión ya se pasan al motor desde `emerald/` (ver "Crear un juego con el motor"). Quedan `special` de
   los scripts con lógica propia (el tutorial de Wally, las puertas del gimnasio de Petalburg…) y el vocabulario del

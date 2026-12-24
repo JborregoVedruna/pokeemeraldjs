@@ -13,9 +13,11 @@ import {
   MAX_PARTY_SIZE,
   PlayerState,
   Storage,
+  type BattleInfoConfig,
   type GameApplication,
   expForLevel,
   forcedMoveSlot,
+  isCommanding,
   isTrappedIn,
   moveBlockReason,
   maxPp,
@@ -51,6 +53,7 @@ import { BattleText } from '../battle/BattleText';
 import { BattleWindows, type MoveInfo, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
 import { GimmickTrigger } from '../battle/GimmickTrigger';
 import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment';
+import { BattleInfoHint, BattleInfoScreen } from '../battle/BattleInfoScreen';
 import { LastBall, rememberThrownBall } from '../battle/LastBall';
 import { MENU_BLOCKING_KEY, choosePokeblock, openMenu } from './MenuScene';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
@@ -192,6 +195,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private environment = 'plain';
   /** La última bola, mientras se elige la acción (y la que se ha mandado lanzar con R). */
   private lastBall: LastBall | null = null;
+  /** El recuadro que recuerda el botón del menú de información, mientras se elige la acción. */
+  private infoHint: BattleInfoHint | null = null;
+  private battleInfo: BattleInfoConfig | null = null;
   private weatherIndicator: Phaser.GameObjects.Image | null = null;
   private thrownWithR: string | null = null;
   private keys: ReturnType<typeof bindKeys> | null = null;
@@ -233,6 +239,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       if (this.buttonHook) return this.buttonHook(button);
       if (button === 'start' && this.windows?.isChoosing && this.state?.format === 'double') return this.swapHpBarsWithText();
       if (this.lastBall?.handle(button)) return;
+      if (button === 'l' && this.infoHint) return void this.openBattleInfo();
       if (this.windows?.handle(button)) return;
       if (button === 'a' || button === 'b') this.text.advance();
     };
@@ -285,6 +292,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.load.spritesheet(BALL_PARTICLES_KEY(sheet), `battle/${file}.png`, { frameWidth: 8, frameHeight: 8 });
         pending++;
       }
+    // El recuadro del menú de información (el resto se carga al abrirlo).
+    this.battleInfo = (await (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.gameConfig())?.battleInfo ?? null;
+    if (this.battleInfo?.enabled && !this.textures.exists('battle_info:hint')) {
+      this.load.image('battle_info:hint', 'battle_info/hint.png');
+      pending++;
+    }
     if (pending > 0)
       await new Promise<void>((resolve) => {
         this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
@@ -939,7 +952,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await this.ready;
     const state = this.state;
     if (!state) return;
-    const refs = this.activeRefs(state).filter((r) => r.side === 'player' && (this.activeOf(state, r)?.currentHp ?? 0) > 0);
+    const refs = this.activeRefs(state).filter((r) => r.side === 'player' && (this.activeOf(state, r)?.currentHp ?? 0) > 0 && !isCommanding(state, r));
     const chosen: BattleAction[] = [];
     let i = 0;
     while (i < refs.length) {
@@ -982,9 +995,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       for (;;) {
         this.showWeatherIndicator(state);
         this.lastBall = this.showLastBall(state);
+        this.infoHint = this.battleInfo?.enabled ? new BattleInfoHint(this, state.format === 'double' || !!this.lastBall, DEPTH.ui - 3) : null;
         const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack);
         this.lastBall?.hide();
         this.lastBall = null;
+        this.infoHint?.hide();
+        this.infoHint = null;
         if (this.thrownWithR) {
           const itemId = this.thrownWithR;
           this.thrownWithR = null;
@@ -1151,6 +1167,24 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     } finally {
       trigger?.destroy();
     }
+  }
+
+  /** L al elegir acción (OpenBattleStatusMenu): el menú de información; al cerrarlo sigue el de acciones. */
+  private async openBattleInfo(): Promise<void> {
+    if (!this.state || !this.catalog || !this.battleInfo) return;
+    this.selectSound();
+    await BattleInfoScreen.run(this, DEPTH.ui + 100, {
+      state: this.state,
+      catalog: this.catalog,
+      config: this.battleInfo,
+      playerName: (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.player()?.name ?? '',
+      indicator: (ref, mon) => this.indicatorOf(ref, mon),
+      nameOf: (mon) => this.nameOfMon(mon),
+      sound: () => this.selectSound(),
+      hook: (handler) => {
+        this.buttonHook = handler;
+      },
+    });
   }
 
   /** La ventana de la última bola: solo contra un salvaje al que se le pueda lanzar (CanThrowLastUsedBall). */
@@ -1566,6 +1600,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
   }
 
+  /** La especie que le da órdenes a uno (Comandar), o undefined. */
+  private commanderOf(ref: BattlerRef): string | undefined {
+    const id = this.state?.sides[ref.side].active[ref.slot]?.vol?.['commander'];
+    return typeof id === 'string' ? id : undefined;
+  }
+
   /** Ejecuta una animación del original con los Pokémon que hay en el campo (battle/anims). */
   private async playAnim(launch: Omit<AnimLaunch, 'attacker' | 'target'>, user: BattlerRef, target: BattlerRef, extra: { readonly form?: { readonly ref: BattlerRef; readonly mon: PokemonData } } = {}): Promise<PlayResult | null> {
     this.settle();
@@ -1586,6 +1626,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       setup: {
         environment: this.environment, terrain, double: this.state?.format === 'double', battlers, seed: Math.floor(Math.random() * 0x7fffffff), hour: new Date().getHours(),
         ...(form ? { forms: [form] } : {}),
+        commander: launch.kind === 'move' ? this.commanderOf(user) : undefined,
       },
       launch: { ...launch, attacker: idOf(user), target: idOf(target) },
       audio: this.audio(), depth: 5, hide: [],

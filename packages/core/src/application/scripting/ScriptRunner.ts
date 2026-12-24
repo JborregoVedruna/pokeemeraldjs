@@ -3898,6 +3898,15 @@ export class ScriptRunner {
         await this.presenter.descendObject(target, effect.pixelsPerFrame);
         return same;
       }
+      case 'special_evolution': {
+        if (opts.silent || !this.evolution) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const evolved = await this.evolution.special({ kind: 'script', trigger: effect.trigger }, effect.canStop, !effect.multiple);
+        // EVO_EVENT_IMPOSSIBLE (0) o EVO_EVENT_SUCCESSFUL (2); con varios, cuántos.
+        const result = effect.multiple ? evolved : evolved > 0 ? 2 : 0;
+        return { run: (await this.engineReady()).setResult(run, result), pendingMoves: [], messageOpen: false };
+      }
       case 'sound_loop': {
         // LoopWingFlapSE: suena ya y, sin que el script lo espere, las demás veces.
         if (opts.silent) return same;
@@ -4528,7 +4537,7 @@ export class ScriptRunner {
   }
 
   /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
-  evolution: { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog): Promise<boolean> } | null = null;
+  evolution: Pick<import('../pokemon/EvolutionService').EvolutionService, 'special'> & { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog): Promise<boolean> } | null = null;
   private lastTrade: TradeView | null = null;
   /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
   private lastBoxedMon: { box: number; index: number } | null = null;

@@ -182,6 +182,15 @@ static void ShowBgs(void)
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJWIN_ON | DISPCNT_WIN0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON);
 }
 
+/* Orden Lista mira quién da las órdenes (AnimTask_GetCommanderType), esté donde esté gEffectBattler. */
+void HostCommander(u32 species)
+{
+    s32 i;
+
+    for (i = 0; i < MAX_BATTLERS_COUNT; i++)
+        gBattleStruct->battlerState[i].commanderSpecies = species;
+}
+
 /* CB2_InitBattleInternal y CB2_StartContest sin lo que no se ve en una animación. */
 void HostInit(u32 environment, u32 terrain, u32 battlers, bool32 contest, u32 seed)
 {

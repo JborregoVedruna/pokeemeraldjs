@@ -8,10 +8,11 @@ import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import { maxPp, type MoveId } from '../../domain/pokemon/Move';
 import { MAX_MOVES, PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import type { Species, SpeciesId } from '../../domain/pokemon/Species';
-import { evolutionTarget, splitEvolution, type EvolutionContext, type EvolutionTrigger } from '../../domain/pokemon/Evolution';
+import { evolutionCost, evolutionTarget, splitEvolution, type EvolutionContext, type EvolutionTrigger } from '../../domain/pokemon/Evolution';
 import { markCaught } from '../../domain/pokedex/Pokedex';
 import { timeOfDay } from '../../domain/world/TimeOfDay';
 import { ItemId } from '../../domain/items/Item';
+import type { PlayerState } from '../../domain/player/PlayerState';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IClockPort } from '../ports/driven/IClockPort';
@@ -161,9 +162,11 @@ export class EvolutionService {
       await this.leave();
       return false;
     }
-    const evolved = this.evolvedData(mon, from, to);
+    // El objeto que pide (Revestimiento Metálico, los Confites…) y los de la mochila se gastan.
+    const cost = evolutionCost(mon, from, to.id, await this.context());
+    const evolved = { ...this.evolvedData(mon, from, to), ...(cost.held ? { heldItemId: null } : {}) };
     const party = player.data.party.map((p, i) => (i === index ? evolved : p));
-    const updated = player.withParty(party.map((p) => PokemonInstance.create(p)));
+    const updated = (await this.spend(player, cost.bag)).withParty(party.map((p) => PokemonInstance.create(p)));
     if (!updated.ok) return false;
     this.session.player = markCaught(updated.value, await pokedexId(this.data, to.id));
     const ctx = await this.context();
@@ -185,6 +188,29 @@ export class EvolutionService {
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
     return true;
+  }
+
+  /** Quita de la mochila lo que gasta una evolución. */
+  private async spend(player: PlayerState, cost: { readonly itemId: string; readonly count: number } | null): Promise<PlayerState> {
+    const item = cost ? await this.data.getItem(ItemId(cost.itemId)).catch(() => null) : null;
+    const removed = cost && item ? player.inventory.remove(item.pocket, item.id, cost.count) : null;
+    return removed?.ok ? player.withInventory(removed.value) : player;
+  }
+
+  /**
+   * TrySpecialOverworldEvo y Script_TriggerMultipleEvolutions: evolucionan, uno tras otro, los del equipo a los que les
+   * vale (`only`: solo el primero). Devuelve cuántos lo han hecho.
+   */
+  async special(trigger: Extract<EvolutionTrigger, { kind: 'spin' | 'script' }>, canStop: boolean, only = false): Promise<number> {
+    let evolved = 0;
+    for (const { uid } of this.session.requirePlayer().data.party) {
+      const mon = this.session.requirePlayer().data.party.find((p) => p.uid === uid);
+      const into = mon && !mon.isEgg ? await this.target(mon, trigger) : null;
+      if (!into) continue;
+      if (await this.evolve(uid, into, canStop)) evolved++;
+      if (only) break;
+    }
+    return evolved;
   }
 
   /** Al salir de la escena vuelve la música del mapa (Overworld_PlaySpecialMapMusic); la pone la aplicación. */

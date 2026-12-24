@@ -21,6 +21,7 @@ import { FieldEffects } from './FieldEffects';
 import { Gimmicks, activeGimmick, withoutDynamax, zMovePower } from './Gimmicks';
 import { HeldItems } from './HeldItems';
 import { Abilities } from './Abilities';
+import { isCommanderActive, orderUpStat } from './Commander';
 import { basePowerOf, hiddenPowerType, isTwoTurnMove, rollMagnitude, rollPresent, SEMI_INVULNERABLE_HIT, TERRAIN_TYPE, type PowerContext } from './MoveEffects';
 
 /** Claves de stats tal y como aparecen en moves.json -> BattleStat. */
@@ -466,6 +467,16 @@ export class MoveExecutor {
   private endLocks(draft: BattleDraft, ref: BattlerRef): void {
     for (const key of ['lockMove', 'lockTurns', 'rollout', 'charging', 'bide', 'bideDamage']) draft.setVol(ref, key, undefined);
     if (draft.vol(ref, 'semi')) this.setSemi(draft, ref, undefined);
+  }
+
+  /** Lo esconde (o lo vuelve a enseñar) sin que sea por un movimiento. */
+  setSemiInvulnerable(draft: BattleDraft, ref: BattlerRef, state: string | undefined): void {
+    this.setSemi(draft, ref, state);
+  }
+
+  /** GET_BASE_SPECIES_ID. */
+  baseSpeciesOf(mon: PokemonData): string {
+    return String(this.catalog.species.get(mon.speciesId)?.baseSpecies ?? mon.speciesId);
   }
 
   /** `afterMove`: se ve al acabar la animación del movimiento con el que ataca. */
@@ -1789,9 +1800,14 @@ export class MoveExecutor {
           draft.message('STRINGID_PKMNSABILITYSUPPRESSED', { def: this.nameOf(draft, ref), defSide: ref.side });
         }
         return;
+      case 'order_up': {
+        const stat = orderUpStat(draft, userRef);
+        if (stat) this.changeStat(draft, userRef, stat, 1);
+        return;
+      }
       default:
         // feint (en el bloque de Protección), thrash/uproar (afterMove), steal_stats (antes del golpe), round,
-        // beat_up_message, item_message y order_up (sin efecto propio).
+        // beat_up_message e item_message (sin efecto propio).
         return;
     }
   }
@@ -1921,6 +1937,7 @@ export class MoveExecutor {
         if (primal) return void draft.message(primal, {});
         const rock = this.items.info(user)?.effect === WEATHER_ROCK[w];
         draft.weather = { weather: w, turnsLeft: rock ? 8 : 5 };
+        draft.recordDuration('weather', userRef.side, draft.weather.turnsLeft ?? 0);
         draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: w });
         applyWeatherForms(draft, this.catalog);
         return;
@@ -2039,16 +2056,19 @@ export class MoveExecutor {
       case 'reflect':
         if (conditions.reflectTurns > 0) return fail();
         setSide(userRef.side, { reflectTurns: lightClay ? 8 : 5 });
+        draft.recordDuration(`reflect:${userRef.side}`, userRef.side, lightClay ? 8 : 5);
         draft.message('STRINGID_PKMNRAISEDDEF', { atk: this.nameOf(draft, userRef), atkSide: userRef.side });
         return;
       case 'light_screen':
         if (conditions.lightScreenTurns > 0) return fail();
         setSide(userRef.side, { lightScreenTurns: lightClay ? 8 : 5 });
+        draft.recordDuration(`lightScreen:${userRef.side}`, userRef.side, lightClay ? 8 : 5);
         draft.message('STRINGID_PKMNRAISEDSPDEF', { atk: this.nameOf(draft, userRef), atkSide: userRef.side });
         return;
       case 'aurora_veil':
         if ((conditions.auroraVeilTurns ?? 0) > 0 || (draft.weather.weather !== 'hail' && draft.weather.weather !== 'snow')) return fail();
         setSide(userRef.side, { auroraVeilTurns: lightClay ? 8 : 5 });
+        draft.recordDuration(`auroraVeil:${userRef.side}`, userRef.side, lightClay ? 8 : 5);
         draft.message('STRINGID_PKMNAURORAVEIL', atk);
         return;
       case 'safeguard':
@@ -2346,6 +2366,7 @@ export class MoveExecutor {
         if (primal) draft.message(primal, {});
         else if (draft.weather.weather !== w) {
           draft.weather = { weather: w, turnsLeft: this.items.info(user)?.effect === WEATHER_ROCK[w] ? 8 : 5 };
+          draft.recordDuration('weather', userRef.side, draft.weather.turnsLeft ?? 0);
           draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather: w });
           applyWeatherForms(draft, this.catalog);
         }
@@ -2375,7 +2396,7 @@ export class MoveExecutor {
       case 'ally_switch': {
         // Cambio Banda: el usuario y su aliado se cambian de sitio.
         const ally = draft.isDouble ? { side: userRef.side, slot: 1 - userRef.slot } : null;
-        if (!ally || !draft.battler(ally)) return fail();
+        if (!ally || !draft.battler(ally) || isCommanderActive(draft, userRef)) return fail();
         const mine = draft.active[userRef.side][userRef.slot]!;
         draft.active[userRef.side][userRef.slot] = draft.active[ally.side][ally.slot]!;
         draft.active[ally.side][ally.slot] = mine;
@@ -2562,6 +2583,7 @@ export class MoveExecutor {
         // Extensor de Campo: 8 turnos.
         draft.setField('terrain', terrain);
         draft.setField('terrainTurns', this.items.info(user)?.effect === 'terrain_extender' ? 8 : 5);
+        draft.recordDuration('terrain', userRef.side, draft.fieldNum('terrainTurns'));
         draft.emit({ type: 'battle.terrain_changed', battleId: draft.id, terrain });
         draft.message({ electric: 'STRINGID_TERRAINBECOMESELECTRIC', grassy: 'STRINGID_TERRAINBECOMESGRASSY', misty: 'STRINGID_TERRAINBECOMESMISTY', psychic: 'STRINGID_TERRAINBECOMESPSYCHIC' }[terrain] ?? 'STRINGID_BUTITFAILED', {});
         return;
@@ -2617,6 +2639,7 @@ export class MoveExecutor {
         const s2 = this.statsOf(draft, userRef)!.stats;
         draft.setVol(userRef, 'stat:attack', s2.defense);
         draft.setVol(userRef, 'stat:defense', s2.attack);
+        draft.setVol(userRef, 'powerTrick', draft.num(userRef, 'powerTrick') > 0 ? undefined : 1);
         draft.message('STRINGID_PKMNSWITCHEDATKANDDEF', atk);
         return;
       }
@@ -3076,6 +3099,7 @@ export class MoveExecutor {
 
   /** ¿Tiene a alguien en el banquillo por quien cambiarse? (con dos entrenadores en un lado, de los suyos). */
   canSwitchOut(draft: BattleDraft, ref: BattlerRef): boolean {
+    if (isCommanderActive(draft, ref)) return false;
     const owners = draft.side(ref.side).owners;
     return draft.parties[ref.side].some((p, i) => p.currentHp > 0 && !p.isEgg && !draft.active[ref.side].some((b) => b?.pokemonUid === p.uid) && (!owners || owners[i] === ref.slot));
   }
@@ -3413,6 +3437,7 @@ export class MoveExecutor {
     }
     if (move.effect.kind === 'teleport') return void draft.message('STRINGID_BUTITFAILED', {});
     if (activeGimmick(draft, targetRef) === 'dynamax') return void draft.message('STRINGID_MOVEBLOCKEDBYDYNAMAX', {});
+    if (isCommanderActive(draft, targetRef)) return void draft.message('STRINGID_BUTITFAILED', {});
     if (targetRef.side !== userRef.side && this.abilities.resistsForceOut(draft, targetRef)) return;
     const target = draft.pokemon(targetRef);
     if (!target || draft.num(targetRef, 'ingrain') > 0) return void draft.message('STRINGID_BUTITFAILED', {});

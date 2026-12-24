@@ -260,6 +260,8 @@ export type ScriptEffect =
   /** Un objeto baja hasta la altura del jugador (specials.objectDescents). */
   | { readonly kind: 'object_descend'; readonly target: ObjectRef; readonly pixelsPerFrame: number }
   /** Un sprite cae y se deshace (specials.fallingSprites). */
+  /** tryspecialevo EVO_TRIGGER_*: evoluciona el primero del equipo al que le vale (o todos). VAR_RESULT: EVO_EVENT_* o cuántos. */
+  | { readonly kind: 'special_evolution'; readonly trigger: string; readonly canStop: boolean; readonly multiple: boolean }
   /** Un sonido repetido (LoopWingFlapSE): el script no lo espera. */
   | { readonly kind: 'sound_loop'; readonly sound: string; readonly times: number; readonly frames: number }
   /** Un objeto que estalla (GameConfig.field.shatters) y su espera (waitfieldeffect). */
@@ -1881,6 +1883,8 @@ export class ScriptEngine {
             return finish({ kind: 'field_animation', name: a0, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           }
           continue;
+        case 'tryspecialevo':
+          return finish({ kind: 'special_evolution', trigger: String(a0 ?? '').replace(/^EVO_TRIGGER_/, '').toLowerCase(), canStop: a1 !== 0 && a1 !== 'FALSE', multiple: a2 === 1 || a2 === 'TRUE' });
         case 'waitfieldeffect':
           if (typeof a0 === 'string' && this.config.field.ballMachines?.[a0]) return finish({ kind: 'wait_heal_machine' });
           if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'wait_fanfare', id: null });

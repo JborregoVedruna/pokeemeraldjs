@@ -41,6 +41,7 @@ export class FieldEffects {
     if (draft.weather.weather === weather || PRIMAL_WEATHER_BLOCK[draft.weather.weather]) return;
     const rock = ({ rain: 'damp_rock', sun: 'heat_rock', sandstorm: 'smooth_rock', hail: 'icy_rock' } as Record<string, string>)[weather];
     draft.weather = { weather, turnsLeft: this.exec.items.info(draft.pokemon(ref))?.effect === rock ? 8 : 5 };
+    draft.recordDuration('weather', ref.side, draft.weather.turnsLeft ?? 0);
     draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
     applyWeatherForms(draft, this.catalog);
   }
@@ -49,6 +50,7 @@ export class FieldEffects {
     if (this.exec.terrain(draft) === terrain) return;
     draft.setField('terrain', terrain);
     draft.setField('terrainTurns', this.exec.items.info(draft.pokemon(ref))?.effect === 'terrain_extender' ? 8 : 5);
+    draft.recordDuration('terrain', ref.side, draft.fieldNum('terrainTurns'));
     draft.emit({ type: 'battle.terrain_changed', battleId: draft.id, terrain });
     draft.message(TERRAIN_TEXT[terrain] ?? '', {});
     this.exec.abilities.terrainSeeds(draft);
@@ -105,6 +107,7 @@ export class FieldEffects {
         const c = draft.conditions[userRef.side];
         if ((c.auroraVeilTurns ?? 0) > 0) return true;
         draft.conditions[userRef.side] = { ...c, auroraVeilTurns: e.items.info(draft.pokemon(userRef))?.effect === 'light_clay' ? 8 : 5 };
+        draft.recordDuration(`auroraVeil:${userRef.side}`, userRef.side, draft.conditions[userRef.side].auroraVeilTurns ?? 5);
         draft.message('STRINGID_PKMNAURORAVEIL', { atk: e.nameOf(draft, userRef), atkSide: userRef.side });
         return true;
       }

@@ -48,6 +48,7 @@ import { optionMenuExtractor } from './optionMenu';
 import { flyMapExtractor } from './flyMap';
 import { mailExtractor } from './mail';
 import { battleAnimsExtractor } from './battleAnims';
+import { battleInfoExtractor } from './battleInfo';
 import { cableCarExtractor } from './cableCar';
 import { contestExtractor } from './contest';
 import { weatherExtractor } from './weather';
@@ -84,6 +85,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   trainerCardExtractor,
   shopExtractor,
   battleInterfaceExtractor,
+  battleInfoExtractor,
   battleTransitionsExtractor,
   evolutionSceneExtractor,
   tradeSceneExtractor,

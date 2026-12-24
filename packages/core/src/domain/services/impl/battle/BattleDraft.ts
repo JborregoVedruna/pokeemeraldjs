@@ -2,6 +2,7 @@ import type { ActiveBattler, BattleId, BattleOutcome, BattlePhase, BattlerRef, B
 import type { WeatherState } from '../../../battle/Weather';
 import type { BattleAnim, DomainEvent } from '../../../events/DomainEvent';
 import type { PokemonData, PokemonUid } from '../../../pokemon/PokemonInstance';
+import { durationKeys } from '../../../battle/BattleInfo';
 import { NEUTRAL_STAGES } from '../../../pokemon/Stats';
 import type { VolatileStatus } from '../../../pokemon/StatusCondition';
 import { canBattle } from '../../../pokemon/PokemonInstance';
@@ -224,6 +225,13 @@ export class BattleDraft {
   setField(key: string, value: number | string | undefined): void {
     if (value === undefined) delete this.field[key];
     else this.field[key] = value;
+  }
+
+  /** Apunta cuántos turnos dura algo y qué lado lo ha puesto (weatherDurationTotal y weatherSide, terrainTimerTotal…): lo enseña el menú de información. */
+  recordDuration(what: string, side: SideId, turns: number): void {
+    const keys = durationKeys(what);
+    this.setField(keys.total, turns);
+    this.setField(keys.side, side);
   }
 
   /** Dinero de Día de Pago acumulado (se cobra al ganar). */

@@ -4,6 +4,7 @@ import type { PokemonType } from '../../../pokemon/PokemonType';
 import type { BattleCatalog } from './BattleCatalog';
 import { STRUGGLE_SLOT } from './BattleCatalog';
 import { BattleDraft } from './BattleDraft';
+import { isCommanderActive } from './Commander';
 
 /**
  * Lo que puede o no elegir un combatiente al principio del turno, como en el original: movimientos que obligan
@@ -77,6 +78,8 @@ export const isTrappedIn = (state: BattleState, actor: BattlerRef, catalog: Batt
   const draft = new BattleDraft(state);
   const mon = draft.pokemon(actor);
   if (!mon) return false;
+  // CanBattlerEscape: con alguien dándole órdenes no se puede ir, ni siquiera un Fantasma.
+  if (isCommanderActive(draft, actor)) return true;
   const changed = draft.vol(actor, 'types');
   const types = typeof changed === 'string' && changed ? (changed.split(',') as PokemonType[]) : (catalog.species.get(mon.speciesId)?.types ?? []);
   if (types.includes('ghost')) return false;

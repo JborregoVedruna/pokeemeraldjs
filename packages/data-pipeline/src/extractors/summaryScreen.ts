@@ -97,7 +97,8 @@ export const summaryScreenExtractor: Extractor = {
     save('summary', 'b_button.png', spriteRgba(file('b_button.png'), line(7)));
     // Iconos de tipo.
     const info = source.read('src/data/types_info.h');
-    const palOf = (type: string): number => Number(new RegExp(`\\[TYPE_${type.toUpperCase()}\\]\\s*=\\s*\\{[\\s\\S]*?\\.palette\\s*=\\s*(\\d+)`).exec(info)?.[1] ?? 13);
+    // (La fila del tipo en la tabla de eficacias va antes: su ficha es la que empieza por el nombre.)
+    const palOf = (type: string): number => Number(new RegExp(`\\[TYPE_${type.toUpperCase()}\\]\\s*=\\s*\\{\\s*\\.name[\\s\\S]*?\\.palette\\s*=\\s*(\\d+)`).exec(info)?.[1] ?? 13);
     const typePals = [1, 2, 3].map((n) => loadPalette(join(root, `graphics/types/move_types_${n}.pal`)));
     for (const [type, png] of Object.entries(TYPE_FILES)) {
       const f = join(root, 'graphics/types', `${png}.png`);

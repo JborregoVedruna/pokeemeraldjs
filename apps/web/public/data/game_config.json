@@ -1,4 +1,10 @@
 {
+  "battleInfo": {
+    "enabled": true,
+    "opposingInformation": false,
+    "accurateDuration": false,
+    "trainerNames": "always"
+  },
   "summaryScreen": {
     "rename": true,
     "moveRelearner": true

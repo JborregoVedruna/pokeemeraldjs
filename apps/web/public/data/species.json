@@ -148133,8 +148133,8 @@
       {
         "into": "runerigus",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SCRIPT_TRIGGER(EVO_TRIGGER_TABLET_CURSE) en yamask_galar"
+          "kind": "script",
+          "trigger": "tablet_curse"
         },
         "conditions": [
           {
@@ -239002,8 +239002,8 @@
       {
         "into": "alcremie",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239019,8 +239019,8 @@
       {
         "into": "alcremie_strawberry_ruby_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239036,8 +239036,8 @@
       {
         "into": "alcremie_strawberry_matcha_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239053,8 +239053,8 @@
       {
         "into": "alcremie_strawberry_mint_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239070,8 +239070,8 @@
       {
         "into": "alcremie_strawberry_lemon_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239087,8 +239087,8 @@
       {
         "into": "alcremie_strawberry_salted_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239104,8 +239104,8 @@
       {
         "into": "alcremie_strawberry_ruby_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239121,8 +239121,8 @@
       {
         "into": "alcremie_strawberry_caramel_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239138,8 +239138,8 @@
       {
         "into": "alcremie_strawberry_rainbow_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_EITHER) en milcery"
+          "kind": "spin",
+          "spin": "either"
         },
         "conditions": [
           {
@@ -239155,8 +239155,8 @@
       {
         "into": "alcremie_berry_vanilla_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239172,8 +239172,8 @@
       {
         "into": "alcremie_berry_ruby_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239189,8 +239189,8 @@
       {
         "into": "alcremie_berry_matcha_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239206,8 +239206,8 @@
       {
         "into": "alcremie_berry_mint_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239223,8 +239223,8 @@
       {
         "into": "alcremie_berry_lemon_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239240,8 +239240,8 @@
       {
         "into": "alcremie_berry_salted_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239257,8 +239257,8 @@
       {
         "into": "alcremie_berry_ruby_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239274,8 +239274,8 @@
       {
         "into": "alcremie_berry_caramel_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239291,8 +239291,8 @@
       {
         "into": "alcremie_berry_rainbow_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_EITHER) en milcery"
+          "kind": "spin",
+          "spin": "either"
         },
         "conditions": [
           {
@@ -239308,8 +239308,8 @@
       {
         "into": "alcremie_love_vanilla_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239325,8 +239325,8 @@
       {
         "into": "alcremie_love_ruby_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239342,8 +239342,8 @@
       {
         "into": "alcremie_love_matcha_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239359,8 +239359,8 @@
       {
         "into": "alcremie_love_mint_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239376,8 +239376,8 @@
       {
         "into": "alcremie_love_lemon_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239393,8 +239393,8 @@
       {
         "into": "alcremie_love_salted_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239410,8 +239410,8 @@
       {
         "into": "alcremie_love_ruby_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239427,8 +239427,8 @@
       {
         "into": "alcremie_love_caramel_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239444,8 +239444,8 @@
       {
         "into": "alcremie_love_rainbow_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_EITHER) en milcery"
+          "kind": "spin",
+          "spin": "either"
         },
         "conditions": [
           {
@@ -239461,8 +239461,8 @@
       {
         "into": "alcremie_star_vanilla_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239478,8 +239478,8 @@
       {
         "into": "alcremie_star_ruby_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239495,8 +239495,8 @@
       {
         "into": "alcremie_star_matcha_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239512,8 +239512,8 @@
       {
         "into": "alcremie_star_mint_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239529,8 +239529,8 @@
       {
         "into": "alcremie_star_lemon_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239546,8 +239546,8 @@
       {
         "into": "alcremie_star_salted_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239563,8 +239563,8 @@
       {
         "into": "alcremie_star_ruby_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239580,8 +239580,8 @@
       {
         "into": "alcremie_star_caramel_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239597,8 +239597,8 @@
       {
         "into": "alcremie_star_rainbow_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_EITHER) en milcery"
+          "kind": "spin",
+          "spin": "either"
         },
         "conditions": [
           {
@@ -239614,8 +239614,8 @@
       {
         "into": "alcremie_clover_vanilla_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239631,8 +239631,8 @@
       {
         "into": "alcremie_clover_ruby_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239648,8 +239648,8 @@
       {
         "into": "alcremie_clover_matcha_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239665,8 +239665,8 @@
       {
         "into": "alcremie_clover_mint_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239682,8 +239682,8 @@
       {
         "into": "alcremie_clover_lemon_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239699,8 +239699,8 @@
       {
         "into": "alcremie_clover_salted_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239716,8 +239716,8 @@
       {
         "into": "alcremie_clover_ruby_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239733,8 +239733,8 @@
       {
         "into": "alcremie_clover_caramel_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239750,8 +239750,8 @@
       {
         "into": "alcremie_clover_rainbow_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_EITHER) en milcery"
+          "kind": "spin",
+          "spin": "either"
         },
         "conditions": [
           {
@@ -239767,8 +239767,8 @@
       {
         "into": "alcremie_flower_vanilla_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239784,8 +239784,8 @@
       {
         "into": "alcremie_flower_ruby_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239801,8 +239801,8 @@
       {
         "into": "alcremie_flower_matcha_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239818,8 +239818,8 @@
       {
         "into": "alcremie_flower_mint_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239835,8 +239835,8 @@
       {
         "into": "alcremie_flower_lemon_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239852,8 +239852,8 @@
       {
         "into": "alcremie_flower_salted_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239869,8 +239869,8 @@
       {
         "into": "alcremie_flower_ruby_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239886,8 +239886,8 @@
       {
         "into": "alcremie_flower_caramel_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -239903,8 +239903,8 @@
       {
         "into": "alcremie_flower_rainbow_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_EITHER) en milcery"
+          "kind": "spin",
+          "spin": "either"
         },
         "conditions": [
           {
@@ -239920,8 +239920,8 @@
       {
         "into": "alcremie_ribbon_vanilla_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239937,8 +239937,8 @@
       {
         "into": "alcremie_ribbon_ruby_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -239954,8 +239954,8 @@
       {
         "into": "alcremie_ribbon_matcha_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "cw_short"
         },
         "conditions": [
           {
@@ -239971,8 +239971,8 @@
       {
         "into": "alcremie_ribbon_mint_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -239988,8 +239988,8 @@
       {
         "into": "alcremie_ribbon_lemon_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -240005,8 +240005,8 @@
       {
         "into": "alcremie_ribbon_salted_cream",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_SHORT) en milcery"
+          "kind": "spin",
+          "spin": "ccw_short"
         },
         "conditions": [
           {
@@ -240022,8 +240022,8 @@
       {
         "into": "alcremie_ribbon_ruby_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CCW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "ccw_long"
         },
         "conditions": [
           {
@@ -240039,8 +240039,8 @@
       {
         "into": "alcremie_ribbon_caramel_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_CW_LONG) en milcery"
+          "kind": "spin",
+          "spin": "cw_long"
         },
         "conditions": [
           {
@@ -240056,8 +240056,8 @@
       {
         "into": "alcremie_ribbon_rainbow_swirl",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SPIN(SPIN_EITHER) en milcery"
+          "kind": "spin",
+          "spin": "either"
         },
         "conditions": [
           {
@@ -255182,15 +255182,15 @@
       {
         "into": "urshifu",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SCRIPT_TRIGGER(EVO_TRIGGER_DARK_SCROLL) en kubfu"
+          "kind": "script",
+          "trigger": "dark_scroll"
         }
       },
       {
         "into": "urshifu_rapid_strike",
         "method": {
-          "kind": "other",
-          "raw": "EVO_SCRIPT_TRIGGER(EVO_TRIGGER_WATER_SCROLL) en kubfu"
+          "kind": "script",
+          "trigger": "water_scroll"
         }
       },
       {

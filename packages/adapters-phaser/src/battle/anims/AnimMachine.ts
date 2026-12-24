@@ -58,6 +58,8 @@ export interface AnimSetup {
   readonly terrain?: string | undefined;
   readonly double: boolean;
   readonly contest?: boolean;
+  /** La especie que da órdenes desde la boca del atacante (Comandar): Orden Lista cambia según cuál sea. */
+  readonly commander?: string | undefined;
   readonly battlers: readonly AnimBattler[];
   readonly contestTarget?: AnimBattler | undefined;
   /** Formas en las que se convierte alguno durante la animación (Megaevolución…): el combatiente y su aspecto nuevo. */
@@ -89,6 +91,7 @@ export interface AnimLaunch {
 
 interface Exports {
   HostInit(environment: number, terrain: number, battlers: number, contest: number, seed: number): void;
+  HostCommander(species: number): void;
   HostSpecies(species: number, frontSize: number, frontY: number, backSize: number, backY: number, elevation: number, shadow: number, shadowX: number, shadowY: number): void;
   HostBattler(battler: number, species: number, personality: number, hp: number, maxHp: number, visible: number, substitute: number, dx: number, dy: number): void;
   HostForm(battler: number, species: number): void;
@@ -162,6 +165,7 @@ export class AnimMachine {
     this.game.reset();
     this.game.HostInit(this.meta.environments[s.environment] ?? 0, this.meta.terrains[s.terrain ?? 'none'] ?? 0, s.double ? 4 : 2, s.contest ? 1 : 0, s.seed);
     this.game.HostTime(s.hour, 0);
+    if (s.commander) this.game.HostCommander(this.meta.species[s.commander] ?? 0);
     for (const b of this.battlers) {
       const back = s.contest || b.id % 2 === 0;
       const size = picSize(b.size);

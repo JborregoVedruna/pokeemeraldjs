@@ -123,5 +123,7 @@ pruebas); el equipo que se llevaba en la historia está en la caja 1 del PC.
 | `27d-faraway-island` | Isla Lejana, a la puerta del bosque: Mew se esconde en la hierba (FASE 27). | Mew nv. 30 |
 | `27e-navel-rock-ho-oh` | Cima de Isla Ombligo (FASE 27). | Ho-Oh nv. 70 |
 | `27f-navel-rock-lugia` | Fondo de Isla Ombligo, delante de Lugia (FASE 27). | Lugia nv. 70 |
+| `27g-commander` | Ruta 104, delante de las gemelas (combate doble): Comandar y Orden Lista, y el menú de información con L en dobles (FASE 27). | Tatsugiri y Dondozo nv. 30 |
+| `27h-evolutions` | Ruta 117 con Milcery (lleva un Confite Fresa: evoluciona al girar sobre uno mismo) y Kubfu con sus dos manuscritos (FASE 27). | — |
 
 Se generan con los recorridos automáticos de la historia (puntos de guardado al llegar a cada ciudad y delante de cada líder).

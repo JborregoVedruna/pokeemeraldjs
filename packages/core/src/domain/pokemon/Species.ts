@@ -31,6 +31,10 @@ export type EvolutionMethod =
   /** EVO_LEVEL_BATTLE_ONLY: al subir de nivel en un combate, no con Caramelos Raros (Tandemaus). */
   | { readonly kind: 'battle_level'; readonly level: number }
   | { readonly kind: 'split'; readonly from: SpeciesId }
+  /** EVO_SPIN: el jugador gira sobre sí mismo. */
+  | { readonly kind: 'spin'; readonly spin: string }
+  /** EVO_SCRIPT_TRIGGER: lo pide un script (`tryspecialevo EVO_TRIGGER_*`). */
+  | { readonly kind: 'script'; readonly trigger: string }
   | { readonly kind: 'other'; readonly raw: string };
 
 /** Condiciones adicionales (CONDITIONS({IF_*, …})): todas deben cumplirse. */

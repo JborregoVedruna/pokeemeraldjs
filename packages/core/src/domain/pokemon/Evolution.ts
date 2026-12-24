@@ -7,7 +7,9 @@ export type EvolutionTrigger =
   | { readonly kind: 'level_up'; readonly inBattle?: boolean }
   | { readonly kind: 'item'; readonly itemId: string }
   | { readonly kind: 'trade' }
-  | { readonly kind: 'battle_end' };
+  | { readonly kind: 'battle_end' }
+  | { readonly kind: 'spin'; readonly spin: string }
+  | { readonly kind: 'script'; readonly trigger: string };
 
 /** Lo que las condiciones necesitan saber del mundo. */
 export interface EvolutionContext {
@@ -105,10 +107,19 @@ export const evolutionTarget = (mon: PokemonData, species: Species, trigger: Evo
       (trigger.kind === 'level_up' && trigger.inBattle === true && m.kind === 'battle_level' && mon.level >= m.level) ||
       (trigger.kind === 'item' && m.kind === 'item' && m.itemId === trigger.itemId) ||
       (trigger.kind === 'trade' && m.kind === 'trade') ||
+      (trigger.kind === 'spin' && m.kind === 'spin' && m.spin === trigger.spin) ||
+      (trigger.kind === 'script' && m.kind === 'script' && m.trigger === trigger.trigger) ||
       (trigger.kind === 'battle_end' && m.kind === 'battle_end');
     if (matches && conditionsMet(mon, evo, ctx)) return evo.into;
   }
   return null;
+};
+
+/** Lo que gasta la evolución en `into`: el objeto que lleva (IF_HOLD_ITEM) y los de la mochila (IF_BAG_ITEM_COUNT). */
+export const evolutionCost = (mon: PokemonData, species: Species, into: SpeciesId, ctx: EvolutionContext): { readonly held: boolean; readonly bag: { readonly itemId: string; readonly count: number } | null } => {
+  const evo = species.evolutions.find((e) => e.method.kind !== 'split' && e.into === into && conditionsMet(mon, e, ctx));
+  const bag = evo?.conditions?.find((c) => c.kind === 'bag_item_count');
+  return { held: evo?.conditions?.some((c) => c.kind === 'hold_item') ?? false, bag: bag?.kind === 'bag_item_count' ? { itemId: bag.itemId, count: bag.count } : null };
 };
 
 /** Especie extra que aparece al evolucionar en `into` (EVO_SPLIT_FROM_EVO: Nincada → Shedinja). */
