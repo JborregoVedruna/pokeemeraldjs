@@ -4,7 +4,8 @@ import {
   type FrontierState,
 } from '../../domain/frontier/Frontier';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
-import type { SpeciesId } from '../../domain/pokemon/Species';
+import type { Species, SpeciesId } from '../../domain/pokemon/Species';
+import { rawText } from '../../shared/Texts';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 
@@ -80,6 +81,30 @@ export class FrontierService {
   private bannedSet(): Promise<Set<string>> {
     this.banned ??= this.repository.getAllSpecies().then((all) => new Set([...all.values()].filter((s) => s.frontierBanned).map((s) => String(s.id)))).catch(() => new Set());
     return this.banned;
+  }
+
+  /** MakeCaughtBannedSpeciesList: las especies prohibidas que se han capturado (la de base de cada una), por orden. */
+  async caughtBanned(): Promise<readonly Species[]> {
+    const all = await this.repository.getAllSpecies().catch(() => new Map<string, Species>());
+    const caught = new Set(this.session.requirePlayer().data.pokedex.caught.map(String));
+    return [...all.values()].filter((s) => s.frontierBanned && !s.baseSpecies && caught.has(String(s.id))).sort((a, b) => a.nationalDex - b.nationalDex);
+  }
+
+  /** Lo que CheckPartyIneligibility deja en STR_VAR_1: cuántas de las capturadas están prohibidas y cuáles van en el equipo. */
+  private async ineligibleText(): Promise<string> {
+    const raw = (key: string): string => rawText(key) ?? '';
+    const caught = (await this.caughtBanned()).length;
+    const all = await this.repository.getAllSpecies().catch(() => new Map<string, Species>());
+    const banned = await this.bannedSet();
+    const isBanned = (id: string): boolean => banned.has(String((all as ReadonlyMap<string, Species>).get(id)?.baseSpecies ?? id));
+    const own = [...new Set(this.session.requirePlayer().data.party.filter((m) => !m.isEgg).map((m) => String(m.speciesId)))].filter(isBanned);
+    // AppendCaughtBannedMonSpeciesName: "A, B,\nC y D".
+    const list = own.map((id, i) => {
+      const n = i + 1;
+      const join = n === 1 ? '' : raw(n === own.length ? 'gText_SpaceAndSpace' : 'gText_CommaSpace');
+      return `${join}${n === 3 ? '\\n' : n === 6 ? '\\l' : ''}${(all as ReadonlyMap<string, Species>).get(id)?.name ?? ''}`;
+    });
+    return `${caught === 0 ? raw('gText_FrontierFacilityAreInelegible') : raw('gText_FrontierFacilityTotalCaughtSpeciesBanned').replace('{STR_VAR_2}', String(caught))}${own.length > 0 ? raw('gText_FrontierFacilityIncluding') + list.join('') : ''}`;
   }
 
   /** CallFrontierUtilFunc: la función de VAR_0x8004 con sus argumentos en VAR_0x8005 y VAR_0x8006. */
@@ -180,7 +205,7 @@ export class FrontierService {
         const lvlMode = temps['VAR_RESULT'] ?? state.lvlMode;
         const banned = await this.bannedSet();
         const eligible = eligibleMons(player.data.party, lvlMode, config.maxLevel50 ?? 50, (id) => banned.has(id), config.facilities?.[facility] === 'pyramid');
-        if (eligible.length < partySizeFor(config, facility, mode)) return { temps: { VAR_0x8004: 1 } };
+        if (eligible.length < partySizeFor(config, facility, mode)) return { temps: { VAR_0x8004: 1, VAR_0x8005: (await this.caughtBanned()).length }, strVars: { 0: await this.ineligibleText() } };
         this.save({ ...state, lvlMode });
         return { temps: { VAR_0x8004: 0 } };
       }

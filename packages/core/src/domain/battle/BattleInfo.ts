@@ -21,7 +21,7 @@ export interface BattleInfoEffect {
 const BASE_TURNS = 5;
 const TURNS = {
   fairyLock: 2, tailwind: 4, yawn: 2, healBlock: 5, magnetRise: 5, bide: 2, futureAttack: 3, throatChop: 2, laserFocus: 2,
-  slowStart: 5, syrupBomb: 3, wish: 2, perish: 3, stockpile: 3, disable: 4, uproar: 3, encore: 3,
+  slowStart: 5, syrupBomb: 3, embargo: 5, telekinesis: 3, pledge: 4, wish: 2, perish: 3, stockpile: 3, disable: 4, uproar: 3, encore: 3,
 } as const;
 
 const WEATHERS: Readonly<Record<string, string>> = {
@@ -96,6 +96,7 @@ export const battleInfoEffects = (state: BattleState, ref: BattlerRef, config: B
   timer('safeguard', c.safeguardTurns, BASE_TURNS);
   timer('lucky_chant', field(`luckyChant:${ref.side}`), BASE_TURNS);
   timer('tailwind', c.tailwindTurns, TURNS.tailwind);
+  for (const [id, key] of [['rainbow', 'rainbow'], ['swamp', 'swamp'], ['sea_of_fire', 'seaOfFire']] as const) timer(id, field(`${key}:${ref.side}`), TURNS.pledge);
   flag('stealth_rock', c.stealthRock);
   timer('spikes', c.spikesLayers, c.spikesLayers);
   timer('toxic_spikes', c.toxicSpikesLayers, c.toxicSpikesLayers);
@@ -129,7 +130,7 @@ export const battleInfoEffects = (state: BattleState, ref: BattlerRef, config: B
   flag('rampaging', rampaging && !uproar);
   flag('confusion', num('confusion'));
   flag('cant_escape', num('trappedBy') || num('noRetreat'));
-  flag('critical_hit_boost', active.volatiles.includes('focus_energy') || num('bonusCrit'));
+  flag('critical_hit_boost', active.volatiles.includes('focus_energy') || num('bonusCrit') || num('dragonCheer'));
   flag('identified', num('foresight'));
   flag('no_ability', vol['ability'] === 'none');
   flag('imprison', num('imprison'));
@@ -142,6 +143,8 @@ export const battleInfoEffects = (state: BattleState, ref: BattlerRef, config: B
   timer('drowsy', num('yawn'), TURNS.yawn);
   timer('healing_prevented', num('healBlock'), TURNS.healBlock);
   timer('magnet_rise', num('magnetRise'), TURNS.magnetRise);
+  timer('embargo', num('embargo'), TURNS.embargo);
+  timer('telekinesis', num('telekinesis'), TURNS.telekinesis);
   timer('bide', num('bide'), TURNS.bide);
   timer('future_attack', field(`future:${ref.side}:${ref.slot}`), TURNS.futureAttack);
   timer('throat_chop', num('throatChop'), TURNS.throatChop);

@@ -25,10 +25,10 @@ const TARGETS: Readonly<Record<string, MoveTarget>> = {
   TARGET_DEPENDS: 'depends',
 };
 
-/** Movimientos que ninguna especie aprende en este juego pero que el motor conoce (Teraexplosión, solo por MT en la Gen 9). */
-const EXTRA_MOVES = new Set(['MOVE_TERA_BLAST']);
+/** Los que no son movimientos de verdad: Forcejeo lo pone el motor. */
+const NOT_MOVES = new Set(['MOVE_NONE', 'MOVE_STRUGGLE']);
 
-/** gMovesInfo (src/data/moves_info.h) -> moves.json, solo los movimientos que usan las especies exportadas. */
+/** gMovesInfo (src/data/moves_info.h) -> moves.json: todos, porque Metrónomo puede sacar cualquiera. */
 export const movesExtractor: Extractor = {
   name: 'moves',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -42,7 +42,7 @@ export const movesExtractor: Extractor = {
     const changed = changedDescriptions(source, SOURCE_PATHS.movesInfo, 'MOVE_[A-Z0-9_]+');
     const special = specialMoves(source, new Set(species.map((s) => s.id)));
     for (const entry of designatedEntries(text, 'MOVE_[A-Z0-9_]+')) {
-      if (!state.requiredMoves.has(entry.key) && !special.has(entry.key) && !EXTRA_MOVES.has(entry.key)) continue;
+      if (NOT_MOVES.has(entry.key)) continue;
       const f = parseFields(entry.body);
       const get = (name: string, fallback: string): string => source.resolve(f.get(name) ?? fallback);
       const num = (name: string): number => (f.has(name) ? source.number(f.get(name) ?? '0') : 0);

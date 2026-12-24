@@ -900,7 +900,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.arenaWindow = new ArenaJudgmentWindow(this, event.categories, event.playerMon, event.opponentMon, DEPTH.ui + 20);
         return;
       case 'battle.message': {
-        await this.say(battleMessage(event.key, event.params, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
+        await this.say(battleMessage(event.key, { playerName: (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.player()?.name ?? '', ...event.params }, this.state?.kind === 'wild' ? 'wild' : 'trainer'));
         // El juicio de la Arena: tras cada categoría, sus símbolos; con el resultado, se cierra la ventana.
         const category = ['STRINGID_REF_JUDGE_MIND', 'STRINGID_REF_JUDGE_SKILL', 'STRINGID_REF_JUDGE_BODY'].indexOf(event.key);
         if (category >= 0) {

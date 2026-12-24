@@ -24,8 +24,8 @@ import { FieldEffects } from './FieldEffects';
 import { Gimmicks, activeGimmick, withoutDynamax, zMovePower } from './Gimmicks';
 import { HeldItems } from './HeldItems';
 import { Abilities } from './Abilities';
-import { isCommanderActive, orderUpStat } from './Commander';
-import { basePowerOf, isTwoTurnMove, rollMagnitude, rollPresent, SEMI_INVULNERABLE_HIT, TERRAIN_TYPE, type PowerContext } from './MoveEffects';
+import { COMMANDER_STATE, isCommanderActive, orderUpStat } from './Commander';
+import { basePowerOf, isTwoTurnMove, rollMagnitude, rollPresent, SEMI_INVULNERABLE_HIT, TERRAIN_TYPE, weightOf, type PowerContext } from './MoveEffects';
 
 /** Claves de stats tal y como aparecen en moves.json -> BattleStat. */
 const STAT_KEYS: Readonly<Record<string, BattleStat>> = {
@@ -63,7 +63,10 @@ const WRAP_TEXT: Readonly<Record<string, string>> = {
 const DAMAGE_ONLY_PROTECT = new Set(['kings_shield', 'obstruct', 'silk_trap']);
 
 /** Estados del combatiente que pasa Relevo (Baton Pass) al que entra. */
-const BATON_PASS_VOL = ['confusion', 'substitute', 'leechSeedBy', 'trappedBy', 'cursed', 'perish', 'ingrain', 'aquaRing', 'magnetRise', 'lockOn', 'healBlock', 'ability', 'noRetreat', 'octolock'];
+const BATON_PASS_VOL = ['confusion', 'substitute', 'leechSeedBy', 'trappedBy', 'cursed', 'perish', 'ingrain', 'aquaRing', 'magnetRise', 'telekinesis', 'embargo', 'lockOn', 'healBlock', 'ability', 'noRetreat', 'octolock'];
+
+/** IsTelekinesisBannedSpecies. */
+const NO_TELEKINESIS: ReadonlySet<string> = new Set(['diglett', 'dugtrio', 'diglett_alola', 'dugtrio_alola', 'sandygast', 'palossand', 'gengar_mega']);
 
 const STAT_NAME: Readonly<Record<string, string>> = { attack: 'Attack', defense: 'Defense', speed: 'Speed', spAttack: 'Sp. Atk', spDefense: 'Sp. Def', accuracy: 'accuracy', evasion: 'evasiveness' };
 
@@ -285,6 +288,8 @@ export class MoveExecutor {
     if (!mon) return false;
     // Gravedad, Antiaéreo y Arraigo lo dejan en el suelo.
     if (this.items.info(mon)?.effect === 'iron_ball' || draft.fieldNum('gravity') > 0 || draft.num(ref, 'smackedDown') > 0 || (draft.num(ref, 'ingrain') > 0 && gen(this.catalog, 'rootedGrounding') >= 4)) return true;
+    // Telequinesis lo tiene en el aire.
+    if (draft.num(ref, 'telekinesis') > 0) return false;
     // IsBattlerGroundedInverseCheck: en un combate inverso, los de tipo Volador reciben los de Tierra.
     const flies = this.typesOf(mon, draft, ref).includes('flying') && !(forGroundMove && draft.fieldNum('inverse') > 0);
     if (flies || this.abilityOf(draft, ref) === 'levitate' || this.items.info(mon)?.effect === 'air_balloon') return false;
@@ -348,6 +353,8 @@ export class MoveExecutor {
       draft.anim(ref, ref.side === 'player' ? 'mon_scared' : 'ghost_get_out');
       return false;
     }
+    // Caída Libre: al que llevan en el aire no puede moverse.
+    if (draft.vol(ref, 'semi') === 'STATE_SKY_DROP_TARGET') return false;
     // Hiper Rayo y similares: el turno siguiente se recarga.
     if (draft.hasVolatile(ref, 'recharging')) {
       draft.removeVolatile(ref, 'recharging');
@@ -508,6 +515,19 @@ export class MoveExecutor {
 
   /** `afterMove`: se ve al acabar la animación del movimiento con el que ataca. */
   private setSemi(draft: BattleDraft, ref: BattlerRef, state: string | undefined, afterMove = false): void {
+    const held = draft.vol(ref, 'skyDropTarget');
+    if (state === undefined && typeof held === 'string') {
+      draft.setVol(ref, 'skyDropTarget', undefined);
+      const target = draft.refOf(held);
+      if (target && draft.vol(target, 'semi') === 'STATE_SKY_DROP_TARGET') {
+        this.setSemi(draft, target, undefined, afterMove);
+        // MoveEndConfusionAfterSkyDrop: si le ha cortado Golpe o Enfado, se queda confuso.
+        if (draft.num(target, 'confuseAfterDrop') > 0) {
+          draft.setVol(target, 'confuseAfterDrop', undefined);
+          this.confuse(draft, target, target, false);
+        }
+      }
+    }
     draft.setVol(ref, 'semi', state);
     const event = { type: 'battle.semi_invulnerable', battleId: draft.id, at: ref, hidden: state !== undefined } as const;
     if (afterMove) draft.afterAnimation(event);
@@ -673,19 +693,29 @@ export class MoveExecutor {
     }
 
     // ---- movimientos de dos turnos (SolarBeam, Vuelo, Excavar…): primer turno, se prepara
+    const dropped = move.effect.kind === 'sky_drop' ? this.skyDropTarget(draft, userRef, move, requestedTarget) : null;
+    if (move.effect.kind === 'sky_drop' && !dropped) return;
     if ((isTwoTurnMove(move) || move.effect.kind === 'geomancy') && draft.vol(userRef, 'charging') !== move.id) {
       const instant = move.effect.kind === 'solar_beam' && move.effect.params?.['weather'] === 'sun' && (draft.weather.weather === 'sun' || draft.weather.weather === 'harsh_sun' || own === 'mega_sol');
       const textId = String(move.effect.params?.['stringId'] ?? 'STRINGID_PKMNCHARGINGPOWER');
       draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: [] });
       // BattleScript_TwoTurnMoveCharging: la animación del primer turno y su texto.
-      this.armAnimation(draft, userRef, this.foesOf(draft, userRef)[0] ?? userRef, move, 0, false);
-      draft.message(textId, { ...this.scr(draft, userRef), atk: this.nameOf(draft, userRef), atkSide: userRef.side });
+      this.armAnimation(draft, userRef, dropped ?? this.foesOf(draft, userRef)[0] ?? userRef, move, 0, false);
+      draft.message(textId, { ...this.scr(draft, userRef), atk: this.nameOf(draft, userRef), atkSide: userRef.side, ...(dropped ? { def: this.nameOf(draft, dropped), defSide: dropped.side } : {}) });
       const state = move.effect.params?.['state'];
       // Hierba Única: se salta la carga.
-      const herb = this.items.info(user)?.effect === 'power_herb';
+      const herb = !dropped && this.items.info(user)?.effect === 'power_herb';
       if (!instant && !herb) {
         draft.setVol(userRef, 'charging', move.id);
         if (typeof state === 'string') this.setSemi(draft, userRef, state);
+        if (dropped) {
+          if (typeof draft.vol(dropped, 'lockMove') === 'string' && draft.vol(dropped, 'lockMove') !== 'uproar') draft.setVol(dropped, 'confuseAfterDrop', 1);
+          this.endLocks(draft, dropped);
+          draft.setVol(userRef, 'skyDropTarget', refKey(dropped));
+          this.setSemi(draft, dropped, 'STATE_SKY_DROP_TARGET');
+          const follow = draft.followMe[dropped.side];
+          if (follow && refKey(follow) === refKey(dropped)) delete draft.followMe[dropped.side];
+        }
         // Cabezazo sube la Defensa al cargar; Rayo Meteórico, el Ataque Especial.
         for (const e of move.secondaryEffects) if (e.params?.['onChargeTurnOnly'] === true) this.applyStatParams(draft, userRef, e, e.kind.endsWith('minus') ? -1 : 1);
         return;
@@ -699,18 +729,24 @@ export class MoveExecutor {
       draft.setVol(userRef, 'charging', undefined);
       if (draft.vol(userRef, 'semi')) this.setSemi(draft, userRef, undefined, true);
     }
+    if (dropped && this.typesOf(draft.pokemon(dropped)!, draft, dropped).includes('flying')) {
+      // A los de tipo Volador los sube, pero no les hace nada.
+      draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: [dropped] });
+      draft.message('STRINGID_ITDOESNTAFFECT', this.pair(draft, userRef, dropped));
+      return;
+    }
     const attackTurn = isTwoTurnMove(move) || move.effect.kind === 'geomancy' ? 1 : 0;
 
     // Venganza (Bide): dos turnos aguantando y al tercero devuelve el doble.
     if (move.effect.kind === 'bide') return this.bide(draft, userRef, move, continuing);
 
     const selfTarget = SELF_TARGETS.has(move.target);
-    let targets = selfTarget ? [userRef] : this.targetsOf(draft, userRef, move, requestedTarget);
+    let targets = selfTarget ? [userRef] : dropped ? [dropped] : this.targetsOf(draft, userRef, move, requestedTarget);
     // Señuelo / Polvo Ira: los movimientos de un solo objetivo van a quien lo usó (Disparo Certero no se desvía).
     const follow = draft.followMe[opponentOf(userRef.side)];
-    if (follow && move.target === 'selected' && move.effect.kind !== 'snipe_shot' && (draft.pokemon(follow)?.currentHp ?? 0) > 0) targets = [follow];
+    if (follow && move.target === 'selected' && move.effect.kind !== 'snipe_shot' && !dropped && (draft.pokemon(follow)?.currentHp ?? 0) > 0) targets = [follow];
     // Pararrayos / Colector atraen los de un solo objetivo de su tipo.
-    if (targets.length === 1 && move.target === 'selected') targets = [this.abilities.redirect(draft, userRef, move, this.moveType(draft, userRef, move), targets[0]!)];
+    if (targets.length === 1 && move.target === 'selected' && move.effect.kind !== 'pledge' && !dropped) targets = [this.abilities.redirect(draft, userRef, move, this.moveType(draft, userRef, move), targets[0]!)];
     // Fuerza Expansiva con Campo Psíquico: a los dos rivales.
     if (move.effect.kind === 'terrain_boost' && move.effect.params?.['hitsBothFoes'] === true && this.terrain(draft) === 'psychic' && this.grounded(draft, userRef)) targets = this.foesOf(draft, userRef);
     // Contraataque / Manto Espejo / Repr. Metal: al último que le golpeó.
@@ -750,6 +786,8 @@ export class MoveExecutor {
       draft.message('no_target');
       return;
     }
+    // Votos (Agua, Fuego y Planta): dos distintos en el mismo turno se hacen uno.
+    if (move.effect.kind === 'pledge' && this.pledge(draft, userRef, targets[0]!, move)) return;
     // Movimientos que llaman a otro (Metrónomo, Sonámbulo, Espejo, Copión).
     const calledMove = this.callsMove(draft, userRef, move);
     if (calledMove !== undefined) {
@@ -811,6 +849,8 @@ export class MoveExecutor {
       return;
     }
 
+    // Poltergeist avisa de con qué objeto ataca (preAttackEffect).
+    if (move.effect.kind === 'poltergeist') draft.message('STRINGID_ABOUTTOUSEPOLTERGEIST', { eff: this.nameOf(draft, targets[0]!), effSide: targets[0]!.side, item: this.catalog.items.get(draft.pokemon(targets[0]!)?.heldItemId ?? '')?.name ?? '' });
     draft.animated = false;
     if (selfTarget) {
       this.armAnimation(draft, userRef, userRef, move, attackTurn, false);
@@ -826,7 +866,7 @@ export class MoveExecutor {
       if (!target || target.currentHp === 0) continue;
       // Semiinvulnerables: solo les dan los movimientos que pueden (Terremoto bajo tierra, Surf bajo el agua…).
       const semi = draft.vol(targetRef, 'semi');
-      if (typeof semi === 'string' && targetRef !== userRef && draft.num(userRef, 'lockOn') === 0 && !(SEMI_INVULNERABLE_HIT[semi] ?? []).some((t) => has(move, t))) {
+      if (typeof semi === 'string' && targetRef !== userRef && draft.num(userRef, 'lockOn') === 0 && !this.reachesHidden(draft, userRef, targetRef, move, semi) && !(SEMI_INVULNERABLE_HIT[semi] ?? []).some((t) => has(move, t))) {
         draft.message('STRINGID_PKMNAVOIDEDATTACK', this.pair(draft, userRef, targetRef));
         continue;
       }
@@ -925,6 +965,66 @@ export class MoveExecutor {
     this.afterMove(draft, userRef, move);
   }
 
+  /** CanBreakThroughSemiInvulnerablity: Indefenso (de cualquiera de los dos) y Tóxico de uno de tipo Veneno llegan a los que se esconden. */
+  private reachesHidden(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move, state: string): boolean {
+    if (state === COMMANDER_STATE) return false;
+    if (has(move, 'alwaysHitsOnSameType') && gen(this.catalog, 'toxicNeverMiss') >= 6 && this.typesOf(draft.pokemon(userRef)!, draft, userRef).includes(move.type)) return true;
+    return !/SKY_DROP/.test(state) && (this.abilityOf(draft, userRef) === 'no_guard' || this.abilityOf(draft, targetRef) === 'no_guard');
+  }
+
+  /**
+   * Caída Libre (CancelerCharging): el primer turno, a quién se lleva (nada si es su aliado, está escondido, tiene sustituto o
+   * pesa 200 kg o más); el segundo, a quien llevaba, si sigue ahí. Null: ha fallado.
+   */
+  private skyDropTarget(draft: BattleDraft, userRef: BattlerRef, move: Move, requested: BattlerRef): BattlerRef | null {
+    const failed = (key: string, target: BattlerRef | null): null => {
+      draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: [] });
+      draft.message(key, target ? this.pair(draft, userRef, target) : {});
+      draft.setVol(userRef, 'lastFailed', 1);
+      this.endLocks(draft, userRef);
+      return null;
+    };
+    if (draft.vol(userRef, 'charging') === move.id) {
+      const held = draft.vol(userRef, 'skyDropTarget');
+      const target = typeof held === 'string' ? draft.refOf(held) : null;
+      return target && draft.vol(target, 'semi') === 'STATE_SKY_DROP_TARGET' ? target : failed('STRINGID_BUTITFAILED', null);
+    }
+    const target = this.targetsOf(draft, userRef, move, requested)[0];
+    if (!target || target.side === userRef.side || draft.vol(target, 'semi') || draft.num(target, 'substitute') > 0) return failed('STRINGID_BUTITFAILED', null);
+    if (weightOf(this.powerContext(draft), draft, target, draft.pokemon(target)!) >= 2000) return failed('STRINGID_TARGETTOOHEAVY', target);
+    return target;
+  }
+
+  /** El primer Voto espera al del compañero; el segundo sale con los dos: 150 de potencia y lo que deja en un lado del campo. */
+  private pledge(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
+    const ally = this.allyOf(draft, userRef);
+    const key = `pledge:${userRef.side}`;
+    const waiting = draft.fieldNum(`${key}:turn`) === draft.turn ? draft.field[key] : undefined;
+    draft.setField(key, undefined);
+    draft.setField(`${key}:turn`, undefined);
+    const first = typeof waiting === 'string' ? this.catalog.moves.get(waiting) : undefined;
+    if (first) {
+      const result = [move, first].find((m, i) => m.effect.params?.['comboMove'] === [first, move][i]!.id)?.effect.params?.['resultMove'];
+      const combined = this.catalog.moves.get(String(result));
+      if (!combined) return false;
+      draft.message('STRINGID_THETWOMOVESBECOMEONE', {});
+      // El tipo es el del que resulta y cuenta como propio si lo es de cualquiera de los dos.
+      const own = ally && this.typesOf(draft.pokemon(ally)!, draft, ally).includes(combined.type);
+      if (own) draft.setVol(userRef, 'pledgeStab', 1);
+      this.execute(draft, userRef, STRUGGLE_SLOT, targetRef, { ...combined, power: 150, effect: { kind: 'hit', chance: null }, secondaryEffects: combined.secondaryEffects.map((e) => ({ ...e, params: { ...e.params, combined: true } })) });
+      draft.setVol(userRef, 'pledgeStab', undefined);
+      return true;
+    }
+    const plan = ally && !draft.acted.has(refKey(ally)) ? draft.planned.get(refKey(ally)) : undefined;
+    const other = plan?.moveId ? this.catalog.moves.get(plan.moveId) : undefined;
+    if (!ally || other?.effect.kind !== 'pledge' || other.id === move.id) return false;
+    draft.setField(key, move.id);
+    draft.setField(`${key}:turn`, draft.turn);
+    draft.reorder = { ref: ally, to: 'next' };
+    draft.message('STRINGID_WAITINGFORPARTNERSMOVE', { atk: this.nameOf(draft, userRef), atkSide: userRef.side, atkPartner: this.nameOf(draft, ally) });
+    return true;
+  }
+
   /** Golpe/Enfado (2-3 turnos, luego confusión) y Rodar (5 turnos). */
   private afterMove(draft: BattleDraft, userRef: BattlerRef, move: Move): void {
     // Canto Arcaico (FORM_CHANGE_BATTLE_AFTER_MOVE) y Tragamisil con Surf o Buceo.
@@ -995,6 +1095,16 @@ export class MoveExecutor {
         const planned = plan?.moveId ? this.catalog.moves.get(plan.moveId) : undefined;
         return !targetRef || draft.acted.has(refKey(targetRef)) || !planned || planned.category === 'status' ? true : null;
       }
+      case 'upper_hand': {
+        // Superioridad: el objetivo va a usar ya uno de ataque con prioridad (de 1 a 3).
+        const plan = targetRef ? draft.planned.get(refKey(targetRef)) : undefined;
+        const planned = plan?.moveId ? this.catalog.moves.get(plan.moveId) : undefined;
+        if (!targetRef || !planned || planned.category === 'status' || draft.acted.has(refKey(targetRef))) return true;
+        const priority = this.abilities.priorityOf(draft, targetRef, planned);
+        return priority >= 1 && priority <= 3 ? null : true;
+      }
+      case 'poltergeist':
+        return target?.heldItemId ? null : true;
       case 'focus_punch':
         return draft.num(userRef, 'hitThisTurn') > 0 ? 'STRINGID_PKMNLOSTFOCUS' : null;
       case 'dream_eater':
@@ -1191,7 +1301,7 @@ export class MoveExecutor {
         reflect: (sideConditions.reflectTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
         lightScreen: (sideConditions.lightScreenTurns > 0 || (sideConditions.auroraVeilTurns ?? 0) > 0) && !move.secondaryEffects.some((e) => e.kind === 'break_screen'),
       },
-      extraCritStages: (this.affection(draft, userRef) === 5 ? 2 : 0) + draft.num(userRef, 'bonusCrit') + (draft.hasVolatile(userRef, 'focus_energy') ? (gen(this.catalog, 'focusEnergyCritRatio') >= 3 ? 2 : 1) : 0) + this.items.critStages(user) + (typeof crit === 'number' ? crit : 0),
+      extraCritStages: (this.affection(draft, userRef) === 5 ? 2 : 0) + draft.num(userRef, 'bonusCrit') + draft.num(userRef, 'dragonCheer') + (draft.hasVolatile(userRef, 'focus_energy') ? (gen(this.catalog, 'focusEnergyCritRatio') >= 3 ? 2 : 1) : 0) + this.items.critStages(user) + (typeof crit === 'number' ? crit : 0),
       // Siempre crítico (y Aguzar, Ensañamiento); nunca con Conjuro del otro lado ni con Armadura Batalla.
       ...(draft.fieldNum(`luckyChant:${targetRef.side}`) > 0 || crit === 'never' ? { forceCritical: false } : has(move, 'alwaysCriticalHit') || draft.num(userRef, 'laserFocus') > 0 || crit === 'always' ? { forceCritical: true } : {}),
       // Los objetos de elección no cuentan con Dinamax.
@@ -1633,7 +1743,10 @@ export class MoveExecutor {
         return;
       }
       case 'smack_down':
-        if (target && target.currentHp > 0) draft.setVol(targetRef, 'smackedDown', 1);
+        if (target && target.currentHp > 0) {
+          draft.setVol(targetRef, 'smackedDown', 1);
+          draft.setVol(targetRef, 'telekinesis', undefined);
+        }
         return;
       case 'ceaseless_edge': {
         // Tajo Inmisericorde: Púas; Hachazo Pétreo: Trampa Rocas, en el lado del objetivo.
@@ -1691,7 +1804,11 @@ export class MoveExecutor {
     }
     const mon = draft.pokemon(ref);
     if (!mon || (mon.currentHp === 0 && effect.kind !== 'absorb' && effect.kind !== 'recharge' && effect.kind !== 'payday')) return;
-    if (effect.chance !== null && effect.chance < 100 && this.random.nextInt(100) >= effect.chance * (this.abilityOf(draft, userRef) === 'serene_grace' ? 2 : 1)) return;
+    if (effect.chance !== null && effect.chance < 100 && this.random.nextInt(100) >= effect.chance * this.secondaryBoost(draft, userRef, effect)) return;
+    // Celos Ardientes y Canto Encantador: solo si este turno se ha subido alguna característica.
+    if (effect.params?.['onlyIfTargetRaisedStats'] === true && draft.vol(ref, 'statRaisedTurn') !== draft.turn) return;
+    // Lo que dejan los Votos, solo si salen juntos.
+    if (effect.params?.['pledgeCombo'] === true && effect.params['combined'] !== true) return;
     if (!self && this.abilityOf(draft, ref) === 'shield_dust') return;
     // Los efectos sobre el objetivo no pasan del sustituto.
     if (!self && draft.num(ref, 'substitute') > 0 && !this.passesSubstitute(draft, userRef, move)) return;
@@ -1765,6 +1882,22 @@ export class MoveExecutor {
         if (pick && draft.conditions[ref.side].safeguardTurns === 0) this.tryStatus(draft, ref, pick, move, false);
         return;
       }
+      case 'rainbow':
+      case 'sea_of_fire':
+      case 'swamp': {
+        // Cuatro turnos: el arcoíris en su lado; el mar de fuego y el pantano, en el del objetivo.
+        const [key, text] = ({ rainbow: ['rainbow', 'STRINGID_ARAINBOWAPPEAREDONSIDE'], sea_of_fire: ['seaOfFire', 'STRINGID_SEAOFFIREENVELOPEDSIDE'], swamp: ['swamp', 'STRINGID_SWAMPENVELOPEDSIDE'] } as const)[effect.kind];
+        if (draft.fieldNum(`${key}:${ref.side}`) > 0) return;
+        draft.setField(`${key}:${ref.side}`, 4);
+        draft.message(text, { eff: this.nameOf(draft, ref), effSide: ref.side });
+        return;
+      }
+      case 'psychic_noise':
+        // Ruido Psíquico: dos turnos sin poder curarse.
+        if (draft.num(ref, 'healBlock') > 0 || this.abilities.aromaVeil(draft, ref)) return;
+        draft.setVol(ref, 'healBlock', 2);
+        draft.message('STRINGID_PKMNPREVENTEDFROMHEALING', { def: this.nameOf(draft, ref), defSide: ref.side });
+        return;
       case 'payday':
         // Día de Pago: 5 × nivel, al final del combate (solo si lo usa el lado del jugador).
         if (userRef.side !== 'player') return;
@@ -1889,6 +2022,12 @@ export class MoveExecutor {
   }
 
   /** MOVE_EFFECT_RANDOM_FROM_LIST: un estado al azar de la lista del efecto. */
+  secondaryBoost(draft: BattleDraft, userRef: BattlerRef, effect: MoveEffect): number {
+    const grace = this.abilityOf(draft, userRef) === 'serene_grace';
+    const rainbow = draft.fieldNum(`rainbow:${userRef.side}`) > 0;
+    return grace && rainbow && effect.kind === 'flinch' ? 2 : (grace ? 2 : 1) * (rainbow ? 2 : 1);
+  }
+
   randomStatus(effect: MoveEffect): MajorStatusKind | null {
     const list = String(effect.params?.['argument.randomMoveEffects'] ?? '').split(',').map((x) => statusFromEffect(x)).filter((x): x is MajorStatusKind => x !== null);
     return list.length > 0 ? list[this.random.nextInt(list.length)] ?? null : null;
@@ -1933,6 +2072,7 @@ export class MoveExecutor {
   isTrapped(draft: BattleDraft, ref: BattlerRef): boolean {
     const mon = draft.pokemon(ref);
     if (!mon) return false;
+    if (draft.vol(ref, 'semi') === 'STATE_SKY_DROP_TARGET') return true;
     if ((this.typesOf(mon, draft, ref).includes('ghost') && gen(this.catalog, 'ghostsEscape') >= 6) || this.items.info(mon)?.effect === 'shed_shell') return false;
     const by = draft.vol(ref, 'trappedBy');
     const trapper = typeof by === 'string' ? draft.refOf(by) : null;
@@ -2664,7 +2804,8 @@ export class MoveExecutor {
         draft.message('STRINGID_GRAVITYINTENSIFIED', {});
         for (const r of draft.activeRefs()) {
           draft.setVol(r, 'magnetRise', undefined);
-          if (draft.vol(r, 'semi') === 'STATE_ON_AIR') this.endLocks(draft, r);
+          draft.setVol(r, 'telekinesis', undefined);
+          if (draft.vol(r, 'semi') === 'STATE_ON_AIR' || draft.vol(r, 'semi') === 'STATE_SKY_DROP_ATTACKER') this.endLocks(draft, r);
         }
         return;
       case 'trick_room':
@@ -2680,7 +2821,7 @@ export class MoveExecutor {
           draft.setField(key, 5);
           draft.message(texts[0]!, atk);
         }
-        this.items.suppressed = draft.fieldNum('magicRoom') > 0;
+        this.items.look(draft);
         // Servicio de Habitaciones: -1 Velocidad al crearse Espacio Raro.
         if (key === 'trickRoom' && draft.fieldNum('trickRoom') > 0) for (const r of draft.activeRefs()) if (this.items.info(draft.pokemon(r))?.effect === 'room_service' && this.changeStatBy(draft, r, 'speed', -1, null)) this.items.consume(draft, r);
         return;
@@ -2762,6 +2903,46 @@ export class MoveExecutor {
         draft.message('STRINGID_PKMNSWITCHEDATKANDDEF', atk);
         return;
       }
+      case 'embargo':
+        if (!target || draft.num(targetRef, 'embargo') > 0) return fail();
+        draft.setVol(targetRef, 'embargo', 5);
+        this.items.look(draft);
+        draft.message('STRINGID_PKMNCANTUSEITEMSANYMORE', { eff: this.nameOf(draft, targetRef), effSide: targetRef.side });
+        return;
+      case 'telekinesis':
+        // Tres turnos en el aire: todo le acierta (menos los que fulminan) y los de Tierra no le llegan.
+        if (!target || draft.num(targetRef, 'telekinesis') > 0 || draft.num(targetRef, 'ingrain') > 0 || draft.num(targetRef, 'smackedDown') > 0 || draft.fieldNum('gravity') > 0 || NO_TELEKINESIS.has(String(target.speciesId))) return fail();
+        draft.setVol(targetRef, 'telekinesis', 3);
+        draft.message('STRINGID_HURLEDINTOTHEAIR', { eff: this.nameOf(draft, targetRef), effSide: targetRef.side });
+        return;
+      case 'corrosive_gas': {
+        const eff = { atk: atk.atk, atkSide: atk.atkSide, eff: this.nameOf(draft, targetRef), effSide: targetRef.side };
+        if (!target?.heldItemId || !this.canMoveItem(userRef, targetRef, target.heldItemId, draft)) return void draft.message('STRINGID_NOEFFECTONTARGET', eff);
+        if (this.abilityOf(draft, targetRef) === 'sticky_hold') {
+          this.abilities.popup(draft, targetRef);
+          draft.message('STRINGID_NOEFFECTONTARGET', eff);
+          return;
+        }
+        const item = this.catalog.items.get(target.heldItemId)?.name ?? '';
+        draft.updatePokemon(targetRef.side, target.uid, { heldItemId: null });
+        draft.message('STRINGID_PKMNITEMMELTED', { ...eff, item });
+        return;
+      }
+      case 'dragon_cheer':
+        // Bramido Dragón: al aliado, más críticos (dos niveles si es de tipo Dragón).
+        if (!target || targetRef.side !== userRef.side || refKey(targetRef) === refKey(userRef) || draft.hasVolatile(targetRef, 'focus_energy') || draft.num(targetRef, 'dragonCheer') > 0) return fail();
+        draft.setVol(targetRef, 'dragonCheer', this.typesOf(target, draft, targetRef).includes('dragon') ? 2 : 1);
+        draft.message('STRINGID_PKMNGETTINGPUMPED', { eff: this.nameOf(draft, targetRef), effSide: targetRef.side });
+        return;
+      case 'happy_hour':
+        // Hora Feliz: el doble de dinero al ganar (una vez por combate).
+        if (userRef.side === 'player') draft.setField('happyHour', 1);
+        return;
+      case 'hold_hands':
+        return;
+      case 'celebrate':
+        draft.message('STRINGID_CELEBRATEMESSAGE', {});
+        return;
       case 'heal_block':
         if (!target || draft.num(targetRef, 'healBlock') > 0) return fail();
         if (this.abilities.aromaVeil(draft, targetRef)) return;
@@ -3093,7 +3274,8 @@ export class MoveExecutor {
   /** Lo que la Teracristalización cambia en el cálculo: el multiplicador por tipo (GetTeraMultiplier) y los 60 de potencia. */
   private teraContext(draft: BattleDraft, userRef: BattlerRef, move: Move): Pick<DamageContext, 'stabMultiplier' | 'minimumPower'> {
     const tera = this.gimmicks.activeTera(draft, userRef);
-    if (!tera) return {};
+    // Los Votos juntos cuentan como propios si lo son de cualquiera de los dos.
+    if (!tera) return draft.num(userRef, 'pledgeStab') > 0 && !this.typesOf(draft.pokemon(userRef)!, draft, userRef).includes(move.type) ? { stabMultiplier: 1.5 } : {};
     const base = this.baseTypesOf(draft.pokemon(userRef)!, draft, userRef).includes(move.type);
     const boosted = tera === 'stellar' && this.gimmicks.stellarBoosted(draft, userRef, move.type);
     const adaptable = this.abilityOf(draft, userRef) === 'adaptability';
@@ -3109,6 +3291,8 @@ export class MoveExecutor {
     let type = 1;
     let other = 1;
     const chart = this.catalog.typeChart;
+    // Levitón, Telequinesis y el Globo Helio: los de Tierra no llegan (Mil Flechas sí).
+    if (move.type === 'ground' && !has(move, 'ignoreTypeIfFlyingAndUngrounded') && !this.grounded(draft, targetRef, true) && !targetTypes.includes('flying')) type = 0;
     // Liofilización: supereficaz contra el tipo del argumento (Agua).
     if (move.effect.kind === 'super_effective_on_arg') {
       const arg = String(move.effect.params?.['type'] ?? 'water') as PokemonType;
@@ -3526,6 +3710,9 @@ export class MoveExecutor {
   forgetBattler(draft: BattleDraft, gone: BattlerRef): void {
     const key = refKey(gone);
     // Chapoteo Lodo e Hidrochorro de antes de la 6.ª se van con quien los usó.
+    // Caída Libre: si se va quien lo llevaba, baja.
+    const held = draft.vol(gone, 'skyDropTarget');
+    if (typeof held === 'string') this.setSemi(draft, gone, undefined);
     for (const sport of ['mudSport', 'waterSport']) if (draft.field[`${sport}:by`] === key) for (const k of [sport, `${sport}:by`]) draft.setField(k, undefined);
     for (const ref of draft.activeRefs()) {
       if (draft.vol(ref, 'trappedBy') === key) draft.setVol(ref, 'trappedBy', undefined);
@@ -3632,6 +3819,7 @@ export class MoveExecutor {
     // Fijar Blanco / Telépata: el siguiente acierta seguro. Minimizado: los que lo pisan aciertan siempre.
     if (draft.num(userRef, 'lockOn') > 0 || draft.num(targetRef, 'glaiveRush') > 0) return ALWAYS_HITS;
     if (has(move, 'minimizeDoubleDamage') && draft.num(targetRef, 'minimized') > 0 && gen(this.catalog, 'minimizeDmgAcc') >= 6) return ALWAYS_HITS;
+    if (draft.num(targetRef, 'telekinesis') > 0) return ALWAYS_HITS;
     const w = draft.weather.weather;
     if (has(move, 'alwaysHitsInRain') && (w === 'rain' || w === 'heavy_rain')) return ALWAYS_HITS;
     if (has(move, 'alwaysHitsInHailSnow') && gen(this.catalog, 'blizzardHail') >= 4 && (w === 'hail' || w === 'snow')) return ALWAYS_HITS;
@@ -3761,6 +3949,7 @@ export class MoveExecutor {
         continue;
       }
       changed = true;
+      draft.setVol(ref, n < 0 ? 'statLoweredTurn' : 'statRaisedTurn', draft.turn);
       if (n < 0) dropped = true;
       else {
         raised = [...raised, stat];

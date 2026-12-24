@@ -96,7 +96,7 @@ export class AiMind {
   ) {
     this.view = new BattleDraft(draft.toState());
     const { moves, catalog, random } = tools;
-    moves.items.suppressed = this.view.fieldNum('magicRoom') > 0;
+    moves.items.look(this.view);
     this.ally = this.has('attacks_partner') ? null : moves.allyOf(this.view, me);
     // Pensando como un rival: de los suyos sabe lo que `from` ha visto; de los de `from`, todo.
     if (from && from.me.side !== me.side) {

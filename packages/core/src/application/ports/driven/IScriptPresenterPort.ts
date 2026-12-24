@@ -143,6 +143,10 @@ export interface ListRow {
 }
 
 export interface ListRequest {
+  /** Solo para mirar: sin SALIR, A no hace nada y B la cierra. */
+  readonly readOnly?: boolean;
+  /** Dónde va (en casillas) y cuántas filas se ven; si no, a la derecha y del ancho que haga falta. */
+  readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly rows: number };
   readonly title?: string;
   readonly rows: readonly ListRow[];
   readonly cancellable?: boolean;

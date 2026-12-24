@@ -103,7 +103,7 @@ export const SPECIAL_ACTIONS = [
   // ---- SaveGame: guardar desde un script (vestíbulos del Frente Batalla, la Colina Entrenador)
   'save.game',
   // ---- el Frente Batalla (CallFrontierUtilFunc)
-  'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window',
+  'frontier.util', 'frontier.banned_list', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window',
   'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle',
   'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'frontier.facility_battle',
   'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',

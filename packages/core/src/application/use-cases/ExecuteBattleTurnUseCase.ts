@@ -320,7 +320,7 @@ export class ExecuteBattleTurnUseCase {
       // Moneda Amuleto / Incienso Duplo (HOLD_EFFECT_DOUBLE_PRIZE) en uno que haya salido: el doble (moneyMultiplier).
       const fought = new Set(Object.values(state.participants).flat().map(String));
       const amulet = state.sides.player.party.some((p) => fought.has(String(p.uid)) && p.heldItemId && this.doublePrize.has(String(p.heldItemId))) ? 2 : 1;
-      const reward = trainers.reduce((sum, t) => sum + 4 * (t.party[t.party.length - 1]?.level ?? 1) * t.baseReward * doubled * amulet, 0);
+      const reward = trainers.reduce((sum, t) => sum + 4 * (t.party[t.party.length - 1]?.level ?? 1) * t.baseReward * doubled * amulet * (state.field?.['happyHour'] ? 2 : 1), 0);
       this.session.player = player.with({ money: Math.min(MAX_MONEY, player.data.money + reward) });
       const out: DomainEvent[] = [];
       for (const t of trainers) if (t.defeatText) out.push(message('trainer_defeat_text', { trainer: t.name, text: t.defeatText }));

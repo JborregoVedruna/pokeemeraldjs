@@ -357,7 +357,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (new Set(switches).size !== switches.length) return err(domainError('battle.illegal_action', 'Ese Pokémon ya va a salir'));
 
     const draft = this.draftOf({ ...state, phase: 'resolving_turn' });
-    this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
+    this.moves.items.look(draft);
     // AI_Safari: el salvaje huye con probabilidad safariEscapeFactor × 5 % y si no, observa.
     const safari = draft.fieldNum('safari') > 0;
     // AI_Roaming: el errante huye salvo que lo tengan atrapado.
@@ -521,7 +521,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         this.checkFaints(draft);
         continue;
       }
-      this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
+      this.moves.items.look(draft);
       const missed = this.stallTarget(draft, action);
       this.perform(draft, action);
       missed?.();
@@ -934,6 +934,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (mon.status.kind === 'paralysis' && !quickFeet) speed = Math.floor(speed / (gen(this.catalog, 'paralysisSpeed') >= 7 ? 2 : 4));
     // Viento Afín: el doble.
     if (draft.conditions[ref.side].tailwindTurns > 0) speed *= 2;
+    // El pantano de los Votos: la cuarta parte.
+    if (draft.fieldNum(`swamp:${ref.side}`) > 0) speed = Math.floor(speed / 4);
     return speed;
   }
 
@@ -1453,6 +1455,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
       }
     }
     this.moves.fieldEffects.endOfTurn(draft);
+    // El mar de fuego de los Votos: 1/8 a los que no son de tipo Fuego.
+    for (const ref of alive()) {
+      const mon = draft.pokemon(ref)!;
+      if (draft.fieldNum(`seaOfFire:${ref.side}`) <= 0 || m.typesOf(mon, draft, ref).includes('fire') || m.abilityOf(draft, ref) === 'magic_guard') continue;
+      draft.message('STRINGID_HURTBYTHESEAOFFIRE', atk(ref));
+      m.indirect(draft, ref, Math.max(1, m.fraction(draft, ref, mon.stats.hp / 8)));
+    }
     this.checkFaints(draft);
     if (draft.over) return;
     // Campo de Hierba: 1/16 a los que pisan el suelo.
@@ -1614,6 +1623,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
         draft.message('STRINGID_PKMNMOVEDISABLEDNOMORE', m.scr(draft, ref));
       });
       countdown(ref, 'magnetRise', () => {});
+      countdown(ref, 'telekinesis', () => draft.message('STRINGID_TELEKINESISENDS', atk(ref)));
+      countdown(ref, 'embargo', () => draft.message('STRINGID_EMBARGOENDS', atk(ref)));
       countdown(ref, 'lockOn', () => {});
       countdown(ref, 'laserFocus', () => {});
       countdown(ref, 'healBlock', () => draft.message('STRINGID_HEALBLOCKEDNOMORE', m.scr(draft, ref)));
@@ -1651,6 +1662,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
         draft.setField(`luckyChant:${side}`, chant - 1 || undefined);
         if (chant - 1 === 0) draft.message('STRINGID_LUCKYCHANTENDS', team);
       }
+      // Lo que dejan los Votos combinados.
+      for (const [key, gone] of [['rainbow', 'STRINGID_THERAINBOWDISAPPEARED'], ['seaOfFire', 'STRINGID_THESEAOFFIREDISAPPEARED'], ['swamp', 'STRINGID_THESWAMPDISAPPEARED']] as const) {
+        const left = draft.fieldNum(`${key}:${side}`);
+        if (left <= 0) continue;
+        draft.setField(`${key}:${side}`, left - 1 || undefined);
+        if (left === 1) draft.message(gone, team);
+      }
     }
     // Lo que dura en el campo: Espacio Raro, Zona Extraña, Zona Mágica, Gravedad, Chapoteo Lodo, Hidrochorro,
     // Cerrojo Feérico y el campo (Eléctrico, Hierba, Niebla, Psíquico).
@@ -1669,7 +1687,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (terrainTurns - 1 === 0) m.clearTerrain(draft);
       else if (terrainTurns < PERMANENT_TERRAIN) draft.setField('terrainTurns', terrainTurns - 1);
     }
-    this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
+    this.moves.items.look(draft);
     m.abilities.onFieldChange(draft);
     // Lo que dura un turno (retroceso, Protección, Aguante, Refuerzo, los golpes recibidos…).
     const PER_TURN = [

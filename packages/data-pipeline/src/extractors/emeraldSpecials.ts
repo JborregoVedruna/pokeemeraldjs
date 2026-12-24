@@ -218,6 +218,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   IsGabbyAndTyShowOnTheAir: 'tv.reporters_on_air',
   TryPutLotteryWinnerReportOnAir: 'tv.lotto_winner',
   CallFrontierUtilFunc: 'frontier.util',
+  ShowBattleFrontierCaughtBannedSpecies: 'frontier.banned_list',
   GetFrontierBattlePoints: 'frontier.get_points',
   GiveFrontierBattlePoints: 'frontier.give_points',
   TakeFrontierBattlePoints: 'frontier.take_points',

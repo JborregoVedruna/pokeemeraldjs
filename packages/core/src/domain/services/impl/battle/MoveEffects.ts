@@ -15,7 +15,7 @@ import { refKey, type BattleDraft } from './BattleDraft';
 
 /** Movimientos de dos turnos: primero se preparan (y algunos se ocultan) y al siguiente atacan. */
 export const isTwoTurnMove = (move: Move): boolean =>
-  move.effect.kind === 'semi_invulnerable' || move.effect.kind === 'two_turns_attack' || move.effect.kind === 'solar_beam';
+  move.effect.kind === 'semi_invulnerable' || move.effect.kind === 'two_turns_attack' || move.effect.kind === 'solar_beam' || move.effect.kind === 'sky_drop';
 
 /** Marcas (traits) de los movimientos que alcanzan a cada estado semiinvulnerable. */
 export const SEMI_INVULNERABLE_HIT: Readonly<Record<string, readonly string[]>> = {
@@ -23,6 +23,8 @@ export const SEMI_INVULNERABLE_HIT: Readonly<Record<string, readonly string[]>> 
   STATE_UNDERGROUND: ['damagesUnderground'],
   STATE_UNDERWATER: ['damagesUnderwater'],
   STATE_PHANTOM_FORCE: [],
+  STATE_SKY_DROP_ATTACKER: ['damagesAirborne', 'damagesAirborneDoubleDamage'],
+  STATE_SKY_DROP_TARGET: ['damagesAirborne', 'damagesAirborneDoubleDamage'],
 };
 
 /** Los tipos de Poder Oculto en el orden de la fórmula (sin Normal ni Hada). */
@@ -68,7 +70,7 @@ const speedOf = (draft: BattleDraft, ref: BattlerRef, rules: BattleCatalog): num
 };
 
 /** Peso en hectogramos (Patada Baja, Golpe Calor…), menos lo que ha quitado Aligerar. */
-const weightOf = (ctx: PowerContext, draft: BattleDraft, ref: BattlerRef, mon: PokemonData): number =>
+export const weightOf = (ctx: PowerContext, draft: BattleDraft, ref: BattlerRef, mon: PokemonData): number =>
   Math.max(1, Math.floor(((ctx.catalog.species.get(mon.speciesId)?.weightHg ?? 1) - draft.num(ref, 'weightCut')) * (ctx.itemOf?.(mon)?.holdEffect === 'float_stone' ? 0.5 : 1) * (ctx.abilityOf?.(ref) === 'heavy_metal' ? 2 : ctx.abilityOf?.(ref) === 'light_metal' ? 0.5 : 1)));
 
 const positiveStages = (draft: BattleDraft, ref: BattlerRef): number =>
@@ -99,6 +101,10 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
       if (match) power *= 2;
       break;
     }
+    case 'lash_out':
+      // Desahogo: el doble si este turno le han bajado alguna característica.
+      if (draft.vol(userRef, 'statLoweredTurn') === draft.turn) power *= 2;
+      break;
     case 'brine':
       if (target.currentHp <= Math.floor(target.stats.hp / 2)) power *= 2;
       break;
@@ -278,7 +284,7 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
   const semi = draft.vol(targetRef, 'semi');
   if (semi === 'STATE_UNDERGROUND' && has(move, 'damagesUnderground')) power *= 2;
   if (semi === 'STATE_UNDERWATER' && has(move, 'damagesUnderwater')) power *= 2;
-  if (semi === 'STATE_ON_AIR' && has(move, 'damagesAirborneDoubleDamage')) power *= 2;
+  if ((semi === 'STATE_ON_AIR' || semi === 'STATE_SKY_DROP_ATTACKER' || semi === 'STATE_SKY_DROP_TARGET') && has(move, 'damagesAirborneDoubleDamage')) power *= 2;
   if (has(move, 'minimizeDoubleDamage') && draft.num(targetRef, 'minimized') > 0) power *= 2;
   // Campos: ×1,3 a su tipo si el atacante pisa el suelo; Niebla reduce Dragón y Hierba los terremotos.
   const terrain = ctx.terrain ?? null;

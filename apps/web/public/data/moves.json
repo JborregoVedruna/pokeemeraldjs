@@ -666,6 +666,44 @@
     "traits": []
   },
   {
+    "id": "alluring_voice",
+    "name": "Alluring Voice",
+    "type": "fairy",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "confusion",
+        "chance": 100,
+        "params": {
+          "onlyIfTargetRaisedStats": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": true,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Confuses foe if its stats were raised this turn.",
+    "traits": [
+      "ignoresSubstitute"
+    ]
+  },
+  {
     "id": "ally_switch",
     "name": "Ally Switch",
     "type": "psychic",
@@ -1797,6 +1835,44 @@
     ]
   },
   {
+    "id": "baddy_bad",
+    "name": "Baddy Bad",
+    "type": "dark",
+    "category": "special",
+    "power": 80,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "reflect",
+        "chance": 100,
+        "params": {
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Acts bad and puts up a wall to weaken physical moves.",
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "baneful_bunker",
     "name": "Baneful Bunker",
     "type": "poison",
@@ -1875,6 +1951,43 @@
     },
     "description": "Can poison on impact. Powers up against a poisoned foe.",
     "traits": []
+  },
+  {
+    "id": "barrage",
+    "name": "Barrage",
+    "type": "normal",
+    "category": "physical",
+    "power": 15,
+    "accuracy": 85,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Hurls round objects at the foe 2 to 5 times.",
+    "contest": {
+      "category": "cute",
+      "effect": "quality_depends_on_timing",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "multiHit": true,
+    "traits": [
+      "ballisticMove"
+    ]
   },
   {
     "id": "barrier",
@@ -2055,6 +2168,85 @@
     },
     "traits": [
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "behemoth_bash",
+    "name": "Behemoth Bash",
+    "type": "steel",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "dynamax_double_dmg",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Attacks as a shield. Deals 2x damage to a Dynamaxed foe.",
+    "contest": {
+      "category": "tough",
+      "effect": "user_more_easily_startled",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "metronomeBanned",
+      "mimicBanned"
+    ]
+  },
+  {
+    "id": "behemoth_blade",
+    "name": "Behemoth Blade",
+    "type": "steel",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "dynamax_double_dmg",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Strikes as a sword. Deals 2x damage to a Dynamaxed foe.",
+    "contest": {
+      "category": "tough",
+      "effect": "user_more_easily_startled",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "slicingMove"
     ]
   },
   {
@@ -2429,6 +2621,52 @@
     "traits": []
   },
   {
+    "id": "blast_burn",
+    "name": "Blast Burn",
+    "type": "fire",
+    "category": "special",
+    "power": 150,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "recharge",
+        "chance": 100,
+        "params": {
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Powerful, but leaves the user immobile the next turn.",
+    "contest": {
+      "category": "beauty",
+      "effect": "jams_others_but_miss_one_turn",
+      "comboStarter": null,
+      "comboMoves": [
+        "sunny_day"
+      ]
+    },
+    "traits": [
+      "validApprenticeMove"
+    ]
+  },
+  {
     "id": "blaze_kick",
     "name": "Blaze Kick",
     "type": "fire",
@@ -2470,6 +2708,49 @@
     },
     "traits": [
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "blazing_torque",
+    "name": "Blazing Torque",
+    "type": "fire",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "burn",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "---",
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "encoreBanned",
+      "instructBanned",
+      "meFirstBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "sketchBanned",
+      "sleepTalkBanned"
     ]
   },
   {
@@ -3064,6 +3345,45 @@
       "instructBanned",
       "sleepTalkBanned",
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "bouncy_bubble",
+    "name": "Bouncy Bubble",
+    "type": "water",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "absorb",
+        "chance": 100,
+        "params": {
+          "argument.absorbPercentage": 100
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Shoots bubbles that absorb all the damage inflicted.",
+    "traits": [
+      "healingMove",
+      "metronomeBanned"
     ]
   },
   {
@@ -3756,6 +4076,83 @@
     ]
   },
   {
+    "id": "burning_jealousy",
+    "name": "Burning Jealousy",
+    "type": "fire",
+    "category": "special",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "all_opponents",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "burn",
+        "chance": 100,
+        "params": {
+          "onlyIfTargetRaisedStats": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Foes that have stats upped during the turn get burned.",
+    "contest": {
+      "category": "beauty",
+      "effect": "startle_mon_with_judges_attention",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
+  },
+  {
+    "id": "buzzy_buzz",
+    "name": "Buzzy Buzz",
+    "type": "electric",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "paralysis",
+        "chance": 100
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Shoots a jolt of electricity. This always paralyzes.",
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "calm_mind",
     "name": "Calm Mind",
     "type": "psychic",
@@ -4000,6 +4397,50 @@
     ]
   },
   {
+    "id": "celebrate",
+    "name": "Celebrate",
+    "type": "normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 40,
+    "priority": 0,
+    "target": "user",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "celebrate",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "Congratulates you on your special day.",
+    "contest": {
+      "category": "cute",
+      "effect": "excite_audience_in_any_contest",
+      "comboStarter": "celebrate",
+      "comboMoves": []
+    },
+    "z": {
+      "effect": "all_stats_up_1"
+    },
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "instructBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "sleepTalkBanned"
+    ]
+  },
+  {
     "id": "charge",
     "name": "Charge",
     "type": "electric",
@@ -4186,6 +4627,50 @@
       "mimicBanned",
       "sketchBanned",
       "sleepTalkBanned"
+    ]
+  },
+  {
+    "id": "chilling_water",
+    "name": "Chilling Water",
+    "type": "water",
+    "category": "special",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_minus",
+        "chance": 100,
+        "params": {
+          "attack": 1
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "A shower with ice-cold water lowers the target's Attack.",
+    "contest": {
+      "category": "cool",
+      "effect": "better_if_last",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "metronomeBanned"
     ]
   },
   {
@@ -4609,6 +5094,51 @@
     "traits": []
   },
   {
+    "id": "coaching",
+    "name": "Coaching",
+    "type": "fighting",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 10,
+    "priority": 0,
+    "target": "ally",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "stat_change",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_change_effect_plus",
+        "chance": 100,
+        "params": {
+          "attack": 1,
+          "defense": 1
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "Properly coaches allies to up their Attack and Defense.",
+    "contest": {
+      "category": "cool",
+      "effect": "improve_condition_prevent_nervousness",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "ignoresSubstitute"
+    ]
+  },
+  {
     "id": "coil",
     "name": "Coil",
     "type": "poison",
@@ -4685,6 +5215,49 @@
     "description": "Prehistoric explosion that's stronger if super effective.",
     "traits": [
       "metronomeBanned"
+    ]
+  },
+  {
+    "id": "combat_torque",
+    "name": "Combat Torque",
+    "type": "fighting",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "paralysis",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "---",
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "encoreBanned",
+      "instructBanned",
+      "meFirstBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "sketchBanned",
+      "sleepTalkBanned"
     ]
   },
   {
@@ -5166,6 +5739,42 @@
       "byType": true
     },
     "traits": []
+  },
+  {
+    "id": "corrosive_gas",
+    "name": "Corrosive Gas",
+    "type": "poison",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 40,
+    "priority": 0,
+    "target": "all_others",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "corrosive_gas",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Highly acidic gas melts items held by surrounding Pokémon.",
+    "contest": {
+      "category": "cool",
+      "effect": "worsen_condition_of_prev_mons",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "magicCoatAffected"
+    ]
   },
   {
     "id": "cosmic_power",
@@ -6971,6 +7580,49 @@
     ]
   },
   {
+    "id": "draco_meteor",
+    "name": "Draco Meteor",
+    "type": "dragon",
+    "category": "special",
+    "power": 130,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_minus",
+        "chance": 100,
+        "params": {
+          "spAtk": 2,
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Summons comets from the sky, but harshly lowers Sp. Atk.",
+    "contest": {
+      "category": "beauty",
+      "effect": "user_more_easily_startled",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
+  },
+  {
     "id": "dragon_ascent",
     "name": "Dragon Ascent",
     "type": "flying",
@@ -7060,6 +7712,36 @@
     },
     "traits": [
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "dragon_cheer",
+    "name": "Dragon Cheer",
+    "type": "dragon",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 15,
+    "priority": 0,
+    "target": "ally",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "dragon_cheer",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Raises allies' critical-hit ratio, sharply if Dragons.",
+    "traits": [
+      "ignoresSubstitute"
     ]
   },
   {
@@ -8350,6 +9032,45 @@
     "traits": []
   },
   {
+    "id": "embargo",
+    "name": "Embargo",
+    "type": "dark",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "embargo",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Prevents the foe from using any items.",
+    "contest": {
+      "category": "smart",
+      "effect": "worsen_condition_of_prev_mons",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "z": {
+      "effect": "spatk_up_1"
+    },
+    "traits": [
+      "magicCoatAffected"
+    ]
+  },
+  {
     "id": "ember",
     "name": "Ember",
     "type": "fire",
@@ -8677,6 +9398,50 @@
     },
     "description": "High critical-hit ratio. Raises the user's Speed.",
     "traits": []
+  },
+  {
+    "id": "eternabeam",
+    "name": "Eternabeam",
+    "type": "dragon",
+    "category": "special",
+    "power": 160,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "recharge",
+        "chance": 100,
+        "params": {
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Eternatus' strongest move. The user rests next turn.",
+    "contest": {
+      "category": "smart",
+      "effect": "jams_others_but_miss_one_turn",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "metronomeBanned"
+    ]
   },
   {
     "id": "expanding_force",
@@ -9662,6 +10427,54 @@
     "traits": []
   },
   {
+    "id": "fire_pledge",
+    "name": "Fire Pledge",
+    "type": "fire",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "pledge",
+      "chance": null,
+      "params": {
+        "comboMove": "grass_pledge",
+        "resultMove": "fire_pledge"
+      }
+    },
+    "secondaryEffects": [
+      {
+        "kind": "sea_of_fire",
+        "chance": 100,
+        "params": {
+          "pledgeCombo": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Attacks with a column of fire. May burn the grass.",
+    "contest": {
+      "category": "beauty",
+      "effect": "excite_audience_in_any_contest",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "skyBattleBanned"
+    ]
+  },
+  {
     "id": "fire_punch",
     "name": "Fire Punch",
     "type": "fire",
@@ -10389,6 +11202,45 @@
     "traits": []
   },
   {
+    "id": "floaty_fall",
+    "name": "Floaty Fall",
+    "type": "flying",
+    "category": "physical",
+    "power": 90,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "flinch",
+        "chance": 30,
+        "params": {
+          "sheerForceOverride": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Floats in air and dives at angle. May cause flinching.",
+    "traits": [
+      "gravityBanned",
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "floral_healing",
     "name": "Floral Healing",
     "type": "fairy",
@@ -11067,6 +11919,88 @@
     },
     "traits": [
       "metronomeBanned"
+    ]
+  },
+  {
+    "id": "freezy_frost",
+    "name": "Freezy Frost",
+    "type": "ice",
+    "category": "special",
+    "power": 100,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "haze",
+        "chance": 100
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Attacks with a crystal. Eliminates all stat changes.",
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
+    "id": "frenzy_plant",
+    "name": "Frenzy Plant",
+    "type": "grass",
+    "category": "special",
+    "power": 150,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "recharge",
+        "chance": 100,
+        "params": {
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Powerful, but leaves the user immobile the next turn.",
+    "contest": {
+      "category": "cool",
+      "effect": "jams_others_but_miss_one_turn",
+      "comboStarter": null,
+      "comboMoves": [
+        "growth"
+      ]
+    },
+    "traits": [
+      "skyBattleBanned",
+      "validApprenticeMove"
     ]
   },
   {
@@ -13353,6 +14287,44 @@
     ]
   },
   {
+    "id": "glitzy_glow",
+    "name": "Glitzy Glow",
+    "type": "psychic",
+    "category": "special",
+    "power": 80,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "light_screen",
+        "chance": 100,
+        "params": {
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Force puts up a wall of light to weaken special moves.",
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "grass_knot",
     "name": "Grass Knot",
     "type": "grass",
@@ -13381,6 +14353,54 @@
     "contest": {
       "category": "cute",
       "effect": "better_when_later",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "skyBattleBanned"
+    ]
+  },
+  {
+    "id": "grass_pledge",
+    "name": "Grass Pledge",
+    "type": "grass",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "pledge",
+      "chance": null,
+      "params": {
+        "comboMove": "water_pledge",
+        "resultMove": "grass_pledge"
+      }
+    },
+    "secondaryEffects": [
+      {
+        "kind": "swamp",
+        "chance": 100,
+        "params": {
+          "pledgeCombo": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Attacks with a column of grass. May create a swamp.",
+    "contest": {
+      "category": "beauty",
+      "effect": "excite_audience_in_any_contest",
       "comboStarter": null,
       "comboMoves": []
     },
@@ -13430,6 +14450,44 @@
       "ignoresSubstitute",
       "magicCoatAffected",
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "grassy_glide",
+    "name": "Grassy Glide",
+    "type": "grass",
+    "category": "physical",
+    "power": 55,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "grassy_glide",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Gliding on ground, hits. Goes first on Grassy Terrain.",
+    "contest": {
+      "category": "smart",
+      "effect": "next_appeal_earlier",
+      "comboStarter": null,
+      "comboMoves": [
+        "grassy_terrain"
+      ]
+    },
+    "traits": [
+      "skyBattleBanned"
     ]
   },
   {
@@ -14073,6 +15131,71 @@
     "traits": []
   },
   {
+    "id": "happy_hour",
+    "name": "Happy Hour",
+    "type": "normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 30,
+    "priority": 0,
+    "target": "user",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "happy_hour",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "Doubles the amount of Prize Money received.",
+    "contest": {
+      "category": "cute",
+      "effect": "excite_audience_in_any_contest",
+      "comboStarter": "happy_hour",
+      "comboMoves": []
+    },
+    "z": {
+      "effect": "all_stats_up_1"
+    },
+    "traits": []
+  },
+  {
+    "id": "hard_press",
+    "name": "Hard Press",
+    "type": "steel",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "power_based_on_target_hp",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "The more HP the foe has, the greater the power.",
+    "traits": []
+  },
+  {
     "id": "harden",
     "name": "Harden",
     "type": "normal",
@@ -14403,6 +15526,49 @@
     },
     "traits": [
       "magicCoatAffected"
+    ]
+  },
+  {
+    "id": "heal_order",
+    "name": "Heal Order",
+    "type": "bug",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 10,
+    "priority": 0,
+    "target": "user",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "restore_hp",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "The user's underlings heal up to half of its max HP.",
+    "contest": {
+      "category": "smart",
+      "effect": "startle_mons_same_type_appeal",
+      "comboStarter": "heal_order",
+      "comboMoves": [
+        "attack_order",
+        "defend_order"
+      ]
+    },
+    "z": {
+      "effect": "reset_stats"
+    },
+    "traits": [
+      "healingMove",
+      "snatchAffected"
     ]
   },
   {
@@ -14889,6 +16055,85 @@
     ]
   },
   {
+    "id": "hold_back",
+    "name": "Hold Back",
+    "type": "normal",
+    "category": "physical",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 40,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "false_swipe",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "An attack that leaves the foe with at least 1 HP.",
+    "contest": {
+      "category": "cool",
+      "effect": "badly_startle_prev_mons",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
+  },
+  {
+    "id": "hold_hands",
+    "name": "Hold Hands",
+    "type": "normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 40,
+    "priority": 0,
+    "target": "ally",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hold_hands",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "The user and ally hold hands making them happy.",
+    "contest": {
+      "category": "cute",
+      "effect": "avoid_startle",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "z": {
+      "effect": "all_stats_up_1"
+    },
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "ignoresSubstitute",
+      "instructBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "sleepTalkBanned"
+    ]
+  },
+  {
     "id": "hone_claws",
     "name": "Hone Claws",
     "type": "dark",
@@ -15146,6 +16391,52 @@
       "alwaysHitsInRain",
       "damagesAirborne",
       "windMove"
+    ]
+  },
+  {
+    "id": "hydro_cannon",
+    "name": "Hydro Cannon",
+    "type": "water",
+    "category": "special",
+    "power": 150,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "recharge",
+        "chance": 100,
+        "params": {
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Powerful, but leaves the user immobile the next turn.",
+    "contest": {
+      "category": "cool",
+      "effect": "jams_others_but_miss_one_turn",
+      "comboStarter": null,
+      "comboMoves": [
+        "rain_dance"
+      ]
+    },
+    "traits": [
+      "validApprenticeMove"
     ]
   },
   {
@@ -16637,6 +17928,45 @@
     "traits": []
   },
   {
+    "id": "jump_kick",
+    "name": "Jump Kick",
+    "type": "fighting",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 95,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "recoil_if_miss",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "A strong jumping kick. May miss and hurt the kicker.",
+    "contest": {
+      "category": "cool",
+      "effect": "user_more_easily_startled",
+      "comboStarter": null,
+      "comboMoves": [
+        "mind_reader"
+      ]
+    },
+    "traits": [
+      "gravityBanned",
+      "validApprenticeMove"
+    ]
+  },
+  {
     "id": "jungle_healing",
     "name": "Jungle Healing",
     "type": "grass",
@@ -16950,6 +18280,40 @@
     "traits": [
       "snatchAffected"
     ]
+  },
+  {
+    "id": "lash_out",
+    "name": "Lash Out",
+    "type": "dark",
+    "category": "physical",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "lash_out",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "If user's stats were lowered this turn, power is doubled.",
+    "contest": {
+      "category": "cool",
+      "effect": "startle_prev_mon",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
   },
   {
     "id": "last_resort",
@@ -18233,6 +19597,49 @@
     ]
   },
   {
+    "id": "magical_torque",
+    "name": "Magical Torque",
+    "type": "fairy",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "confusion",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "---",
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "encoreBanned",
+      "instructBanned",
+      "meFirstBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "sketchBanned",
+      "sleepTalkBanned"
+    ]
+  },
+  {
     "id": "magma_storm",
     "name": "Magma Storm",
     "type": "fire",
@@ -18275,6 +19682,42 @@
       ]
     },
     "traits": []
+  },
+  {
+    "id": "magnet_bomb",
+    "name": "Magnet Bomb",
+    "type": "steel",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 0,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Launches a magnet that strikes without fail.",
+    "contest": {
+      "category": "cool",
+      "effect": "better_if_first",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "ballisticMove"
+    ]
   },
   {
     "id": "magnet_rise",
@@ -18517,6 +19960,52 @@
     },
     "description": "A corrosive chain attack that may badly poison.",
     "traits": []
+  },
+  {
+    "id": "mat_block",
+    "name": "Mat Block",
+    "type": "fighting",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 15,
+    "priority": 0,
+    "target": "user",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "mat_block",
+      "chance": null,
+      "params": {
+        "protectMethod": "mat_block"
+      }
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "Evades damaging moves. Only works on 1st turn.",
+    "contest": {
+      "category": "cool",
+      "effect": "startle_prev_mons",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "z": {
+      "effect": "def_up_1"
+    },
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "metronomeBanned",
+      "skyBattleBanned",
+      "snatchAffected"
+    ]
   },
   {
     "id": "matcha_gotcha",
@@ -19893,6 +21382,56 @@
     ]
   },
   {
+    "id": "meteor_beam",
+    "name": "Meteor Beam",
+    "type": "rock",
+    "category": "special",
+    "power": 120,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "two_turns_attack",
+      "chance": null,
+      "params": {
+        "stringId": "STRINGID_METEORBEAMCHARGING"
+      }
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_plus",
+        "chance": 100,
+        "params": {
+          "spAtk": 1,
+          "self": true,
+          "onChargeTurnOnly": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "A 2-turn move that raises Sp. Atk before attacking.",
+    "contest": {
+      "category": "cool",
+      "effect": "user_more_easily_startled",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "instructBanned",
+      "sleepTalkBanned"
+    ]
+  },
+  {
     "id": "meteor_mash",
     "name": "Meteor Mash",
     "type": "steel",
@@ -20356,6 +21895,48 @@
     ]
   },
   {
+    "id": "mirror_shot",
+    "name": "Mirror Shot",
+    "type": "steel",
+    "category": "special",
+    "power": 65,
+    "accuracy": 85,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_minus",
+        "chance": 30,
+        "params": {
+          "accuracy": 1
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Emits a flash of energy to damage and cut accuracy.",
+    "contest": {
+      "category": "beauty",
+      "effect": "startle_prev_mon",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
+  },
+  {
     "id": "mist",
     "name": "Mist",
     "type": "ice",
@@ -20440,6 +22021,50 @@
     "traits": [
       "ballisticMove",
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "misty_explosion",
+    "name": "Misty Explosion",
+    "type": "fairy",
+    "category": "special",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "all_others",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "terrain_boost",
+      "chance": null,
+      "params": {
+        "terrain": "misty",
+        "percent": 50,
+        "groundCheck": "user"
+      }
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Hit everything and faint. Powers up on Misty Terrain.",
+    "contest": {
+      "category": "cute",
+      "effect": "great_appeal_but_no_more_moves",
+      "comboStarter": null,
+      "comboMoves": [
+        "misty_terrain"
+      ]
+    },
+    "traits": [
+      "dampBanned",
+      "explosion"
     ]
   },
   {
@@ -21556,6 +23181,49 @@
     ]
   },
   {
+    "id": "noxious_torque",
+    "name": "Noxious Torque",
+    "type": "poison",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "poison",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "---",
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "encoreBanned",
+      "instructBanned",
+      "meFirstBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "sketchBanned",
+      "sleepTalkBanned"
+    ]
+  },
+  {
     "id": "nuzzle",
     "name": "Nuzzle",
     "type": "electric",
@@ -22555,6 +24223,36 @@
     ]
   },
   {
+    "id": "pika_papow",
+    "name": "Pika Papow",
+    "type": "electric",
+    "category": "special",
+    "power": 1,
+    "accuracy": 0,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "return",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Pikachu's love increases its power. It never misses.",
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "pin_missile",
     "name": "Pin Missile",
     "type": "bug",
@@ -23052,6 +24750,48 @@
     ]
   },
   {
+    "id": "poltergeist",
+    "name": "Poltergeist",
+    "type": "ghost",
+    "category": "physical",
+    "power": 110,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "poltergeist",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "item_message",
+        "chance": 100,
+        "params": {
+          "preAttackEffect": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Control foe's item to attack. Fails if foe has no item.",
+    "contest": {
+      "category": "smart",
+      "effect": "better_if_first",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": []
+  },
+  {
     "id": "population_bomb",
     "name": "Population Bomb",
     "type": "normal",
@@ -23081,6 +24821,44 @@
     "traits": [
       "metronomeBanned",
       "slicingMove"
+    ]
+  },
+  {
+    "id": "pounce",
+    "name": "Pounce",
+    "type": "bug",
+    "category": "physical",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_minus",
+        "chance": 100,
+        "params": {
+          "speed": 1
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "The user pounces on the foe, lowering its Speed.",
+    "traits": [
+      "metronomeBanned"
     ]
   },
   {
@@ -23237,6 +25015,37 @@
       "comboMoves": []
     },
     "traits": []
+  },
+  {
+    "id": "power_shift",
+    "name": "Power Shift",
+    "type": "normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 10,
+    "priority": 0,
+    "target": "user",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "power_trick",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "The user swaps its Attack and Defense stats.",
+    "traits": [
+      "metronomeBanned",
+      "snatchAffected"
+    ]
   },
   {
     "id": "power_split",
@@ -23845,6 +25654,41 @@
       "comboMoves": []
     },
     "traits": []
+  },
+  {
+    "id": "psychic_noise",
+    "name": "Psychic Noise",
+    "type": "psychic",
+    "category": "special",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "psychic_noise",
+        "chance": 100
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": true,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Sound waves that damage and prevent healing for 2 turns.",
+    "traits": [
+      "ignoresSubstitute"
+    ]
   },
   {
     "id": "psychic_terrain",
@@ -26522,6 +28366,42 @@
     ]
   },
   {
+    "id": "sappy_seed",
+    "name": "Sappy Seed",
+    "type": "grass",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "leech_seed",
+        "chance": 100
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "A stalk scatters seeds that drain HP every turn.",
+    "traits": [
+      "magicCoatAffected",
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "savage_spin_out",
     "name": "Savage Spin-Out",
     "type": "bug",
@@ -26678,6 +28558,47 @@
     "traits": [
       "magicCoatAffected",
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "scorching_sands",
+    "name": "Scorching Sands",
+    "type": "ground",
+    "category": "special",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "burn",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Throws scorching sand at the target. May leave a burn.",
+    "contest": {
+      "category": "tough",
+      "effect": "highly_appealing",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "thawsUser"
     ]
   },
   {
@@ -27346,6 +29267,54 @@
     "traits": []
   },
   {
+    "id": "sharpen",
+    "name": "Sharpen",
+    "type": "normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 30,
+    "priority": 0,
+    "target": "user",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "stat_change",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_change_effect_plus",
+        "chance": 100,
+        "params": {
+          "attack": 1
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": false,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "Reduces the polygon count and raises Attack.",
+    "contest": {
+      "category": "cute",
+      "effect": "improve_condition_prevent_nervousness",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "z": {
+      "effect": "atk_up_1"
+    },
+    "traits": [
+      "snatchAffected",
+      "validApprenticeMove"
+    ]
+  },
+  {
     "id": "shattered_psyche",
     "name": "Shattered Psyche",
     "type": "psychic",
@@ -28003,6 +29972,42 @@
     "traits": []
   },
   {
+    "id": "sizzly_slide",
+    "name": "Sizzly Slide",
+    "type": "fire",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "burn",
+        "chance": 100
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Cloaks in fire and charges. This always inflicts a burn.",
+    "traits": [
+      "metronomeBanned",
+      "thawsUser"
+    ]
+  },
+  {
     "id": "sketch",
     "name": "Sketch",
     "type": "normal",
@@ -28227,6 +30232,52 @@
       "instructBanned",
       "sleepTalkBanned",
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "sky_drop",
+    "name": "Sky Drop",
+    "type": "flying",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "sky_drop",
+      "chance": null,
+      "params": {
+        "stringId": "STRINGID_PKMNTOOKTARGETHIGH",
+        "state": "STATE_SKY_DROP_ATTACKER"
+      }
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Takes the foe into the sky then drops it the next turn.",
+    "contest": {
+      "category": "tough",
+      "effect": "dont_excite_audience",
+      "comboStarter": null,
+      "comboMoves": [
+        "entrainment",
+        "play_nice"
+      ]
+    },
+    "traits": [
+      "assistBanned",
+      "gravityBanned",
+      "instructBanned",
+      "sleepTalkBanned"
     ]
   },
   {
@@ -29448,6 +31499,44 @@
     ]
   },
   {
+    "id": "sparkly_swirl",
+    "name": "Sparkly Swirl",
+    "type": "fairy",
+    "category": "special",
+    "power": 120,
+    "accuracy": 85,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "aromatherapy",
+        "chance": 100,
+        "params": {
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Wraps foe with a whirlwind of scent. Heals party's status.",
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "spectral_thief",
     "name": "Spectral Thief",
     "type": "ghost",
@@ -30034,6 +32123,41 @@
     "traits": []
   },
   {
+    "id": "splishy_splash",
+    "name": "Splishy Splash",
+    "type": "water",
+    "category": "special",
+    "power": 90,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "all_opponents",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "paralysis",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "A huge electrified wave that may paralyze the foes.",
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "spore",
     "name": "Spore",
     "type": "grass",
@@ -30242,6 +32366,83 @@
     "traits": [
       "metronomeBanned",
       "thawsUser"
+    ]
+  },
+  {
+    "id": "steamroller",
+    "name": "Steamroller",
+    "type": "bug",
+    "category": "physical",
+    "power": 65,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Crushes the foe with its body. May cause flinching.",
+    "contest": {
+      "category": "tough",
+      "effect": "repetition_not_boring",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "minimizeDoubleDamage"
+    ]
+  },
+  {
+    "id": "steel_beam",
+    "name": "Steel Beam",
+    "type": "steel",
+    "category": "special",
+    "power": 140,
+    "accuracy": 95,
+    "pp": 5,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "max_hp_50_recoil",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Fires a beam of steel from its body. It hurts the user.",
+    "contest": {
+      "category": "beauty",
+      "effect": "user_more_easily_startled",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "metronomeBanned"
     ]
   },
   {
@@ -31262,6 +33463,42 @@
     },
     "traits": [
       "validApprenticeMove"
+    ]
+  },
+  {
+    "id": "supercell_slam",
+    "name": "Supercell Slam",
+    "type": "electric",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "recoil_if_miss",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "An electrified slam. If it misses, the user is hurt.",
+    "contest": {
+      "category": "cool",
+      "effect": "user_more_easily_startled",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "minimizeDoubleDamage"
     ]
   },
   {
@@ -32489,6 +34726,46 @@
     ]
   },
   {
+    "id": "telekinesis",
+    "name": "Telekinesis",
+    "type": "psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 15,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "telekinesis",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Makes the foe float. It is easier to hit for 3 turns.",
+    "contest": {
+      "category": "smart",
+      "effect": "make_following_mons_nervous",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "z": {
+      "effect": "spatk_up_1"
+    },
+    "traits": [
+      "gravityBanned",
+      "magicCoatAffected"
+    ]
+  },
+  {
     "id": "teleport",
     "name": "Teleport",
     "type": "psychic",
@@ -32528,6 +34805,34 @@
     "z": {
       "effect": "recover_hp"
     },
+    "traits": []
+  },
+  {
+    "id": "temper_flare",
+    "name": "Temper Flare",
+    "type": "fire",
+    "category": "physical",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "stomping_tantrum",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Power is doubled if the user's previous move failed.",
     "traits": []
   },
   {
@@ -33585,6 +35890,51 @@
     ]
   },
   {
+    "id": "trailblaze",
+    "name": "Trailblaze",
+    "type": "grass",
+    "category": "physical",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_plus",
+        "chance": 100,
+        "params": {
+          "speed": 1,
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "The user attacks suddenly, raising its Speed.",
+    "contest": {
+      "category": "cool",
+      "effect": "better_with_good_condition",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "metronomeBanned"
+    ]
+  },
+  {
     "id": "transform",
     "name": "Transform",
     "type": "normal",
@@ -33840,6 +36190,41 @@
       "highCritRatio": true
     },
     "description": "High critical-hit ratio. May lower Defense or flinch.",
+    "traits": []
+  },
+  {
+    "id": "triple_axel",
+    "name": "Triple Axel",
+    "type": "ice",
+    "category": "physical",
+    "power": 20,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "triple_kick",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "A 3-kick attack that gets more powerful with each hit.",
+    "contest": {
+      "category": "beauty",
+      "effect": "better_if_same_type",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "strikeCount": 3,
     "traits": []
   },
   {
@@ -34168,6 +36553,39 @@
     "traits": []
   },
   {
+    "id": "upper_hand",
+    "name": "Upper Hand",
+    "type": "fighting",
+    "category": "physical",
+    "power": 65,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 3,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "upper_hand",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "flinch",
+        "chance": 100
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Makes the target flinch if readying a priority move.",
+    "traits": []
+  },
+  {
     "id": "uproar",
     "name": "Uproar",
     "type": "normal",
@@ -34298,6 +36716,36 @@
       "comboMoves": []
     },
     "traits": []
+  },
+  {
+    "id": "veevee_volley",
+    "name": "Veevee Volley",
+    "type": "normal",
+    "category": "physical",
+    "power": 1,
+    "accuracy": 0,
+    "pp": 20,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "return",
+      "chance": null
+    },
+    "secondaryEffects": [],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Eevee's love increases its power. It never misses.",
+    "traits": [
+      "metronomeBanned"
+    ]
   },
   {
     "id": "venom_drench",
@@ -34729,6 +37177,55 @@
     "traits": []
   },
   {
+    "id": "water_pledge",
+    "name": "Water Pledge",
+    "type": "water",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "pledge",
+      "chance": null,
+      "params": {
+        "comboMove": "fire_pledge",
+        "resultMove": "water_pledge"
+      }
+    },
+    "secondaryEffects": [
+      {
+        "kind": "rainbow",
+        "chance": 100,
+        "params": {
+          "self": true,
+          "pledgeCombo": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Attacks with a column of water. May make a rainbow.",
+    "contest": {
+      "category": "beauty",
+      "effect": "excite_audience_in_any_contest",
+      "comboStarter": null,
+      "comboMoves": []
+    },
+    "traits": [
+      "skyBattleBanned"
+    ]
+  },
+  {
     "id": "water_pulse",
     "name": "Water Pulse",
     "type": "water",
@@ -35150,6 +37647,49 @@
     "traits": [
       "alwaysCriticalHit",
       "metronomeBanned"
+    ]
+  },
+  {
+    "id": "wicked_torque",
+    "name": "Wicked Torque",
+    "type": "dark",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "sleep",
+        "chance": 10
+      }
+    ],
+    "flags": {
+      "makesContact": false,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": false,
+      "highCritRatio": false
+    },
+    "description": "---",
+    "traits": [
+      "assistBanned",
+      "copycatBanned",
+      "encoreBanned",
+      "instructBanned",
+      "meFirstBanned",
+      "metronomeBanned",
+      "mimicBanned",
+      "sketchBanned",
+      "sleepTalkBanned"
     ]
   },
   {
@@ -35888,5 +38428,44 @@
       ]
     },
     "traits": []
+  },
+  {
+    "id": "zippy_zap",
+    "name": "Zippy Zap",
+    "type": "electric",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 2,
+    "target": "selected",
+    "criticalHitStage": 0,
+    "effect": {
+      "kind": "hit",
+      "chance": null
+    },
+    "secondaryEffects": [
+      {
+        "kind": "stat_plus",
+        "chance": 100,
+        "params": {
+          "evasion": 1,
+          "self": true
+        }
+      }
+    ],
+    "flags": {
+      "makesContact": true,
+      "sound": false,
+      "punch": false,
+      "bite": false,
+      "protectable": true,
+      "mirrorMove": true,
+      "highCritRatio": false
+    },
+    "description": "Electric bursts always go first and raise evasion.",
+    "traits": [
+      "metronomeBanned"
+    ]
   }
 ]

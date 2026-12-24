@@ -53,6 +53,19 @@ export class HeldItems {
 
   /** Zona Mágica: los objetos no hacen nada mientras dura (lo pone el motor al empezar cada acción). */
   suppressed = false;
+  /** El combate que se está mirando (para Embargo). */
+  private draft: BattleDraft | null = null;
+
+  /** Se fija en lo que quita los objetos en este combate: Zona Mágica y Embargo. */
+  look(draft: BattleDraft): void {
+    this.draft = draft;
+    this.suppressed = draft.fieldNum('magicRoom') > 0;
+  }
+
+  /** Embargo: no puede usar su objeto. */
+  private embargoed(mon: PokemonData): boolean {
+    return this.draft?.activeRefs().some((r) => this.draft!.num(r, 'embargo') > 0 && this.draft!.battler(r)?.pokemonUid === mon.uid) ?? false;
+  }
 
   /** Lo que se necesita de las habilidades y del ejecutor (Nerviosismo, Gula, Maduración, Carrillo, Simbiosis…). */
   hooks: {
@@ -65,7 +78,7 @@ export class HeldItems {
 
   info(mon: PokemonData | null | undefined): HoldInfo | null {
     // Zoquete: no usa su objeto.
-    if (!mon?.heldItemId || mon.isEgg || this.suppressed || mon.abilityId === 'klutz') return null;
+    if (!mon?.heldItemId || mon.isEgg || this.suppressed || mon.abilityId === 'klutz' || this.embargoed(mon)) return null;
     const item = this.catalog.items.get(mon.heldItemId);
     if (!item?.holdEffect) return null;
     return { item, effect: item.holdEffect, param: item.holdParam ?? 0, type: item.holdType ?? null };

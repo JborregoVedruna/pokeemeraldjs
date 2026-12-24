@@ -37,19 +37,20 @@ export class ListMenu {
     private readonly onHighlight: (description: string) => void,
   ) {
     this.rows = request.rows.map((r) => ({ label: r.label, value: r.value ?? '', description: r.description ?? '', disabled: r.disabled ?? false, exit: false }));
-    if (request.cancellable ?? true) this.rows.push({ label: tr('gText_Cancel2'), value: '', description: '', disabled: false, exit: true });
+    if (!request.readOnly && (request.cancellable ?? true)) this.rows.push({ label: tr('gText_Cancel2'), value: '', description: '', disabled: false, exit: true });
     this.index = Math.max(0, Math.min(request.initial ?? 0, this.rows.length - 1));
-    this.visible = Math.min(VISIBLE_ROWS, this.rows.length);
+    this.visible = Math.min(request.window?.rows ?? VISIBLE_ROWS, this.rows.length);
     const titleRows = request.title ? 1 : 0;
     // Ancho según el texto más largo (sin pasar de la pantalla).
     const widest = Math.max(0, ...this.rows.map((r) => measureText('normal', r.label) + (r.value ? measureText('normal', r.value) + 8 : 0)), request.title ? measureText('normal', request.title) : 0);
     const width = Math.min(28, Math.max(WIDTH, Math.ceil((widest + 12) / 8)));
-    const rect = { left: 29 - width, top: 1, width, height: (this.visible + titleRows) * 2 };
+    const at = request.window;
+    const rect = at ? { left: at.left, top: at.top, width: at.width, height: at.rows * 2 } : { left: 29 - width, top: 1, width, height: (this.visible + titleRows) * 2 };
     this.objects.push(new GbaWindow(scene, rect, { depth: this.depth }));
     this.x = rect.left * 8;
     this.y = rect.top * 8 + titleRows * 16;
     if (request.title) this.objects.push(new GbaText(scene, this.x, rect.top * 8 + 1, request.title, { colors: TEXT_COLORS.dark }).setDepth(this.depth + 1).setScrollFactor(0));
-    this.width = width * 8;
+    this.width = rect.width * 8;
     const cx = this.x + this.width / 2;
     this.arrows = { up: new ScrollArrow(scene, cx, this.y - 4, 'up', this.depth + 3), down: new ScrollArrow(scene, cx, this.y + this.visible * 16 + 4, 'down', this.depth + 3) };
     this.objects.push(this.arrows.up, this.arrows.down);
@@ -98,7 +99,7 @@ export class ListMenu {
 
   private confirm(): void {
     const row = this.rows[this.index];
-    if (!row || row.disabled) return;
+    if (!row || row.disabled || this.request.readOnly) return;
     this.sound();
     this.finish(row.exit ? -1 : this.index);
   }

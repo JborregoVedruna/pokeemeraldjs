@@ -1129,6 +1129,12 @@ export class ScriptRunner {
           ...(out.strVars ? { strVars: out.strVars } : {}),
         });
       }
+      case 'frontier.banned_list': {
+        // ShowBattleFrontierCaughtBannedSpecies: la lista de las capturadas que no pueden entrar.
+        const rows = (await this.frontier.caughtBanned()).map((s) => ({ label: s.name }));
+        if (!silent && rows.length > 0) await this.presenter.chooseFromList({ rows, readOnly: true, window: { left: 1, top: 1, width: 12, rows: 6 } });
+        return run;
+      }
       case 'frontier.util': {
         // CallFrontierUtilFunc (frontier_util.c): la función de VAR_0x8004 (FrontierService).
         const frontier = config.frontier;
