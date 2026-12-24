@@ -310,6 +310,8 @@ export interface DemoBattleConfig {
 }
 
 export interface GameConfig {
+  /** Las funciones opcionales que enciende el juego (catálogo en Features.ts); lo que falta, como en el catálogo. */
+  readonly features?: import('./Features').FeatureConfig;
   /** El menú de información del combate (L al elegir acción). */
   readonly battleInfo?: import('../battle/BattleInfo').BattleInfoConfig;
   /** Los billetes que abren destinos del barco (acción `event_ticket.give`). */

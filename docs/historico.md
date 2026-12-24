@@ -1239,3 +1239,9 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
 - **Tanda 6 (cierre)**: partidas `27-harbor-tickets` a `27h-evolutions`, pruebas en el navegador y documentación.
 - **Falta**: conseguir los cuatro billetes (se decidirá más adelante) y lo que se hace en las salas de conexión con otros jugadores
   (FASE MULTIJUGADOR).
+
+### FASE 28: funciones opcionales de expansion
+
+- **Tanda 1 (base)**: el catálogo de funciones opcionales (`core/src/domain/config/Features.ts`), de qué `#define` sale cada una
+  (`data-pipeline/src/extractors/features.ts`), las que van con una flag o una variable del juego, y `?features=` para encenderlas en
+  desarrollo.

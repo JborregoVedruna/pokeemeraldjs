@@ -17,6 +17,7 @@ export * from './berries/BerryTree';
 export * from './pokedex/Pokedex';
 export * from './pokedex/PokedexList';
 export * from './config/GameConfig';
+export { ALWAYS, FEATURES, feature, featureNumber, featureOn, parseFeatures, type FeatureConfig, type FeatureId, type FeatureValue } from './config/Features';
 export * from './easychat/EasyChat';
 export * from './easychat/TrendyPhrase';
 export * from './tv/TvShow';

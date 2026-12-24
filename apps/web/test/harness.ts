@@ -8,6 +8,7 @@ import {
   type BattleAction,
   type BattleState,
   type DomainEvent,
+  type FeatureConfig,
   type GameApplication,
   type GameCommand,
   type IAudioPort,
@@ -128,7 +129,17 @@ const firstStep = (app: GameApplication, x: number, y: number): Spot['facing'] |
 const MAX_TURNS = 400;
 const MAX_CALLS = 20_000;
 
-export const startGame = async (save: string | null, answers: Answers = {}, seed = 7): Promise<Game> => {
+/** Las mismas partidas con funciones opcionales encendidas (`features`). */
+const repositories = new Map<string, FetchDataRepository>([['{}', data]]);
+export const dataWith = (features: FeatureConfig): FetchDataRepository => {
+  const key = JSON.stringify(features);
+  const found = repositories.get(key) ?? new FetchDataRepository('', features);
+  repositories.set(key, found);
+  return found;
+};
+
+export const startGame = async (save: string | null, answers: Answers = {}, seed = 7, features: FeatureConfig = {}): Promise<Game> => {
+  const data = dataWith(features);
   const said: string[] = [];
   const calls: string[] = [];
   const events: DomainEvent[] = [];

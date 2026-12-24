@@ -2,11 +2,14 @@
 import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, runOverworldCutscene, setLastSlot, getOptions, setOptions } from '@pokejs/adapters-phaser';
 import { loadEmeraldGame } from '@pokejs/adapters-phaser/emerald';
 import {
+  FEATURES,
   InMemoryEventPublisher,
   MapId,
   SystemClock,
   createGameApplication,
+  parseFeatures,
   registerTexts,
+  type FeatureConfig,
   type GameApplication,
   type IAudioPort,
   type IRendererPort,
@@ -23,6 +26,14 @@ import { bindTouchControls } from './touchControls';
  * la consola tiene acceso a la partida (window.pokejs…). Sin la variable, el de Vite (npm run dev).
  */
 const DEV_MODE = import.meta.env.PUBLIC_DEV_MODE !== undefined ? import.meta.env.PUBLIC_DEV_MODE === 'true' : import.meta.env.DEV;
+
+/** Desarrollo: ?features=followers.enabled,wild.doubleChance=50 enciende funciones opcionales (pokejsFeatures, el catálogo). */
+const devFeatures = (): FeatureConfig => {
+  const { features, unknown } = parseFeatures(new URLSearchParams(location.search).get('features') ?? '');
+  Object.assign(window, { pokejsFeatures: FEATURES });
+  if (unknown.length > 0) console.error(`[pokejs] Funciones opcionales que no se entienden: ${unknown.join(', ')}`);
+  return features;
+};
 
 /**
  * Partida nueva tal como la crea el original (NewGameInitData + WarpToTruck): 3000 de
@@ -177,7 +188,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
   };
   const audioProxy: { current: IAudioPort | null } = { current: null };
 
-  const data = new FetchDataRepository(`${baseUrl}data/`);
+  const data = new FetchDataRepository(`${baseUrl}data/`, DEV_MODE ? devFeatures() : {});
   const random = createBrowserRandom();
   const [{ services, catalog }, storage, strings] = await Promise.all([
     loadDomainServices(data, random),

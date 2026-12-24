@@ -19,6 +19,7 @@ import {
   type FrontierData,
   type DecorationData,
   type BerryData,
+  type FeatureConfig,
   type GameConfig,
   type MoveId,
   type Species,
@@ -33,7 +34,8 @@ import {
 export class FetchDataRepository implements IDataRepositoryPort {
   private readonly cache = new Map<string, Promise<unknown>>();
 
-  constructor(private readonly baseUrl: string) {}
+  /** `features`: funciones opcionales que se cambian sobre las del juego (en desarrollo y en las pruebas). */
+  constructor(private readonly baseUrl: string, private readonly features: FeatureConfig = {}) {}
 
   async getSpecies(id: SpeciesId): Promise<Species> {
     return this.pick('species', await this.getAllSpecies(), id);
@@ -78,8 +80,9 @@ export class FetchDataRepository implements IDataRepositoryPort {
   getRegionMap(): Promise<RegionMapData> {
     return this.json<RegionMapData>('region_map.json');
   }
-  getGameConfig(): Promise<GameConfig> {
-    return this.json<GameConfig>('game_config.json');
+  async getGameConfig(): Promise<GameConfig> {
+    const config = await this.json<GameConfig>('game_config.json');
+    return Object.keys(this.features).length > 0 ? { ...config, features: { ...config.features, ...this.features } } : config;
   }
   /** Textos del original en el idioma del juego (strings-en.json; strings-sp.json cuando exista). */
   getStrings(): Promise<Readonly<Record<string, string>>> {

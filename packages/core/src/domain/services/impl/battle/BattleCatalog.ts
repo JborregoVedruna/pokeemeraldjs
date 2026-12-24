@@ -11,6 +11,8 @@ export interface BattleCatalog {
   readonly items: ReadonlyMap<string, Item>;
   readonly typeChart: TypeChart;
   /** Nombres de las habilidades (textos {B_*_ABILITY}); opcional. */
+  /** Las funciones opcionales del juego que tocan al combate. */
+  readonly features?: import('../../../config/Features').FeatureConfig;
   readonly abilities?: ReadonlyMap<string, { readonly name: string; readonly flags?: readonly AbilityFlag[] }>;
 }
 
