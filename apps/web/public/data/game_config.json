@@ -2555,7 +2555,144 @@
       "beforeMax": 1,
       "wildEvery": 60,
       "trainerEvery": 20
-    }
+    },
+    "progressFlags": [
+      "FLAG_VISITED_LAVARIDGE_TOWN",
+      "FLAG_VISITED_FORTREE_CITY",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_DEFEATED_METEOR_FALLS_STEVEN"
+    ],
+    "seekerMaps": [
+      "MtPyre_Summit",
+      "SafariZone_North",
+      "SafariZone_Northeast",
+      "SafariZone_Northwest",
+      "SafariZone_South",
+      "SafariZone_Southeast",
+      "SafariZone_Southwest",
+      "SkyPillar_Top",
+      "SouthernIsland_Exterior",
+      "SouthernIsland_Interior",
+      "RustboroCity_Gym",
+      "DewfordTown_Gym",
+      "MauvilleCity_Gym",
+      "LavaridgeTown_Gym_1F",
+      "LavaridgeTown_Gym_B1F",
+      "PetalburgCity_Gym",
+      "FortreeCity_Gym",
+      "MossdeepCity_Gym",
+      "SootopolisCity_Gym_1F",
+      "SootopolisCity_Gym_B1F"
+    ]
+  },
+  "rockSmash": {
+    "gen4": {
+      "default": [
+        "max_ether",
+        "revive",
+        "heart_scale",
+        "red_shard",
+        "green_shard",
+        "blue_shard",
+        "yellow_shard",
+        "star_piece"
+      ],
+      "cliff": [
+        "max_ether",
+        "pearl",
+        "big_pearl",
+        "red_shard",
+        "yellow_shard",
+        "claw_fossil",
+        "claw_fossil",
+        "rare_bone"
+      ],
+      "ruins": [
+        "red_shard",
+        "yellow_shard",
+        "helix_fossil",
+        "max_ether",
+        "blue_shard",
+        "green_shard",
+        "old_amber",
+        "max_revive"
+      ],
+      "fossil": [
+        "max_ether",
+        "revive",
+        "heart_scale",
+        "red_shard",
+        "green_shard",
+        "blue_shard",
+        "yellow_shard",
+        "star_piece"
+      ]
+    },
+    "gen6": {
+      "default": [
+        "star_piece",
+        "hard_stone",
+        "soft_sand",
+        "revive",
+        "max_revive",
+        "ether",
+        "max_ether",
+        "pearl",
+        "big_pearl",
+        "heart_scale",
+        "normal_gem"
+      ],
+      "cliff": [
+        "star_piece",
+        "hard_stone",
+        "soft_sand",
+        "revive",
+        "max_revive",
+        "ether",
+        "max_ether",
+        "pearl",
+        "big_pearl",
+        "heart_scale",
+        "normal_gem"
+      ],
+      "ruins": [
+        "star_piece",
+        "hard_stone",
+        "soft_sand",
+        "revive",
+        "max_revive",
+        "ether",
+        "max_ether",
+        "pearl",
+        "big_pearl",
+        "heart_scale",
+        "normal_gem"
+      ],
+      "fossil": [
+        "dome_fossil",
+        "armor_fossil",
+        "plume_fossil",
+        "old_amber",
+        "helix_fossil",
+        "skull_fossil",
+        "cover_fossil"
+      ]
+    },
+    "weights": [
+      25,
+      20,
+      10,
+      10,
+      10,
+      10,
+      10,
+      5
+    ],
+    "cliffMaps": [
+      "SeafloorCavern_Room1",
+      "SeafloorCavern_Room2",
+      "SeafloorCavern_Room5"
+    ]
   },
   "interviewers": {
     "localIds": {
@@ -3009,6 +3146,16 @@
     "FIELD_MOVE_SWEET_SCENT": {
       "move": "sweet_scent",
       "unlockFlag": null
+    },
+    "FIELD_MOVE_ROCK_CLIMB": {
+      "move": "rock_climb",
+      "unlockFlag": null,
+      "feature": "fieldMoves.rockClimb"
+    },
+    "FIELD_MOVE_DEFOG": {
+      "move": "defog",
+      "unlockFlag": null,
+      "feature": "fieldMoves.defog"
     }
   },
   "starters": [
@@ -4877,6 +5024,8 @@
       "surf": "EventScript_UseSurf",
       "waterfall": "EventScript_UseWaterfall",
       "waterfallBlocked": "EventScript_CannotUseWaterfall",
+      "rockClimb": "EventScript_UseRockClimb",
+      "defog": "EventScript_UseDefog",
       "dive": "EventScript_UseDive",
       "repelWoreOff": "EventScript_SprayWoreOff",
       "emerge": "EventScript_UseDiveUnderwater",
@@ -21372,6 +21521,11 @@
       "RemoveBerryPowderVendorMenu": "berry_powder.hide",
       "ShowBerryCrushRankings": "berry_crush.rankings",
       "RockSmashWildEncounter": "wild.rock_smash",
+      "GetItemBallIdAndAmountFromTemplate": "item_ball.load",
+      "rockSmashRNG": "rock_smash.roll",
+      "Scrcmd_rockSmashGenerateItem": "rock_smash.item",
+      "Script_ClearDowsingColor": "dowsing.quiet",
+      "Script_UpdateDowseState": "dowsing.update",
       "TryBufferWaldaPhrase": "wallpaper_phrase.buffer",
       "DoWaldaNamingScreen": "wallpaper_phrase.naming",
       "TryGetWallpaperWithWaldaPhrase": "wallpaper_phrase.unlock",
@@ -22560,7 +22714,6 @@
       }
     },
     "constantResults": {
-      "rockSmashRNG": 1,
       "IsCurSecretBaseOwnedByAnotherPlayer": 0,
       "ShouldTryGetTrainerScript": 0,
       "IsWirelessAdapterConnected": 0,

@@ -42,7 +42,7 @@ export interface PokenavData {
 /** Letreros de la izquierda: los de las pantallas y los de sus apartados. */
 export type MainHeader = 'main_menu' | 'condition' | 'ribbons' | 'match_call' | 'hoenn_map';
 export type SubHeader = 'party' | 'search' | 'cool' | 'beauty' | 'cute' | 'smart' | 'tough';
-export type HelpBar = 'none' | 'map_zoomed_out' | 'map_zoomed_in' | 'condition_mon_list' | 'condition_mon_status' | 'condition_markings' | 'mc_trainer_list' | 'mc_call_menu' | 'mc_check_page' | 'ribbons_mon_list' | 'ribbons_list' | 'ribbons_check';
+export type HelpBar = 'none' | 'map_zoomed_out' | 'map_zoomed_in' | 'map_zoomed_out_canfly' | 'map_zoomed_in_canfly' | 'condition_mon_list' | 'condition_mon_status' | 'condition_markings' | 'mc_trainer_list' | 'mc_call_menu' | 'mc_check_page' | 'ribbons_mon_list' | 'ribbons_list' | 'ribbons_check';
 
 /** Capas: la cabecera, la barra de ayuda y el icono que gira no se apagan con el fundido. */
 export const DEPTH = { back: MENU_DEPTH, device: MENU_DEPTH + 1, sprites: MENU_DEPTH + 2, window: MENU_DEPTH + 4, text: MENU_DEPTH + 5, icons: MENU_DEPTH + 7, left: MENU_DEPTH + 8, fade: MENU_DEPTH + 100, header: MENU_DEPTH + 101 } as const;

@@ -1268,3 +1268,10 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   la salta y el árbol tarda menos) y echar a una plaga da su premio (allí nadie llama a esa función). Sin opción, porque faltaba o estaba
   mal: plantar una baya hablando con la tierra no hacía nada (`VAR_ITEM_ID` no contaba como variable temporal), y usar desde la mochila la
   regadera (también con el Sudowoodo del Frente) o una baya mirando a la tierra (`itemTargets`).
+- **Tanda 7 (mapa e interfaz)**: cartel del mapa de Blanco y Negro con hora, recuadro con el nombre del que habla, escalones lentos, entrenadores que
+  no ven, dobles con un Pokémon, reloj de juego, semilla diaria, guardar en la Zona Safari, Pirámide al azar, texto instantáneo y avance
+  automático; Treparrocas y Despejar, volar desde el mapa (R), Buscapelea, Zahorí de Rubí Omega y Zafiro Alfa, objetos de las rocas y
+  descripción de los objetos. Sin opción, porque estaba mal: **las Poké Balls del suelo no daban su objeto** (`GetItemBallIdAndAmountFromTemplate`
+  no hacía nada desde la 1.18; ahora el mapa trae `item`), los argumentos de script separados con un espacio se leían como uno solo (varios
+  `applymovement`), los tutores del Frente no enseñaban nada, los movimientos de Mew y el cartel, que ahora sale en cada cambio de mapa salvo en
+  las zonas `quietSections`.

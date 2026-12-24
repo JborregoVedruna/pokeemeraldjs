@@ -208,6 +208,12 @@ export interface PlayerStateData {
   readonly berryPowder?: number;
   /** Revanchas de entrenadores: quién la quiere y el contador de pasos (trainerRematches). */
   readonly rematch?: RematchState;
+  /** La batería del Buscapelea y su búsqueda. */
+  readonly vsSeeker?: { readonly battery: number; readonly searching: number | null };
+  /** Lleva puesto el Zahorí (`dowsing.flag`). */
+  readonly dowsing?: boolean;
+  /** Objetos conseguidos alguna vez, si su descripción sale solo la primera (`items.showDescription`). */
+  readonly knownItems?: readonly string[];
   /** BUZÓN del PC: las cartas guardadas con su mensaje. */
   readonly mailbox?: readonly MailMessage[];
   /** Los reporteros de la televisión (Gabby y Ty): entrevistas y su programa. */

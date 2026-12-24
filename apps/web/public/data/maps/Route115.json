@@ -16394,6 +16394,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_SUPER_POTION",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_115_SUPER_POTION",
       "movement": {
         "kind": "look",
@@ -16415,6 +16419,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_TM_FOCUS_PUNCH",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_115_TM_FOCUS_PUNCH",
       "movement": {
         "kind": "look",
@@ -16436,6 +16444,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_IRON",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_115_IRON",
       "movement": {
         "kind": "look",
@@ -16506,6 +16518,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_GREAT_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_115_GREAT_BALL",
       "movement": {
         "kind": "look",
@@ -16620,6 +16636,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_PP_UP",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_115_PP_UP",
       "movement": {
         "kind": "look",
@@ -16645,6 +16665,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_HEAL_POWDER",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_115_HEAL_POWDER",
       "movement": {
         "kind": "look",

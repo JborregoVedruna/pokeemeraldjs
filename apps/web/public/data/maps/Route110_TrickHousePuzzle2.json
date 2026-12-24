@@ -1733,6 +1733,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_WAVE_MAIL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_TRICK_HOUSE_PUZZLE_2_WAVE_MAIL",
       "movement": {
         "kind": "look",
@@ -1754,6 +1758,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_HARBOR_MAIL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_TRICK_HOUSE_PUZZLE_2_HARBOR_MAIL",
       "movement": {
         "kind": "look",

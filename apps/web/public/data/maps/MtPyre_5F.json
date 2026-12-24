@@ -1008,6 +1008,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_LAX_INCENSE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_MT_PYRE_5F_LAX_INCENSE",
       "movement": {
         "kind": "look",

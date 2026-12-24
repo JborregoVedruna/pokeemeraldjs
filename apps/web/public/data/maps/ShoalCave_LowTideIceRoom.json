@@ -3107,6 +3107,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_TM_HAIL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_SHOAL_CAVE_ICE_ROOM_TM_HAIL",
       "movement": {
         "kind": "look",
@@ -3132,6 +3136,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_NEVER_MELT_ICE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_SHOAL_CAVE_ICE_ROOM_NEVER_MELT_ICE",
       "movement": {
         "kind": "look",

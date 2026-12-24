@@ -8,6 +8,9 @@ import { trainerFlag } from './Trainer';
  * registrado en el MATCH CALL puede "querer revancha": entonces `trainerbattle_rematch` usa su siguiente equipo.
  */
 export interface RematchConfig {
+  /** Las flags que hacen avanzar los equipos del Buscapelea (GetGameProgressFlags) y los interiores en los que funciona. */
+  readonly progressFlags?: readonly string[];
+  readonly seekerMaps?: readonly string[];
   /** Filas de gRematchTable en orden (REMATCH_*): constantes TRAINER_* de cada equipo y el mapa. */
   readonly entries: readonly { readonly trainers: readonly string[]; readonly mapId: string; readonly mapSec: string | null }[];
   /** REMATCH_SPECIAL_TRAINER_START: desde aquí son entrenadores especiales (Wally, líderes, Alto Mando). */
@@ -42,6 +45,8 @@ export interface RematchState {
   readonly wants: Readonly<Record<string, number>>;
   /** trainerRematchStepCounter. */
   readonly steps: number;
+  /** Con el Buscapelea: quién quiere otro combate y con qué equipo (0, el primero). Entonces no hay más revanchas que estas. */
+  readonly seeking?: Readonly<Record<string, number>>;
 }
 
 export const EMPTY_REMATCH_STATE: RematchState = { wants: {}, steps: 0 };
@@ -122,7 +127,9 @@ export const battledRematchTeams = (player: PlayerState, config: RematchConfig, 
 /** IsTrainerReadyForRematch: la fila de ese entrenador quiere revancha. */
 export const isReadyForRematch = (player: PlayerState, config: RematchConfig, trainer: string): boolean => {
   const entry = config.entries[rematchRowOf(config, trainer)];
-  return !!entry && (stateOf(player).wants[entry.trainers[0] ?? ''] ?? 0) > 0;
+  const { seeking, wants } = stateOf(player);
+  const first = entry?.trainers[0] ?? '';
+  return !!entry && (seeking ? first in seeking : (wants[first] ?? 0) > 0);
 };
 
 /** ShouldTryRematchBattle: quiere revancha, o ya se le venció en la segunda (WasSecondRematchWon). */
@@ -130,6 +137,8 @@ export const shouldTryRematchBattle = (player: PlayerState, config: RematchConfi
   const row = rematchRowOfFirst(config, firstTrainer);
   const entry = config.entries[row];
   if (!entry) return false;
+  const { seeking } = stateOf(player);
+  if (seeking) return firstTrainer in seeking;
   if ((stateOf(player).wants[firstTrainer] ?? 0) > 0) return true;
   return !!entry.trainers[1] && fought(player, entry.trainers[1]);
 };
@@ -138,6 +147,8 @@ export const shouldTryRematchBattle = (player: PlayerState, config: RematchConfi
 export const rematchTrainerFor = (player: PlayerState, config: RematchConfig, firstTrainer: string): string => {
   const entry = config.entries[rematchRowOfFirst(config, firstTrainer)];
   if (!entry) return firstTrainer;
+  const sought = stateOf(player).seeking?.[firstTrainer];
+  if (sought !== undefined) return entry.trainers[sought] ?? firstTrainer;
   for (let i = 1; i < entry.trainers.length; i++) if (!fought(player, entry.trainers[i] ?? '')) return entry.trainers[i] ?? firstTrainer;
   return entry.trainers[entry.trainers.length - 1] ?? firstTrainer;
 };
@@ -147,6 +158,10 @@ export const clearRematchWant = (player: PlayerState, config: RematchConfig, tra
   const entry = config.entries[rematchRowOf(config, trainer)];
   const first = entry?.trainers[0];
   const state = stateOf(player);
+  if (first && state.seeking && first in state.seeking) {
+    const { [first]: _done, ...seeking } = state.seeking;
+    return withState(player, { ...state, seeking });
+  }
   if (!first || !state.wants[first]) return player;
   const { [first]: _removed, ...rest } = state.wants;
   return withState(player, { ...state, wants: rest });
@@ -203,4 +218,19 @@ export const updateGymLeaderRematch = (player: PlayerState, config: RematchConfi
   const pick = candidates[roll(candidates.length)];
   if (!pick || lowest === 0) return player;
   return withState(player, { ...state, wants: { ...state.wants, [pick]: lowest } });
+};
+
+/** Con el Buscapelea solo cuentan las suyas: se borran las demás y se empieza sin ninguna. */
+export const stopSeeking = (player: PlayerState): PlayerState => withState(player, { ...stateOf(player), wants: {}, seeking: {} });
+
+/**
+ * GetRematchTrainerIdVSSeeker: el equipo con el que vuelve a luchar, el que toca por lo que ha avanzado la historia (sin
+ * saltarse ninguno que no se haya vencido).
+ */
+export const seekRematch = (player: PlayerState, config: RematchConfig, firstTrainer: string, progressFlags: readonly string[]): PlayerState => {
+  const trainers = config.entries[rematchRowOfFirst(config, firstTrainer)]?.trainers ?? [];
+  let tier = Math.min(trainers.length - 1, progressFlags.filter((f) => player.hasFlag(f)).length);
+  while (tier > 0 && !fought(player, trainers[tier - 1] ?? '')) tier--;
+  const state = stateOf(player);
+  return withState(player, { ...state, seeking: { ...state.seeking, [firstTrainer]: Math.max(0, tier) } });
 };

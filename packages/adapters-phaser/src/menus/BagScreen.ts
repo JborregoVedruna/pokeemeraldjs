@@ -26,7 +26,7 @@ const POCKETS: readonly { readonly id: keyof InventoryData; readonly frame: numb
 ];
 const POCKET_NAMES = ['bag.pocket_items', 'bag.pocket_poke_balls', 'bag.pocket_tm_hm', 'bag.pocket_berries', 'bag.pocket_key_items'];
 /** Objetos que se usan sin elegir Pokémon (y fuera del menú). */
-const NO_TARGET = new Set(['escape', 'fishing', 'bike', 'itemfinder', 'honey', 'field_script']);
+const NO_TARGET = new Set(['escape', 'fishing', 'bike', 'itemfinder', 'vs_seeker', 'honey', 'field_script']);
 const DATA_KEY = 'bag:data';
 const VISIBLE = 8;
 /** ITEMMENU_SWAP_LINE_LENGTH: los trozos de la línea que marca adónde va el objeto que se mueve. */

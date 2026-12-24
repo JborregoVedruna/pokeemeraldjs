@@ -8338,6 +8338,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_CALCIUM",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_SAFARI_ZONE_NORTH_CALCIUM",
       "movement": {
         "kind": "look",

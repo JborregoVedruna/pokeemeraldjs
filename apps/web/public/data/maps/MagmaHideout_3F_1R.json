@@ -3519,6 +3519,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_NUGGET",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_MAGMA_HIDEOUT_3F_1R_NUGGET",
       "movement": {
         "kind": "look",

@@ -9211,6 +9211,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_GUARD_SPEC",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_103_GUARD_SPEC",
       "movement": {
         "kind": "look",
@@ -9362,6 +9366,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_PP_UP",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_103_PP_UP",
       "movement": {
         "kind": "look",

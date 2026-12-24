@@ -84,6 +84,8 @@ export interface GameQueries {
   pyramidBag(): { readonly stacks: readonly { readonly itemId: string; readonly quantity: number }[]; readonly inside: boolean; readonly lvlMode: number };
   /** Configuración del juego (movimientos de campo, nombres…) para la interfaz. */
   gameConfig(): Promise<GameConfig>;
+  /** Los sitios a los que se puede volar desde el mapa (vacío: no se puede). */
+  mapFlights(): Promise<import('./ports/driven/IScriptPresenterPort').FlyMapRequest['destinations']>;
   /** La hora del mundo (milisegundos), la que mira todo lo que depende de ella. */
   worldTime(): number;
   /** ¿Se puede usar este objeto con lo que hay delante del jugador? */
@@ -209,7 +211,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
         return ok(undefined);
       }
     }
-    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(slowStairs ? { slowStairs: true } : {}), ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(creeps ? { creep: true } : {}), ...(c.forced ? { forced: c.forced } : {}) });
+    const moved = await movePlayer.execute({ direction: c.direction, running: c.running && !scripts.dowsing, ...(slowStairs ? { slowStairs: true } : {}), ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(creeps ? { creep: true } : {}), ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
     const turned = session.requirePlayer();
     if (turned.mapId === mapBefore && turned.position.equals(before) && turned.facing !== facingBefore && turned.data.movementMode === 'walk') spin.turn(turned.facing, ports.clock.now());
@@ -218,6 +220,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     // tookStep (FieldGetPlayerInput): chocar o girarse no es un paso, y no cuenta para nada de lo que mira los pasos.
     const stood = session.requirePlayer();
     if (enteredMap || stood.mapId !== mapBefore || !stood.position.equals(before)) await scripts.afterStep(bikeSpeed);
+    if (scripts.dowsing) await scripts.updateDowsing();
     // Chocar hacia arriba contra la entrada abierta de la base secreta del jugador: se entra (TryDoorWarp).
     const now = session.requirePlayer();
     if (!enteredMap && now.mapId === mapBefore && now.position.equals(before) && (await scripts.tryEnterSecretBase(c.direction))) return ok(undefined);
@@ -403,6 +406,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       }
       return scripts.useBike(item.effect.bike);
     }
+    if (item?.effect.kind === 'vs_seeker') {
+      if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
+      if (session.openMenu) {
+        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+        session.openMenu = null;
+      }
+      return scripts.vsSeeker.use();
+    }
     if (item?.effect.kind === 'itemfinder') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
       if (session.openMenu) {
@@ -492,6 +503,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   });
   bus.register('game.save', async (c) => saveGame.execute(c.slot));
   bus.register('game.load', async (c) => done(await loadGame.execute(c.slot)));
+  // Volar desde el mapa del POKéNAV (OW_FLAG_POKE_RIDER).
+  bus.register('map.fly', async (c) => {
+    if (session.openMenu) {
+      ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+      session.openMenu = null;
+    }
+    return scripts.flyToSection(c.section);
+  });
   bus.register('party.field_move', async (c) => {
     // Se usa fuera del menú: lo cierra primero (como al elegirlo en el original).
     if (session.openMenu) {
@@ -539,6 +558,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     strings: () => ports.data.getStrings?.().catch(() => ({})) ?? Promise.resolve({}),
     namingScreen: () => ports.data.getNamingScreen?.().catch(() => null) ?? Promise.resolve(null),
     gameConfig: () => scripts.gameConfig(),
+    mapFlights: () => scripts.mapFlights(),
     worldTime: () => worldClock.now(),
     hasItemTarget: async (item) => (await scripts.itemTarget(item)) !== null,
     pyramidBag: () => scripts.pyramid.view(),

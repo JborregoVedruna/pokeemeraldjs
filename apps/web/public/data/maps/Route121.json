@@ -8514,6 +8514,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_CARBOS",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_121_CARBOS",
       "movement": {
         "kind": "look",
@@ -8667,6 +8671,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_REVIVE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_121_REVIVE",
       "movement": {
         "kind": "look",
@@ -8692,6 +8700,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ZINC",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_121_ZINC",
       "movement": {
         "kind": "look",

@@ -28452,6 +28452,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_SUPER_REPEL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_SUPER_REPEL",
       "movement": {
         "kind": "look",
@@ -28473,6 +28477,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ZINC",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_ZINC",
       "movement": {
         "kind": "look",
@@ -28494,6 +28502,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ELIXIR",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_ELIXIR_1",
       "movement": {
         "kind": "look",
@@ -28515,6 +28527,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_LEAF_STONE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_LEAF_STONE",
       "movement": {
         "kind": "look",
@@ -28536,6 +28552,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_RARE_CANDY",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_RARE_CANDY",
       "movement": {
         "kind": "look",
@@ -28557,6 +28577,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_HYPER_POTION",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_HYPER_POTION_1",
       "movement": {
         "kind": "look",
@@ -28697,6 +28721,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_HYPER_POTION",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_HYPER_POTION_2",
       "movement": {
         "kind": "look",
@@ -28860,6 +28888,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_NUGGET",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_NUGGET",
       "movement": {
         "kind": "look",
@@ -28885,6 +28917,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ELIXIR",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_119_ELIXIR_2",
       "movement": {
         "kind": "look",

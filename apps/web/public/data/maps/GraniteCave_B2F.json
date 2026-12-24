@@ -4335,6 +4335,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_REPEL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_GRANITE_CAVE_B2F_REPEL",
       "movement": {
         "kind": "look",
@@ -4356,6 +4360,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_RARE_CANDY",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_GRANITE_CAVE_B2F_RARE_CANDY",
       "movement": {
         "kind": "look",

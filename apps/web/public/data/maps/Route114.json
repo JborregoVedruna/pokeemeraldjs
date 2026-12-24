@@ -16410,6 +16410,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_RARE_CANDY",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_114_RARE_CANDY",
       "movement": {
         "kind": "look",
@@ -16431,6 +16435,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_PROTEIN",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_114_PROTEIN",
       "movement": {
         "kind": "look",
@@ -16732,6 +16740,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ENERGY_POWDER",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_114_ENERGY_POWDER",
       "movement": {
         "kind": "look",

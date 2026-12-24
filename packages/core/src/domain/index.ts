@@ -27,6 +27,8 @@ export * from './tv/TvShow';
 export * from './pokeblock/Pokeblock';
 export * from './pokemon/SizeRecord';
 export * from './world/Mirage';
+export * from './world/Dowsing';
+export * from './world/RockSmash';
 export * from './world/LapPuzzle';
 export * from './world/SpinTracker';
 export * from './items/EventTicket';

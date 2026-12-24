@@ -5,7 +5,7 @@ import { collectDefines, evalExpr, type Defines } from '../lib/c/preprocessor';
 import { objectEventGfxIds } from '../lib/objectEvents';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
-import { baseForm } from '../lib/names';
+import { baseForm, itemAliases } from '../lib/names';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 
 /** Etiqueta en bruto tal y como aparece en el .inc. */
@@ -25,8 +25,11 @@ const MOVEMENT_OP = /^(enter_pokeball|exit_pokeball|walk|face|jump|delay|slide|p
  * (scripts de mapa, objetos, disparadores y carteles) y todo lo que ellas usan.
  */
 /** Los textos que cambian con una función opcional. */
-const SCRIPT_VARIANTS: readonly { readonly feature: FeatureId; readonly define: string; readonly file: string }[] = [
+const SCRIPT_VARIANTS: readonly { readonly feature: FeatureId; readonly define: string; readonly file: string; /** Con qué valor se lee y qué valores de la función lo piden, si no es un sí o no; entonces cuentan también los scripts. */ readonly choice?: { readonly value: string; readonly values: readonly string[] } }[] = [
   { feature: 'berries.sixStages', define: 'OW_BERRY_SIX_STAGES', file: 'data/scripts/berry_tree.inc' },
+  ...['MtChimney', 'Route109_SeashoreHouse'].map((map) => ({
+    feature: 'items.showDescription' as const, define: 'OW_SHOW_ITEM_DESCRIPTIONS', file: `data/maps/${map}/scripts.inc`, choice: { value: '2', values: ['first', 'always'] },
+  })),
 ];
 
 export const scriptsExtractor: Extractor = {
@@ -120,7 +123,7 @@ export const scriptsExtractor: Extractor = {
     // Lo que los scripts guardan tras un ajuste y no estorba apagado: entra siempre, y el motor decide si pasa.
     for (const name of ['OW_BERRY_MUTATIONS', 'OW_BERRY_MULCH_USAGE', 'OW_BERRY_WEEDS', 'OW_BERRY_PESTS']) defines.set(name, 'TRUE');
     // Y lo que cambia de texto: sale apagado, con la otra versión en `variants`.
-    for (const { define } of SCRIPT_VARIANTS) defines.set(define, 'FALSE');
+    for (const { define, choice } of SCRIPT_VARIANTS) defines.set(define, choice ? '0' : 'FALSE');
     const raw = new Map<string, RawLabel>();
     for (const file of files) {
       for (const label of parseInc(source.read(file), defines)) {
@@ -284,7 +287,7 @@ export const scriptsExtractor: Extractor = {
     const known = new Map<string, number>();
     for (const file of ['include/constants/items.h', 'include/constants/species.h', 'include/constants/moves.h', 'include/constants/decorations.h']) {
       const text = source.read(file);
-      for (const m of text.matchAll(/^\s*(?:#define\s+)?((?:ITEM|SPECIES|MOVE|DECOR)_[A-Z0-9_]+)\s*(?:=\s*)?(\d+|0x[0-9A-Fa-f]+|(?:ITEM|SPECIES|MOVE|DECOR)_[A-Z0-9_]+)\s*,?\s*(?:\/\/.*)?$/gm)) {
+      for (const m of text.matchAll(/^\s*(?:#define\s+)?((?:ITEM|SPECIES|MOVE|DECOR|FIRST)_[A-Z0-9_]+)\s*(?:=\s*)?(\d+|0x[0-9A-Fa-f]+|(?:ITEM|SPECIES|MOVE|DECOR|FIRST)_[A-Z0-9_]+)\s*,?\s*(?:\/\/.*)?$/gm)) {
         const value = /^\d|^0x/.test(m[2] ?? '') ? Number(m[2]) : known.get(m[2] ?? '');
         if (value !== undefined && !known.has(m[1] ?? '')) known.set(m[1] ?? '', value);
       }
@@ -318,6 +321,27 @@ export const scriptsExtractor: Extractor = {
         if (n !== undefined && !(m[0] in constants)) constants[m[0]] = n;
       }
     }
+    // Los que hay en el suelo de los mapas (GetItemBallIdAndAmountFromTemplate los da por su número).
+    for (const dir of readdirSync(join(source.root, 'data/maps'))) {
+      const path = join(source.root, 'data/maps', dir, 'map.json');
+      if (!existsSync(path)) continue;
+      for (const m of source.read(`data/maps/${dir}/map.json`).matchAll(/"trainer_sight_or_berry_tree_id":\s*"(ITEM_\w+)"/g)) {
+        const n = known.get(m[1] ?? '');
+        if (n !== undefined) constants[m[1] ?? ''] = n;
+      }
+    }
+    // Los objetos de las rocas también los pone el motor en VAR_0x8005 (Scrcmd_rockSmashGenerateItem).
+    for (const m of source.read('src/data/rock_smash_items.h').matchAll(/ITEM_[A-Z0-9_]+/g)) {
+      const n = known.get(m[0]);
+      if (n !== undefined) constants[m[0]] = n;
+    }
+    // Con el nombre de ahora: el motor busca el objeto por él.
+    for (const [old, name] of itemAliases(source.read('include/constants/items.h'))) {
+      const n = constants[old];
+      if (n === undefined) continue;
+      delete constants[old];
+      constants[name] = n;
+    }
     // (La flag es solo un número de orden: el motor busca su nombre por él.)
     [...hidden].forEach(([flag, item], i) => {
       const n = known.get(item);
@@ -332,10 +356,10 @@ export const scriptsExtractor: Extractor = {
       const n = known.get(m[0]);
       if (n !== undefined) constants[m[0]] = n;
     }
-    const variants = SCRIPT_VARIANTS.map(({ feature, define, file }) => {
-      const on = parseInc(source.read(file), new Map(defines).set(define, 'TRUE'));
-      const changed = on.filter((l) => labels[l.name]?.kind === 'text' && JSON.stringify(l.lines) !== JSON.stringify(raw.get(l.name)?.lines));
-      return { feature, labels: Object.fromEntries(changed.map((l) => [l.name, toLabel(l, defines, raw, macros)])) };
+    const variants = SCRIPT_VARIANTS.map(({ feature, define, file, choice }) => {
+      const on = parseInc(source.read(file), new Map(defines).set(define, choice?.value ?? 'TRUE'));
+      const changed = on.filter((l) => (choice ? l.name in labels : labels[l.name]?.kind === 'text') && JSON.stringify(l.lines) !== JSON.stringify(raw.get(l.name)?.lines));
+      return { feature, ...(choice ? { values: choice.values } : {}), labels: Object.fromEntries(changed.map((l) => [l.name, toLabel(l, defines, raw, macros)])) };
     });
     const data: ScriptData = { variants, labels, mapScripts, multichoices, constants, stdScripts, textGroups };
     const out = join(ctx.dataDir, 'scripts.json');
@@ -440,7 +464,8 @@ const splitArgs = (rest: string): string[] => {
   }
   const tail = rest.slice(last).trim();
   if (tail) out.push(tail);
-  return out;
+  // El ensamblador también separa los argumentos con un espacio (copyvar VAR_0x8006 VAR_0x8004).
+  return out.flatMap((a) => (/^[A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)+$/.test(a) ? a.split(/\s+/) : [a]));
 };
 
 /** Una variable que es alias de otra (vars.h: VAR_TEMP_CHALLENGE_STATUS = VAR_TEMP_0): la de verdad. */

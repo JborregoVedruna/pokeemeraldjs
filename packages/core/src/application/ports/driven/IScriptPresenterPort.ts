@@ -1,3 +1,4 @@
+import type { DowsingState } from '../../../domain/world/Dowsing';
 import type { BardPerformance } from '../../../domain/npc/BardSong';
 import type { ContestController, ContestPainting } from '../../contest/ContestService';
 import type { BerryBlenderController } from '../../blender/BerryBlenderService';
@@ -458,7 +459,8 @@ export interface IScriptPresenterPort {
   /** Mapa de Vuelo del original (opcional): índice del destino elegido o -1. */
   chooseFlyDestination?(request: FlyMapRequest): Promise<number>;
   /** Mapa de la región a pantalla completa hasta pulsar A o B. */
-  showRegionMap(view: RegionMapView): Promise<void>;
+  /** El mapa de la región. Con `fly`, R sobre un sitio visitado lo elige (devuelve su índice; si no, -1). */
+  showRegionMap(view: RegionMapView, fly?: FlyMapRequest['destinations']): Promise<number>;
   /** Abre el POKéNAV y espera a que el jugador lo cierre. */
   openPokenav(): Promise<void>;
   /** Ventana con el dinero del jugador (null la oculta). */
@@ -663,6 +665,14 @@ export interface IScriptPresenterPort {
    * El Pokémon que usa un movimiento de campo cruza la pantalla y grita (FLDEFF_FIELD_MOVE_SHOW_MON); con `pose`, antes el
    * jugador se quita la gorra (SetPlayerAvatarFieldMove).
    */
+  /** Treparrocas: subirse a la pared, un tramo (también en diagonal) o el salto de llegada. */
+  playRockClimb?(step: { readonly kind: 'mount' | 'ride' | 'dismount'; readonly to: { readonly x: number; readonly y: number }; readonly facing: Direction }): Promise<void>;
+  /** La pose de usar un movimiento de campo, sin ningún Pokémon (el Buscapelea). */
+  playPlayerPose?(): Promise<void>;
+  /** El Zahorí que se lleva puesto (null: guardado). `sounds`: pita al cambiar de ritmo. */
+  showDowsing?(view: { readonly state: DowsingState; readonly sounds: boolean } | null): Promise<void>;
+  /** El dibujo de un objeto conseguido y, si `description`, lo que hace (null: se quita). */
+  showItemDescription?(view: { readonly icon: string; readonly description: string | null } | null): Promise<void>;
   showFieldMoveMon(mon: PokemonData, options: { readonly pose: boolean }): Promise<void>;
   /**
    * Cómo se va o llega el jugador en los cambios de mapa especiales: `out` antes del fundido e `in` con el mapa nuevo a la

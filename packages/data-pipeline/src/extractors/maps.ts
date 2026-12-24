@@ -6,7 +6,7 @@ import type {
 } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { constToId } from '../lib/names';
+import { constToId, itemAliases } from '../lib/names';
 import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset } from '../lib/tileset';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
@@ -72,6 +72,7 @@ export const mapsExtractor: Extractor = {
     }
     // Nombres de las zonas (MAPSEC_* -> "PETALBURG CITY") para el cartel al entrar.
     // BERRY_TREE_* -> número de árbol (include/constants/berry.h).
+    const aliases = itemAliases(ctx.source.read('include/constants/items.h'));
     const berryTreeIds = new Map(
       [...source.read('include/constants/berry.h').matchAll(/#define\s+(BERRY_TREE_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]),
     );
@@ -271,6 +272,8 @@ export const mapsExtractor: Extractor = {
             ...(isTrainer ? { sightRange: Number(o.trainer_sight_or_berry_tree_id) || 0 } : {}),
             // TRAINER_TYPE_SEE_ALL_DIRECTIONS y TRAINER_TYPE_BURIED ven en las cuatro direcciones.
             ...(o.trainer_type === 'TRAINER_TYPE_SEE_ALL_DIRECTIONS' || o.trainer_type === 'TRAINER_TYPE_BURIED' ? { seesAllDirections: true } : {}),
+            // Los objetos del suelo llevan el suyo en este campo y cuántos son en el del movimiento (item_ball.c).
+            ...(/^ITEM_/.test(String(o.trainer_sight_or_berry_tree_id ?? '')) ? { item: { id: aliases.get(String(o.trainer_sight_or_berry_tree_id)) ?? String(o.trainer_sight_or_berry_tree_id), quantity: Math.max(1, Math.min(99, o.movement_range_x ?? 0)) } } : {}),
             ...(isTrainer && trainerId ? { trainerId } : {}),
             ...(o.flag && o.flag !== '0' ? { hideFlag: o.flag } : {}),
             ...(movementOf(o.movement_type) ? { movement: movementOf(o.movement_type) as NpcMovement } : {}),
@@ -605,6 +608,7 @@ export const toBehavior = (mb: string): TileBehavior => {
   if (/WATER|CURRENT/.test(mb) && !/SHALLOW|PUDDLE|DOOR|ARROW_WARP|SPLASH/.test(mb)) return 'deep_water';
   if (/DOOR/.test(mb)) return 'door';
   if (mb === 'MB_ROCK_STAIRS') return 'rock_stairs';
+  if (mb === 'MB_ROCK_CLIMB') return 'rock_climb';
   if (/STAIR/.test(mb)) return 'stairs';
   if (/ARROW_WARP/.test(mb)) return 'arrow_warp';
   if (mb === 'MB_MOSSDEEP_GYM_WARP') return 'teleport_warp';

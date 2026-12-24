@@ -1,3 +1,6 @@
+import { VsSeekerService } from '../world/VsSeekerService';
+import { DOWSING_SOUNDS, dowsingState, type DowsingState } from '../../domain/world/Dowsing';
+import { rockSmashItem, rockSmashResult } from '../../domain/world/RockSmash';
 import { DexNavService } from '../dexnav/DexNavService';
 import { VisibleWildService } from '../world/VisibleWildService';
 import { rareFishingSpot } from '../../domain/world/RareFishing';
@@ -56,13 +59,13 @@ import { AmbientCries } from '../world/AmbientCries';
 import { timeTint, type TimeTint } from '../../domain/world/TimeOfDay';
 import { DIRECTION_DELTA, oppositeDirection, type Direction } from '../../domain/world/Direction';
 import { TrainerId, trainerFlag, type Trainer } from '../../domain/trainer/Trainer';
-import { clearRematchWant, rematchTrainerFor, requestRematch, shouldRequestBattle, stepRematchCounter, updateRandomRematches, wantsRematch } from '../../domain/trainer/Rematch';
+import { clearRematchWant, rematchTrainerFor, requestRematch, stopSeeking, shouldRequestBattle, stepRematchCounter, updateRandomRematches, wantsRematch } from '../../domain/trainer/Rematch';
 import { matchCallFlag, matchCallMessage } from '../../domain/pokenav/MatchCall';
 import type { BattleOutcome } from '../../domain/battle/BattleTypes';
 import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
 import { Collision, isSurfable } from '../../domain/world/TileBehavior';
-import { canUseFieldMove, encounterMethodHere } from '../../domain/world/FieldInteraction';
+import { canUseFieldMove, encounterMethodHere, fieldMoveExists } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam, type PlayerState } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
 import { countStepPuzzle, STEP_PUZZLE_RESULTS, touchStepPuzzle } from '../../domain/world/StepLimitPuzzle';
@@ -90,7 +93,7 @@ import type { FrontierMonData } from '../../domain/frontier/Frontier';
 import { streakKey } from '../../domain/frontier/Frontier';
 import { rankingHallLines, resultsLines, RANKING_HALL_WINDOW, RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
 import { Inventory, MAX_STACK } from '../../domain/items/Inventory';
-import { encounterTime, shinyOdds } from '../../domain/world/EncounterRules';
+import { encounterTime, shinyOdds, tablesAt } from '../../domain/world/EncounterRules';
 import { ROD_ENCOUNTER_METHOD, canFish, fishingBonus, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -102,7 +105,7 @@ import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
-import type { PresenterTarget, TradeView, WarpEffect } from '../ports/driven/IScriptPresenterPort';
+import type { FlyMapRequest, PresenterTarget, TradeView, WarpEffect } from '../ports/driven/IScriptPresenterPort';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
 import { SecretBaseService } from '../secretbase/SecretBaseService';
@@ -180,6 +183,7 @@ export class ScriptRunner {
       trigger: (id) => this.meetWild(id),
     });
     this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
+    this.vsSeeker = new VsSeekerService(session, presenter, audio, random, () => this.gameConfig());
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
     this.ambient = new AmbientCries(session, audio, random, clock ?? undefined);
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
@@ -288,7 +292,9 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     const rematch = config.rematch;
     if (!rematch || this.running || this.session.mode !== 'overworld') return false;
-    let player = stepRematchCounter(this.session.requirePlayer(), rematch, config.flags.badges);
+    await this.vsSeeker.step();
+    let player = this.session.requirePlayer();
+    if (!(await this.vsSeeker.enabled())) player = stepRematchCounter(player, rematch, config.flags.badges);
     this.session.player = player;
     if (!player.hasFlag(rematch.matchCallFlag)) return false;
     // UpdateMatchCallStepCounter.
@@ -362,6 +368,8 @@ export class ScriptRunner {
     return true;
   }
 
+  /** El Buscapelea. */
+  readonly vsSeeker: VsSeekerService;
   /** Árboles de bayas (crecimiento y specials de BerryTreeScript). */
   private readonly berries: BerryService;
   /** Sistema de frases y frase de moda. */
@@ -504,7 +512,10 @@ export class ScriptRunner {
     if (map.data.requiresFlash) this.session.flashLevel = config.field.flashFlag && arrived.hasFlag(config.field.flashFlag) ? 1 : config.field.darkFlashLevel;
     await this.dailyEvents(config);
     // TryUpdateRandomTrainerRematches: al llegar a un mapa, los registrados de ese mapa pueden querer revancha.
-    if (config.rematch) this.session.player = updateRandomRematches(this.session.requirePlayer(), config.rematch, config.flags.badges, map.id, () => this.random.nextInt(65_536));
+    await this.vsSeeker.onMapLoaded();
+    // Con el Buscapelea en la mochila solo hay las revanchas que él encuentra.
+    if (config.rematch && (await this.vsSeeker.enabled())) this.session.player = stopSeeking(this.session.requirePlayer());
+    else if (config.rematch) this.session.player = updateRandomRematches(this.session.requirePlayer(), config.rematch, config.flags.badges, map.id, () => this.random.nextInt(65_536));
     await this.tv.onMapLoaded();
     await this.berries.update();
     // ClearTempFieldEventData: al cargar el mapa se borran las VAR_TEMP_*; las especiales (VAR_0x8000…, VAR_RESULT)
@@ -566,11 +577,43 @@ export class ScriptRunner {
    * Especiales con animación o azar: el ascensor de los grandes almacenes (ventana "Now on:", viaje con la cámara que
    * vibra y las luces de la ventanilla), el ordenador de la lotería que parpadea y perder fans con el tiempo de juego.
    */
+  private async withVar(run: ScriptRun, name: string | undefined, value: number): Promise<ScriptRun> {
+    return (await this.engineReady()).patch(run, { temps: { [name ?? 'VAR_RESULT']: value } });
+  }
+
   private async fieldSpecial(action: SpecialAction, run: ScriptRun, silent: boolean, resultVar?: string): Promise<ScriptRun> {
     const config = await this.gameConfig();
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const elevator = config.elevator;
     switch (action as string) {
+      case 'item_ball.load': {
+        // GetItemBallIdAndAmountFromTemplate: el objeto de la bola con la que se habla y cuántos son.
+        const item = run.triggeredBy === null ? undefined : this.session.objects.get(run.triggeredBy)?.event.item;
+        const number = item ? (await this.load()).constants?.[item.id] ?? 0 : 0;
+        return (await this.engineReady()).patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: number, VAR_0x8009: item?.quantity ?? 1 } });
+      }
+      case 'rock_smash.roll': {
+        // rockSmashRNG: 0 nada, 1 un salvaje, 2 un objeto. Sin objetos, lo del salvaje se tira al buscarlo.
+        const config = await this.gameConfig();
+        const rules = feature(config, 'rockSmash.items');
+        if (rules === 'none') return this.withVar(run, resultVar, 1);
+        const tables = tablesAt(this.session.requireMap().data.encounters ?? [], this.session.encounterTime);
+        const smasher = this.session.requirePlayer().data.party[run.temps['VAR_0x8006'] ?? 0];
+        const result = rockSmashResult(rules, tables.find((t) => t.method === 'rock_smash')?.rate ?? 0, feature(config, 'rockSmash.itemChance'), smasher, run.temps['VAR_0x8004'] === 1, this.random);
+        return this.withVar(run, resultVar, ['nothing', 'encounter', 'item'].indexOf(result));
+      }
+      case 'rock_smash.item': {
+        const config = await this.gameConfig();
+        const { id, mapType } = this.session.requireMap().data;
+        const smasher = this.session.requirePlayer().data.party[run.temps['VAR_0x8006'] ?? 0];
+        const item = config.rockSmash ? rockSmashItem(config.rockSmash, feature(config, 'rockSmash.items'), { id: String(id), mapType }, smasher, this.random) : null;
+        const number = item ? (await this.load()).constants?.[`ITEM_${item.toUpperCase()}`] ?? 0 : 0;
+        return (await this.engineReady()).patch(run, { temps: { VAR_0x8005: number } });
+      }
+      case 'dowsing.quiet':
+      case 'dowsing.update':
+        if (!silent) await this.updateDowsing(action === 'dowsing.quiet');
+        return run;
       case 'follower.update':
         await this.followers.update(silent);
         return run;
@@ -2158,13 +2201,11 @@ export class ScriptRunner {
    */
   async useItemfinder(): Promise<Result<void>> {
     if (this.running || this.session.mode !== 'overworld') return err(domainError('item.busy', 'Ahora no se puede usar.'));
+    const worn = feature(await this.gameConfig(), 'dowsing.flag');
+    if (worn !== null) return this.toggleDowsing(worn);
     const map = this.session.effectiveMap();
-    const neighbours = await Promise.all(map.data.connections.map(async (c) => {
-      const near = await this.repository.getMap(c.mapId).catch(() => null);
-      return near ? [{ map: near, direction: c.direction as Direction, offset: c.offset }] : [];
-    }));
     const player = this.session.requirePlayer();
-    const found = closestHiddenItem(player, map, neighbours.flat());
+    const found = closestHiddenItem(player, map, await this.mapNeighbours());
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const say = async (key: string): Promise<void> => {
       await this.presenter.showMessage(textPages(`item_use.${key}`), { ask: 'none' });
@@ -2465,6 +2506,7 @@ export class ScriptRunner {
     if (pending) {
       // HandleRematchVarsOnBattleEnd: tras la revancha ya no la quiere.
       const rematch = (await this.gameConfig()).rematch;
+      this.vsSeeker.afterBattle(this.session.suspendedScript?.triggeredBy ?? null);
       if (pending.rematchOf && rematch) this.session.player = clearRematchWant(this.session.requirePlayer(), rematch, pending.rematchOf);
       if (outcome?.kind === 'win' && !pending.frontier) {
         this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.trainerId));
@@ -3419,6 +3461,9 @@ export class ScriptRunner {
       case 'speaker':
         this.speaker = effect.name;
         return same;
+      case 'item_description':
+        if (!opts.silent) await this.describeItem(effect.item);
+        return same;
       case 'close_message':
         this.speaker = null;
         if (messageOpen) await this.presenter.closeMessage();
@@ -3693,8 +3738,10 @@ export class ScriptRunner {
         const item = await this.addItem(effect.item, effect.quantity);
         if (!item || opts.silent) return same;
         const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
+        await this.describeItem(String(item.id));
         await this.presenter.showMessage(textPages('field.obtained_item', { item: item.name }), { ask: 'none' });
         await fanfare;
+        await this.describeItem(null);
         return { ...same, messageOpen: true };
       }
       case 'choose_starter': {
@@ -3827,7 +3874,10 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        await this.presenter.showRegionMap(await new PokenavService(this.session, this.repository, this.random, this.events).regionMap());
+        const destinations = await this.mapFlights();
+        const picked = await this.presenter.showRegionMap(await new PokenavService(this.session, this.repository, this.random, this.events).regionMap(), destinations.length > 0 ? destinations : undefined);
+        const section = destinations[picked]?.section;
+        if (section) await this.flyToSection(section);
         return same;
       }
       case 'pokenav':
@@ -3916,8 +3966,10 @@ export class ScriptRunner {
         if (!item || opts.silent) return same;
         const fanfare = this.audio.playFanfare((await this.gameConfig()).audio.obtainItem);
         const name = this.session.requirePlayer().data.name;
+        await this.describeItem(String(item.id));
         await this.presenter.showMessage(textPages(effect.quantity > 1 ? 'field.found_items' : 'STRINGID_XFOUNDONEY', { B_ATK_NAME_WITH_PREFIX: name, B_LAST_ITEM: item.name, name, quantity: effect.quantity, item: item.name }), { ask: 'none' });
         await fanfare;
+        await this.describeItem(null);
         return { ...same, messageOpen: true };
       }
       case 'remove_item': {
@@ -4411,7 +4463,9 @@ export class ScriptRunner {
       case 'wild_encounter': {
         // RockSmashWildEncounter: VAR_RESULT = 1 si empieza un combate (el script sigue después).
         const engine = await this.engineReady();
-        const encounter = opts.silent ? null : this.overworld.rollEncounter(this.session.requirePlayer(), this.session.requireMap(), effect.method, this.random, { context: await this.encounterContext(true) });
+        // Con objetos en las rocas, ya se ha decidido que salga (rockSmashRNG).
+        const guaranteed = feature(await this.gameConfig(), 'rockSmash.items') !== 'none';
+        const encounter = opts.silent ? null : this.overworld.rollEncounter(this.session.requirePlayer(), this.session.requireMap(), effect.method, this.random, { ...(guaranteed ? { guaranteed } : {}), context: await this.encounterContext(true) });
         if (!encounter) return { ...same, run: engine.setResult(run, 0) };
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
@@ -4692,6 +4746,107 @@ export class ScriptRunner {
     }
   }
 
+  /** Los sitios a los que se puede volar desde el mapa (OW_FLAG_POKE_RIDER), si se puede desde aquí. */
+  async mapFlights(): Promise<FlyMapRequest['destinations']> {
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
+    if (!featureOn(config, 'fly.fromMapFlag', player) || !config.field.flyMapTypes.includes(this.session.requireMap().data.mapType ?? '')) return [];
+    return config.field.flyDestinations.map((d) => ({ name: d.name, section: d.section ?? '', visited: player.hasFlag(d.visitedFlag) }));
+  }
+
+  /** Vuela a una ciudad visitada, sin que salga ningún Pokémon (gSkipShowMonAnim). */
+  async flyToSection(section: string): Promise<Result<void>> {
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
+    const allowed = (await this.mapFlights()).some((d) => d.section === section && d.visited);
+    const d = config.field.flyDestinations.find((x) => x.section === section);
+    if (!allowed || !d) return err(domainError('field_move.cant_use', 'No se puede usar aquí.'));
+    const healId = player.data.gender === 'female' ? d.femaleHealLocation ?? d.healLocation : d.healLocation;
+    const heal = (await this.repository.getHealLocations().catch(() => [])).find((h) => h.id === healId);
+    const point = heal?.fly ?? (heal ? { mapId: heal.mapId, x: heal.x, y: heal.y } : null);
+    if (!point) return err(domainError('field_move.cant_use', 'No se puede usar aquí.'));
+    await this.escapeWarp(point, config, 'fly');
+    return ok(undefined);
+  }
+
+  // ---- el Zahorí de Rubí Omega y Zafiro Alfa (oras_dowse.c)
+
+  private dowsingState: DowsingState | null = null;
+
+  /** ¿Lo lleva puesto? Con él no se corre. */
+  get dowsing(): boolean {
+    return this.session.player?.data.dowsing === true;
+  }
+
+  /** Task_UseORASDowsingMachine: ponérselo (bajando de la bici) o guardarlo. */
+  private async toggleDowsing(flag: string): Promise<Result<void>> {
+    let player = this.session.requirePlayer();
+    if (player.data.dowsing) return this.endDowsing().then(() => ok(undefined));
+    if (isOnBike(player.data.movementMode)) {
+      await this.useBike(player.data.movementMode === 'mach_bike' ? 'mach' : 'acro');
+      player = this.session.requirePlayer();
+    }
+    player = player.with({ dowsing: true });
+    this.session.player = flag === '*' ? player : player.setFlag(flag);
+    await this.updateDowsing();
+    return ok(undefined);
+  }
+
+  /** EndORASDowsing: al montar en algo, entrar en combate o guardarlo. */
+  async endDowsing(): Promise<void> {
+    const player = this.session.player;
+    if (!player?.data.dowsing) return;
+    const flag = feature(await this.gameConfig(), 'dowsing.flag');
+    const off = player.with({ dowsing: false });
+    this.session.player = flag && flag !== '*' ? off.clearFlag(flag) : off;
+    this.dowsingState = null;
+    await this.presenter.showDowsing?.(null);
+  }
+
+  /** UpdateDowseState, tras cada paso o giro. `quiet`: mientras se recoge un objeto no se mueve. */
+  async updateDowsing(quiet = false): Promise<void> {
+    const player = this.session.player;
+    if (!player?.data.dowsing || this.session.mode !== 'overworld') return;
+    if (player.data.movementMode !== 'walk') return this.endDowsing();
+    const sounds = feature(await this.gameConfig(), 'dowsing.sounds');
+    const state = quiet ? 'none' : dowsingState(closestHiddenItem(player, this.session.effectiveMap(), await this.mapNeighbours()), player.facing);
+    const sound = DOWSING_SOUNDS[state];
+    if (sounds && sound && state !== this.dowsingState) this.audio.playSound(sound);
+    this.dowsingState = state;
+    await this.presenter.showDowsing?.({ state, sounds });
+  }
+
+  /** Los mapas de al lado, para buscar objetos escondidos cerca del borde. */
+  private async mapNeighbours(): Promise<{ map: WorldMap; direction: Direction; offset: number }[]> {
+    const near = await Promise.all(this.session.effectiveMap().data.connections.map(async (c) => {
+      const map = await this.repository.getMap(c.mapId).catch(() => null);
+      return map ? [{ map, direction: c.direction as Direction, offset: c.offset }] : [];
+    }));
+    return near.flat();
+  }
+
+  /** ScriptShowItemDescription y ScriptHideItemDescription (OW_SHOW_ITEM_DESCRIPTIONS). */
+  private describedItem: string | null = null;
+  private async describeItem(id: string | null): Promise<void> {
+    const mode = feature(await this.gameConfig(), 'items.showDescription');
+    if (mode === 'never') return;
+    if (id === null) {
+      if (this.describedItem && mode === 'first') {
+        const player = this.session.requirePlayer();
+        const known = player.data.knownItems ?? [];
+        if (!known.includes(this.describedItem)) this.session.player = player.with({ knownItems: [...known, this.describedItem] });
+      }
+      this.describedItem = null;
+      await this.presenter.showItemDescription?.(null);
+      return;
+    }
+    const item = await this.repository.getItem(ItemId(id.replace(/^ITEM_/, '').toLowerCase())).catch(() => null);
+    if (!item) return;
+    this.describedItem = String(item.id);
+    const known = mode === 'first' && (this.session.requirePlayer().data.knownItems ?? []).includes(String(item.id));
+    await this.presenter.showItemDescription?.({ icon: item.icon, description: known ? null : item.description });
+  }
+
   /** La pose, solo a pie: ni montado en el agua, ni buceando (Cascada y Buceo no la hacen). */
   private showFieldMon(mon: PokemonData, noPose = false): Promise<void> {
     return this.presenter.showFieldMoveMon(mon, { pose: !noPose && this.session.requirePlayer().data.movementMode !== 'surf' && this.session.requirePlayer().data.movementMode !== 'underwater' });
@@ -4741,6 +4896,38 @@ export class ScriptRunner {
         else if (this.session.fixedDiveWarp) await this.warp(this.session.fixedDiveWarp.mapConstant, null, this.session.fixedDiveWarp.x, this.session.fixedDiveWarp.y);
         return;
       }
+      case 'rock_climb': {
+        const { facing } = player;
+        const first = player.position.step(facing);
+        const climbable = (p: TilePosition): boolean => map.contains(p) && map.tileAt(p).behavior === 'rock_climb';
+        if (!climbable(first)) return;
+        const go = async (kind: 'mount' | 'ride' | 'dismount', to: TilePosition): Promise<void> => {
+          player = player.moveTo(map.id, to, facing);
+          this.session.player = player;
+          await this.presenter.playRockClimb?.({ kind, to: to.toJSON(), facing });
+        };
+        await go('mount', first);
+        // RockClimb_WaitJumpOnRockClimbBlob: de lado, la pared puede ir en diagonal (primero se mira hacia la derecha).
+        const { dx } = DIRECTION_DELTA[facing];
+        const diagonal = dx === 0 ? 0 : [dx, -dx].find((dy) => climbable(TilePosition.of(first.x + dx, first.y + dy))) ?? 0;
+        const next = (p: TilePosition): TilePosition => (diagonal === 0 ? p.step(facing) : TilePosition.of(p.x + dx, p.y + diagonal));
+        for (let to = next(first); climbable(to); to = next(to)) {
+          this.audio.playSound('se_m_rock_throw');
+          await go('ride', to);
+        }
+        const landing = player.position.step(facing);
+        if (map.contains(landing)) await go('dismount', landing);
+        this.events.publish({ type: 'player.updated', player: player.toJSON() });
+        return;
+      }
+      case 'defog':
+        // FieldMove_Defog: la niebla se va y no vuelve hasta que se entre otra vez en el mapa.
+        this.audio.playSound('se_m_solar_beam');
+        this.session.weather = 'none';
+        this.session.queuedWeather = null;
+        await this.presenter.setWeather('none');
+        await this.presenter.delay(2000);
+        return;
       case 'cut_grass': {
         const changes = this.grassAround();
         for (const change of changes) this.session.tileOverrides.set(`${change.x},${change.y}`, change);
@@ -5165,7 +5352,7 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     const player = this.session.requirePlayer();
     const mon = player.data.party[partyIndex];
-    const info = config.fieldMoves[fieldMove];
+    const info = fieldMoveExists(config, fieldMove) ? config.fieldMoves[fieldMove] : undefined;
     if (!mon || !info || !mon.moves.some((m) => m.moveId === info.move)) return err(domainError('field_move.unknown', 'Ese POKéMON no conoce ese movimiento.'));
     if (info.unlockFlag && !player.hasFlag(info.unlockFlag)) return err(domainError('field_move.locked', 'Hace falta una MEDALLA para usarlo fuera de combate.'));
     const cantUse = err(domainError('field_move.cant_use', 'No se puede usar aquí.'));
@@ -5237,6 +5424,12 @@ export class ScriptRunner {
         this.session.currentSecretBaseId = spot.baseId;
         return runScript(secretBases.scripts.useSecretPower[String(entrance.type)]);
       }
+      case 'FIELD_MOVE_ROCK_CLIMB': {
+        const front = player.position.step(player.facing);
+        return map.contains(front) && map.tileAt(front).behavior === 'rock_climb' ? runScript(scripts.rockClimb) : cantUse;
+      }
+      case 'FIELD_MOVE_DEFOG':
+        return /^fog_(horizontal|diagonal)$/.test(this.session.weather) ? runScript(scripts.defog) : cantUse;
       case 'FIELD_MOVE_FLASH': {
         if (!map.data.requiresFlash || player.hasFlag(config.field.flashFlag)) return cantUse;
         this.session.player = player.setFlag(config.field.flashFlag);

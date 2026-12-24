@@ -30,7 +30,8 @@ export const SPECIAL_ACTIONS = [
   'tv.trainer_search_show', 'tv.reporters_on_air', 'tv.lotto_winner',
   // ---- bayas, polvo de bayas
   'berry.data', 'berry.name', 'berry.count', 'berry.choose', 'berry.plant', 'berry.pick', 'berry.remove', 'berry.water',
-  'berry.water_anim', 'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.choose_mulch', 'berry.apply_mulch', 'berry.has_weed',
+  'berry.water_anim', 'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
+  'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.choose_mulch', 'berry.apply_mulch', 'berry.has_weed',
   'berry.pull_weed', 'berry.has_pests',
   'berry_powder.has_enough', 'berry_powder.take', 'berry_powder.show', 'berry_powder.hide', 'berry_crush.rankings',
   // ---- quien sigue al jugador

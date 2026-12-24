@@ -7011,6 +7011,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_MAX_ELIXIR",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_MAGMA_HIDEOUT_2F_2R_MAX_ELIXIR",
       "movement": {
         "kind": "look",
@@ -7072,6 +7076,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_FULL_RESTORE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_MAGMA_HIDEOUT_2F_2R_FULL_RESTORE",
       "movement": {
         "kind": "look",

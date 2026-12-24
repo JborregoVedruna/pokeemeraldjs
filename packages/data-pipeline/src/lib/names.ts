@@ -7,3 +7,7 @@ export const baseForm = (constant: string): string => constant.replace(/^((?:SPE
 
 /** MAP_LITTLEROOT_TOWN -> clave para buscar en el índice de mapas. */
 export const isNoneConstant = (value: string): boolean => /_NONE$/.test(value.trim()) || value.trim() === '0';
+
+/** Los nombres antiguos de objetos (`ITEM_X_DEFEND = ITEM_X_DEFENSE` en items.h) y el que tienen ahora. */
+export const itemAliases = (itemsHeader: string): ReadonlyMap<string, string> =>
+  new Map([...itemsHeader.matchAll(/^\s*(ITEM_[A-Z0-9_]+)\s*=\s*(ITEM_[A-Z0-9_]+)/gm)].map((m) => [m[1] ?? '', m[2] ?? '']));

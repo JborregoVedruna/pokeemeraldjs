@@ -159,6 +159,21 @@ export const FEATURES = {
   'nameBox.suppressFlag': flag(),
   'nameBox.dynamicWidth': onOff(true),
   'nameBox.maxWidth': amount(8),
+  /** Treparrocas y Despejar fuera de combate. */
+  'fieldMoves.rockClimb': onOff(),
+  'fieldMoves.defog': onOff(),
+  /** Con ella, R en el mapa de la región vuela al sitio marcado sin hacer falta Vuelo. */
+  'fly.fromMapFlag': flag(),
+  /** Objetos al romper rocas, y con qué probabilidad (%) con las reglas de la 4.ª generación. */
+  'rockSmash.items': choice('none', ['none', 'gen4', 'gen6']),
+  'rockSmash.itemChance': amount(10),
+  /** Al conseguir un objeto, su dibujo y qué hace. */
+  'items.showDescription': choice('never', ['never', 'first', 'always']),
+  /** El Buscapelea funciona si el juego le da una flag, que está puesta mientras busca. */
+  'vsSeeker.chargingFlag': flag(),
+  /** El Zahorí de Rubí Omega y Zafiro Alfa: se lleva puesto (con su flag) y avisa de los objetos escondidos al andar. */
+  'dowsing.flag': flag(),
+  'dowsing.sounds': onOff(true),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

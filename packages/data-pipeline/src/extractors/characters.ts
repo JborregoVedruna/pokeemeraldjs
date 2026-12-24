@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { ObjectEventGraphicsReader, objectEventGfxIds, type RgbaFrame } from '../lib/objectEvents';
-import { crop, spriteRgba } from '../lib/gbaGraphics';
+import { crop, loadPalette, spriteRgba } from '../lib/gbaGraphics';
 import { encodeRgba } from '../lib/png';
 
 /** Avatares del jugador (PLAYER_AVATAR_GFX_* de event_objects.h) por modo. */
@@ -150,6 +150,12 @@ export const charactersExtractor: Extractor = {
     if (existsSync(blobFile)) {
       const blob = spriteRgba(blobFile);
       save('surf_blob', [0, 1, 2].map((i) => ({ width: 32, height: 32, rgba: crop(blob, i * 32, 0, 32, 32).rgba })), 0);
+    }
+    // El de Treparrocas, con los colores del jugador (su hoja va norte, sur y oeste).
+    const climbFile = join(source.root, 'graphics/field_effects/pics/rock_climb_blob.png');
+    if (existsSync(climbFile)) {
+      const blob = spriteRgba(climbFile, loadPalette(join(source.root, 'graphics/object_events/palettes/brendan.pal')));
+      save('rock_climb_blob', [1, 0, 2].map((i) => ({ width: 32, height: 32, rgba: crop(blob, i * 32, 0, 32, 32).rgba })), 0);
     }
     const player = {
       male: { ...PLAYER_GFX.male, running: `${PLAYER_GFX.male.normal}_running`, fishing: 'brendan_fishing', field_move: 'brendan_field_move' },

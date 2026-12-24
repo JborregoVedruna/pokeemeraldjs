@@ -4946,5 +4946,8 @@
   "use_pokeblock.sText_NatureSlash": "NATURE/",
   "use_pokeblock.sText_NothingChanged": "Nothing changed!",
   "use_pokeblock.sText_WasEnhanced": "was enhanced!",
-  "use_pokeblock.sText_WontEatAnymore": "It won't eat anymore…"
+  "use_pokeblock.sText_WontEatAnymore": "It won't eat anymore…",
+  "VSSeeker_Text_BatteryNotChargedNeedXSteps": "The battery isn't charged enough.\\pNo. of steps required to fully\ncharge the battery: {STR_VAR_1}{PAUSE_UNTIL_PRESS}",
+  "VSSeeker_Text_NoTrainersWithinRange": "There are no Trainers within range\nwho can battle…\\pThe VS Seeker was turned off.{PAUSE_UNTIL_PRESS}",
+  "VSSeeker_Text_TrainersNotReady": "The other Trainers don't appear\nto be ready for battle.\\pLet's wait till later.{PAUSE_UNTIL_PRESS}"
 }

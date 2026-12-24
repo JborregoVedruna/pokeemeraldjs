@@ -1,13 +1,20 @@
+import { feature } from '../config/Features';
 import type { GameConfig } from '../config/GameConfig';
 import type { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
 import { isDiveable, isSurfable, isUnableToEmerge, wildEncounterMethod } from './TileBehavior';
 import type { WorldMap } from './WorldMap';
 
+/** ¿Existe ese movimiento de campo en este juego? (Los hay que dependen de una función opcional.) */
+export const fieldMoveExists = (config: GameConfig, fieldMove: string): boolean => {
+  const info = config.fieldMoves[fieldMove];
+  return !!info && (!info.feature || feature(config, info.feature) === true);
+};
+
 /** ¿Puede usar el jugador este movimiento de campo (FIELD_MOVE_*)? Medalla y un Pokémon que lo conozca. */
 export const canUseFieldMove = (player: PlayerState, config: GameConfig, fieldMove: string): boolean => {
   const info = config.fieldMoves[fieldMove];
-  if (!info) return false;
+  if (!info || !fieldMoveExists(config, fieldMove)) return false;
   if (info.unlockFlag && !player.hasFlag(info.unlockFlag)) return false;
   return player.data.party.some((m) => m.moves.some((mv) => mv.moveId === info.move));
 };
@@ -28,6 +35,8 @@ export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameC
   if (frontTile?.behavior === 'waterfall' && mode === 'surf') {
     return canUseFieldMove(player, config, 'FIELD_MOVE_WATERFALL') && player.facing === 'up' ? scripts.waterfall ?? null : scripts.waterfallBlocked ?? null;
   }
+  // La pared de roca: pregunta aunque nadie sepa treparla (el script lo dice).
+  if (frontTile?.behavior === 'rock_climb' && mode === 'walk' && fieldMoveExists(config, 'FIELD_MOVE_ROCK_CLIMB')) return scripts.rockClimb ?? null;
   const here = map.contains(player.position) ? map.tileAt(player.position) : null;
   if (!here || !canUseFieldMove(player, config, 'FIELD_MOVE_DIVE')) return null;
   // Sin conexión de buceo vale el destino fijo de setdivewarp (SetDiveWarp).
@@ -38,7 +47,7 @@ export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameC
 
 /** Movimientos de campo (FIELD_MOVE_*) que conoce un Pokémon, en el orden del juego (menú del equipo). */
 export const fieldMovesOf = (mon: Pick<PokemonData, 'moves'>, config: GameConfig): string[] =>
-  Object.entries(config.fieldMoves).filter(([, info]) => mon.moves.some((m) => m.moveId === info.move)).map(([key]) => key);
+  Object.entries(config.fieldMoves).filter(([key, info]) => fieldMoveExists(config, key) && mon.moves.some((m) => m.moveId === info.move)).map(([key]) => key);
 
 /** Método de encuentro en la casilla actual (Dulce Aroma): agua haciendo Surf, hierba o cueva en tierra. */
 export const encounterMethodHere = (player: PlayerState, map: WorldMap): 'land' | 'water' | null => {

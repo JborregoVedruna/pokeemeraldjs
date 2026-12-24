@@ -16559,6 +16559,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_PP_UP",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_104_PP_UP",
       "movement": {
         "kind": "look",
@@ -16663,6 +16667,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_POKE_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_104_POKE_BALL",
       "movement": {
         "kind": "look",
@@ -16709,6 +16717,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_X_ACCURACY",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_104_X_ACCURACY",
       "movement": {
         "kind": "look",
@@ -16759,6 +16771,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_POTION",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_104_POTION",
       "movement": {
         "kind": "look",

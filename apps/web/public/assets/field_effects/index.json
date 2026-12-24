@@ -198,6 +198,16 @@
       4
     ]
   },
+  "rock_climb_dust": {
+    "sheet": "field_effects/rock_climb_dust.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "durations": [
+      12,
+      12,
+      12
+    ]
+  },
   "deoxys_rock_fragments": {
     "sheet": "field_effects/deoxys_rock_fragments.png",
     "frameWidth": 8,

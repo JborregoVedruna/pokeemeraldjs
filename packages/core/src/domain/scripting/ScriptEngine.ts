@@ -1,3 +1,4 @@
+import { fieldMoveExists } from '../world/FieldInteraction';
 import { feature } from '../config/Features';
 import type { DemoBattleConfig } from '../config/GameConfig';
 import { isPokeNewsActive } from '../tv/TvNews';
@@ -141,6 +142,8 @@ export type ScriptEffect =
   | { readonly kind: 'field_effect'; readonly effect: FieldEffect; readonly partySlot: number; /** Sin la pose del jugador (lo hace el Pokémon que lo sigue). */ readonly noPose?: true }
   /** Encuentro salvaje especial (romper una roca con Golpe Roca…); VAR_RESULT = 1 si hay combate. */
   | { readonly kind: 'wild_encounter'; readonly method: 'rock_smash' }
+  /** showitemdescription y hideitemdescription: el objeto (null: se quita). */
+  | { readonly kind: 'item_description'; readonly item: string | null }
   /** Specials de los árboles de bayas: los resuelve la aplicación con el estado del árbol. */
   | { readonly kind: 'berry_tree'; readonly action: BerryTreeAction; readonly resultVar?: string }
   /** PC de almacenamiento de Pokémon (ShowPokemonStorageSystemPC). */
@@ -352,6 +355,7 @@ export interface ScriptStep {
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
+  'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
@@ -381,7 +385,7 @@ const SPECIALVAR_QUERIES: ReadonlySet<SpecialAction> = new Set<SpecialAction>([
 /** Valor propio de una tabla por nombre (sin mirar el prototipo: un special llamado "toString" no cuenta). */
 const ownValue = <T>(table: Readonly<Record<string, T>>, key: string): T | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
 
-export type FieldEffect = 'cut_tree' | 'cut_grass' | 'rock_smash' | 'strength' | 'surf' | 'waterfall' | 'dive';
+export type FieldEffect = 'cut_tree' | 'cut_grass' | 'rock_smash' | 'strength' | 'surf' | 'waterfall' | 'dive' | 'rock_climb' | 'defog';
 
 const FIELD_EFFECTS: Readonly<Record<string, FieldEffect>> = {
   FLDEFF_USE_CUT_ON_TREE: 'cut_tree',
@@ -391,6 +395,8 @@ const FIELD_EFFECTS: Readonly<Record<string, FieldEffect>> = {
   FLDEFF_USE_SURF: 'surf',
   FLDEFF_USE_WATERFALL: 'waterfall',
   FLDEFF_USE_DIVE: 'dive',
+  FLDEFF_USE_ROCK_CLIMB: 'rock_climb',
+  FLDEFF_DEFOG: 'defog',
 };
 
 export type BerryTreeAction = 'data' | 'name' | 'count' | 'choose' | 'plant' | 'pick' | 'remove' | 'water' | 'water_anim'
@@ -841,7 +847,7 @@ export class ScriptEngine {
         case 'checkfieldmove':
         case 'checkpartymove': {
           // checkfieldmove FIELD_MOVE_X[, comprobar medalla] / checkpartymove MOVE_X: primer Pokémon que lo conoce.
-          const info = cmd.op === 'checkfieldmove' && typeof a0 === 'string' ? this.config.fieldMoves[a0] : undefined;
+          const info = cmd.op === 'checkfieldmove' && typeof a0 === 'string' && fieldMoveExists(this.config, a0) ? this.config.fieldMoves[a0] : undefined;
           const moveId = cmd.op === 'checkpartymove' ? String(a0 ?? '').replace(/^MOVE_/, '').toLowerCase() : info?.move;
           const locked = cmd.op === 'checkfieldmove' && value(a1) !== 0 && !!info?.unlockFlag && !player.hasFlag(info.unlockFlag);
           const slot = !moveId || locked ? -1 : player.data.party.findIndex((m) => m.moves.some((mv) => mv.moveId === moveId));
@@ -1758,7 +1764,7 @@ export class ScriptEngine {
         case 'removeitem':
           return finish({ kind: 'remove_item', item: String(itemArg(a0)), quantity: Math.max(1, value(a1) || 1) });
         case 'finditem':
-          return finish({ kind: 'find_item', item: String(a0), quantity: Math.max(1, value(a1) || 1) });
+          return finish({ kind: 'find_item', item: String(itemArg(a0)), quantity: Math.max(1, value(a1) || 1) });
         // ---- textos
         case 'bufferstring': {
           const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
@@ -1928,6 +1934,15 @@ export class ScriptEngine {
         case 'register_matchcall':
           if (typeof a0 === 'string') player = player.setFlag(matchCallFlag(a0));
           continue;
+        case 'showberrydescription':
+        case 'showitemdescription': {
+          if (feature(this.config, 'items.showDescription') === 'never') continue;
+          const shown = named('ITEM_', 'VAR_0x8006');
+          return finish({ kind: 'item_description', item: String(shown) });
+        }
+        case 'hideitemdescription':
+          if (feature(this.config, 'items.showDescription') === 'never') continue;
+          return finish({ kind: 'item_description', item: null });
         case 'setspeaker':
           return finish({ kind: 'speaker', name: speakerName(a0) });
         case 'callnative':
@@ -2062,11 +2077,6 @@ export class ScriptEngine {
         case 'showmonpic':
         case 'hidemonpic':
         case 'hideplayer':
-        // La descripción de la baya recogida se ve en la MOCHILA.
-        case 'showberrydescription':
-        case 'hideitemdescription':
-        // OW_SHOW_ITEM_DESCRIPTIONS está a OFF en expansion: ScriptShowItemDescription no hace nada.
-        case 'showitemdescription':
         // ScrCmd_erasebox: "Nopped in Emerald"; textcolor solo cambia el color en Rojo Fuego/Verde Hoja.
         case 'erasebox':
         case 'textcolor':

@@ -85,6 +85,7 @@ export const fieldEmotesExtractor: Extractor = {
       ['ground_impact_dust', 'general_0', 16, 8, [8, 8, 8]],
       ['bubbles', 'general_0', 16, 32, [4, 4, 4, 6, 6, 4, 4, 4]],
       ['shiny_sparkle', 'general_0', 16, 32, [4, 4, 4, 6, 6, 4, 4, 4]],
+      ['rock_climb_dust', 'big_dust', 32, 32, [12, 12, 12]],
     ] as const) {
       if (!existsSync(pic(name)) || !existsSync(fieldPal(palette))) continue;
       const img = spriteRgba(pic(name), loadPalette(fieldPal(palette)));
@@ -101,6 +102,22 @@ export const fieldEmotesExtractor: Extractor = {
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
       effects['deoxys_rock_fragments'] = { sheet: 'field_effects/deoxys_rock_fragments.png', frameWidth: 8, frameHeight: 8, durations: [1, 1, 1, 1] };
+    }
+    // El Zahorí de Rubí Omega y Zafiro Alfa: una fila por ritmo (none, slow, normal, fast, faster), con el color que pone cada
+    // uno en su paleta (ChangeDowsingColor).
+    for (const [gender, name] of [['male', 'oras_dowsing_brendan'], ['female', 'oras_dowsing_may']] as const) {
+      if (!existsSync(pic(name)) || !existsSync(fieldPal('oras_dowsing'))) continue;
+      const base = loadPalette(fieldPal('oras_dowsing'));
+      const slot = ctx.source.number('I_ORAS_DOWSING_COLOR_PAL');
+      const colors = [[131, 131, 131], [56, 120, 255], [24, 216, 24], [255, 255, 40], [255, 0, 0]] as const;
+      const rows = colors.map((c) => spriteRgba(pic(name), base.map((p, i) => (i === slot ? c : p))));
+      const [first] = rows;
+      if (!first) continue;
+      const rgba = new Uint8Array(first.rgba.length * rows.length);
+      rows.forEach((row, i) => rgba.set(row.rgba, i * first.rgba.length));
+      const out = join(ctx.assetsDir, 'field_effects', `dowsing_${gender}.png`);
+      writeBinary(out, encodeRgba(first.width, first.height * rows.length, rgba));
+      outputs.push(out);
     }
     // Vuelo: el pájaro, con los colores del jugador (LoadPlayerObjectEventPalette).
     for (const [gender, palette] of [['male', 'brendan'], ['female', 'may']] as const) {

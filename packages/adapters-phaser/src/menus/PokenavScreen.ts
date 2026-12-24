@@ -11,9 +11,10 @@ const DATA_KEY = 'pokenav:data';
 
 /**
  * El POKéNAV (pokenav.c): el menú y sus pantallas, cada una con la cabecera arriba, que se quita al entrar en ellas.
+ * Devuelve true si se ha volado a algún sitio desde el mapa (el menú se cierra).
  * `tutorial`: lo abre el guion del Sr. Peñas, y no deja salir hasta que se le llama.
  */
-export const runPokenav = async (ctx: MenuContext, options: { readonly tutorial?: boolean } = {}): Promise<void> => {
+export const runPokenav = async (ctx: MenuContext, options: { readonly tutorial?: boolean } = {}): Promise<boolean> => {
   const { scene } = ctx;
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/pokenav_screens.json'));
@@ -28,14 +29,19 @@ export const runPokenav = async (ctx: MenuContext, options: { readonly tutorial?
     for (;;) {
       const view = await ctx.app.pokenav.view();
       const player = ctx.app.queries.player();
-      if (!view || !player) return;
+      if (!view || !player) return false;
       const state = { matchCall: view.matchCall, ribbons: view.ribbons, anyRibbon: view.ribbonMons.length > 0, rematchNearby: view.rematchNearby, mapZoomed: !!player.regionMapZoomed, tutorial };
       const feature = await runMenu(shell, state, start, first);
       first = false;
-      if (feature.to === 'exit') return;
+      if (feature.to === 'exit') return false;
       if (feature.to === 'map') {
-        const zoomed = await runRegionMap(shell, state.mapZoomed);
+        const { zoomed, fly } = await runRegionMap(shell, state.mapZoomed);
         await ctx.app.commands.dispatch({ type: 'pokenav.set_zoom', zoomed });
+        if (fly) {
+          shell.destroy();
+          await ctx.inWorld(() => ctx.app.commands.dispatch({ type: 'map.fly', section: fly }));
+          return true;
+        }
         start = { menu: 'main', cursor: 0 };
         continue;
       }

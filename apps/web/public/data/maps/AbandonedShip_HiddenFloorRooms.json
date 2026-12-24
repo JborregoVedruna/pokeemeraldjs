@@ -3392,6 +3392,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_LUXURY_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ABANDONED_SHIP_HIDDEN_FLOOR_ROOM_6_LUXURY_BALL",
       "movement": {
         "kind": "look",
@@ -3413,6 +3417,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_SCANNER",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ABANDONED_SHIP_HIDDEN_FLOOR_ROOM_2_SCANNER",
       "movement": {
         "kind": "look",
@@ -3434,6 +3442,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_TM_RAIN_DANCE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ABANDONED_SHIP_HIDDEN_FLOOR_ROOM_1_TM_RAIN_DANCE",
       "movement": {
         "kind": "look",
@@ -3459,6 +3471,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_WATER_STONE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ABANDONED_SHIP_HIDDEN_FLOOR_ROOM_3_WATER_STONE",
       "movement": {
         "kind": "look",

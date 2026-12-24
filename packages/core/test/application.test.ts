@@ -64,6 +64,7 @@ const noopRenderer: IRendererPort = {
   },
   showRegionMap: async () => {
     shown.push('region_map');
+    return -1;
   },
   openPokenav: async () => {
     shown.push('pokenav');

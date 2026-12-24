@@ -11155,9 +11155,9 @@
     "name": "Vs. Seeker",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "vs_seeker"
     },
     "description": "A rechargeable unit that flags battle- ready Trainers.",
     "icon": "items/vs_seeker.png",

@@ -29,7 +29,7 @@ export class UpdateWorldUseCase {
     const delay = () => IDLE_DELAYS_MS[this.random.nextInt(IDLE_DELAYS_MS.length)] ?? 1000;
 
     for (const [localId, obj] of this.session.objects) {
-      const movement = obj.event.movement;
+      const movement = obj.seeking ? ({ kind: 'rotate', clockwise: true } as const) : obj.event.movement;
       if (!movement || !obj.visible) continue;
       if (obj.nextIdleAt === undefined) {
         obj.nextIdleAt = now + delay();

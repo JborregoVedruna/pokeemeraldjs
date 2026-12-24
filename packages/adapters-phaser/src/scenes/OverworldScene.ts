@@ -1,3 +1,5 @@
+import type { DowsingState } from '@pokejs/core';
+import { DowsingFx } from '../overworld/DowsingFx';
 import { featureOn, type GameApplication, type MessageOptions } from '@pokejs/core';
 import { setTextRules } from '../menus/settings';
 import { animateFront } from '../battle/MonAnimation';
@@ -56,7 +58,7 @@ import { DialogBox } from '../overworld/DialogBox';
 import { runMatchCall } from '../overworld/MatchCallBox';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
-import { fontToFit, measureText } from '../gba/GbaFonts';
+import { fontToFit, measureText, wrapText } from '../gba/GbaFonts';
 import { WeatherLayer } from '../overworld/WeatherLayer';
 import { CableCarBackground, type CableCarTilemaps } from '../overworld/CableCarBackground';
 import { CableCarSprites, CABLE_CAR_FRAMES } from '../overworld/CableCarSprites';
@@ -1005,8 +1007,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   }
 
   /** Mapa de Hoenn (mapas de pared, field_region_map.c). */
-  async showRegionMap(view: RegionMapView): Promise<void> {
-    await this.runRegionMap(view, null);
+  async showRegionMap(view: RegionMapView, fly?: FlyMapRequest['destinations']): Promise<number> {
+    return this.runRegionMap(view, null, fly);
   }
 
   /** Mapa de Vuelo (CB2_OpenFlyMap de region_map.c): índice del destino elegido o -1. */
@@ -1021,7 +1023,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * - en el de Vuelo, los destinos (verde si se ha estado, gris si no; el del cursor parpadea) y "¿Adónde volar?"
    *   (1,18 de 14×2); A sobre un destino visitado lo elige y B cancela.
    */
-  private async runRegionMap(view: RegionMapView, fly: FlyMapRequest['destinations'] | null): Promise<number> {
+  private async runRegionMap(view: RegionMapView, fly: FlyMapRequest['destinations'] | null, rider?: FlyMapRequest['destinations']): Promise<number> {
     const { data, position, gender } = view;
     const mapKey = 'ui:region_map';
     const iconKey = `ui:region_map_${gender}`;
@@ -1077,21 +1079,34 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     });
     objects.push({ destroy: () => blinker.remove(false) });
     objects.push(new GbaWindow(this, { left: 17, top: 17, width: 12, height: 2 }, { depth: depth + 4 }));
+    let regionTitle: GbaText | null = null;
     if (fly) {
       objects.push(new GbaWindow(this, { left: 1, top: 18, width: 14, height: 2 }, { depth: depth + 4 }));
       objects.push(new GbaText(this, 8, 18 * 8 + 1, tr('gText_FlyToWhere'), { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5));
     } else {
       // El nombre de la región lo dan los datos del mapa (title).
-      const title = new GbaText(this, 0, 8 + 1, view.data.title ? tr(view.data.title) : '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
+      const title = regionTitle = new GbaText(this, 0, 8 + 1, view.data.title ? tr(view.data.title) : '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
       title.setX(22 * 8 + Math.floor((0x38 - title.width) / 2));
       objects.push(new GbaWindow(this, { left: 22, top: 1, width: 7, height: 2 }, { depth: depth + 4 }), title);
     }
     let nameText: GbaText | null = null;
     objects.push({ destroy: () => nameText?.destroy() });
+    /** Con OW_FLAG_POKE_RIDER, el título dice que R vuela a la ciudad del cursor (PrintTitleWindowText). */
+    const flight = (): number => (rider ?? []).findIndex((d) => d.visited && d.section === sectionAt(cx, cy)?.id);
+    let riding: GbaText | null = null;
+    objects.push({ destroy: () => riding?.destroy() });
     const place = (): void => {
       cursor.setPosition((data.origin.x + cx) * cell + 4, (data.origin.y + cy) * cell + 4);
       nameText?.destroy();
       nameText = new GbaText(this, 17 * 8, 17 * 8 + 1, sectionAt(cx, cy)?.name ?? '', { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
+      riding?.destroy();
+      riding = null;
+      const canFly = flight() >= 0;
+      regionTitle?.setVisible(!canFly);
+      if (canFly) {
+        riding = new GbaText(this, 0, 8 + 1, tr('field_region_map.FlyPromptText'), { colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 5);
+        riding.setX(22 * 8 + Math.floor((0x38 - riding.width) / 2));
+      }
     };
     place();
     const result = await new Promise<number>((resolve) => {
@@ -1101,6 +1116,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         else if (button === 'down' && cy < 14) cy++;
         else if (button === 'left' && cx > 0) cx--;
         else if (button === 'right' && cx < 27) cx++;
+        else if (button === 'r' && flight() >= 0) return resolve(flight()), true;
         else if (button === 'b' || (button === 'a' && !fly)) resolve(-1);
         else if (button === 'a' && fly) {
           const here = sectionAt(cx, cy)?.id;
@@ -2799,6 +2815,60 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     // IsMapTypeOutdoors: Ruta, pueblo, ciudad, submarino y las rutas marítimas.
     await showMonBand(this, { mon: key, outdoors: isOutdoorMapType(this.shownMap?.data.mapType), cry: () => void this.audio()?.playCry(species?.id ?? mon.speciesId) });
     restore?.();
+  }
+
+  /** Treparrocas: a lomos del Pokémon, tramo a tramo, levantando polvo (RockClimb_Ride). */
+  async playRockClimb(step: { readonly kind: 'mount' | 'ride' | 'dismount'; readonly to: TilePositionData; readonly facing: Direction }): Promise<void> {
+    if (!this.player) return;
+    if (step.kind === 'mount') {
+      await this.loadOnce(() => {
+        if (!this.textures.exists(charTexture('rock_climb_blob'))) this.load.spritesheet(charTexture('rock_climb_blob'), 'characters/rock_climb_blob.png', { frameWidth: 32, frameHeight: 32 });
+      }).catch(() => undefined);
+      this.setSurfing(true);
+      if (this.surfBlob && this.textures.exists(charTexture('rock_climb_blob'))) this.surfBlob.setTexture(charTexture('rock_climb_blob'), characterFrame(step.facing));
+      return this.jumpTo(step.to, step.facing);
+    }
+    const from = this.tileOf(this.player);
+    if (step.kind === 'ride') {
+      void this.playFieldEffect('rock_climb_dust', from, 0);
+      return this.walkActor(this.player, step.to, step.facing, RUN_STEP_MS);
+    }
+    void this.playFieldEffect('rock_climb_dust', from, 0);
+    this.setSurfing(false);
+    await this.jumpTo(step.to, step.facing);
+  }
+
+  /** La pose de usar un movimiento de campo, sin Pokémon (FLDEFF_USE_VS_SEEKER). */
+  async playPlayerPose(): Promise<void> {
+    const host = this.playerFx();
+    if (host) (await fieldMovePose(host))();
+  }
+
+  private dowsingFx: DowsingFx | null = null;
+  /** El Zahorí que se lleva puesto, sobre el jugador. */
+  async showDowsing(view: { readonly state: DowsingState; readonly sounds: boolean } | null): Promise<void> {
+    this.dowsingFx ??= new DowsingFx(this, (q) => this.loadOnce(q), () => this.player, () => this.gender, () => void this.audio()?.playSound('se_itemfinder'));
+    await this.dowsingFx.show(view);
+  }
+
+  private itemCard: { destroy(): void }[] = [];
+  /** ScriptShowItemDescription: el objeto y lo que hace en una ventana arriba; si ya se conocía, solo su dibujo en el cuadro. */
+  async showItemDescription(view: { readonly icon: string; readonly description: string | null } | null): Promise<void> {
+    for (const o of this.itemCard.splice(0)) o.destroy();
+    if (!view) return;
+    const key = `items:${view.icon}`;
+    if (!this.textures.exists(key)) await this.loadOnce(() => this.load.image(key, view.icon)).catch(() => undefined);
+    const depth = DEPTH.ui + 5;
+    const icon = (x: number, y: number): void => {
+      if (this.textures.exists(key)) this.itemCard.push(this.add.image(x, y, key).setScrollFactor(0).setDepth(depth + 1));
+    };
+    if (view.description === null) return icon(209, 136);
+    const lines = wrapText('small', view.description.replace(/\n/g, ' '), 196);
+    this.itemCard.push(
+      new GbaWindow(this, { left: 1, top: 1, width: 28, height: 3 }, { depth }),
+      new GbaText(this, 36, 8 + (lines.includes('\n') ? 0 : 4), lines, { font: 'small', colors: TEXT_COLORS.dark }).setScrollFactor(0).setDepth(depth + 1),
+    );
+    icon(22, 20);
   }
 
   /** Cómo se va o llega el jugador (caer, Vuelo, Teletransporte, la Cuerda Huida, la arena de Lavaridge). */

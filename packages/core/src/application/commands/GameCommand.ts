@@ -43,6 +43,8 @@ export type GameCommand =
   /** START en la mochila: ordena el bolsillo. */
   | { readonly type: 'item.sort'; readonly pocket: Pocket; readonly by: BagSort }
   | { readonly type: 'item.use_registered' }
+  /** Volar a una zona marcada en el mapa. */
+  | { readonly type: 'map.fly'; readonly section: string }
   | { readonly type: 'item.use'; readonly itemId: ItemId; readonly targetUid: PokemonUid | null; readonly forgetMoveIndex?: number | null; readonly moveIndex?: number | null; readonly secondUid?: PokemonUid | null; readonly choice?: number | null }
   /** Enseña el movimiento que deja pendiente un cambio de forma (FormChangeTeachMove). */
   | { readonly type: 'party.form_move'; readonly forgetMoveIndex?: number | null }

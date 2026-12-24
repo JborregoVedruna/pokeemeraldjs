@@ -1211,6 +1211,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_TM_DRAGON_CLAW",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_METEOR_FALLS_B1F_2R_TM_DRAGON_CLAW",
       "movement": {
         "kind": "look",

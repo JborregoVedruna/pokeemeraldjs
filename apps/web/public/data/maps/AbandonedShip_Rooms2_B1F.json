@@ -791,6 +791,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_DIVE_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ABANDONED_SHIP_ROOMS_2_B1F_DIVE_BALL",
       "movement": {
         "kind": "look",

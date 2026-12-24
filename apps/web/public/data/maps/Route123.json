@@ -14512,6 +14512,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_CALCIUM",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_123_CALCIUM",
       "movement": {
         "kind": "look",
@@ -14669,6 +14673,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ULTRA_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_123_ULTRA_BALL",
       "movement": {
         "kind": "look",
@@ -14694,6 +14702,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ELIXIR",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_123_ELIXIR",
       "movement": {
         "kind": "look",
@@ -14821,6 +14833,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_PP_UP",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_123_PP_UP",
       "movement": {
         "kind": "look",
@@ -14884,6 +14900,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_REVIVAL_HERB",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_123_REVIVAL_HERB",
       "movement": {
         "kind": "look",

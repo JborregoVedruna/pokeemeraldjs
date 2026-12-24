@@ -25,6 +25,8 @@ export interface MapObjectState {
   /** Cuándo (ms del reloj) le toca la siguiente acción autónoma; undefined = aún no programada. */
   nextIdleAt?: number;
   visible: boolean;
+  /** El Buscapelea lo ha encontrado: da vueltas hasta que se le hable. */
+  seeking?: boolean;
   /** setobjectxyperm con el objeto en pantalla: dónde aparecerá la próxima vez (addobject). */
   spawn?: { x: number; y: number };
 }

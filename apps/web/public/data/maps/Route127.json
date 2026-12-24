@@ -32191,6 +32191,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ZINC",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_127_ZINC",
       "movement": {
         "kind": "look",
@@ -32212,6 +32216,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_CARBOS",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_127_CARBOS",
       "movement": {
         "kind": "look",
@@ -32344,6 +32352,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_RARE_CANDY",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_127_RARE_CANDY",
       "movement": {
         "kind": "look",

@@ -294,6 +294,8 @@ export const itemsExtractor: Extractor = {
       const known = machine
         ? { effect: { kind: 'teach_move' as const, moveId: constToId(machine, 'MOVE_') }, usage: 'field' as const }
         : (/_BERRY$/.test(key) ? EFFECTS[key] ?? medicineEffect(body, tables, (v) => source.number(v, localDefines)) : medicineEffect(body, tables, (v) => source.number(v, localDefines)) ?? EFFECTS[key] ?? ball) ?? fieldEffect ?? { effect: { kind: 'none' as const }, usage: 'none' as const };
+      // FieldUseFunc_VsSeeker está tras I_VS_SEEKER_CHARGING: se puede intentar siempre y el motor dice si va.
+      if (key === 'ITEM_VS_SEEKER') Object.assign(known, { effect: { kind: 'vs_seeker' as const }, usage: 'field' as const });
       const f = parseFields(body);
       const number = machine ? (key.startsWith('ITEM_HM') ? hms : tms).indexOf(key) + 1 : /_BERRY$/.test(key) ? (itemNumbers.get(key) ?? 0) - berryBase + 1 : 0;
       const sortType = sortTypes.indexOf(f.get('sortType') ?? '');

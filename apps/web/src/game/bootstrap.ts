@@ -183,7 +183,11 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     setMetatiles: (c) => renderer?.setMetatiles(c) ?? Promise.resolve(),
     setFlashLevel: (l, a) => renderer?.setFlashLevel(l, a) ?? Promise.resolve(),
     setWeather: (w) => renderer?.setWeather(w) ?? Promise.resolve(),
-    showRegionMap: (v) => renderer?.showRegionMap(v) ?? Promise.resolve(),
+    showRegionMap: (v, fly) => renderer?.showRegionMap(v, fly) ?? Promise.resolve(-1),
+    playRockClimb: (step) => renderer?.playRockClimb?.(step) ?? Promise.resolve(),
+    playPlayerPose: () => renderer?.playPlayerPose?.() ?? Promise.resolve(),
+    showDowsing: (v) => renderer?.showDowsing?.(v) ?? Promise.resolve(),
+    showItemDescription: (v) => renderer?.showItemDescription?.(v) ?? Promise.resolve(),
     updateBerryTree: (t, tree) => renderer?.updateBerryTree(t, tree) ?? Promise.resolve(),
     openPokenav: () => renderer?.openPokenav() ?? Promise.resolve(),
   };

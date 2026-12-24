@@ -20439,6 +20439,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_NUGGET",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_120_NUGGET",
       "movement": {
         "kind": "look",
@@ -20533,6 +20537,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_FULL_HEAL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_120_FULL_HEAL",
       "movement": {
         "kind": "look",
@@ -20644,6 +20652,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_NEST_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_120_NEST_BALL",
       "movement": {
         "kind": "look",
@@ -20669,6 +20681,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_HYPER_POTION",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_120_HYPER_POTION",
       "movement": {
         "kind": "look",
@@ -20949,6 +20965,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_REVIVE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_120_REVIVE",
       "movement": {
         "kind": "look",

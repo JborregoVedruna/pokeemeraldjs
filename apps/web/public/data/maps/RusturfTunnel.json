@@ -4477,6 +4477,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_POKE_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_RUSTURF_TUNNEL_POKE_BALL",
       "movement": {
         "kind": "look",
@@ -4498,6 +4502,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_MAX_ETHER",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_RUSTURF_TUNNEL_MAX_ETHER",
       "movement": {
         "kind": "look",

@@ -1250,6 +1250,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ESCAPE_ROPE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ABANDONED_SHIP_ROOMS_B1F_ESCAPE_ROPE",
       "movement": {
         "kind": "look",

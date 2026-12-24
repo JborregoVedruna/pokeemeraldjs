@@ -73,6 +73,8 @@ export interface FieldScripts {
   readonly surf?: string;
   readonly waterfall?: string;
   readonly waterfallBlocked?: string;
+  readonly rockClimb?: string;
+  readonly defog?: string;
   readonly dive?: string;
   /** EventScript_SprayWoreOff: al acabarse el Repelente (aviso y, si quedan, usar otro). */
   readonly repelWoreOff?: string;
@@ -415,7 +417,7 @@ export interface GameConfig {
    */
   readonly moveLearning?: { readonly askStopConfirmation: boolean };
   /** Movimientos de campo: movimiento que hay que conocer y flag que lo desbloquea (null = siempre). */
-  readonly fieldMoves: Readonly<Record<string, { readonly move: string; readonly unlockFlag: string | null }>>;
+  readonly fieldMoves: Readonly<Record<string, { readonly move: string; readonly unlockFlag: string | null; /** Solo con esta función opcional encendida. */ readonly feature?: import('./Features').FeatureId }>>;
   /**
    * Casillas con script que el motor no trae de serie (el PC de la base secreta…): comportamiento -> script y hacia
    * dónde hay que mirar (GetInteractedMetatileScript).
@@ -948,6 +950,8 @@ export interface GameConfig {
   /** Cartas y BUZÓN (sin esto, no hay cartas). */
   readonly mail?: MailConfig;
   /** Revanchas de entrenadores (gRematchTable) y las llamadas del MATCH CALL (sin tabla, no hay revanchas). */
+  /** Los objetos de las rocas (`rockSmash.items`). */
+  readonly rockSmash?: import('../world/RockSmash').RockSmashConfig;
   readonly rematch?: RematchConfig & {
     /** Flag del MATCH CALL (FLAG_HAS_MATCH_CALL): sin ella no se registra ni llama nadie. */
     readonly matchCallFlag: string;

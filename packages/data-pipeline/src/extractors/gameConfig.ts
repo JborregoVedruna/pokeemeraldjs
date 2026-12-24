@@ -1,3 +1,4 @@
+import type { FeatureId, RockSmashConfig } from '@pokejs/core';
 import { battleInfoConfig } from './battleInfo';
 import { extractFeatures } from './features';
 import { dexNavConfig } from './dexnav';
@@ -30,6 +31,24 @@ import { exportGameCornerAssets, gameCornerRules } from '../lib/gameCorner';
  * de los scripts que solo necesitan una tabla. Lo que se puede leer del código
  * fuente se lee; el resto se documenta aquí con su origen.
  */
+/** Los objetos de las rocas (rock_smash_items.h y GetRockSmashRandomItem de fldeff_rocksmash.c). */
+const rockSmashConfig = (source: ExtractContext['source']): RockSmashConfig => {
+  const text = source.read('src/data/rock_smash_items.h').replace(/\/\/[^\n]*/g, '');
+  const list = (name: string): string[] => [...(new RegExp(`${name}\\[\\]\\s*=\\s*\\{([^}]*)\\}`).exec(text)?.[1] ?? '').matchAll(/ITEM_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase());
+  const tables = (block: string): RockSmashConfig['gen4'] => {
+    const of = (id: string): string[] => list(new RegExp(`ROCK_SMASH_ITEM_TABLE_${id}\\]\\s*=\\s*ROCK_SMASH_TABLE_STRUCT\\((\\w+)\\)`).exec(block)?.[1] ?? '');
+    return { default: of('DEFAULT'), cliff: of('CLIFF'), ruins: of('RUINS'), fossil: of('FOSSIL') };
+  };
+  const [gen6 = '', gen4 = ''] = text.split(/#elif OW_ROCK_SMASH_ITEMS >= GEN_4/);
+  const config = {
+    gen4: tables(gen4), gen6: tables(gen6),
+    weights: [...(/sGen4ItemTableWeights\[\]\s*=\s*\{([^}]*)\}/.exec(text)?.[1] ?? '').matchAll(/\d+/g)].map((m) => Number(m[0])),
+    cliffMaps: ['SeafloorCavern_Room1', 'SeafloorCavern_Room2', 'SeafloorCavern_Room5'],
+  };
+  if (config.gen4.default.length !== config.weights.length || config.gen6.default.length === 0) throw new Error('rock_smash_items.h: no se han podido leer los objetos de las rocas');
+  return config;
+};
+
 export const gameConfigExtractor: Extractor = {
   name: 'gameConfig',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -87,16 +106,19 @@ export const gameConfigExtractor: Extractor = {
 
     // Movimientos de campo (gFieldMoveInfo de field_move.c): movimiento y medalla que lo desbloquea.
     const fieldMoveC = source.readPreprocessed('src/field_move.c');
-    const fieldMoves: Record<string, { move: string; unlockFlag: string | null }> = {};
+    const fieldMoves: Record<string, { move: string; unlockFlag: string | null; feature?: FeatureId }> = {};
+    // Los que el original deja sin poder usar si no se encienden (OW_*_FIELD_MOVE).
+    const optionalMoves: Readonly<Record<string, FeatureId>> = { FIELD_MOVE_ROCK_CLIMB: 'fieldMoves.rockClimb', FIELD_MOVE_DEFOG: 'fieldMoves.defog' };
     for (const m of fieldMoveC.matchAll(/\[(FIELD_MOVE_\w+)\]\s*=\s*\{([\s\S]*?)\n\s*\},/g)) {
       const body = m[2] ?? '';
       const unlock = /\.unlockType\s*=\s*(\w+)/.exec(body)?.[1];
       const move = /\.moveID\s*=\s*(MOVE_\w+)/.exec(body)?.[1];
-      if (!move || unlock === 'CANT_UNLOCK') continue;
+      const optional = optionalMoves[m[1] ?? ''];
+      if (!move || (unlock === 'CANT_UNLOCK' && !optional)) continue;
       // .arg = IS_FRLG ? FLAG_TO_BADGE(A) : FLAG_TO_BADGE(B) -> B (Esmeralda); o FLAG_TO_BADGE(A).
       const flags = [...body.matchAll(/FLAG_TO_BADGE\((FLAG_\w+)\)/g)].map((f) => f[1] ?? '');
       const badge = unlock === 'BADGE_UNLOCK' ? (flags.length > 1 ? flags[1] : flags[0]) ?? null : null;
-      fieldMoves[m[1] ?? ''] = { move: move.replace(/^MOVE_/, '').toLowerCase(), unlockFlag: badge };
+      fieldMoves[m[1] ?? ''] = { move: move.replace(/^MOVE_/, '').toLowerCase(), unlockFlag: badge, ...(optional ? { feature: optional } : {}) };
     }
     if (!fieldMoves['FIELD_MOVE_SURF']) warnings.push('No se encontraron los movimientos de campo en field_move.c');
     // Movimientos de las MO: no se pueden olvidar.
@@ -458,7 +480,13 @@ export const gameConfigExtractor: Extractor = {
       summaryScreen: { rename: source.number('P_SUMMARY_SCREEN_RENAME') !== 0, moveRelearner: source.number('P_SUMMARY_SCREEN_MOVE_RELEARNER') !== 0 },
       breeding,
       unforgettableMoves,
-      rematch: rematchConfig(source),
+      rematch: {
+        ...rematchConfig(source),
+        // GetGameProgressFlags (vs_seeker.c) y IsValidLocationForVsSeeker (item_use.c).
+        progressFlags: [...(/gameProgressFlags\[\]\s*=\s*\{([^}]*)\}/.exec(source.read('src/vs_seeker.c'))?.[1] ?? '').matchAll(/FLAG_\w+/g)].map((m) => m[0]),
+        seekerMaps: [...(/validIndoorLocations\[\]\s*=\s*\{([\s\S]*?)\n {4}\};/.exec(source.read('src/item_use.c'))?.[1] ?? '').matchAll(/MAP_GROUP\((MAP_\w+)\)/g)].flatMap((m) => indexMapIds(source.root).get(m[1] ?? '') ?? []),
+      },
+      rockSmash: rockSmashConfig(source),
       // Gabby y Ty (GetGabbyAndTyLocalIds de tv.c y EASY_CHAT_TYPE_GABBY_AND_TY).
       interviewers: {
         localIds: Object.fromEntries([...(/void GetGabbyAndTyLocalIds\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/tv.c'))?.[1] ?? '').matchAll(/case (\d+):\s*gSpecialVar_0x8004 = (LOCALID_\w+);\s*gSpecialVar_0x8005 = (LOCALID_\w+);/g)].map((m) => [m[1] ?? '', [m[2] ?? '', m[3] ?? ''] as const])),
@@ -759,6 +787,8 @@ export const gameConfigExtractor: Extractor = {
           surf: 'EventScript_UseSurf',
           waterfall: 'EventScript_UseWaterfall',
           waterfallBlocked: 'EventScript_CannotUseWaterfall',
+          rockClimb: 'EventScript_UseRockClimb',
+          defog: 'EventScript_UseDefog',
           dive: 'EventScript_UseDive',
           // UpdateRepelCounter (wild_encounter.c): al llegar a 0 pasos.
           repelWoreOff: 'EventScript_SprayWoreOff',
@@ -1423,8 +1453,6 @@ export const gameConfigExtractor: Extractor = {
         mapLocalIds: { GetMartEmployeeObjectEventId: martClerks },
         // Sin cable, adaptador inalámbrico ni lector de tarjetas: siempre 0.
         constantResults: {
-          // rockSmashRNG: con OW_ROCK_SMASH_ITEMS en GEN_3 las rocas nunca dan objetos, siempre toca mirar el encuentro.
-          rockSmashRNG: source.enumValues(source.read('include/constants/field_specials.h'), 'ROCK_SMASH_ENCOUNTER').get('ROCK_SMASH_ENCOUNTER') ?? 1,
           // Solo existe la base del jugador (las de otros llegan por mezcla de registros).
           IsCurSecretBaseOwnedByAnotherPlayer: 0,
           // Los combates contra dos entrenadores a la vez ya lanzan los dos scripts: nunca hace falta el segundo.

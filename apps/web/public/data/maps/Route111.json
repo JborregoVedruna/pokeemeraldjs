@@ -28582,6 +28582,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_TM_SANDSTORM",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_111_TM_SANDSTORM",
       "movement": {
         "kind": "look",
@@ -28679,6 +28683,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_STARDUST",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_111_STARDUST",
       "movement": {
         "kind": "look",
@@ -28700,6 +28708,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_HP_UP",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_111_HP_UP",
       "movement": {
         "kind": "look",
@@ -29002,6 +29014,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ELIXIR",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_111_ELIXIR",
       "movement": {
         "kind": "look",

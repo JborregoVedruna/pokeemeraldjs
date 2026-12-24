@@ -66,6 +66,8 @@ export const TILE_BEHAVIORS = [
   'stairs',
   /** Escalones de roca en la calle: con `overworld.slowStairs` se va más despacio. */
   'rock_stairs',
+  /** Pared que se sube con Treparrocas. */
+  'rock_climb',
   'warp_pad',
   /** Baldosa de teletransporte que conserva los objetos del mapa (DoMossdeepGymWarp): se vuelve al mismo mapa. */
   'teleport_warp',

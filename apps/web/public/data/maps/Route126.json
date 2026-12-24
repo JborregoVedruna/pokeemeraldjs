@@ -32217,6 +32217,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_GREEN_SHARD",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_126_GREEN_SHARD",
       "movement": {
         "kind": "look",

@@ -111,6 +111,15 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'nameBox.suppressFlag': 'OW_FLAG_SUPPRESS_NAME_BOX',
   'nameBox.dynamicWidth': 'OW_NAME_BOX_USE_DYNAMIC_WIDTH',
   'nameBox.maxWidth': 'OW_NAME_BOX_DEFAULT_WIDTH',
+  'fieldMoves.rockClimb': 'OW_ROCK_CLIMB_FIELD_MOVE',
+  'fieldMoves.defog': 'OW_DEFOG_FIELD_MOVE',
+  'fly.fromMapFlag': 'OW_FLAG_POKE_RIDER',
+  'rockSmash.items': { define: 'OW_ROCK_SMASH_ITEMS', choices: { GEN_3: 'none', GEN_4: 'gen4', GEN_5: 'gen4', GEN_6: 'gen6', GEN_7: 'gen6', GEN_8: 'gen6', GEN_9: 'gen6' } },
+  'rockSmash.itemChance': 'OW_ROCK_SMASH_ITEMS_USE_DEFAULT_CHANCE',
+  'items.showDescription': { define: 'OW_SHOW_ITEM_DESCRIPTIONS', choices: { OW_ITEM_DESCRIPTIONS_OFF: 'never', OW_ITEM_DESCRIPTIONS_FIRST_TIME: 'first', OW_ITEM_DESCRIPTIONS_ALWAYS: 'always' } },
+  'vsSeeker.chargingFlag': 'I_VS_SEEKER_CHARGING',
+  'dowsing.flag': 'I_ORAS_DOWSING_FLAG',
+  'dowsing.sounds': 'I_ORAS_DOWSING_SOUNDS',
 };
 
 /** El nombre de la flag o la variable que el juego ha puesto en un `#define` (0 = ninguna). */

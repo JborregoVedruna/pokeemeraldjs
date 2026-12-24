@@ -59,9 +59,9 @@ class Legend {
 
 /**
  * MAPA DE HOENN (pokenav_region_map.c, region_map.c): con A se amplía; ampliado, el plano de las ciudades visitadas y los
- * monumentos de las rutas. Devuelve si se quedó ampliado.
+ * monumentos de las rutas. Devuelve si se quedó ampliado y, si se puede volar desde el mapa (R), a qué ciudad.
  */
-export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): Promise<boolean> => {
+export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): Promise<{ readonly zoomed: boolean; readonly fly: string | null }> => {
   const { ctx, data } = shell;
   const { scene } = ctx;
   const layer = new Layer(scene, 'pokenav', DEPTH.text);
@@ -119,9 +119,15 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
   const plan = scene.add.image(144, 48, `pokenav:${data.cities[0]?.image ?? 'map'}`).setOrigin(0).setVisible(false);
   info.add([name, ...lines, plan]);
   const legend = new Legend(scene, (o) => info.add(o));
+  const flights = await ctx.app.queries.mapFlights();
+  let target: string | null = null;
+  /** UpdateRegionMapHelpBarText */
+  const help = (): void => shell.setHelp(target ? (zoomed ? 'map_zoomed_in_canfly' : 'map_zoomed_out_canfly') : zoomed ? 'map_zoomed_in' : 'map_zoomed_out');
   const describe = (): void => {
     const id = position ? sectionAt(data.layout, at.x, at.y) : null;
     const kind = sectionKind(data, id, (f) => flags.has(f));
+    target = flights.find((d) => d.visited && d.section === id)?.section ?? null;
+    if (flights.length > 0) help();
     const index = positionInSection(data.layout, at.x, at.y);
     const city = kind === 'city' ? data.cities.find((c) => c.section === id && c.index === index) : undefined;
     name.setText(kind === 'none' || !id ? '' : region.data.sections[id]?.name ?? '');
@@ -133,7 +139,8 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
   };
   describe();
 
-  shell.setHelp(zoomed ? 'map_zoomed_in' : 'map_zoomed_out');
+  help();
+  let fly: string | null = null;
   let ready = false;
   void Promise.all([shell.showMain('hoenn_map', { right: true, zoomed }), shell.fade('in')]).then(() => (ready = true));
 
@@ -157,7 +164,7 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
           zoom = null;
           cursorFrames = 0;
           placeCursor();
-          shell.setHelp(zoomed ? 'map_zoomed_in' : 'map_zoomed_out');
+          help();
           shell.setZoomed('hoenn_map', zoomed);
         }
         return undefined;
@@ -187,6 +194,10 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
       }
       if (b.new('b')) return true;
       if (!position) return undefined;
+      if (b.new('r') && target) {
+        fly = target;
+        return true;
+      }
       if (b.new('a')) {
         se('se_select');
         zoom = { frame: 0, from: scroll, to: zoomed ? { x: 0, y: 0 } : scrollFor() };
@@ -212,5 +223,5 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
   shell.clearLeft();
   layer.destroy();
   await shell.slideHeader('down');
-  return zoomed;
+  return { zoomed, fly };
 };

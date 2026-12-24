@@ -1617,6 +1617,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_HARBOR_MAIL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ABANDONED_SHIP_ROOMS_1F_HARBOR_MAIL",
       "movement": {
         "kind": "look",

@@ -9813,6 +9813,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_MAX_POTION",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_MT_PYRE_EXTERIOR_MAX_POTION",
       "movement": {
         "kind": "look",
@@ -9834,6 +9838,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_TM_SKILL_SWAP",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_MT_PYRE_EXTERIOR_TM_SKILL_SWAP",
       "movement": {
         "kind": "look",

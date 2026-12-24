@@ -20,6 +20,208 @@
           "text": "The {STR_VAR_1} tree is in bloom!"
         }
       }
+    },
+    {
+      "feature": "items.showDescription",
+      "values": [
+        "first",
+        "always"
+      ],
+      "labels": {
+        "MtChimney_EventScript_LavaCookieLady": {
+          "kind": "script",
+          "commands": [
+            {
+              "op": "lock",
+              "args": []
+            },
+            {
+              "op": "faceplayer",
+              "args": []
+            },
+            {
+              "op": "showmoneybox",
+              "args": [
+                0,
+                0
+              ]
+            },
+            {
+              "op": "msgbox",
+              "args": [
+                "MtChimney_Text_LavaCookiesJust200",
+                "MSGBOX_YESNO"
+              ]
+            },
+            {
+              "op": "goto_if_eq",
+              "args": [
+                "VAR_RESULT",
+                "NO",
+                "MtChimney_EventScript_DeclineLavaCookie"
+              ]
+            },
+            {
+              "op": "checkmoney",
+              "args": [
+                200
+              ]
+            },
+            {
+              "op": "goto_if_eq",
+              "args": [
+                "VAR_RESULT",
+                0,
+                "MtChimney_EventScript_NotEnoughMoney"
+              ]
+            },
+            {
+              "op": "msgbox",
+              "args": [
+                "MtChimney_Text_ThankYouDear",
+                "MSGBOX_DEFAULT"
+              ]
+            },
+            {
+              "op": "checkitemspace",
+              "args": [
+                "ITEM_LAVA_COOKIE"
+              ]
+            },
+            {
+              "op": "call_if_eq",
+              "args": [
+                "VAR_RESULT",
+                1,
+                "MtChimney_EventScript_RemoveMoney"
+              ]
+            },
+            {
+              "op": "hidemoneybox",
+              "args": []
+            },
+            {
+              "op": "giveitem",
+              "args": [
+                "ITEM_LAVA_COOKIE"
+              ]
+            },
+            {
+              "op": "goto_if_eq",
+              "args": [
+                "VAR_RESULT",
+                0,
+                "MtChimney_EventScript_BagIsFull"
+              ]
+            },
+            {
+              "op": "release",
+              "args": []
+            },
+            {
+              "op": "end",
+              "args": []
+            }
+          ]
+        },
+        "MtChimney_EventScript_BagIsFull": {
+          "kind": "script",
+          "commands": [
+            {
+              "op": "msgbox",
+              "args": [
+                "gText_TooBadBagIsFull",
+                "MSGBOX_DEFAULT"
+              ]
+            },
+            {
+              "op": "release",
+              "args": []
+            },
+            {
+              "op": "end",
+              "args": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "feature": "items.showDescription",
+      "values": [
+        "first",
+        "always"
+      ],
+      "labels": {
+        "Route109_SeashoreHouse_EventScript_BuySodaPop": {
+          "kind": "script",
+          "commands": [
+            {
+              "op": "checkmoney",
+              "args": [
+                300
+              ]
+            },
+            {
+              "op": "goto_if_eq",
+              "args": [
+                "VAR_RESULT",
+                0,
+                "Route109_SeashoreHouse_EventScript_NotEnoughMoney"
+              ]
+            },
+            {
+              "op": "checkitemspace",
+              "args": [
+                "ITEM_SODA_POP"
+              ]
+            },
+            {
+              "op": "goto_if_eq",
+              "args": [
+                "VAR_RESULT",
+                0,
+                "Route109_SeashoreHouse_EventScript_NotEnoughSpace"
+              ]
+            },
+            {
+              "op": "msgbox",
+              "args": [
+                "Route109_SeashoreHouse_Text_HereYouGo",
+                "MSGBOX_DEFAULT"
+              ]
+            },
+            {
+              "op": "removemoney",
+              "args": [
+                300
+              ]
+            },
+            {
+              "op": "updatemoneybox",
+              "args": []
+            },
+            {
+              "op": "hidemoneybox",
+              "args": []
+            },
+            {
+              "op": "giveitem",
+              "args": [
+                "ITEM_SODA_POP"
+              ]
+            },
+            {
+              "op": "release",
+              "args": []
+            },
+            {
+              "op": "end",
+              "args": []
+            }
+          ]
+        }
+      }
     }
   ],
   "labels": {
@@ -867,7 +1069,8 @@
         {
           "op": "copyvar",
           "args": [
-            "VAR_0x8006 VAR_0x8004"
+            "VAR_0x8006",
+            "VAR_0x8004"
           ]
         },
         {
@@ -7588,7 +7791,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_PLAYER Common_Movement_ExclamationMark"
+            255,
+            "Common_Movement_ExclamationMark"
           ]
         },
         {
@@ -7613,6 +7817,12 @@
           "op": "end",
           "args": []
         }
+      ]
+    },
+    "Common_Movement_ExclamationMark": {
+      "kind": "movement",
+      "steps": [
+        "emote_exclamation_mark"
       ]
     },
     "InteractWithOverworldWildEncounter": {
@@ -7666,12 +7876,6 @@
           "op": "end",
           "args": []
         }
-      ]
-    },
-    "Common_Movement_ExclamationMark": {
-      "kind": "movement",
-      "steps": [
-        "emote_exclamation_mark"
       ]
     },
     "EventScript_FollowerFaceResult": {
@@ -7769,7 +7973,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceRight"
+            254,
+            "Common_Movement_FaceRight"
           ]
         },
         {
@@ -7784,6 +7989,12 @@
             "EventScript_FollowerGenericSkipFace"
           ]
         }
+      ]
+    },
+    "Common_Movement_FaceRight": {
+      "kind": "movement",
+      "steps": [
+        "face_right"
       ]
     },
     "EventScript_FollowerFaceLeft": {
@@ -7792,7 +8003,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceLeft"
+            254,
+            "Common_Movement_FaceLeft"
           ]
         },
         {
@@ -7807,6 +8019,12 @@
             "EventScript_FollowerGenericSkipFace"
           ]
         }
+      ]
+    },
+    "Common_Movement_FaceLeft": {
+      "kind": "movement",
+      "steps": [
+        "face_left"
       ]
     },
     "EventScript_FollowerFaceUp": {
@@ -7815,7 +8033,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceUp"
+            254,
+            "Common_Movement_FaceUp"
           ]
         },
         {
@@ -7832,13 +8051,20 @@
         }
       ]
     },
+    "Common_Movement_FaceUp": {
+      "kind": "movement",
+      "steps": [
+        "face_up"
+      ]
+    },
     "EventScript_FollowerFaceDown": {
       "kind": "script",
       "commands": [
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceDown"
+            254,
+            "Common_Movement_FaceDown"
           ]
         },
         {
@@ -7853,6 +8079,12 @@
             "EventScript_FollowerGenericSkipFace"
           ]
         }
+      ]
+    },
+    "Common_Movement_FaceDown": {
+      "kind": "movement",
+      "steps": [
+        "face_down"
       ]
     },
     "EventScript_FollowerNostalgia": {
@@ -7967,7 +8199,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserWest"
+            254,
+            "FollowerGetCloserWest"
           ]
         },
         {
@@ -7980,6 +8213,16 @@
           "op": "return",
           "args": []
         }
+      ]
+    },
+    "FollowerGetCloserWest": {
+      "kind": "movement",
+      "steps": [
+        "walk_left",
+        "delay_16",
+        "lock_facing_direction",
+        "walk_right",
+        "unlock_facing_direction"
       ]
     },
     "CreepCloserE": {
@@ -7988,7 +8231,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserEast"
+            254,
+            "FollowerGetCloserEast"
           ]
         },
         {
@@ -8001,6 +8245,16 @@
           "op": "return",
           "args": []
         }
+      ]
+    },
+    "FollowerGetCloserEast": {
+      "kind": "movement",
+      "steps": [
+        "walk_right",
+        "delay_16",
+        "lock_facing_direction",
+        "walk_left",
+        "unlock_facing_direction"
       ]
     },
     "CreepCloserN": {
@@ -8009,7 +8263,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserNorth"
+            254,
+            "FollowerGetCloserNorth"
           ]
         },
         {
@@ -8024,13 +8279,24 @@
         }
       ]
     },
+    "FollowerGetCloserNorth": {
+      "kind": "movement",
+      "steps": [
+        "walk_up",
+        "delay_16",
+        "lock_facing_direction",
+        "walk_down",
+        "unlock_facing_direction"
+      ]
+    },
     "CreepCloserS": {
       "kind": "script",
       "commands": [
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserSouth"
+            254,
+            "FollowerGetCloserSouth"
           ]
         },
         {
@@ -8043,6 +8309,16 @@
           "op": "return",
           "args": []
         }
+      ]
+    },
+    "FollowerGetCloserSouth": {
+      "kind": "movement",
+      "steps": [
+        "walk_down",
+        "delay_16",
+        "lock_facing_direction",
+        "walk_up",
+        "unlock_facing_direction"
       ]
     },
     "EventScript_FollowerIsShivering": {
@@ -8184,7 +8460,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerDizzy"
+            254,
+            "FollowerDizzy"
           ]
         },
         {
@@ -8201,13 +8478,25 @@
         }
       ]
     },
+    "FollowerDizzy": {
+      "kind": "movement",
+      "steps": [
+        "walk_in_place_left",
+        "walk_in_place_fast_right",
+        "walk_in_place_slow_up",
+        "walk_in_place_fast_down",
+        "delay_4",
+        "face_away_player"
+      ]
+    },
     "EventScript_FollowerLookAwayBark": {
       "kind": "script",
       "commands": [
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerLookAwayBark"
+            254,
+            "FollowerLookAwayBark"
           ]
         },
         {
@@ -8222,6 +8511,16 @@
             "EventScript_FollowerGenericSkipFace"
           ]
         }
+      ]
+    },
+    "FollowerLookAwayBark": {
+      "kind": "movement",
+      "steps": [
+        "face_away_player",
+        "lock_facing_direction",
+        "jump_in_place_down",
+        "jump_in_place_down",
+        "unlock_facing_direction"
       ]
     },
     "EventScript_FollowerDance": {
@@ -8234,7 +8533,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerDance"
+            254,
+            "FollowerDance"
           ]
         },
         {
@@ -8251,13 +8551,34 @@
         }
       ]
     },
+    "FollowerDance": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "jump_in_place_up",
+        "unlock_facing_direction",
+        "walk_in_place_fast_up",
+        "walk_in_place_fast_left",
+        "walk_in_place_fast_down",
+        "walk_in_place_fast_right",
+        "walk_in_place_fast_up",
+        "walk_in_place_fast_left",
+        "walk_in_place_fast_down",
+        "walk_in_place_fast_right",
+        "jump_in_place_up",
+        "jump_in_place_down",
+        "jump_in_place_up",
+        "face_player"
+      ]
+    },
     "EventScript_FollowerLookAway": {
       "kind": "script",
       "commands": [
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerLookAway"
+            254,
+            "FollowerLookAway"
           ]
         },
         {
@@ -8274,6 +8595,14 @@
         }
       ]
     },
+    "FollowerLookAway": {
+      "kind": "movement",
+      "steps": [
+        "face_away_player",
+        "delay_16",
+        "delay_16"
+      ]
+    },
     "EventScript_FollowerPokeGround": {
       "kind": "script",
       "commands": [
@@ -8284,7 +8613,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerPokeGround"
+            254,
+            "FollowerPokeGround"
           ]
         },
         {
@@ -8301,13 +8631,24 @@
         }
       ]
     },
+    "FollowerPokeGround": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "walk_in_place_down",
+        "walk_in_place_down",
+        "walk_in_place_down",
+        "unlock_facing_direction"
+      ]
+    },
     "EventScript_FollowerFastHopping": {
       "kind": "script",
       "commands": [
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerHopFast"
+            254,
+            "FollowerHopFast"
           ]
         },
         {
@@ -8322,6 +8663,16 @@
             "EventScript_FollowerGenericSkipFace"
           ]
         }
+      ]
+    },
+    "FollowerHopFast": {
+      "kind": "movement",
+      "steps": [
+        "jump_in_place_up",
+        "jump_in_place_down",
+        "jump_in_place_left",
+        "jump_in_place_right",
+        "face_player"
       ]
     },
     "EventScript_FollowerCuddling": {
@@ -8575,7 +8926,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerLookAround"
+            254,
+            "FollowerLookAround"
           ]
         },
         {
@@ -8590,6 +8942,23 @@
             "EventScript_FollowerGeneric"
           ]
         }
+      ]
+    },
+    "FollowerLookAround": {
+      "kind": "movement",
+      "steps": [
+        "face_away_player",
+        "delay_16",
+        "delay_16",
+        "face_left",
+        "delay_16",
+        "delay_16",
+        "face_up",
+        "delay_16",
+        "delay_16",
+        "face_down",
+        "delay_16",
+        "delay_16"
       ]
     },
     "EventScript_FollowerPokingPlayer": {
@@ -8665,7 +9034,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserWest"
+            254,
+            "FollowerGetCloserWest"
           ]
         },
         {
@@ -8686,7 +9056,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserEast"
+            254,
+            "FollowerGetCloserEast"
           ]
         },
         {
@@ -8707,7 +9078,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserNorth"
+            254,
+            "FollowerGetCloserNorth"
           ]
         },
         {
@@ -8728,7 +9100,8 @@
         {
           "op": "applymovement",
           "args": [
-            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserSouth"
+            254,
+            "FollowerGetCloserSouth"
           ]
         },
         {
@@ -11617,12 +11990,6 @@
         }
       ]
     },
-    "Common_Movement_FaceLeft": {
-      "kind": "movement",
-      "steps": [
-        "face_left"
-      ]
-    },
     "Movement_WalkRight": {
       "kind": "movement",
       "steps": [
@@ -11662,12 +12029,6 @@
           "op": "return",
           "args": []
         }
-      ]
-    },
-    "Common_Movement_FaceDown": {
-      "kind": "movement",
-      "steps": [
-        "face_down"
       ]
     },
     "Movement_WalkUp": {
@@ -11711,12 +12072,6 @@
         }
       ]
     },
-    "Common_Movement_FaceRight": {
-      "kind": "movement",
-      "steps": [
-        "face_right"
-      ]
-    },
     "Movement_WalkLeft": {
       "kind": "movement",
       "steps": [
@@ -11756,12 +12111,6 @@
           "op": "return",
           "args": []
         }
-      ]
-    },
-    "Common_Movement_FaceUp": {
-      "kind": "movement",
-      "steps": [
-        "face_up"
       ]
     },
     "Movement_WalkDown": {
@@ -12670,6 +13019,224 @@
     "Text_CantDive": {
       "kind": "text",
       "text": "The sea is deep here. A POKéMON\\nmay be able to go underwater."
+    },
+    "EventScript_UseDefog": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "bufferpartymonnick",
+          "args": [
+            "STR_VAR_1",
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "buffermovename",
+          "args": [
+            "STR_VAR_2",
+            "MOVE_DEFOG"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Text_MonUsedFieldMove",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "isfollowerfieldmoveuser",
+          "args": [
+            "VAR_0x8004"
+          ]
+        },
+        {
+          "op": "setfieldeffectargument",
+          "args": [
+            3,
+            "VAR_0x8004"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SAFE_FOLLOWER_MOVEMENT"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_0x8004",
+            1,
+            "EventScript_FollowerFieldMove"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "setfieldeffectargument",
+          "args": [
+            0,
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "dofieldeffect",
+          "args": [
+            "FLDEFF_DEFOG"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_UseRockClimb": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "checkfieldmove",
+          "args": [
+            "FIELD_MOVE_ROCK_CLIMB"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            6,
+            "EventScript_CantRockClimb"
+          ]
+        },
+        {
+          "op": "bufferpartymonnick",
+          "args": [
+            "STR_VAR_1",
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "setfieldeffectargument",
+          "args": [
+            0,
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Text_WantToRockClimb",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "EventScript_EndRockClimb"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "Text_MonUsedRockClimb",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "dofieldeffect",
+          "args": [
+            "FLDEFF_USE_ROCK_CLIMB"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_EndRockClimb"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_EndRockClimb": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Text_MonUsedRockClimb": {
+      "kind": "text",
+      "text": "{STR_VAR_1} used Rock Climb!"
+    },
+    "Text_WantToRockClimb": {
+      "kind": "text",
+      "text": "The cliff is steep.\\nWould you like to use Rock Climb?"
+    },
+    "EventScript_CantRockClimb": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "Text_CantRockClimb",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_EndRockClimb"
+          ]
+        }
+      ]
+    },
+    "Text_CantRockClimb": {
+      "kind": "text",
+      "text": "The cliff is steep.\\nA Pokémon may be able to climb it."
     },
     "EventScript_CannotUseWaterfall": {
       "kind": "script",
@@ -64256,7 +64823,14 @@
           "op": "setvar",
           "args": [
             "VAR_0x8005",
-            "FRONTIER_DATA_CHALLENGE_STATUS CHALLENGE_STATUS_LOST"
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            4
           ]
         },
         {
@@ -307356,7 +307930,8 @@
         {
           "op": "finditem",
           "args": [
-            "VAR_RESULT VAR_0x8009"
+            "VAR_RESULT",
+            "VAR_0x8009"
           ]
         },
         {
@@ -334472,6 +335047,7 @@
     "MOVE_SECRET_POWER": 290,
     "ITEM_LURE": 117,
     "ITEM_REPEL": 114,
+    "MOVE_DEFOG": 432,
     "SPECIES_LUGIA": 249,
     "SPECIES_HO_OH": 250,
     "SPECIES_MEW": 151,
@@ -334825,6 +335401,7 @@
     "ITEM_WHITE_HERB": 460,
     "ITEM_CHESTO_BERRY": 515,
     "ITEM_HM_SURF": 684,
+    "ITEM_ORANGE_MAIL": 199,
     "ITEM_TM_FACADE": 623,
     "ITEM_ENIGMA_BERRY_E_READER": 581,
     "MOVE_CUT": 15,
@@ -334879,7 +335456,6 @@
     "ITEM_MAX_REVIVE": 34,
     "ITEM_TM01": 582,
     "ITEM_CARD_KEY": 750,
-    "ITEM_X_SPECIAL": 123,
     "ITEM_TM08": 589,
     "ITEM_TM17": 598,
     "ITEM_TM25": 606,
@@ -334891,7 +335467,6 @@
     "ITEM_TM37": 618,
     "ITEM_TM50": 631,
     "ITEM_MAX_ELIXIR": 52,
-    "ITEM_X_DEFEND": 122,
     "ITEM_PEARL": 140,
     "ITEM_BIG_PEARL": 141,
     "ITEM_METAL_COAT": 441,
@@ -334899,12 +335474,37 @@
     "ITEM_HM07": 688,
     "ITEM_NEVER_MELT_ICE": 430,
     "ITEM_TM36": 617,
-    "ITEM_UP_GRADE": 228,
     "ITEM_LAX_INCENSE": 405,
     "ITEM_SEA_INCENSE": 404,
     "ITEM_LUCKY_PUNCH": 395,
     "ITEM_TM41": 622,
     "ITEM_POKE_DOLL": 129,
+    "ITEM_TM_RAIN_DANCE": 599,
+    "ITEM_MASTER_BALL": 4,
+    "ITEM_TM_TOXIC": 587,
+    "ITEM_TM_IRON_TAIL": 604,
+    "ITEM_TM_DRAGON_CLAW": 583,
+    "ITEM_TM_SHADOW_BALL": 611,
+    "ITEM_TM_SKILL_SWAP": 629,
+    "ITEM_GLITTER_MAIL": 201,
+    "ITEM_TROPIC_MAIL": 207,
+    "ITEM_BEAD_MAIL": 205,
+    "ITEM_TM_SANDSTORM": 618,
+    "ITEM_TM_FOCUS_PUNCH": 582,
+    "ITEM_TM_SOLAR_BEAM": 603,
+    "ITEM_TM_SUNNY_DAY": 592,
+    "ITEM_TM_EARTHQUAKE": 607,
+    "ITEM_TM_HAIL": 588,
+    "ITEM_NORMAL_GEM": 339,
+    "ITEM_DOME_FOSSIL": 166,
+    "ITEM_ARMOR_FOSSIL": 170,
+    "ITEM_PLUME_FOSSIL": 173,
+    "ITEM_OLD_AMBER": 167,
+    "ITEM_HELIX_FOSSIL": 165,
+    "ITEM_SKULL_FOSSIL": 171,
+    "ITEM_COVER_FOSSIL": 172,
+    "ITEM_RARE_BONE": 154,
+    "ITEM_UPGRADE": 228,
     "FLAG_HIDDEN_ITEM_PETALBURG_CITY_RARE_CANDY": 1,
     "FLAG_HIDDEN_ITEM_ROUTE_104_SUPER_POTION": 2,
     "FLAG_HIDDEN_ITEM_ROUTE_104_POKE_BALL": 3,
@@ -335022,8 +335622,7 @@
     "FLAG_HIDDEN_ITEM_NAVEL_ROCK_TOP_SACRED_ASH": 112,
     "PARTNER_NONE": 0,
     "PARTNER_STEVEN": 1,
-    "PARTNER_COUNT": 2,
-    "ITEM_MASTER_BALL": 4
+    "PARTNER_COUNT": 2
   },
   "stdScripts": {
     "STD_OBTAIN_ITEM": "Std_ObtainItem",

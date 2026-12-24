@@ -60,6 +60,8 @@ export interface MapObjectEvent {
   readonly berryTreeId?: number;
   /** Estado del árbol (solo en el mapa "efectivo" de la sesión): baya plantada y etapa. */
   readonly berryTree?: { readonly item: string; readonly stage: number } | null;
+  /** El objeto que hay en una Poké Ball del suelo (ITEM_*) y cuántos. */
+  readonly item?: { readonly id: string; readonly quantity: number };
   readonly at: TilePositionData;
   readonly graphicsId: string;
   /**

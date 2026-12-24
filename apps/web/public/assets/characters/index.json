@@ -924,6 +924,11 @@
       "sheet": "characters/surf_blob.png",
       "frameWidth": 32,
       "frameHeight": 32
+    },
+    "rock_climb_blob": {
+      "sheet": "characters/rock_climb_blob.png",
+      "frameWidth": 32,
+      "frameHeight": 32
     }
   },
   "gfx": [

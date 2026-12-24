@@ -6456,6 +6456,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_GREAT_BALL",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_117_GREAT_BALL",
       "movement": {
         "kind": "look",
@@ -6498,6 +6502,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_REVIVE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_ROUTE_117_REVIVE",
       "movement": {
         "kind": "look",

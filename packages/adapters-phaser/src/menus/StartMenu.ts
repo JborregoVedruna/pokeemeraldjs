@@ -87,7 +87,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     if (entry === 'pokedex') await runPokedex(ctx);
     else if (entry === 'pokemon') close = await runParty(ctx, { mode: 'field' });
     else if (entry === 'bag') close = await runBag(ctx);
-    else if (entry === 'pokenav') await runPokenav(ctx);
+    else if (entry === 'pokenav') close = await runPokenav(ctx);
     else if (entry === 'player') {
       // StartMenuPlayerNameCallback: con el Pase del Frente (FLAG_SYS_FRONTIER_PASS), el pase; si no, la ficha.
       if (config.flags.frontierPass && has(config.flags.frontierPass)) {

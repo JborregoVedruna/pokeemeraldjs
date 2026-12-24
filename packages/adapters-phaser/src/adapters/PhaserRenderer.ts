@@ -399,8 +399,21 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.updateBerryTree(target, tree);
   }
 
-  async showRegionMap(view: RegionMapView): Promise<void> {
-    await this.overworld()?.showRegionMap(view);
+  async showRegionMap(view: RegionMapView, fly?: FlyMapRequest['destinations']): Promise<number> {
+    return this.overworld()?.showRegionMap(view, fly) ?? -1;
+  }
+
+  async playRockClimb(step: Parameters<OverworldScene['playRockClimb']>[0]): Promise<void> {
+    await this.overworld()?.playRockClimb(step);
+  }
+  async playPlayerPose(): Promise<void> {
+    await this.overworld()?.playPlayerPose();
+  }
+  async showDowsing(view: Parameters<OverworldScene['showDowsing']>[0]): Promise<void> {
+    await this.overworld()?.showDowsing(view);
+  }
+  async showItemDescription(view: Parameters<OverworldScene['showItemDescription']>[0]): Promise<void> {
+    await this.overworld()?.showItemDescription(view);
   }
 
   /** El POKéNAV es UI externa (panel web): aquí no hay nada que mostrar. */

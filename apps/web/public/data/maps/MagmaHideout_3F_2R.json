@@ -2172,6 +2172,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_PP_MAX",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_MAGMA_HIDEOUT_3F_2R_PP_MAX",
       "movement": {
         "kind": "look",

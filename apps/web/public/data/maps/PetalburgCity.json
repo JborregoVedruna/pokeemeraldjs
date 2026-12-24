@@ -4771,6 +4771,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_MAX_REVIVE",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_PETALBURG_CITY_MAX_REVIVE",
       "movement": {
         "kind": "look",
@@ -4792,6 +4796,10 @@
       "graphicsId": "item_ball",
       "facing": "down",
       "scriptId": "Common_EventScript_FindItem",
+      "item": {
+        "id": "ITEM_ETHER",
+        "quantity": 1
+      },
       "hideFlag": "FLAG_ITEM_PETALBURG_CITY_ETHER",
       "movement": {
         "kind": "look",
