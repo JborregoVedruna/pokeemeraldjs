@@ -1,5 +1,6 @@
 import { bringPickExtractor } from './bringPick';
 import { kantoExtractor } from './kanto';
+import { fireRedExtractor } from './fireRed';
 import { miningExtractor } from './mining';
 import { dexNavExtractor } from './dexnav';
 import { charactersExtractor } from './characters';
@@ -112,6 +113,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   weatherExtractor,
   // Después de los movimientos y antes del audio (sus efectos de sonido).
   battleAnimsExtractor,
+  fireRedExtractor,
   introExtractor,
   itemsExtractor,
   berriesExtractor,

@@ -394,7 +394,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private async enterWithPartner(state: BattleState, context: BattleViewContext): Promise<boolean> {
     const partner = state.sides.player.trainerB;
     if (!partner?.sprite || partner.backSprite) return false;
-    const own = `trainers/${context.playerGender === 'female' ? 'may' : 'brendan'}.png`;
+    const own = (await (this.registry.get(REGISTRY_KEYS.app) as GameApplication).queries.gameConfig()).playerPics[context.playerGender ?? 'male'];
     const pics = [partner.sprite, own];
     await this.loadImages(pics.filter((p) => !this.textures.exists(this.trainerKey(p))).map((p) => [this.trainerKey(p), p]));
     const bands = ['battle:env_partner_opponent', 'battle:env_partner_player'] as const;

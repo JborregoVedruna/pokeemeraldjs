@@ -130,6 +130,12 @@ export const audioExtractor: Extractor = {
     // Efectos de sonido de las animaciones de los movimientos.
     const animsFile = join(ctx.assetsDir, 'battle_anims/engine.json');
     if (existsSync(animsFile)) for (const id of (JSON.parse(readFileSync(animsFile, 'utf8')) as { sounds: string[] }).sounds) wanted.add(id);
+    // Las pantallas compiladas y la presentación de Rojo Fuego.
+    const screensFile = join(ctx.assetsDir, 'screens/engine.json');
+    const screens = existsSync(screensFile) ? (JSON.parse(readFileSync(screensFile, 'utf8')) as { sounds: string[]; cries: string[] }) : { sounds: [], cries: [] };
+    for (const id of screens.sounds) wanted.add(id);
+    const fireRedFile = join(ctx.dataDir, 'firered.json');
+    if (existsSync(fireRedFile)) for (const id of Object.values((JSON.parse(readFileSync(fireRedFile, 'utf8')) as { oak: { music: Record<string, string> } }).oak.music)) wanted.add(id);
     const trainersFile = join(ctx.dataDir, 'trainers.json');
     if (existsSync(trainersFile)) {
       const trainers = JSON.parse(readFileSync(trainersFile, 'utf8')) as { encounterMusic: string | null; battleMusic: string; victoryMusic?: string }[];
@@ -203,7 +209,7 @@ export const audioExtractor: Extractor = {
     // 3) Gritos de las especies exportadas (por su cryId: las formas suelen usar el de su base).
     let cries: string[] = [];
     let cryAliases: Record<string, string> = {};
-    for (const species of [...ctx.state.exportedSpecies].sort()) {
+    for (const species of [...new Set([...ctx.state.exportedSpecies, ...(ctx.state.exportedSpecies.size > 0 ? screens.cries : [])])].sort()) {
       const candidates = [ctx.state.speciesCries.get(species), species].filter((c): c is string => !!c);
       const cry = candidates.find((c) => existsSync(join(root, `sound/direct_sound_samples/cries/${c}.wav`)));
       if (!cry) {

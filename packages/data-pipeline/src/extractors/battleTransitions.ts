@@ -63,7 +63,7 @@ export const battleTransitionsExtractor: Extractor = {
     const mugshots = {
       opponent: Object.fromEntries(['purple', 'green', 'pink', 'blue', 'yellow'].map((c) => [c, colorsOf(c).slice(0, 10)])),
       player: { male: colorsOf('brendan').slice(0, 6), female: colorsOf('may').slice(0, 6) },
-      playerPic: { male: 'trainers/brendan.png', female: 'trainers/may.png' },
+      playerPic: ctx.source.version === 'firered' ? { male: 'trainers/red.png', female: 'trainers/leaf.png' } : { male: 'trainers/brendan.png', female: 'trainers/may.png' },
     };
     const out = join(ctx.dataDir, 'battle_transitions.json');
     writeJson(out, { palettes, mugshots });

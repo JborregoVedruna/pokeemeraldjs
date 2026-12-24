@@ -211,22 +211,41 @@ const chooseCharacter = async (ctx: MenuContext, labels: readonly string[], init
   }
 };
 
-/** Poké Ball que se abre y suelta al Pokémon (CreatePokeballSpriteToReleaseMon): destello y crece. */
-const releaseFromBall = async (ctx: MenuContext, mon: Phaser.GameObjects.Sprite, speciesId: string): Promise<void> => {
-  const { scene } = ctx;
+const drawBall = (scene: Phaser.Scene): Phaser.GameObjects.Graphics => {
   const ball = scene.add.graphics().setScrollFactor(0).setDepth(MENU_DEPTH + 11);
   ball.fillStyle(0x202020).fillCircle(0, 0, 6).fillStyle(0xe83030).slice(0, 0, 5, Math.PI, 0, false).fillPath();
   ball.fillStyle(0xf8f8f8).slice(0, 0, 5, 0, Math.PI, false).fillPath();
   ball.fillStyle(0x202020).fillRect(-5, -0.5, 10, 1).fillStyle(0xf8f8f8).fillCircle(0, 0, 1.5);
-  ball.setPosition(112, 58);
+  return ball;
+};
+
+/** Dónde se abre la bola y dónde sale el Pokémon. */
+interface ReleaseSpot { readonly ball: readonly [number, number]; readonly mon: readonly [number, number] }
+
+/** Poké Ball que se abre y suelta al Pokémon (CreatePokeballSpriteToReleaseMon): destello y crece. */
+export const releaseFromBall = async (ctx: MenuContext, mon: Phaser.GameObjects.Sprite, speciesId: string, at: ReleaseSpot = { ball: [112, 58], mon: [100, 75] }): Promise<void> => {
+  const { scene } = ctx;
+  const ball = drawBall(scene).setPosition(...at.ball);
   await tween(scene, { targets: ball, angle: 360, duration: 20 * FRAME_MS });
   ctx.audio?.playSound('se_ball_open');
   ball.destroy();
-  const flash = scene.add.circle(100, 75, 4, 0xffffff).setScrollFactor(0).setDepth(MENU_DEPTH + 12);
+  const flash = scene.add.circle(...at.mon, 4, 0xffffff).setScrollFactor(0).setDepth(MENU_DEPTH + 12);
   void tween(scene, { targets: flash, scale: 6, alpha: 0, duration: 20 * FRAME_MS }).then(() => flash.destroy());
-  mon.setPosition(100, 75).setVisible(true).setAlpha(1).setScale(0).setTintFill(0xffffff);
+  mon.setPosition(...at.mon).setVisible(true).setAlpha(1).setScale(0).setTintFill(0xffffff);
   await tween(scene, { targets: mon, scale: 1, duration: 20 * FRAME_MS });
   mon.clearTint();
   void ctx.audio?.playCry(speciesId);
   animateFront(scene, mon, speciesId);
+};
+
+/** Y vuelve a la bola (CreateTradePokeballSprite): se tiñe de blanco, encoge hacia ella y la bola se va hacia arriba. */
+export const returnToBall = async (ctx: MenuContext, mon: Phaser.GameObjects.Sprite, at: readonly [number, number]): Promise<void> => {
+  const { scene } = ctx;
+  const ball = drawBall(scene).setPosition(...at);
+  ctx.audio?.playSound('se_ball_trade');
+  mon.setTintFill(0xffffff);
+  await tween(scene, { targets: mon, scale: 0, x: at[0], y: at[1], duration: 24 * FRAME_MS });
+  mon.setVisible(false);
+  await tween(scene, { targets: ball, y: at[1] - 24, alpha: 0, duration: 24 * FRAME_MS });
+  ball.destroy();
 };

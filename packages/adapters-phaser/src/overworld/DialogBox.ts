@@ -387,6 +387,19 @@ export class DialogBox {
     }
   }
 
+  /** El sprite del jugador en el mapa, del índice de personajes (en la portada aún no está cargado). */
+  private async playerSprite(gender: 'male' | 'female'): Promise<string> {
+    const { cache, load } = this.scene;
+    if (!cache.json.exists('characters')) {
+      load.json('characters', 'characters/index.json');
+      await new Promise<void>((resolve) => {
+        load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        load.start();
+      });
+    }
+    return (cache.json.get('characters') as { readonly player: Readonly<Record<'male' | 'female', { readonly normal: string }>> } | undefined)?.player[gender].normal ?? '';
+  }
+
   /** Icono de quien se nombra (sIconFunctions): el sprite del jugador, el icono del Pokémon o el del PC. */
   private async namingTarget(naming: NamingRequest): Promise<NamingTarget> {
     const catalog = this.scene.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
@@ -395,8 +408,10 @@ export class DialogBox {
         ? { path: catalog?.species.get(naming.speciesId)?.sprites.icon, w: 32, h: 32 }
         : naming.kind === 'box'
           ? { path: 'naming_screen/pc_icon_off.png', w: 16, h: 24 }
-          : naming.kind === 'player' || naming.kind === 'rival'
-            ? { path: `characters/${(naming.playerGender ?? 'male') === 'male' ? 'brendan_normal' : 'may_normal'}.png`, w: 16, h: 32 }
+          : naming.kind === 'rival'
+            ? { path: 'naming_screen/rival.png', w: 16, h: 32 }
+          : naming.kind === 'player'
+            ? { path: `characters/${await this.playerSprite(naming.playerGender ?? 'male')}.png`, w: 16, h: 32 }
             : null;
     if (icon?.path && !this.scene.textures.exists(`naming:icon:${icon.path}`)) {
       this.scene.load.spritesheet(`naming:icon:${icon.path}`, icon.path, { frameWidth: icon.w, frameHeight: icon.h });

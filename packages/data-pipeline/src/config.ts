@@ -58,7 +58,7 @@ export type SourcePathKey = keyof typeof SOURCE_PATHS;
 /** Los mapas de Kanto que hacen falta para probar las funciones que solo usan Rojo Fuego y Verde Hoja. */
 const FIRERED_MAPS = [
   'PalletTown', 'PalletTown_PlayersHouse_1F', 'PalletTown_PlayersHouse_2F', 'PalletTown_RivalsHouse', 'PalletTown_ProfessorOaksLab', 'Route1', 'ViridianCity', 'ViridianCity_Gym',
-  'ViridianForest', 'MtMoon_1F', 'PewterCity_Museum_1F', 'CeladonCity_PokemonCenter_1F', 'CeladonCity_PokemonCenter_2F', 'RocketHideout_B2F', 'VermilionCity', 'VermilionCity_Gym',
+  'IndigoPlateau_Exterior', 'PokemonLeague_ChampionsRoom', 'PokemonLeague_HallOfFame', 'CeladonCity_GameCorner', 'FourIsland_House2', 'ViridianForest', 'MtMoon_1F', 'PewterCity_Museum_1F', 'CeladonCity_PokemonCenter_1F', 'CeladonCity_PokemonCenter_2F', 'RocketHideout_B2F', 'VermilionCity', 'VermilionCity_Gym',
   'SSAnne_Exterior', 'SSAnne_1F_Corridor', 'Route16', 'Route17', 'Route18', 'Route25_SeaCottage', 'SilphCo_1F', 'SilphCo_2F', 'SilphCo_Elevator', 'SaffronCity_Gym',
   'SeafoamIslands_B3F', 'SeafoamIslands_B4F', 'VictoryRoad_1F', 'VictoryRoad_2F', 'VictoryRoad_3F', 'FourIsland_IcefallCave_1F', 'FourIsland_IcefallCave_B1F', 'OneIsland_Harbor',
   'FuchsiaCity', 'FuchsiaCity_SafariZone_Entrance', 'SafariZone_Center', 'PokemonTower_6F', 'Route5', 'Route5_PokemonDayCare', 'TrainerTower_Lobby', 'TrainerTower_1F', 'TrainerTower_2F', 'TrainerTower_3F', 'TrainerTower_4F', 'TrainerTower_5F', 'TrainerTower_6F', 'TrainerTower_7F', 'TrainerTower_8F', 'TrainerTower_Roof', 'FiveIsland_ResortGorgeous_House', 'FourIsland_LoreleisHouse', 'SaffronCity_PokemonTrainerFanClub', 'TwoIsland_CapeBrink_House', 'Route12_FishingHouse', 'SeafoamIslands_1F',

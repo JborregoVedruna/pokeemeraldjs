@@ -18,6 +18,11 @@ interface HallOfFameData {
   readonly fullTeam: readonly (readonly number[])[];
   readonly halfTeam: readonly (readonly number[])[];
   readonly topBar: number;
+  /** Dónde van el nivel y el ID de cada Pokémon, y la ventana del jugador (ancho en casillas; sus líneas, desde arriba). */
+  readonly info: { readonly level: number; readonly id: number };
+  readonly player: { readonly width: number; readonly left: number; readonly right: number; readonly lines: readonly number[] };
+  /** Solo gritan: no hacen su animación. */
+  readonly still?: boolean;
 }
 
 /** RGB(16, 29, 24) de los Pokémon ya vistos (BeginNormalPaletteFade(…, 12, 12, …)). */
@@ -54,7 +59,7 @@ export const runHallOfFame = async (ctx: MenuContext, view: HallOfFameView, save
   }
   const team = view.team.filter((m) => m.speciesId);
   const sprites = team.map((m) => monPic(ctx, m));
-  const playerPic = `trainers/${view.gender === 'female' ? 'may' : 'brendan'}.png`;
+  const playerPic = (await ctx.app.queries.gameConfig()).playerPics[view.gender];
   await ctx.load(() => {
     for (const p of [data.bg, data.bg3, playerPic]) if (!scene.textures.exists(textureKey(p))) scene.load.image(textureKey(p), ctx.asset(p));
     if (!scene.textures.exists(textureKey(data.confetti.sheet))) scene.load.spritesheet(textureKey(data.confetti.sheet), ctx.asset(data.confetti.sheet), { frameWidth: 8, frameHeight: 8 });
@@ -111,9 +116,9 @@ export const runHallOfFame = async (ctx: MenuContext, view: HallOfFameView, save
       }).done;
       // DoMonFrontSpriteAnimation (con el grito, salvo los huevos).
       if (!mon.isEgg) void ctx.audio?.playCry(mon.speciesId);
-      animateFront(scene, sprite, mon.isEgg ? 'egg' : String(mon.speciesId));
+      if (!data.still) animateFront(scene, sprite, mon.isEgg ? 'egg' : String(mon.speciesId));
       await wait(scene, 30);
-      printMonInfo(mon, view.nationalDex, catalog, put);
+      printMonInfo(mon, view.nationalDex, catalog, put, data.info);
       await wait(scene, 120);
       // Task_Hof_TryDisplayAnotherMon: el que ya se ha visto se tiñe y queda detrás.
       if (i < team.length - 1) seen.setVisible(true);
@@ -170,7 +175,7 @@ export const runHallOfFame = async (ctx: MenuContext, view: HallOfFameView, save
       return player.x >= 192;
     }).done;
     dialog(tr('gText_LeagueChamp'));
-    printPlayerInfo(view, scene, depth, put, lines);
+    printPlayerInfo(view, scene, depth, put, lines, data.player);
     await ctx.input.next(['a']);
     ctx.audio?.stopMusic(1000);
     await fade.to(BLACK, 1, 72);
@@ -197,6 +202,7 @@ const printMonInfo = (
   national: boolean,
   catalog: MenuContext['catalog'],
   put: (x: number, y: number, value: string, colors?: TextColors, font?: Parameters<typeof fontToFit>[1]) => GbaText,
+  at: HallOfFameData['info'],
 ): void => {
   const species = catalog.species.get(mon.speciesId as never);
   const name = mon.nickname ?? species?.name ?? mon.speciesId;
@@ -214,32 +220,34 @@ const printMonInfo = (
   const gender = nidoran ? '' : mon.gender === 'male' ? '♂' : mon.gender === 'female' ? '♀' : '';
   put(TEXT_X + 0x80, TEXT_Y + 1, '/');
   put(TEXT_X + 0x80 + measureText('normal', '/'), TEXT_Y + 1, `${species?.name ?? ''}${gender}`, TEXT_COLORS.white, font);
-  put(TEXT_X + 0x24, TEXT_Y + 0x11, `${tr('gText_Level')}${mon.level}`);
-  put(TEXT_X + 0x68, TEXT_Y + 0x11, `${tr('gText_IDNumber')}${String(mon.otId & 0xffff).padStart(5, '0')}`);
+  put(TEXT_X + at.level, TEXT_Y + 0x11, `${tr('gText_Level')}${mon.level}`);
+  put(TEXT_X + at.id, TEXT_Y + 0x11, `${tr('gText_IDNumber')}${String(mon.otId & 0xffff).padStart(5, '0')}`);
 };
 
-/** HallOfFame_PrintPlayerInfo: la ventana del jugador (2, 2, 14×6) con el nombre, el ID y el tiempo de juego. */
+/** HallOfFame_PrintPlayerInfo: la ventana del jugador (en 2, 2) con el nombre, el ID y el tiempo de juego. */
 const printPlayerInfo = (
   view: HallOfFameView,
   scene: Phaser.Scene,
   depth: number,
   put: (x: number, y: number, value: string, colors?: TextColors) => GbaText,
   lines: Phaser.GameObjects.GameObject[],
+  at: HallOfFameData['player'],
 ): void => {
-  lines.push(gbaWindow(scene, { left: 2, top: 2, width: 14, height: 6 }, { frame: 'std', depth: depth + 29 }));
-  const x = 16;
+  lines.push(gbaWindow(scene, { left: 2, top: 2, width: at.width, height: 6 }, { frame: 'std', depth: depth + 29 }));
+  const x = 16 + at.left;
+  const [name = 17, id = 33, time = 49] = at.lines.map((y) => 16 + y);
   const right = (y: number, value: string): void => {
-    put(x + 0x70 - measureText('normal', value), y, value, TEXT_COLORS.dark);
+    put(16 + at.right - measureText('normal', value), y, value, TEXT_COLORS.dark);
   };
-  put(x, 17, tr('gText_Name'), TEXT_COLORS.dark);
-  right(17, view.playerName);
-  put(x, 33, tr('gText_IDNumber'), TEXT_COLORS.dark);
-  right(33, String((view.trainerId & 0xffff) % 100000).padStart(5, '0'));
-  put(x, 49, tr('gText_Time'), TEXT_COLORS.dark);
+  put(x, name, tr('gText_Name'), TEXT_COLORS.dark);
+  right(name, view.playerName);
+  put(x, id, tr('gText_IDNumber'), TEXT_COLORS.dark);
+  right(id, String((view.trainerId & 0xffff) % 100000).padStart(5, '0'));
+  put(x, time, tr('gText_Time'), TEXT_COLORS.dark);
   const minutes = Math.floor(view.playTimeMs / 60000);
   const hours = Math.min(999, Math.floor(minutes / 60));
   const h = String(hours).padStart(3, '0').replace(/^0/, ' ');
-  right(49, `${h}:${String(minutes % 60).padStart(2, '0')}`);
+  right(time, `${h}:${String(minutes % 60).padStart(2, '0')}`);
 };
 
 /**
@@ -381,7 +389,7 @@ export const runHallOfFamePC = async (ctx: MenuContext, view: HallOfFamePcView):
     if (!mon) return;
     printBar();
     if (!mon.isEgg) void ctx.audio?.playCry(mon.speciesId);
-    printMonInfo(mon, view.nationalDex, catalog, put);
+    printMonInfo(mon, view.nationalDex, catalog, put, data.info);
   };
   const team = (): number => view.teams[teamNo]?.mons.filter((m) => m.speciesId).length ?? 0;
   try {

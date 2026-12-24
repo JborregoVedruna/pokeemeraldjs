@@ -136,7 +136,7 @@ export const charactersExtractor: Extractor = {
     // Pescar (OBJ_EVENT_GFX_*_FISHING): los 12 fotogramas tal cual (0-3 oeste, 4-7 norte, 8-11 sur; el este en
     // espejo), para las animaciones de sacar y guardar la caña y de que pique (sAnimTable_Fishing). Y los 5 de la pose
     // de los movimientos de campo (OBJ_EVENT_GFX_*_FIELD_MOVE).
-    for (const id of ['brendan_fishing', 'may_fishing', 'brendan_field_move', 'may_field_move']) {
+    for (const id of ctx.source.version === 'firered' ? ['red_fish', 'green_fish', 'red_field_move', 'green_field_move'] : ['brendan_fishing', 'may_fishing', 'brendan_field_move', 'may_field_move']) {
       const g = reader.read(id);
       const first = g?.frames[0];
       if (!g || !first) {
@@ -163,9 +163,11 @@ export const charactersExtractor: Extractor = {
       const blob = spriteRgba(climbFile, loadPalette(join(source.root, 'graphics/object_events/palettes/brendan.pal')));
       save('rock_climb_blob', [1, 0, 2].map((i) => ({ width: 32, height: 32, rgba: crop(blob, i * 32, 0, 32, 32).rgba })), 0);
     }
+    const firered = ctx.source.version === 'firered';
+    const avatars = firered ? FIRERED_PLAYER_GFX : PLAYER_GFX;
     const player = {
-      male: { ...(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).male, running: `${(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).male.normal}_running`, fishing: 'brendan_fishing', field_move: 'brendan_field_move' },
-      female: { ...(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).female, running: `${(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).female.normal}_running`, fishing: 'may_fishing', field_move: 'may_field_move' },
+      male: { ...avatars.male, running: `${avatars.male.normal}_running`, fishing: firered ? 'red_fish' : 'brendan_fishing', field_move: firered ? 'red_field_move' : 'brendan_field_move' },
+      female: { ...avatars.female, running: `${avatars.female.normal}_running`, fishing: firered ? 'green_fish' : 'may_fishing', field_move: firered ? 'green_field_move' : 'may_field_move' },
     };
     // Las sombras (FLDEFFOBJ_SHADOW_S/M/L): el dibujo como máscara negra (su paleta es la del clima y se mezclan).
     const shadows: Record<string, string> = {};

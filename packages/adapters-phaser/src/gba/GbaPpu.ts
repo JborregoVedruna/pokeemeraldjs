@@ -75,7 +75,10 @@ export class GbaPpu {
     for (let i = 0; i < 4; i++) {
       if (!(dispcnt & (0x100 << i))) continue;
       const cnt = this.reg(REG.BG0CNT + i * 2);
-      this.background(i, cnt, y, mosaic);
+      // Modo 1: el fondo 2, con giro y tamaño (y el 3 no existe); modo 2: los dos.
+      const affine = (dispcnt & 7) === 1 ? i === 2 : (dispcnt & 7) === 2;
+      if (affine) this.affineBackground(i, cnt, y);
+      else this.background(i, cnt, y, mosaic);
       order.push({ bg: i, prio: cnt & 3 });
     }
     order.sort((a, b) => a.prio - b.prio || a.bg - b.bg);
@@ -227,6 +230,34 @@ export class GbaPpu {
     if (mh > 1) for (let x = 0; x < SCREEN_W; x++) out[x] = out[x - (x % mh)] as number;
   }
 
+  /** Una línea de un fondo con giro y tamaño: un byte por baldosa y 256 colores. */
+  private affineBackground(i: number, cnt: number, line: number): void {
+    const out = this.bg[i] as Int16Array;
+    const at = (this.at.io + 0x20 + (i - 2) * 16) >> 1;
+    const [pa, pb, pc, pd] = [0, 1, 2, 3].map((k) => this.s16[at + k] ?? 0) as [number, number, number, number];
+    const wide = (lo: number): number => (((this.u16[at + lo] ?? 0) | ((this.u16[at + lo + 1] ?? 0) << 16)) << 4) >> 4;
+    let x = wide(4) + pb * line;
+    let y = wide(6) + pd * line;
+    const size = 128 << (cnt >> 14);
+    const wrap = (cnt & 0x2000) !== 0;
+    const chars = this.at.vram + ((cnt >> 2) & 3) * 0x4000;
+    const screen = this.at.vram + ((cnt >> 8) & 31) * 0x800;
+    for (let i2 = 0; i2 < SCREEN_W; i2++, x += pa, y += pc) {
+      let tx = x >> 8;
+      let ty = y >> 8;
+      if (wrap) {
+        tx &= size - 1;
+        ty &= size - 1;
+      } else if (tx < 0 || ty < 0 || tx >= size || ty >= size) {
+        out[i2] = -1;
+        continue;
+      }
+      const tile = this.u8[screen + (ty >> 3) * (size >> 3) + (tx >> 3)] ?? 0;
+      const c = this.u8[chars + tile * 64 + (ty & 7) * 8 + (tx & 7)] ?? 0;
+      out[i2] = c === 0 ? -1 : c;
+    }
+  }
+
   /** Los sprites que tocan esta línea. */
   private sprites(y: number, mosaic: number): void {
     const tiles = this.at.vram + 0x10000;
@@ -307,3 +338,6 @@ export class GbaPpu {
     }
   }
 }
+
+/** Una pantalla vacía donde dibujar. */
+export const newScreen = (): Uint32Array => new Uint32Array(SCREEN_W * SCREEN_H);

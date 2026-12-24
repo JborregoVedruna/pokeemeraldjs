@@ -94,6 +94,8 @@ export interface PlayerStateData {
   readonly name: string;
   readonly gender: 'male' | 'female';
   readonly trainerId: number;
+  /** Cómo se llama el rival, si el juego deja ponerle nombre. */
+  readonly rivalName?: string;
   readonly location: PlayerLocation;
   readonly movementMode: MovementMode;
   readonly party: readonly PokemonData[];

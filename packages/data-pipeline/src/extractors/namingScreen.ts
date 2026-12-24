@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { PaletteRam, composeTilemap, crop, spriteRgba } from '../lib/gbaGraphics';
+import { PaletteRam, composeTilemap, crop, hstack, loadPalette, spriteRgba } from '../lib/gbaGraphics';
 import { parseJascPal } from '../lib/pal';
 import { encodeRgba } from '../lib/png';
 
@@ -58,6 +58,11 @@ export const namingScreenExtractor: Extractor = {
     for (const c of ['cursor', 'cursor_squished', 'cursor_filled']) save(`${c}.png`, sprite(`${c}.png`, 5));
     save('input_arrow.png', sprite('input_arrow.png', 3));
     save('underscore.png', sprite('underscore.png', 3));
+    // El rival (sAnim_Rival): quieto y los dos pasos, en fila.
+    if (existsSync(file('rival.png'))) {
+      const rival = spriteRgba(file('rival.png'), loadPalette(file('rival.pal')));
+      save('rival.png', hstack([0, 3, 4].map((i) => crop(rival, 0, i * 32, 16, 32))));
+    }
     for (const icon of ['pc_icon_off', 'pc_icon_on']) if (existsSync(file(`${icon}.png`))) save(`${icon}.png`, spriteRgba(file(`${icon}.png`)));
 
     // Teclas, columnas y plantillas (naming_screen.c).

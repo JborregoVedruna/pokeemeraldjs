@@ -28,7 +28,8 @@ const icon = (ctx: MenuContext, species: string): string | null => ctx.catalog.s
 
 export const runDomeTree = async (ctx: MenuContext, view: DomeTreeView): Promise<void> => {
   const { scene } = ctx;
-  const pics = view.trainers.map((t) => t.sprite ?? (t.player ? `trainers/${ctx.app.session?.player?.data.gender === 'female' ? 'may' : 'brendan'}.png` : null));
+  const { playerPics } = await ctx.app.queries.gameConfig();
+  const pics = view.trainers.map((t) => t.sprite ?? (t.player ? playerPics[ctx.app.session?.player?.data.gender ?? 'male'] : null));
   const icons = view.trainers.flatMap((t) => t.species.map((s) => icon(ctx, s)));
   await ctx.load(() => {
     for (const n of ['tree', 'card', 'match_card', 'line_down', 'line_up']) if (!scene.textures.exists(textureKey(D(n)))) scene.load.image(textureKey(D(n)), ctx.asset(D(n)));

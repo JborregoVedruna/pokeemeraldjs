@@ -29,7 +29,7 @@ import { BerryBlenderService } from '../blender/BerryBlenderService';
 import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
 import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, lastBattleTrivia } from '../../domain/tv/Interviewers';
 import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
-import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, type GameConfig, type LogMetatiles, type MetatileRemap } from '../../domain/config/GameConfig';
+import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, rivalNameOf, type GameConfig, type LogMetatiles, type MetatileRemap } from '../../domain/config/GameConfig';
 import { text, textPages } from '../../shared/Texts';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { LilycoveLadyService } from '../lilycove/LilycoveLadyService';
@@ -366,7 +366,7 @@ export class ScriptRunner {
     const messages = matchCallMessage(data, player, `trainer:${caller}`, () => this.random.nextInt(65_536) / 65_536, { seen: 0, caught: 0, total: 1 }, config.flags.gameClear, request);
     const pages = messages.flatMap((m) => formatScriptText(data.texts[m.text] ?? '', {
       playerName: player.data.name,
-      rivalName: genderedValue(config.rivalName, player.data.gender),
+      rivalName: rivalNameOf(config, player.data),
       strVars: m.strVars,
     }));
     if (pages.length === 0) return false;
@@ -683,6 +683,7 @@ export class ScriptRunner {
       case 'slots.random_machine':
       case 'starter.species':
       case 'trainer_card.brags':
+      case 'trainer_card.photo':
       case 'pokedex.count':
       {
         const out = await this.side.run(action, (name) => run.temps[name] ?? this.session.requirePlayer().getVar(name), resultVar ?? 'VAR_RESULT');
@@ -1075,6 +1076,9 @@ export class ScriptRunner {
       }
       case 'game.clear':
         if (!silent) await this.gameClear();
+        return run;
+      case 'game.credits':
+        if (!silent) await this.credits();
         return run;
       case 'cruise.porthole':
         if (!silent) await this.porthole();
@@ -1734,7 +1738,7 @@ export class ScriptRunner {
         otId: m.originalTrainer?.id ?? player.data.trainerId, shiny: m.shiny, isEgg: m.isEgg === true, gender: m.gender,
       })),
     };
-    player = player.incrementStat('entered_hof').with({ hallOfFame: [...(player.data.hallOfFame ?? []), team].slice(-clear.maxTeams) });
+    player = player.with({ hallOfFame: [...(player.data.hallOfFame ?? []), team].slice(-clear.maxTeams) });
     // SetContinueGameWarpToHealLocation: al continuar, en el sitio del lugar de curación (el cuarto del jugador; no
     // donde se reaparece al perder, que es la planta baja).
     const locations = await this.repository.getHealLocations().catch(() => []);
@@ -1760,6 +1764,18 @@ export class ScriptRunner {
         },
       },
     );
+    if (!clear.then) return this.credits(replay);
+    let next = this.session.requirePlayer();
+    for (const [name, value] of Object.entries(clear.then.vars)) next = next.setVar(name, value);
+    for (const flag of clear.then.flags) next = next.setFlag(flag);
+    this.session.player = next;
+    await this.warp(clear.then.map, null, clear.then.x, clear.then.y);
+  }
+
+  /** CB2_StartCreditsSequence: los créditos y, al acabar, se reinicia. */
+  private async credits(replay = true): Promise<void> {
+    const config = await this.gameConfig();
+    const player = this.session.requirePlayer();
     const starter = config.starters[player.getVar(config.vars.starterMon)] ?? null;
     await this.presenter.showCredits?.({ gender: player.data.gender, caught: player.data.pokedex.caught, starter, replay });
     await this.presenter.softReset?.();
@@ -2869,7 +2885,9 @@ export class ScriptRunner {
       const built = await this.trainerHill.trainer(hill, id);
       if (built) return built;
     }
-    return this.repository.getTrainer(TrainerId(id)).catch(() => null);
+    const trainer = await this.repository.getTrainer(TrainerId(id)).catch(() => null);
+    // El rival lleva el nombre que se le puso al empezar (BattleStringExpandPlaceholders).
+    return trainer?.name === '{RIVAL}' ? { ...trainer, name: rivalNameOf(config, this.session.requirePlayer().data) } : trainer;
   }
 
   /** FillFrontierTrainerParty: 3 Pokémon en individuales (FRONTIER_PARTY_SIZE), 4 en dobles, 2 en múltiples. */
@@ -4732,7 +4750,7 @@ export class ScriptRunner {
         const text = label ? data?.texts[label] ?? '' : '';
         if (!text) return same;
         const player = this.session.requirePlayer();
-        const pages = formatScriptText(text, { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars: run.strVars });
+        const pages = formatScriptText(text, { playerName: player.data.name, rivalName: rivalNameOf(config, player.data), strVars: run.strVars });
         await this.presenter.showMessage(pages, { ask: 'none' });
         return { ...same, messageOpen: true };
       }

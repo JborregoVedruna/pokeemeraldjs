@@ -593,7 +593,8 @@ export class Parser {
       }
       return { k: 'res', args };
     }
-    if (t.v === '__builtin_constant_p') {
+    // (__builtin_types_compatible_p de InitWindows: aquí siempre se le pasan listas, no punteros.)
+    if (t.v === '__builtin_constant_p' || t.v === '__builtin_types_compatible_p') {
       this.i--;
       this.skipParensOnly();
       return { k: 'num', v: 0, t: S32 };

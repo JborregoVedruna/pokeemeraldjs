@@ -21,6 +21,8 @@ import { NO_MAP_SCRIPTS, type MapLifecycle } from '../scripting/MapLifecycle';
 export interface NewGameInput {
   readonly playerName: string;
   readonly gender: 'male' | 'female';
+  /** El nombre del rival, si lo ha puesto el jugador. */
+  readonly rivalName?: string;
   readonly mapId: MapId;
   readonly position: { readonly x: number; readonly y: number };
   readonly facing: Direction;
@@ -87,6 +89,7 @@ export class NewGameUseCase {
     const player = PlayerState.fromJSON({
       name: input.playerName,
       gender: input.gender,
+      ...(input.rivalName ? { rivalName: input.rivalName } : {}),
       trainerId,
       location: { mapId: map.id, position: position.toJSON(), facing: input.facing },
       movementMode: 'walk',

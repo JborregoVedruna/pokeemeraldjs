@@ -270,8 +270,8 @@ export class MenuScene extends Phaser.Scene {
           result = await runTitle(ctx, this.definition().title);
           break;
         case 'newgame': {
-          const professor = this.definition().professor;
-          result = await (professor ? runProfessorIntro(ctx, professor) : defaultProfile());
+          const { newGame, professor } = this.definition();
+          result = await (newGame ? newGame(ctx) : professor ? runProfessorIntro(ctx, professor) : defaultProfile());
           break;
         }
         case 'starter':
@@ -360,7 +360,7 @@ export class MenuScene extends Phaser.Scene {
           await runHallOfFame(ctx, this.request.view, this.request.save);
           break;
         case 'credits':
-          await runCredits(ctx, this.request.view);
+          await (this.definition().credits ?? runCredits)(ctx, this.request.view);
           break;
         case 'hallOfFamePC':
           await runHallOfFamePC(ctx, this.request.view);

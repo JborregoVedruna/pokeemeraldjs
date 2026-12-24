@@ -14,6 +14,8 @@ export type TitleChoice = { readonly kind: 'continue'; readonly slot: string } |
 export interface NewGameProfile {
   readonly gender: 'male' | 'female';
   readonly name: string;
+  /** El del rival, si el juego lo pregunta. */
+  readonly rivalName?: string;
 }
 
 /** Perfil si el juego no tiene presentación del profesor (o si falla): chico con el nombre de `title.default_name`. */

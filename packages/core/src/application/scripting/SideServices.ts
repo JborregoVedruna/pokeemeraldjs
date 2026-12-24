@@ -2,6 +2,7 @@ import type { GameConfig } from '../../domain/config/GameConfig';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import type { Species } from '../../domain/pokemon/Species';
+import { CARD_PHOTO_EGG } from '../../domain/player/TrainerCard';
 import { markSeen, pokedexSummary } from '../../domain/pokedex/Pokedex';
 import type { GameSession } from '../session/GameSession';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
@@ -45,6 +46,19 @@ export class SideServices {
         const id = await this.speciesOf(value('VAR_0x8004'));
         const mine = (m: PokemonData): boolean => action === 'party.has_species' || (m.originalTrainer?.id ?? player.data.trainerId) === player.data.trainerId;
         return answer(player.data.party.some((m) => !m.isEgg && String(m.speciesId) === id && mine(m)));
+      }
+      case 'trainer_card.photo': {
+        // UpdateTrainerCardPhotoIcons: la foto del equipo, con el tono de VAR_0x8004.
+        const photos = config.trainerCard.photos;
+        if (!photos) return null;
+        const species = await this.host.species();
+        let next = player.setVar(photos.tintVar, value('VAR_0x8004'));
+        photos.vars.forEach((name, i) => {
+          const mon = player.data.party[i];
+          next = next.setVar(name, !mon ? 0 : mon.isEgg ? CARD_PHOTO_EGG : species.find((s) => s.id === mon.speciesId)?.nationalDex ?? 0);
+        });
+        this.session.player = next;
+        return null;
       }
       case 'mon.massage': {
         // DaisyMassageServices.

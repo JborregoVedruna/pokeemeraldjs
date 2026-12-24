@@ -172,7 +172,7 @@ export const sizePage = async ({ dex, species, fade }: PageHost): Promise<NextPa
   const { ctx, data, player, skin } = dex;
   const { scene } = ctx;
   const layer = new Layer(scene, 'pokedex', DEPTH.text);
-  const trainer = `trainers/${player.gender === 'female' ? 'may' : 'brendan'}.png`;
+  const trainer = (await ctx.app.queries.gameConfig()).playerPics[player.gender];
   await ctx.load(() => {
     if (!scene.textures.exists(trainer)) scene.load.image(trainer, ctx.asset(trainer));
   });

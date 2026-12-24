@@ -1,4 +1,5 @@
 import { FIRERED_IGNORED, FIRERED_SPECIAL_ACTIONS, kantoConfig, mapPreviews } from './kanto';
+import { fireRedStart } from './fireRed';
 import { tutorMoves } from '../lib/tutors';
 import type { FeatureId, RockSmashConfig, BehaviorScripts } from '@pokejs/core';
 import { battleInfoConfig } from './battleInfo';
@@ -716,6 +717,7 @@ export const gameConfigExtractor: Extractor = {
       // CountPlayerTrainerStars: Salón de la Fama (aquí, juego terminado); los cuadros del museo y los
       // símbolos del Frente Batalla se añaden con los concursos (FASE 20) y el Frente Batalla (FASE 23).
       trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'] },
+      playerPics: { male: 'trainers/brendan.png', female: 'trainers/may.png' },
       // tv.c: CheckForPlayersHouseNews, UpdateTVScreensOnMap, GetMomOrDadStringForTVMessage.
       tv: {
         showKinds: Object.fromEntries([...source.read('include/constants/tv.h').matchAll(/#define\s+TVSHOW_(\w+)\s+(\d+)/g)].map((m) => [m[2] ?? '', (m[1] ?? '').toLowerCase()])),
@@ -1583,7 +1585,7 @@ export const gameConfigExtractor: Extractor = {
     };
     const out = join(ctx.dataDir, 'game_config.json');
     if (config.gameCorner) exportGameCornerAssets(source, ctx.assetsDir, config.gameCorner, warnings);
-    writeJson(out, config);
+    writeJson(out, kanto ? { ...config, ...fireRedStart(config) } : config);
     return { name: 'gameConfig', outputs: [out], count: 1, warnings };
   },
 };

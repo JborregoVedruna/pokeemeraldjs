@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 /**
  * Fronteras de la arquitectura (CLAUDE.md, secciones 2 y 5):
  * - core es TypeScript puro: ni Phaser, ni DOM, ni el adaptador;
- * - el motor (adapters-phaser) no conoce ningún juego: nunca importa de `src/emerald/`;
- * - `src/emerald/` es un proyecto que usa el motor: solo importa su API pública (`../index`), core y Phaser,
+ * - el motor (adapters-phaser) no conoce ningún juego: nunca importa de `src/emerald/` ni de `src/firered/`;
+ * - `src/emerald/` y `src/firered/` son proyectos que usan el motor: solo importan su API pública (`../index`), core y Phaser,
  *   para poder sacarlo a su propio paquete sin tocarlo.
  */
 
@@ -31,15 +31,15 @@ describe('arquitectura', () => {
     expect(bad).toEqual([]);
   });
 
-  it('el motor no importa nada de emerald/', () => {
-    const engine = tsFiles(join(ROOT, 'adapters-phaser', 'src')).filter((f) => !rel(f).includes('/src/emerald/'));
-    const bad = engine.flatMap((f) => importsOf(f).filter((i) => /emerald/.test(i)).map((i) => `${rel(f)}: ${i}`));
+  it('el motor no importa nada de los juegos', () => {
+    const engine = tsFiles(join(ROOT, 'adapters-phaser', 'src')).filter((f) => !/\/src\/(emerald|firered)\//.test(rel(f)));
+    const bad = engine.flatMap((f) => importsOf(f).filter((i) => /emerald|firered/.test(i)).map((i) => `${rel(f)}: ${i}`));
     expect(bad).toEqual([]);
   });
 
-  it('emerald/ solo usa la API pública del motor, core y Phaser', () => {
+  it.each(['emerald', 'firered'])('%s/ solo usa la API pública del motor, core y Phaser', (game) => {
     const allowed = (i: string): boolean => i === '../index' || i.startsWith('./') || i === '@pokejs/core' || i === 'phaser';
-    const bad = tsFiles(join(ROOT, 'adapters-phaser', 'src', 'emerald')).flatMap((f) => importsOf(f).filter((i) => !allowed(i)).map((i) => `${rel(f)}: ${i}`));
+    const bad = tsFiles(join(ROOT, 'adapters-phaser', 'src', game)).flatMap((f) => importsOf(f).filter((i) => !allowed(i)).map((i) => `${rel(f)}: ${i}`));
     expect(bad).toEqual([]);
   });
 });

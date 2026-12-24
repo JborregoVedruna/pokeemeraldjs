@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { PlayerState, pokedexSummary, text as tr, trainerStars } from '@pokejs/core';
+import { CARD_PHOTO_EGG, PlayerState, pokedexSummary, text as tr, trainerStars } from '@pokejs/core';
 import { measureText } from '../gba/GbaFonts';
 import { TEXT_COLORS } from '../gba/GbaText';
 import { flipFrames, type FlipFrame } from './cardFlip';
@@ -9,10 +9,49 @@ import { MENU_DEPTH, destroyAll, type MenuContext } from './ui';
 
 const D = MENU_DEPTH + 50;
 const CARD = 'trainer_card:flip';
-/** Líneas (WIN_CARD_TEXT empieza en 8, 8). */
-const LEFT = 8 + 16;
-const FRONT_RIGHT = 8 + 128;
 const BACK_RIGHT = 8 + 216;
+
+/** Dónde va cada cosa (data/trainer_card.json), en píxeles de la pantalla. */
+interface CardLayout {
+  readonly left: number;
+  readonly right: number;
+  readonly name: number;
+  /** El ID va centrado en este trozo. */
+  readonly id: { readonly x: number; readonly width: number };
+  readonly money: number;
+  readonly pokedex: number;
+  readonly time: number;
+  readonly portrait: readonly [number, number];
+  readonly badges: number;
+  /** `nameLeft`: el nombre va solo y a la izquierda, en vez de «FICHA DE…» a la derecha. */
+  readonly back: { readonly left: number; readonly nameLeft?: number };
+  readonly photos?: readonly [number, number];
+  readonly stickers?: readonly [number, number];
+}
+const LAYOUT_KEY = 'trainer_card:layout';
+
+/** TintPalette_CustomTone y TintPalette_SepiaTone: el gris de cada color, por el tono de la foto (en 256avos). */
+const PHOTO_TONES: Readonly<Record<number, readonly [number, number, number]>> = { 1: [0, 0, 0], 2: [500, 330, 310], 3: [307, 256, 240] };
+
+/** El icono de un Pokémon (su primer dibujo) con el tono de la foto. */
+const photoOf = (scene: Phaser.Scene, icon: string, tint: number): string => {
+  const key = `trainer_card:photo:${icon}:${tint}`;
+  if (scene.textures.exists(key)) return key;
+  const canvas = scene.textures.createCanvas(key, 32, 32)!;
+  const g = canvas.context;
+  g.drawImage(scene.textures.get(icon).getSourceImage() as CanvasImageSource, 0, 0, 32, 32, 0, 0, 32, 32);
+  const tone = PHOTO_TONES[tint];
+  if (tone) {
+    const img = g.getImageData(0, 0, 32, 32);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const gray = (img.data[i] ?? 0) * 0.3 + (img.data[i + 1] ?? 0) * 0.59 + (img.data[i + 2] ?? 0) * 0.1133;
+      tone.forEach((t, c) => (img.data[i + c] = Math.min(255, (gray * t) / 256)));
+    }
+    g.putImageData(img, 0, 0);
+  }
+  canvas.refresh();
+  return key;
+};
 
 /** Ficha de entrenador (trainer_card.c): A le da la vuelta y desde el reverso la cierra; B vuelve atrás. `color`: el del fundido. */
 export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): Promise<void> => {
@@ -23,13 +62,24 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
   const state = PlayerState.fromJSON(data);
   const dex = pokedexSummary(state, ctx.catalog.species.values(), config.regionalDexSize);
   const stars = Math.min(4, trainerStars(state, config, dex));
-  const portrait = data.gender === 'female' ? 'may' : 'brendan';
+  const portrait = config.playerPics[data.gender];
+  // El equipo de las fotos (UpdateTrainerCardPhotoIcons).
+  const { photos, stickers } = config.trainerCard;
+  const icons = (photos?.vars ?? []).map((name) => {
+    const n = state.getVar(name);
+    if (n === CARD_PHOTO_EGG) return 'pokemon/egg/icon.png';
+    return n > 0 ? [...ctx.catalog.species.values()].find((s) => s.nationalDex === n && !s.baseSpecies)?.sprites.icon ?? null : null;
+  });
   const background = data.gender === 'female' ? 'bg_female' : `bg_male_${stars}`;
   await ctx.load(() => {
     for (const n of [background, `front_${stars}`, `back_${stars}`, 'star']) if (!scene.textures.exists(`trainer_card:${n}`)) scene.load.image(`trainer_card:${n}`, ctx.asset(`trainer_card/${n}.png`));
     if (!scene.textures.exists('trainer_card:badges')) scene.load.spritesheet('trainer_card:badges', ctx.asset('trainer_card/badges.png'), { frameWidth: 16, frameHeight: 16 });
-    if (!scene.textures.exists(`trainer_card:${portrait}`)) scene.load.image(`trainer_card:${portrait}`, ctx.asset(`trainers/${portrait}.png`));
+    if (!scene.textures.exists(`trainer_card:${portrait}`)) scene.load.image(`trainer_card:${portrait}`, ctx.asset(portrait));
+    if (!scene.cache.json.exists(LAYOUT_KEY)) scene.load.json(LAYOUT_KEY, ctx.asset('../data/trainer_card.json'));
+    if (stickers && !scene.textures.exists('trainer_card:stickers')) scene.load.spritesheet('trainer_card:stickers', ctx.asset('trainer_card/stickers.png'), { frameWidth: 16, frameHeight: 16 });
+    for (const i of icons) if (i && !scene.textures.exists(i)) scene.load.spritesheet(i, ctx.asset(i), { frameWidth: 32, frameHeight: 32 });
   });
+  const at = scene.cache.json.get(LAYOUT_KEY) as CardLayout;
   const se = (id: string): void => ctx.audio?.playSound(id);
   const layer = new Layer(scene, 'trainer_card', D + 3);
   layer.image(background, 0, 0, D, 0);
@@ -50,23 +100,23 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
   const dark = { colors: TEXT_COLORS.dark };
 
   const drawFront = (): void => {
-    content.text(`${tr('gText_TrainerCardName')}${data.name}`, LEFT, 41, dark);
+    content.text(`${tr('gText_TrainerCardName')}${data.name}`, at.left, at.name, dark);
     const id = `${tr('gText_TrainerCardIDNo')}${String(data.trainerId % 65536).padStart(5, '0')}`;
-    content.text(id, 128 + Math.floor((96 - measureText('normal', id)) / 2), 17, dark);
-    content.text(tr('gText_TrainerCardMoney'), LEFT, 65, dark);
-    right(tr('ui.money', { amount: data.money }), FRONT_RIGHT, 65);
+    content.text(id, at.id.x + Math.floor((at.id.width - measureText('normal', id)) / 2), 17, dark);
+    content.text(tr('gText_TrainerCardMoney'), at.left, at.money, dark);
+    right(tr('ui.money', { amount: data.money }), at.right, at.money);
     if (config.flags.pokedex && state.hasFlag(config.flags.pokedex)) {
       const national = !!config.pokedex.nationalFlag && state.hasFlag(config.pokedex.nationalFlag);
-      content.text(tr('gText_TrainerCardPokedex'), LEFT, 81, dark);
-      right(String(national ? dex.national.caught : dex.regional.caught), FRONT_RIGHT, 81);
+      content.text(tr('gText_TrainerCardPokedex'), at.left, at.pokedex, dark);
+      right(String(national ? dex.national.caught : dex.regional.caught), at.right, at.pokedex);
     }
     // El tiempo sigue corriendo y sus dos puntos parpadean cada 61 fotogramas.
-    content.text(tr('gText_TrainerCardTime'), LEFT, 97, dark);
+    content.text(tr('gText_TrainerCardTime'), at.left, at.time, dark);
     const wide = measureText('normal', ':');
-    const x = FRONT_RIGHT - wide - 30;
-    const hours = content.text('', x, 97, dark);
-    const dots = content.text(':', x + 18, 97, dark);
-    const minutes = content.text('', x + 18 + wide, 97, dark);
+    const x = at.right - wide - 30;
+    const hours = content.text('', x, at.time, dark);
+    const dots = content.text(':', x + 18, at.time, dark);
+    const minutes = content.text('', x + 18 + wide, at.time, dark);
     colon = everyFrame(scene, (f) => {
       if (f % 61 !== 0) return;
       const total = Math.floor(ctx.app.queries.playTimeMs() / 60_000);
@@ -75,17 +125,18 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
       minutes.setText(String(total % 60).padStart(2, '0'));
       dots.setVisible((f / 61) % 2 === 0);
     });
-    content.image(portrait, 153, 40, D + 2, 0);
+    content.image(portrait, at.portrait[0], at.portrait[1], D + 2, 0);
     for (let i = 0; i < stars; i++) content.image('star', 120 + 8 * i, 56, D + 2, 0);
     config.flags.badges.slice(0, 8).forEach((flag, i) => {
-      if (state.hasFlag(flag)) content.image('badges', 32 + 24 * i, 120, D + 2, 0).setFrame(i);
+      if (state.hasFlag(flag)) content.image('badges', 32 + 24 * i, at.badges, D + 2, 0).setFrame(i);
     });
   };
   const drawBack = (): void => {
-    right(tr('gText_Var1sTrainerCard', { STR_VAR_1: data.name }), BACK_RIGHT, 17);
+    if (at.back.nameLeft !== undefined) content.text(data.name, at.back.nameLeft, 17, dark);
+    else right(tr('gText_Var1sTrainerCard', { STR_VAR_1: data.name }), BACK_RIGHT, 17);
     const row = (line: number, label: string, value: string, unit = ''): void => {
       const y = 41 + 16 * line;
-      content.text(label, LEFT, y, dark);
+      content.text(label, at.back.left, y, dark);
       right(unit, BACK_RIGHT, y);
       right(value, BACK_RIGHT - measureText('normal', unit), y, TEXT_COLORS.red);
     };
@@ -97,6 +148,16 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
     if (trades > 0) row(2, tr('gText_PokemonTrades'), String(trades));
     const points = data.frontier?.cardBattlePoints ?? 0;
     if (points > 0) row(5, tr('gText_BattlePtsWon'), String(points), 'BP');
+    // PrintPokemonIconsOnCard y PrintStickersOnCard.
+    const [px = 0, py = 0] = at.photos ?? [];
+    icons.forEach((icon, i) => {
+      if (icon && photos) content.keep(scene.add.image(px + 32 * i, py, photoOf(scene, icon, state.getVar(photos.tintVar))).setOrigin(0).setDepth(D + 2).setScrollFactor(0));
+    });
+    const [sx = 0, sy = 0] = at.stickers ?? [];
+    stickers?.forEach((name, i) => {
+      const color = state.getVar(name);
+      if (color > 0) content.image('stickers', sx + 24 * i, sy, D + 2, 0).setFrame(i * 4 + color - 1);
+    });
   };
 
   const show = ({ top, lines, dark: shade }: FlipFrame): void => {

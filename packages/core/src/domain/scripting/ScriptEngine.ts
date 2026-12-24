@@ -33,7 +33,7 @@ import { hasDecorationSpace, type DecorationData } from '../decoration/Decoratio
 import { trainerFlag } from '../trainer/Trainer';
 import type { MetatileChange } from '../world/WorldMap';
 import * as Storage from '../storage/PokemonStorage';
-import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../config/GameConfig';
+import { EMPTY_GAME_CONFIG, genderedValue, rivalNameOf, type GameConfig } from '../config/GameConfig';
 import { matchCallFlag } from '../pokenav/MatchCall';
 import { isReadyForRematch, rematchRowOf, shouldTryRematchBattle } from '../trainer/Rematch';
 
@@ -369,7 +369,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
+  'fan_club.gain_from_counter', 'game.clear', 'game.credits', 'hall_of_fame.pc', 'trainer_card.photo', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
@@ -615,7 +615,7 @@ export class ScriptEngine {
     };
     const pages = (raw: string): string[] => formatScriptText(raw, {
       playerName: player.data.name,
-      rivalName: genderedValue(this.config.rivalName, player.data.gender),
+      rivalName: rivalNameOf(this.config, player.data),
       strVars,
     });
     const text = (label: ScriptArg | undefined): string[] => {
@@ -1395,7 +1395,7 @@ export class ScriptEngine {
             else if (name === 'fan_club.count') temps['VAR_RESULT'] = fans;
             else if (name === 'fan_club.buffer_trainer_name') {
               const who = fanClub.trainerNames[value('VAR_0x8004') - (fanClub.fromZero ? 0 : fanClub.firstMemberBit)] ?? fanClub.trainerNames[0] ?? '';
-              strVars[0] = who === 'rival' ? genderedValue(this.config.rivalName, player.data.gender) : gameText(who);
+              strVars[0] = who === 'rival' ? rivalNameOf(this.config, player.data) : gameText(who);
             }
             continue;
           }
@@ -1540,7 +1540,7 @@ export class ScriptEngine {
           }
           // ShowFieldMessageStringVar4: el texto preparado en gStringVar4 (STR_VAR_4 aquí: el cuarto hueco).
           if (action === 'message.string_var_4') {
-            return finish({ kind: 'message', pages: formatScriptText(strVars[3] ?? '', { playerName: player.data.name, rivalName: genderedValue(this.config.rivalName, player.data.gender), strVars }), style: 'default', ask: 'none', waitForButton: false });
+            return finish({ kind: 'message', pages: formatScriptText(strVars[3] ?? '', { playerName: player.data.name, rivalName: rivalNameOf(this.config, player.data), strVars }), style: 'default', ask: 'none', waitForButton: false });
           }
           // ---- el Pokémon elegido (GetSelectedBoxMonFromPcOrParty: del equipo o, con PC_MON_CHOSEN, del PC)
           {

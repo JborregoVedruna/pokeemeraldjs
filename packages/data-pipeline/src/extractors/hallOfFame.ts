@@ -25,7 +25,8 @@ export const hallOfFameExtractor: Extractor = {
     const root = ctx.source.root;
     const warnings: string[] = [];
     const outputs: string[] = [];
-    const bgFile = join(root, 'graphics/misc/japanese_hof.png');
+    const kanto = ctx.source.version === 'firered';
+    const bgFile = join(root, `graphics/misc/${kanto ? 'hall_of_fame' : 'japanese_hof'}.png`);
     const confettiFile = join(root, 'graphics/misc/confetti.png');
     if (!existsSync(bgFile) || !existsSync(confettiFile)) return { name: 'hallOfFame', count: 0, outputs, warnings: ['Sin gráficos del Salón de la Fama'] };
 
@@ -86,7 +87,7 @@ export const hallOfFameExtractor: Extractor = {
       outputs.push(out);
     }
 
-    const source = ctx.source.read('src/hall_of_fame.c');
+    const source = ctx.source.read(kanto ? 'src/hall_of_fame_frlg.c' : 'src/hall_of_fame.c');
     const full = positions(source, 'sHallOfFame_MonFullTeamPositions');
     const half = positions(source, 'sHallOfFame_MonHalfTeamPositions');
     if (full.length !== 6 || half.length !== 3) warnings.push('Posiciones del Salón de la Fama incompletas');
@@ -102,6 +103,10 @@ export const hallOfFameExtractor: Extractor = {
       topBar: ((c) => (c ? (c[0] << 16) | (c[1] << 8) | c[2] : 0))(loadPalette(join(root, 'graphics/interface/hof_pc_topbar.pal'))[15]),
       fullTeam: full,
       halfTeam: half,
+      // HallOfFame_PrintMonInfo y HallOfFame_PrintPlayerInfo: dónde va cada cosa. En Rojo Fuego los Pokémon no se mueven.
+      ...(kanto
+        ? { info: { level: 0x20, id: 0x60 }, player: { width: 17, left: 4, right: 130, lines: [3, 18, 32] }, still: true }
+        : { info: { level: 0x24, id: 0x68 }, player: { width: 14, left: 0, right: 0x70, lines: [1, 17, 33] } }),
     });
     outputs.push(json);
     return { name: 'hallOfFame', count: 1, outputs, warnings };

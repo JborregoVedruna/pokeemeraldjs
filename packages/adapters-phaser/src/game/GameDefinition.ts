@@ -1,7 +1,9 @@
 import type Phaser from 'phaser';
 import type { MenuContext } from '../menus/ui';
 import type { ScreenFade } from '../menus/screenFx';
+import type { CreditsView } from '@pokejs/core';
 import type { ProfessorIntroData } from '../menus/ProfessorIntro';
+import type { NewGameProfile } from '../menus/TitleScreen';
 import type { StarterScreenData } from '../menus/StarterScreen';
 
 /**
@@ -18,6 +20,12 @@ export interface GameDefinition {
    * nombres), lo que pregunta y lo que dice. La pinta `runProfessorIntro`.
    */
   readonly professor?: ProfessorIntroData;
+  /** La presentación entera de la partida nueva, si no es como la de `professor`. */
+  readonly newGame?: (ctx: MenuContext) => Promise<NewGameProfile>;
+  /** Dónde empieza la partida nueva (id del mapa y casilla). */
+  readonly start?: { readonly mapId: string; readonly position: { readonly x: number; readonly y: number }; readonly facing: 'up' | 'down' | 'left' | 'right' };
+  /** Los créditos del final, si no son los del motor. */
+  readonly credits?: (ctx: MenuContext, view: CreditsView) => Promise<void>;
   /** Pantalla de elegir inicial (special ChooseStarter): fondo, Poké Balls y posiciones. */
   readonly starterScreen?: StarterScreenData;
   /**

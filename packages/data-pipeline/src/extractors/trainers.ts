@@ -212,7 +212,8 @@ export const trainersExtractor: Extractor = {
       list.push({
         id: id as TrainerId,
         trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
-        name: field('Name') ?? '',
+        // El rival de Rojo Fuego se llama como diga el jugador (BattleStringExpandPlaceholders, B_TXT_TRAINER1_NAME).
+        name: /^TRAINER_CLASS_(RIVAL_\w+|CHAMPION)_FRLG$/.test(trainerClass) ? '{RIVAL}' : field('Name') ?? '',
         gender: (field('Gender') ?? 'male').toLowerCase() === 'female' ? 'female' : 'male',
         party,
         items: itemsOf(block),

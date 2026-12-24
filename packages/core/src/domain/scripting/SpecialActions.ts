@@ -83,7 +83,7 @@ export const SPECIAL_ACTIONS = [
   'tv.interview_before', 'tv.interview_after', 'tv.hide_fan_club_interviewer', 'tv.fan_club_special_on_air', 'tv.trainer_fan_club_on_air',
   'fan_club.is_fan', 'fan_club.count', 'fan_club.lose_from_play_time', 'fan_club.buffer_trainer_name', 'fan_club.game_clear', 'fan_club.gain_from_counter',
   // ---- fin del juego: el Salón de la Fama y los créditos (GameClear) y el Salón de la Fama del PC
-  'game.clear', 'hall_of_fame.pc',
+  'game.clear', 'game.credits', 'hall_of_fame.pc', 'trainer_card.photo',
   // ---- puzles de braille (ShouldDoBrailleRegicePuzzle)
   'puzzle.lap_step',
   // ---- el S.S. Tidal (SetSSTidalFlag, ResetSSTidalFlag, LookThroughPorthole)

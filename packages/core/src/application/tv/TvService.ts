@@ -1,6 +1,6 @@
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { monAt, type StorageLoc } from '../../domain/storage/PokemonStorage';
-import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
+import { EMPTY_GAME_CONFIG, genderedValue, rivalNameOf, type GameConfig } from '../../domain/config/GameConfig';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { activeShowIndex, addTvShow, tvShowPages, type TvShow } from '../../domain/tv/TvShow';
@@ -183,7 +183,7 @@ export class TvService {
     const group = today ? (hour < 20 ? 'sPokeNewsTextGroup_Ongoing' : 'sPokeNewsTextGroup_Ending') : 'sPokeNewsTextGroup_Upcoming';
     const label = groups[group]?.[item.kind] ?? '';
     const entry = label ? scripts?.labels[label] : undefined;
-    const pages = entry?.kind === 'text' ? formatScriptText(entry.text, { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars: [String(item.dayCountdown), '', ''] }) : [];
+    const pages = entry?.kind === 'text' ? formatScriptText(entry.text, { playerName: player.data.name, rivalName: rivalNameOf(config, player.data), strVars: [String(item.dayCountdown), '', ''] }) : [];
     const updated = news.map((n, k) => (k === i ? { ...n, state: today ? POKENEWS_STATE.active : POKENEWS_STATE.inactive } : n));
     this.session.player = player.with({ tv: { ...player.data.tv, pokeNews: updated } });
     if (pages.length > 0) await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
@@ -212,7 +212,7 @@ export class TvService {
     for (const s of states) {
       const strVars = s === 0 ? [section, '', ''] : s === 3 ? [await species(state.mon1), await move(state.lastMove), await species(state.mon2)]
         : s === 8 ? [easyChat && state.quote !== 0xffff ? wordText(easyChat, state.quote) : '', await species(state.mon1), await species(state.mon2)] : ['', '', ''];
-      pages.push(...formatScriptText(rawText(`gTVInSearchOfTrainersText0${s}`) ?? '', { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars }));
+      pages.push(...formatScriptText(rawText(`gTVInSearchOfTrainersText0${s}`) ?? '', { playerName: player.data.name, rivalName: rivalNameOf(config, player.data), strVars }));
     }
     await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
     // TakeGabbyAndTyOffTheAir.
@@ -239,7 +239,7 @@ export class TvService {
       if (page.text !== undefined) return [page.text];
       const entry = scripts.labels[page.label];
       if (entry?.kind !== 'text') return [];
-      return formatScriptText(entry.text, { playerName: player.data.name, rivalName: genderedValue(config.rivalName, player.data.gender), strVars: page.strVars });
+      return formatScriptText(entry.text, { playerName: player.data.name, rivalName: rivalNameOf(config, player.data), strVars: page.strVars });
     });
   }
 

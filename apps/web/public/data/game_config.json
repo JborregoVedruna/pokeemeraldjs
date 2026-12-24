@@ -4302,6 +4302,10 @@
       "FLAG_SYS_GAME_CLEAR"
     ]
   },
+  "playerPics": {
+    "male": "trainers/brendan.png",
+    "female": "trainers/may.png"
+  },
   "tv": {
     "showKinds": {
       "0": "off_air",

@@ -3,7 +3,8 @@ import { feature, type FeatureId, type GameApplication, type IAudioPort } from '
 import { REGISTRY_KEYS } from '../../constants';
 import { everyFrame } from '../../menus/screenFx';
 import { AnimMachine, newScreen, type AnimBattler, type AnimEngineMeta, type AnimLaunch, type AnimSetup, type AnimSounds, type MonPicture } from './AnimMachine';
-import { SCREEN_H, SCREEN_W } from './GbaPpu';
+import { SCREEN_H, SCREEN_W } from '../../gba/GbaPpu';
+import { inflate } from '../../gba/inflate';
 
 const KEYS = { code: 'battle_anims:code', image: 'battle_anims:image', meta: 'battle_anims:meta' } as const;
 const SCREEN_KEY = 'battle_anims:screen';
@@ -30,11 +31,6 @@ const PARTICLES = [
   'particles.impact',
   'particles.surf',
 ] as const satisfies readonly FeatureId[];
-
-const inflate = async (data: ArrayBuffer): Promise<Uint8Array> => {
-  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-};
 
 const loadMachine = async (scene: Phaser.Scene): Promise<AnimMachine | null> => {
   const { cache, load } = scene;

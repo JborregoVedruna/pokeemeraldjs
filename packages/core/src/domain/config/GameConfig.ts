@@ -875,6 +875,11 @@ export interface GameConfig {
    * continúa (por género), la cinta de campeón, las estadísticas y cuántos equipos guarda el Salón.
    */
   readonly gameClear?: {
+    /**
+     * A dónde se va al salir del Salón, con sus variables y flags: los créditos los pone el script de allí
+     * (SetWarpsToRollCredits de hall_of_fame_frlg.c). Sin ello, los créditos van detrás y se vuelve al título.
+     */
+    readonly then?: { readonly map: string; readonly x: number; readonly y: number; readonly vars: Readonly<Record<string, number>>; readonly flags: readonly string[] };
     readonly flag: string;
     readonly continueAt: GenderedText;
     readonly ribbon: string;
@@ -1011,7 +1016,18 @@ export interface GameConfig {
     };
   };
   /** Ficha de entrenador: flags de los logros que dan una estrella (además de la Pokédex regional). */
-  readonly trainerCard: { readonly starFlags: readonly string[] };
+  readonly trainerCard: {
+    readonly starFlags: readonly string[];
+    /** También la dan la Pokédex nacional completa y estos récords (los dos a la vez), en vez de los cuadros y los símbolos. */
+    readonly nationalStar?: boolean;
+    readonly recordStar?: Readonly<Record<string, number>>;
+    /** Las fotos del equipo en el reverso (UpdateTrainerCardPhotoIcons): el número de cada uno en su variable y el tono (0–3). */
+    readonly photos?: { readonly vars: readonly string[]; readonly tintVar: string };
+    /** Las variables de las pegatinas del reverso, en orden: 0 si no la hay, o su color. */
+    readonly stickers?: readonly string[];
+  };
+  /** Las fotos de frente del jugador (assets/) en la ficha, el Salón de la Fama, la Pokédex… */
+  readonly playerPics: GenderedText;
   /** Teleférico: a dónde llega subiendo (VAR_0x8004 = 0) y bajando. */
   readonly cableCar?: { readonly up: { readonly map: string; readonly x: number; readonly y: number }; readonly down: { readonly map: string; readonly x: number; readonly y: number } };
   /**
@@ -1182,6 +1198,7 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
   unforgettableMoves: [],
   fieldMoves: {},
   trainerCard: { starFlags: [] },
+  playerPics: { male: '', female: '' },
   tv: {
     playersHouse: { male: '', female: '' }, latiFlag: '', movieFlag: '', startFlag: '', watchFlag: '', momOrDadVar: 'VAR_TEMP_3',
     houseNews: { none: 0, lati: 1, movie: 2 }, screenOn: -1, screenOff: -1, mom: 'MOM', dad: 'DAD',
@@ -1219,6 +1236,10 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
 };
 
 export const genderedValue = (text: GenderedText, gender: 'male' | 'female'): string => text[gender];
+
+/** El nombre del rival (ExpandPlaceholder_RivalName): el que se le puso al empezar, si el juego lo pregunta, o el suyo. */
+export const rivalNameOf = (config: Pick<GameConfig, 'rivalName'>, player: { readonly gender: 'male' | 'female'; readonly rivalName?: string }): string =>
+  player.rivalName || genderedValue(config.rivalName, player.gender);
 
 /** Nombre actual del PC de almacenamiento. */
 export const storageName = (config: GameConfig, hasFlag: (flag: string) => boolean): string =>

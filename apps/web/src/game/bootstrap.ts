@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
-import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, runOverworldCutscene, setLastSlot, getOptions, setOptions } from '@pokejs/adapters-phaser';
+import { VirtualPad, createPhaserGame, holdOverworldBlack, openMenu, runOverworldCutscene, setLastSlot, getOptions, setOptions, type GameDefinition, type NewGameProfile } from '@pokejs/adapters-phaser';
 import { loadEmeraldGame } from '@pokejs/adapters-phaser/emerald';
+import { loadFireRedGame } from '@pokejs/adapters-phaser/firered';
 import {
   FEATURES,
   InMemoryEventPublisher,
@@ -50,13 +51,14 @@ const placedAt = (save: unknown): unknown => {
  * llevan los scripts: al bajar del camión se llega a Villa Raíz (casa de Brendan con
  * chico, de May con chica) y empieza la escena con mamá.
  */
-const newGameFor = ({ gender, name }: { readonly gender: 'male' | 'female'; readonly name: string }): NewGameInput => ({
+const newGameFor = ({ gender, name, rivalName }: NewGameProfile, start: GameDefinition['start']): NewGameInput => ({
   playerName: name,
   gender,
+  ...(rivalName ? { rivalName } : {}),
   // Como en el original (WarpToTruck): dentro del camión de la mudanza, en el centro del mapa (5×5).
-  mapId: MapId('InsideOfTruck'),
-  position: { x: 2, y: 2 },
-  facing: 'down',
+  mapId: MapId(start?.mapId ?? 'InsideOfTruck'),
+  position: start?.position ?? { x: 2, y: 2 },
+  facing: start?.facing ?? 'down',
   starter: null,
   money: 3000,
   // Huecos de decoración de los dormitorios (vacíos al empezar).
@@ -69,7 +71,8 @@ const newGameFor = ({ gender, name }: { readonly gender: 'male' | 'female'; read
  */
 export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<GameApplication> => {
   // Desarrollo: ?game=firered juega con lo extraído como Rojo Fuego (npm run data:extract:firered, en public/firered).
-  if (DEV_MODE && new URLSearchParams(location.search).get('game') === 'firered') baseUrl = `${baseUrl}firered/`;
+  const fireRed = DEV_MODE && new URLSearchParams(location.search).get('game') === 'firered';
+  if (fireRed) baseUrl = `${baseUrl}firered/`;
   const events = new InMemoryEventPublisher((event, error) => console.error(`[${event.type}]`, error));
   const pad = new VirtualPad();
   const assetsBase = `${baseUrl}assets`;
@@ -254,7 +257,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
   }
 
   // Lo propio de Pokémon Esmeralda (título, presentación de Birch, inicial, camión): el proyecto de ejemplo del motor.
-  const game = await loadEmeraldGame(`${baseUrl}data/`);
+  const game = await (fireRed ? loadFireRedGame : loadEmeraldGame)(`${baseUrl}data/`);
   const phaser = await createPhaserGame({ parent: root, assetsBaseUrl: assetsBase, commandBus: app.commands, catalog, pad, app, game });
   renderer = phaser.renderer;
   // En desarrollo, las opciones también desde la consola (p. ej. AUDIO desactivado mientras se prueba).
@@ -290,7 +293,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
   const profile = await openMenu(phaser.game, { kind: 'newgame' });
   // El mapa de la partida nueva no debe verse hasta que empiece lo de `afterNewGame` (negro desde el final de la presentación).
   holdOverworldBlack(phaser.game);
-  const started = await app.commands.dispatch({ type: 'game.new', options: newGameFor(profile) });
+  const started = await app.commands.dispatch({ type: 'game.new', options: newGameFor(profile, game.start) });
   if (!started.ok) console.error('[pokejs] No se pudo empezar la partida:', started.error.message);
   // Lo que el juego haga al empezar (en Esmeralda, el camión); sin nada, se muestra el mapa.
   await (game.afterNewGame ? game.afterNewGame(phaser.game) : runOverworldCutscene(phaser.game, async () => undefined));

@@ -29,6 +29,8 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   InitElevatorFloorSelectMenuPos: 'elevator.menu_position',
   // ---- combates
   StartMarowakBattle: 'battle.ghost',
+  // ---- fin del juego y ficha
+  EnterHallOfFame: 'game.clear', CB2_StartCreditsSequence: 'game.credits', UpdateTrainerCardPhotoIcons: 'trainer_card.photo',
   // ---- servicios
   GetFrlgPokedexCount: 'pokedex.count', HasAllKantoMons: 'pokedex.regional_complete', SetSeenMon: 'pokedex.mark_seen', IsNationalPokedexEnabled: 'pokedex.is_national',
   DoesPlayerPartyContainSpecies: 'party.has_species', PlayerPartyContainsSpeciesWithPlayerID: 'party.has_own_species', GetLeadMonFriendship: 'lead_mon.friendship',
@@ -53,6 +55,8 @@ export const FIRERED_IGNORED = [
   'DisableMsgBoxWalkaway', 'SetWalkingIntoSignVars',
   // Marcas para Pokémon Colosseum y XD.
   'SetPostgameFlags',
+  // Los cuadros de fósiles del museo: su código está comentado y no quedan los dibujos.
+  'OpenMuseumFossilPic', 'CloseMuseumFossilPic',
 ] as const;
 
 /** Los objetos que dan y los movimientos que enseñan los servicios (SideServices). */

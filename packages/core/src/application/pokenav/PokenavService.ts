@@ -3,7 +3,7 @@ import { battledRematchTeams, requestRematch, shouldRequestBattle, wantsRematch 
 import { pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { regionMapFor, regionMapPosition } from '../../domain/world/RegionMap';
-import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
+import { EMPTY_GAME_CONFIG, rivalNameOf, type GameConfig } from '../../domain/config/GameConfig';
 import type { ConditionStat } from '../../domain/pokeblock/Pokeblock';
 import { conditionRanking, ribbonRanking, type RankedMon } from '../../domain/pokenav/MonRanking';
 import { boxName, setMarkingsAt, type StorageLoc } from '../../domain/storage/PokemonStorage';
@@ -159,7 +159,7 @@ export class PokenavService {
       pages.push(
         ...formatScriptText(raw, {
           playerName: player.data.name,
-          rivalName: genderedValue(config.rivalName, player.data.gender),
+          rivalName: rivalNameOf(config, player.data),
           strVars: m.strVars,
         }),
       );

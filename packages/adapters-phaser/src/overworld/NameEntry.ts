@@ -108,6 +108,7 @@ export class NameEntry {
   private arrow!: Phaser.GameObjects.Image;
   private flash = 0;
   private readonly timer: Phaser.Time.TimerEvent;
+  private walker: Phaser.GameObjects.Sprite | null = null;
   private readonly baseX: number;
 
   constructor(private readonly scene: Phaser.Scene, target: NamingTarget, initial: string, maxLength: number) {
@@ -143,7 +144,9 @@ export class NameEntry {
     add(new GbaText(scene, 2, 1, this.texts['controls'] ?? '', { font: 'small', colors: KEY_COLORS }).setScrollFactor(0).setDepth(depth + 2));
     // Icono de quien se nombra (sIconFunctions) y, si es un Pokémon, su sexo al final de la entrada.
     if (target.iconPath && scene.textures.exists(`naming:icon:${target.iconPath}`)) {
-      add(scene.add.sprite(s.icon.x, s.icon.y, `naming:icon:${target.iconPath}`, 0).setScrollFactor(0).setDepth(depth + 2));
+      const icon = add(scene.add.sprite(s.icon.x, s.icon.y, `naming:icon:${target.iconPath}`, 0).setScrollFactor(0).setDepth(depth + 2));
+      // Las personas andan sin moverse del sitio (ANIM_STD_GO_SOUTH).
+      if (target.kind === 'player' || target.kind === 'rival') this.walker = icon;
     }
     if (template?.genderIcon && target.gender && target.gender !== 'genderless') {
       const symbol = target.gender === 'male' ? '♂' : '♀';
@@ -162,6 +165,7 @@ export class NameEntry {
       loop: true,
       callback: () => {
         this.flash = (this.flash + 1) % 32;
+        this.walker?.setFrame([1, 0, 2, 0][this.flash >> 2 & 3] ?? 0);
         this.render();
       },
     });
