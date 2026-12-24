@@ -1,5 +1,6 @@
+import { FIRERED_IGNORED, FIRERED_SPECIAL_ACTIONS, kantoConfig, mapPreviews } from './kanto';
 import { tutorMoves } from '../lib/tutors';
-import type { FeatureId, RockSmashConfig } from '@pokejs/core';
+import type { FeatureId, RockSmashConfig, BehaviorScripts } from '@pokejs/core';
 import { battleInfoConfig } from './battleInfo';
 import { extractFeatures } from './features';
 import { bringPickConfig } from './bringPick';
@@ -22,7 +23,7 @@ import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor'
 import { writeJson } from '../lib/io';
 import { constToId } from '../lib/names';
 import { breedingSpecialMoves } from '../lib/breeding';
-import { evalExpr } from '../lib/c/preprocessor';
+import { evalExpr, resolveConditionals } from '../lib/c/preprocessor';
 import { EMERALD_SPECIAL_ACTIONS } from './emeraldSpecials';
 import { parseMetatileRemap } from '../lib/metatileSpecials';
 import { indexMapIds } from './scripts';
@@ -50,6 +51,32 @@ const rockSmashConfig = (source: ExtractContext['source']): RockSmashConfig => {
   };
   if (config.gen4.default.length !== config.weights.length || config.gen6.default.length === 0) throw new Error('rock_smash_items.h: no se han podido leer los objetos de las rocas');
   return config;
+};
+
+/** GetInteractedMetatileScript (field_control_avatar.c): el script de cada casilla con la que se interactúa. */
+const behaviorScripts = (source: ExtractContext['source']): BehaviorScripts => {
+  const src = source.read('src/field_control_avatar.c').replace(/\r/g, '');
+  const start = src.indexOf('static const u8 *GetInteractedMetatileScript(struct MapPosition *position, u8 metatileBehavior, enum Direction direction)\n{');
+  const body = resolveConditionals(src.slice(start, src.indexOf('\n}', start)), new Map(source.defines)).replace(/if \(IS_FRLG\)\s*return (\w+);\s*else\s*return \w+;/g, 'return $1;');
+  const out: Record<string, { script: string; facing?: 'up' }> = {};
+  for (const m of body.matchAll(/if \(MetatileBehavior_Is(\w+)\(metatileBehavior(, direction)?\) == TRUE\)\s*\{?([\s\S]*?)return (\w+);/g)) {
+    const [, name = '', facing, between = '', script = ''] = m;
+    // Los que solo valen de frente devuelven NULL si no se mira hacia arriba, y su script va después.
+    const real = script === 'NULL' ? new RegExp(`MetatileBehavior_Is${name}\\([\\s\\S]*?return NULL;[\\s\\S]*?return (\\w+);`).exec(body)?.[1] ?? '' : script;
+    const behavior = BEHAVIOR_OF_TEST[name];
+    if (behavior && real) out[behavior] = { script: real, ...(facing || script === 'NULL' || /DIR_NORTH/.test(between) ? { facing: 'up' as const } : {}) };
+  }
+  return out as BehaviorScripts;
+};
+/** Los que en el motor no se llaman como su MetatileBehavior_Is… */
+const BEHAVIOR_OF_TEST: Readonly<Record<string, string>> = {
+  PlayerFacingTVScreen: 'television', PC: 'pc', RegionMap: 'region_map', RunningShoesManual: 'running_shoes_manual', PictureBookShelf: 'picture_bookshelf', BookShelf: 'bookshelf',
+  PokeCenterBookShelf: 'pokecenter_bookshelf', Vase: 'vase', TrashCan: 'trash_can', ShopShelf: 'shop_shelf', Blueprint: 'blueprint', Questionnaire: 'questionnaire', Food: 'food',
+  ImpressiveMachine: 'impressive_machine', Blueprints: 'blueprints', VideoGame: 'video_game', Burglary: 'burglary', TrainerTowerMonitor: 'tower_monitor', Computer: 'computer',
+  Cabinet: 'cabinet', Kitchen: 'kitchen', Dresser: 'dresser', Snacks: 'snacks', Painting: 'painting', PowerPlantMachine: 'power_machine', Telephone: 'telephone',
+  AdvertisingPoster: 'advertising_poster', TastyFood: 'tasty_food', Cup: 'cup', BlinkingLights: 'blinking_lights', NeatlyLinedUpTools: 'lined_up_tools',
+  PlayerFacingCableClubWirelessMonitor: 'wireless_monitor', PlayerFacingBattleRecords: 'battle_records', IndigoPlateauSign1: 'indigo_sign_1', IndigoPlateauSign2: 'indigo_sign_2',
+  PokeMartSign: 'pokemart_sign', PokemonCenterSign: 'pokemon_center_sign',
 };
 
 export const gameConfigExtractor: Extractor = {
@@ -466,10 +493,13 @@ export const gameConfigExtractor: Extractor = {
       };
     };
     const mining = miningConfig(source);
+    const kanto = source.version === 'firered' ? kantoConfig(source, metatile) : null;
     const config: GameConfig = {
       features: extractFeatures(source),
       bringPick: bringPickConfig(source),
       ...(mining ? { mining } : {}),
+      ...(kanto ? { ferry: kanto.ferry, departingShip: kanto.departingShip } : {}),
+      ...mapPreviews(source),
       dexNav: dexNavConfig(source),
       // ItemUseOutOfBattle_WailmerPail y _Berry: lo que se usa con algo que hay delante.
       itemTargets: [
@@ -819,6 +849,18 @@ export const gameConfigExtractor: Extractor = {
           prefixes: ['FLAG_TEMP_'],
         },
         pushableGraphics: ['pushable_boulder'],
+        ...(source.version === 'firered' ? { behaviorScripts: behaviorScripts(source) } : {}),
+        ...(kanto?.field ?? {}),
+        cyclingRoadFlag: 'FLAG_SYS_CYCLING_ROAD',
+        // Escaleras mecánicas (fldeff_escalator.c): sEscalatorMetatiles_* o, en Kanto, sEscalatorMetatilesFrlg_*.
+        escalator: (() => {
+          const src = source.read('src/fldeff_escalator.c');
+          const strips = [...src.matchAll(/s16 (sEscalatorMetatiles\w*)\[ESCALATOR_STAGES\]\s*=\s*\{([^}]*)\}/g)]
+            .filter((m) => /Frlg/.test(m[1] ?? '') === (source.version === 'firered'))
+            .map((m) => ({ metatiles: [...(m[2] ?? '').matchAll(/METATILE_\w+/g)].map((t) => metatile(t[0])), impassable: new RegExp(`${m[1]}[^;]*MAPGRID_IMPASSABLE`).test(src.slice(src.indexOf('static void Task_DrawEscalator(u8 taskId)\n{'))) }));
+          return { strips, sound: 'se_escalator' };
+        })(),
+        warpSounds: { stairs: 'se_exit', spin: 'se_warp_in', spinTile: 'se_m_razor_wind2', fall: 'se_fall' },
         pushSound: 'se_m_strength',
         surfMusic: 'mus_surf',
         // GetCurrLocationDefaultMusic: la Ruta 118 suena como la 110 al oeste de x = 24 y como la 119 al este.
@@ -1269,6 +1311,7 @@ export const gameConfigExtractor: Extractor = {
           floorWindow: { left: 21, top: 1, width: 8, height: 4 },
           nowOn: 'gText_ElevatorNowOn',
           floorNames: Object.fromEntries(floors.map((f) => [String(floorNum(f)), f === 'ROOFTOP' ? 'gText_Rooftop' : `gText_${f}`])),
+          ...(kanto?.elevator ?? {}),
         };
       })(),
       // El ordenador de la lotería (LotteryCornerComputerEffect): parpadea cada 6 fotogramas, 5 veces.
@@ -1327,8 +1370,9 @@ export const gameConfigExtractor: Extractor = {
         ]),
       ),
       specials: {
-        actions: EMERALD_SPECIAL_ACTIONS,
+        actions: source.version === 'firered' ? { ...EMERALD_SPECIAL_ACTIONS, ...FIRERED_SPECIAL_ACTIONS } : EMERALD_SPECIAL_ACTIONS,
         ignored: [
+          ...(source.version === 'firered' ? FIRERED_IGNORED : []),
           // Las ventanas del icono del servicio de canje y la del tutor del Frente: las abre y cierra el propio menú
           // de la lista (scrollablePreviews).
           'ShowFrontierExchangeCornerItemIconWindow', 'CloseFrontierExchangeCornerItemIconWindow', 'CloseBattleFrontierTutorWindow',

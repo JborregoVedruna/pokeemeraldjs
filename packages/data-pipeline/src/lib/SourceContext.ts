@@ -11,7 +11,8 @@ import { readText } from './io';
 export class SourceContext {
   readonly defines: Defines;
 
-  constructor(readonly root: string) {
+  /** `version`: como qué juego se lee (GAME_VERSION, IS_FRLG). */
+  constructor(readonly root: string, readonly version: 'emerald' | 'firered' = 'emerald') {
     const configDir = join(root, 'include/config');
     const configFiles = readdirSync(configDir)
       .filter((f) => f.endsWith('.h'))
@@ -20,7 +21,7 @@ export class SourceContext {
     configFiles.sort((a, b) => (a.endsWith('general.h') ? -1 : b.endsWith('general.h') ? 1 : a.localeCompare(b)));
     this.defines = collectDefines(
       [...configFiles, 'include/constants/pokemon.h'].map((f) => readText(root, f)),
-      baseDefines(),
+      new Map([...baseDefines(), ['IS_FRLG', version === 'firered' ? '1' : '0'], [version === 'firered' ? 'FIRERED' : 'EMERALD', '1']]),
     );
   }
 

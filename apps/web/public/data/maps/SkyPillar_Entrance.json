@@ -512,7 +512,7 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
@@ -622,12 +622,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
@@ -697,12 +697,12 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,

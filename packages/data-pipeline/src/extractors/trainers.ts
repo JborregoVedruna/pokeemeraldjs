@@ -145,7 +145,7 @@ export const trainersExtractor: Extractor = {
       mugshotOf.set(m[1] ?? '', { x: Number(m[2]), y: Number(m[3] ?? 0), scale: Number(m[4] ?? 0x200) });
 
     // 3) trainers.party
-    const blocks = parseParty(ctx.source.read(SOURCE_PATHS.trainersParty));
+    const blocks = parseParty(ctx.source.read(ctx.source.version === 'firered' ? 'src/data/trainers_frlg.party' : SOURCE_PATHS.trainersParty));
     const trainers: Trainer[] = [];
     // Los compañeros (src/data/battle_partners.party, PARTNER_*): mismo formato, con su sprite de espaldas.
     const partnersFile = join(root, 'src/data/battle_partners.party');

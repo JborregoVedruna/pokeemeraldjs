@@ -74,6 +74,8 @@ export interface MapObjectEvent {
   readonly trainerId?: string;
   readonly sightRange?: number;
   /** TRAINER_TYPE_SEE_ALL_DIRECTIONS / TRAINER_TYPE_BURIED: ve en las cuatro direcciones (sur, norte, oeste, este). */
+  /** Una roca que, si cae por un agujero, aparece en el piso de abajo: la flag que la escondía allí. */
+  readonly revealFlag?: string;
   readonly seesAllDirections?: boolean;
   /** Flag que, si está activada, oculta el objeto (campo "flag" de map.json). */
   readonly hideFlag?: string;

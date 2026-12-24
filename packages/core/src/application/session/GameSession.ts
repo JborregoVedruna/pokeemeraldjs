@@ -9,7 +9,7 @@ import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/Scrip
 import type { Direction } from '../../domain/world/Direction';
 import { isObjectVisible, WorldMap, type MapEvent, type MapId, type MapObjectEvent, type MetatileChange } from '../../domain/world/WorldMap';
 import type { EncounterTime } from '../../domain/world/EncounterRules';
-import { Collision } from '../../domain/world/TileBehavior';
+import { Collision, type TileBehavior } from '../../domain/world/TileBehavior';
 import { isOutdoorMapType, type OutdoorLocation } from '../../domain/world/RegionMap';
 
 export type SessionMode = 'title' | 'overworld' | 'battle' | 'menu' | 'cutscene';
@@ -62,6 +62,12 @@ export class GameSession {
   buriedObjects = new Set<number>();
   /** Lo que pasa en cada paso en este mapa (setstepcallback): p. ej. STEP_CB_CRACKED_FLOOR. */
   stepCallback: string | null = null;
+  /** Por qué opción empieza la próxima lista con desplazamiento (sElevatorScroll y sElevatorCursorPos). */
+  scrollMenuStart = 0;
+  /** Se está leyendo un cartel (gMsgIsSignPost). */
+  readingSign = false;
+  /** La última flecha de girar que se ha pisado (gPlayerAvatar.lastSpinTile), mientras se dan vueltas. */
+  spinning: TileBehavior | null = null;
   /** Suelo agrietado pisado que se hundirá al salir de él. */
   crackedPending: { x: number; y: number }[] = [];
   /** Mapa al que se cae por los agujeros (setholewarp). */

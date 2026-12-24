@@ -35,6 +35,15 @@ const devFeatures = (): FeatureConfig => {
   return features;
 };
 
+/** Desarrollo: ?at=Mapa,x,y[,dirección][&mode=surf] pone la partida de pruebas en ese sitio. */
+const placedAt = (save: unknown): unknown => {
+  const params = new URLSearchParams(location.search);
+  const [mapId, x, y, facing] = (params.get('at') ?? '').split(',');
+  if (!mapId) return save;
+  const { player, ...rest } = save as { player: Record<string, unknown> };
+  return { ...rest, player: { ...player, movementMode: params.get('mode') ?? 'walk', location: { mapId, position: { x: Number(x), y: Number(y) }, facing: facing ?? 'down' } } };
+};
+
 /**
  * Partida nueva tal como la crea el original (NewGameInitData + WarpToTruck): 3000 de
  * dinero, mochila vacía y dentro del camión de la mudanza. Desde ahí la historia la
@@ -59,6 +68,8 @@ const newGameFor = ({ gender, name }: { readonly gender: 'male' | 'female'; read
  * núcleo y conecta Phaser (el juego entero, menús incluidos) y el mando táctil.
  */
 export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<GameApplication> => {
+  // Desarrollo: ?game=firered juega con lo extraído como Rojo Fuego (npm run data:extract:firered, en public/firered).
+  if (DEV_MODE && new URLSearchParams(location.search).get('game') === 'firered') baseUrl = `${baseUrl}firered/`;
   const events = new InMemoryEventPublisher((event, error) => console.error(`[${event.type}]`, error));
   const pad = new VirtualPad();
   const assetsBase = `${baseUrl}assets`;
@@ -94,6 +105,9 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     showContestMonPic: (species) => renderer?.showContestMonPic?.(species) ?? Promise.resolve(),
     hideContestMonPic: () => renderer?.hideContestMonPic?.() ?? Promise.resolve(),
     chooseHalfParty: (max, rules) => renderer?.chooseHalfParty(max, rules) ?? Promise.resolve(null),
+    showMapPreview: (v) => renderer?.showMapPreview?.(v) ?? Promise.resolve(),
+    playFerry: (v) => renderer?.playFerry?.(v) ?? Promise.resolve(),
+    playShipDeparture: (id) => renderer?.playShipDeparture?.(id) ?? Promise.resolve(),
     playMining: (c) => renderer?.playMining?.(c) ?? Promise.resolve(),
     bringPick: (v) => renderer?.bringPick?.(v) ?? Promise.resolve(Array.from({ length: v.pick }, (_, i) => i)),
     factorySelect: (m) => renderer?.factorySelect?.(m) ?? Promise.resolve([0, 1, 2]),
@@ -256,7 +270,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     const loader = devSave ? Object.entries(files).find(([f]) => f.endsWith(`/${devSave}.json`))?.[1] : undefined;
     if (devSave && !loader) console.error(`[pokejs] No existe la partida de pruebas "${devSave}". Hay: ${Object.keys(files).join(', ')}`);
     if (loader) {
-      const imported = await app.commands.dispatch({ type: 'game.import_save', slot: 'pruebas', data: await loader() });
+      const imported = await app.commands.dispatch({ type: 'game.import_save', slot: 'pruebas', data: placedAt(await loader()) });
       const loaded = imported.ok ? await app.commands.dispatch({ type: 'game.load', slot: 'pruebas' }) : imported;
       if (loaded.ok) return app;
       console.error('[pokejs] No se pudo cargar la partida de pruebas:', loaded.error.message);

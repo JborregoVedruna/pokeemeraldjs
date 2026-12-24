@@ -24,3 +24,6 @@ pnpm-debug.log*
 # OS / IDE
 .DS_Store
 .idea/
+
+# datos de Rojo Fuego para pruebas (npm run data:extract:firered)
+apps/web/public/firered/

@@ -24,6 +24,8 @@ export interface RegionMapData {
    * mapa (cuántos umbrales supera); `xZeroBelowFirstRow` = fuera de la primera fila, columna 0.
    */
   readonly irregular?: Readonly<Record<string, { readonly xBreaks?: readonly number[]; readonly xZeroBelowFirstRow?: boolean }>>;
+  /** Los mapas de cada parte de la región que no salen en el principal (las Islas Sete): sus zonas y su imagen. */
+  readonly areas?: readonly { readonly image: string; readonly title: string; readonly sections: readonly string[] }[];
   /** Icono del jugador según el género. */
   readonly playerIcons: { readonly male: string; readonly female: string };
 }
@@ -61,6 +63,15 @@ export const regionMapPosition = (data: RegionMapData, where: OutdoorLocation): 
   if (irregular?.xZeroBelowFirstRow && y !== 0) x = 0;
   if (irregular?.xBreaks) x = irregular.xBreaks.filter((limit) => where.x > limit).length;
   return { section, cellX: section.x + x, cellY: section.y + y };
+};
+
+/** GetRegionMapType: el mapa en el que sale esa zona, con solo sus zonas. */
+export const regionMapFor = (data: RegionMapData, section: string | null): RegionMapData => {
+  if (!data.areas) return data;
+  const area = section === null ? undefined : data.areas.find((a) => a.sections.includes(data.aliases[section] ?? section));
+  const elsewhere = new Set(data.areas.flatMap((a) => a.sections));
+  const mine = (id: string): boolean => (area ? area.sections.includes(id) : !elsewhere.has(id));
+  return { ...data, ...(area ? { image: area.image, title: area.title } : {}), sections: Object.fromEntries(Object.entries(data.sections).filter(([id]) => mine(id))) };
 };
 
 /** Tipos de mapa "al aire libre" (los demás se sitúan por su entrada). */

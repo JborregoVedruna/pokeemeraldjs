@@ -2,7 +2,7 @@ import { matchCallEntries, matchCallMessage, type MatchCallEntry } from '../../d
 import { battledRematchTeams, requestRematch, shouldRequestBattle, wantsRematch } from '../../domain/trainer/Rematch';
 import { pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
-import { regionMapPosition } from '../../domain/world/RegionMap';
+import { regionMapFor, regionMapPosition } from '../../domain/world/RegionMap';
 import { EMPTY_GAME_CONFIG, genderedValue, type GameConfig } from '../../domain/config/GameConfig';
 import type { ConditionStat } from '../../domain/pokeblock/Pokeblock';
 import { conditionRanking, ribbonRanking, type RankedMon } from '../../domain/pokenav/MonRanking';
@@ -70,8 +70,8 @@ export class PokenavService {
   }
 
   async regionMap(): Promise<RegionMapView> {
-    const data = await this.repository.getRegionMap();
     const where = this.session.outdoorLocation();
+    const data = regionMapFor(await this.repository.getRegionMap(), where?.regionMapSection ?? null);
     return {
       data,
       position: where ? regionMapPosition(data, where) : null,

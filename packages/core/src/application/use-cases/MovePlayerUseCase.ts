@@ -8,7 +8,7 @@ import type { OverworldEngine, WildEncounter } from '../../domain/services/Overw
 import type { DomainEvent } from '../../domain/events/DomainEvent';
 import { isObjectVisible, type MapId, type MapObjectEvent, type WorldMap } from '../../domain/world/WorldMap';
 import { TilePosition } from '../../domain/world/TilePosition';
-import { Collision, type TileBehavior } from '../../domain/world/TileBehavior';
+import { BEHAVIOR_SCRIPTS, Collision, SIGNPOSTS, type TileBehavior } from '../../domain/world/TileBehavior';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
@@ -31,7 +31,7 @@ export interface MovePlayerInput {
   /** Los escalones de roca se suben y bajan más despacio. */
   readonly slowStairs?: boolean;
   /** Paso forzado por la casilla (corriente, hielo…). */
-  readonly forced?: { readonly frames: number; readonly still: boolean };
+  readonly forced?: { readonly frames: number; readonly still: boolean; readonly spin?: true };
 }
 
 export interface MovePlayerOutput {
@@ -45,7 +45,18 @@ export interface MovePlayerOutput {
 /** Pasos sin encuentros al llegar a un mapa o acabar un combate. */
 const WILD_IMMUNITY_STEPS = 4;
 
-const SAND_WARPS: Partial<Record<TileBehavior, WarpEffect>> = { ash_warp: 'ash', geyser_warp: 'geyser' };
+/** Cómo se sale por cada casilla y cómo se llega a ella (las escaleras y las mecánicas, por la casilla de llegada). */
+const LEAVE_EFFECTS: Partial<Record<TileBehavior, WarpEffect>> = {
+  ash_warp: 'ash', geyser_warp: 'geyser', floor_hole: 'hole', spin_warp: 'spin', up_escalator: 'escalator_up', down_escalator: 'escalator_down',
+  stairs_up_right: 'stairs_up_right', stairs_up_left: 'stairs_up_left', stairs_down_right: 'stairs_down_right', stairs_down_left: 'stairs_down_left',
+};
+/** El de llegada: por la escalera mecánica que baja se llega subiendo. */
+const ARRIVE_EFFECTS: Partial<Record<TileBehavior, WarpEffect>> = {
+  up_escalator: 'escalator_down', down_escalator: 'escalator_up',
+  stairs_up_right: 'stairs_up_right', stairs_up_left: 'stairs_up_left', stairs_down_right: 'stairs_down_right', stairs_down_left: 'stairs_down_left',
+};
+/** Los que se ven a la vez que el mapa vuelve de negro. */
+const DURING_FADE: ReadonlySet<WarpEffect> = new Set<WarpEffect>(['escalator_up', 'escalator_down', 'stairs_up_right', 'stairs_up_left', 'stairs_down_right', 'stairs_down_left']);
 
 export class MovePlayerUseCase {
   constructor(
@@ -103,6 +114,18 @@ export class MovePlayerUseCase {
     const objects = map.data.events.filter((e): e is MapObjectEvent => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && isObjectVisible(e, player));
     // Quien sigue al jugador no le corta el paso (GetObjectObjectCollidesWith).
     const occupied = objects.filter((e) => !e.follower).map((e) => TilePosition.fromJSON(e.at));
+    // TrySetUpWalkIntoSignpostScript: andar hacia arriba contra un cartel lo lee.
+    const ahead = player.position.step('up');
+    if (input.direction === 'up' && player.facing === 'up' && !input.forced && map.contains(ahead) && SIGNPOSTS.has(map.tileAt(ahead).behavior)) {
+      this.config ??= await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+      const behavior = map.tileAt(ahead).behavior;
+      const sign = map.eventsAt(ahead).find((e) => e.kind === 'sign');
+      const script = behavior === 'signpost' ? (sign?.kind === 'sign' ? sign.scriptId : null) : (this.config.field.behaviorScripts ?? BEHAVIOR_SCRIPTS)[behavior]?.script ?? null;
+      if (script) {
+        this.session.readingSign = true;
+        return ok({ encounter: null, script, enteredMap: null });
+      }
+    }
     // Con Fuerza activa, las rocas empujables se mueven al chocar con ellas.
     this.config ??= await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     const field = this.config.field;
@@ -131,7 +154,7 @@ export class MovePlayerUseCase {
     }
 
     const result = this.overworld.step(
-      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.slowStairs ? { slowStairs: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
+      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.slowStairs ? { slowStairs: true } : {}), ...(field.singleBike ? { singleBike: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
       this.random,
     );
     this.session.bikeSpeed = result.bikeSpeed ?? 0;
@@ -142,6 +165,7 @@ export class MovePlayerUseCase {
     const outcome = result.outcome;
     this.session.playerRuns = input.running && !input.creep && player.data.movementMode === 'walk';
     const pace = { ...(input.creep ? { creeping: true } : {}), running: input.running || player.data.movementMode !== 'walk', ...(input.forced ? { forced: true } : {}) };
+    if (input.forced?.spin && field.warpSounds && outcome.kind !== 'blocked') this.audio?.playSound(field.warpSounds.spinTile);
     if (result.encounter) this.session.wildImmunitySteps = 0;
     else if (outcome.kind === 'moved' || outcome.kind === 'jumped_ledge') this.session.wildImmunitySteps++;
     if (outcome.kind === 'pushed') {
@@ -153,7 +177,17 @@ export class MovePlayerUseCase {
       if (field.pushSound) this.audio?.playSound(field.pushSound);
       this.events.publishAll(result.events);
       await this.renderer.playSequence(result.events);
-      return ok({ encounter: null, script: null, enteredMap: null });
+      const under = map.tileAt(outcome.to).behavior;
+      // HandleBoulderFallThroughHole: cae al piso de abajo, donde la flag que lleva deja de esconderla.
+      if (under === 'floor_hole' && state) {
+        if (field.warpSounds) this.audio?.playSound(field.warpSounds.fall);
+        state.visible = false;
+        this.session.player = state.event.revealFlag ? this.session.requirePlayer().clearFlag(state.event.revealFlag) : this.session.requirePlayer();
+        await this.renderer.moveObject(outcome.localId, [{ kind: 'visibility', visible: false }]);
+      }
+      // HandleBoulderActivateVictoryRoadSwitch: el botón lanza el script de su casilla.
+      const button = under === 'strength_button' ? map.eventsAt(outcome.to).find((e) => e.kind === 'coord_trigger') : undefined;
+      return ok({ encounter: null, script: button?.kind === 'coord_trigger' ? button.scriptId : null, enteredMap: null });
     }
     if (outcome.kind === 'warp' || outcome.kind === 'connection') {
       // Si el mapa de destino aún no está exportado, el paso se trata como un choque.
@@ -211,12 +245,16 @@ export class MovePlayerUseCase {
         this.session.keepObjectsFor = next.id;
         if (teleport.enterSound) this.audio?.playSound(teleport.enterSound);
       }
-      // Las arenas de Lavaridge (DoLavaridgeGym1FWarp y DoLavaridgeGymB1FWarp).
-      const effect = outcome.kind === 'warp' && map.contains(result.player.position) ? SAND_WARPS[map.tileAt(result.player.position).behavior] ?? null : null;
+      // Las arenas de Lavaridge, los agujeros, las escaleras…: cómo se va y cómo se llega.
+      const leaving = outcome.kind === 'warp' && map.contains(result.player.position) ? LEAVE_EFFECTS[map.tileAt(result.player.position).behavior] ?? null : null;
+      const landing = outcome.kind === 'warp' && next.contains(arrived.position) ? ARRIVE_EFFECTS[next.tileAt(arrived.position).behavior] ?? null : null;
+      const effect = landing ?? (leaving && !DURING_FADE.has(leaving) ? leaving : null);
       if (outcome.kind === 'warp') {
-        if (effect) await this.renderer.playWarpEffect?.(effect, 'out');
+        const stop = leaving === 'escalator_up' || leaving === 'escalator_down' ? await this.lifecycle.rideEscalator?.(leaving === 'escalator_up') : undefined;
+        if (leaving) await this.renderer.playWarpEffect?.(leaving, 'out');
         this.lifecycle.leaveMusic?.(next, arrived);
         await this.renderer.fadeOut(250);
+        await stop?.();
       }
       const effective = await this.lifecycle.prepareMap(next);
       const door = arrived.position.step('up');
@@ -224,8 +262,19 @@ export class MovePlayerUseCase {
       if (teleport?.exitSound) this.audio?.playSound(teleport.exitSound);
       await this.renderer.showMap(effective, this.session.requirePlayer());
       if (effect && this.renderer.playWarpEffect) await this.renderer.moveObject('player', [{ kind: 'visibility', visible: false }]);
-      if (outcome.kind === 'warp') await this.renderer.fadeIn(250);
-      if (effect) {
+      const previewed = outcome.kind === 'warp' && ((await this.lifecycle.previewMap?.(next, map.data.regionMapSection ?? null)) ?? false);
+      if (outcome.kind === 'warp' && !previewed && !(effect && DURING_FADE.has(effect))) await this.renderer.fadeIn(250);
+      if (effect && DURING_FADE.has(effect)) {
+        const rides = effect === 'escalator_up' || effect === 'escalator_down';
+        const stop = rides ? await this.lifecycle.rideEscalator?.(effect === 'escalator_up') : undefined;
+        await Promise.all([previewed ? undefined : this.renderer.fadeIn(250), this.renderer.playWarpEffect?.(effect, 'in')]);
+        await stop?.();
+        if (rides) {
+          // EscalatorWarpIn_End: baja de la escalera hacia la derecha.
+          this.session.player = arrived.moveTo(next.id, arrived.position.step('right'), 'right');
+          await this.renderer.moveObject('player', [{ kind: 'walk', direction: 'right', speed: 'normal' }]);
+        }
+      } else if (effect) {
         await this.renderer.playWarpEffect?.(effect, 'in');
         // Sale de la arena de un salto: una casilla a la derecha.
         if (effect === 'geyser') this.session.player = arrived.moveTo(next.id, arrived.position.step('right'), 'right');

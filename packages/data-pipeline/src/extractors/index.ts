@@ -1,4 +1,5 @@
 import { bringPickExtractor } from './bringPick';
+import { kantoExtractor } from './kanto';
 import { miningExtractor } from './mining';
 import { dexNavExtractor } from './dexnav';
 import { charactersExtractor } from './characters';
@@ -92,6 +93,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   dexNavExtractor,
   bringPickExtractor,
   miningExtractor,
+  kantoExtractor,
   battleTransitionsExtractor,
   evolutionSceneExtractor,
   tradeSceneExtractor,

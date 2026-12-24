@@ -32,7 +32,7 @@ export type DomainEventOf<T extends DomainEventType> = Extract<DomainEvent, { ty
 export type OverworldEvent =
   | { readonly type: 'player.turned'; readonly facing: Direction }
   /** frames/still: paso forzado por la casilla (corriente, hielo…) con su duración y sin animar los pies. */
-  | { readonly type: 'player.moved'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction; readonly running: boolean; readonly frames?: number; readonly still?: boolean }
+  | { readonly type: 'player.moved'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction; readonly running: boolean; readonly frames?: number; readonly still?: boolean; /** Dando vueltas (PlayerGoSpin). */ readonly spin?: true }
   | { readonly type: 'player.blocked'; readonly at: TilePositionData; readonly facing: Direction }
   | { readonly type: 'player.jumped_ledge'; readonly from: TilePositionData; readonly to: TilePositionData; readonly facing: Direction }
   /** Empieza o deja de hacer Surf saltando a/desde el agua. */

@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { EXTRACTORS } from './extractors';
-import { SOURCE_ROOT, WEB_PUBLIC_ASSETS, WEB_PUBLIC_DATA } from './config';
+import { SOURCE_ROOT, SOURCE_VERSION, WEB_PUBLIC_ASSETS, WEB_PUBLIC_DATA } from './config';
 import { createState } from './lib/Extractor';
 import { SourceContext } from './lib/SourceContext';
 import { verifySource } from './lib/verifySource';
@@ -26,8 +26,9 @@ const main = async (): Promise<number> => {
   const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
   mkdirSync(WEB_PUBLIC_DATA, { recursive: true });
   mkdirSync(WEB_PUBLIC_ASSETS, { recursive: true });
-  const ctx = { source: new SourceContext(SOURCE_ROOT), dataDir: WEB_PUBLIC_DATA, assetsDir: WEB_PUBLIC_ASSETS, state: createState(), log };
+  const ctx = { source: new SourceContext(SOURCE_ROOT, SOURCE_VERSION), dataDir: WEB_PUBLIC_DATA, assetsDir: WEB_PUBLIC_ASSETS, state: createState(), log };
 
+  if (SOURCE_VERSION !== 'emerald') log(`  como ${SOURCE_VERSION} -> ${WEB_PUBLIC_DATA}`);
   let warningCount = 0;
   for (const extractor of EXTRACTORS) {
     if (only && !only.includes(extractor.name)) continue;

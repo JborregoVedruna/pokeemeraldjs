@@ -202,6 +202,18 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playDomeConfetti();
   }
 
+  async showMapPreview(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number }): Promise<void> {
+    await this.overworld()?.showMapPreview(view);
+  }
+
+  async playFerry(view: { readonly eastbound: boolean; readonly sound: string }): Promise<void> {
+    await this.overworld()?.playFerry(view);
+  }
+
+  async playShipDeparture(localId: number): Promise<void> {
+    await this.overworld()?.playShipDeparture(localId);
+  }
+
   /** El minijuego de minería (mining_minigame.c). */
   playMining(controller: MiningController): Promise<void> {
     return openMenu(this.game, { kind: 'mining', controller });

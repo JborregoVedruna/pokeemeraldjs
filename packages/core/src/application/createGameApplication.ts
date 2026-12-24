@@ -18,7 +18,7 @@ import { PokenavService } from './pokenav/PokenavService';
 import { MailService } from './mail/MailService';
 import { EvolutionService } from './pokemon/EvolutionService';
 import { waterScriptFor } from '../domain/world/FieldInteraction';
-import { forcedMovementFor } from '../domain/world/TileBehavior';
+import { SIGNPOSTS, forcedMovementFor } from '../domain/world/TileBehavior';
 import type { GameConfig } from '../domain/config/GameConfig';
 import type { RegionMapData } from '../domain/world/RegionMap';
 import { AbilityId, type Ability } from '../domain/pokemon/Ability';
@@ -111,6 +111,8 @@ export interface GameApplication {
   readonly commands: IGameCommandBus;
   readonly queries: GameQueries;
   readonly session: GameSession;
+  /** El intérprete de scripts: para las pruebas y la consola de desarrollo. */
+  readonly scripts: ScriptRunner;
   readonly events: IEventPublisherPort;
   /** POKéNAV: mapa de la región y MATCH CALL (para la interfaz externa). */
   readonly pokenav: PokenavService;
@@ -307,12 +309,17 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const player = session.requirePlayer();
     const map = session.effectiveMap();
     if (!map.contains(player.position)) return ok(undefined);
-    const forced = forcedMovementFor(map.tileAt(player.position).behavior);
+    const here = map.tileAt(player.position).behavior;
+    // TryUpdatePlayerSpinDirection: dando vueltas se sigue, aunque no haya flecha, hasta chocar o llegar donde se para.
+    if (here === 'stop_spinning') session.spinning = null;
+    else if (forcedMovementFor(here)?.spin) session.spinning = here;
+    const forced = forcedMovementFor(session.spinning ?? here);
     if (!forced) return ok(undefined);
     const direction = forced.direction === 'moving' ? player.facing : forced.direction;
     const before = player.position;
-    const next = await handleMove({ type: 'player.move', direction, running: false, forced: { frames: forced.frames, still: forced.still } });
+    const next = await handleMove({ type: 'player.move', direction, running: false, forced: { frames: forced.frames, still: forced.still, ...(forced.spin ? { spin: true as const } : {}) } });
     // Si no se ha movido (choca), se queda ahí (ForcedMovement_None).
+    if (session.requirePlayer().position.equals(before) && session.requirePlayer().mapId === player.mapId) session.spinning = null;
     if (session.requirePlayer().position.equals(before) && session.requirePlayer().mapId === player.mapId) return ok(undefined);
     return next;
   };
@@ -346,9 +353,13 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('player.interact', async () => {
     if (session.mode !== 'overworld') return ok(undefined);
     if (scripts.isRunning || session.suspendedScript) return ok(undefined);
-    const event = services.overworld.interact(session.requirePlayer(), session.effectiveMap());
+    const event = services.overworld.interact(session.requirePlayer(), session.effectiveMap(), (await scripts.gameConfig()).field.behaviorScripts);
     if (event?.type === 'script.triggered') {
       ports.events.publish(event);
+      // SetMsgSignPostAndVarFacing: también al leerlo con A.
+      const facing = session.requirePlayer();
+      const front = facing.position.step(facing.facing);
+      session.readingSign = event.source === 'sign' && session.effectiveMap().contains(front) && (SIGNPOSTS.has(session.effectiveMap().tileAt(front).behavior) || /^indigo_sign_/.test(session.effectiveMap().tileAt(front).behavior));
       if (event.hiddenItem) await scripts.pickHiddenItem(event.scriptId, event.hiddenItem);
       else await scripts.run(event.scriptId, event.localId ?? null);
       await scripts.checkFrameScripts();
@@ -596,6 +607,6 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
-  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
+  return { commands: bus, queries, session, scripts, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
     summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), swapMoves: (loc, a, b) => scripts.swapMoves(loc, a, b), relearn: (loc, contest) => scripts.relearnFromSummary(loc, contest) } };
 };

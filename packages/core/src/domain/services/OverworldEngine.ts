@@ -1,3 +1,4 @@
+import { type BehaviorScripts } from '../world/TileBehavior';
 import type { EncounterContext } from '../world/LeadPokemon';
 import type { DomainEvent } from '../events/DomainEvent';
 import type { PlayerState } from '../player/PlayerState';
@@ -23,10 +24,12 @@ export interface StepInput {
   readonly creep?: boolean;
   /** En los escalones de roca se va más despacio (ObjectMovingOnRockStairs). */
   readonly slowStairs?: boolean;
+  /** Solo hay una bici, a velocidad fija (PlayerRideWaterCurrent: 6 fotogramas por paso) y sin saltitos. */
+  readonly singleBike?: boolean;
   /** Movimiento forzado (rodar cuesta abajo): se avanza sin girarse. */
   readonly slide?: boolean;
   /** Movimiento forzado por la casilla (corriente, hielo…): su duración en fotogramas y si se anima el paso. */
-  readonly forced?: { readonly frames: number; readonly still: boolean };
+  readonly forced?: { readonly frames: number; readonly still: boolean; readonly spin?: true };
   /** Lo que miran los encuentros salvajes (la flauta, el objeto del primero…). */
   readonly encounters?: EncounterContext;
 }
@@ -70,7 +73,8 @@ export interface StepResult {
 export interface OverworldEngine {
   step(input: StepInput, random: RandomSource): StepResult;
   /** Evento delante del jugador al pulsar A (NPC, cartel, objeto...). */
-  interact(player: PlayerState, map: WorldMap): DomainEvent | null;
+  /** `scripts`: el script de cada casilla con la que se interactúa, si el juego tiene los suyos. */
+  interact(player: PlayerState, map: WorldMap, scripts?: BehaviorScripts): DomainEvent | null;
   /** Script de disparador por coordenada que se activa en la posición actual (o null). */
   coordScriptAt(player: PlayerState, map: WorldMap): string | null;
   /** Coloca al jugador en el warp de destino tras un cambio de mapa. */

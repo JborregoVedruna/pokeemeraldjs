@@ -12,6 +12,12 @@ const PLAYER_GFX = {
   female: { normal: 'may_normal', mach_bike: 'may_mach_bike', acro_bike: 'may_acro_bike', surfing: 'may_surfing', underwater: 'may_underwater' },
 } as const;
 
+/** Los de Rojo Fuego: una sola bici. */
+const FIRERED_PLAYER_GFX = {
+  male: { normal: 'red_normal', mach_bike: 'red_bike', acro_bike: 'red_bike', surfing: 'red_surf', underwater: 'red_surf' },
+  female: { normal: 'green_normal', mach_bike: 'green_bike', acro_bike: 'green_bike', surfing: 'green_surf', underwater: 'green_surf' },
+} as const;
+
 /** Fotogramas lógicos de las animaciones estándar (object_event_anims.h): quieto y los dos pasos, por dirección. */
 const STAND = { down: 0, up: 1, left: 2 } as const;
 const STEP1 = { down: 3, up: 5, left: 7 } as const;
@@ -83,7 +89,7 @@ export const charactersExtractor: Extractor = {
     const reader = new ObjectEventGraphicsReader(source);
     const gfx = objectEventGfxIds(source.read('include/constants/event_objects.h')).map((n) => n.replace(/^OBJ_EVENT_GFX_/, '').toLowerCase());
 
-    const wanted = new Set<string>(Object.values(PLAYER_GFX).flatMap((g) => Object.values(g)));
+    const wanted = new Set<string>(Object.values((ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX)).flatMap((g) => Object.values(g)));
     const mapsDir = join(ctx.dataDir, 'maps');
     for (const file of readdirSync(mapsDir).filter((f) => f.endsWith('.json'))) {
       const map = JSON.parse(readFileSync(join(mapsDir, file), 'utf8')) as { events: { graphicsId?: string }[]; layouts?: Record<string, { events?: { graphicsId?: string }[] }> };
@@ -158,8 +164,8 @@ export const charactersExtractor: Extractor = {
       save('rock_climb_blob', [1, 0, 2].map((i) => ({ width: 32, height: 32, rgba: crop(blob, i * 32, 0, 32, 32).rgba })), 0);
     }
     const player = {
-      male: { ...PLAYER_GFX.male, running: `${PLAYER_GFX.male.normal}_running`, fishing: 'brendan_fishing', field_move: 'brendan_field_move' },
-      female: { ...PLAYER_GFX.female, running: `${PLAYER_GFX.female.normal}_running`, fishing: 'may_fishing', field_move: 'may_field_move' },
+      male: { ...(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).male, running: `${(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).male.normal}_running`, fishing: 'brendan_fishing', field_move: 'brendan_field_move' },
+      female: { ...(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).female, running: `${(ctx.source.version === 'firered' ? FIRERED_PLAYER_GFX : PLAYER_GFX).female.normal}_running`, fishing: 'may_fishing', field_move: 'may_field_move' },
     };
     // Las sombras (FLDEFFOBJ_SHADOW_S/M/L): el dibujo como máscara negra (su paleta es la del clima y se mezclan).
     const shadows: Record<string, string> = {};

@@ -1,5 +1,5 @@
 import { decideIdleAction, IDLE_DELAYS_MS } from '../../domain/world/NpcMovement';
-import { Collision } from '../../domain/world/TileBehavior';
+import { Collision, isDirectionBlocked } from '../../domain/world/TileBehavior';
 import { TilePosition } from '../../domain/world/TilePosition';
 import type { GameSession } from '../session/GameSession';
 import type { IClockPort } from '../ports/driven/IClockPort';
@@ -43,6 +43,7 @@ export class UpdateWorldUseCase {
         if (!map.contains(pos)) return false;
         const tile = map.tileAt(pos);
         if (tile.collision !== Collision.Passable || tile.behavior === 'deep_water' || tile.behavior === 'pond_water' || tile.behavior === 'waterfall') return false;
+        if (isDirectionBlocked(map.tileAt(TilePosition.of(obj.x, obj.y)).behavior, tile.behavior, x > obj.x ? 'right' : x < obj.x ? 'left' : y > obj.y ? 'down' : 'up')) return false;
         if (map.warpAt(pos)) return false;
         if (player.position.x === x && player.position.y === y) return false;
         for (const other of this.session.objects.values()) {

@@ -262,6 +262,11 @@ export const FEATURES = {
   /** Al perder se apagan las flags y variables de combate de estas funciones. */
   'battle.resetAfterWhiteout': onOff(true),
   /** Ajustes de la IA (ai.h): cuándo se retira y qué evita. */
+  // ---- vista previa de los sitios al entrar (map_preview_screen.c)
+  'mapPreview.enabled': onOff(),
+  'mapPreview.framesFirst': amount(120),
+  'mapPreview.framesLater': amount(40),
+  'mapPreview.framesWithoutFlag': amount(40),
   // ---- minería: cuántos objetos y piedras hay en la pared
   'mining.minItems': amount(2),
   'mining.maxItems': amount(4),

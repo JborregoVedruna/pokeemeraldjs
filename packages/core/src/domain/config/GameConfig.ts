@@ -107,6 +107,30 @@ export interface FieldConfig {
   readonly pushableGraphics: readonly string[];
   /** Sonido al empujar con Fuerza. */
   readonly pushSound: string;
+  /** Cubos de basura con dos interruptores (SetVermilionTrashCans): cuántos y cuántos por fila. */
+  readonly trashCans?: { readonly count: number; readonly columns: number };
+  /** El teletransportador de una casa (AnimateTeleporterHousing y AnimateTeleporterCable): sus metatiles. */
+  readonly teleporter?: {
+    readonly lights: readonly number[]; readonly glow: readonly number[]; readonly idleLight: number; readonly door: number;
+    readonly ball: readonly [number, number]; readonly cable: readonly [number, number];
+  };
+  /** Hielo fino en el que cada casilla tiene su flag y, al romperse, `fallVar` a 1 hace caer (STEP_CB_ICEFALL_CAVE). */
+  readonly flaggedIce?: {
+    readonly tiles: readonly { readonly x: number; readonly y: number; readonly flag: string }[]; readonly fallVar: string;
+    readonly crackedMetatile: number; readonly brokenMetatile: number; readonly crackSound: string; readonly breakSound: string; readonly delayFrames: number;
+  };
+  /** Con ella puesta, ni cartel del sitio ni vista previa. */
+  readonly hidePopupFlag?: string;
+  /** Solo hay una bici, siempre a la misma velocidad (MovePlayerOnStandardBike). */
+  readonly singleBike?: boolean;
+  /** Mientras está puesta, no se puede bajar de la bici (FLAG_SYS_CYCLING_ROAD). */
+  readonly cyclingRoadFlag?: string;
+  /** El script de cada mueble, máquina o cartel, si no son los de `BEHAVIOR_SCRIPTS` (GetInteractedMetatileScript). */
+  readonly behaviorScripts?: import('../world/TileBehavior').BehaviorScripts;
+  /** Escaleras mecánicas: las tres etapas de cada trozo (SetEscalatorMetatile) y su sonido. */
+  readonly escalator?: { readonly strips: readonly { readonly metatiles: readonly number[]; readonly impassable: boolean }[]; readonly sound: string };
+  /** Sonidos de las escaleras que cambian de mapa, de las baldosas que llevan a otro sitio y de girar en las flechas. */
+  readonly warpSounds?: { readonly stairs: string; readonly spin: string; readonly spinTile: string; readonly fall: string };
   /** Música mientras se hace Surf y nivel de oscuridad de los mapas que piden Destello. */
   readonly surfMusic: string;
   /** Música partida en dos (MUS_ROUTE118 de GetCurrLocationDefaultMusic): a la izquierda de `x`, `west`; si no, `east`. */
@@ -474,7 +498,27 @@ export interface GameConfig {
     readonly floorWindow: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
     readonly nowOn: string;
     readonly floorNames: Readonly<Record<string, string>>;
+    /** El piso por el que se entra, según el mapa del que se viene, y la variable que lo lleva. */
+    readonly floorVar?: string;
+    readonly defaultFloor?: number;
+    readonly floorOfMap?: Readonly<Record<string, number>>;
+    /** Dónde empieza el menú de pisos. */
+    readonly menuPositionOfMap?: Readonly<Record<string, { readonly scroll: number; readonly cursor: number }>>;
   };
+  /** Vistas previas de los sitios (sMapPreviewScreenData): cómo se ven y la flag de haber estado. */
+  readonly mapPreviews?: readonly { readonly section: string; readonly style: 'fade_in' | 'cave' | 'basic'; readonly flag: string | null; readonly named: boolean; readonly image: string }[];
+  /** Los barcos rápidos entre puertos (seagallop.c): dónde deja cada uno, hacia dónde se ve ir y su número. */
+  readonly ferry?: {
+    readonly ports: readonly { readonly mapId: string; readonly x: number; readonly y: number }[];
+    /** Por puerto de salida, los de llegada que quedan al este. */
+    readonly eastbound: readonly (readonly number[])[];
+    readonly numbers: readonly { readonly either?: readonly number[]; readonly both: readonly number[]; readonly number: number }[];
+    readonly otherNumber: number;
+    readonly sound: string;
+    readonly sailor: { readonly mapId: string; readonly x: number };
+  };
+  /** El gran barco que zarpa (ss_anne.c): su objeto y la bocina. */
+  readonly departingShip?: { readonly localId: number; readonly horn: string };
   /** El ordenador de la lotería que parpadea (LotteryCornerComputerEffect). */
   readonly lotteryComputer?: { readonly tiles: readonly { readonly x: number; readonly y: number; readonly normal: number; readonly flash: number }[]; readonly period: number; readonly flickers: number };
   /** Club de fans de Lilycove: un bit por miembro en `counterVar` y el temporizador para perder fans. */

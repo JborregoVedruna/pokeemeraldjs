@@ -7,7 +7,7 @@ import type {
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { constToId, itemAliases } from '../lib/names';
-import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset } from '../lib/tileset';
+import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset, EMERALD_SIZES, FRLG_SIZES } from '../lib/tileset';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 
@@ -36,7 +36,7 @@ interface RawMap {
   coord_events: { type: string; x: number; y: number; var?: string; var_value?: string; script?: string; weather?: string }[];
   bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string; secret_base_id?: string; item?: string; flag?: string; quantity?: number; underfoot?: boolean }[];
 }
-interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string; border_filepath?: string }
+interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string; border_filepath?: string; layout_version?: string }
 interface RawMonSlot { min_level: number; max_level: number; species: string }
 interface RawEncounters {
   wild_encounter_groups: {
@@ -100,13 +100,14 @@ export const mapsExtractor: Extractor = {
       if (cutTable.size === 0) warnings.push('No se encontró la tabla de hierba de Corte (fldeff_cut.c)');
     }
 
+    const sizes = source.version === 'firered' ? FRLG_SIZES : EMERALD_SIZES;
     /** Tileset compuesto (compartido entre mapas con el mismo par primario/secundario). */
     const composedFor = (layout: RawLayout): { key: string; tileset: ComposedTileset } => {
       const pairKey = `${layout.primary_tileset}+${layout.secondary_tileset}`;
       let entry = composed.get(pairKey);
       if (!entry) {
         const key = `${constToId(layout.primary_tileset, 'gTileset_')}-${constToId(layout.secondary_tileset, 'gTileset_')}`;
-        const tileset = composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset));
+        const tileset = composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset), undefined, sizes);
         const file = join(ctx.assetsDir, 'tilesets', `${key}.png`);
         writeBinary(file, tileset.png);
         outputs.push(file);
@@ -131,7 +132,7 @@ export const mapsExtractor: Extractor = {
           const collision = (v >> 10) & 0x3;
           const elevation = (v >> 12) & 0xf;
           const valid = metatile !== MAPGRID_UNDEFINED && metatile < tileset.metatileCount;
-          const mb = valid ? behaviors[(tileset.attributes[metatile] ?? 0) & 0xff] ?? 'MB_NORMAL' : 'MB_INVALID';
+          const mb = valid ? behaviors[(tileset.attributes[metatile] ?? 0) & sizes.behaviorMask] ?? 'MB_NORMAL' : 'MB_INVALID';
           tiles.push({ collision: collision !== 0 || !valid ? 1 : 0, elevation, behavior: valid ? toBehavior(mb) : 'unknown' });
           metatileIds.push(metatile);
           // Solo hierba de verdad (MetatileBehavior_IsCuttableGrass): los ids de metatile de otros tilesets secundarios se repiten.
@@ -153,7 +154,8 @@ export const mapsExtractor: Extractor = {
       const own = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
       // shared_events_map: los salones de cada categoría de concurso llevan los objetos y warps de ContestHall.
       const shared = own.shared_events_map ? (JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${own.shared_events_map}/map.json`)) as RawMap) : own;
-      const raw: RawMap = { ...own, object_events: shared.object_events, warp_events: shared.warp_events, coord_events: shared.coord_events, bg_events: shared.bg_events };
+      // Los mapas sin conexiones traen null (o 0, los de Kanto).
+      const raw: RawMap = { ...own, connections: Array.isArray(own.connections) ? own.connections : null, object_events: shared.object_events, warp_events: shared.warp_events, coord_events: shared.coord_events, bg_events: shared.bg_events };
       const rawLayout = layouts.find((l) => l.id === raw.layout);
       if (!rawLayout) throw new Error(`${name}: layout ${raw.layout} no encontrado`);
       // GenerateBattlePyramidFloorLayout: el piso de la Pirámide es de 4×4 cuadros de 8×8 (los BATTLE_PYRAMID_SQUARE*);
@@ -200,6 +202,10 @@ export const mapsExtractor: Extractor = {
         if (id !== undefined) scriptMetatiles.add(id);
       }
       for (const c of cutGrass) scriptMetatiles.add(c.metatile);
+      if (tiles.some((t) => t.behavior === 'up_escalator' || t.behavior === 'down_escalator')) {
+        const wanted = source.version === 'firered' ? /^METATILE_PokemonCenterFrlg_Escalator/ : /^METATILE_PokemonCenter_Escalator/;
+        for (const [label, id] of metatileLabels) if (wanted.test(label)) scriptMetatiles.add(id);
+      }
       // Bases secretas: las entradas abiertas y cerradas en los mapas con huecos (sSecretBaseEntranceMetatiles) y,
       // dentro de una base, todos los metatiles de su tileset secundario (los adornos y el PC), con su capa.
       const isSecretBase = raw.map_type === 'MAP_TYPE_SECRET_BASE';
@@ -214,7 +220,7 @@ export const mapsExtractor: Extractor = {
         // Las puertas ocupan dos filas: también el metatile de debajo (METATILE_ROW_WIDTH = 8).
         for (const id of [base, base + 8]) {
           if (id >= tileset.metatileCount) continue;
-          const mb = behaviors[(tileset.attributes[id] ?? 0) & 0xff] ?? 'MB_NORMAL';
+          const mb = behaviors[(tileset.attributes[id] ?? 0) & sizes.behaviorMask] ?? 'MB_NORMAL';
           metatiles[String(id)] = { behavior: toBehavior(mb), above: tileset.hasAbove[id] ?? false };
         }
       }
@@ -259,7 +265,7 @@ export const mapsExtractor: Extractor = {
       const events: MapEvent[] = [
         ...(raw.object_events ?? []).map((o, index): MapEvent => {
           const trainerId = o.script ? trainerOf(o.script) : undefined;
-          const isTrainer = o.trainer_type !== 'TRAINER_TYPE_NONE';
+          const isTrainer = o.trainer_type !== 'TRAINER_TYPE_NONE' && !/^FLAG_/.test(o.trainer_type);
           const kind = isTrainer ? 'trainer' : /ITEM_BALL/.test(o.graphics_id) ? 'item_ball' : 'npc';
           return {
             kind,
@@ -275,6 +281,8 @@ export const mapsExtractor: Extractor = {
             // Los objetos del suelo llevan el suyo en este campo y cuántos son en el del movimiento (item_ball.c).
             ...(/^ITEM_/.test(String(o.trainer_sight_or_berry_tree_id ?? '')) ? { item: { id: aliases.get(String(o.trainer_sight_or_berry_tree_id)) ?? String(o.trainer_sight_or_berry_tree_id), quantity: Math.max(1, Math.min(99, o.movement_range_x ?? 0)) } } : {}),
             ...(isTrainer && trainerId ? { trainerId } : {}),
+            // Las rocas que caen al piso de abajo llevan aquí la flag que las esconde allí (GetBoulderRevealFlagByLocalIdAndMap).
+            ...(/^FLAG_/.test(o.trainer_type) ? { revealFlag: o.trainer_type } : {}),
             ...(o.flag && o.flag !== '0' ? { hideFlag: o.flag } : {}),
             ...(movementOf(o.movement_type) ? { movement: movementOf(o.movement_type) as NpcMovement } : {}),
             ...((o.movement_range_x ?? 0) > 0 || (o.movement_range_y ?? 0) > 0 ? { range: { x: o.movement_range_x ?? 0, y: o.movement_range_y ?? 0 } } : {}),
@@ -533,6 +541,20 @@ export const toBehavior = (mb: string): TileBehavior => {
     MB_SPIN_LEFT: 'spin_left',
     MB_SPIN_UP: 'spin_up',
     MB_SPIN_DOWN: 'spin_down',
+    MB_STOP_SPINNING: 'stop_spinning',
+    MB_UP_ESCALATOR: 'up_escalator',
+    MB_DOWN_ESCALATOR: 'down_escalator',
+    MB_AQUA_HIDEOUT_WARP: 'spin_warp',
+    MB_MT_PYRE_HOLE: 'floor_hole',
+    MB_STRENGTH_BUTTON: 'strength_button',
+    MB_SIGNPOST: 'signpost',
+    MB_FAST_WATER: 'fast_water',
+    MB_CYCLING_ROAD_WATER: 'fast_water',
+    MB_FOOD: 'food', MB_IMPRESSIVE_MACHINE: 'impressive_machine', MB_BLUEPRINTS: 'blueprints', MB_VIDEO_GAME: 'video_game', MB_BURGLARY: 'burglary',
+    MB_TRAINER_TOWER_MONITOR: 'tower_monitor', MB_COMPUTER: 'computer', MB_CABINET: 'cabinet', MB_KITCHEN: 'kitchen', MB_DRESSER: 'dresser', MB_SNACKS: 'snacks',
+    MB_PAINTING: 'painting', MB_POWER_PLANT_MACHINE: 'power_machine', MB_TELEPHONE: 'telephone', MB_ADVERTISING_POSTER: 'advertising_poster',
+    MB_FOOD_SMELLS_TASTY: 'tasty_food', MB_CUP: 'cup', MB_BLINKING_LIGHTS: 'blinking_lights', MB_NEATLY_LINED_UP_TOOLS: 'lined_up_tools',
+    MB_CABLE_CLUB_WIRELESS_MONITOR: 'wireless_monitor', MB_BATTLE_RECORDS: 'battle_records', MB_INDIGO_PLATEAU_SIGN_1: 'indigo_sign_1', MB_INDIGO_PLATEAU_SIGN_2: 'indigo_sign_2',
     MB_TRICK_HOUSE_PUZZLE_8_FLOOR: 'trick_house_slippery',
     MB_CRACKED_ICE: 'cracked_ice',
     MB_JUMP_SOUTH: 'ledge_south',
@@ -569,6 +591,13 @@ export const toBehavior = (mb: string): TileBehavior => {
     MB_NO_RUNNING: 'no_running',
     MB_HOT_SPRINGS: 'no_running',
   };
+  // Los lados cerrados, las escaleras de lado y las que cambian de mapa.
+  const side = /^MB_IMPASSABLE_(\w+)$/.exec(mb);
+  if (side?.[1]) return `impassable_${side[1].toLowerCase()}` as TileBehavior;
+  const slanted = /^MB_SIDEWAYS_STAIRS_(LEFT|RIGHT)_SIDE(_TOP|_BOTTOM)?$/.exec(mb);
+  if (slanted) return `side_stairs_${(slanted[1] ?? '').toLowerCase()}${(slanted[2] ?? '').toLowerCase()}` as TileBehavior;
+  const stair = /^MB_(UP|DOWN)_(LEFT|RIGHT)_STAIR_WARP$/.exec(mb);
+  if (stair) return `stairs_${(stair[1] ?? '').toLowerCase()}_${(stair[2] ?? '').toLowerCase()}` as TileBehavior;
   const hit = direct[mb];
   if (hit) return hit;
   // Bases secretas (antes que las reglas generales: MB_SECRET_BASE_BREAKABLE_DOOR no es una puerta de warp).

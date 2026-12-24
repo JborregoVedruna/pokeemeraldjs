@@ -732,27 +732,27 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
@@ -892,17 +892,17 @@
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
@@ -1112,7 +1112,82 @@
     {
       "collision": 1,
       "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
       "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
     },
     {
       "collision": 1,
@@ -1127,7 +1202,17 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
     },
     {
       "collision": 1,
@@ -1140,49 +1225,9 @@
       "behavior": "normal"
     },
     {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
     },
     {
       "collision": 0,
@@ -1207,127 +1252,82 @@
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "cave"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "cave"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "cave"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "cave"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "cave"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
@@ -2002,147 +2002,12 @@
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 3,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "normal"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
-    },
-    {
-      "collision": 1,
-      "elevation": 0,
-      "behavior": "cave"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,
@@ -2151,23 +2016,158 @@
     },
     {
       "collision": 1,
-      "elevation": 3,
+      "elevation": 0,
       "behavior": "normal"
     },
     {
       "collision": 1,
-      "elevation": 3,
-      "behavior": "normal"
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "cave"
     },
     {
       "collision": 1,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,

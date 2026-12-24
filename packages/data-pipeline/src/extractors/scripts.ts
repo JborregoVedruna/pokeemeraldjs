@@ -504,7 +504,7 @@ const TERMINATORS = new Set(['end', 'return', 'goto', 'releaseall_end', 'goto_st
 /** Macros de asm/macros/event.inc que el pipeline expande (intercambios y tutores de movimientos). */
 // putitemaway: setorcopyvar VAR_0x8000/VAR_0x8001 + callstd STD_PUT_ITEM_AWAY.
 // choosepartyforbattle…: setvar VAR_0x8005 (cuántos) + el special que abre el equipo.
-const EXPANDED_MACROS = ['ingame_trade', 'move_tutor', 'putitemaway', 'choosepartyforbattle', 'choosepartyforbattlefrontier', 'reduceplayerpartytoselectedmons'];
+const EXPANDED_MACROS = ['msgreceiveditem', 'giveitem_msg', 'set_gym_trainers_frlg', 'famechecker', 'braillemessage_wait', 'ingame_trade', 'move_tutor', 'putitemaway', 'choosepartyforbattle', 'choosepartyforbattlefrontier', 'reduceplayerpartytoselectedmons'];
 
 interface Macro {
   readonly params: readonly { readonly name: string; readonly fallback: string | null }[];
@@ -675,11 +675,13 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
       .replace(/\$$/, '');
     return { kind: 'text', text };
   }
-  const lines = label.lines.flatMap((l) => {
+  // Una macro puede usar otra (giveitem_msg acaba en msgreceiveditem).
+  const expand = (l: string): string[] => {
     const m = /^(\w+)\s*(.*)$/.exec(l);
     const macro = m ? macros.get(m[1] ?? '') : undefined;
-    return macro ? expandMacro(macro, m?.[2] ?? '') : [l];
-  });
+    return macro ? expandMacro(macro, m?.[2] ?? '').flatMap((x) => (x === l ? [x] : expand(x))) : [l];
+  };
+  const lines = label.lines.flatMap(expand);
   const ops = lines.map((l) => /^([A-Za-z_][\w]*)\s*(.*)$/.exec(l)).filter((m): m is RegExpExecArray => !!m);
   if (ops.length > 0 && ops.every((m) => MOVEMENT_OP.test(m[1] ?? '')) && ops.some((m) => m[1] === 'step_end')) {
     const steps: string[] = [];

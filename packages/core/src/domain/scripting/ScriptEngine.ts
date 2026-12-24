@@ -118,6 +118,8 @@ export type ScriptEffect =
       /** Arena Batalla (y la Carpa de Fallarbor): tres turnos y juicio. */
       readonly arena?: boolean;
     }
+  /** signmsg / normalmsg: los mensajes, con el marco de los carteles o con el normal. */
+  | { readonly kind: 'sign_frame'; readonly on: boolean }
   /** bringxpicky: elegir equipo y combatir. */
   | { readonly kind: 'bring_pick'; readonly request: BringPickRequest }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
@@ -136,7 +138,8 @@ export type ScriptEffect =
   | { readonly kind: 'rotating_tiles'; readonly action: 'move'; readonly puzzle: number }
   | { readonly kind: 'rotating_tiles'; readonly action: 'turn' | 'free' }
   /** Menú de opciones (multichoice): la elección queda en VAR_RESULT (127 = cancelado con B). */
-  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[]; /** ShowScrollableMultichoice: la lista SCROLL_MULTI_* (su ventana y lo que la acompaña). */ readonly scrollMenu?: number }
+  /** `initial: 'keep'`: donde diga `scrollMenuStart` (el ascensor empieza en su piso). */
+  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number | 'keep'; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[]; /** ShowScrollableMultichoice: la lista SCROLL_MULTI_* (su ventana y lo que la acompaña). */ readonly scrollMenu?: number }
   /** Clima: setweather lo pone en cola, doweather lo aplica, resetweather vuelve al del mapa. */
   | { readonly kind: 'weather'; readonly action: 'set' | 'apply' | 'reset'; readonly weather: string | null }
   /** setflashlevel / animateflash: oscuridad del mapa (0 = luz normal … 8 = a oscuras). */
@@ -358,7 +361,8 @@ export interface ScriptStep {
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
-  'sky_battle.try', 'mining.play', 'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
+  'sky_battle.try', 'mining.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
+  'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
@@ -1464,7 +1468,7 @@ export class ScriptEngine {
           // ---- Menú con desplazamiento (ShowScrollableMultichoice: la lista SCROLL_MULTI_* de VAR_0x8004)
           if (action === 'menu.scrollable') {
             const options = this.config.specials.scrollableMultichoices?.[String(value('VAR_0x8004'))] ?? [];
-            if (options.length > 0) return finish({ kind: 'multichoice', options, cancellable: true, initial: 0, scrollMenu: value('VAR_0x8004') });
+            if (options.length > 0) return finish({ kind: 'multichoice', options, cancellable: true, initial: 'keep', scrollMenu: value('VAR_0x8004') });
             temps['VAR_RESULT'] = 0;
             continue;
           }
@@ -1759,6 +1763,13 @@ export class ScriptEngine {
           if (cmd.op.endsWith('_not_defeated') ? !defeated : defeated) jump(a1, cmd.op.startsWith('call'));
           continue;
         }
+        // setworldmapflag: el sitio queda como visto (también para su vista previa).
+        case 'setworldmapflag':
+          player = player.setFlag(String(a0));
+          continue;
+        case 'signmsg':
+        case 'normalmsg':
+          return finish({ kind: 'sign_frame', on: cmd.op === 'signmsg' });
         case 'checktrainerflag':
           temps['VAR_RESULT'] = player.hasFlag(trainerFlag(String(a0))) ? 1 : 0;
           continue;

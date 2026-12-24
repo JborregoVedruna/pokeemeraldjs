@@ -60,6 +60,15 @@ const speciesName = (constant: string): string => constant.replace(/^SPECIES_/, 
  *  - data/region_map.json (zonas, alias y origen de la rejilla);
  *  - data/match_call.json (contactos, textos y temas de conversación del MATCH CALL).
  */
+/** sKantoSubregionMapsecs (regions.c): las zonas de cada mapa de las Islas Sete. */
+const seviiAreas = (source: ExtractContext['source']): NonNullable<RegionMapData['areas']> => {
+  const text = source.read('src/regions.c');
+  return ['123', '45', '67'].map((n) => ({
+    image: `ui/region_map_sevii_${n}.png`, title: 'gText_Kanto',
+    sections: [...(new RegExp(`\\[KANTO_SUBREGION_SEVII${n}\\]\\s*=\\s*\\{([^}]*)\\}`).exec(text)?.[1] ?? '').matchAll(/MAPSEC_\w+/g)].map((m) => m[0]).filter((id) => id !== 'MAPSEC_NONE'),
+  }));
+};
+
 export const pokenavExtractor: Extractor = {
   name: 'pokenav',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -68,7 +77,7 @@ export const pokenavExtractor: Extractor = {
     const outputs: string[] = [];
 
     // ---- Mapa de Hoenn -------------------------------------------------------
-    const tiles = decodeIndexed(readFileSync(join(source.root, REGION_MAP_DIR, 'map.png')));
+    const firered = source.version === 'firered';
     // Los píxeles usan los índices de la paleta del propio PNG (map.pal se carga desplazada en la GBA).
     const ownPalette = (png: Buffer): Rgb[] => {
       const plte = readChunks(png).find((c) => c.type === 'PLTE');
@@ -76,8 +85,10 @@ export const pokenavExtractor: Extractor = {
       for (let i = 0; plte && i + 2 < plte.data.length; i += 3) colors.push([plte.data[i] ?? 0, plte.data[i + 1] ?? 0, plte.data[i + 2] ?? 0]);
       return colors;
     };
-    const palette = ownPalette(readFileSync(join(source.root, REGION_MAP_DIR, 'map.png')));
-    const tilemap = readFileSync(join(source.root, REGION_MAP_DIR, 'map.bin'));
+    const drawMap = (name: string, output: string): void => {
+    const tiles = decodeIndexed(readFileSync(join(source.root, REGION_MAP_DIR, `${name}.png`)));
+    const palette = ownPalette(readFileSync(join(source.root, REGION_MAP_DIR, `${name}.png`)));
+    const tilemap = readFileSync(join(source.root, REGION_MAP_DIR, `${name}.bin`));
     const tilesPerRow = tiles.header.width / 8;
     const rgba = new Uint8Array(SCREEN.width * SCREEN.height * 4);
     for (let ty = 0; ty < SCREEN.height / 8; ty++) {
@@ -98,9 +109,12 @@ export const pokenavExtractor: Extractor = {
         }
       }
     }
-    writeBinary(join(ctx.assetsDir, 'ui/region_map.png'), encodeRgba(SCREEN.width, SCREEN.height, rgba));
-    outputs.push(join(ctx.assetsDir, 'ui/region_map.png'));
-    for (const [gender, file] of [['male', 'brendan_icon.png'], ['female', 'may_icon.png']] as const) {
+    writeBinary(join(ctx.assetsDir, output), encodeRgba(SCREEN.width, SCREEN.height, rgba));
+    outputs.push(join(ctx.assetsDir, output));
+    };
+    drawMap(firered ? 'map_kanto' : 'map', 'ui/region_map.png');
+    if (firered) for (const n of ['123', '45', '67']) drawMap(`map_sevii_${n}`, `ui/region_map_sevii_${n}.png`);
+    for (const [gender, file] of (firered ? [['male', 'red_icon.png'], ['female', 'leaf_icon.png']] : [['male', 'brendan_icon.png'], ['female', 'may_icon.png']]) as readonly (readonly [string, string])[]) {
       const png = readFileSync(join(source.root, REGION_MAP_DIR, file));
       const colors = ownPalette(png);
       writeBinary(join(ctx.assetsDir, `ui/region_map_${gender}.png`), repalette(png, colors));
@@ -109,8 +123,11 @@ export const pokenavExtractor: Extractor = {
 
     const rawSections = (JSON.parse(source.read('src/data/region_map/region_map_sections.json')) as { map_sections: (RegionMapSection & { x?: number })[] }).map_sections;
     const sections: Record<string, RegionMapSection> = {};
-    for (const s of rawSections) {
-      if (s.x === undefined) continue;
+    // GetRegionForSectionId: las de Kanto van de PUEBLO PALETA hasta MAPSEC_SPECIAL_AREA; cada juego, solo las de su región.
+    const kantoFrom = rawSections.findIndex((x) => x.id === 'MAPSEC_PALLET_TOWN');
+    const kantoTo = rawSections.findIndex((x) => x.id === 'MAPSEC_SPECIAL_AREA');
+    for (const [i, s] of rawSections.entries()) {
+      if (s.x === undefined || (i >= kantoFrom && i < kantoTo) !== firered) continue;
       sections[s.id] = { id: s.id, name: s.name, x: s.x, y: s.y, width: s.width, height: s.height };
     }
     const sectionNames = new Map(rawSections.map((s) => [s.id, s.name]));
@@ -133,7 +150,8 @@ export const pokenavExtractor: Extractor = {
         MAPSEC_ROUTE_121: { xBreaks: [14, 28, 54] },
       },
       playerIcons: { male: 'ui/region_map_male.png', female: 'ui/region_map_female.png' },
-      title: 'gText_Hoenn',
+      title: firered ? 'gText_Kanto' : 'gText_Hoenn',
+      ...(firered ? { areas: seviiAreas(source) } : {}),
     };
     writeJson(join(ctx.dataDir, 'region_map.json'), regionMap);
     outputs.push(join(ctx.dataDir, 'region_map.json'));

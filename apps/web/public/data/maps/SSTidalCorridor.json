@@ -362,7 +362,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_north"
     },
     {
       "collision": 1,

@@ -60,6 +60,7 @@ export const preloadGbaUi = (load: Phaser.Loader.LoaderPlugin): void => {
   for (const id of FONT_IDS) for (const layer of ['fg', 'shadow']) load.image(`gba:font:${id}:${layer}:img`, `ui/fonts/${id}_${layer}.png`);
   for (let n = 1; n <= 20; n++) load.image(`gba:frame:${n}`, `ui/frame_${n}.png`);
   load.image('gba:message_box', 'ui/message_box.png');
+  load.image('gba:signpost', 'ui/signpost.png');
   load.image('gba:name_box', 'ui/name_box.png');
   load.image('gba:down_arrow', 'ui/down_arrow.png');
   load.image(KEYPAD_TEXTURE, 'ui/keypad_icons.png');

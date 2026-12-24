@@ -16,10 +16,18 @@ export const SOURCE_ROOT = resolve(
   process.env['POKEEMERALD_PATH'] ?? resolve(REPO_ROOT, '..', 'pokeemerald-expansion'),
 );
 
+/**
+ * Como qué juego se lee el decompilado (GAME_VERSION): con `--version=firered`, Rojo Fuego. Esa salida va aparte
+ * (apps/web/public/firered, fuera de git): son unos pocos mapas de Kanto para probar sus funciones del motor.
+ */
+export type SourceVersion = 'emerald' | 'firered';
+export const SOURCE_VERSION: SourceVersion = process.argv.includes('--version=firered') || process.env['POKEJS_SOURCE_VERSION'] === 'firered' ? 'firered' : 'emerald';
+const PUBLIC = resolve(REPO_ROOT, 'apps/web/public', ...(SOURCE_VERSION === 'firered' ? ['firered'] : []));
+
 /** Salida intermedia (ignorada por git) y destino final servido por Astro. */
 export const OUT_DIR = resolve(REPO_ROOT, 'packages/data-pipeline/out');
-export const WEB_PUBLIC_DATA = resolve(REPO_ROOT, 'apps/web/public/data');
-export const WEB_PUBLIC_ASSETS = resolve(REPO_ROOT, 'apps/web/public/assets');
+export const WEB_PUBLIC_DATA = resolve(PUBLIC, 'data');
+export const WEB_PUBLIC_ASSETS = resolve(PUBLIC, 'assets');
 
 /** Rutas relativas a SOURCE_ROOT (verificadas contra el repositorio real). */
 export const SOURCE_PATHS = {
@@ -47,8 +55,17 @@ export const SOURCE_PATHS = {
 
 export type SourcePathKey = keyof typeof SOURCE_PATHS;
 
+/** Los mapas de Kanto que hacen falta para probar las funciones que solo usan Rojo Fuego y Verde Hoja. */
+const FIRERED_MAPS = [
+  'PalletTown', 'PalletTown_PlayersHouse_1F', 'PalletTown_PlayersHouse_2F', 'PalletTown_RivalsHouse', 'PalletTown_ProfessorOaksLab', 'Route1', 'ViridianCity', 'ViridianCity_Gym',
+  'ViridianForest', 'MtMoon_1F', 'PewterCity_Museum_1F', 'CeladonCity_PokemonCenter_1F', 'CeladonCity_PokemonCenter_2F', 'RocketHideout_B2F', 'VermilionCity', 'VermilionCity_Gym',
+  'SSAnne_Exterior', 'SSAnne_1F_Corridor', 'Route16', 'Route17', 'Route18', 'Route25_SeaCottage', 'SilphCo_1F', 'SilphCo_2F', 'SilphCo_Elevator', 'SaffronCity_Gym',
+  'SeafoamIslands_B3F', 'SeafoamIslands_B4F', 'VictoryRoad_1F', 'VictoryRoad_2F', 'VictoryRoad_3F', 'FourIsland_IcefallCave_1F', 'FourIsland_IcefallCave_B1F', 'OneIsland_Harbor',
+  'FuchsiaCity', 'FuchsiaCity_SafariZone_Entrance', 'SafariZone_Center', 'PokemonTower_6F', 'Route5', 'Route5_PokemonDayCare', 'TrainerTower_Lobby', 'TrainerTower_1F', 'SeafoamIslands_1F',
+].map((name) => `${name}_Frlg`);
+
 /** Alcance inicial de la FASE 2. */
-export const INITIAL_SCOPE = {
+const EMERALD_SCOPE = {
   maps: [
     'InsideOfTruck',
     'LittlerootTown',
@@ -414,3 +431,6 @@ export const INITIAL_SCOPE = {
     'UnionRoom',
   ],
 } as const;
+
+/** Los mapas que se exportan de la versión que se está leyendo. */
+export const INITIAL_SCOPE: { readonly maps: readonly string[] } = SOURCE_VERSION === 'firered' ? { maps: FIRERED_MAPS } : EMERALD_SCOPE;

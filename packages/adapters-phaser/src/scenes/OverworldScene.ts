@@ -336,6 +336,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         this.playerLook(event.running && !this.bikeMode && !this.surfing);
         // Paso forzado por la casilla (corriente, hielo…): su duración y, si es "quieto", sin mover los pies.
         const ms = event.frames !== undefined ? event.frames * FRAME_MS : this.bikeMode ? BIKE_STEP_MS[this.bikeMode] : event.running ? RUN_STEP_MS : WALK_STEP_MS;
+        // MovementAction_Spin…: se desliza mientras gira en el sitio (un cuarto de vuelta cada dos fotogramas).
+        if (event.spin && this.player) {
+          const player = this.player;
+          const around: Readonly<Record<Direction, Direction>> = { down: 'left', left: 'up', up: 'right', right: 'down' };
+          const turning = this.time.addEvent({ delay: FRAME_MS * 2, loop: true, callback: () => this.faceActor(player, around[(player.getData('facing') as Direction | undefined) ?? 'down']) });
+          return this.walkActor(player, event.to, (player.getData('facing') as Direction | undefined) ?? event.facing, ms, true).finally(() => turning.remove());
+        }
         const step = this.player ? this.walkActor(this.player, event.to, event.facing, ms, event.still === true) : Promise.resolve();
         // Al dejar de correr vuelve la hoja de andar (si no empieza otro paso enseguida).
         void step.then(() => this.time.delayedCall(FRAME_MS * 3, () => {
@@ -824,6 +831,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   }
 
   showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean> {
+    if (this.dialog && options.sign && options.ask === 'none') return this.dialog.showSign(pages, options.waitForButton ?? true);
     return this.dialog ? this.dialog.show(pages, options.ask, options.waitForButton ?? true, options.speaker) : Promise.resolve(true);
   }
 
@@ -1025,7 +1033,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    */
   private async runRegionMap(view: RegionMapView, fly: FlyMapRequest['destinations'] | null, rider?: FlyMapRequest['destinations']): Promise<number> {
     const { data, position, gender } = view;
-    const mapKey = 'ui:region_map';
+    // Una textura por mapa: en Kanto hay cuatro.
+    const mapKey = `ui:region_map:${data.image}`;
     const iconKey = `ui:region_map_${gender}`;
     await this.loadOnce(() => {
       if (!this.textures.exists(mapKey)) this.load.image(mapKey, data.image);
@@ -1192,6 +1201,131 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * Teleférico (cable_car.c): fundido, las montañas y la cabina cruzando la pantalla en diagonal durante 570 fotogramas
    * (subiendo hacia arriba a la izquierda, bajando al revés), y fundido de salida.
    */
+  private async fadeCamera(way: 'in' | 'out', ms: number, white = false): Promise<void> {
+    const camera = this.cameras.main;
+    const c = white ? 255 : 0;
+    await new Promise<void>((resolve) => {
+      camera.once(way === 'in' ? Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE : Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
+      if (way === 'in') camera.fadeIn(ms, c, c, c);
+      else camera.fadeOut(ms, c, c, c);
+    });
+  }
+
+  /**
+   * La vista previa de un sitio (map_preview_screen.c): su dibujo con el nombre arriba a la izquierda, un rato o hasta B. Las de
+   * los sitios al aire libre se funden con el mapa; las de las cuevas entran y salen por blanco; las demás, por negro.
+   */
+  async showMapPreview(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number }): Promise<void> {
+    const key = `map_preview:${view.image}`;
+    await this.loadOnce(() => {
+      if (!this.textures.exists(key)) this.load.image(key, view.image);
+    }).catch(() => undefined);
+    if (!this.textures.exists(key)) return void (await this.fadeCamera('in', 250));
+    const depth = DEPTH.ui + 60;
+    const root = this.add.container(0, 0, [this.add.image(0, 0, key).setOrigin(0)]).setScrollFactor(0).setDepth(depth);
+    if (view.name) {
+      const width = measureText('normal', view.name);
+      const box = width > 104 ? 177 : 104;
+      root.add(this.add.rectangle(0, 0, width > 104 ? 176 : 104, 16, 0xffffff).setOrigin(0));
+      root.add(new GbaText(this, Math.floor((box - width) / 2), 2, view.name, { colors: TEXT_COLORS.red }));
+    }
+    const white = view.style === 'cave';
+    await this.fadeCamera('in', 280, white);
+    // JOY_NEW(B_BUTTON) la salta.
+    await new Promise<void>((resolve) => {
+      const dialog = this.dialog;
+      const before = dialog?.capture ?? null;
+      const end = (): void => {
+        if (dialog) dialog.capture = before;
+        timer.remove();
+        resolve();
+      };
+      const timer = this.time.delayedCall(view.frames * FRAME_MS, end);
+      if (dialog) dialog.capture = (button) => {
+        if (button === 'b') end();
+        return true;
+      };
+    });
+    if (view.style === 'fade_in') {
+      // Un paso de mezcla cada tres fotogramas y otro de quitar: 48 en total.
+      await new Promise<void>((resolve) => void this.tweens.add({ targets: root, alpha: 0, duration: 48 * FRAME_MS, onComplete: () => resolve() }));
+      root.destroy();
+    } else {
+      await this.fadeCamera('out', 280, white);
+      root.destroy();
+      await this.fadeCamera('in', 280, white);
+    }
+  }
+
+  /** Un barco rápido cruza el mar (seagallop.c): 140 fotogramas y el fundido, entre dos franjas negras. */
+  async playFerry(view: { readonly eastbound: boolean; readonly sound: string }): Promise<void> {
+    const water = `ferry/water_${view.eastbound ? 'eb' : 'wb'}.png`;
+    await this.loadOnce(() => {
+      if (!this.textures.exists(water)) this.load.image(water, water);
+      if (!this.textures.exists('ferry:boat')) this.load.image('ferry:boat', 'ferry/ferry_sprite.png');
+      if (!this.textures.exists('ferry:wake')) this.load.spritesheet('ferry:wake', 'ferry/wake.png', { frameWidth: 32, frameHeight: 32 });
+    }).catch(() => undefined);
+    const depth = DEPTH.ui + 60;
+    const sea = this.add.tileSprite(0, 0, 240, 160, water).setOrigin(0);
+    const wakes = this.add.container(0, 0);
+    const boat = this.add.image(view.eastbound ? 0 : 240, 92, 'ferry:boat').setFlipX(view.eastbound);
+    const bars = [0, 136].map((y) => this.add.rectangle(0, y, 240, 24, 0).setOrigin(0));
+    const root = this.add.container(0, 0, [sea, wakes, boat, ...bars]).setScrollFactor(0).setDepth(depth);
+    this.audio()?.playSound(view.sound);
+    void this.fadeCamera('in', 280);
+    const start = boat.x;
+    const speed = view.eastbound ? 3 : -3;
+    let left: Promise<void> | null = null;
+    const next = this.frameClock();
+    for (let n = 0, out = false; !out; ) {
+      const steps = await next();
+      for (let k = 0; k < steps; k++, n++) {
+        sea.tilePositionX += view.eastbound ? 6 : -6;
+        boat.x = start + speed * (n + 1);
+        if (n % 5 === 0 && Math.abs(boat.x - start) < 300) {
+          const wake = this.add.image(boat.x, 92, 'ferry:wake', 0).setFlipX(view.eastbound);
+          wakes.add(wake);
+          this.time.delayedCall(20 * FRAME_MS, () => wake.active && wake.setFrame(1));
+          this.time.delayedCall(40 * FRAME_MS, () => wake.active && wake.setFrame(2));
+          this.time.delayedCall(55 * FRAME_MS, () => wake.active && wake.destroy());
+        }
+        if (n === 140) left = this.fadeCamera('out', 280).then(() => void (out = true));
+      }
+      if (n > 400) break;
+    }
+    await left;
+    root.destroy();
+  }
+
+  /** Task_SSAnneRun: el barco se va un píxel cada cinco fotogramas, con su estela detrás y una nube de humo cada 70. */
+  async playShipDeparture(localId: number): Promise<void> {
+    const ship = this.mapObjects.get(localId);
+    if (!ship) return;
+    await this.loadOnce(() => {
+      if (!this.textures.exists('ferry:ship_wake')) this.load.spritesheet('ferry:ship_wake', 'ferry/ship_wake.png', { frameWidth: 16, frameHeight: 32 });
+      if (!this.textures.exists('ferry:ship_smoke')) this.load.spritesheet('ferry:ship_smoke', 'ferry/ship_smoke.png', { frameWidth: 16, frameHeight: 16 });
+    }).catch(() => undefined);
+    const camera = this.cameras.main;
+    const start = ship.x;
+    const wake = this.add.image(0, camera.scrollY + 109, 'ferry:ship_wake', 0).setDepth(ship.depth + 1);
+    const next = this.frameClock();
+    for (let n = 0; ; ) {
+      const steps = await next();
+      for (let k = 0; k < steps; k++) {
+        n++;
+        ship.x = start - Math.floor(n / 5);
+        wake.setX(ship.x + 80 + Math.min(22, Math.floor(n / 6))).setFrame(Math.floor(n / 12) % 2);
+        if (n % 70 === 0 && ship.x + 49 - camera.scrollX >= -32) {
+          const smoke = this.add.image(ship.x + 49, camera.scrollY + 78, 'ferry:ship_smoke', 0).setDepth(ship.depth + 2);
+          this.tweens.add({ targets: smoke, x: smoke.x + 20, duration: 80 * FRAME_MS, onComplete: () => smoke.destroy() });
+          for (const [frame, at] of [[1, 10], [2, 30], [3, 50]] as const) this.time.delayedCall(at * FRAME_MS, () => smoke.active && smoke.setFrame(frame));
+        }
+      }
+      if (ship.x - camera.scrollX < -120) break;
+    }
+    wake.destroy();
+  }
+
   async playCableCar(down: boolean): Promise<void> {
     const camera = this.cameras.main;
     await new Promise<void>((resolve) => {
@@ -2895,6 +3029,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       face: (direction) => this.faceActor(player, direction),
       facing: () => (player.getData('facing') as Direction | undefined) ?? 'down',
       effect: (name) => void this.playFieldEffect(name, this.tileOf(player), 0),
+      march: (direction, ms) => this.walkInPlaceActor(player, direction, ms),
       jump: (direction) => this.playStep(player, { kind: 'jump', direction, distance: 1 }),
       freeze: (on) => {
         if (on) camera.stopFollow();

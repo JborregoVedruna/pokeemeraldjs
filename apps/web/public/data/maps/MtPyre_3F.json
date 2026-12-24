@@ -817,7 +817,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "floor_hole"
     },
     {
       "collision": 1,
@@ -837,7 +837,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "floor_hole"
     },
     {
       "collision": 1,

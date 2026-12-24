@@ -1,3 +1,4 @@
+import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
 import { fullyHealed } from '../../domain/mechanics/Healing';
 import { healsBefore } from '../../domain/battle/BringPick';
@@ -161,6 +162,8 @@ export class ScriptRunner {
   private running = false;
   /** Elegir equipo antes de combatir (lo pone createGameApplication). */
   bringPick: BringPickUseCase | null = null;
+  /** Escenas y mecanismos de los mapas de otros juegos. */
+  readonly scenes: FieldScenes;
 
   constructor(
     private readonly session: GameSession,
@@ -192,6 +195,12 @@ export class ScriptRunner {
       },
       rareFishing: (at) => this.rareFishing(at),
       trigger: (id) => this.meetWild(id),
+    });
+    this.scenes = new FieldScenes(session, presenter, audio, random, {
+      config: () => this.gameConfig(),
+      setTiles: (changes) => this.setTilesNow([...changes]),
+      sectionName: async (section) => (await this.repository.getRegionMap().catch(() => null))?.sections[section]?.name ?? this.session.currentMap?.data.regionName ?? '',
+      warp: (mapId, x, y) => this.warp(mapId, null, x, y),
     });
     this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
     this.vsSeeker = new VsSeekerService(session, presenter, audio, random, () => this.gameConfig());
@@ -611,6 +620,54 @@ export class ScriptRunner {
         this.session.player = (flag === ALWAYS ? player : player.setFlag(flag)).setVar(variable, mask);
         return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: 1 } });
       }
+      case 'player.mount_bike': {
+        // ForcePlayerOntoBike.
+        const rider = this.session.requirePlayer();
+        if (rider.data.movementMode !== 'walk') return run;
+        this.session.player = rider.with({ movementMode: 'acro_bike' });
+        if (!silent) await this.presenter.play({ type: 'player.bike_changed', mode: 'acro_bike' });
+        this.playMapMusic(CHANGE_FADE_MS);
+        return run;
+      }
+      case 'player.start_surfing': {
+        // ForcePlayerToStartSurfing: ya está en el agua (se cae en la corriente).
+        const at = this.session.requirePlayer();
+        this.session.player = at.with({ movementMode: 'surf' });
+        const here = at.position.toJSON();
+        if (!silent) await this.presenter.play({ type: 'player.surf_mounted', from: here, to: here, facing: at.facing });
+        this.playMapMusic();
+        return run;
+      }
+      case 'player.stop_surfing': {
+        // SeafoamIslandsB4F_CurrentDumpsPlayerOnLand: salta a tierra, hacia arriba.
+        const at = this.session.requirePlayer();
+        const to = at.position.step('up');
+        this.session.player = at.moveTo(at.mapId, to, 'up').with({ movementMode: 'walk' });
+        if (!silent) await this.presenter.play({ type: 'player.surf_dismounted', from: at.position.toJSON(), to: to.toJSON(), facing: 'up' });
+        this.playMapMusic(CHANGE_FADE_MS);
+        return run;
+      }
+      case 'player.fall': {
+        // DoFallWarp: cae al destino que ya hay puesto.
+        const target = this.session.holeWarp;
+        const at = this.session.requirePlayer().position;
+        if (target && !silent) await this.warp(target, null, at.x, at.y, false, false, 'fall');
+        return run;
+      }
+      case 'trash_cans.set':
+      case 'teleporter.housing':
+      case 'teleporter.cable':
+      case 'elevator.current_floor':
+      case 'elevator.menu_position':
+      case 'ferry.number':
+      case 'ferry.left_of_sailor':
+      case 'ferry.sail':
+      case 'cruise_ship.depart': {
+        const changed = await this.scenes.handle(action, (name) => run.temps[name] ?? this.session.requirePlayer().getVar(name));
+        if (!changed) return run;
+        const temps = resultVar && 'VAR_RESULT' in changed ? { ...changed, [resultVar]: changed['VAR_RESULT']! } : changed;
+        return (await this.engineReady()).patch(run, { temps });
+      }
       case 'mining.play': {
         if (!config.mining || !this.presenter.playMining || silent) return run;
         const game = new MiningGame(config.mining, { minItems: feature(config, 'mining.minItems'), maxItems: feature(config, 'mining.maxItems'), stones: feature(config, 'mining.stones') }, (n) => this.random.nextInt(n));
@@ -754,6 +811,9 @@ export class ScriptRunner {
         if (!silent) await this.presenter.clearEmergingGrass?.();
         return run;
       case 'thin_ice.restore': {
+        // SetIcefallCaveCrackedIceMetatiles: las que ya estaban agrietadas.
+        const flagged = config.field.flaggedIce;
+        for (const t of flagged?.tiles ?? []) if (this.session.requirePlayer().hasFlag(t.flag)) this.session.tileOverrides.set(`${t.x},${t.y}`, { x: t.x, y: t.y, metatile: flagged!.crackedMetatile, impassable: false });
         const ice = config.field.thinIce;
         if (ice) this.restoreThinIce(ice);
         return run;
@@ -1849,6 +1909,7 @@ export class ScriptRunner {
     }
     if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
     if (this.session.stepCallback === 'STEP_CB_SOOTOPOLIS_ICE') return this.thinIceStep();
+    if (this.session.stepCallback === 'STEP_CB_ICEFALL_CAVE') return this.flaggedIceStep();
     if (this.session.stepCallback === 'STEP_CB_PACIFIDLOG_BRIDGE') return this.logBridgeStep();
     if (this.session.stepCallback === 'STEP_CB_FORTREE_BRIDGE') return this.fortreeBridgeStep();
     if (this.session.stepCallback === 'STEP_CB_SECRET_BASE') return this.secretBases.afterStep();
@@ -1911,6 +1972,25 @@ export class ScriptRunner {
       this.session.player = player.setVar(ice.stepVar, 0);
       change(ice.brokenMetatile, ice.breakSound);
     }
+  }
+
+  /** IcefallCaveIcePerStepCallback: el hielo fino se agrieta y se apunta; el agrietado se rompe y se cae. */
+  private async flaggedIceStep(): Promise<void> {
+    const ice = (await this.gameConfig()).field.flaggedIce;
+    if (!ice) return;
+    const player = this.session.requirePlayer();
+    const { x, y } = player.position;
+    const behavior = this.session.effectiveMap().tileAt(player.position).behavior;
+    if (behavior !== 'thin_ice' && behavior !== 'cracked_ice') return;
+    const breaks = behavior === 'cracked_ice';
+    if (!breaks) {
+      const flag = ice.tiles.find((t) => t.x === x && t.y === y)?.flag;
+      if (flag) this.session.player = player.setFlag(flag);
+    }
+    await this.presenter.delay((ice.delayFrames * 1000) / 60);
+    this.audio.playSound(breaks ? ice.breakSound : ice.crackSound);
+    await this.setTilesNow([{ x, y, metatile: breaks ? ice.brokenMetatile : ice.crackedMetatile, impassable: false }]);
+    if (breaks) this.session.player = this.session.requirePlayer().setVar(ice.fallVar, 1);
   }
 
   /** El puzle de la roca (`stepPuzzles`) y el escondite (`hideAndSeek`) del mapa cuentan cada paso. */
@@ -2315,7 +2395,44 @@ export class ScriptRunner {
   }
 
   async run(label: string, triggeredBy: number | null = null): Promise<void> {
-    await this.execute(label, triggeredBy, { silent: false });
+    try {
+      await this.execute(label, triggeredBy, { silent: false });
+    } finally {
+      this.session.readingSign = false;
+    }
+  }
+
+  /** La vista previa del sitio al que se llega andando. */
+  previewMap(map: WorldMap, fromSection: string | null): Promise<boolean> {
+    return this.scenes.preview(map, fromSection);
+  }
+
+  /** StartEscalator: cada ocho fotogramas, los trozos de escalera junto al jugador pasan a su etapa siguiente. */
+  async rideEscalator(up: boolean): Promise<() => Promise<void>> {
+    const escalator = (await this.gameConfig()).field.escalator;
+    if (!escalator) return async () => undefined;
+    const { x, y } = this.session.requirePlayer().position;
+    let running = true;
+    this.audio.playSound(escalator.sound);
+    const loop = (async () => {
+      for (let stage = 0; running || stage % 3 !== 0; stage++) {
+        const changes: MetatileChange[] = [];
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const current = this.metatileAt(x + dx, y + dy);
+            const strip = escalator.strips.find((s) => current !== undefined && s.metatiles.includes(current));
+            if (!strip || current === undefined) continue;
+            const at = strip.metatiles.indexOf(current);
+            changes.push({ x: x + dx, y: y + dy, metatile: strip.metatiles[(at + (up ? 2 : 1)) % 3]!, impassable: strip.impassable });
+          }
+        if (changes.length > 0) await this.setTilesNow(changes);
+        await this.presenter.delay((8 * 1000) / 60);
+      }
+    })();
+    return async () => {
+      running = false;
+      await loop;
+    };
   }
 
   /**
@@ -3495,10 +3612,18 @@ export class ScriptRunner {
       case 'message': {
         if (effect.style === 'npc' && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
         if (effect.speaker !== undefined) this.speaker = effect.speaker;
-        const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(effect.waitForButton === false ? { waitForButton: false } : {}), ...this.speakerOption(await this.gameConfig(), this.speaker) });
+        const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(this.session.readingSign ? { sign: true as const } : {}), ...(effect.waitForButton === false ? { waitForButton: false } : {}), ...this.speakerOption(await this.gameConfig(), this.speaker) });
+        // EventScript_CancelMessageBox: al irse del cartel, el script acaba.
+        if (this.session.readingSign && effect.ask === 'none' && !yes) {
+          await this.presenter.closeMessage();
+          return { run: { ...run, stack: [], done: true }, pendingMoves: [], messageOpen: false };
+        }
         const next = effect.ask === 'yesno' ? (await this.engineReady()).answer(run, yes ? 1 : 0) : run;
         return { ...same, run: next, messageOpen: true };
       }
+      case 'sign_frame':
+        this.session.readingSign = effect.on;
+        return same;
       case 'speaker':
         this.speaker = effect.name;
         return same;
@@ -3915,9 +4040,11 @@ export class ScriptRunner {
       }
       case 'multichoice': {
         await Promise.all(pendingMoves);
-        if (opts.silent) return { ...same, run: (await this.engineReady()).setResult(run, effect.initial) };
+        if (opts.silent) return { ...same, run: (await this.engineReady()).setResult(run, effect.initial === 'keep' ? 0 : effect.initial) };
         await this.ensureVisible();
-        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial: effect.initial, ...(effect.scrollMenu !== undefined ? await this.scrollMenuSettings(effect.scrollMenu, effect.options) : {}) });
+        const initial = effect.initial === 'keep' ? this.session.scrollMenuStart : effect.initial;
+        this.session.scrollMenuStart = 0;
+        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial, ...(effect.scrollMenu !== undefined ? await this.scrollMenuSettings(effect.scrollMenu, effect.options) : {}) });
         // MULTI_B_PRESSED = 127, como en el original; si las opciones tienen valor propio, ese (GetLilycoveSSTidalSelection).
         return { ...same, run: (await this.engineReady()).setResult(run, index < 0 ? 127 : (effect.values?.[index] ?? index)) };
       }
@@ -5373,13 +5500,17 @@ export class ScriptRunner {
     const mode = player.data.movementMode;
     const map = this.session.effectiveMap();
     let next: 'walk' | 'mach_bike' | 'acro_bike';
-    if (isOnBike(mode)) next = 'walk';
-    else {
+    const field = (await this.gameConfig()).field;
+    if (isOnBike(mode)) {
+      // FLAG_SYS_CYCLING_ROAD: en la cuesta no se puede bajar de la bici.
+      if (field.cyclingRoadFlag && player.hasFlag(field.cyclingRoadFlag)) return err(domainError('bike.not_here', 'Aquí no se puede bajar de la bici.'));
+      next = 'walk';
+    } else {
       const tile = map.contains(player.position) ? map.tileAt(player.position).behavior : 'normal';
       if (!(await this.followers.allows('bike')) || !map.data.allowCycling || mode === 'surf' || mode === 'underwater' || tile === 'no_running' || tile === 'long_grass') {
         return err(domainError('bike.not_here', 'No se puede usar aquí.'));
       }
-      next = bike === 'mach' ? 'mach_bike' : 'acro_bike';
+      next = bike === 'mach' && !field.singleBike ? 'mach_bike' : 'acro_bike';
     }
     this.session.player = player.with({ movementMode: next });
     this.session.bikeSpeed = 0;
@@ -5995,6 +6126,7 @@ export class ScriptRunner {
       return;
     }
     const from = this.session.requireMap().id;
+    const fromSection = this.session.requireMap().data.regionMapSection ?? null;
     this.session.lastWarpFrom = from;
     const map = await this.repository.getMap(id);
     let player = this.session.requirePlayer();
@@ -6025,7 +6157,7 @@ export class ScriptRunner {
     const entry = scripts ? this.firstMatching(scripts.onWarpInto) : null;
     if (entry) await this.execute(entry.script, null, { silent: false });
     // warpwhitefade: el mapa nuevo aparece desde blanco (FieldCB_WarpExitFadeFromWhite).
-    await this.presenter.fadeIn(250, white);
+    if (!(await this.scenes.preview(map, fromSection))) await this.presenter.fadeIn(250, white);
     if (effect) await this.presenter.playWarpEffect?.(effect, 'in');
     this.events.publish({ type: 'map.changed', from, to: map.id, position: player.position.toJSON(), facing: this.session.requirePlayer().facing, via: 'warp' });
   }

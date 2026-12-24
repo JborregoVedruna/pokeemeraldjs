@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import {
   InMemoryEventPublisher,
   InMemorySaveStorage,
@@ -129,17 +129,21 @@ const firstStep = (app: GameApplication, x: number, y: number): Spot['facing'] |
 const MAX_TURNS = 400;
 const MAX_CALLS = 20_000;
 
+/** Lo extraído como Rojo Fuego (npm run data:extract:firered), si está: no se publica con Esmeralda. */
+export const KANTO = '../firered/data/';
+export const hasKanto = existsSync(new URL(`${KANTO}game_config.json`, DATA));
+
 /** Las mismas partidas con funciones opcionales encendidas (`features`). */
 const repositories = new Map<string, FetchDataRepository>([['{}', data]]);
-export const dataWith = (features: FeatureConfig): FetchDataRepository => {
-  const key = JSON.stringify(features);
-  const found = repositories.get(key) ?? new FetchDataRepository('', features);
+export const dataWith = (features: FeatureConfig, base = ''): FetchDataRepository => {
+  const key = base + JSON.stringify(features);
+  const found = repositories.get(key) ?? new FetchDataRepository(base, features);
   repositories.set(key, found);
   return found;
 };
 
-export const startGame = async (save: string | null, answers: Answers = {}, seed = 7, features: FeatureConfig = {}): Promise<Game> => {
-  const data = dataWith(features);
+export const startGame = async (save: string | null, answers: Answers = {}, seed = 7, features: FeatureConfig = {}, base = ''): Promise<Game> => {
+  const data = dataWith(features, base);
   const said: string[] = [];
   const calls: string[] = [];
   const events: DomainEvent[] = [];

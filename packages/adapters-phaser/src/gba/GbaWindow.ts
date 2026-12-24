@@ -13,7 +13,8 @@ export interface WindowRect {
 
 export interface GbaWindowOptions {
   /** 'std': marco de menú (el tipo elegido en OPCIONES); 'dialog': el del cuadro de diálogo; 'none': solo el fondo. */
-  readonly frame?: 'std' | 'dialog' | 'none';
+  /** 'sign': el de los carteles (gSignpostWindow_Gfx). */
+  readonly frame?: 'std' | 'dialog' | 'sign' | 'none';
   /** Color del fondo de la ventana (PIXEL_FILL(1) = blanco de std_menu.pal); -1 sin fondo. */
   readonly fill?: number;
   readonly depth?: number;
@@ -51,6 +52,7 @@ export class GbaWindow extends Phaser.GameObjects.Container {
     }
     if (kind === 'std') this.drawStd(left, top, width, height);
     else if (kind === 'dialog') this.drawDialog(left, top, width, height);
+    else if (kind === 'sign') this.drawSign(left, top, width, height);
     if (options.depth !== undefined) this.setDepth(options.depth);
     this.setScrollFactor(0);
     scene.add.existing(this);
@@ -61,11 +63,11 @@ export class GbaWindow extends Phaser.GameObjects.Container {
     return { x: this.rect.left * TILE, y: this.rect.top * TILE, width: this.rect.width * TILE, height: this.rect.height * TILE };
   }
 
-  private tile(key: string, columns: number, tile: number, tx: number, ty: number, w = 1, h = 1, flipY = false): void {
+  private tile(key: string, columns: number, tile: number, tx: number, ty: number, w = 1, h = 1, flipY = false, flipX = false): void {
     if (!this.scene.textures.exists(key)) return;
     const frame = tileFrame(this.scene, key, tile, columns);
     for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) this.add(this.scene.add.image((tx + x) * TILE, (ty + y) * TILE, key, frame).setOrigin(0).setFlipY(flipY));
+      for (let x = 0; x < w; x++) this.add(this.scene.add.image((tx + x) * TILE, (ty + y) * TILE, key, frame).setOrigin(0).setFlip(flipX, flipY));
   }
 
   private drawStd(left: number, top: number, width: number, height: number): void {
@@ -79,6 +81,23 @@ export class GbaWindow extends Phaser.GameObjects.Container {
     t(6, left - 1, top + height);
     t(7, left, top + height, width, 1);
     t(8, left + width, top + height);
+  }
+
+  /** WindowFunc_DrawSignFrame. */
+  private drawSign(left: number, top: number, width: number, height: number): void {
+    const t = (tile: number, x: number, y: number, w = 1, h = 1, flipX = false, flipY = false) => this.tile('gba:signpost', 5, tile, x, y, w, h, flipY, flipX);
+    for (const flipY of [false, true]) {
+      const y = flipY ? top + height : top - 1;
+      t(0, left - 2, y, 1, 1, false, flipY);
+      t(1, left - 1, y, 1, 1, false, flipY);
+      t(4, left, y, width - 1, 1, false, flipY);
+      t(1, left + width - 1, y, 1, 1, true, flipY);
+      t(0, left + width, y, 1, 1, true, flipY);
+    }
+    t(2, left - 2, top, 1, height);
+    t(3, left - 1, top, 1, height);
+    t(3, left + width - 1, top, 1, height, true);
+    t(2, left + width, top, 1, height, true);
   }
 
   private drawDialog(left: number, top: number, width: number, height: number): void {

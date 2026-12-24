@@ -20,6 +20,8 @@ export interface PlayerFxHost {
   facing(): Direction;
   /** Un efecto de field_effects/index.json en la casilla del jugador. */
   effect(name: string): void;
+  /** Anda sin moverse del sitio (WalkInPlace) esos milisegundos. */
+  march(direction: Direction, ms: number): Promise<void>;
   /** Salta una casilla. */
   jump(direction: Direction): Promise<void>;
   /** Deja quieta la cámara (CameraObjectFreeze) y, con false, vuelve a seguir al jugador. */
@@ -127,7 +129,12 @@ export const leaveWith = async (host: PlayerFxHost, effect: WarpEffect): Promise
     case 'fly': return flyAway(host);
     case 'ash': return sinkInAsh(host);
     case 'geyser': return launchFromAsh(host);
-    case 'fall': return;
+    case 'fall':
+    case 'spin': return;
+    case 'hole': return dropThroughHole(host);
+    case 'escalator_up':
+    case 'escalator_down': return escalatorAway(host, effect === 'escalator_up');
+    default: return stairsAway(host, effect);
   }
 };
 
@@ -139,14 +146,98 @@ export const arriveWith = async (host: PlayerFxHost, effect: WarpEffect): Promis
       case 'escape_rope': return await spinBack(host);
       case 'teleport': return await teleportBack(host);
       case 'fly': return await flyIn(host);
+      case 'spin': return await teleportBack(host);
+      case 'hole':
       case 'fall':
       case 'ash': return await fallIn(host);
+      case 'escalator_up':
+      case 'escalator_down': return await escalatorBack(host, effect === 'escalator_up');
       case 'geyser': return await popOut(host);
+      default: return await stairsBack(host, effect);
     }
   } finally {
     host.player.setVisible(true);
     host.freeze(false);
   }
+};
+
+/** EventScript_FallDownHoleMtPyre: a los 20 fotogramas desaparece y, a los 60 siguientes, el fundido. */
+const dropThroughHole = async (host: PlayerFxHost): Promise<void> => {
+  await wait(host.scene, 20);
+  host.player.setVisible(false);
+  host.audio?.playSound('se_fall');
+  await wait(host.scene, 60);
+};
+
+/** GetStairsMovementDirection: lo que se mueve cada fotograma, en 32avos de píxel. */
+const STAIRS: Partial<Record<WarpEffect, readonly [number, number]>> = { stairs_up_right: [16, -10], stairs_up_left: [-17, -10], stairs_down_right: [17, 3], stairs_down_left: [-17, 3] };
+
+/** Task_StairWarp: anda hacia la escalera y se va con ella; a los 12 fotogramas empieza el fundido. */
+const stairsAway = (host: PlayerFxHost, effect: WarpEffect): Promise<void> =>
+  new Promise((resolve) => {
+    const [vx, vy] = STAIRS[effect] ?? [0, 0];
+    const { x, y } = host.player;
+    const side: Direction = vx > 0 ? 'right' : 'left';
+    let dy = 0;
+    host.audio?.playSound('se_exit');
+    host.freeze(true);
+    turning = everyFrame(host.scene, (n) => {
+      if (!host.player.active) return true;
+      if (n % 16 === 0) void host.march(side, (16 * 1000) / 60);
+      if (vy > 0 || n > 6) dy += vy;
+      host.player.setPosition(x + ((vx * (n + 1)) >> 5), y + (dy >> 5));
+      if (n === 12) resolve();
+      return n > 60;
+    });
+  });
+
+/** Task_ExitStairs: 16 fotogramas desde el escalón hasta la casilla, de espaldas a la escalera. */
+const stairsBack = async (host: PlayerFxHost, effect: WarpEffect): Promise<void> => {
+  const [vx, vy] = STAIRS[effect] ?? [0, 0];
+  const { player } = host;
+  const { x, y } = player;
+  host.freeze(true);
+  player.setVisible(true).setPosition(x + ((vx * 16) >> 5), y + ((vy * 16) >> 5));
+  const walk = host.march(vx > 0 ? 'left' : 'right', (32 * 1000) / 60);
+  await everyFrame(host.scene, (n) => {
+    const left = 15 - n;
+    player.setPosition(x + ((vx * left) >> 5), y + ((vy * left) >> 5));
+    return left <= 0;
+  }).done;
+  await walk;
+  player.setPosition(x, y);
+};
+
+/** RideUpEscalatorOut y RideDownEscalatorOut: dónde está tras subir `n` medios píxeles. */
+const onEscalator = (n: number, up: boolean): readonly [number, number] => (up ? [cos(0x84, n), sin(0x94, n)] : [cos(0x7c, n), sin(0x76, n)]);
+
+const escalatorAway = (host: PlayerFxHost, up: boolean): Promise<void> =>
+  new Promise((resolve) => {
+    const { x, y } = host.player;
+    host.freeze(true);
+    turning = everyFrame(host.scene, (n) => {
+      if (!host.player.active) return true;
+      const [dx, dy] = onEscalator(Math.floor(n / 2), up);
+      host.player.setPosition(x + dx, y + dy);
+      if (n === 8) resolve();
+      return n > 60;
+    });
+  });
+
+/** Task_EscalatorWarpIn: llega desde 16 píxeles más allá, mirando a la derecha. */
+const escalatorBack = async (host: PlayerFxHost, up: boolean): Promise<void> => {
+  const { player } = host;
+  const { x, y } = player;
+  host.freeze(true);
+  host.face('right');
+  player.setVisible(true);
+  await everyFrame(host.scene, (n) => {
+    // Subiendo se llega por la escalera que baja, y al revés.
+    const [dx, dy] = onEscalator(Math.max(0, 16 - Math.floor(n / 2)), !up);
+    player.setPosition(x + dx, y + dy);
+    return n >= 32;
+  }).done;
+  player.setPosition(x, y);
 };
 
 const turn = (host: PlayerFxHost): void => host.face(SPIN[host.facing()]);

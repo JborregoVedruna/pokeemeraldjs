@@ -372,7 +372,8 @@ export interface MoveRelearnerView {
  * jugador responde.
  */
 /** Caer por un agujero, hundirse en la arena o salir despedido de ella (Lavaridge), Excavar o la Cuerda Huida, Teletransporte y Vuelo. */
-export type WarpEffect = 'fall' | 'ash' | 'geyser' | 'escape_rope' | 'teleport' | 'fly';
+/** `hole`: cae por un agujero del suelo; `spin`: llega girando; las escaleras se llaman como su casilla. */
+export type WarpEffect = 'hole' | 'spin' | 'escalator_up' | 'escalator_down' | 'stairs_up_right' | 'stairs_up_left' | 'stairs_down_right' | 'stairs_down_left' | 'fall' | 'ash' | 'geyser' | 'escape_rope' | 'teleport' | 'fly';
 
 /** Lo que necesita la escena de un intercambio. */
 export interface TradeView {
@@ -408,6 +409,8 @@ export interface MessageOptions {
   readonly waitForButton?: boolean;
   /** Quién habla: su nombre sale en un recuadro encima del cuadro (field_name_box.c). */
   readonly speaker?: string;
+  /** Es un cartel (gMsgIsSignPost): otro marco, y andar hacia otro lado lo cierra; entonces devuelve false. */
+  readonly sign?: true;
 }
 
 export interface IScriptPresenterPort {
@@ -507,6 +510,12 @@ export interface IScriptPresenterPort {
    */
   /** `rules`: en el Frente, quién puede entrar (puestos), el mínimo y sin especies ni objetos repetidos. */
   chooseHalfParty(max: number, rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean }): Promise<number[] | null>;
+  /** La vista previa de un sitio, con el mapa ya dibujado y en negro; al acabar, el mapa está a la vista. B la salta. */
+  showMapPreview?(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number }): Promise<void>;
+  /** Un barco rápido cruza la pantalla (seagallop.c): empieza y acaba en negro. */
+  playFerry?(view: { readonly eastbound: boolean; readonly sound: string }): Promise<void>;
+  /** Un barco del mapa se va hacia la izquierda, con su estela y su humo (ss_anne.c). */
+  playShipDeparture?(localId: number): Promise<void>;
   /** El minijuego de minería, de la primera frase a la última. */
   playMining?(controller: MiningController): Promise<void>;
   /** Elegir equipo antes de combatir (bxpy_interface.c): los sitios de los elegidos en `view.player`, en orden. */

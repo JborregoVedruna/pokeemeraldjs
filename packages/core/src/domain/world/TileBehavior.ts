@@ -57,7 +57,27 @@ export const TILE_BEHAVIORS = [
   'spin_left',
   'spin_up',
   'spin_down',
+  /** Donde dejan de dar vueltas las flechas de girar (MB_STOP_SPINNING). */
+  'stop_spinning',
   'trick_house_slippery',
+  /** No se entra ni se sale por ese lado (MB_IMPASSABLE_*). */
+  'impassable_north',
+  'impassable_south',
+  'impassable_east',
+  'impassable_west',
+  'impassable_northeast',
+  'impassable_northwest',
+  'impassable_southeast',
+  'impassable_southwest',
+  'impassable_south_and_north',
+  'impassable_west_and_east',
+  /** Escaleras de lado: se suben y bajan en diagonal (MB_SIDEWAYS_STAIRS_*). */
+  'side_stairs_right',
+  'side_stairs_left',
+  'side_stairs_right_top',
+  'side_stairs_left_top',
+  'side_stairs_right_bottom',
+  'side_stairs_left_bottom',
   'ledge_south',
   'ledge_north',
   'ledge_east',
@@ -68,6 +88,19 @@ export const TILE_BEHAVIORS = [
   'rock_stairs',
   /** Pared que se sube con Treparrocas. */
   'rock_climb',
+  /** Escaleras que cambian de mapa empujando hacia ese lado (MB_UP_RIGHT_STAIR_WARP…) y escaleras mecánicas. */
+  'stairs_up_right',
+  'stairs_up_left',
+  'stairs_down_right',
+  'stairs_down_left',
+  'up_escalator',
+  'down_escalator',
+  /** Baldosa que lleva a otro sitio: se llega girando desde arriba (MB_AQUA_HIDEOUT_WARP). */
+  'spin_warp',
+  /** Agujero por el que se cae (MB_MT_PYRE_HOLE); también las rocas que se empujan. */
+  'floor_hole',
+  /** Botón que se aprieta con una roca (MB_STRENGTH_BUTTON). */
+  'strength_button',
   'warp_pad',
   /** Baldosa de teletransporte que conserva los objetos del mapa (DoMossdeepGymWarp): se vuelve al mismo mapa. */
   'teleport_warp',
@@ -91,6 +124,14 @@ export const TILE_BEHAVIORS = [
   'questionnaire',
   'pokemart_sign',
   'pokemon_center_sign',
+  /** Cartel que se lee solo con andar hacia él (MB_SIGNPOST). */
+  'signpost',
+  /** Corriente demasiado fuerte: no se puede entrar con Surf desde tierra (MB_FAST_WATER). */
+  'fast_water',
+  // Muebles y máquinas que solo hay en Kanto: cada uno con su frase.
+  'food', 'impressive_machine', 'blueprints', 'video_game', 'burglary', 'tower_monitor', 'computer', 'cabinet', 'kitchen', 'dresser', 'snacks', 'painting',
+  'power_machine', 'telephone', 'advertising_poster', 'tasty_food', 'cup', 'blinking_lights', 'lined_up_tools', 'wireless_monitor', 'battle_records',
+  'indigo_sign_1', 'indigo_sign_2',
   'cave',
   /** Suelo agrietado: se hunde al pisarlo (salvo con la Bici Carrera a toda velocidad) y su agujero. */
   'cracked_floor',
@@ -142,7 +183,8 @@ export type TileBehavior = (typeof TILE_BEHAVIORS)[number];
  * field_control_avatar.c): script común que se lanza y, si hace falta,
  * hacia dónde debe mirar el jugador.
  */
-export const BEHAVIOR_SCRIPTS: Readonly<Partial<Record<TileBehavior, { readonly script: string; readonly facing?: 'up' }>>> = {
+export type BehaviorScripts = Readonly<Partial<Record<TileBehavior, { readonly script: string; readonly facing?: 'up' }>>>;
+export const BEHAVIOR_SCRIPTS: BehaviorScripts = {
   television: { script: 'EventScript_TV', facing: 'up' },
   pc: { script: 'EventScript_PC' },
   region_map: { script: 'EventScript_RegionMap' },
@@ -159,12 +201,65 @@ export const BEHAVIOR_SCRIPTS: Readonly<Partial<Record<TileBehavior, { readonly 
   pokemon_center_sign: { script: 'Common_EventScript_ShowPokemonCenterSign', facing: 'up' },
 };
 
+/** La puerta de adorno que se rompe tampoco deja pasar de lado (MetatileBehavior_IsEastBlocked…). */
+const BLOCKED: Readonly<Record<Direction, ReadonlySet<TileBehavior>>> = {
+  right: new Set<TileBehavior>(['impassable_east', 'impassable_northeast', 'impassable_southeast', 'impassable_west_and_east', 'secret_base_breakable_door']),
+  left: new Set<TileBehavior>(['impassable_west', 'impassable_northwest', 'impassable_southwest', 'impassable_west_and_east', 'secret_base_breakable_door']),
+  up: new Set<TileBehavior>(['impassable_north', 'impassable_northeast', 'impassable_northwest', 'impassable_south_and_north']),
+  down: new Set<TileBehavior>(['impassable_south', 'impassable_southeast', 'impassable_southwest', 'impassable_south_and_north']),
+};
+const OPPOSITE: Readonly<Record<Direction, Direction>> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
+/** IsMetatileDirectionallyImpassable: no se sale por ese lado de la casilla en la que se está o no se entra así en la otra. */
+export const isDirectionBlocked = (from: TileBehavior, to: TileBehavior, direction: Direction): boolean => BLOCKED[direction].has(from) || BLOCKED[OPPOSITE[direction]].has(to);
+
+/** Hacia dónde hay que empujar en cada escalera que cambia de mapa (IsDirectionalStairWarpMetatileBehavior). */
+export const STAIR_WARP_DIRECTIONS: Partial<Record<TileBehavior, 'left' | 'right'>> = { stairs_up_right: 'right', stairs_down_right: 'right', stairs_up_left: 'left', stairs_down_left: 'left' };
+
+/** Los carteles que se leen con solo andar hacia ellos (GetFacingSignpostType). */
+export const SIGNPOSTS: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['pokemon_center_sign', 'pokemart_sign', 'signpost']);
+
+const isSide = (behavior: TileBehavior, side: 'left' | 'right'): boolean => behavior.startsWith(`side_stairs_${side}`);
+
+/**
+ * Las escaleras de lado (GetCollisionAtCoords y GetSidewaysStairsCollision): cuánto sube o baja además el paso (-1 una fila arriba),
+ * o que no se puede. `blocked`: si a esa casilla no se podría ir andando recto. Null si no pinta nada.
+ */
+export const sideStairsStep = (from: TileBehavior, to: TileBehavior, direction: Direction, blocked: boolean): { readonly dy: -1 | 0 | 1 } | 'blocked' | null => {
+  if (!from.startsWith('side_stairs_') && !to.startsWith('side_stairs_')) return null;
+  const top = (b: TileBehavior): boolean => b.startsWith('side_stairs_') && b.endsWith('_top');
+  const bottom = (b: TileBehavior): boolean => b.startsWith('side_stairs_') && b.endsWith('_bottom');
+  const horizontal = direction === 'left' || direction === 'right';
+  if ((to === 'side_stairs_left_top' && direction === 'right') || (to === 'side_stairs_right_top' && direction === 'left')) return 'blocked';
+  if (to === 'side_stairs_right_bottom' && (direction === 'right' || direction === 'down')) return 'blocked';
+  if (to === 'side_stairs_left_bottom' && (direction === 'left' || direction === 'down')) return 'blocked';
+  if (direction === 'up' && top(from)) return 'blocked';
+  if (direction === 'down' && !top(from) && top(to)) return 'blocked';
+  if (direction === 'up' && !bottom(from) && bottom(to)) return 'blocked';
+  const straight = blocked ? ('blocked' as const) : null;
+  if (!horizontal && blocked) return 'blocked';
+  // De un lado y del otro: hacia arriba al subir y hacia abajo al bajar.
+  const slope = (side: 'left' | 'right'): { dy: -1 | 0 | 1 } => ({ dy: !horizontal ? 0 : (direction === 'right') === (side === 'left') ? -1 : 1 });
+  if (to === 'side_stairs_left' || to === 'side_stairs_left_bottom') return direction === 'left' && from !== to ? straight : slope('left');
+  if (to === 'side_stairs_right' || to === 'side_stairs_right_bottom') return direction === 'right' && from !== to ? straight : slope('right');
+  if (isSide(from, 'left')) return direction === 'left' && from !== to ? slope('left') : straight;
+  if (isSide(from, 'right')) return direction === 'right' && from !== to ? slope('right') : straight;
+  return straight;
+};
+
+/** Con quién se habla desde una escalera de lado o junto a ella: cuántas filas más arriba o más abajo está. */
+export const sideStairsLook = (here: TileBehavior, front: TileBehavior, facing: Direction): -1 | 0 | 1 => {
+  if (facing === 'right') return isSide(front, 'left') ? -1 : isSide(here, 'right') ? 1 : 0;
+  if (facing === 'left') return isSide(front, 'right') ? -1 : isSide(here, 'left') ? 1 : 0;
+  return 0;
+};
+
 /** Hacia dónde se salta cada bordillo. */
 export const LEDGE_DIRECTIONS: Partial<Record<TileBehavior, Direction>> = { ledge_south: 'down', ledge_north: 'up', ledge_east: 'right', ledge_west: 'left' };
 
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
-  behavior === 'deep_water' || behavior === 'pond_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
+  behavior === 'deep_water' || behavior === 'fast_water' || behavior === 'pond_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
   behavior === 'seaweed' || behavior === 'no_surfacing' || behavior === 'seaweed_no_surfacing' ||
   behavior === 'current_south' || behavior === 'current_north' || behavior === 'current_west' || behavior === 'current_east';
 
@@ -174,7 +269,7 @@ export const isSurfable = (behavior: TileBehavior): boolean =>
  * Corrientes: PlayerRideWaterCurrent (MOVE_SPEED_FAST_2, 6 fotogramas). Hielo y suelo resbaladizo: ForcedMovement_Slip
  * (PlayerWalkFast con disableAnim). Flechas de andar: PlayerWalkNormal. Deslizarse: PlayerSlide (MOVE_SPEED_FASTEST).
  */
-export const forcedMovementFor = (behavior: TileBehavior): { readonly direction: Direction | 'moving'; readonly frames: number; readonly still: boolean } | null => {
+export const forcedMovementFor = (behavior: TileBehavior): { readonly direction: Direction | 'moving'; readonly frames: number; readonly still: boolean; readonly spin?: true } | null => {
   switch (behavior) {
     case 'trick_house_slippery':
     case 'ice':
@@ -191,6 +286,11 @@ export const forcedMovementFor = (behavior: TileBehavior): { readonly direction:
     case 'slide_north': return { direction: 'up', frames: 2, still: true };
     case 'slide_west': return { direction: 'left', frames: 2, still: true };
     case 'slide_east': return { direction: 'right', frames: 2, still: true };
+    // PlayerGoSpin (MOVE_SPEED_FAST_1): dando vueltas hasta chocar o llegar donde se para.
+    case 'spin_down': return { direction: 'down', frames: 8, still: false, spin: true };
+    case 'spin_up': return { direction: 'up', frames: 8, still: false, spin: true };
+    case 'spin_left': return { direction: 'left', frames: 8, still: false, spin: true };
+    case 'spin_right': return { direction: 'right', frames: 8, still: false, spin: true };
     default: return null;
   }
 };

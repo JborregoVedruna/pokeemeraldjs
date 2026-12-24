@@ -10,6 +10,15 @@ const TILE = 8;
 export const NUM_METATILES_IN_PRIMARY = 512;
 const NUM_TILES_IN_PRIMARY = 512;
 const NUM_PALS_IN_PRIMARY = 6;
+/** Los layouts de Rojo Fuego (isFrlg): el primario es más grande y los atributos son de 32 bits. */
+export interface TilesetSizes {
+  readonly metatiles: number;
+  readonly tiles: number;
+  readonly palettes: number;
+  readonly behaviorMask: number;
+}
+export const EMERALD_SIZES: TilesetSizes = { metatiles: NUM_METATILES_IN_PRIMARY, tiles: NUM_TILES_IN_PRIMARY, palettes: NUM_PALS_IN_PRIMARY, behaviorMask: 0xff };
+export const FRLG_SIZES: TilesetSizes = { metatiles: 640, tiles: 640, palettes: 7, behaviorMask: 0x1ff };
 
 export const LAYER_NORMAL = 0;
 export const LAYER_COVERED = 1;
@@ -88,11 +97,21 @@ const u16 = (buffer: Buffer): Uint16Array => {
   return out;
 };
 
-const load = (root: string, ts: TilesetSource): LoadedTileset => {
+/** Los atributos de Rojo Fuego (32 bits: comportamiento en 0–8 y capa en 29–30) con la forma de los de Esmeralda (capa en 12–15). */
+const frlgAttributes = (buffer: Buffer): Uint16Array => {
+  const out = new Uint16Array(buffer.length / 4);
+  for (let i = 0; i < out.length; i++) {
+    const v = buffer.readUInt32LE(i * 4);
+    out[i] = (v & 0x1ff) | (((v >>> 29) & 0x3) << 12);
+  }
+  return out;
+};
+
+const load = (root: string, ts: TilesetSource, frlg: boolean): LoadedTileset => {
   const { header, pixels } = decodeIndexed(readFileSync(join(root, ts.tilesPng)));
   return {
     metatiles: u16(readFileSync(join(root, ts.metatiles))),
-    attributes: u16(readFileSync(join(root, ts.attributes))),
+    attributes: (frlg ? frlgAttributes : u16)(readFileSync(join(root, ts.attributes))),
     tiles: { width: header.width, pixels },
     palettes: ts.palettes.map((p) => (existsSync(join(root, p)) ? parseJascPal(readFileSync(join(root, p), 'utf8')) : [])),
   };
@@ -117,17 +136,18 @@ export interface ComposedTileset {
  * Replica las capas del GBA: NORMAL (BG2 | BG1), COVERED (BG3+BG2 | —), SPLIT (BG3 | BG1).
  */
 /** `paletteOverride`: una paleta cambiada (los pisos de la Pirámide cambian la 6, SetPyramidFloorPalette). */
-export const composeTilesets = (root: string, primarySrc: TilesetSource, secondarySrc: TilesetSource, paletteOverride?: { readonly index: number; readonly colors: readonly Rgb[] }): ComposedTileset => {
-  const primary = load(root, primarySrc);
-  const secondary = load(root, secondarySrc);
+export const composeTilesets = (root: string, primarySrc: TilesetSource, secondarySrc: TilesetSource, paletteOverride?: { readonly index: number; readonly colors: readonly Rgb[] }, sizes: TilesetSizes = EMERALD_SIZES): ComposedTileset => {
+  const frlg = sizes === FRLG_SIZES;
+  const primary = load(root, primarySrc, frlg);
+  const secondary = load(root, secondarySrc, frlg);
   const secondaryCount = secondary.metatiles.length / 8;
-  const metatileCount = NUM_METATILES_IN_PRIMARY + secondaryCount;
+  const metatileCount = sizes.metatiles + secondaryCount;
   const attributes = new Uint16Array(metatileCount);
-  attributes.set(primary.attributes.subarray(0, NUM_METATILES_IN_PRIMARY), 0);
-  attributes.set(secondary.attributes, NUM_METATILES_IN_PRIMARY);
+  attributes.set(primary.attributes.subarray(0, sizes.metatiles), 0);
+  attributes.set(secondary.attributes, sizes.metatiles);
 
   const paletteAt = (index: number): readonly Rgb[] =>
-    paletteOverride && index === paletteOverride.index ? paletteOverride.colors : (index < NUM_PALS_IN_PRIMARY ? primary.palettes[index] : secondary.palettes[index]) ?? [];
+    paletteOverride && index === paletteOverride.index ? paletteOverride.colors : (index < sizes.palettes ? primary.palettes[index] : secondary.palettes[index]) ?? [];
   const backdrop = paletteAt(0)[0] ?? [0, 0, 0];
 
   const columns = 32;
@@ -143,8 +163,8 @@ export const composeTilesets = (root: string, primarySrc: TilesetSource, seconda
     const hflip = (entry >> 10) & 1;
     const vflip = (entry >> 11) & 1;
     const pal = paletteAt((entry >> 12) & 0xf);
-    const src = tileIndex < NUM_TILES_IN_PRIMARY ? primary.tiles : secondary.tiles;
-    const local = tileIndex < NUM_TILES_IN_PRIMARY ? tileIndex : tileIndex - NUM_TILES_IN_PRIMARY;
+    const src = tileIndex < sizes.tiles ? primary.tiles : secondary.tiles;
+    const local = tileIndex < sizes.tiles ? tileIndex : tileIndex - sizes.tiles;
     const perRow = src.width / TILE;
     const tx = (local % perRow) * TILE;
     const ty = Math.floor(local / perRow) * TILE;
@@ -176,8 +196,8 @@ export const composeTilesets = (root: string, primarySrc: TilesetSource, seconda
   };
 
   for (let i = 0; i < metatileCount; i++) {
-    const set = i < NUM_METATILES_IN_PRIMARY ? primary.metatiles : secondary.metatiles;
-    const base = (i < NUM_METATILES_IN_PRIMARY ? i : i - NUM_METATILES_IN_PRIMARY) * 8;
+    const set = i < sizes.metatiles ? primary.metatiles : secondary.metatiles;
+    const base = (i < sizes.metatiles ? i : i - sizes.metatiles) * 8;
     const layerType = ((attributes[i] ?? 0) >> 12) & 0xf;
     const bottom = [0, 1, 2, 3].map((q) => set[base + q] ?? 0);
     const top = [0, 1, 2, 3].map((q) => set[base + 4 + q] ?? 0);

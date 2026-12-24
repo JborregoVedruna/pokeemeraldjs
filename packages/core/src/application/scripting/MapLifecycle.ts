@@ -17,6 +17,10 @@ export interface MapLifecycle {
   duringStep?(from: TilePositionData, to: TilePositionData, step?: FollowedStep): Promise<void>;
   /** El jugador acaba de salir por la puerta de esa casilla. */
   cameThroughDoor?(at: TilePositionData): void;
+  /** Enseña la vista previa del sitio, si tiene; true si lo ha hecho (y el mapa ya está a la vista). */
+  previewMap?(map: WorldMap, fromSection: string | null): Promise<boolean>;
+  /** Mueve la escalera mecánica junto al jugador hasta que se llama a lo que devuelve. */
+  rideEscalator?(up: boolean): Promise<() => Promise<void>>;
   /** Apaga la música del mapa que se deja si la del siguiente es otra. */
   leaveMusic?(next: WorldMap, player: PlayerState): void;
 }

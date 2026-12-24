@@ -1,7 +1,7 @@
 import type { DomainEvent } from '../../events/DomainEvent';
 import { isOnBike, type PlayerState } from '../../player/PlayerState';
 import type { Direction } from '../../world/Direction';
-import { BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, isSurfable, wildEncounterMethod, type TileBehavior } from '../../world/TileBehavior';
+import { BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, STAIR_WARP_DIRECTIONS, isDirectionBlocked, isSurfable, sideStairsLook, sideStairsStep, wildEncounterMethod, type BehaviorScripts, type TileBehavior } from '../../world/TileBehavior';
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
@@ -19,7 +19,10 @@ const SLOW_STEP = 32;
 const STAIRS_STEP = { walk: 24, run: 16, bike: 8 } as const;
 
 /** Comportamientos en los que un warp se activa aunque la celda sea sólida (se "entra" en ellos). */
-const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp', 'ash_warp', 'geyser_warp']);
+const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp', 'ash_warp', 'geyser_warp', 'spin_warp', 'up_escalator', 'down_escalator', 'floor_hole']);
+
+/** Los que no se activan al pisarlos, sino empujando desde encima. */
+const PUSHED_WARP: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['arrow_warp', ...(Object.keys(STAIR_WARP_DIRECTIONS) as TileBehavior[])]);
 
 const VERTICAL_RAIL: ReadonlySet<TileBehavior> = new Set(['vertical_rail', 'isolated_vertical_rail']);
 const HORIZONTAL_RAIL: ReadonlySet<TileBehavior> = new Set(['horizontal_rail', 'isolated_horizontal_rail']);
@@ -68,7 +71,7 @@ export class GridOverworldEngine implements OverworldEngine {
     const swim = input.player.data.movementMode;
     const running = !input.creep && (swim === 'surf' || (input.running && swim !== 'underwater'));
     // Paso forzado por la casilla: la duración y si se anima van en el evento.
-    const forced = input.forced ? { frames: input.forced.frames, still: input.forced.still } : input.creep ? { frames: SLOW_STEP } : {};
+    const forced = input.forced ? { frames: input.forced.frames, still: input.forced.still, ...(input.forced.spin ? { spin: true as const } : {}) } : input.creep ? { frames: SLOW_STEP } : {};
     let player = input.player;
     const from = player.position;
     const events: DomainEvent[] = [];
@@ -84,7 +87,8 @@ export class GridOverworldEngine implements OverworldEngine {
     //    La Bici Carrera en marcha gira sin pararse, pero pierde velocidad (MachBikeTransition_TrySlowDown).
     const keepFacing = input.slide ? player.facing : null;
     if (input.slide) player = player.face(direction);
-    if (player.facing !== direction && !(mode === 'mach_bike' && speed > 0)) {
+    //    Los pasos que obliga a dar la casilla giran y avanzan a la vez (DoForcedMovement).
+    if (player.facing !== direction && !input.forced && !(mode === 'mach_bike' && speed > 0)) {
       player = player.face(direction);
       return { player, outcome: { kind: 'turned' }, encounter: null, events: [{ type: 'player.turned', facing: direction }], bikeSpeed: 0 };
     }
@@ -97,7 +101,7 @@ export class GridOverworldEngine implements OverworldEngine {
     // Alfombras de salida: empujar contra el borde o una pared estando encima activa el warp.
     const standingWarp = map.warpAt(from);
     const pushingOut = !map.contains(target) ? !map.connection(direction) : map.tileAt(target).collision !== Collision.Passable && !map.warpAt(target);
-    if (standingWarp && fromTile.behavior === 'arrow_warp' && pushingOut) {
+    if (standingWarp && ((fromTile.behavior === 'arrow_warp' && pushingOut) || STAIR_WARP_DIRECTIONS[fromTile.behavior] === direction)) {
       return {
         player,
         outcome: { kind: 'warp', destinationMap: standingWarp.destinationMap, destinationWarpId: standingWarp.destinationWarpId },
@@ -115,12 +119,24 @@ export class GridOverworldEngine implements OverworldEngine {
       return { player, outcome, encounter: null, events };
     }
 
-    const targetTile = map.tileAt(target);
     const occupied = (pos: TilePosition): boolean => input.occupied.some((o) => o.equals(pos));
+    // Escaleras de lado: se va a la casilla de al lado, una fila más arriba o más abajo.
+    const ahead = map.tileAt(target);
+    const stairs = sideStairsStep(fromTile.behavior, ahead.behavior, direction, ahead.collision !== Collision.Passable || occupied(target) || isDirectionBlocked(fromTile.behavior, ahead.behavior, direction)
+      || (mode !== 'surf' && mode !== 'underwater' && !elevationsCompatible(fromTile.elevation, ahead.elevation)));
+    if (stairs === 'blocked') return { ...this.blocked(player, from, direction), bikeSpeed: 0 };
+    if (stairs && stairs.dy !== 0) {
+      const slanted = TilePosition.of(target.x, target.y + stairs.dy);
+      if (!map.contains(slanted) || occupied(slanted) || isSurfable(map.tileAt(slanted).behavior)) return { ...this.blocked(player, from, direction), bikeSpeed: 0 };
+      player = player.moveTo(map.id, slanted, direction);
+      events.push({ type: 'player.moved', from: from.toJSON(), to: slanted.toJSON(), facing: direction, running: running || onBike, ...forced });
+      return this.afterMove(player, map, slanted, map.tileAt(slanted), events, { kind: 'moved' }, random, input.encounters);
+    }
+    const targetTile = ahead;
 
     // 3) Warp en la celda de destino (puertas: se activan al chocar con ellas; las alfombras, no).
     const warp = map.warpAt(target);
-    if (warp && targetTile.behavior !== 'arrow_warp' && (ENTERABLE_WARP.has(targetTile.behavior) || targetTile.collision === Collision.Passable)) {
+    if (warp && !PUSHED_WARP.has(targetTile.behavior) && (ENTERABLE_WARP.has(targetTile.behavior) || targetTile.collision === Collision.Passable)) {
       player = player.moveTo(map.id, target, direction);
       events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running, ...forced });
       return {
@@ -148,7 +164,8 @@ export class GridOverworldEngine implements OverworldEngine {
     if (pushable) {
       const beyond = target.step(direction);
       const beyondTile = map.contains(beyond) ? map.tileAt(beyond) : null;
-      const free = beyondTile !== null && beyondTile.collision === Collision.Passable && !isSurfable(beyondTile.behavior) && !occupied(beyond) && !map.warpAt(beyond) &&
+      const free = beyondTile !== null && beyondTile.collision === Collision.Passable && !isSurfable(beyondTile.behavior) && !occupied(beyond) && (!map.warpAt(beyond) || beyondTile.behavior === 'floor_hole') &&
+        !isDirectionBlocked(targetTile.behavior, beyondTile.behavior, direction) &&
         elevationsCompatible(targetTile.elevation, beyondTile.elevation);
       if (!free) return this.blocked(player, from, direction);
       events.push({ type: 'object.pushed', localId: pushable.localId, from: target.toJSON(), to: beyond.toJSON(), direction });
@@ -166,6 +183,7 @@ export class GridOverworldEngine implements OverworldEngine {
     }
     if (
       targetTile.collision !== Collision.Passable ||
+      isDirectionBlocked(fromTile.behavior, targetTile.behavior, direction) ||
       (water && !surfing && mode !== 'underwater') ||
       (surfing && !water) ||
       (surfing && targetTile.behavior === 'waterfall' && direction === 'up') ||
@@ -180,7 +198,7 @@ export class GridOverworldEngine implements OverworldEngine {
     player = player.moveTo(map.id, target, direction);
     // Subiendo cuenta el escalón que se deja y bajando el que se pisa.
     const onStairs = input.slowStairs && !surfing && mode !== 'underwater' && (direction === 'up' ? fromTile : direction === 'down' ? targetTile : null)?.behavior === 'rock_stairs';
-    const slow = onStairs && !input.forced && !input.creep ? { frames: onBike ? STAIRS_STEP.bike : running ? STAIRS_STEP.run : STAIRS_STEP.walk } : {};
+    const slow = onStairs && !input.forced && !input.creep ? { frames: onBike ? STAIRS_STEP.bike : running ? STAIRS_STEP.run : STAIRS_STEP.walk } : input.singleBike && onBike ? { frames: 6 } : {};
     events.push({ type: 'player.moved', from: from.toJSON(), to: target.toJSON(), facing: direction, running: running || onBike, ...slow, ...forced });
     // Cuesta de barro (ForcedMovement_MuddySlope): solo se sube con la Bici Carrera a toda velocidad;
     // si no, se resbala hacia abajo hasta salir de ella.
@@ -203,8 +221,14 @@ export class GridOverworldEngine implements OverworldEngine {
     return { ...result, bikeSpeed: mode === 'mach_bike' && at.equals(target) ? Math.min(onStairs ? 1 : 2, stepSpeed + 1) : 0 };
   }
 
-  interact(player: PlayerState, map: WorldMap): DomainEvent | null {
+  interact(player: PlayerState, map: WorldMap, scripts: BehaviorScripts = BEHAVIOR_SCRIPTS): DomainEvent | null {
     let front = player.position.step(player.facing);
+    // Junto a una escalera de lado, se habla con quien está en el escalón (GetInteractedObjectEventScript).
+    if (map.contains(front) && map.contains(player.position)) {
+      const dy = sideStairsLook(map.tileAt(player.position).behavior, map.tileAt(front).behavior, player.facing);
+      const slanted = TilePosition.of(front.x, front.y + dy);
+      if (dy !== 0 && map.contains(slanted) && map.eventsAt(slanted).some((e) => 'localId' in e && isObjectVisible(e, player))) front = slanted;
+    }
     // Mostradores: se habla con quien está detrás.
     if (map.tileAt(front).behavior === 'counter') front = front.step(player.facing);
     for (const event of map.eventsAt(front).filter((e) => isObjectVisible(e, player))) {
@@ -221,7 +245,7 @@ export class GridOverworldEngine implements OverworldEngine {
       }
     }
     // Casillas con script propio (PC, televisión, estanterías, carteles de tienda…).
-    const behavior = BEHAVIOR_SCRIPTS[map.tileAt(front).behavior];
+    const behavior = scripts[map.tileAt(front).behavior];
     if (behavior && (!behavior.facing || behavior.facing === player.facing)) {
       return { type: 'script.triggered', mapId: map.id, scriptId: behavior.script, source: 'sign' };
     }
@@ -243,6 +267,10 @@ export class GridOverworldEngine implements OverworldEngine {
     // Al llegar por una puerta (animada o no: escaleras, entradas de cueva…) se sale una casilla
     // hacia abajo, mirando hacia fuera (Task_ExitDoor / Task_ExitNonAnimDoor de field_screen_effect.c).
     const tile = map.tileAt(at);
+    // Task_ExitStairs y EscalatorWarpIn: se sale de espaldas a la escalera.
+    const stair = STAIR_WARP_DIRECTIONS[tile.behavior];
+    if (stair) return player.moveTo(map.id, at, stair === 'right' ? 'left' : 'right');
+    if (tile.behavior === 'up_escalator' || tile.behavior === 'down_escalator') return player.moveTo(map.id, at, 'right');
     if (tile.behavior === 'door') {
       const front = at.step('down');
       if (map.tileAt(front).collision === Collision.Passable) return player.moveTo(map.id, front, 'down');

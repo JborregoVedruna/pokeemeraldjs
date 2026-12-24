@@ -48,6 +48,7 @@ export class DialogBox {
 
   constructor(private readonly scene: Phaser.Scene) {
     this.box = new GbaWindow(scene, WINDOW, { frame: 'dialog', depth: DEPTH.ui }).setVisible(false);
+    // Por encima de los marcos de cartel, que se dibujan sobre este cuadro.
     this.text = new GbaText(scene, BOX.x, BOX.y + 1, '', { font: 'normal', colors: TEXT_COLORS.dark, wrapWidth: BOX.width })
       .setScrollFactor(0)
       .setDepth(DEPTH.ui + 1)
@@ -111,6 +112,15 @@ export class DialogBox {
       return true;
     }
     if (!this.isActive || this.passThrough || this.instant) return false;
+    // CancelSignPostMessageBox: con un cartel, la cruceta hacia otro lado (o START) lo cierra.
+    if (this.leaveSign && ['down', 'left', 'right', 'start'].includes(button)) {
+      const leave = this.leaveSign;
+      this.leaveSign = null;
+      if (this.typing) this.finishTyping();
+      this.waitingA = null;
+      leave();
+      return button === 'start';
+    }
     if (button === 'a' || button === 'b') {
       if (this.typing) this.finishTyping();
       else if (this.waitingA) {
@@ -122,6 +132,22 @@ export class DialogBox {
     }
     return true;
   }
+
+  private leaveSign: (() => void) | null = null;
+
+  /** Un cartel: con su marco y, si el jugador se va, devuelve false (los primeros seis fotogramas no cuentan). */
+  async showSign(pages: readonly string[], waitForButton = true): Promise<boolean> {
+    const board = this.scene.textures.exists('gba:signpost') ? new GbaWindow(this.scene, WINDOW, { frame: 'sign', depth: DEPTH.ui }) : null;
+    const left = new Promise<false>((resolve) => void this.scene.time.delayedCall((6 * 1000) / 60, () => void (this.leaveSign = () => resolve(false))));
+    try {
+      return await Promise.race([this.show(pages, 'none', waitForButton), left]);
+    } finally {
+      this.leaveSign = null;
+      this.signs.push(...(board ? [board] : []));
+    }
+  }
+  /** Los marcos de cartel a la vista: se quitan al cerrar el cuadro. */
+  private signs: GbaWindow[] = [];
 
   /** Escribe las páginas una a una esperando A; con `yesno` pregunta en la última y devuelve la respuesta. */
   async show(pages: readonly string[], ask: 'none' | 'yesno', waitForButton = true, speaker?: string): Promise<boolean> {
@@ -390,6 +416,7 @@ export class DialogBox {
     this.waitingA = null;
     this.dialogMenu?.cancel();
     this.money.show(null);
+    for (const s of this.signs.splice(0)) s.destroy();
     for (const o of [this.box, this.text, this.arrow]) o.setVisible(false);
   }
 

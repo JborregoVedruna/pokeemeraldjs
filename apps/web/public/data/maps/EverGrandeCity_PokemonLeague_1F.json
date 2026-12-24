@@ -677,7 +677,7 @@
     {
       "collision": 0,
       "elevation": 4,
-      "behavior": "normal"
+      "behavior": "up_escalator"
     },
     {
       "collision": 0,
@@ -1288,11 +1288,143 @@
       "behavior": "normal",
       "above": false
     },
+    "640": {
+      "behavior": "normal",
+      "above": true
+    },
+    "641": {
+      "behavior": "normal",
+      "above": true
+    },
+    "642": {
+      "behavior": "normal",
+      "above": true
+    },
+    "643": {
+      "behavior": "normal",
+      "above": true
+    },
+    "644": {
+      "behavior": "normal",
+      "above": true
+    },
+    "645": {
+      "behavior": "normal",
+      "above": true
+    },
     "646": {
       "behavior": "normal",
       "above": false
     },
     "647": {
+      "behavior": "normal",
+      "above": false
+    },
+    "648": {
+      "behavior": "normal",
+      "above": false
+    },
+    "649": {
+      "behavior": "up_escalator",
+      "above": false
+    },
+    "650": {
+      "behavior": "normal",
+      "above": false
+    },
+    "651": {
+      "behavior": "up_escalator",
+      "above": false
+    },
+    "652": {
+      "behavior": "normal",
+      "above": false
+    },
+    "653": {
+      "behavior": "up_escalator",
+      "above": false
+    },
+    "656": {
+      "behavior": "normal",
+      "above": false
+    },
+    "657": {
+      "behavior": "normal",
+      "above": false
+    },
+    "658": {
+      "behavior": "normal",
+      "above": false
+    },
+    "659": {
+      "behavior": "normal",
+      "above": false
+    },
+    "660": {
+      "behavior": "normal",
+      "above": false
+    },
+    "661": {
+      "behavior": "normal",
+      "above": false
+    },
+    "672": {
+      "behavior": "normal",
+      "above": false
+    },
+    "673": {
+      "behavior": "down_escalator",
+      "above": false
+    },
+    "674": {
+      "behavior": "normal",
+      "above": false
+    },
+    "675": {
+      "behavior": "down_escalator",
+      "above": false
+    },
+    "676": {
+      "behavior": "normal",
+      "above": false
+    },
+    "677": {
+      "behavior": "down_escalator",
+      "above": false
+    },
+    "680": {
+      "behavior": "normal",
+      "above": false
+    },
+    "681": {
+      "behavior": "normal",
+      "above": false
+    },
+    "682": {
+      "behavior": "normal",
+      "above": false
+    },
+    "683": {
+      "behavior": "normal",
+      "above": false
+    },
+    "684": {
+      "behavior": "normal",
+      "above": false
+    },
+    "685": {
+      "behavior": "normal",
+      "above": false
+    },
+    "688": {
+      "behavior": "normal",
+      "above": false
+    },
+    "690": {
+      "behavior": "normal",
+      "above": false
+    },
+    "692": {
       "behavior": "normal",
       "above": false
     }

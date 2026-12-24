@@ -20,6 +20,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "data:extract": "npm run extract -w @pokejs/data-pipeline",
+    "data:extract:firered": "npm run extract -w @pokejs/data-pipeline -- --version=firered",
     "test:watch": "vitest"
   },
   "devDependencies": {

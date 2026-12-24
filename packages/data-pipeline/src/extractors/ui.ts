@@ -106,6 +106,10 @@ export const uiExtractor: Extractor = {
     }
     const messageBox = join(root, 'graphics/text_window/message_box.png');
     if (existsSync(messageBox)) save('message_box.png', spriteRgba(messageBox));
+    // El marco de los carteles (LoadSignBoxGfx), con la paleta 1 de sTextWindowPalettes.
+    const signpost = join(root, 'graphics/text_window/signpost.png');
+    const signColors = join(root, 'graphics/text_window/text_pal1.pal');
+    if (existsSync(signpost)) save('signpost.png', spriteRgba(signpost, existsSync(signColors) ? loadPalette(signColors) : undefined));
     // El recuadro con el nombre del que habla: con la paleta del cuadro de diálogo, su letra 1 y su sombra 2.
     const dialogPalette = existsSync(messageBox) ? loadPalette(messageBox) : [];
     const nameBoxFile = join(root, 'graphics/text_window/name_box.png');

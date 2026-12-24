@@ -6001,6 +6001,74 @@
     "pushableGraphics": [
       "pushable_boulder"
     ],
+    "cyclingRoadFlag": "FLAG_SYS_CYCLING_ROAD",
+    "escalator": {
+      "strips": [
+        {
+          "metatiles": [
+            644,
+            642,
+            640
+          ],
+          "impassable": false
+        },
+        {
+          "metatiles": [
+            645,
+            643,
+            641
+          ],
+          "impassable": false
+        },
+        {
+          "metatiles": [
+            652,
+            650,
+            648
+          ],
+          "impassable": true
+        },
+        {
+          "metatiles": [
+            653,
+            651,
+            649
+          ],
+          "impassable": false
+        },
+        {
+          "metatiles": [
+            672,
+            674,
+            676
+          ],
+          "impassable": true
+        },
+        {
+          "metatiles": [
+            673,
+            675,
+            677
+          ],
+          "impassable": false
+        },
+        {
+          "metatiles": [
+            680,
+            682,
+            684
+          ],
+          "impassable": false
+        }
+      ],
+      "sound": "se_escalator"
+    },
+    "warpSounds": {
+      "stairs": "se_exit",
+      "spin": "se_warp_in",
+      "spinTile": "se_m_razor_wind2",
+      "fall": "se_fall"
+    },
     "pushSound": "se_m_strength",
     "surfMusic": "mus_surf",
     "splitMusic": {

@@ -937,7 +937,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_west"
     },
     {
       "collision": 0,
@@ -1087,12 +1087,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_east"
     },
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_west"
     },
     {
       "collision": 0,
@@ -1242,7 +1242,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_east"
     },
     {
       "collision": 0,
@@ -1402,7 +1402,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_west"
     },
     {
       "collision": 0,
@@ -1552,7 +1552,12 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_east"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_west"
     },
     {
       "collision": 0,
@@ -1702,12 +1707,7 @@
     {
       "collision": 0,
       "elevation": 3,
-      "behavior": "normal"
-    },
-    {
-      "collision": 0,
-      "elevation": 3,
-      "behavior": "normal"
+      "behavior": "impassable_east"
     },
     {
       "collision": 0,
